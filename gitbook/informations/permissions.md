@@ -98,6 +98,7 @@ Grant `zpp.group.default` to regular players for access to basic features.
 | `zpp.settings.*` | | Opens + all settings toggles (does not grant `zpp.bypass.cooldown`) |
 | `zpp.settings.open` | true | Open settings GUI |
 | `zpp.settings.duelrequest` | | Toggle duel requests |
+| `zpp.settings.autoqueue` | | Toggle auto-queue after a match ends |
 | `zpp.settings.scoreboard` | | Toggle scoreboard |
 | `zpp.settings.privatemessage` | | Toggle private messages |
 | `zpp.settings.partyinvite` | | Toggle party invites |
