@@ -64,7 +64,7 @@ public final class UpdateChecker {
     public static void checkAsync(ZonePractice plugin) {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
-                currentVersion = plugin.getDescription().getVersion()
+                currentVersion = plugin.getPluginMeta().getVersion()
                         .replace("-SNAPSHOT", "")
                         .replace("-snapshot", "")
                         .trim();
@@ -78,7 +78,7 @@ public final class UpdateChecker {
                     return;
                 }
 
-                latestVersion = releaseVersions.get(0);
+                latestVersion = releaseVersions.getFirst();
                 releaseUrl = "https://github.com/" + GITHUB_REPO + "/releases/latest";
 
                 // Count how many published releases are "newer" than the running version.

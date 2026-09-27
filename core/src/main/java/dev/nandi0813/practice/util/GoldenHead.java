@@ -9,8 +9,10 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -47,12 +49,12 @@ public class GoldenHead implements Listener {
 
         ItemStack item = ConfigManager.getGuiItem("MATCH-SETTINGS.GOLDEN-HEAD.ITEM").get();
         if (item == null) {
-            this.goldenHeadItem = new ItemStack(org.bukkit.Material.GOLDEN_APPLE);
+            this.goldenHeadItem = new ItemStack(Material.GOLDEN_APPLE);
         } else {
             this.goldenHeadItem = item;
         }
 
-        applyCustomTexture(this.goldenHeadItem);
+        this.goldenHeadItem = applyCustomTexture(this.goldenHeadItem);
         markAsGoldenHead(this.goldenHeadItem);
         this.goldenHeadItem.setAmount(1);
 
@@ -110,19 +112,19 @@ public class GoldenHead implements Listener {
         return this.goldenHeadItem != null && itemStack.isSimilar(this.goldenHeadItem);
     }
 
-    private void applyCustomTexture(ItemStack item) {
+    private ItemStack applyCustomTexture(ItemStack item) {
         String textureConfigValue = ConfigManager.getConfig().getString("MATCH-SETTINGS.GOLDEN-HEAD.TEXTURE", "").trim();
         if (textureConfigValue.isEmpty()) {
-            return;
+            return item;
         }
 
-        if (item.getType() != org.bukkit.Material.PLAYER_HEAD) {
-            item.setType(org.bukkit.Material.PLAYER_HEAD);
+        if (item.getType() != Material.PLAYER_HEAD) {
+            item = item.withType(Material.PLAYER_HEAD);
         }
 
         SkullMeta skullMeta = (SkullMeta) item.getItemMeta();
         if (skullMeta == null) {
-            return;
+            return item;
         }
 
         PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID(), "GoldenHead");
@@ -136,6 +138,7 @@ public class GoldenHead implements Listener {
         skullMeta.setPlayerProfile(profile);
 
         item.setItemMeta(skullMeta);
+        return item;
     }
 
     private long getRemainingCooldownSeconds(UUID playerId) {
@@ -225,7 +228,7 @@ public class GoldenHead implements Listener {
             return;
         }
 
-        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_BURP, 1.0f, 1.0f);
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_BURP, 1.0f, 1.0f);
 
         this.lastConsumeAt.put(player.getUniqueId(), System.currentTimeMillis());
         startCooldownActionBar(profile);

@@ -185,14 +185,14 @@ public final class Common {
         }
 
         String normalized = enchantmentName.trim().toLowerCase(Locale.ROOT).replace("minecraft:", "");
-        Enchantment enchantment = Enchantment.getByKey(NamespacedKey.minecraft(normalized));
+        Enchantment enchantment = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft(normalized));
         if (enchantment != null) {
             return enchantment;
         }
 
         String mapped = LEGACY_ENCHANTMENT_ALIASES.get(enchantmentName.trim().toUpperCase(Locale.ROOT));
         if (mapped != null) {
-            enchantment = Enchantment.getByKey(NamespacedKey.minecraft(mapped));
+            enchantment = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(NamespacedKey.minecraft(mapped));
             if (enchantment != null) {
                 return enchantment;
             }

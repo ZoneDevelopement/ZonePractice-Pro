@@ -227,7 +227,7 @@ public enum ArenaUtil {
         if (block == null) return false;
 
         for (BasicItem basicItem : normalLadder.getDestroyableBlocks()) {
-            if (block.getType().equals(basicItem.getMaterial()))
+            if (block.getType().equals(basicItem.material()))
                 return true;
         }
         return false;

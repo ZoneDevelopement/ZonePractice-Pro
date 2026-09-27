@@ -658,7 +658,6 @@ public class FightChangeOptimized {
                         onComplete.run(); // already on main thread (runTaskTimer)
                     }
                 }
-
                     /*
                     // Log completion metrics
                     long duration = System.currentTimeMillis() - startTime;

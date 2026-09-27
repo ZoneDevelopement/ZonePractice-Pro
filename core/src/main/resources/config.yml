@@ -1,4 +1,4 @@
-VERSION: 74
+VERSION: 75
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -456,56 +456,56 @@ STAFF-MODE:
   JOIN-HIDE-FROM-PLAYERS: false # When a staff joins, the server instantly hides them from other players.
   STAFF-SPECTATOR-SPEED: 2 # Staff mode spectation flying speed.
 #
-# Sounds - You can find the sound list here: https://helpch.at/docs/1.20.3/org/bukkit/Sound.html
+# Sounds - You can find the sound list here: https://minecraft.wiki/w/Sound
 SOUNDS:
   MATCH_START_COUNTDOWN:
     ENABLED: true
-    SOUND: BLOCK_NOTE_BLOCK_PLING
+    SOUND: block.note_block.pling
     VOLUME: 1
     PITCH: 1
   MATCH_STARTED:
     ENABLED: true
-    SOUND: ENTITY_PLAYER_LEVELUP
+    SOUND: entity.player.levelup
     VOLUME: 1
     PITCH: 1
   BED_BREAK:
     ENABLED: true
-    SOUND: ENTITY_ENDER_DRAGON_GROWL
+    SOUND: entity.ender_dragon.growl
     VOLUME: 1
     PITCH: 1
   MATCH_PLAYER_TEMP_DEATH: # When a bed fight player dies in a match while he still has his bed.
     ENABLED: true
-    SOUND: ENTITY_PLAYER_LEVELUP
+    SOUND: entity.player.levelup
     VOLUME: 1
     PITCH: 1
   MATCH_PLAYER_DEATH:
     ENABLED: true
-    SOUND: ENTITY_BLAZE_DEATH
+    SOUND: entity.blaze.death
     VOLUME: 1
     PITCH: 1
   TOTEM_SAVE_PLAYER:
     ENABLED: true
-    SOUND: ITEM_TOTEM_USE
+    SOUND: item.totem.use
     VOLUME: 1
     PITCH: 1
   EVENT_QUEUE_COUNTDOWN:
     ENABLED: true
-    SOUND: BLOCK_NOTE_BLOCK_PLING
+    SOUND: block.note_block.pling
     VOLUME: 1
     PITCH: 1
   EVENT_START_COUNTDOWN:
     ENABLED: true
-    SOUND: BLOCK_NOTE_BLOCK_PLING
+    SOUND: block.note_block.pling
     VOLUME: 1
     PITCH: 1
   GUI_CLICK_ADVANCE:
     ENABLED: true
-    SOUND: BLOCK_STONE_BUTTON_CLICK_ON
+    SOUND: block.stone_button.click_on
     VOLUME: 0.15
     PITCH: 0.8
   GUI_CLICK_BACK:
     ENABLED: true
-    SOUND: BLOCK_NOTE_BLOCK_BASS
+    SOUND: block.note_block.bass
     VOLUME: 0.12
     PITCH: 0.75
 #

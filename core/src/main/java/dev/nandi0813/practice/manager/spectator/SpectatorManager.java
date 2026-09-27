@@ -83,7 +83,7 @@ public class SpectatorManager {
                 }
             } while (!found);
         } else {
-            match = spectatables.get(0);
+            match = spectatables.getFirst();
         }
 
         if (match.getSpectators().contains(player)) {

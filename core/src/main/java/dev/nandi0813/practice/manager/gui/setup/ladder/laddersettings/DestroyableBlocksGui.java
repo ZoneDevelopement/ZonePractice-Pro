@@ -71,10 +71,10 @@ public class DestroyableBlocksGui extends GUI {
                 for (int i = 0; i <= INVENTORY_LAST_SLOT; i++) {
                     if (i == BACK_SLOT) continue;
                     if (inventory.getItem(i) == null) {
-                        ItemStack blockItem = new ItemStack(block.getMaterial(), 1);
+                        ItemStack blockItem = new ItemStack(block.material(), 1);
                         ItemMeta blockMeta = blockItem.getItemMeta();
                         if (blockMeta instanceof Damageable damageable) {
-                            damageable.setDamage(block.getDamage());
+                            damageable.setDamage(block.damage());
                             blockItem.setItemMeta(damageable);
                         }
                         inventory.setItem(i, blockItem);

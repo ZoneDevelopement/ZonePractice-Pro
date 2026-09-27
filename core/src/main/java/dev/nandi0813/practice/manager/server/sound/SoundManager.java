@@ -16,6 +16,8 @@ public class SoundManager {
         return instance;
     }
 
+    private static final SoundEffect NONE = new SoundEffect(false);
+
     private final Map<SoundType, SoundEffect> sounds = new HashMap<>();
 
     private SoundManager() {
@@ -36,7 +38,8 @@ public class SoundManager {
     }
 
     public SoundEffect getSound(SoundType type) {
-        return sounds.get(type);
+        SoundEffect sound = sounds.get(type);
+        return sound == null ? NONE : sound;
     }
 
 }

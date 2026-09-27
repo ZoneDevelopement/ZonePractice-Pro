@@ -82,10 +82,10 @@ public class LadderFile extends ConfigFile {
         if (ladder.isBuild()) {
             List<String> destroyableBlocks = new ArrayList<>();
             for (BasicItem destroyableBlock : ladder.getDestroyableBlocks()) {
-                if (destroyableBlock.getDamage() == 0)
-                    destroyableBlocks.add(destroyableBlock.getMaterial().name());
+                if (destroyableBlock.damage() == 0)
+                    destroyableBlocks.add(destroyableBlock.material().name());
                 else
-                    destroyableBlocks.add(destroyableBlock.getMaterial().name() + "::" + destroyableBlock.getDamage());
+                    destroyableBlocks.add(destroyableBlock.material().name() + "::" + destroyableBlock.damage());
             }
 
             if (destroyableBlocks.isEmpty())

@@ -78,7 +78,7 @@ public final class NameFormatUtil {
 
     /**
      * Applies any PlaceholderAPI placeholders present in {@code component} by
-     * serialising to MiniMessage, running PAPI, then re-parsing.
+     * serialising to MiniMessage, running PAPI, then reparsing.
      * PAPI expansions may inject legacy {@code &} codes — these are converted
      * to MiniMessage via the Adventure legacy serializer.
      * Returns {@code component} unchanged if PAPI is not installed
@@ -100,11 +100,6 @@ public final class NameFormatUtil {
         String plainText = PLAIN_TEXT_SERIALIZER.serialize(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(rawTemplate))).trim();
         if (!plainText.isEmpty()) return rawTemplate;
         return rawTemplate + "%player%";
-    }
-
-    // Internal rendering
-    private static Component renderTemplate(String rawTemplate, Profile profile, String playerName) {
-        return renderTemplate(rawTemplate, profile, playerName, null);
     }
 
     /**
@@ -206,18 +201,6 @@ public final class NameFormatUtil {
 
     public static Component resolveName(Profile profile, String playerName) {
         return resolveName(profile, playerName, null, null);
-    }
-
-    /**
-     * Resolves the display name component for {@code profile} without PlaceholderAPI support.
-     *
-     * @param prefixColor When non-null, applied as the name color if the resolved name
-     *                    has no explicit color.  This lets a plain {@code %player%} name
-     *                    template automatically inherit the prefix color (e.g. red
-     *                    "FOUNDER " makes the name red too).
-     */
-    public static Component resolveName(Profile profile, String playerName, TextColor prefixColor) {
-        return resolveName(profile, playerName, null, prefixColor);
     }
 
     /**

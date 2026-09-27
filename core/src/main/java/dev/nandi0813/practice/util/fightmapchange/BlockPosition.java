@@ -38,9 +38,9 @@ public final class BlockPosition {
      * @return Encoded position as long
      */
     public static long encode(int x, int y, int z) {
-        return ((long) (x & X_MASK) << X_SHIFT)
-                | ((long) (z & Z_MASK) << Z_SHIFT)
-                | ((long) (y & Y_MASK) << Y_SHIFT);
+        return ((x & X_MASK) << X_SHIFT)
+                | ((z & Z_MASK) << Z_SHIFT)
+                | ((y & Y_MASK) << Y_SHIFT);
     }
 
     /**

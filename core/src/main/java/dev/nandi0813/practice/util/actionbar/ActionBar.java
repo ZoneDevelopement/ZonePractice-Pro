@@ -2,13 +2,10 @@ package dev.nandi0813.practice.util.actionbar;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.profile.Profile;
-import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import net.md_5.bungee.api.ChatMessageType;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -278,8 +275,7 @@ public class ActionBar {
 
         try {
             // Fallback transport for the first seconds after join where some clients/proxies can drop action-bar packets.
-            String legacy = Common.serializeComponentToLegacyString(outbound).replace('&', '\u00A7');
-            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(legacy));
+            player.sendActionBar(outbound);
         } catch (Throwable ignored) {
             // Keep action-bar pipeline resilient: primary send already succeeded.
         }
@@ -316,21 +312,7 @@ public class ActionBar {
     /**
      * Represents a single action bar message.
      */
-    private static class ActionMessage {
-
-        private final Component component;
-        private final String plainText;
-        private final long expiresAtMillis;
-        private final ActionBarPriority priority;
-        private final long updatedAtSequence;
-
-        public ActionMessage(Component component, String plainText, long expiresAtMillis, ActionBarPriority priority, long updatedAtSequence) {
-            this.component = component;
-            this.plainText = plainText;
-            this.expiresAtMillis = expiresAtMillis;
-            this.priority = priority;
-            this.updatedAtSequence = updatedAtSequence;
-        }
+    private record ActionMessage(Component component, String plainText, long expiresAtMillis, ActionBarPriority priority, long updatedAtSequence) {
 
         private boolean isInfinite() {
             return expiresAtMillis == INFINITE_EXPIRY;

@@ -24,7 +24,7 @@ public class ItemConsume implements Listener {
             case MATCH:
             case FFA:
             case EVENT:
-                if (item != null && item.getType() == Material.POTION && ConfigManager.getConfig().getBoolean("MATCH-SETTINGS.REMOVE-EMPTY-BOTTLE"))
+                if (item.getType() == Material.POTION && ConfigManager.getConfig().getBoolean("MATCH-SETTINGS.REMOVE-EMPTY-BOTTLE"))
                     Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> player.getInventory().remove(Material.GLASS_BOTTLE), 1L);
                 break;
         }
