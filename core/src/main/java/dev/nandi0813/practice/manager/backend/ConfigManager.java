@@ -66,6 +66,10 @@ public enum ConfigManager {
         return getBoolean("CHAT.ISOLATE-MATCH-CHAT");
     }
 
+    public static boolean isShowMatchChatToSpectators() {
+        return getBoolean("CHAT.SHOW-MATCH-CHAT-TO-SPECTATORS");
+    }
+
     public static boolean isShowPlayersInTab() {
         return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-TAB");
     }
@@ -88,10 +92,6 @@ public enum ConfigManager {
 
     public static List<String> getList(String loc) {
         return getConfig().getStringList(loc);
-    }
-
-    public static Set<String> getConfigList(String loc) {
-        return config.getConfigurationSection(loc.toUpperCase()).getKeys(false);
     }
 
     public static GUIItem getGuiItem(String loc) {

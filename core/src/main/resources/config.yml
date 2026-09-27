@@ -1,4 +1,4 @@
-VERSION: 73
+VERSION: 74
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -737,6 +737,7 @@ DIVISIONS:
 CHAT:
   SERVER-CHAT-ENABLED: true
   ISOLATE-MATCH-CHAT: true # If true, active match/FFA players only see messages from fighters in their own ongoing fight.
+  SHOW-MATCH-CHAT-TO-SPECTATORS: true # If true, spectators of a fight also see the messages of the fighters they are watching.
   PARTY-CHAT-ENABLED: true
   STAFF-CHAT:
     ENABLED: true

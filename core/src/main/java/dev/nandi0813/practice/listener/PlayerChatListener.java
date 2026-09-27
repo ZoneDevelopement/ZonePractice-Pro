@@ -205,6 +205,9 @@ public class PlayerChatListener implements Listener {
         if (match != null) {
             viewers.clear();
             viewers.addAll(match.getPlayers());
+            if (ConfigManager.isShowMatchChatToSpectators()) {
+                viewers.addAll(match.getSpectators());
+            }
             return;
         }
 
@@ -214,6 +217,9 @@ public class PlayerChatListener implements Listener {
         if (ffa != null) {
             viewers.clear();
             viewers.addAll(ffa.getPlayers().keySet());
+            if (ConfigManager.isShowMatchChatToSpectators()) {
+                viewers.addAll(ffa.getSpectators());
+            }
             return;
         }
 
