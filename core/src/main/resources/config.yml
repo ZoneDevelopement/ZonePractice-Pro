@@ -1,4 +1,4 @@
-VERSION: 75
+VERSION: 74
 
 # Mysql database setup.
 MYSQL-DATABASE:
