@@ -22,10 +22,8 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
@@ -56,7 +54,7 @@ public class FightChangeOptimized {
     // Single map replaces blockChange + tempBuildPlacedBlocks
     // Using ConcurrentHashMap to prevent ConcurrentModificationException during rollback
     @Getter
-    private final Map<Long, BlockChangeEntry> blocks = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Long, BlockChangeEntry> blocks = new ConcurrentHashMap<>();
 
     // Cached entity references for fast cleanup (no lookup needed!)
     private final List<Entity> trackedEntities = new ArrayList<>();
@@ -68,10 +66,10 @@ public class FightChangeOptimized {
     private RollbackTask rollbackTask;
 
     // Chunk tickets held only for the duration of a rollback to keep arena chunks loaded.
-    private final java.util.Set<Long> rollbackChunkTickets = new java.util.HashSet<>();
+    private final Set<Long> rollbackChunkTickets = new HashSet<>();
 
     // Fire positions tracked during the fight so rollback doesn't scan the full arena volume.
-    private final java.util.HashSet<Long> trackedFirePositions = new java.util.HashSet<>();
+    private final HashSet<Long> trackedFirePositions = new HashSet<>();
 
     /**
      * True while a rollback is in progress. Used by block spread/burn listeners to
@@ -294,7 +292,7 @@ public class FightChangeOptimized {
         return isVineLike(entry.getChangedBlock().getMaterial()) ? 1 : 0;
     }
 
-    private static java.util.Comparator<Map.Entry<Long, BlockChangeEntry>> rollbackComparator() {
+    private static Comparator<Map.Entry<Long, BlockChangeEntry>> rollbackComparator() {
         return (a, b) -> {
             int pa = rollbackPriority(a.getValue());
             int pb = rollbackPriority(b.getValue());
@@ -355,26 +353,25 @@ public class FightChangeOptimized {
         }
 
         if (blocks.isEmpty()) {
-            // Nothing to restore — still extinguish any lingering fire
-            extinguishFire();
-            rollingBack = false;
             removeRollbackChunkTickets();
-            if (onComplete != null) {
-                if (org.bukkit.Bukkit.isPrimaryThread()) {
-                    onComplete.run();
-                } else {
-                    org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(), onComplete);
-                }
+
+            if (onComplete != null && !org.bukkit.Bukkit.isPrimaryThread()) {
+                org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> finishRollback(onComplete));
+                return;
             }
+
+            finishRollback(onComplete);
             return;
         }
 
         // Quick rollback if server is shutting down
         if (!ZonePractice.getInstance().isEnabled()) {
             quickRollback();
-            rollingBack = false;
             removeRollbackChunkTickets();
+
             if (onComplete != null) onComplete.run();
+
+            rollingBack = false;
             return;
         }
 
@@ -387,6 +384,26 @@ public class FightChangeOptimized {
         // Start new rollback task
         rollbackTask = new RollbackTask(maxCheck, maxChange, onComplete);
         rollbackTask.start();
+    }
+
+    /**
+     * Closes a rollback that is already done restoring blocks.
+     * <p>
+     * The single place where a rollback releases its fire guard, and the order matters:
+     * {@code rollingBack} must stay {@code true} until {@code onComplete} has run, because
+     * {@code onComplete} is what removes the fight from the active list. While the fight is
+     * still resolvable by cuboid, a fire event would find a live fight and — seeing
+     * {@code isRollingBack() == false} — be let through. So the guard is dropped first and
+     * the arena is swept afterwards; once the fight is gone nothing can resolve an owner any
+     * more, so the flag stops mattering.
+     */
+    private void finishRollback(@Nullable Runnable onComplete) {
+        if (onComplete != null) {
+            onComplete.run();
+        }
+
+        extinguishFire();
+        rollingBack = false;
     }
 
     /**
@@ -649,33 +666,18 @@ public class FightChangeOptimized {
                     // spawned after the initial removeAllEntities() call are caught here.
                     removeAllEntities();
 
-                    // Extinguish any fire that spread during the multi-tick rollback
-                    extinguishFire();
-                    rollingBack = false;
                     removeRollbackChunkTickets();
 
-                    if (onComplete != null) {
-                        onComplete.run(); // already on main thread (runTaskTimer)
-                    }
+                    finishRollback(onComplete);
                 }
-                    /*
-                    // Log completion metrics
-                    long duration = System.currentTimeMillis() - startTime;
-                    Common.sendConsoleMMMessage(String.format(
-                            "<green>Arena rollback complete: %d blocks in %dms (%.1f blocks/ms, %d chunks unloaded)",
-                            processedBlocks, duration, (double) processedBlocks / Math.max(duration, 1), skippedUnloaded
-                    ));
-                     */
             } catch (Exception e) {
                 this.cancel();
                 isRunning = false;
-                rollingBack = false;
                 removeRollbackChunkTickets();
+
                 Common.sendConsoleMMMessage("<red>Rollback error at block " + processedBlocks + "/" + totalBlocks + ": " + e.getMessage());
 
-                if (onComplete != null) {
-                    onComplete.run();
-                }
+                finishRollback(onComplete);
             }
         }
     }

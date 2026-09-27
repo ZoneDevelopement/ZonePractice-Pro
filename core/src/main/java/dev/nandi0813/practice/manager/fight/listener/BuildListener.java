@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.fight.listener;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
@@ -13,7 +12,6 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -412,7 +410,13 @@ public class BuildListener implements Listener {
         spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(block));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    /**
+     * Tracks a block that is about to catch fire, and refuses the ignition while the arena
+     * is being restored. HIGHEST so that check still has a chance to run — at MONITOR the
+     * block change is final and the new fire source would be registered on an arena that is
+     * already being put back together.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockIgnite(BlockIgniteEvent event) {
         Block ignitedBlock = event.getBlock();
         Spectatable spectatable = getByBlock(ignitedBlock);
@@ -426,6 +430,17 @@ public class BuildListener implements Listener {
         }
 
         if (spectatable == null || !spectatable.isBuild()) {
+            return;
+        }
+
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+
+        if (fightChange == null) {
+            return;
+        }
+
+        if (fightChange.isRollingBack()) {
+            event.setCancelled(true);
             return;
         }
 
@@ -454,12 +469,18 @@ public class BuildListener implements Listener {
             return;
         }
 
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+
+        if (fightChange.isRollingBack()) {
+            return;
+        }
+
         Block target = event.getClickedBlock().getRelative(event.getBlockFace());
         if (!spectatable.getCuboid().contains(target.getLocation())) {
             return;
         }
 
-        spectatable.getFightChange().trackFirePosition(target);
+        fightChange.trackFirePosition(target);
     }
 
     /**
@@ -497,7 +518,6 @@ public class BuildListener implements Listener {
     }
 
     /**
-            trackGravityBlocksAbove(block, spectatable);
      * Core explosion handler shared by {@link EntityExplodeEvent} and
      * (on modern) {@code BlockExplodeEvent}.
      * <ul>
@@ -937,6 +957,14 @@ public class BuildListener implements Listener {
     }
 
 
+    /**
+     * Tracks blocks that appear through spreading (fire, mushrooms, vines, etc.).
+     * <p>
+     * Fire is deliberately not recorded as a block change: by the time this runs the block is
+     * already {@code FIRE}, so a {@link ChangedBlock} taken from it would store {@code FIRE}
+     * as the original material and the rollback would put the fire back instead of clearing
+     * it. It is tracked as a fire position, which the arena sweep turns into air.
+     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockSpread(BlockSpreadEvent e) {
         Block source = e.getSource();
@@ -955,21 +983,31 @@ public class BuildListener implements Listener {
             if (spectatable == null) return;
         }
 
-        if (!spectatable.isBuild()) return;
+        if (!spectatable.isBuild()) {
+            return;
+        }
 
-        // Cancel fire spread during rollback to prevent fire from re-igniting
-        // freshly-restored flammable blocks while the multi-tick rollback is in progress.
-        if (spectatable.getFightChange() != null && spectatable.getFightChange().isRollingBack()) {
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+
+        if (fightChange == null) {
+            return;
+        }
+
+        if (fightChange.isRollingBack()) {
             e.setCancelled(true);
             return;
         }
 
-        final Spectatable finalSpectatable = spectatable;
-        final Block newBlock = e.getNewState().getBlock();
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            if (BlockUtil.hasMetadata(newBlock, PLACED_IN_FIGHT)) return;
-            tagAndTrack(newBlock, finalSpectatable);
-        });
+        Block newBlock = e.getNewState().getBlock();
+
+        if (isFireMaterial(e.getNewState().getType())) {
+            trackFireIfInsideArena(spectatable, newBlock);
+            return;
+        }
+
+        if (!BlockUtil.hasMetadata(newBlock, PLACED_IN_FIGHT)) {
+            tagAndTrack(newBlock, spectatable);
+        }
     }
 
 
@@ -1035,24 +1073,18 @@ public class BuildListener implements Listener {
             spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(block));
         }
 
-        // Track adjacent fire blocks so rollback removes the fire that caused/surrounds the burn.
-        // Without this, restoring the burned block leaves fire sitting on top of it.
+        // Track the fire around the burned block, so it does not survive the rollback and
+        // re-ignite the block that was just restored. Synchronous on purpose: a delayed
+        // check could land after the rollback and re-register fire on a clean arena.
         trackAdjacentFire(block, spectatable);
-
-        // After the burn event, the burned block may be replaced with fire.
-        // Schedule a 1-tick delayed check to track it if so.
-        final Spectatable finalSpectatable = spectatable;
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            String typeName = block.getType().name();
-            if ((typeName.equals("FIRE") || typeName.equals("SOUL_FIRE")) && !BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) {
-                tagAndTrack(block, finalSpectatable);
-            }
-        });
     }
 
     /**
-     * Checks all six faces around a block for fire (FIRE / SOUL_FIRE) and tracks
-     * any untracked fire blocks for rollback so they are removed when the arena resets.
+     * Tracks every fire block (FIRE / SOUL_FIRE) touching {@code center} so it is put out
+     * when the arena resets.
+     * <p>
+     * These blocks are fire already, so they must never go through {@code addBlockChange} or
+     * {@link #tagAndTrack(Block, Spectatable)} — see {@link #onBlockSpread(BlockSpreadEvent)}.
      */
     private void trackAdjacentFire(Block center, Spectatable spectatable) {
         final Block[] adjacent = {
@@ -1065,14 +1097,10 @@ public class BuildListener implements Listener {
         };
 
         for (Block adj : adjacent) {
-            String typeName = adj.getType().name();
-            if (!typeName.equals("FIRE") && !typeName.equals("SOUL_FIRE")) continue;
+            if (!isFireMaterial(adj.getType())) continue;
             if (BlockUtil.hasMetadata(adj, PLACED_IN_FIGHT)) continue;
 
-            tagAndTrack(adj, spectatable);
-            if (spectatable.getFightChange() != null) {
-                spectatable.getFightChange().trackFirePosition(adj);
-            }
+            trackFireIfInsideArena(spectatable, adj);
         }
     }
 
