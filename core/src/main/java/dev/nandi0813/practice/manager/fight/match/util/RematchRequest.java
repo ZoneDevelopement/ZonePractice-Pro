@@ -74,6 +74,22 @@ public class RematchRequest {
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
 
         if (isRequested) {
+            if (targetProfile.isParty()) {
+                Common.sendMMMessage(sender, LanguageManager.getString("MATCH.REMATCH-REQUEST.CANT-SEND-ANYMORE").replace("%target%", target.getName()));
+                return;
+            }
+
+            List<DuelRequest> requests = DuelManager.getInstance().getRequests().get(sender);
+
+            if (requests != null) {
+                for (DuelRequest request : requests) {
+                    if (!request.getSender().equals(target)) continue;
+
+                    request.acceptRequest();
+                    return;
+                }
+            }
+
             Common.sendMMMessage(sender, LanguageManager.getString("MATCH.REMATCH-REQUEST.ALREADY-SENT"));
             return;
         }
