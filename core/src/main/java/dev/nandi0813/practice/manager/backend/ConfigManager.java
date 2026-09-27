@@ -70,6 +70,14 @@ public enum ConfigManager {
         return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-TAB");
     }
 
+    public static boolean isShowSpectatorsInTab() {
+        return getBoolean("MATCH-SETTINGS.SHOW-SPECTATORS-IN-TAB");
+    }
+
+    public static String getSpectatorTabPrefix() {
+        return getString("MATCH-SETTINGS.SPECTATOR-TAB-PREFIX");
+    }
+
     public static int getInt(String loc) {
         return getConfig().getInt(loc);
     }
