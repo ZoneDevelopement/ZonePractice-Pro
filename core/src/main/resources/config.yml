@@ -755,7 +755,9 @@ DIVISIONS:
 CHAT:
   SERVER-CHAT-ENABLED: true
   ISOLATE-MATCH-CHAT: true # If true, active match/FFA players only see messages from fighters in their own ongoing fight.
-  PARTY-CHAT-ENABLED: true
+  PARTY-CHAT:
+    ENABLED: true
+    SHORTCUT: "@" # Prefix a message with this symbol to send it to your party instead of the server, like @hello world. Set to "" or false to disable the shortcut, then only /party chat <message> works.
   STAFF-CHAT:
     ENABLED: true
     SHORTCUT: true # If true, you can use send message like #hello world instead of enabling staff chat each time.

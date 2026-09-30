@@ -66,6 +66,14 @@ public enum ConfigManager {
         return getBoolean("CHAT.ISOLATE-MATCH-CHAT");
     }
 
+    public static boolean isPartyChatEnabled() {
+        return getBoolean("CHAT.PARTY-CHAT.ENABLED");
+    }
+
+    public static String getPartyChatShortcut() {
+        return getString("CHAT.PARTY-CHAT.SHORTCUT");
+    }
+
     public static boolean isShowPlayersInTab() {
         return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-TAB");
     }
