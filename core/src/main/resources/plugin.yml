@@ -187,6 +187,7 @@ permissions:
       zpp.settings.open: true
       zpp.bypass.cooldown: false
       zpp.settings.duelrequest: true
+      zpp.settings.autoqueue: true
       zpp.settings.scoreboard: true
       zpp.settings.privatemessage: true
       zpp.settings.partyinvite: true
@@ -199,6 +200,8 @@ permissions:
     default: true
   zpp.settings.duelrequest:
     description: Toggle duel requests.
+  zpp.settings.autoqueue:
+    description: Toggle auto-queue after a match ends.
   zpp.settings.scoreboard:
     description: Toggle the scoreboard.
   zpp.settings.privatemessage:
@@ -248,6 +251,8 @@ permissions:
     description: Spectate menu use.
   zpp.spectate.random:
     description: Spectate random match.
+  zpp.spectate.targets:
+    description: Open the fighter list and teleport to a single fighter while spectating.
   zpp.statistics:
     default: true
   zpp.statistics.other:
@@ -288,6 +293,10 @@ permissions:
     description: Change party player limit.
   zpp.party.public:
     description: Change party status to public.
+  zpp.party.view:
+    description: View public parties.
+  zpp.party.joinpublic:
+    description: Join a public party without an invite.
   zpp.party.broadcast:
     description: Broadcast the party, if it public.
   zpp.party.allinvite:

@@ -1,4 +1,4 @@
-VERSION: 39
+VERSION: 45
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -65,6 +65,12 @@ GUIS:
         LORE:
           - ""
           - "<green>Click here to select <yellow>%ladder%<green>."
+        PAGE-LEFT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
+        PAGE-RIGHT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
     DUEL-ROUND-SELECTOR:
       TITLE: "<dark_gray>Select the amount of rounds"
       ICONS:
@@ -562,6 +568,94 @@ GUIS:
               - ""
               - "<white><bold>Click here <white>to duel this party."
               - "<gray><st>------------------------"
+    PUBLIC-PARTIES:
+      TITLE: "<dark_gray>Public Parties - Page %page%"
+      ICONS:
+        FILLER-ITEM:
+          MATERIAL: BLACK_STAINED_GLASS_PANE
+        PAGE-LEFT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
+        PAGE-RIGHT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
+        PARTY-ITEM:
+          NAME: "<green>%leader%'s Party <gray>(<white>%partySize%<gray>/<white>%maxPartySize%<gray>)"
+          LORE:
+            MEMBER-FORMAT: " <gray>- <aqua>%player%"
+            LORE:
+              - "<gray><st>------------------------"
+              - "%members%"
+              - ""
+              - "<gray>Players: <white>%size%<gray>/<white>%maxsize%"
+              - ""
+              - "<green><bold>Click here <green>to join this party."
+              - "<gray><st>------------------------"
+    PARTY-SPLIT:
+      TITLE: "<dark_gray>Party Split"
+      ICONS:
+        FILLER-ITEM:
+          MATERIAL: BLACK_STAINED_GLASS_PANE
+        PLAYER-ITEM:
+          UNASSIGNED:
+            NAME: "<white>%player%"
+            LORE:
+              - "<dark_gray><st>------------------------"
+              - "<gray>Team: <white>Not selected"
+              - ""
+              - "<blue><bold>LEFT-CLICK <blue>to assign to the Blue team."
+              - "<red><bold>RIGHT-CLICK <red>to assign to the Red team."
+              - "<dark_gray><st>------------------------"
+          BLUE:
+            NAME: "<aqua>%player%"
+            LORE:
+              - "<dark_gray><st>------------------------"
+              - "<gray>Team: <blue>Blue"
+              - ""
+              - "<red><bold>RIGHT-CLICK <red>to move to the Red team."
+              - "<dark_gray><st>------------------------"
+          RED:
+            NAME: "<red>%player%"
+            LORE:
+              - "<dark_gray><st>------------------------"
+              - "<gray>Team: <red>Red"
+              - ""
+              - "<blue><bold>LEFT-CLICK <blue>to move to the Blue team."
+              - "<dark_gray><st>------------------------"
+        RANDOM-SPLIT:
+          NAME: "<yellow>Random Split"
+          MATERIAL: NAME_TAG
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Randomly assigns every player"
+            - "<gray>to a team."
+            - ""
+            - "<yellow><bold>Click here <gray>to randomize."
+            - "<dark_gray><st>------------------------"
+        START-MATCH:
+          NAME: "<green><bold>Start Match"
+          MATERIAL: EMERALD
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Starts the match with the"
+            - "<gray>current team assignments."
+            - ""
+            - "<green><bold>Click here <green>to start."
+            - "<dark_gray><st>------------------------"
+        TEAM-SETUP:
+          NAME: "<aqua><bold>Setup Teams"
+          MATERIAL: WRITABLE_BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Opens the team setup to"
+            - "<gray>assign players to the"
+            - "<blue>Blue <gray>and <red>Red <gray>teams."
+            - ""
+            - "<aqua><bold>Click here <gray>to continue."
+            - "<dark_gray><st>------------------------"
+        BACK-TO-SELECTOR:
+          NAME: "<red><bold>Back"
+          MATERIAL: ARROW
   FFA:
     ARENA-SELECTOR:
       TITLE: "<dark_gray>Select an <gold>FFA Arena"
@@ -656,6 +750,31 @@ GUIS:
             - ""
             - " <gray><bold>► <gray>Allow other players to duel you."
             - " <red><bold>► <gray>Don't allow other players to duel you."
+            - "<dark_gray><st>--------------------------------"
+      AUTO-QUEUE:
+        ENABLED:
+          NAME: "<aqua>Toggle Auto-Queue"
+          MATERIAL: GOLDEN_SWORD
+          LORE:
+            - "<dark_gray><st>--------------------------------"
+            - "<gray>If enabled, you will be"
+            - "<gray>automatically re-queued into"
+            - "<gray>the same ladder after a match."
+            - ""
+            - " <green><bold>► <gray>Auto-queue after matches."
+            - " <gray><bold>► <gray>Return to the lobby after matches."
+            - "<dark_gray><st>--------------------------------"
+        DISABLED:
+          NAME: "<aqua>Toggle Auto-Queue"
+          MATERIAL: GOLDEN_SWORD
+          LORE:
+            - "<dark_gray><st>--------------------------------"
+            - "<gray>If enabled, you will be"
+            - "<gray>automatically re-queued into"
+            - "<gray>the same ladder after a match."
+            - ""
+            - " <gray><bold>► <gray>Auto-queue after matches."
+            - " <red><bold>► <gray>Return to the lobby after matches."
             - "<dark_gray><st>--------------------------------"
       SIDEBAR:
         ENABLED:
@@ -947,6 +1066,12 @@ GUIS:
             - "<gray>Click here to restart all"
             - "<gray>the player's ladder statistics."
             - "<dark_gray><st>------------------------"
+        PAGE-LEFT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
+        PAGE-RIGHT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
         LADDER:
           NULL-STAT: "<red>N/A"
           UNRANKED-LADDER-STATS:
@@ -1000,6 +1125,12 @@ GUIS:
             - "<gray>Click here to select"
             - "<gray>arena %arena%<gray>."
             - "<dark_gray><st>------------------------"
+        PAGE-LEFT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
+        PAGE-RIGHT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
     LADDER-SELECTOR:
       TITLE: "%matchType% <dark_gray>- Kit"
       ICONS:
@@ -1020,6 +1151,12 @@ GUIS:
             - "<gray>Click here to play"
             - "<gray>with your own custom kit."
             - "<dark_gray><st>------------------------"
+        PAGE-LEFT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
+        PAGE-RIGHT:
+          NAME: "<gold>Go to Page %page%"
+          MATERIAL: ARROW
   EVENT-HOST: # You can set each event icon in the game.
     TITLE: "<dark_red>Host Event"
   BRACKETS-KIT-SELECTOR:
@@ -1466,6 +1603,17 @@ GUIS:
           - "<yellow>Spectators: <white>%spectators%"
           - ""
           - "<green>» Click to spectate «"
+  SPECTATOR-TARGETS:
+    TITLE: "<dark_gray>Fighters"
+    ICONS:
+      TARGET-ITEM:
+        NAME: "<yellow>%player%"
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Team: <white>%team%"
+          - "<gray>Health: <white>%health%"
+          - ""
+          - "<green>» Click to teleport «"
   SETUP:
     HUB:
       TITLE: "<red>Server Manager"
@@ -1660,6 +1808,27 @@ GUIS:
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable <gray>the"
                 - "<dark_green>re-kit after kill <gray>in the arena."
+          ALLOW-DROP-ITEMS:
+            ENABLED:
+              NAME: "<gray>Allow Drop Items: <green>Enabled"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<yellow>Players can drop items"
+                - "<yellow>from their inventory."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable <gray>the"
+                - "<dark_green>allow drop items <gray>in the arena."
+            DISABLED:
+              NAME: "<gray>Allow Drop Items: <red>Disabled"
+              MATERIAL: RED_STAINED_GLASS_PANE
+              LORE:
+                - ""
+                - "<yellow>Players can drop items"
+                - "<yellow>from their inventory."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable <gray>the"
+                - "<dark_green>allow drop items <gray>in the arena."
           HEALTH-RESET-ON-KILL:
             ENABLED:
               NAME: "<gray>Health Reset On Kill: <green>Enabled"
@@ -1726,6 +1895,12 @@ GUIS:
         ICONS:
           BACK-TO:
             NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
             MATERIAL: ARROW
           LADDER-ICONS:
             ASSIGNED:
@@ -2000,6 +2175,12 @@ GUIS:
         ICONS:
           BACK-TO:
             NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
             MATERIAL: ARROW
           LADDER-ICONS:
             ASSIGNED:
@@ -2938,6 +3119,12 @@ GUIS:
               - ""
               - "<aqua><bold>LEFT-CLICK <aqua>to open hologram settings."
               - "<green><bold>RIGHT-CLICK <green>to teleport to the hologram."
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
       HOLOGRAM-MAIN:
         TITLE: "<dark_blue>%hologram% <dark_gray>- Hologram"
         ICONS:
@@ -3016,6 +3203,12 @@ GUIS:
               - "<gray>This ladder is <red>disabled<gray>."
               - ""
               - "<yellow>Click here <gray>to <green>enable<gray>."
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
     SERVER:
       SERVER-MANAGER:
         TITLE: "<dark_gray>Server Manager"

@@ -39,6 +39,9 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                 case "accept":
                     PartyAcceptArg.AcceptCommand(player, label, args);
                     break;
+                case "chat":
+                    PartyChatArg.ChatCommand(player, label, args);
+                    break;
                 case "disband":
                     PartyDisbandArg.DisbandCommand(player, label, args);
                     break;
@@ -50,6 +53,9 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                     break;
                 case "join":
                     PartyJoinArg.JoinCommand(player, label, args);
+                    break;
+                case "public":
+                    PartyPublicArg.PublicCommand(player);
                     break;
                 case "create":
                     PartyManager.getInstance().createParty(player);
@@ -91,9 +97,11 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                     arguments.add("invite");
 
                 arguments.add("leave");
+                arguments.add("chat");
             } else {
                 arguments.add("create");
                 arguments.add("join");
+                arguments.add("public");
                 arguments.add("accept");
             }
 

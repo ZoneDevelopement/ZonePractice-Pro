@@ -39,8 +39,10 @@ public enum GUIType {
     Queue_CustomKitHostSelector,
 
     Party_OtherParties,
+    Party_PublicParties,
     Party_Events,
     Party_Settings,
+    Party_Split,
 
     Profile_Settings,
     Profile_Setup,
@@ -54,6 +56,7 @@ public enum GUIType {
     Event_BracketsKitSelector,
 
     Spectator_Menu,
+    Spectator_Targets,
 
     // Custom ladders
     CustomLadder_EditorMenu,

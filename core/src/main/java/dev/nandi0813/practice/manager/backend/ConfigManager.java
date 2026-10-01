@@ -58,16 +58,32 @@ public enum ConfigManager {
         return getConfig().getBoolean(loc);
     }
 
+    public static boolean getBoolean(String loc, boolean def) {
+        return getConfig().getBoolean(loc, def);
+    }
+
     public static boolean isMatchChatIsolated() {
         return getBoolean("CHAT.ISOLATE-MATCH-CHAT");
     }
 
-    public static boolean isShowMatchPlayersInTab() {
+    public static boolean isPartyChatEnabled() {
+        return getBoolean("CHAT.PARTY-CHAT.ENABLED");
+    }
+
+    public static String getPartyChatShortcut() {
+        return getString("CHAT.PARTY-CHAT.SHORTCUT");
+    }
+
+    public static boolean isShowPlayersInTab() {
         return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-TAB");
     }
 
-    public static boolean isShowLobbyPlayersInMatch() {
-        return getBoolean("MATCH-SETTINGS.SHOW-LOBBY-PLAYERS-IN-MATCH");
+    public static boolean isShowSpectatorsInTab() {
+        return getBoolean("MATCH-SETTINGS.SHOW-SPECTATORS-IN-TAB");
+    }
+
+    public static String getSpectatorTabPrefix() {
+        return getString("MATCH-SETTINGS.SPECTATOR-TAB-PREFIX");
     }
 
     public static int getInt(String loc) {

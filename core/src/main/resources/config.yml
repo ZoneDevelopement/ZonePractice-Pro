@@ -1,4 +1,4 @@
-VERSION: 71
+VERSION: 74
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -141,11 +141,11 @@ QUEUE:
     ELO-SYSTEM:
       MODE: SKILL # Options: SKILL (rating-based formula, default), RANDOM (fixed random interval from ELO-CHANGE).
       K-FACTOR: 32 # Only used in SKILL mode. The maximum base Elo points at stake in a single match (FIDE standard is 32).
-                   # Higher values make ratings move faster after each match; lower values keep ratings more stable. Recommended range: 16-40.
+      # Higher values make ratings move faster after each match; lower values keep ratings more stable. Recommended range: 16-40.
       MAX-CHANGE: 25 # Hard cap on the absolute Elo points a player can gain OR lose in a single ranked match (applies to both modes).
-                     # In SKILL mode the formula never exceeds K-FACTOR, so setting MAX-CHANGE below K-FACTOR (e.g. 15) adds a stricter
-                     # guard against extreme rating swings and Elo farming. In RANDOM mode it caps the upper bound of ELO-CHANGE.
-                     # Set to 0 to disable the cap.
+        # In SKILL mode the formula never exceeds K-FACTOR, so setting MAX-CHANGE below K-FACTOR (e.g. 15) adds a stricter
+        # guard against extreme rating swings and Elo farming. In RANDOM mode it caps the upper bound of ELO-CHANGE.
+      # Set to 0 to disable the cap.
     MAX-PING: 300 # Maximum ping a player can join a ranked queue.
     SELECTOR-GUI:
       SHOW-DISABLED-LADDERS: true
@@ -230,8 +230,9 @@ AUTO-SAVE:
 #
 # Match settings
 MATCH-SETTINGS:
-  SHOW-PLAYERS-IN-TAB: false # If true, players currently in a match/FFA/event remain visible in the tab list for lobby players (otherwise they are hidden).
-  SHOW-LOBBY-PLAYERS-IN-MATCH: false # If true, players in a match/FFA/event can see the players in the lobby (otherwise lobby players are hidden from them).
+  SHOW-PLAYERS-IN-TAB: false # If true, all online players remain visible in the tab list even when their entities are hidden.
+  SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
+  SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
   TEAMS:
     TEAM1:
       NAME: "<blue>[B]"
@@ -284,6 +285,9 @@ MATCH-SETTINGS:
     REMOVE-AFTER: 60 # After the seconds, the players won't be able to open their match statistics.
   TITLE:
     START-COUNTDOWN-FROM: 5
+  MATCH-FOUND:
+    ICON-ANIMATION: false # If true, when a match is found while queueing, the ladder's icon is briefly shown to both players with the totem-of-undying animation.
+    ICON-ANIMATION-DELAY: 40 # Ticks before players are teleported after the animation starts.
   HEALTH-BELOW-NAME:
     SATURATED-HEART-INDICATOR: true # If true, the below-name heart icon turns yellow when the player is saturated.
     DECIMAL-HEART-INDICATOR:
@@ -292,6 +296,10 @@ MATCH-SETTINGS:
     LOW-HEALTH-THRESHOLD: 4.0
     SCALE: 20 # The scale setting defines the health display range between 10 and 100 with a default value of 20.
     SYMBOL: "♥" # The symbol displayed after the health value in the below-name display.
+    TEXT-SHADOW: true # If true, a drop shadow is drawn behind the above-head nametag.
+    BACKGROUND: 0 # Background of the above-head nametag as an ARGB value, 0 for none.
+    TOP-LINE: "" # Line drawn above the nametag, supports PlaceholderAPI placeholders.
+    BOTTOM-LINE: "" # Line drawn below the nametag, supports PlaceholderAPI placeholders.
   BUILD-LIMIT-DEFAULT: 4 # Counts from the first players positions Y level. You can set a unique number for this for every arena, then it will consider where you are standing.
   AFTER-COUNTDOWN: 3 # After the match is over this countdown start, and when it's over, the players teleport back to the lobby.
   ROLLBACK:
@@ -384,6 +392,8 @@ MATCH-SETTINGS:
   REMATCH: # Players get an item in their lobby inventory after duels, so they can easily request a rematch.
     ENABLED: true
     EXPIRE-TIME: 20 # sec
+  AUTO-QUEUE: # When enabled, players who turned on the Auto-Queue setting are automatically re-queued into the same ladder and weight class after their duel ends.
+    ENABLED: true
   KIT-ITEMS:
     DEFAULT-KIT:
       NAME: "<yellow><bold>Default Kit"
@@ -406,12 +416,19 @@ MATCH-SETTINGS:
 #
 # FFA settings
 FFA:
+  NAMETAG:
+    TEXT-SHADOW: false # If true, a drop shadow is drawn behind FFA players' nametags.
+    BACKGROUND: 0 # Background of FFA players' nametags as an ARGB value, 0 for none.
+    TOP-LINE: "" # Line drawn above FFA players' nametags, supports PlaceholderAPI placeholders.
+    BOTTOM-LINE: "" # Line drawn below FFA players' nametags, supports PlaceholderAPI placeholders.
   ROLLBACK:
     SECONDS: 300 # After the seconds, the arena will be reseted back to its original state (only on build arenas).
+    TELEPORT-TO-SPAWN: false # If true, players are teleported back to the arena's spawn points once the reset has finished.
   HEALTH-RESET-ON-KILL: false # Default for newly created FFA arenas. If enabled, killers are fully healed on kill.
   HEALTH-BELOW-NAME: false # Default for newly created FFA arenas. If enabled, players see heart indicators below names.
   DISPLAY-ARROW-HIT-HEALTH: true # If true, the player will see the health of the player they hit.
   ALLOW-DESTROYABLE-BLOCK: true # If true, player can destroy the fixed blocks in the arena that their ladder has.
+  ALLOW-DROP-ITEMS: false # Default for newly created FFA arenas. If true, players can drop items from their inventory.
   CUSTOM-KIT-SELECTION-TIME: 10 # In seconds. Only applies to players with custom kits. If a player doesn't select a custom kit within this time, the default kit is applied (prevents staying invincible forever).
   COMBAT-LOG:
     ENABLED: true # If true, combat log is enabled for FFA (tagging players in combat).
@@ -421,6 +438,7 @@ FFA:
     COUNT-AS-KILL-ON-QUIT: true # If true, disconnecting while in combat counts as a kill for their opponent.
     ACTION-BAR: true # If true, shows a countdown action bar while the player is in combat.
     ACTION-BAR-MSG: "<red><bold>In Combat: <yellow><bold>%remaining%s"
+    CLEAR-ON-KILL: false # If true, killing a player clears the killer's "in combat" status.
 #
 # Spectator settings
 SPECTATOR-SETTINGS:
@@ -705,6 +723,10 @@ PLAYER:
     VALIDATION-PATTERN: "^[a-zA-Z0-9_]{3,16}$"
   LOBBY-NAMETAG:
     ENABLED: true
+    TEXT-SHADOW: false # If true, a drop shadow is drawn behind lobby players' nametags.
+    BACKGROUND: 0 # Background of lobby players' nametags as an ARGB value, 0 for none.
+    TOP-LINE: "" # Line drawn above lobby players' nametags, supports PlaceholderAPI placeholders.
+    BOTTOM-LINE: "" # Line drawn below lobby players' nametags, supports PlaceholderAPI placeholders.
   NAMETAG-MANAGEMENT:
     ENABLED: true # If false, ZonePractice will not manage nametags (above-head prefix/suffix/color) or the tab-list at all.
   JOIN-TELEPORT-LOBBY: true # If true, the player will be teleported to the lobby when they join the server.
@@ -713,6 +735,7 @@ PLAYER:
     ENABLED: true # If enabled, the player's chat will be formatted by their group. It is only viable if "SERVER-CHAT" is also enabled.
   DEFAULT-SETTINGS:
     DUELREQUEST: true
+    AUTOQUEUE: false
     SIDEBAR: true
     HIDEPLAYERS: false
     PARTYINVITES: true
@@ -732,7 +755,9 @@ DIVISIONS:
 CHAT:
   SERVER-CHAT-ENABLED: true
   ISOLATE-MATCH-CHAT: true # If true, active match/FFA players only see messages from fighters in their own ongoing fight.
-  PARTY-CHAT-ENABLED: true
+  PARTY-CHAT:
+    ENABLED: true
+    SHORTCUT: "@" # Prefix a message with this symbol to send it to your party instead of the server, like @hello world. Set to "" or false to disable the shortcut, then only /party chat <message> works.
   STAFF-CHAT:
     ENABLED: true
     SHORTCUT: true # If true, you can use send message like #hello world instead of enabling staff chat each time.

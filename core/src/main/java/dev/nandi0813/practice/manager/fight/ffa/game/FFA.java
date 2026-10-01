@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
@@ -63,7 +64,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
     private boolean open;
 
-    /** Tracks the last player that dealt damage to another player, for void-kill attribution. */
+    // Last player to damage this player (used for void kill credit)
     private final LastAttackerTracker lastAttackerTracker = new LastAttackerTracker();
 
     public FFA(FFAArena arena) {
@@ -88,7 +89,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         this.open = true;
 
         if (this.build) {
-            this.buildRollback = new BuildRollback(new FightChangeOptimized(this), this::teleportStuckPlayersAfterRollback);
+            this.buildRollback = new BuildRollback(new FightChangeOptimized(this), this::handleRollbackComplete);
             this.buildRollback.begin();
         }
 
@@ -129,7 +130,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         players.put(player, ladder);
 
-        // A player who joins an FFA while in a party must leave that party, so that
+        // A player who joins an FFA while at a party must leave that party, so that
         // they are not pulled into the party's game when it starts (which would
         // otherwise kill them and leave them in an inconsistent flight state).
         Party party = PartyManager.getInstance().getParty(player);
@@ -144,7 +145,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         // Hide the spectators
         for (Player spectator : this.spectators) {
-            PlayerHider.getInstance().hidePlayer(player, spectator, false);
+            PlayerHider.getInstance().hidePlayer(player, spectator);
             PlayerHider.getInstance().showPlayer(spectator, player);
         }
 
@@ -168,6 +169,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         dev.nandi0813.practice.manager.fight.util.PlayerUtil.setAttackSpeed(player, ladder.getAttackCooldownModifier());
 
         ProfileManager.getInstance().getProfile(player).setStatus(ProfileStatus.FFA);
+        NametagManager.getInstance().updateNametag(player);
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
 
@@ -271,6 +273,10 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
             if (arena.isHealthResetOnKill()) {
                 applyHealthResetOnKill(killer);
+            }
+
+            if (CombatLogUtil.getInstance().isClearOnKill()) {
+                this.clearFfaCombat(killer);
             }
         }
 
@@ -405,7 +411,9 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         SidebarManager.getInstance().updatePlayerSidebar(attacker);
 
         // Clear the attacker's combat tag now that the fight is over.
-        this.clearFfaCombat(attacker);
+        if (CombatLogUtil.getInstance().isClearOnKill()) {
+            this.clearFfaCombat(attacker);
+        }
 
         this.sendMessage(LanguageManager.getString("FIGHT.DEATH-MESSAGES.COMBAT-LOG-QUIT")
                 .replace("%player%", player.getName())
@@ -430,6 +438,23 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
     public void sendMessage(String message, boolean spectator) {
         Common.sendMessage(players.keySet(), spectators, message, spectator);
+    }
+
+    private void handleRollbackComplete() {
+        if (!this.open || !this.build) {
+            return;
+        }
+
+        if (ConfigManager.getBoolean("FFA.ROLLBACK.TELEPORT-TO-SPAWN")) {
+            for (Player player : new ArrayList<>(this.players.keySet())) {
+                if (player == null || !player.isOnline()) {
+                    continue;
+                }
+                teleportPlayer(player);
+            }
+        }
+
+        teleportStuckPlayersAfterRollback();
     }
 
     private void teleportStuckPlayersAfterRollback() {
@@ -504,15 +529,15 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         // Hide spectator from players.
         for (Player eventPlayer : this.players.keySet()) {
-            PlayerHider.getInstance().hidePlayer(eventPlayer, player, false);
+            PlayerHider.getInstance().hidePlayer(eventPlayer, player);
             PlayerHider.getInstance().showPlayer(player, eventPlayer);
         }
 
         // Hide spectators from each other.
         for (Player eventSpectator : this.spectators) {
             if (!eventSpectator.equals(player)) {
-                PlayerHider.getInstance().hidePlayer(eventSpectator, player, false);
-                PlayerHider.getInstance().hidePlayer(player, eventSpectator, false);
+                PlayerHider.getInstance().hidePlayer(eventSpectator, player);
+                PlayerHider.getInstance().hidePlayer(player, eventSpectator);
             }
         }
 
