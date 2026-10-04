@@ -174,7 +174,7 @@ public class PlayerHider implements Listener {
             if (player == online) continue;
 
             if (profile.isHideSpectators())
-                hidePlayer(player, online);
+                hidePlayer(player, online, false);
 
             if (ProfileManager.getInstance().getProfile(online).isHidePlayers())
                 hidePlayer(online, player);
@@ -203,7 +203,7 @@ public class PlayerHider implements Listener {
         // Hide other players.
         if (match instanceof Match) {
             for (Player hide : MatchManager.getInstance().getHidePlayers((Match) match)) {
-                this.hidePlayer(player, hide);
+                this.hidePlayer(player, hide, false);
             }
         }
     }
@@ -321,15 +321,34 @@ public class PlayerHider implements Listener {
 
 
     public void hidePlayer(Player observer, Player target) {
-        boolean showPlayersInTab = ConfigManager.isShowPlayersInTab();
+        hidePlayer(observer, target, ConfigManager.isShowPlayersInLobbyTab() && isLobbyPlayer(observer));
+    }
+
+    public void hidePlayer(Player observer, Player target, boolean keepInLobbyTab) {
+        boolean inLobby = keepInLobbyTab && ConfigManager.isShowPlayersInLobbyTab();
+        boolean showPlayersInTab = ConfigManager.isShowPlayersInTab() || inLobby;
 
         observer.hidePlayer(ZonePractice.getInstance(), target);
 
         if (showPlayersInTab) {
-            showTabEntry(observer, target);
+            showTabEntry(observer, target, inLobby ? NametagManager.getInstance().getTabListName(target) : null);
         } else {
             removeTabEntry(observer, target);
         }
+    }
+
+    private boolean isLobbyPlayer(Player player) {
+        if (ServerManager.getInstance().getInWorld().get(player) != WorldEnum.LOBBY) return false;
+
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return false;
+
+        ProfileStatus status = profile.getStatus();
+        return status == ProfileStatus.LOBBY
+                || status == ProfileStatus.QUEUE
+                || status == ProfileStatus.EDITOR
+                || status == ProfileStatus.CUSTOM_EDITOR
+                || status == ProfileStatus.STAFF_MODE;
     }
 
     /**

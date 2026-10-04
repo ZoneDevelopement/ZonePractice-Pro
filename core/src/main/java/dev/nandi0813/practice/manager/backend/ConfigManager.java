@@ -66,6 +66,10 @@ public enum ConfigManager {
         return getBoolean("CHAT.ISOLATE-MATCH-CHAT");
     }
 
+    public static boolean isShowMatchChatToSpectators() {
+        return getBoolean("CHAT.SHOW-MATCH-CHAT-TO-SPECTATORS", true);
+    }
+
     public static boolean isPartyChatEnabled() {
         return getBoolean("CHAT.PARTY-CHAT.ENABLED");
     }
@@ -76,6 +80,10 @@ public enum ConfigManager {
 
     public static boolean isShowPlayersInTab() {
         return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-TAB");
+    }
+
+    public static boolean isShowPlayersInLobbyTab() {
+        return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-LOBBY-TAB");
     }
 
     public static boolean isShowSpectatorsInTab() {
@@ -96,6 +104,10 @@ public enum ConfigManager {
 
     public static double getDouble(String loc) {
         return getConfig().getDouble(loc);
+    }
+
+    public static double getDouble(String loc, double def) {
+        return getConfig().getDouble(loc, def);
     }
 
     public static Set<String> getConfigSectionKeys(String loc) {

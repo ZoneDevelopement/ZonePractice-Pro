@@ -147,7 +147,7 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
 
             for (Player online : Bukkit.getOnlinePlayers()) {
                 if (!this.players.contains(online)) {
-                    PlayerHider.getInstance().hidePlayer(player, online);
+                    PlayerHider.getInstance().hidePlayer(player, online, false);
                     PlayerHider.getInstance().hidePlayer(online, player);
                 }
             }

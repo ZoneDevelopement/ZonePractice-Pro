@@ -47,12 +47,16 @@ public class PlayerChatListener implements Listener {
 
         // Party chat
         String partyChatShortcut = ConfigManager.getPartyChatShortcut();
+        boolean partyChatShortcutUsed = !partyChatShortcut.isEmpty() && rawMessage.startsWith(partyChatShortcut);
 
         if (ConfigManager.isPartyChatEnabled()
-                && !partyChatShortcut.isEmpty()
                 && profile.isParty()
                 && party != null
-                && rawMessage.startsWith(partyChatShortcut)) {
+                && (partyChatShortcutUsed || profile.isPartyChat())) {
+
+            String partyChatMessage = partyChatShortcutUsed
+                    ? rawMessage.substring(partyChatShortcut.length())
+                    : rawMessage;
 
             if (party.canUsePartyChat(player)) {
 
@@ -60,7 +64,7 @@ public class PlayerChatListener implements Listener {
 
                 applyRenderer(
                         e,
-                        Component.text(rawMessage.substring(partyChatShortcut.length())),
+                        Component.text(partyChatMessage),
                         ChatFormatUtil.buildPartyChatMessage(player)
                 );
 
@@ -68,7 +72,7 @@ public class PlayerChatListener implements Listener {
                 e.setCancelled(true);
 
                 String cantUse = LanguageManager.getString(
-                        "PARTY.CANT-USE-PARTY-CHAT"
+                        "PARTY.PARTY-CHAT-DISABLED-BY-LEADER"
                 );
 
                 Bukkit.getScheduler().runTask(
@@ -208,6 +212,9 @@ public class PlayerChatListener implements Listener {
         if (match != null) {
             viewers.clear();
             viewers.addAll(match.getPlayers());
+            if (ConfigManager.isShowMatchChatToSpectators()) {
+                viewers.addAll(match.getSpectators());
+            }
             return;
         }
 
@@ -217,6 +224,9 @@ public class PlayerChatListener implements Listener {
         if (ffa != null) {
             viewers.clear();
             viewers.addAll(ffa.getPlayers().keySet());
+            if (ConfigManager.isShowMatchChatToSpectators()) {
+                viewers.addAll(ffa.getSpectators());
+            }
             return;
         }
 
