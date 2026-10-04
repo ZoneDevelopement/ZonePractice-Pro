@@ -24,7 +24,7 @@ public class PlayerPreLogin implements Listener {
             if (message == null || message.isEmpty()) {
                 message = "<red>The server is still loading. Please try again in a moment.";
             }
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Common.mmToNormal(message));
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Common.deserializeMiniMessage(message));
             return;
         }
 
@@ -36,7 +36,7 @@ public class PlayerPreLogin implements Listener {
                 if (message == null || message.isEmpty()) {
                     message = "<red>A player with your username is already logged in!";
                 }
-                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Common.mmToNormal(message));
+                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Common.deserializeMiniMessage(message));
                 return;
             }
         }
