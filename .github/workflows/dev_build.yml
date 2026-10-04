@@ -9,6 +9,7 @@ jobs:
   call_build:
     permissions:
       contents: write
+      pull-requests: read
     uses: ./.github/workflows/reusable_build.yml
     with:
       is-release-build: false

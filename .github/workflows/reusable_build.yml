@@ -41,6 +41,7 @@ jobs:
     runs-on: ${{ inputs.runner }}
     permissions:
       contents: write
+      pull-requests: read
 
     env:
       MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
