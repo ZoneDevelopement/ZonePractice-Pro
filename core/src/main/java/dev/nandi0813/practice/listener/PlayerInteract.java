@@ -1,7 +1,9 @@
 package dev.nandi0813.practice.listener;
 
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import io.papermc.paper.event.player.PlayerFlowerPotManipulateEvent;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
@@ -18,6 +20,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Objects;
 
 public class PlayerInteract implements Listener {
+
+    private static final double SOUP_HEAL = Math.clamp(
+            ConfigManager.getDouble("MATCH-SETTINGS.SOUP.HEAL", 6.5), 0.0, 20.0
+    );
 
     @EventHandler
     public void onFlowerPotManipulate(PlayerFlowerPotManipulateEvent e) {
@@ -65,22 +71,18 @@ public class PlayerInteract implements Listener {
             case MATCH:
             case FFA:
             case EVENT:
-                int food = player.getFoodLevel();
+                if (player.getFoodLevel() < 20) {
+                    e.setCancelled(true);
+                    return;
+                }
+
                 double health = player.getHealth();
                 double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
-                double regen = 6.5;
+                if (health >= maxHealth) return;
 
-                if (food < 20) e.setCancelled(true);
-
-                if (health == maxHealth) return;
-
-                if ((health + regen) < maxHealth) {
-                    consumeUsedSoup(player, e.getHand());
-                    player.setHealth(health + regen);
-                } else if ((health + regen) >= maxHealth) {
-                    consumeUsedSoup(player, e.getHand());
-                    player.setHealth(maxHealth);
-                }
+                double newHealth = Math.min(health + SOUP_HEAL, maxHealth);
+                consumeUsedSoup(player, e.getHand());
+                player.setHealth(newHealth);
                 player.updateInventory();
                 break;
         }
@@ -88,29 +90,33 @@ public class PlayerInteract implements Listener {
 
     private void consumeUsedSoup(Player player, EquipmentSlot hand) {
         if (hand == EquipmentSlot.OFF_HAND) {
-            player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
-            return;
+            player.getInventory().setItemInOffHand(null);
+        } else {
+            player.getInventory().setItemInMainHand(null);
         }
-
-        player.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
     }
 
     @EventHandler
     public void onPlayerSleep(PlayerInteractEvent e) {
         Player player = e.getPlayer();
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         if (!e.getAction().equals(Action.RIGHT_CLICK_BLOCK)) return;
         if (player.isSneaking()) return;
 
         Block block = e.getClickedBlock();
-        if (block == null) return;
+        if (block == null || !block.getType().name().endsWith("_BED")) return;
 
-        String blockType = block.getType().toString();
-        if (blockType.contains("BED_") || blockType.contains("_BED"))
-            e.setCancelled(true);
+        if (profile.getStatus() == ProfileStatus.MATCH || profile.getStatus() == ProfileStatus.FFA
+                || profile.getStatus() == ProfileStatus.EVENT) e.setCancelled(true);
     }
 
     @EventHandler
     public void onPlayerSleep(PlayerBedEnterEvent e) {
-        e.setCancelled(true);
+        Profile profile = ProfileManager.getInstance().getProfile(e.getPlayer());
+        if (profile != null && (profile.getStatus() == ProfileStatus.MATCH
+                || profile.getStatus() == ProfileStatus.FFA || profile.getStatus() == ProfileStatus.EVENT)) {
+            e.setCancelled(true);
+        }
     }
 }
