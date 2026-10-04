@@ -7,13 +7,21 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
+import java.util.Locale;
+
 public class PlayerCommandPreprocess implements Listener {
 
-    @EventHandler ( ignoreCancelled = true, priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onReloadCommand(PlayerCommandPreprocessEvent e) {
-        String cmd = e.getMessage().split(" ")[0].replace("/", "").replace("(?i)bukkit:", "");
+        String command = e.getMessage().split(" ", 2)[0]
+                .substring(1)
+                .toLowerCase(Locale.ROOT);
 
-        if (cmd.equalsIgnoreCase("reload") || cmd.equalsIgnoreCase("rl")) {
+        if (command.startsWith("bukkit:")) {
+            command = command.substring("bukkit:".length());
+        }
+
+        if (command.equals("reload") || command.equals("rl")) {
             e.setCancelled(true);
             Common.sendMMMessage(e.getPlayer(), LanguageManager.getString("RELOAD-DISABLED"));
         }
