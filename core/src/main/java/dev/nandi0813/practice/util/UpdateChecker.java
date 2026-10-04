@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.util;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -62,6 +63,7 @@ public final class UpdateChecker {
      * @param plugin the owning plugin instance
      */
     public static void checkAsync(ZonePractice plugin) {
+        if (!ConfigManager.getBoolean("UPDATE-CHECKER.ENABLED", true)) return;
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 currentVersion = plugin.getDescription().getVersion()
@@ -256,4 +258,3 @@ public final class UpdateChecker {
         return nums;
     }
 }
-
