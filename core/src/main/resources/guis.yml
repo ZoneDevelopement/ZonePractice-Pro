@@ -2442,6 +2442,38 @@ GUIS:
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the time."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
+          TNT-AUTO-IGNITE:
+            ENABLED:
+              NAME: "<gray>TNT Auto Ignite: <green>Enabled"
+              MATERIAL: TNT
+              LORE:
+                - "<gray>TNT explodes after being placed."
+                - "<gray>The configured fuse time is used."
+            DISABLED:
+              NAME: "<gray>TNT Auto Ignite: <red>Disabled"
+              MATERIAL: TNT
+              LORE:
+                - "<gray>TNT must be ignited manually."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          PULL-PLAYERS-WITH-ROD:
+            ENABLED:
+              NAME: "<gray>Pull Players With Rod: <green>Enabled"
+              MATERIAL: FISHING_ROD
+              LORE:
+                - "<gray>Players can pull opponents with a fishing rod."
+            DISABLED:
+              NAME: "<gray>Pull Players With Rod: <red>Disabled"
+              MATERIAL: FISHING_ROD
+              LORE:
+                - "<gray>Fishing rods cannot pull opponents."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          CREEPER-EXPLOSION-DELAY:
+            NAME: "<gray>Creeper Explosion Delay: <gold>%creeperExplosionDelay% sec"
+            MATERIAL: CREEPER_HEAD
+            LORE:
+              - "<gray>How long a creeper stays primed before it explodes."
+              - "<green><bold>LEFT-CLICK <green>to reduce the delay."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the delay."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
