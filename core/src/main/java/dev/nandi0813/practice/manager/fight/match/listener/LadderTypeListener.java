@@ -55,6 +55,16 @@ import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 public class LadderTypeListener implements Listener {
 
+    @EventHandler
+    public void onPlayerFish(PlayerFishEvent event) {
+        if (!(event.getCaught() instanceof Player)) return;
+
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(event.getPlayer());
+        if (match != null && !match.getLadder().isPullPlayersWithRod()) {
+            event.setCancelled(true);
+        }
+    }
+
     private static final String AXE_LADDER_SETTINGS_PATH = "MATCH-SETTINGS.LADDER-SETTINGS.AXE";
     private static final String SHIELD_STUN_ENABLED_PATH = AXE_LADDER_SETTINGS_PATH + ".SHIELD-STUN.ENABLED";
     private static final String SHIELD_STUN_DURATION_PATH = AXE_LADDER_SETTINGS_PATH + ".SHIELD-STUN.DURATION-TICKS";

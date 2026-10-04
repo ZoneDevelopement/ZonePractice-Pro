@@ -213,6 +213,15 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.TNT_FUSE_TIME))
             settingItems.add(new TntFuseTimeItem(this, ladder));
 
+        if (settingTypes.contains(SettingType.TNT_AUTO_IGNITE))
+            settingItems.add(new TntAutoIgniteItem(this, ladder));
+
+        if (settingTypes.contains(SettingType.PULL_PLAYERS_WITH_ROD))
+            settingItems.add(new PullPlayersWithRodItem(this, ladder));
+
+        if (settingTypes.contains(SettingType.CREEPER_EXPLOSION_DELAY))
+            settingItems.add(new CreeperExplosionDelayItem(this, (dev.nandi0813.practice.manager.ladder.type.Creeper) ladder));
+
         if (settingTypes.contains(SettingType.HEALTH_BELOW_NAME))
             settingItems.add(new HealthBelowNameItem(this, ladder));
 

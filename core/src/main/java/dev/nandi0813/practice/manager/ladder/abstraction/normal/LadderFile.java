@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.BlockReturnD
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
+import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.ladder.util.LadderFileUtil;
 import dev.nandi0813.practice.util.BasicItem;
@@ -52,9 +53,15 @@ public class LadderFile extends ConfigFile {
         config.set("settings.matchtypes", LadderFileUtil.getMatchTypeNames(ladder.getMatchTypes()));
         config.set("settings.knockback", ladder.getLadderKnockback().get());
         config.set("settings.tntfusetime", ladder.getTntFuseTime());
+        config.set("settings.tntautoignite", ladder.isTntAutoIgnite());
+        config.set("settings.pullplayerswithrod", ladder.isPullPlayersWithRod());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
+
+        if (ladder instanceof Creeper creeper) {
+            config.set("settings.creeper-explosion-delay", creeper.getCreeperExplosionDelay());
+        }
         config.set("settings.roundenddelay", ladder.getRoundEndDelay());
         config.set("settings.roundstatustitles", ladder.isRoundStatusTitles());
         config.set("settings.countdowntitles", ladder.isCountdownTitles());
@@ -243,6 +250,14 @@ public class LadderFile extends ConfigFile {
             ladder.setTntFuseTime(tntFuseTime);
         } else
             ladder.setTntFuseTime(4);
+
+        ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", false));
+        ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
+
+        if (ladder instanceof Creeper creeper) {
+            double delay = config.getDouble("settings.creeper-explosion-delay", 2.0);
+            creeper.setCreeperExplosionDelay(Math.clamp(delay, 0.5, 10.0));
+        }
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
             if (config.isInt("settings.respawntime")) {

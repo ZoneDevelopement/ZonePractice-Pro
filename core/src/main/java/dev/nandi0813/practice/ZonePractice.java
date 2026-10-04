@@ -25,6 +25,7 @@ import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAListener;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.listener.BuildListener;
+import dev.nandi0813.practice.manager.fight.listener.CreeperListener;
 import dev.nandi0813.practice.manager.fight.listener.EPCountdownListener;
 import dev.nandi0813.practice.manager.fight.listener.FireworkRocketCooldownListener;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
@@ -299,6 +300,7 @@ public final class ZonePractice extends JavaPlugin {
         pm.registerEvents(new StatisticListener(), this);
         pm.registerEvents(arenaCopyUtilListener, this);
         pm.registerEvents(new BuildListener(), this);
+        pm.registerEvents(new CreeperListener(), this);
         pm.registerEvents(new FFAListener(), this);
         pm.registerEvents(new EPCountdownListener(), this);
         pm.registerEvents(new FireworkRocketCooldownListener(), this);
