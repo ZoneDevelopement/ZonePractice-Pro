@@ -50,7 +50,9 @@ val obfuscateJar = tasks.register<JavaExec>("obfuscateJar") {
     val inputJar = tasks.jar.flatMap { it.archiveFile }
     val rules = layout.projectDirectory.file("proguard.pro")
     val libraries: FileCollection = configurations.compileClasspath.get()
-    val jmodsDir = providers.systemProperty("java.home").map { File(it, "jmods") }
+    val jmodsDir = providers.environmentVariable("JAVA_HOME")
+        .orElse(providers.systemProperty("java.home"))
+        .map { File(it, "jmods") }
 
     classpath = proguard
     mainClass = "proguard.ProGuard"
@@ -83,10 +85,4 @@ if (obfuscate) {
         outgoing.artifacts.clear()
         outgoing.artifact(obfuscatedJar) { builtBy(obfuscateJar) }
     }
-}
-
-// Diagnostic: prints the JDK java.home Gradle runs on (used by CI to locate jmods).
-tasks.register("printJavaHome") {
-    val home = providers.systemProperty("java.home")
-    doLast { println(home.get()) }
 }
