@@ -32,15 +32,13 @@ tasks.processResources {
 }
 
 // ProGuard name obfuscation of the plugin classes. Enabled with -Pobfuscate=true (CI does this when publishing).
-val proguard: Configuration by configurations.creating
+val proguard: Configuration = configurations.create("proguard")
 
 dependencies {
     proguard(libs.proguard.base)
 }
 
 val obfuscate = providers.gradleProperty("obfuscate").map(String::toBoolean).getOrElse(false)
-val toolchains = extensions.getByType<JavaToolchainService>()
-val proguardLauncher = toolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
 val obfuscatedJar = layout.buildDirectory.file("obfuscated/core-obfuscated.jar")
 val obfuscationMapping = layout.buildDirectory.file("obfuscated/mapping.txt")
 
@@ -52,11 +50,10 @@ val obfuscateJar = tasks.register<JavaExec>("obfuscateJar") {
     val inputJar = tasks.jar.flatMap { it.archiveFile }
     val rules = layout.projectDirectory.file("proguard.pro")
     val libraries: FileCollection = configurations.compileClasspath.get()
-    val jmodsDir = proguardLauncher.map { it.metadata.installationPath.dir("jmods") }
+    val jmodsDir = providers.systemProperty("java.home").map { File(it, "jmods") }
 
     classpath = proguard
     mainClass = "proguard.ProGuard"
-    javaLauncher = proguardLauncher
 
     inputs.file(inputJar)
     inputs.file(rules)
@@ -70,8 +67,8 @@ val obfuscateJar = tasks.register<JavaExec>("obfuscateJar") {
             add("-injars"); add(quoted(inputJar.get().asFile))
             add("-outjars"); add(quoted(obfuscatedJar.get().asFile))
             libraries.files.forEach { add("-libraryjars"); add(quoted(it)) }
-            val jmods = jmodsDir.get().asFile.listFiles { file -> file.name.endsWith(".jmod") }
-                ?: error("No jmods directory in the Java toolchain; ProGuard needs it")
+            val jmods = jmodsDir.get().listFiles { file -> file.name.endsWith(".jmod") }
+                ?: error("No jmods directory in the build JDK (java.home = ${jmodsDir.get().parent}); ProGuard needs a full JDK 25")
             jmods.sortedBy { it.name }.forEach {
                 add("-libraryjars"); add(quoted(it) + "(!**.jar;!module-info.class)")
             }
