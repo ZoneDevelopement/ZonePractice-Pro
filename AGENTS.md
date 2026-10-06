@@ -67,7 +67,7 @@ Rules:
 - PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 - Release builds are obfuscated with ProGuard (name obfuscation only; rules in `core/proguard.pro`, enabled with `-Pobfuscate=true`). Code that depends on class or member names (reflection, `ConfigurationSerializable`, names stored in config) needs a keep rule there. CI uploads `core/build/obfuscated/mapping.txt` to decode obfuscated stack traces. Test with `./gradlew deployToTestServers -Pobfuscate=true`.
-- Publishing targets both Modrinth and Hangar (PaperMC). Hangar uses hangar-publish-plugin in `distribution/build.gradle.kts`; it needs the `HANGAR_API_TOKEN` secret and `HANGAR_SLUG` / `HANGAR_GAME_VERSIONS` repo variables, and stays inert until they are set.
+- Publishing targets both Modrinth and Hangar (PaperMC). Hangar uses hangar-publish-plugin in `distribution/build.gradle.kts` with the slug hardcoded (`ZonePracticePro`); it needs only the `HANGAR_API_TOKEN` secret and stays inert until that is set. Target Minecraft version defaults to the latest stable 26.x (resolved from the Paper API at publish time); override with the optional `HANGAR_GAME_VERSIONS` repo variable (comma-separated). Dev builds publish to the `Dev` channel, releases to `Release` (both channels must exist on the Hangar project).
 
 ## Layout
 

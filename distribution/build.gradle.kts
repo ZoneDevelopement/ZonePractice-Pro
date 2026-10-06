@@ -70,7 +70,7 @@ tasks.register<Copy>("deployToTestServers") {
 hangarPublish {
     publications.register("plugin") {
         version = project.version as String
-        id = providers.gradleProperty("hangarSlug").getOrElse("")
+        id = providers.gradleProperty("hangarSlug").getOrElse("ZonePracticePro")
         channel = providers.gradleProperty("hangarChannel").getOrElse("Release")
         changelog = providers.environmentVariable("HANGAR_CHANGELOG").orNull
         apiKey = providers.environmentVariable("HANGAR_API_TOKEN")
@@ -79,7 +79,7 @@ hangarPublish {
             paper {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
                 platformVersions = providers.gradleProperty("hangarGameVersions")
-                    .getOrElse("1.21.11")
+                    .getOrElse("26.1")
                     .split(",")
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }

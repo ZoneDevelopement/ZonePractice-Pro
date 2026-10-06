@@ -49,7 +49,6 @@ jobs:
       MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
       HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
-      HANGAR_SLUG: ${{ vars.HANGAR_SLUG }}
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
@@ -210,15 +209,29 @@ jobs:
           retry-delay: 15000
 
       - name: Publish to Hangar
-        if: ${{ inputs.publish-artifacts == true && env.HANGAR_API_TOKEN != '' && env.HANGAR_SLUG != '' }}
+        if: ${{ inputs.publish-artifacts == true && env.HANGAR_API_TOKEN != '' }}
         env:
           HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
           HANGAR_CHANGELOG: ${{ steps.changelog.outputs.notes }}
-        run: >
-          ./gradlew :distribution:publishPluginPublicationToHangar
-          --no-daemon --no-configuration-cache
-          -Pversion="${BUILD_VERSION}"
-          -Pobfuscate=${{ inputs.publish-artifacts }}
-          -PhangarSlug="${HANGAR_SLUG}"
-          -PhangarChannel=${{ inputs.is-release-build == true && 'Release' || 'Snapshot' }}
-          -PhangarGameVersions="${{ vars.HANGAR_GAME_VERSIONS || '1.21.11' }}"
+          HANGAR_GAME_VERSIONS_OVERRIDE: ${{ vars.HANGAR_GAME_VERSIONS }}
+        run: |
+          if [ -n "$HANGAR_GAME_VERSIONS_OVERRIDE" ]; then
+            VERSIONS="$HANGAR_GAME_VERSIONS_OVERRIDE"
+          else
+            VERSIONS=$(curl -sfL https://fill.papermc.io/v3/projects/paper | python3 -c '
+          import sys, json, re
+          d = json.load(sys.stdin)
+          v = d["versions"]
+          flat = [x for val in (v.values() if isinstance(v, dict) else [v]) for x in (val if isinstance(val, list) else [val])]
+          stable = [x for x in flat if str(x).startswith("26.") and "-" not in str(x)]
+          print(max(stable, key=lambda s: [int(p) for p in re.findall(r"\d+", s)]) if stable else "")
+          ')
+            VERSIONS="${VERSIONS:-26.1}"
+          fi
+          echo "Publishing to Hangar for Minecraft version(s): $VERSIONS"
+          ./gradlew :distribution:publishPluginPublicationToHangar \
+            --no-daemon --no-configuration-cache \
+            -Pversion="${BUILD_VERSION}" \
+            -Pobfuscate=${{ inputs.publish-artifacts }} \
+            -PhangarChannel=${{ inputs.is-release-build == true && 'Release' || 'Dev' }} \
+            -PhangarGameVersions="$VERSIONS"
