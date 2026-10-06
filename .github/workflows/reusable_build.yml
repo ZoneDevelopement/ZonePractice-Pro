@@ -86,7 +86,17 @@ jobs:
           echo "Build version set to $NEW_VERSION"
 
       - name: Build with Gradle
-        run: ./gradlew clean build -Pversion="${BUILD_VERSION}" -Pobfuscate=${{ inputs.publish-artifacts }} --no-daemon
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME"
+          GRADLE_JAVA_HOME=$(./gradlew -q :core:printJavaHome 2>/dev/null | tail -1 || true)
+          echo "Gradle java.home=$GRADLE_JAVA_HOME"
+          echo "--- jmods under JAVA_HOME ---"
+          ls -la "$JAVA_HOME/jmods" 2>&1 | head -5 || echo "NO jmods under JAVA_HOME"
+          if [ -n "$GRADLE_JAVA_HOME" ] && [ "$GRADLE_JAVA_HOME" != "$JAVA_HOME" ]; then
+            echo "--- jmods under Gradle java.home ---"
+            ls -la "$GRADLE_JAVA_HOME/jmods" 2>&1 | head -5 || echo "NO jmods under Gradle java.home"
+          fi
+          ./gradlew clean build -Pversion="${BUILD_VERSION}" -Pobfuscate=${{ inputs.publish-artifacts }} --no-daemon --no-configuration-cache
 
       - name: Rename Jar File
         run: |

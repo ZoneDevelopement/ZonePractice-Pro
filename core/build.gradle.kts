@@ -84,3 +84,9 @@ if (obfuscate) {
         outgoing.artifact(obfuscatedJar) { builtBy(obfuscateJar) }
     }
 }
+
+// Diagnostic: prints the JDK java.home Gradle runs on (used by CI to locate jmods).
+tasks.register("printJavaHome") {
+    val home = providers.systemProperty("java.home")
+    doLast { println(home.get()) }
+}
