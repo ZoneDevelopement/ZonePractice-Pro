@@ -116,8 +116,5 @@ test_servers/
 reset-dev.sh
 /md
 
-# Agentic
-AGENTS.md
-.codex
+# Agentic (generated knowledge graph)
 graphify-out/
-.kiro

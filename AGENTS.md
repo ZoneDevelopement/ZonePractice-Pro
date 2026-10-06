@@ -1,0 +1,104 @@
+# AGENTS.md — ZonePractice Pro
+
+Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Maven, Lombok. Targets 1.21.11 and 26.1.x.
+
+## Agent workflow (mandatory)
+
+The main session is the **architect**: planner and reviewer in one context, so the plan, the code it read, and the review share one context instead of being re-derived by separate agents. The architect **never writes or edits code** (Edit/Write on source files is forbidden for it). All code changes go through the `implementer` subagent.
+
+| Role | Who | Model | Writes code? | Job |
+|---|---|---|---|---|
+| Architect (plan + review) | main session | opus | **No** | Talk to user, plan, delegate, review diff, approve |
+| Implementer | `implementer` subagent | haiku | Yes | Execute the plan exactly; compile; report |
+| Debugger (optional) | `debugger` subagent | sonnet | **No** | Root-cause hunts too large for the main context |
+
+Subagent definitions live in `.claude/agents/`.
+
+### Architect: plan format
+
+Hand the implementer a plan in this shape:
+```
+GOAL: <one line>
+STEPS:
+1. <path>:<line or symbol> — <precise change: signatures, fields, config keys + defaults>
+2. ...
+CONFIG/LANG: <yml files + keys + VERSION bumps, or "none">
+VERIFY: mvn -q -B -pl core -am compile
+```
+Steps must leave no design decisions: exact files, symbols, code shapes. Read every file before planning a change to it. Resolve open questions with the user before delegating.
+
+### Architect: review checklist
+
+After the implementer reports, run `git diff` + `mvn -q -B -pl core -am compile`, then check in order:
+1. Correctness: logic, nulls (offline players, missing profiles/arenas/ladders), event priority / `ignoreCancelled`.
+2. Threading: Bukkit API off main thread; blocking DB/IO on main thread; tasks not cancelled on match end / disable.
+3. Leaks: Player/UUID maps not cleared on quit or match end; listeners not unregistered.
+4. Plan conformance: every step done, nothing extra.
+5. Config: yml key changes without `VERSION` bump; hardcoded player text; legacy `&` colors.
+6. Compat: APIs missing on 1.21.11 or 26.1.
+
+Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix loops, then report to the user.
+
+### Scenarios
+
+- **Feature / behavior change:** plan → user confirms if non-trivial → `implementer` → review → fix loop → report.
+- **Bug, cause known:** small plan → `implementer` → review.
+- **Bug, cause unknown:** investigate inline with `graphify query`; use `debugger` only when the search is large → plan → `implementer` → review.
+- **Refactor:** plan states behavior to preserve → `implementer` → review confirms behavior unchanged.
+- **Config / language-only:** plan → `implementer` → review (focus: `VERSION` bump, MiniMessage).
+- **Question about the code:** answer directly with `graphify query`; no subagents.
+- **PR / branch review:** architect reviews directly; no subagents.
+- **Large plan (>8 steps or >5 files):** split into independent chunks, one `implementer` per chunk, then one review over the whole diff.
+
+Rules:
+- Pass the full plan to the implementer verbatim.
+- If the implementer returns `BLOCKED`, revise the plan. Do not let it improvise, and do not fix the code yourself.
+- Do not commit or push unless the user asks. Use `/commit-commands:commit` when they do.
+
+## Build & verify
+
+```bash
+mvn -q -B -pl core -am compile        # fast check, use after every change
+mvn -B clean install                  # full build (CI equivalent); jar in distribution/target/
+```
+
+- No unit tests exist. Verification = compile + manual test on a server in `test_servers/` (1.21.11, 26.1).
+- PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
+
+## Layout
+
+- `core/src/main/java/dev/nandi0813/practice/`
+  - `ZonePractice.java` — plugin entry point; `ZonePracticeApiImpl.java` — public API.
+  - `manager/` — domain systems: `arena`, `ladder`, `fight` (match/ffa/event), `queue`, `duel`, `party`, `profile`, `division`, `leaderboard`, `sidebar`, `nametag`, `gui`, `inventory`, `playerkit`, `spectator`, `matchhistory`, `backend` (config/DB), `server`.
+  - `command/`, `listener/`, `event/` — commands, Bukkit listeners, custom events.
+  - `util/` — shared helpers. Check here before writing a new helper.
+- `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
+- `distribution/` — shaded release jar. `gitbook/` — user docs.
+
+## Conventions
+
+- **Config versioning:** resource ymls are migrated by BoostedYAML using a top-level `VERSION` key (`util/SaveResource.java`). Adding, renaming, or removing a key requires bumping that file's `VERSION` by 1.
+- **Messages:** player-facing text belongs in `language.yml`, not hardcoded. Use MiniMessage/Adventure, not legacy `&` or `ChatColor`.
+- **Threading:** Bukkit/Paper API on the main thread only. DB (HikariCP/MariaDB) and file IO async. Cancel scheduler tasks on match end and plugin disable.
+- **Cleanup:** clear Player/UUID-keyed maps on quit and match end. Unregister temporary listeners.
+- **Compat:** do not use APIs missing on 1.21.11 or 26.1. Runtime support is checked by `VersionChecker`.
+- **Style:** match surrounding code; use Lombok where neighbors do; keep comments sparse.
+- **Docs lookup:** use context7 for Paper, Adventure, PacketEvents, BoostedYAML, PlaceholderAPI APIs instead of guessing.
+- **Commits:** Conventional Commits with scope, e.g. `fix(queue): requeue only matches started from queue`. `cliff.toml` builds changelogs from them. Branch `dev`; PRs to `master`.
+
+## Do not touch
+
+`graphify-out/` (except via `graphify update .`), `test_servers/`, `target/`, `.idea/`, `*.iml`, CI workflows unless asked.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
