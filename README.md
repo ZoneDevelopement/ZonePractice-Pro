@@ -345,8 +345,8 @@ The canonical `plugin.yml` is located at `core/src/main/resources/plugin.yml` an
 
 ## License
 
-Licensed under the **MIT License (2025)**.  
-Copyright © **ZonePractice contributors**
+Proprietary. Copyright © **2026 Nandor Dukat**. All rights reserved.  
+You may not copy, redistribute, or modify this software without the author's prior written permission. See [LICENSE](LICENSE).
 
 ## Contact
 
