@@ -79,7 +79,7 @@ hangarPublish {
             paper {
                 jar = tasks.shadowJar.flatMap { it.archiveFile }
                 platformVersions = providers.gradleProperty("hangarGameVersions")
-                    .getOrElse("26.1")
+                    .getOrElse("1.21.11")
                     .split(",")
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }

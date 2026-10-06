@@ -223,10 +223,11 @@ jobs:
           d = json.load(sys.stdin)
           v = d["versions"]
           flat = [x for val in (v.values() if isinstance(v, dict) else [v]) for x in (val if isinstance(val, list) else [val])]
-          stable = [x for x in flat if str(x).startswith("26.") and "-" not in str(x)]
-          print(max(stable, key=lambda s: [int(p) for p in re.findall(r"\d+", s)]) if stable else "")
+          def key(s): return [int(p) for p in re.findall(r"\d+", str(s))]
+          stable = [x for x in flat if "-" not in str(x) and key(x) >= [1, 21, 11]]
+          print(",".join(sorted(set(stable), key=key)))
           ')
-            VERSIONS="${VERSIONS:-26.1}"
+            VERSIONS="${VERSIONS:-1.21.11}"
           fi
           echo "Publishing to Hangar for Minecraft version(s): $VERSIONS"
           ./gradlew :distribution:publishPluginPublicationToHangar \
