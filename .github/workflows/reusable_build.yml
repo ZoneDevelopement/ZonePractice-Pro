@@ -83,7 +83,7 @@ jobs:
           echo "Build version set to $NEW_VERSION"
 
       - name: Build with Gradle
-        run: ./gradlew clean build -Pversion="${BUILD_VERSION}" --no-daemon
+        run: ./gradlew clean build -Pversion="${BUILD_VERSION}" -Pobfuscate=${{ inputs.publish-artifacts }} --no-daemon
 
       - name: Rename Jar File
         run: |
@@ -96,6 +96,15 @@ jobs:
           name: ZonePractice-Pro-${{ env.BUILD_VERSION }}
           path: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
           if-no-files-found: error
+
+      - name: Upload Obfuscation Mapping
+        if: ${{ inputs.publish-artifacts == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZonePractice-Pro-${{ env.BUILD_VERSION }}-mapping
+          path: core/build/obfuscated/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Resolve Dev Changelog Args
         if: ${{ !inputs.is-release-build }}

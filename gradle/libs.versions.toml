@@ -15,6 +15,7 @@ faststats = "0.30.2"
 scoreboard-library = "2.8.2"
 zonepractice-api = "2.2.0"
 shadow = "9.6.1"
+proguard = "7.10.0"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -34,6 +35,7 @@ faststats-bukkit = { module = "dev.faststats.metrics:bukkit", version.ref = "fas
 scoreboard-library-api = { module = "net.megavex:scoreboard-library-api", version.ref = "scoreboard-library" }
 scoreboard-library-implementation = { module = "net.megavex:scoreboard-library-implementation", version.ref = "scoreboard-library" }
 zonepractice-api = { module = "com.github.ZoneDevelopement:ZonePracticePro-Api", version.ref = "zonepractice-api" }
+proguard-base = { module = "com.guardsquare:proguard-base", version.ref = "proguard" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
