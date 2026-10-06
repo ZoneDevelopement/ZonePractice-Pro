@@ -1,6 +1,6 @@
 # ZonePractice
 
-ZonePractice is a modular, production-ready Minecraft PvP/practice plugin written in Java and built with Maven. It is
+ZonePractice is a modular, production-ready Minecraft PvP/practice plugin written in Java and built with Gradle. It is
 organized into multiple modules (core logic, platform-specific builds, and distribution packaging) and supports all
 major server forks commonly used by competitive PvP networks.
 
@@ -70,10 +70,15 @@ system before cloning or pulling updates:
 
 ## Building
 
-1. **Prerequisites:** Install JDK 25 and Maven.
-3. **Build the Project:**
+1. **Prerequisites:** Install JDK 25. Gradle is not required; the included wrapper downloads it.
+2. **Build the Project:**
    ```bash
-   mvn clean package
+   ./gradlew build
+   ```
+   The plugin jar is written to `distribution/build/libs/`.
+3. **Deploy to local test servers (optional):**
+   ```bash
+   ./gradlew deployToTestServers
    ```
 
 ## Installation (Server)

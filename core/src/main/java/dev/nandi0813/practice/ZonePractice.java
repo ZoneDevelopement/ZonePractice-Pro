@@ -1,8 +1,8 @@
 package dev.nandi0813.practice;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import dev.faststats.bukkit.BukkitMetrics;
-import dev.faststats.core.ErrorTracker;
+import dev.faststats.bukkit.BukkitContext;
+import dev.faststats.ErrorTracker;
 import dev.nandi0813.practice.command.arena.ArenaCommand;
 import dev.nandi0813.practice.command.event.EventCommand;
 import dev.nandi0813.practice.command.ffa.FFACommand;
@@ -84,11 +84,7 @@ public final class ZonePractice extends JavaPlugin {
     private Metrics metrics;
 
     public static final ErrorTracker ERROR_TRACKER = ErrorTracker.contextAware();
-    private final BukkitMetrics faststats_metrics = BukkitMetrics.factory()
-        .token("98d57804a89964439b95ebbe50247bd4")
-        .errorTracker(ERROR_TRACKER)
-        .debug(false)
-        .create(this);
+    private BukkitContext faststats_context;
 
     @Override
     public void onLoad() {
@@ -108,7 +104,11 @@ public final class ZonePractice extends JavaPlugin {
 
         PacketEvents.getAPI().init();
         metrics = new Metrics(this, 16055);
-        faststats_metrics.ready();
+        faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
+                .errorTrackerService(ERROR_TRACKER)
+                .metrics(dev.faststats.Metrics.Factory::create)
+                .create();
+        faststats_context.ready();
 
         if (VersionChecker.getBukkitVersion() == null) {
             Common.sendConsoleMMMessage("<red>Unsupported server version! Please use 1.21.11 or 26.1.2");
@@ -220,7 +220,7 @@ public final class ZonePractice extends JavaPlugin {
         SidebarManager.getInstance().close();
         InventoryManager.getInstance().setData();
         if (metrics != null) metrics.shutdown();
-        faststats_metrics.shutdown();
+        if (faststats_context != null) faststats_context.shutdown();
         MysqlManager.closeConnection();
         BackendManager.save();
     }

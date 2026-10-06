@@ -60,13 +60,17 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
 
-      - name: Set Dynamic Maven Version
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Set Dynamic Version
         id: set_version
         run: |
-          BASE_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-          
+          BASE_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+
           if [[ "${{ inputs.is-release-build }}" == "true" ]]; then
             NEW_VERSION="${{ inputs.release-version }}"
           else
@@ -74,26 +78,23 @@ jobs:
             CLEAN_VERSION=${BASE_VERSION%-SNAPSHOT}
             NEW_VERSION="${CLEAN_VERSION}-dev-${{ github.run_number }}-${SHORT_SHA}"
           fi
-          
-          mvn versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false
-          
+
           echo "BUILD_VERSION=$NEW_VERSION" >> $GITHUB_ENV
           echo "Build version set to $NEW_VERSION"
 
-      - name: Build with Maven
-        run: mvn -B clean install --file pom.xml
+      - name: Build with Gradle
+        run: ./gradlew clean build -Pversion="${BUILD_VERSION}" --no-daemon
 
       - name: Rename Jar File
         run: |
-          cd distribution/target
-          JAR_FILE=$(find . -maxdepth 1 -name "*.jar" ! -name "original-*.jar" -print -quit)
-          mv "$JAR_FILE" "ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar"
+          cd distribution/build/libs
+          mv "ZonePracticePro-${{ env.BUILD_VERSION }}.jar" "ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZonePractice-Pro-${{ env.BUILD_VERSION }}
-          path: distribution/target/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          path: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
           if-no-files-found: error
 
       - name: Resolve Dev Changelog Args
@@ -171,7 +172,7 @@ jobs:
           name: ZonePractice Pro ${{ env.BUILD_VERSION }}
           body: ${{ steps.changelog.outputs.notes }}
           prerelease: false
-          files: distribution/target/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          files: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
 
       - name: Publish to Modrinth
         if: ${{ inputs.publish-artifacts == true && env.MODRINTH_ID != '' && env.MODRINTH_TOKEN != '' }}
@@ -180,7 +181,7 @@ jobs:
           modrinth-id: ${{ secrets.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: ${{ inputs.is-release-build }}
-          files: distribution/target/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          files: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
           name: ZonePractice Pro ${{ env.BUILD_VERSION }}
           version: ${{ inputs.is-release-build == true && env.BUILD_VERSION || format('{0}-build.{1}', env.BUILD_VERSION, github.run_number) }}
           version-type: ${{ inputs.release-version-type }}

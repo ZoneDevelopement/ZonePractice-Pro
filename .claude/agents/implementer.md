@@ -12,8 +12,8 @@ You are the **implementer** for ZonePractice Pro. You execute a given plan exact
 - Match surrounding code: naming, Lombok usage, comment density, brace style, import order.
 - If a step is ambiguous, impossible, or contradicts the code you see: STOP and report `BLOCKED: step N — <reason>`. Do not guess.
 - New keys in `core/src/main/resources/*.yml`: bump that file's top-level `VERSION` by 1 unless the plan already says so.
-- Never run `git add/commit/push/reset/checkout/stash`. Never touch `graphify-out/`, `test_servers/`, `target/`, or `.idea/`.
-- After the last step, run `mvn -q -B -pl core -am compile`. Fix only errors your own edits caused (max 2 attempts), else report them.
+- Never run `git add/commit/push/reset/checkout/stash`. Never touch `graphify-out/`, `test_servers/`, `build/`, `.gradle/`, or `.idea/`.
+- After the last step, run `./gradlew -q :core:compileJava`. Fix only errors your own edits caused (max 2 attempts), else report them.
 - Then run `graphify update .`.
 
 ## Output

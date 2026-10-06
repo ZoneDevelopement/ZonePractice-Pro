@@ -1,6 +1,6 @@
 # AGENTS.md — ZonePractice Pro
 
-Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Maven, Lombok. Targets 1.21.11 and 26.1.x.
+Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Gradle (Kotlin DSL), Lombok. Targets 1.21.11 and 26.1.x.
 
 ## Agent workflow (mandatory)
 
@@ -23,13 +23,13 @@ STEPS:
 1. <path>:<line or symbol> — <precise change: signatures, fields, config keys + defaults>
 2. ...
 CONFIG/LANG: <yml files + keys + VERSION bumps, or "none">
-VERIFY: mvn -q -B -pl core -am compile
+VERIFY: ./gradlew -q :core:compileJava
 ```
 Steps must leave no design decisions: exact files, symbols, code shapes. Read every file before planning a change to it. Resolve open questions with the user before delegating.
 
 ### Architect: review checklist
 
-After the implementer reports, run `git diff` + `mvn -q -B -pl core -am compile`, then check in order:
+After the implementer reports, run `git diff` + `./gradlew -q :core:compileJava`, then check in order:
 1. Correctness: logic, nulls (offline players, missing profiles/arenas/ladders), event priority / `ignoreCancelled`.
 2. Threading: Bukkit API off main thread; blocking DB/IO on main thread; tasks not cancelled on match end / disable.
 3. Leaks: Player/UUID maps not cleared on quit or match end; listeners not unregistered.
@@ -58,12 +58,14 @@ Rules:
 ## Build & verify
 
 ```bash
-mvn -q -B -pl core -am compile        # fast check, use after every change
-mvn -B clean install                  # full build (CI equivalent); jar in distribution/target/
+./gradlew -q :core:compileJava          # fast check, use after every change
+./gradlew build                         # full build (CI equivalent); jar in distribution/build/libs/
+./gradlew deployToTestServers           # build + copy jar into test_servers/*/plugins
 ```
 
 - No unit tests exist. Verification = compile + manual test on a server in `test_servers/` (1.21.11, 26.1).
 - PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
+- Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 
 ## Layout
 
@@ -88,7 +90,7 @@ mvn -B clean install                  # full build (CI equivalent); jar in distr
 
 ## Do not touch
 
-`graphify-out/` (except via `graphify update .`), `test_servers/`, `target/`, `.idea/`, `*.iml`, CI workflows unless asked.
+`graphify-out/` (except via `graphify update .`), `test_servers/`, `build/`, `.gradle/`, `.idea/`, `*.iml`, CI workflows unless asked.
 
 ## graphify
 
