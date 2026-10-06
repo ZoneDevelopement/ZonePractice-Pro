@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.shadow)
+    alias(libs.plugins.hangar.publish)
 }
 
 dependencies {
@@ -54,6 +55,35 @@ tasks.register<Copy>("deployToTestServers") {
         into("$server/plugins") {
             from(tasks.shadowJar)
             rename { "ZonePracticePro.jar" }
+        }
+    }
+}
+
+// Hangar (hangar.papermc.io) publishing. Mirrors the Modrinth release: the CI
+// `Publish to Hangar` step runs publishPluginPublicationToHangar when publishing.
+// Inputs come from Gradle properties / env so the build stays inert without them:
+//   -PhangarSlug=<project slug>      (hangar.papermc.io/<owner>/<slug>)
+//   -PhangarChannel=<channel>        (default "Release"; must exist on the project)
+//   -PhangarGameVersions=a,b,c       (exact Minecraft versions Hangar accepts)
+//   HANGAR_API_TOKEN env             (API key with create_version permission)
+//   HANGAR_CHANGELOG env             (optional release notes)
+hangarPublish {
+    publications.register("plugin") {
+        version = project.version as String
+        id = providers.gradleProperty("hangarSlug").getOrElse("")
+        channel = providers.gradleProperty("hangarChannel").getOrElse("Release")
+        changelog = providers.environmentVariable("HANGAR_CHANGELOG").orNull
+        apiKey = providers.environmentVariable("HANGAR_API_TOKEN")
+
+        platforms {
+            paper {
+                jar = tasks.shadowJar.flatMap { it.archiveFile }
+                platformVersions = providers.gradleProperty("hangarGameVersions")
+                    .getOrElse("1.21.11")
+                    .split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+            }
         }
     }
 }

@@ -35,6 +35,8 @@ on:
         required: false
       MODRINTH_TOKEN:
         required: false
+      HANGAR_API_TOKEN:
+        required: false
 
 jobs:
   build:
@@ -46,6 +48,8 @@ jobs:
     env:
       MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
+      HANGAR_SLUG: ${{ vars.HANGAR_SLUG }}
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
@@ -204,3 +208,17 @@ jobs:
           game-version-filter: none
           retry-attempts: 3
           retry-delay: 15000
+
+      - name: Publish to Hangar
+        if: ${{ inputs.publish-artifacts == true && env.HANGAR_API_TOKEN != '' && env.HANGAR_SLUG != '' }}
+        env:
+          HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
+          HANGAR_CHANGELOG: ${{ steps.changelog.outputs.notes }}
+        run: >
+          ./gradlew :distribution:publishPluginPublicationToHangar
+          --no-daemon --no-configuration-cache
+          -Pversion="${BUILD_VERSION}"
+          -Pobfuscate=${{ inputs.publish-artifacts }}
+          -PhangarSlug="${HANGAR_SLUG}"
+          -PhangarChannel=${{ inputs.is-release-build == true && 'Release' || 'Snapshot' }}
+          -PhangarGameVersions="${{ vars.HANGAR_GAME_VERSIONS || '1.21.11' }}"
