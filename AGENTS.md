@@ -8,11 +8,12 @@ The main session is the **architect**: planner and reviewer in one context, so t
 
 | Role | Who | Model | Writes code? | Job |
 |---|---|---|---|---|
-| Architect (plan + review) | main session | opus | **No** | Talk to user, plan, delegate, review diff, approve |
-| Implementer | `implementer` subagent | haiku | Yes | Execute the plan exactly; compile; report |
-| Debugger (optional) | `debugger` subagent | sonnet | **No** | Root-cause hunts too large for the main context |
+| Architect (plan + review) | main session | opus (Claude) / session model (Codex) | **No** | Talk to user, plan, delegate, review diff, approve |
+| Implementer | `implementer` subagent | haiku (Claude) / inherited (Codex) | Yes | Execute the plan exactly; compile; report |
+| Debugger (optional) | `debugger` subagent | sonnet (Claude) / inherited (Codex) | **No** | Root-cause hunts too large for the main context |
 
-Subagent definitions live in `.claude/agents/`.
+Claude subagent definitions live in `.claude/agents/`. Codex equivalents live in `.codex/agents/` and are registered in `.codex/config.toml`.
+For Codex, select the matching custom agent role when available. If the active delegation tool cannot select custom roles, read the corresponding TOML `developer_instructions` and include them with the full plan. Codex agents inherit the session model; do not pass Claude model names.
 
 ### Architect: plan format
 
@@ -25,11 +26,12 @@ STEPS:
 CONFIG/LANG: <yml files + keys + VERSION bumps, or "none">
 VERIFY: ./gradlew -q :core:compileJava
 ```
+For agent, configuration, or documentation changes, set `VERIFY` to TOML parsing and Codex configuration loading as appropriate; Gradle compilation and graphify updates are required only for plugin code/build changes.
 Steps must leave no design decisions: exact files, symbols, code shapes. Read every file before planning a change to it. Resolve open questions with the user before delegating.
 
 ### Architect: review checklist
 
-After the implementer reports, run `git diff` + `./gradlew -q :core:compileJava`, then check in order:
+After the implementer reports, run `git diff` and the planned verification. For source, resource, or build changes, also run `./gradlew -q :core:compileJava`, then check in order:
 1. Correctness: logic, nulls (offline players, missing profiles/arenas/ladders), event priority / `ignoreCancelled`.
 2. Threading: Bukkit API off main thread; blocking DB/IO on main thread; tasks not cancelled on match end / disable.
 3. Leaks: Player/UUID maps not cleared on quit or match end; listeners not unregistered.
@@ -53,7 +55,7 @@ Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix 
 Rules:
 - Pass the full plan to the implementer verbatim.
 - If the implementer returns `BLOCKED`, revise the plan. Do not let it improvise, and do not fix the code yourself.
-- Do not commit or push unless the user asks. Use `/commit-commands:commit` when they do.
+- Do not commit or push unless the user asks. Claude: use `/commit-commands:commit`. Codex: use the `commit-commands-commit` skill.
 
 ## Build & verify
 
