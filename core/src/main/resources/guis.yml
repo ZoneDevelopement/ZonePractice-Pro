@@ -1,4 +1,4 @@
-VERSION: 46
+VERSION: 47
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -1308,6 +1308,8 @@ GUIS:
     ICONS:
       FILLER-ITEM:
         MATERIAL: BLACK_STAINED_GLASS_PANE
+      EMPTY-SLOT: # Set MATERIAL to "" to disable.
+        MATERIAL: GRAY_STAINED_GLASS_PANE
       CATEGORY-SELECTOR:
         NAME: "<gray>%category%"
         MATERIAL: BOOK
@@ -1393,6 +1395,8 @@ GUIS:
     ICONS:
       FILLER-ITEM:
         MATERIAL: BLACK_STAINED_GLASS_PANE
+      EMPTY-SLOT: # Set MATERIAL to "" to disable.
+        MATERIAL: GRAY_STAINED_GLASS_PANE
       CATEGORY-SELECTOR:
         NAME: "<gray>%category%"
         MATERIAL: BOOK

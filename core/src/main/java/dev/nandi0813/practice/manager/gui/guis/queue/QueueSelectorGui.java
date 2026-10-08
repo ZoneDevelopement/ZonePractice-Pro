@@ -341,6 +341,27 @@ public abstract class QueueSelectorGui extends GUI {
         }
 
         decoratePage(pageId, inventory);
+        fillEmptyConfiguredSlots(inventory, guiPath);
+    }
+
+    private void fillEmptyConfiguredSlots(Inventory inventory, String guiPath) {
+        String material = GUIFile.getConfig().getString(guiPath + ".ICONS.EMPTY-SLOT.MATERIAL");
+        if (material != null && material.isBlank()) {
+            return;
+        }
+
+        ItemStack item = material == null
+                ? new ItemStack(Material.GRAY_STAINED_GLASS_PANE)
+                : GUIFile.getGuiItem(guiPath + ".ICONS.EMPTY-SLOT").get();
+        if (item == null || item.getType() == Material.AIR) {
+            return;
+        }
+
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (inventory.getItem(slot) == null) {
+                inventory.setItem(slot, item);
+            }
+        }
     }
 
     private void applyLayoutFillers(Inventory inventory, ItemStack filler, int actualSize) {
@@ -792,10 +813,6 @@ public abstract class QueueSelectorGui extends GUI {
     }
 
 }
-
-
-
-
 
 
 
