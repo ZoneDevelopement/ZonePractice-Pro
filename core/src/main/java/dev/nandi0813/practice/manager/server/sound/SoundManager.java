@@ -8,6 +8,7 @@ import java.util.Map;
 
 public class SoundManager {
 
+    private static final SoundEffect DISABLED = new SoundEffect();
     private static SoundManager instance;
 
     public static SoundManager getInstance() {
@@ -36,7 +37,7 @@ public class SoundManager {
     }
 
     public SoundEffect getSound(SoundType type) {
-        return sounds.get(type);
+        return sounds.getOrDefault(type, DISABLED);
     }
 
 }
