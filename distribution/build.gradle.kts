@@ -26,6 +26,8 @@ tasks.shadowJar {
         "org/jetbrains/**",
         "org/jspecify/**",
         "**/.DS_Store",
+        "**/*.md",
+        "**/*.MD",
     )
 
     val shadedBase = "dev.nandi0813.practice.dependencies"
