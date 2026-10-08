@@ -145,7 +145,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         // Hide the spectators
         for (Player spectator : this.spectators) {
-            PlayerHider.getInstance().hidePlayer(player, spectator);
+            PlayerHider.getInstance().hidePlayer(player, spectator, false);
             PlayerHider.getInstance().showPlayer(spectator, player);
         }
 
