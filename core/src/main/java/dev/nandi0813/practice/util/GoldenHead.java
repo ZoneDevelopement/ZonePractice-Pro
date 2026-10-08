@@ -52,7 +52,7 @@ public class GoldenHead implements Listener {
             this.goldenHeadItem = item;
         }
 
-        applyCustomTexture(this.goldenHeadItem);
+        this.goldenHeadItem = applyCustomTexture(this.goldenHeadItem);
         markAsGoldenHead(this.goldenHeadItem);
         this.goldenHeadItem.setAmount(1);
 
@@ -110,19 +110,19 @@ public class GoldenHead implements Listener {
         return this.goldenHeadItem != null && itemStack.isSimilar(this.goldenHeadItem);
     }
 
-    private void applyCustomTexture(ItemStack item) {
+    private ItemStack applyCustomTexture(ItemStack item) {
         String textureConfigValue = ConfigManager.getConfig().getString("MATCH-SETTINGS.GOLDEN-HEAD.TEXTURE", "").trim();
         if (textureConfigValue.isEmpty()) {
-            return;
+            return item;
         }
 
         if (item.getType() != org.bukkit.Material.PLAYER_HEAD) {
-            item.setType(org.bukkit.Material.PLAYER_HEAD);
+            item = item.withType(org.bukkit.Material.PLAYER_HEAD);
         }
 
         SkullMeta skullMeta = (SkullMeta) item.getItemMeta();
         if (skullMeta == null) {
-            return;
+            return item;
         }
 
         PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID(), "GoldenHead");
@@ -136,6 +136,7 @@ public class GoldenHead implements Listener {
         skullMeta.setPlayerProfile(profile);
 
         item.setItemMeta(skullMeta);
+        return item;
     }
 
     private long getRemainingCooldownSeconds(UUID playerId) {
@@ -215,6 +216,9 @@ public class GoldenHead implements Listener {
 
         e.setCancelled(true);
 
+        org.bukkit.inventory.EquipmentSlot hand = e.getHand();
+        if (hand == null) return;
+
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
@@ -231,10 +235,11 @@ public class GoldenHead implements Listener {
         startCooldownActionBar(profile);
 
         int amount = item.getAmount();
-        if (amount == 1) {
-            player.getInventory().setItemInMainHand(null);
+        if (amount <= 1) {
+            player.getInventory().setItem(hand, null);
         } else {
             item.setAmount(amount - 1);
+            player.getInventory().setItem(hand, item);
         }
 
         for (PotionEffect effect : effects) {
