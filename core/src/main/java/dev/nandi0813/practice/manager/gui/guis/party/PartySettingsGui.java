@@ -88,6 +88,7 @@ public class PartySettingsGui extends GUI {
         e.setCancelled(true);
 
         if (party == null) return;
+        if (party != this.party || !player.equals(party.getLeader())) return;
         if (currentItem == null) return;
 
         switch (slot) {
@@ -117,7 +118,19 @@ public class PartySettingsGui extends GUI {
                 break;
             case 12:
                 if (player.hasPermission("zpp.party.partychat")) {
-                    party.setPartyChat(!party.isPartyChat());
+                    boolean partyChat = !party.isPartyChat();
+                    party.setPartyChat(partyChat);
+                    if (!partyChat) {
+                        for (Player member : party.getMembers()) {
+                            Profile memberProfile = ProfileManager.getInstance().getProfile(member);
+                            if (memberProfile == null || !memberProfile.isPartyChat()) continue;
+
+                            memberProfile.setPartyChat(false);
+                            if (!member.equals(party.getLeader()) && member.isOnline()) {
+                                Common.sendMMMessage(member, LanguageManager.getString("PARTY.PARTY-CHAT-DISABLED-BY-LEADER"));
+                            }
+                        }
+                    }
                     update();
                 } else
                     Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
