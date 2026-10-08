@@ -3,11 +3,13 @@ package dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partysp
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersVsPlayers;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
+import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -19,18 +21,27 @@ import java.util.Map;
 
 public class PartySplit extends PlayersVsPlayers {
 
+    private final List<Player> partySpectators;
+
     public PartySplit(Ladder ladder, Arena arena, Party party, int winsNeeded) {
-        this(ladder, arena, party, winsNeeded, null);
+        this(ladder, arena, party, winsNeeded, null, null);
     }
 
     public PartySplit(Ladder ladder, Arena arena, Party party, int winsNeeded, @Nullable Map<TeamEnum, List<Player>> assignedTeams) {
-        super(ladder, arena, new ArrayList<>(party.getMembers()), winsNeeded);
+        this(ladder, arena, party, winsNeeded, assignedTeams, null);
+    }
+
+    public PartySplit(Ladder ladder, Arena arena, Party party, int winsNeeded, @Nullable Map<TeamEnum, List<Player>> assignedTeams, @Nullable List<Player> spectators) {
+        super(ladder, arena, fighters(party, spectators), winsNeeded);
 
         this.type = MatchType.PARTY_SPLIT;
+        this.partySpectators = spectators == null ? new ArrayList<>() : new ArrayList<>(spectators);
+        this.partySpectators.retainAll(party.getMembers());
 
         if (assignedTeams != null && !assignedTeams.isEmpty()) {
             for (TeamEnum team : List.of(TeamEnum.TEAM1, TeamEnum.TEAM2)) {
                 for (Player player : assignedTeams.getOrDefault(team, Collections.emptyList())) {
+                    if (!this.players.contains(player)) continue;
                     addToTeam(player, team);
                 }
             }
@@ -48,6 +59,34 @@ public class PartySplit extends PlayersVsPlayers {
                 addToTeam(player, TeamEnum.TEAM2);
                 team2PlayerCount++;
             }
+        }
+    }
+
+    private static List<Player> fighters(Party party, @Nullable List<Player> spectators) {
+        List<Player> fighters = new ArrayList<>(party.getMembers());
+        if (spectators != null) {
+            fighters.removeAll(spectators);
+        }
+        return fighters;
+    }
+
+    @Override
+    public void startMatch() {
+        super.startMatch();
+
+        if (this.status == null || this.status == MatchStatus.OVER || this.partySpectators.isEmpty()) return;
+
+        boolean allowSpectators = isAllowSpectators();
+        setAllowSpectators(true);
+        try {
+            for (Player spectator : this.partySpectators) {
+                if (spectator.isOnline() && ProfileManager.getInstance().getProfile(spectator) != null) {
+                    addSpectator(spectator, null, true, false);
+                }
+            }
+        } finally {
+            setAllowSpectators(allowSpectators);
+            this.partySpectators.clear();
         }
     }
 
