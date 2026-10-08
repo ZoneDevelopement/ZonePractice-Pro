@@ -115,6 +115,7 @@ test_servers/
 # Local scripts
 reset-dev.sh
 /md
+/md/FORK-SYNC.md
 
 # Agentic (generated knowledge graph)
 graphify-out/
