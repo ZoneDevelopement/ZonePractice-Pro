@@ -36,6 +36,7 @@ public class RematchRequest {
 
     private boolean isRequested = false;
     private boolean invalidated = false;
+    private DuelRequest sentRequest;
 
     public RematchRequest(Match match) {
         this.players.addAll(match.getPlayers());
@@ -59,7 +60,7 @@ public class RematchRequest {
     }
 
     public void sendRematchRequest(Player sender) {
-        if (invalidated) {
+        if (invalidated || !players.contains(sender) || !sender.isOnline()) {
             return;
         }
 
@@ -72,13 +73,31 @@ public class RematchRequest {
         }
 
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
+        if (targetProfile == null) {
+            MatchManager.getInstance().invalidateRematch(this);
+            return;
+        }
 
         if (isRequested) {
+            Profile senderProfile = ProfileManager.getInstance().getProfile(sender);
+            List<DuelRequest> requests = DuelManager.getInstance().getRequests().get(sender);
+            if (sentRequest != null
+                    && sentRequest.getTarget().equals(sender)
+                    && sentRequest.getSender().equals(target)
+                    && requests != null
+                    && requests.contains(sentRequest)
+                    && canRematch(senderProfile)
+                    && canRematch(targetProfile)) {
+                sentRequest.acceptRequest();
+                MatchManager.getInstance().invalidateRematch(this);
+                return;
+            }
+
             Common.sendMMMessage(sender, LanguageManager.getString("MATCH.REMATCH-REQUEST.ALREADY-SENT"));
             return;
         }
 
-        if ((targetProfile.getStatus().equals(ProfileStatus.LOBBY) || targetProfile.getStatus().equals(ProfileStatus.EDITOR) || targetProfile.getStatus().equals(ProfileStatus.SPECTATE)) && !targetProfile.isParty()) {
+        if (canRematch(targetProfile)) {
             if (!targetProfile.isDuelRequest()) {
                 Common.sendMMMessage(sender, LanguageManager.getString("MATCH.REMATCH-REQUEST.TARGET-DONT-ACCEPT").replace("%target%", target.getName()));
                 return;
@@ -86,6 +105,7 @@ public class RematchRequest {
 
             DuelRequest request = new DuelRequest(sender, target, ladder, arena, rounds,
                     () -> MatchManager.getInstance().invalidateRematch(this));
+            sentRequest = request;
             DuelManager.getInstance().sendRequest(request);
 
             isRequested = true;
@@ -122,6 +142,14 @@ public class RematchRequest {
         Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(),
                 () -> MatchManager.getInstance().invalidateRematch(this),
                 ConfigManager.getInt("MATCH-SETTINGS.REMATCH.EXPIRE-TIME") * 20L);
+    }
+
+    private static boolean canRematch(Profile profile) {
+        return profile != null
+                && !profile.isParty()
+                && (profile.getStatus() == ProfileStatus.LOBBY
+                || profile.getStatus() == ProfileStatus.EDITOR
+                || profile.getStatus() == ProfileStatus.SPECTATE);
     }
 
     public synchronized void invalidate() {
