@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.fight.listener;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
@@ -13,7 +12,6 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -423,7 +421,7 @@ public class BuildListener implements Listener {
         spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(block));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockIgnite(BlockIgniteEvent event) {
         Block ignitedBlock = event.getBlock();
         Spectatable spectatable = getByBlock(ignitedBlock);
@@ -437,6 +435,13 @@ public class BuildListener implements Listener {
         }
 
         if (spectatable == null || !spectatable.isBuild()) {
+            return;
+        }
+
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+        if (fightChange == null) return;
+        if (fightChange.isRollingBack()) {
+            event.setCancelled(true);
             return;
         }
 
@@ -464,6 +469,7 @@ public class BuildListener implements Listener {
         if (spectatable == null || !spectatable.isBuild() || spectatable.getCuboid() == null || spectatable.getFightChange() == null) {
             return;
         }
+        if (spectatable.getFightChange().isRollingBack()) return;
 
         Block target = event.getClickedBlock().getRelative(event.getBlockFace());
         if (!spectatable.getCuboid().contains(target.getLocation())) {
@@ -968,19 +974,22 @@ public class BuildListener implements Listener {
 
         if (!spectatable.isBuild()) return;
 
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+        if (fightChange == null) return;
+
         // Cancel fire spread during rollback to prevent fire from re-igniting
         // freshly-restored flammable blocks while the multi-tick rollback is in progress.
-        if (spectatable.getFightChange() != null && spectatable.getFightChange().isRollingBack()) {
+        if (fightChange.isRollingBack()) {
             e.setCancelled(true);
             return;
         }
 
-        final Spectatable finalSpectatable = spectatable;
-        final Block newBlock = e.getNewState().getBlock();
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            if (BlockUtil.hasMetadata(newBlock, PLACED_IN_FIGHT)) return;
-            tagAndTrack(newBlock, finalSpectatable);
-        });
+        Block newBlock = e.getNewState().getBlock();
+        if (isFireMaterial(e.getNewState().getType())) {
+            trackFireIfInsideArena(spectatable, newBlock);
+            return;
+        }
+        if (!BlockUtil.hasMetadata(newBlock, PLACED_IN_FIGHT)) tagAndTrack(newBlock, spectatable);
     }
 
 
@@ -1032,9 +1041,12 @@ public class BuildListener implements Listener {
 
         if (!spectatable.isBuild()) return;
 
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+        if (fightChange == null) return;
+
         // Cancel burns during rollback to prevent fire from destroying
         // freshly-restored blocks while the multi-tick rollback is in progress.
-        if (spectatable.getFightChange() != null && spectatable.getFightChange().isRollingBack()) {
+        if (fightChange.isRollingBack()) {
             e.setCancelled(true);
             return;
         }
@@ -1050,15 +1062,6 @@ public class BuildListener implements Listener {
         // Without this, restoring the burned block leaves fire sitting on top of it.
         trackAdjacentFire(block, spectatable);
 
-        // After the burn event, the burned block may be replaced with fire.
-        // Schedule a 1-tick delayed check to track it if so.
-        final Spectatable finalSpectatable = spectatable;
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            String typeName = block.getType().name();
-            if ((typeName.equals("FIRE") || typeName.equals("SOUL_FIRE")) && !BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) {
-                tagAndTrack(block, finalSpectatable);
-            }
-        });
     }
 
     /**
@@ -1078,12 +1081,7 @@ public class BuildListener implements Listener {
         for (Block adj : adjacent) {
             String typeName = adj.getType().name();
             if (!typeName.equals("FIRE") && !typeName.equals("SOUL_FIRE")) continue;
-            if (BlockUtil.hasMetadata(adj, PLACED_IN_FIGHT)) continue;
-
-            tagAndTrack(adj, spectatable);
-            if (spectatable.getFightChange() != null) {
-                spectatable.getFightChange().trackFirePosition(adj);
-            }
+            trackFireIfInsideArena(spectatable, adj);
         }
     }
 

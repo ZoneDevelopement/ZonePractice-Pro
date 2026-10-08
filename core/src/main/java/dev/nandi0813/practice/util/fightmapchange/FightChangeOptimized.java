@@ -355,16 +355,11 @@ public class FightChangeOptimized {
         }
 
         if (blocks.isEmpty()) {
-            // Nothing to restore — still extinguish any lingering fire
-            extinguishFire();
-            rollingBack = false;
             removeRollbackChunkTickets();
-            if (onComplete != null) {
-                if (org.bukkit.Bukkit.isPrimaryThread()) {
-                    onComplete.run();
-                } else {
-                    org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(), onComplete);
-                }
+            if (onComplete != null && !org.bukkit.Bukkit.isPrimaryThread()) {
+                org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> finishRollback(onComplete));
+            } else {
+                finishRollback(onComplete);
             }
             return;
         }
@@ -372,9 +367,8 @@ public class FightChangeOptimized {
         // Quick rollback if server is shutting down
         if (!ZonePractice.getInstance().isEnabled()) {
             quickRollback();
-            rollingBack = false;
             removeRollbackChunkTickets();
-            if (onComplete != null) onComplete.run();
+            finishRollback(onComplete);
             return;
         }
 
@@ -463,6 +457,22 @@ public class FightChangeOptimized {
             world.removePluginChunkTicket(cx, cz, plugin);
         }
         rollbackChunkTickets.clear();
+    }
+
+    private void finishRollback(@Nullable Runnable onComplete) {
+        try {
+            if (onComplete != null) onComplete.run();
+        } catch (RuntimeException e) {
+            Common.sendConsoleMMMessage("<red>Rollback completion error: " + e.getMessage());
+        }
+
+        try {
+            extinguishFire();
+        } catch (RuntimeException e) {
+            Common.sendConsoleMMMessage("<red>Rollback fire cleanup error: " + e.getMessage());
+        } finally {
+            rollingBack = false;
+        }
     }
 
     /**
@@ -649,14 +659,8 @@ public class FightChangeOptimized {
                     // spawned after the initial removeAllEntities() call are caught here.
                     removeAllEntities();
 
-                    // Extinguish any fire that spread during the multi-tick rollback
-                    extinguishFire();
-                    rollingBack = false;
                     removeRollbackChunkTickets();
-
-                    if (onComplete != null) {
-                        onComplete.run(); // already on main thread (runTaskTimer)
-                    }
+                    finishRollback(onComplete);
                 }
 
                     /*
@@ -670,13 +674,9 @@ public class FightChangeOptimized {
             } catch (Exception e) {
                 this.cancel();
                 isRunning = false;
-                rollingBack = false;
                 removeRollbackChunkTickets();
                 Common.sendConsoleMMMessage("<red>Rollback error at block " + processedBlocks + "/" + totalBlocks + ": " + e.getMessage());
-
-                if (onComplete != null) {
-                    onComplete.run();
-                }
+                finishRollback(onComplete);
             }
         }
     }
