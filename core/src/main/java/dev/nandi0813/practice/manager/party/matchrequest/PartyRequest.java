@@ -103,6 +103,11 @@ public class PartyRequest {
     }
 
     public void acceptRequest() {
+        if (!sender.canStartMatch() || !target.canStartMatch()) {
+            Common.sendMMMessage(target.getLeader(), LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            return;
+        }
+
         requestManager.getRequests().get(target).remove(this);
 
         Arena arena;

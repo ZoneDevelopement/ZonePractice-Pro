@@ -152,6 +152,19 @@ public class Party implements dev.nandi0813.api.Interface.Party {
         PartyManager.getInstance().getParties().remove(this);
     }
 
+    public boolean canStartMatch() {
+        if (match != null)
+            return false;
+
+        for (Player member : members) {
+            Profile profile = ProfileManager.getInstance().getProfiles().get(member.getUniqueId());
+            if (!member.isOnline() || profile == null || profile.getStatus() != ProfileStatus.LOBBY)
+                return false;
+        }
+
+        return true;
+    }
+
     public boolean canUsePartyChat(Player player) {
         return partyChat || leader.equals(player);
     }

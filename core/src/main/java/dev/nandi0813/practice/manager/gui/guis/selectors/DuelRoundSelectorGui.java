@@ -176,6 +176,11 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                  * Own party game arena selector
                  */
                 if (!this.matchType.equals(MatchType.PARTY_VS_PARTY)) {
+                    if (!party.canStartMatch()) {
+                        Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+                        return;
+                    }
+
                     if (party.getMembers().size() < 2) {
                         player.closeInventory();
                         Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.PARTY-NOT-ENOUGH-PLAYERS"));

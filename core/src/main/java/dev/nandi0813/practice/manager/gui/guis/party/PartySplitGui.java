@@ -181,6 +181,11 @@ public class PartySplitGui extends GUI {
     }
 
     private void startMatch(Player player) {
+        if (!party.canStartMatch()) {
+            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            return;
+        }
+
         assignments.keySet().retainAll(party.getMembers());
         spectators.retainAll(party.getMembers());
 

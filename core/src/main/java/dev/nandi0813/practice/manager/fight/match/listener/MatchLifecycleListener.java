@@ -54,9 +54,10 @@ public class MatchLifecycleListener implements Listener {
         for (Player player : match.getPlayers())
             MatchManager.getInstance().getPlayerMatches().remove(player);
 
-        Party party = PartyManager.getInstance().getParty(match);
-        if (party != null)
-            party.setMatch(null);
+        for (Party party : PartyManager.getInstance().getParties()) {
+            if (party.getMatch() == match)
+                party.setMatch(null);
+        }
 
         // Live match removal is deferred to after rollback completes in Match.endMatch().
         // This ensures block event listeners can still resolve the match via cuboid lookup
