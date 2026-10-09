@@ -52,7 +52,7 @@ public class MatchLifecycleListener implements Listener {
 
         // Unregister match from manager
         for (Player player : match.getPlayers())
-            MatchManager.getInstance().getPlayerMatches().remove(player);
+            MatchManager.getInstance().getPlayerMatches().remove(player, match);
 
         for (Party party : PartyManager.getInstance().getParties()) {
             if (party.getMatch() == match)
