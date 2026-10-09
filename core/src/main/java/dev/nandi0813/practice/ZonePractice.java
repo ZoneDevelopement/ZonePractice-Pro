@@ -98,7 +98,7 @@ public final class ZonePractice extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        miniMessage = MiniMessage.miniMessage();
+        miniMessage = MiniMessageTagResolver.createMiniMessage();
         entityHider = new EntityHider(this, EntityHider.Policy.BLACKLIST);
         arenaCopyUtilListener = new ArenaCopyUtilListener();
 
