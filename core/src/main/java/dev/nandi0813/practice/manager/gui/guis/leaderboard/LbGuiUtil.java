@@ -153,7 +153,7 @@ public enum LbGuiUtil {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -163,8 +163,8 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile = ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division = targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
                     topStrings.add(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
@@ -201,7 +201,7 @@ public enum LbGuiUtil {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -211,8 +211,8 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile = ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division = targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
                     topStrings.add(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
@@ -249,7 +249,7 @@ public enum LbGuiUtil {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -259,8 +259,8 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile = ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division = targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
                     topStrings.add(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
@@ -297,7 +297,7 @@ public enum LbGuiUtil {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -307,8 +307,8 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile = ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division = targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
                     topStrings.add(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
