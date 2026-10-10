@@ -98,6 +98,26 @@ public abstract class GUI {
         }
     }
 
+    protected void replacePages(Map<Integer, Inventory> pages) {
+        Map<Player, Integer> viewers = new HashMap<>(inGuiPlayers);
+        gui.clear();
+        gui.putAll(pages);
+
+        for (Map.Entry<Player, Integer> entry : viewers.entrySet()) {
+            Player player = entry.getKey();
+            Integer page = entry.getValue();
+            if (player == null || !player.isOnline() || page == null || page < 1 || GUIManager.getInstance().getOpenGUI().get(player) != this) {
+                continue;
+            }
+
+            if (!gui.containsKey(page)) {
+                open(player, page - 1);
+            }
+        }
+
+        updatePlayers();
+    }
+
     public void close(Player player) {
         inGuiPlayers.remove(player);
         GUIManager.getInstance().getOpenGUI().remove(player);
