@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.playerkit.guis;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -10,7 +9,6 @@ import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -142,9 +140,7 @@ public class ShulkerCategoryGUI extends GUI {
                         kitItem.setItemStack(new ItemStack(SHULKER_MATERIALS[i]));
                     }
 
-                    GUI mainGUI = editing.getCustomLadder().getMainGUI();
-                    mainGUI.update();
-                    mainGUI.open(player);
+                    editing.finishItemSelection(player);
                 }
                 return;
             }
@@ -156,11 +152,7 @@ public class ShulkerCategoryGUI extends GUI {
         Player player = (Player) e.getPlayer();
         PlayerKitEditing editing = PlayerKitManager.getInstance().getEditing().get(player);
         if (editing == null) return;
-        GUI mainGUI = editing.getCustomLadder().getMainGUI();
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (!GUIManager.getInstance().getOpenGUI().containsKey(player))
-                mainGUI.open(player);
-        }, 5L);
+        editing.reopenMainEditorLater(player);
     }
 
     private static ItemStack buildShulkerItem(Material mat, String name) {

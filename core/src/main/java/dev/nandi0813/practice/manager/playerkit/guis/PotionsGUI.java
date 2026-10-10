@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.playerkit.guis;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -9,7 +8,6 @@ import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -80,25 +78,11 @@ public class PotionsGUI extends GUI {
             }
 
             PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
+            if (playerKitEditing == null) return;
             KitItem editing = playerKitEditing.getKitItem();
             editing.reset();
             editing.setItemStack(item.clone());
-
-            // Route back to shulker editor if we came from one
-            if (playerKitEditing.isEditingShulker()) {
-                dev.nandi0813.practice.manager.playerkit.guis.ShulkerBoxEditorGUI editor =
-                        playerKitEditing.getShulkerEditor();
-                int shulkerSlot = playerKitEditing.getShulkerSlot();
-                playerKitEditing.clearShulkerContext();
-                editor.onItemSelected(shulkerSlot, item.clone());
-                editor.update(true);
-                editor.open(player);
-                return;
-            }
-
-            GUI mainGUI = playerKitEditing.getCustomLadder().getMainGUI();
-            mainGUI.update();
-            mainGUI.open(player);
+            playerKitEditing.finishItemSelection(player);
         }
     }
 
@@ -106,15 +90,7 @@ public class PotionsGUI extends GUI {
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
         PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
-        GUI mainGUI = playerKitEditing.getCustomLadder().getMainGUI();
-
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                return;
-            }
-
-            mainGUI.open(player);
-        }, 5L);
+        if (playerKitEditing != null) playerKitEditing.reopenMainEditorLater(player);
     }
 
 }

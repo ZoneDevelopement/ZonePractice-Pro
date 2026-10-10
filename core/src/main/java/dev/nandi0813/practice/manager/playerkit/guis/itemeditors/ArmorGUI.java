@@ -1,8 +1,5 @@
 package dev.nandi0813.practice.manager.playerkit.guis.itemeditors;
 
-import dev.nandi0813.practice.ZonePractice;
-import dev.nandi0813.practice.manager.gui.GUI;
-import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitEditing;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
@@ -10,7 +7,6 @@ import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.EditorIcon;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -39,6 +35,7 @@ public class ArmorGUI extends ItemEditor {
 
         Player player = (Player) e.getWhoClicked();
         PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
+        if (playerKitEditing == null) return;
         int slot = e.getRawSlot();
         EditorIcon icon = getIcon(slot);
 
@@ -55,24 +52,14 @@ public class ArmorGUI extends ItemEditor {
             }
         }
 
-        GUI mainGUI = playerKitEditing.getCustomLadder().getMainGUI();
-        mainGUI.update();
-        mainGUI.open(player);
+        playerKitEditing.finishItemSelection(player);
     }
 
     @Override
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
         PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
-        GUI mainGUI = playerKitEditing.getCustomLadder().getMainGUI();
-
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                return;
-            }
-
-            mainGUI.open(player);
-        }, 5L);
+        if (playerKitEditing != null) playerKitEditing.reopenMainEditorLater(player);
     }
 
 }
