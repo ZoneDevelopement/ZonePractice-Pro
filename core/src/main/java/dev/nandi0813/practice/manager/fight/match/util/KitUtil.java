@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
+import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,9 +36,9 @@ public enum KitUtil {
     public static void loadKit(Player player, TeamEnum team, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {
         PlayerUtil.clearInventory(player);
 
-        ItemStack[] armorCopy = cloneItems(armor);
-        ItemStack[] inventoryCopy = cloneItems(inventory);
-        ItemStack[] extraCopy = cloneItems(extra);
+        ItemStack[] armorCopy = InventoryUtil.copyContents(armor);
+        ItemStack[] inventoryCopy = InventoryUtil.copyContents(inventory);
+        ItemStack[] extraCopy = InventoryUtil.copyContents(extra);
 
         if (team == null) {
             LadderUtil.loadInventory(player, armorCopy, inventoryCopy, extraCopy);
@@ -177,19 +178,4 @@ public enum KitUtil {
             default -> null;
         };
     }
-
-    private static ItemStack[] cloneItems(ItemStack[] source) {
-        if (source == null) {
-            return null;
-        }
-
-        ItemStack[] copy = source.clone();
-        for (int i = 0; i < copy.length; i++) {
-            if (copy[i] != null) {
-                copy[i] = copy[i].clone();
-            }
-        }
-        return copy;
-    }
-
 }
