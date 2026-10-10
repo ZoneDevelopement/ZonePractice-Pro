@@ -97,6 +97,13 @@ public class GUIManager implements Listener {
 
         if (shouldHardCancelClick(e, gui)) {
             e.setCancelled(true);
+            if (gui instanceof CustomLadderEditorGui
+                    && (e.getClick() == ClickType.NUMBER_KEY
+                    || e.getClick() == ClickType.SWAP_OFFHAND
+                    || e.getAction() == InventoryAction.HOTBAR_SWAP)) {
+                // Do not let equipment handlers undo a blocked hotbar swap.
+                return;
+            }
         }
 
         if (!allowsInventoryMutation(gui)) {
@@ -118,17 +125,31 @@ public class GUIManager implements Listener {
     private boolean shouldHardCancelClick(InventoryClickEvent e, GUI gui) {
         int topSize = e.getView().getTopInventory().getSize();
         int rawSlot = e.getRawSlot();
+        ClickType clickType = e.getClick();
+        InventoryAction action = e.getAction();
 
         if (rawSlot < 0) {
             return true;
         }
 
         boolean clickedBottomInventory = rawSlot >= topSize;
+        if (gui instanceof CustomLadderEditorGui
+                && clickType == ClickType.NUMBER_KEY
+                && action == InventoryAction.HOTBAR_SWAP
+                && clickedBottomInventory
+                && rawSlot < topSize + 36
+                && e.getClickedInventory() == e.getView().getBottomInventory()
+                && e.getHotbarButton() >= 0
+                && e.getHotbarButton() <= 8
+                && !gui.getInConfirmationGui().containsKey(e.getWhoClicked())) {
+            // Only kit storage swaps are safe; top slots include controls and equipment.
+            return false;
+        }
+
         if (clickedBottomInventory && !allowsInventoryMutation(gui)) {
             return true;
         }
 
-        ClickType clickType = e.getClick();
         if (clickType == ClickType.DOUBLE_CLICK
                 || clickType == ClickType.NUMBER_KEY
                 || clickType == ClickType.SWAP_OFFHAND
@@ -138,7 +159,6 @@ public class GUIManager implements Listener {
             return true;
         }
 
-        InventoryAction action = e.getAction();
         return action == InventoryAction.COLLECT_TO_CURSOR
                 || action == InventoryAction.MOVE_TO_OTHER_INVENTORY
                 || action == InventoryAction.HOTBAR_SWAP;
