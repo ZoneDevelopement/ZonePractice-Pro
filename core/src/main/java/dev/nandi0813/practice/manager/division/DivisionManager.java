@@ -177,6 +177,42 @@ public class DivisionManager extends ConfigFile implements Listener {
         return true;
     }
 
+    public void sendRankedRequirement(Player player, Profile profile) {
+        if (profile == null || this.minimumForRanked == null) return;
+
+        int currentExp = profile.getStats().getExperience();
+        int requiredExp = this.minimumForRanked.getExperience();
+        int currentWins = profile.getStats().getGlobalWins();
+        int requiredWins = this.minimumForRanked.getWin();
+
+        Common.sendMMMessage(player, "");
+        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.RANKED.PROGRESS-HEADER"));
+
+        // Experience progress
+        int expProgress = requirementPercent(currentExp, requiredExp);
+        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.RANKED.PROGRESS-EXP")
+                .replace("%current%", String.valueOf(currentExp))
+                .replace("%required%", String.valueOf(requiredExp))
+                .replace("%percent%", String.valueOf(expProgress))
+        );
+
+        // Wins progress (if wins are counted)
+        if (this.COUNT_BY_WINS) {
+            int winsProgress = requirementPercent(currentWins, requiredWins);
+            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.RANKED.PROGRESS-WINS")
+                    .replace("%current%", String.valueOf(currentWins))
+                    .replace("%required%", String.valueOf(requiredWins))
+                    .replace("%percent%", String.valueOf(winsProgress))
+            );
+        }
+
+        Common.sendMMMessage(player, "");
+    }
+
+    private static int requirementPercent(int current, int required) {
+        return required <= 0 ? 100 : Math.min(100, (int) ((double) current / required * 100));
+    }
+
     @Override
     public void setData() {
     }
