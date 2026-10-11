@@ -114,6 +114,7 @@ MATCH:
     NOT-DESTROYED: "<green>✓"
     DESTROYED: "<red>✗"
   # Basic sidebars if the ladder doesn't have a special one
+  # Duel lines also support %your_player_head% and %enemy_player_head%.
   DUEL:
     - "<gray><st>---------------------"
     - "<gold><b>Info"

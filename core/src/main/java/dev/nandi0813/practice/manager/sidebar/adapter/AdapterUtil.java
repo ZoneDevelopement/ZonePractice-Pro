@@ -20,6 +20,7 @@ import dev.nandi0813.practice.util.NameFormatUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.object.ObjectContents;
 import org.bukkit.entity.Player;
 import org.intellij.lang.annotations.RegExp;
 
@@ -258,7 +259,11 @@ public enum AdapterUtil {
         line = line.replaceText(replace("%player%", getSidebarName(player)))
                 .replaceText(replace("%playerNameOnly%", getSidebarNameOnly(player)))
                 .replaceText(replace("%enemyName%", enemy == null ? Component.empty() : getSidebarName(enemy)))
-                .replaceText(replace("%enemyNameOnly%", enemy == null ? Component.empty() : getSidebarNameOnly(enemy)));
+                .replaceText(replace("%enemyNameOnly%", enemy == null ? Component.empty() : getSidebarNameOnly(enemy)))
+                .replaceText(replace("%your_player_head%", Component.object(ObjectContents.playerHead(player))))
+                .replaceText(replace(
+                        "%enemy_player_head%",
+                        enemy == null ? Component.empty() : Component.object(ObjectContents.playerHead(enemy))));
 
         // Replace team and round info
         return line.replaceText(replace("%playerTeamName%", team.getNameComponent()))

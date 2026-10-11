@@ -1515,6 +1515,7 @@ MATCH:
       BRIDGES:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
+    # Duel start messages also support %your_player_head% and %enemy_player_head% (shown per viewer).
     MATCH-START-UNRANKED:
       - "<gray><st>----------------------------------------"
       - "%matchTypeName% <gray>- %weightClassName%"
