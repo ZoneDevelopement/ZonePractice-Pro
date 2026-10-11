@@ -22,35 +22,43 @@ import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.PermanentConfig;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.Event {
 
     protected final EventData eventData;
+
     @Getter
     protected final EventType type;
+
     @Getter
     protected final Object starter;
+
     @Getter
     protected final List<Player> players;
+
     @Getter
     protected final FightChangeOptimized fightChange;
     // Runnable
     @Getter
     protected final QueueRunnable queueRunnable;
+
     @Getter
     private final List<Player> spectators;
+
     @Getter
     private final EndRunnable endRunnable;
+
     @Getter
     protected EventStatus status;
+
     @Getter
     protected Player winner;
+
     @Getter
     protected int startPlayerCount;
 
@@ -80,7 +88,12 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
         }
 
         this.players.add(player);
-        this.sendMessage(LanguageManager.getString("EVENT.PLAYER-JOINED").replace("%player%", player.getName()).replace("%playerSize%", String.valueOf(players.size())).replace("%maxPlayerSize%", String.valueOf(eventData.getMaxPlayer())), false);
+        this.sendMessage(
+                LanguageManager.getString("EVENT.PLAYER-JOINED")
+                        .replace("%player%", player.getName())
+                        .replace("%playerSize%", String.valueOf(players.size()))
+                        .replace("%maxPlayerSize%", String.valueOf(eventData.getMaxPlayer())),
+                false);
 
         InventoryManager.getInstance().setEventQueueInventory(player);
         ProfileManager.getInstance().getProfile(player).setStatus(ProfileStatus.QUEUE);
@@ -104,7 +117,8 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
             this.getQueueRunnable().playerLeave();
 
             if (message) {
-                this.sendMessage(LanguageManager.getString("EVENT.PLAYER-QUIT").replace("%player%", player.getName()), false);
+                this.sendMessage(
+                        LanguageManager.getString("EVENT.PLAYER-QUIT").replace("%player%", player.getName()), false);
             }
 
             InventoryManager.getInstance().setLobbyInventory(player, false);
@@ -112,7 +126,8 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
             this.killPlayer(player, false);
 
             if (message && !status.equals(EventStatus.END)) {
-                this.sendMessage(LanguageManager.getString("EVENT.PLAYER-QUIT").replace("%player%", player.getName()), true);
+                this.sendMessage(
+                        LanguageManager.getString("EVENT.PLAYER-QUIT").replace("%player%", player.getName()), true);
             }
 
             if (status.equals(EventStatus.START) || status.equals(EventStatus.LIVE)) {
@@ -143,9 +158,17 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             if (starter instanceof Player starterPlayer)
-                Common.sendMMMessage(online, LanguageManager.getString("EVENT.EVENT-QUEUE-STARTED-PLAYER").replace("%player%", starterPlayer.getName()).replace("%event%", type.getName()));
+                Common.sendMMMessage(
+                        online,
+                        LanguageManager.getString("EVENT.EVENT-QUEUE-STARTED-PLAYER")
+                                .replace("%player%", starterPlayer.getName())
+                                .replace("%event%", type.getName()));
             else
-                Common.sendMMMessage(online, LanguageManager.getString("EVENT.EVENT-QUEUE-STARTED-CONSOLE").replace("%consoleName%", LanguageManager.getString("CONSOLE-NAME")).replace("%event%", type.getName()));
+                Common.sendMMMessage(
+                        online,
+                        LanguageManager.getString("EVENT.EVENT-QUEUE-STARTED-CONSOLE")
+                                .replace("%consoleName%", LanguageManager.getString("CONSOLE-NAME"))
+                                .replace("%event%", type.getName()));
         }
 
         if (starter instanceof Player) {
@@ -167,8 +190,7 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
         this.cancelAllRunnable();
         sendMessage(LanguageManager.getString("EVENT.EVENT-CANT-START-ONTIME"), false);
 
-        for (Player player : new ArrayList<>(players))
-            removePlayer(player, false);
+        for (Player player : new ArrayList<>(players)) removePlayer(player, false);
 
         EventManager.getInstance().getEvents().remove(this);
     }
@@ -211,8 +233,12 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
 
     public void forceEnd(final Player player) {
         if (player != null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.PLAYER-END-MSG"));
-            sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.MATCH-END-MSG").replace("%player%", player.getName()), true);
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.PLAYER-END-MSG"));
+            sendMessage(
+                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.MATCH-END-MSG")
+                            .replace("%player%", player.getName()),
+                    true);
         }
 
         // Store current status before changing it
@@ -228,10 +254,10 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
         // Remove all players and spectators
         this.removeAll();
 
-
         // Rollback fight changes if event was live
         if (wasLive) {
-            this.getFightChange().rollback(PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
+            this.getFightChange()
+                    .rollback(PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
         }
 
         // Remove from event manager
@@ -242,11 +268,9 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
     }
 
     public void removeAll() {
-        for (Player player : new ArrayList<>(this.players))
-            this.removePlayer(player, false);
+        for (Player player : new ArrayList<>(this.players)) this.removePlayer(player, false);
 
-        for (Player spectator : new ArrayList<>(this.spectators))
-            this.removeSpectator(spectator);
+        for (Player spectator : new ArrayList<>(this.spectators)) this.removeSpectator(spectator);
     }
 
     @Override
@@ -256,7 +280,9 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
         }
 
         if (!status.equals(EventStatus.END))
-            sendMessage(LanguageManager.getString("EVENT.PLAYER-STOPPED-SPECTATING").replace("%player%", player.getName()), true);
+            sendMessage(
+                    LanguageManager.getString("EVENT.PLAYER-STOPPED-SPECTATING").replace("%player%", player.getName()),
+                    true);
 
         InventoryManager.getInstance().setLobbyInventory(player, !status.equals(EventStatus.COLLECTING));
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
@@ -282,10 +308,11 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
     @Override
     public GUIItem getSpectatorMenuItem() {
         return GUIFile.getGuiItem("GUIS.SPECTATOR-MENU.ICONS.EVENT-ICON")
-                .setBaseItem(eventData.getIcon().get()).replace("%event_type%", type.getName())
+                .setBaseItem(eventData.getIcon().get())
+                .replace("%event_type%", type.getName())
                 .replace("%event_duration%", this.getDurationRunnable().getFormattedTime())
-                .replace("%players%", String.valueOf(players.size())).replace("%spectators%", String.valueOf(spectators.size()));
-
+                .replace("%players%", String.valueOf(players.size()))
+                .replace("%spectators%", String.valueOf(spectators.size()));
     }
 
     @Override
@@ -300,11 +327,9 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
 
     @Override
     public void sendMessage(final String message, final boolean spectator) {
-        for (Player player : players)
-            Common.sendMMMessage(player, message);
+        for (Player player : players) Common.sendMMMessage(player, message);
 
-        if (spectator) for (Player player : spectators)
-            Common.sendMMMessage(player, message);
+        if (spectator) for (Player player : spectators) Common.sendMMMessage(player, message);
     }
 
     @Override
@@ -326,8 +351,7 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
     public boolean addSpectator(Player player) {
         SpectatorManager.getInstance().getSpectators().put(player, this);
 
-        if (this.spectators.contains(player))
-            return false;
+        if (this.spectators.contains(player)) return false;
 
         this.spectators.add(player);
 
@@ -335,13 +359,11 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
     }
 
     public boolean removeSpectatorFromList(Player player) {
-        if (!this.spectators.contains(player))
-            return false;
+        if (!this.spectators.contains(player)) return false;
 
         this.spectators.remove(player);
         SpectatorManager.getInstance().getSpectators().remove(player);
 
         return true;
     }
-
 }

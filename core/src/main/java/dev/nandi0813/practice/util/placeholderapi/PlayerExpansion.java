@@ -21,15 +21,14 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import java.util.ArrayList;
+import java.util.Map;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.clip.placeholderapi.expansion.Relational;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
-import java.util.Map;
 
 public class PlayerExpansion extends PlaceholderExpansion implements Relational {
 
@@ -38,7 +37,6 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
     public PlayerExpansion(String identifier) {
         this.identifier = identifier;
     }
-
 
     @Override
     public @NotNull String getIdentifier() {
@@ -89,10 +87,12 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         if (input.length == 2) return group.getDisplayName();
                         break;
                     case "prefix":
-                        if (input.length == 2) return ZonePractice.getMiniMessage().serialize(group.getPrefix());
+                        if (input.length == 2)
+                            return ZonePractice.getMiniMessage().serialize(group.getPrefix());
                         break;
                     case "suffix":
-                        if (input.length == 2) return ZonePractice.getMiniMessage().serialize(group.getSuffix());
+                        if (input.length == 2)
+                            return ZonePractice.getMiniMessage().serialize(group.getSuffix());
                         break;
                     case "limit":
                         if (input.length == 2) return null;
@@ -112,7 +112,8 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                 switch (input[1]) {
                     case "queue":
                         if (input.length == 2) {
-                            return String.valueOf(QueueManager.getInstance().getQueues().size());
+                            return String.valueOf(
+                                    QueueManager.getInstance().getQueues().size());
                         } else {
                             if (input.length != 3) return null;
 
@@ -141,7 +142,8 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                 switch (input[1]) {
                     // division_weight
                     case "weight":
-                        return String.valueOf(DivisionManager.getInstance().getDivisionWeight(profile.getStats().getDivision()));
+                        return String.valueOf(DivisionManager.getInstance()
+                                .getDivisionWeight(profile.getStats().getDivision()));
                     // division_short
                     case "short":
                         return profile.getStats().getDivision().getShortName();
@@ -204,11 +206,14 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         switch (input[3]) {
                             // wins_ladder_<ladder>_u
                             case "u":
-                                return String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedWins());
+                                return String.valueOf(
+                                        profile.getStats().getLadderStat(ladder).getUnRankedWins());
                             // wins_ladder_<ladder>_r
                             case "r":
                                 if (ladder.isRanked())
-                                    return String.valueOf(profile.getStats().getLadderStat(ladder).getRankedWins());
+                                    return String.valueOf(profile.getStats()
+                                            .getLadderStat(ladder)
+                                            .getRankedWins());
                                 break;
                         }
                         break;
@@ -254,11 +259,14 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         switch (input[3]) {
                             // losses_ladder_<ladder>_u
                             case "u":
-                                return String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedLosses());
+                                return String.valueOf(
+                                        profile.getStats().getLadderStat(ladder).getUnRankedLosses());
                             // losses_ladder_<ladder>_r
                             case "r":
                                 if (ladder.isRanked())
-                                    return String.valueOf(profile.getStats().getLadderStat(ladder).getRankedLosses());
+                                    return String.valueOf(profile.getStats()
+                                            .getLadderStat(ladder)
+                                            .getRankedLosses());
                                 break;
                         }
                         break;
@@ -302,7 +310,8 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         NormalLadder ladder = LadderManager.getInstance().getLadder(input[2]);
                         if (ladder == null || !ladder.isRanked()) return null;
 
-                        return String.valueOf(profile.getStats().getLadderStat(ladder).getElo());
+                        return String.valueOf(
+                                profile.getStats().getLadderStat(ladder).getElo());
                 }
                 break;
             case "lb":
@@ -326,9 +335,9 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
                         leaderboard = switch (input[2]) {
                             case "wins" ->
-                                    LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null);
+                                LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null);
                             case "elo" ->
-                                    LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null);
+                                LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null);
                             default -> null;
                         };
 
@@ -362,9 +371,11 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
                         leaderboard = switch (input[3]) {
                             case "wins" ->
-                                    LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder);
+                                LeaderboardManager.getInstance()
+                                        .searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder);
                             case "elo" ->
-                                    LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder);
+                                LeaderboardManager.getInstance()
+                                        .searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder);
                             default -> null;
                         };
 
@@ -437,8 +448,8 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
         }
 
         String playerName = offlinePlayer.getName() == null ? "" : offlinePlayer.getName();
-        NamedTextColor lobbyColor = InventoryUtil.getLobbyNametag(profile, playerName, onlinePlayer).getScoreboardNameColor();
+        NamedTextColor lobbyColor =
+                InventoryUtil.getLobbyNametag(profile, playerName, onlinePlayer).getScoreboardNameColor();
         return "<" + lobbyColor.toString().toLowerCase() + ">";
     }
-
 }

@@ -16,5 +16,4 @@ public class Build extends NormalLadder implements LadderHandle {
     public boolean handleEvents(Event e, Match match) {
         return false;
     }
-
 }

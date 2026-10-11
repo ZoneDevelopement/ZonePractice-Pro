@@ -21,5 +21,4 @@ public class DurationRunnable extends Runnable {
     public void decreaseTime() {
         this.seconds--;
     }
-
 }

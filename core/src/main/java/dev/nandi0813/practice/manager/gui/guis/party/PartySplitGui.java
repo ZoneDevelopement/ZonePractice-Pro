@@ -17,11 +17,6 @@ import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
-import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -30,10 +25,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 public class PartySplitGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.FILLER-ITEM").get();
 
     private static final int BACK_SLOT = 45;
     private static final int RANDOM_SPLIT_SLOT = 49;
@@ -80,9 +80,16 @@ public class PartySplitGui extends GUI {
             inventory.setItem(i, FILLER_ITEM);
         }
 
-        inventory.setItem(BACK_SLOT, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.BACK-TO-SELECTOR").get());
-        inventory.setItem(RANDOM_SPLIT_SLOT, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.RANDOM-SPLIT").get());
-        inventory.setItem(START_MATCH_SLOT, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.START-MATCH").get());
+        inventory.setItem(
+                BACK_SLOT,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.BACK-TO-SELECTOR")
+                        .get());
+        inventory.setItem(
+                RANDOM_SPLIT_SLOT,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.RANDOM-SPLIT").get());
+        inventory.setItem(
+                START_MATCH_SLOT,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.START-MATCH").get());
 
         headSlots.clear();
         int slot = 0;
@@ -98,7 +105,8 @@ public class PartySplitGui extends GUI {
     }
 
     private ItemStack getPlayerItem(Player member) {
-        GUIItem configItem = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.PLAYER-ITEM." + getPlayerItemIcon(member));
+        GUIItem configItem =
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.PLAYER-ITEM." + getPlayerItemIcon(member));
 
         GUIItem headItem = new GUIItem(ItemCreateUtil.getPlayerHead(member));
         headItem.setName(configItem.getName());
@@ -174,10 +182,8 @@ public class PartySplitGui extends GUI {
 
         List<Player> team1 = fighters.subList(0, fighters.size() / 2);
         List<Player> team2 = fighters.subList(fighters.size() / 2, fighters.size());
-        for (Player member : team1)
-            assignments.put(member, TeamEnum.TEAM1);
-        for (Player member : team2)
-            assignments.put(member, TeamEnum.TEAM2);
+        for (Player member : team1) assignments.put(member, TeamEnum.TEAM1);
+        for (Player member : team2) assignments.put(member, TeamEnum.TEAM2);
     }
 
     private void startMatch(Player player) {
@@ -194,7 +200,8 @@ public class PartySplitGui extends GUI {
         assignUnassignedMembers();
 
         teamAssignments = buildTeamAssignments();
-        if (teamAssignments.get(TeamEnum.TEAM1).isEmpty() || teamAssignments.get(TeamEnum.TEAM2).isEmpty()) {
+        if (teamAssignments.get(TeamEnum.TEAM1).isEmpty()
+                || teamAssignments.get(TeamEnum.TEAM2).isEmpty()) {
             Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-SPLIT.BOTH-TEAMS-NEEDED"));
             return;
         }
@@ -202,8 +209,7 @@ public class PartySplitGui extends GUI {
         player.closeInventory();
 
         Arena selectedArena = arena;
-        if (selectedArena == null)
-            selectedArena = LadderUtil.getAvailableArena(ladder);
+        if (selectedArena == null) selectedArena = LadderUtil.getAvailableArena(ladder);
         if (selectedArena == null || selectedArena.getAvailableArena() == null) {
             Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-AVAILABLE-ARENA"));
             return;
@@ -241,5 +247,4 @@ public class PartySplitGui extends GUI {
 
         return teamAssignments;
     }
-
 }

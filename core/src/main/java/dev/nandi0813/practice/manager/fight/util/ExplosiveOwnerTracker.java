@@ -1,28 +1,24 @@
 package dev.nandi0813.practice.manager.fight.util;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Minecart;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 public final class ExplosiveOwnerTracker {
 
-    private ExplosiveOwnerTracker() {
-    }
+    private ExplosiveOwnerTracker() {}
 
     private static final long OWNER_TTL_MS = 5_000L;
-
 
     /**
      * TNT minecart UUID -> owner
      */
     private static final Map<UUID, ExplosiveData> MINECART_OWNERS = new ConcurrentHashMap<>();
-
 
     /**
      * Respawn anchor coordinates -> owner
@@ -30,47 +26,19 @@ public final class ExplosiveOwnerTracker {
      */
     private static final Map<BlockPosition, ExplosiveData> ANCHOR_OWNERS = new ConcurrentHashMap<>();
 
+    private record ExplosiveData(UUID owner, long createdAt) {}
 
-    private record ExplosiveData(
-            UUID owner,
-            long createdAt
-    ) {
-    }
-
-
-    private record BlockPosition(
-            int x,
-            int y,
-            int z
-    ) {
-    }
-
+    private record BlockPosition(int x, int y, int z) {}
 
     public static void recordMinecartOwner(Minecart minecart, Player owner) {
-        MINECART_OWNERS.put(
-                minecart.getUniqueId(),
-                new ExplosiveData(
-                        owner.getUniqueId(),
-                        System.currentTimeMillis()
-                )
-        );
+        MINECART_OWNERS.put(minecart.getUniqueId(), new ExplosiveData(owner.getUniqueId(), System.currentTimeMillis()));
     }
-
 
     public static void recordAnchorOwner(Location location, Player owner) {
         ANCHOR_OWNERS.put(
-                new BlockPosition(
-                        location.getBlockX(),
-                        location.getBlockY(),
-                        location.getBlockZ()
-                ),
-                new ExplosiveData(
-                        owner.getUniqueId(),
-                        System.currentTimeMillis()
-                )
-        );
+                new BlockPosition(location.getBlockX(), location.getBlockY(), location.getBlockZ()),
+                new ExplosiveData(owner.getUniqueId(), System.currentTimeMillis()));
     }
-
 
     public static @Nullable Player getMinecartOwner(Minecart minecart) {
         UUID id = minecart.getUniqueId();
@@ -89,17 +57,12 @@ public final class ExplosiveOwnerTracker {
         return Bukkit.getPlayer(data.owner());
     }
 
-
     public static @Nullable Player getAnchorOwner(@Nullable Location location) {
         if (location == null) {
             return null;
         }
 
-        BlockPosition position = new BlockPosition(
-                location.getBlockX(),
-                location.getBlockY(),
-                location.getBlockZ()
-        );
+        BlockPosition position = new BlockPosition(location.getBlockX(), location.getBlockY(), location.getBlockZ());
 
         ExplosiveData data = ANCHOR_OWNERS.get(position);
 
@@ -114,7 +77,6 @@ public final class ExplosiveOwnerTracker {
 
         return Bukkit.getPlayer(data.owner());
     }
-
 
     private static boolean expired(ExplosiveData data) {
         return System.currentTimeMillis() - data.createdAt() > OWNER_TTL_MS;

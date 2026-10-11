@@ -14,10 +14,9 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.List;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-
-import java.util.List;
 
 public enum EventUtil {
     ;
@@ -28,9 +27,14 @@ public enum EventUtil {
 
             GUIManager.getInstance().getGuis().get(GUIType.Event_Host).update();
             GUIManager.getInstance().getGuis().get(GUIType.Event_Summary).update();
-            EventSetupManager.getInstance().getEventSetupGUIs().get(eventData).get(GUIType.Event_Main).update();
+            EventSetupManager.getInstance()
+                    .getEventSetupGUIs()
+                    .get(eventData)
+                    .get(GUIType.Event_Main)
+                    .update();
 
-            Common.sendMMMessage(player, "<green>Event successfully " + (eventData.isEnabled() ? "enabled" : "disabled") + "!");
+            Common.sendMMMessage(
+                    player, "<green>Event successfully " + (eventData.isEnabled() ? "enabled" : "disabled") + "!");
         } catch (Exception e) {
             Common.sendMMMessage(player, "<red>" + e.getMessage());
         }
@@ -73,7 +77,8 @@ public enum EventUtil {
         for (Entity entity : near) {
             if (!(entity instanceof Player) || entity == player) continue;
 
-            ProfileStatus entityStatus = ProfileManager.getInstance().getProfile(entity).getStatus();
+            ProfileStatus entityStatus =
+                    ProfileManager.getInstance().getProfile(entity).getStatus();
             if (!entityStatus.equals(ProfileStatus.EVENT) && !entityStatus.equals(ProfileStatus.MATCH)) continue;
 
             double distanceTo = player.getLocation().distance(entity.getLocation());
@@ -86,5 +91,4 @@ public enum EventUtil {
 
         return target;
     }
-
 }

@@ -1,6 +1,9 @@
 package dev.nandi0813.practice.manager.fight.util;
 
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -16,13 +19,10 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 public class PlayerUtil {
 
-    private static final NamespacedKey ATTACK_COOLDOWN_MODIFIER_KEY = NamespacedKey.minecraft("zpp_attack_cooldown_modifier");
+    private static final NamespacedKey ATTACK_COOLDOWN_MODIFIER_KEY =
+            NamespacedKey.minecraft("zpp_attack_cooldown_modifier");
 
     private static boolean hasPersonalCraftingGridOpen(Player player) {
         InventoryType type = player.getOpenInventory().getType();
@@ -37,7 +37,8 @@ public class PlayerUtil {
         ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
         ItemStack itemInOffHand = player.getInventory().getItemInOffHand();
 
-        return itemInMainHand.getType().equals(material) || itemInOffHand.getType().equals(material);
+        return itemInMainHand.getType().equals(material)
+                || itemInOffHand.getType().equals(material);
     }
 
     public static ItemStack getItemInUse(Player player, Material material) {
@@ -233,8 +234,7 @@ public class PlayerUtil {
                 ATTACK_COOLDOWN_MODIFIER_KEY,
                 speedMultiplier - 1D,
                 AttributeModifier.Operation.MULTIPLY_SCALAR_1,
-                EquipmentSlotGroup.ANY
-        );
+                EquipmentSlotGroup.ANY);
         attackSpeed.addModifier(cooldownModifier);
     }
 
@@ -261,5 +261,4 @@ public class PlayerUtil {
 
         return isFeetSolid || isHeadSolid;
     }
-
 }

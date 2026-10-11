@@ -23,12 +23,9 @@ public class StartCountdownItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         int startCountdown = ladder.getStartCountdown();
 
-        if (e.getClick().isLeftClick() && startCountdown > 2)
-            ladder.setStartCountdown(startCountdown - 1);
-        else if (e.getClick().isRightClick() && startCountdown < 5)
-            ladder.setStartCountdown(startCountdown + 1);
+        if (e.getClick().isLeftClick() && startCountdown > 2) ladder.setStartCountdown(startCountdown - 1);
+        else if (e.getClick().isRightClick() && startCountdown < 5) ladder.setStartCountdown(startCountdown + 1);
 
         build(true);
     }
-
 }

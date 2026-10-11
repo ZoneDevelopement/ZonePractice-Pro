@@ -16,5 +16,4 @@ public final class TPSUtil {
     private static double round(double value) {
         return Math.min(MAX_TPS, Math.round(value * SCALE) / (double) SCALE);
     }
-
 }

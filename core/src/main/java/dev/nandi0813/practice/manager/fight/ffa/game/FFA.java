@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.fight.ffa.game;
 
+import static dev.nandi0813.practice.manager.fight.util.PlayerUtil.isPlayerStuck;
+
 import dev.nandi0813.api.Event.FFARemovePlayerEvent;
 import dev.nandi0813.api.Event.Spectate.End.FFASpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.FFASpectateStartEvent;
@@ -13,11 +15,11 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
-import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -33,7 +35,7 @@ import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
-import static dev.nandi0813.practice.manager.fight.util.PlayerUtil.isPlayerStuck;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
@@ -42,8 +44,6 @@ import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.*;
 
 @Getter
 public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
@@ -107,8 +107,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             this.buildRollback = null;
         }
 
-        if (!ZonePractice.getInstance().isEnabled())
-            return;
+        if (!ZonePractice.getInstance().isEnabled()) return;
 
         if (message != null) {
             this.sendMessage(message, true);
@@ -116,17 +115,14 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         this.open = false;
 
-        for (Player player : new ArrayList<>(players.keySet()))
-            removePlayer(player);
-        for (Player spectator : new ArrayList<>(spectators))
-            removeSpectator(spectator);
+        for (Player player : new ArrayList<>(players.keySet())) removePlayer(player);
+        for (Player spectator : new ArrayList<>(spectators)) removeSpectator(spectator);
 
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
 
     public void addPlayer(Player player, NormalLadder ladder) {
-        if (players.containsKey(player))
-            return;
+        if (players.containsKey(player)) return;
 
         players.put(player, ladder);
 
@@ -141,7 +137,8 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         // Use FFAFightPlayer to handle custom kit selection
         FFAFightPlayer ffaFightPlayer = new FFAFightPlayer(player, this, ladder);
         fightPlayers.put(player, ffaFightPlayer);
-        statistics.put(player, new Statistic(ProfileManager.getInstance().getUuids().get(player)));
+        statistics.put(
+                player, new Statistic(ProfileManager.getInstance().getUuids().get(player)));
 
         // Hide the spectators
         for (Player spectator : this.spectators) {
@@ -174,8 +171,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     }
 
     public void changePlayerLadder(Player player, NormalLadder ladder) {
-        if (!players.containsKey(player) || ladder == null)
-            return;
+        if (!players.containsKey(player) || ladder == null) return;
 
         players.put(player, ladder);
         PlayerUtil.setFightPlayer(player, ladder);
@@ -214,12 +210,12 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     }
 
     public void removePlayer(Player player) {
-        if (!players.containsKey(player))
-            return;
+        if (!players.containsKey(player)) return;
 
         Bukkit.getPluginManager().callEvent(new FFARemovePlayerEvent(this, player));
 
-        this.sendMessage(LanguageManager.getString("FFA.GAME.PLAYER-LEAVE").replace("%player%", player.getName()), true);
+        this.sendMessage(
+                LanguageManager.getString("FFA.GAME.PLAYER-LEAVE").replace("%player%", player.getName()), true);
 
         // Remove in-flight ender pearls to prevent the player from being
         // teleported back to the arena world after they have left.
@@ -241,14 +237,15 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     }
 
     public void killPlayer(Player player, Player killer, String deathMessage) {
-        if (!players.containsKey(player))
-            return;
+        if (!players.containsKey(player)) return;
 
         // If no explicit killer and the death message is the plain void message,
         // check whether a recent attacker should be credited instead.
         if (killer == null) {
             Player lastAttacker = getLastAttacker(player);
-            if (lastAttacker != null && !lastAttacker.equals(player) && deathMessage != null
+            if (lastAttacker != null
+                    && !lastAttacker.equals(player)
+                    && deathMessage != null
                     && deathMessage.equals(dev.nandi0813.practice.manager.fight.util.DeathCause.VOID.getMessage())) {
                 killer = lastAttacker;
                 deathMessage = dev.nandi0813.practice.manager.fight.util.DeathCause.VOID_BY_PLAYER
@@ -286,10 +283,10 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         } else {
             PlayerUtil.setFightPlayer(player, players.get(player));
             applySelectedOrDefaultKit(player);
-            dev.nandi0813.practice.manager.fight.util.PlayerUtil.setAttackSpeed(player, players.get(player).getAttackCooldownModifier());
+            dev.nandi0813.practice.manager.fight.util.PlayerUtil.setAttackSpeed(
+                    player, players.get(player).getAttackCooldownModifier());
 
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                    teleportPlayer(player), 1L);
+            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> teleportPlayer(player), 1L);
         }
     }
 
@@ -377,14 +374,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
      * counts as a kill for the player's most recent attacker.
      */
     public void handleFfaCombatLogQuit(Player player) {
-        if (!isFfaKillOnQuit())
-            return;
-        if (!players.containsKey(player))
-            return;
+        if (!isFfaKillOnQuit()) return;
+        if (!players.containsKey(player)) return;
 
         Player attacker = getFfaCombatLastAttacker(player);
-        if (attacker == null || attacker.equals(player) || !players.containsKey(attacker))
-            return;
+        if (attacker == null || attacker.equals(player) || !players.containsKey(attacker)) return;
 
         Profile deadProfile = fightPlayers.get(player).getProfile();
         deadProfile.getStats().getLadderStat(players.get(player)).increaseDeaths();
@@ -396,8 +390,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         // Finalize the quitter's session stats.
         Statistic deadStatistic = statistics.get(player);
-        if (deadStatistic != null)
-            deadStatistic.end(true);
+        if (deadStatistic != null) deadStatistic.end(true);
 
         playDeathEffect(attacker, player);
 
@@ -416,9 +409,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             this.clearFfaCombat(attacker);
         }
 
-        this.sendMessage(LanguageManager.getString("FIGHT.DEATH-MESSAGES.COMBAT-LOG-QUIT")
-                .replace("%player%", player.getName())
-                .replace("%killer%", attacker.getName()), true);
+        this.sendMessage(
+                LanguageManager.getString("FIGHT.DEATH-MESSAGES.COMBAT-LOG-QUIT")
+                        .replace("%player%", player.getName())
+                        .replace("%killer%", attacker.getName()),
+                true);
     }
 
     /**
@@ -428,13 +423,13 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     public void increaseFfaSessionKills(Player killer) {
         Statistic statistic = statistics.computeIfAbsent(
                 killer,
-                p -> new Statistic(ProfileManager.getInstance().getUuids().get(p))
-        );
+                p -> new Statistic(ProfileManager.getInstance().getUuids().get(p)));
         statistic.setKills(statistic.getKills() + 1);
     }
 
     public void teleportPlayer(Player player) {
-        player.teleport(arena.getFfaPositions().get(random.nextInt(arena.getFfaPositions().size())));
+        player.teleport(arena.getFfaPositions()
+                .get(random.nextInt(arena.getFfaPositions().size())));
     }
 
     public void sendMessage(String message, boolean spectator) {
@@ -477,7 +472,9 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             if (!activePlayers.isEmpty()) {
                 spectator.teleport(activePlayers.get(random.nextInt(activePlayers.size())));
             } else if (!this.arena.getFfaPositions().isEmpty()) {
-                spectator.teleport(this.arena.getFfaPositions().get(random.nextInt(this.arena.getFfaPositions().size())));
+                spectator.teleport(this.arena
+                        .getFfaPositions()
+                        .get(random.nextInt(this.arena.getFfaPositions().size())));
             } else {
                 spectator.teleport(this.arena.getCuboid().getCenter().add(0, 1, 0));
             }
@@ -492,14 +489,16 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
                 continue;
             }
 
-            player.teleport(player.getWorld().getHighestBlockAt(player.getLocation()).getLocation().add(0, 1, 0));
+            player.teleport(player.getWorld()
+                    .getHighestBlockAt(player.getLocation())
+                    .getLocation()
+                    .add(0, 1, 0));
         }
     }
 
     @Override
     public FightChangeOptimized getFightChange() {
-        if (this.getBuildRollback() == null)
-            return null;
+        if (this.getBuildRollback() == null) return null;
         return this.getBuildRollback().getFightChange();
     }
 
@@ -516,7 +515,8 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         }
 
         // If the spectator was spectating another match/FFA, remove them first.
-        Spectatable previousSpectatable = SpectatorManager.getInstance().getSpectators().get(player);
+        Spectatable previousSpectatable =
+                SpectatorManager.getInstance().getSpectators().get(player);
         if (previousSpectatable != null) {
             previousSpectatable.removeSpectator(player);
         }
@@ -555,11 +555,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         if (profile.isStaffMode()) {
             InventoryManager.getInstance().setStaffModeInventory(player);
             player.setFlySpeed((float) InventoryManager.STAFF_SPECTATOR_SPEED / 10);
-        } else
-            InventoryManager.getInstance().setInventory(player, Inventory.InventoryType.SPECTATE_FFA);
+        } else InventoryManager.getInstance().setInventory(player, Inventory.InventoryType.SPECTATE_FFA);
 
         if (message) {
-            this.sendMessage(LanguageManager.getString("FFA.GAME.SPECTATE-START").replace("%player%", player.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString("FFA.GAME.SPECTATE-START").replace("%player%", player.getName()), true);
         }
 
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
@@ -586,7 +586,8 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     }
 
     private static final String BUILD_ON = GUIFile.getString("GUIS.SPECTATOR-MENU.ICONS.FFA-ICON.BUILD-STATUS.ENABLED");
-    private static final String BUILD_OFF = GUIFile.getString("GUIS.SPECTATOR-MENU.ICONS.FFA-ICON.BUILD-STATUS.DISABLED");
+    private static final String BUILD_OFF =
+            GUIFile.getString("GUIS.SPECTATOR-MENU.ICONS.FFA-ICON.BUILD-STATUS.DISABLED");
 
     @Override
     public GUIItem getSpectatorMenuItem() {
@@ -639,5 +640,4 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         MatchManager.getInstance().getBelowNameManager().cleanUpForUser(player);
     }
-
 }

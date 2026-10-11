@@ -10,13 +10,12 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
 
 @Getter
 public class LadderSummaryGui extends GUI {
@@ -46,7 +45,8 @@ public class LadderSummaryGui extends GUI {
 
         for (int page = 1; PageUtil.isPageValid(ladders.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.TITLE").replace("%page%", String.valueOf(page));
+            String title =
+                    GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.TITLE").replace("%page%", String.valueOf(page));
             if (inventory == null || inventory.getSize() != 6 * 9) {
                 inventory = InventoryUtil.createInventory(title, 6);
             } else {
@@ -77,16 +77,17 @@ public class LadderSummaryGui extends GUI {
             newLadderSlots.put(page, pageSlots);
 
             ItemStack left = page == 1
-                    ? GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.BACK-TO").get()
+                    ? GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.BACK-TO")
+                            .get()
                     : GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.PAGE-LEFT")
-                    .replace("%page%", String.valueOf(page - 1))
-                    .get();
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(45, left);
 
             ItemStack right = PageUtil.isPageValid(ladders.size(), page + 1, spaces)
                     ? GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.PAGE-RIGHT")
-                    .replace("%page%", String.valueOf(page + 1))
-                    .get()
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : GUIManager.getFILLER_ITEM();
             inventory.setItem(53, right);
         }
@@ -130,14 +131,19 @@ public class LadderSummaryGui extends GUI {
             }
 
             backToPage.put(player, page);
-            LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Main).open(player);
+            LadderSetupManager.getInstance()
+                    .getLadderSetupGUIs()
+                    .get(ladder)
+                    .get(GUIType.Ladder_Main)
+                    .open(player);
         }
     }
 
-
     private ItemStack getLadderItem(NormalLadder ladder) {
-        String enabledStatus = GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON.STATUS-NAMES.ENABLED");
-        String disabledStatus = GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON.STATUS-NAMES.DISABLED");
+        String enabledStatus =
+                GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON.STATUS-NAMES.ENABLED");
+        String disabledStatus =
+                GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON.STATUS-NAMES.DISABLED");
 
         GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON")
                 .replace("%ladder%", ladder.getName())
@@ -152,5 +158,4 @@ public class LadderSummaryGui extends GUI {
 
         return guiItem.get();
     }
-
 }

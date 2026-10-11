@@ -10,8 +10,7 @@ public class TeamPacketBlocker {
     @Getter
     private TabIntegration tabIntegration;
 
-    private TeamPacketBlocker() {
-    }
+    private TeamPacketBlocker() {}
 
     public static TeamPacketBlocker getInstance() {
         if (instance == null) {

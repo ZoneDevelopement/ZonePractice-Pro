@@ -17,7 +17,8 @@ import org.jspecify.annotations.NonNull;
 public class CosmeticsCommand implements CommandExecutor {
 
     @Override
-    public boolean onCommand(@NonNull CommandSender sender, @NonNull Command cmd, @NonNull String label, String @NonNull [] args) {
+    public boolean onCommand(
+            @NonNull CommandSender sender, @NonNull Command cmd, @NonNull String label, String @NonNull [] args) {
         if (!(sender instanceof Player player)) {
             return false;
         }
@@ -33,7 +34,8 @@ public class CosmeticsCommand implements CommandExecutor {
             return false;
         }
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.STAFF_MODE)) {
+        if (!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.STAFF_MODE)) {
             Common.sendMMMessage(player, "<red>You can only open cosmetics while in the lobby!");
             return false;
         }
@@ -45,4 +47,3 @@ public class CosmeticsCommand implements CommandExecutor {
         return true;
     }
 }
-

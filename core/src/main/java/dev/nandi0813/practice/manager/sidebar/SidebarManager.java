@@ -8,6 +8,9 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.sidebar.adapter.PracticeAdapter;
 import dev.nandi0813.practice.manager.sidebar.adapter.SidebarAdapter;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
@@ -20,17 +23,12 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-
 public class SidebarManager extends ConfigFile implements Listener {
 
     private static SidebarManager instance;
 
     public static SidebarManager getInstance() {
-        if (instance == null)
-            instance = new SidebarManager();
+        if (instance == null) instance = new SidebarManager();
         return instance;
     }
 
@@ -38,8 +36,10 @@ public class SidebarManager extends ConfigFile implements Listener {
     private ScoreboardLibrary scoreboardLibrary;
 
     private final Map<Player, PracticeSidebar> boards = new HashMap<>();
+
     @Getter
     private final SidebarAdapter sidebarAdapter;
+
     private BukkitTask updateTask;
 
     private SidebarManager() {
@@ -86,14 +86,21 @@ public class SidebarManager extends ConfigFile implements Listener {
             updateTask.cancel();
         }
 
-        updateTask = Bukkit.getScheduler().runTaskTimerAsynchronously(ZonePractice.getInstance(), () -> {
-            for (PracticeSidebar practiceSidebar : new ArrayList<>(boards.values())) {
-                if (practiceSidebar == null || practiceSidebar.getSidebar() == null || practiceSidebar.getSidebar().closed()) {
-                    continue;
-                }
-                practiceSidebar.update();
-            }
-        }, 20L, ConfigManager.getInt("SIDEBAR.UPDATE-TIME"));
+        updateTask = Bukkit.getScheduler()
+                .runTaskTimerAsynchronously(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            for (PracticeSidebar practiceSidebar : new ArrayList<>(boards.values())) {
+                                if (practiceSidebar == null
+                                        || practiceSidebar.getSidebar() == null
+                                        || practiceSidebar.getSidebar().closed()) {
+                                    continue;
+                                }
+                                practiceSidebar.update();
+                            }
+                        },
+                        20L,
+                        ConfigManager.getInt("SIDEBAR.UPDATE-TIME"));
     }
 
     private void stopUpdateTask() {
@@ -107,45 +114,51 @@ public class SidebarManager extends ConfigFile implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-        {
-            if (!isSidebarGloballyEnabled()) return;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (!isSidebarGloballyEnabled()) return;
 
-            // Don't call profile.load() here — the profile is already loaded,
-            // and reloading from disk would overwrite an unsaved toggle.
-            Profile profile = ProfileManager.getInstance().getProfile(player);
-            if (profile == null) return;
+                            // Don't call profile.load() here — the profile is already loaded,
+                            // and reloading from disk would overwrite an unsaved toggle.
+                            Profile profile = ProfileManager.getInstance().getProfile(player);
+                            if (profile == null) return;
 
-            if (profile.isSidebar())
-                loadSidebar(player);
-        }, 10L);
+                            if (profile.isSidebar()) loadSidebar(player);
+                        },
+                        10L);
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (Bukkit.getPlayer(player.getUniqueId()) != null) {
-                return;
-            }
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (Bukkit.getPlayer(player.getUniqueId()) != null) {
+                                return;
+                            }
 
-            unLoadSidebar(player);
-        }, 1L);
+                            unLoadSidebar(player);
+                        },
+                        1L);
     }
 
     public void loadSidebar(Player player) {
-        if (!isSidebarGloballyEnabled())
-            return;
+        if (!isSidebarGloballyEnabled()) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.isSidebar())
-            return;
+        if (profile == null || !profile.isSidebar()) return;
 
         // If sidebar already exists, ensure it's still open before returning
         if (boards.containsKey(player)) {
             PracticeSidebar sidebar = boards.get(player);
-            if (sidebar != null && sidebar.getSidebar() != null && !sidebar.getSidebar().closed()) {
+            if (sidebar != null
+                    && sidebar.getSidebar() != null
+                    && !sidebar.getSidebar().closed()) {
                 return;
             }
             // If the sidebar was closed, remove it so we can recreate it
@@ -158,8 +171,7 @@ public class SidebarManager extends ConfigFile implements Listener {
     }
 
     public void unLoadSidebar(Player player) {
-        if (!boards.containsKey(player))
-            return;
+        if (!boards.containsKey(player)) return;
 
         PracticeSidebar sidebar = boards.get(player);
         if (sidebar.getSidebar() != null) {
@@ -175,14 +187,14 @@ public class SidebarManager extends ConfigFile implements Listener {
      * @param player the player whose scoreboard should be updated
      */
     public void updatePlayerSidebar(Player player) {
-        if (!isSidebarGloballyEnabled())
-            return;
+        if (!isSidebarGloballyEnabled()) return;
 
-        if (!boards.containsKey(player))
-            return;
+        if (!boards.containsKey(player)) return;
 
         PracticeSidebar sidebar = boards.get(player);
-        if (sidebar != null && sidebar.getSidebar() != null && !sidebar.getSidebar().closed()) {
+        if (sidebar != null
+                && sidebar.getSidebar() != null
+                && !sidebar.getSidebar().closed()) {
             sidebar.update();
         }
     }
@@ -234,12 +246,10 @@ public class SidebarManager extends ConfigFile implements Listener {
     }
 
     @Override
-    public void setData() {
-    }
+    public void setData() {}
 
     @Override
-    public void getData() {
-    }
+    public void getData() {}
 
     public void close() {
         stopUpdateTask();

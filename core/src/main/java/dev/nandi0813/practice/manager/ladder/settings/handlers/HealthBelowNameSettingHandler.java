@@ -39,5 +39,4 @@ public class HealthBelowNameSettingHandler implements SettingHandler<Boolean> {
             match.removePlayerFromBelowName(player);
         }
     }
-
 }

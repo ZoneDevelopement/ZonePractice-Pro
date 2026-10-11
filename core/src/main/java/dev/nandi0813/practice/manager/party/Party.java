@@ -12,14 +12,13 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
-import lombok.Getter;
-import lombok.Setter;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.entity.Player;
 
 @Getter
 public class Party implements dev.nandi0813.api.Interface.Party {
@@ -27,27 +26,35 @@ public class Party implements dev.nandi0813.api.Interface.Party {
     private static final boolean DEFAULT_PUBLIC_PARTY = ConfigManager.getBoolean("PARTY.SETTINGS.DEFAULT.PUBLIC-PARTY");
     private static final boolean DEFAULT_ALL_INVITE = ConfigManager.getBoolean("PARTY.SETTINGS.DEFAULT.ALL-INVITE");
     private static final boolean DEFAULT_PARTY_CHAT = ConfigManager.getBoolean("PARTY.SETTINGS.DEFAULT.PARTY-CHAT");
-    private static final boolean DEFAULT_DUEL_REQUEST = ConfigManager.getBoolean("PARTY.SETTINGS.DEFAULT.DUEL-REQUESTS");
+    private static final boolean DEFAULT_DUEL_REQUEST =
+            ConfigManager.getBoolean("PARTY.SETTINGS.DEFAULT.DUEL-REQUESTS");
 
     @Setter
     private Player leader;
+
     private final List<Player> members = new ArrayList<>();
     private final Map<Player, Long> invites = new HashMap<>();
 
     @Setter
     private BroadcastTask broadcastTask = new BroadcastTask(this);
+
     private final PartySettingsGui partySettingsGui;
 
     @Setter
     private int maxPlayerLimit;
+
     @Setter
     private boolean publicParty;
+
     @Setter
     private boolean broadcastParty;
+
     @Setter
     private boolean allInvite;
+
     @Setter
     private boolean partyChat;
+
     @Setter
     private boolean duelRequests;
 
@@ -69,8 +76,7 @@ public class Party implements dev.nandi0813.api.Interface.Party {
     }
 
     public void setNewOwner(Player newOwner) {
-        if (broadcastTask.isRunning())
-            broadcastTask.cancel();
+        if (broadcastTask.isRunning()) broadcastTask.cancel();
 
         leader = newOwner;
         refreshMaxPlayerLimitForLeader();
@@ -98,20 +104,16 @@ public class Party implements dev.nandi0813.api.Interface.Party {
         GUIManager.getInstance().searchGUI(GUIType.Party_PublicParties).update();
 
         // If the party is full, stop broadcasting it.
-        if (members.size() == maxPlayerLimit && isBroadcastParty())
-            broadcastTask.cancel();
+        if (members.size() == maxPlayerLimit && isBroadcastParty()) broadcastTask.cancel();
     }
 
     public void removeMember(Player member, boolean kick) {
         Profile memberProfile = ProfileManager.getInstance().getProfile(member);
 
-        if (kick)
-            sendMessage(LanguageManager.getString("PARTY.PLAYER-KICKED").replace("%player%", member.getName()));
-        else
-            sendMessage(LanguageManager.getString("PARTY.PLAYER-LEFT").replace("%player%", member.getName()));
+        if (kick) sendMessage(LanguageManager.getString("PARTY.PLAYER-KICKED").replace("%player%", member.getName()));
+        else sendMessage(LanguageManager.getString("PARTY.PLAYER-LEFT").replace("%player%", member.getName()));
 
-        if (member.equals(leader))
-            disband();
+        if (member.equals(leader)) disband();
 
         members.remove(member);
         memberProfile.setParty(false);
@@ -143,8 +145,7 @@ public class Party implements dev.nandi0813.api.Interface.Party {
                 match.endMatch();
             }
         } else {
-            for (Player member : members_copy)
-                InventoryManager.getInstance().setLobbyInventory(member, false);
+            for (Player member : members_copy) InventoryManager.getInstance().setLobbyInventory(member, false);
         }
 
         GUIManager.getInstance().searchGUI(GUIType.Party_OtherParties).update();
@@ -153,13 +154,11 @@ public class Party implements dev.nandi0813.api.Interface.Party {
     }
 
     public boolean canStartMatch() {
-        if (match != null)
-            return false;
+        if (match != null) return false;
 
         for (Player member : members) {
             Profile profile = ProfileManager.getInstance().getProfiles().get(member.getUniqueId());
-            if (!member.isOnline() || profile == null || profile.getStatus() != ProfileStatus.LOBBY)
-                return false;
+            if (!member.isOnline() || profile == null || profile.getStatus() != ProfileStatus.LOBBY) return false;
         }
 
         return true;
@@ -170,12 +169,10 @@ public class Party implements dev.nandi0813.api.Interface.Party {
     }
 
     public void sendMessage(String message) {
-        for (Player player : members)
-            Common.sendMMMessage(player, message);
+        for (Player player : members) Common.sendMMMessage(player, message);
     }
 
     public List<String> getMemberNames() {
         return PlayerUtil.getPlayerNames(members);
     }
-
 }

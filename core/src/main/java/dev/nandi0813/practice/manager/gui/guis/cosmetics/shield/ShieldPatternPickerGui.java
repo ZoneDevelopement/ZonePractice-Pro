@@ -8,9 +8,11 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
-import dev.nandi0813.practice.util.StringUtil;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -24,10 +26,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-
 /**
  * Shows ALL available PatternType values with live banner previews.
  * Paginated: 28 patterns per page (4 rows × 7 cols, slots 10-16, 19-25, 28-34, 37-43).
@@ -40,44 +38,50 @@ public class ShieldPatternPickerGui extends GUI {
     private static final int BACK_SLOT = 49;
     private static final int NEXT_SLOT = 53;
     private static final int[] PATTERN_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16,
-            19, 20, 21, 22, 23, 24, 25,
-            28, 29, 30, 31, 32, 33, 34,
-            37, 38, 39, 40, 41, 42, 43
+        10, 11, 12, 13, 14, 15, 16,
+        19, 20, 21, 22, 23, 24, 25,
+        28, 29, 30, 31, 32, 33, 34,
+        37, 38, 39, 40, 41, 42, 43
     };
     private static final int PER_PAGE = PATTERN_SLOTS.length; // 28
 
-    private static final ItemStack FILLER = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK   = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+    private static final ItemStack FILLER =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
 
     // All banner patterns discovered from the registry (sorted for stable paging).
     private static final List<PatternType> ALL_PATTERNS = loadAllPatterns();
 
-    private final Profile  profile;
-    private final int      layoutIndex;
-    private final DyeColor chosenColor;  // colour picked in the previous step
+    private final Profile profile;
+    private final int layoutIndex;
+    private final DyeColor chosenColor; // colour picked in the previous step
     /** -1 = editing base (should not happen here). >=0 = layer index (or size = new layer). */
-    private final int      layerIndex;
-    private final GUI      backToGui;    // editor GUI to return to
+    private final int layerIndex;
+
+    private final GUI backToGui; // editor GUI to return to
 
     private int page = 0;
 
-    public ShieldPatternPickerGui(Profile profile, int layoutIndex,
-                                  DyeColor chosenColor, int layerIndex, GUI backToGui) {
+    public ShieldPatternPickerGui(
+            Profile profile, int layoutIndex, DyeColor chosenColor, int layerIndex, GUI backToGui) {
         super(GUIType.Cosmetics_Shield_PatternPicker);
-        this.profile     = profile;
+        this.profile = profile;
         this.layoutIndex = layoutIndex;
         this.chosenColor = chosenColor;
-        this.layerIndex  = layerIndex;
-        this.backToGui   = backToGui;
+        this.layerIndex = layerIndex;
+        this.backToGui = backToGui;
 
-        String title = GUIFile.getConfig().getString(
-                "GUIS.COSMETICS.SHIELD.PATTERN-PICKER.TITLE", "<dark_gray>Pick Pattern");
+        String title =
+                GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.TITLE", "<dark_gray>Pick Pattern");
         this.gui.put(1, InventoryUtil.createInventory(title, ROWS));
         build();
     }
 
-    @Override public void build() { update(); }
+    @Override
+    public void build() {
+        update();
+    }
 
     @Override
     public void update() {
@@ -96,11 +100,13 @@ public class ShieldPatternPickerGui extends GUI {
 
         // Navigation
         if (page > 0) {
-            GUIItem prev = new GUIItem("<yellow>Previous Page <dark_gray>(" + page + "/" + totalPages + ")", Material.ARROW);
+            GUIItem prev =
+                    new GUIItem("<yellow>Previous Page <dark_gray>(" + page + "/" + totalPages + ")", Material.ARROW);
             inv.setItem(PREV_SLOT, prev.get());
         }
         if (page < totalPages - 1) {
-            GUIItem next = new GUIItem("<yellow>Next Page <dark_gray>(" + (page + 2) + "/" + totalPages + ")", Material.ARROW);
+            GUIItem next =
+                    new GUIItem("<yellow>Next Page <dark_gray>(" + (page + 2) + "/" + totalPages + ")", Material.ARROW);
             inv.setItem(NEXT_SLOT, next.get());
         }
 
@@ -120,9 +126,15 @@ public class ShieldPatternPickerGui extends GUI {
             return;
         }
 
-        if (slot == PREV_SLOT && page > 0) { page--; update(true); return; }
+        if (slot == PREV_SLOT && page > 0) {
+            page--;
+            update(true);
+            return;
+        }
         if (slot == NEXT_SLOT && page < (int) Math.ceil((double) ALL_PATTERNS.size() / PER_PAGE) - 1) {
-            page++; update(true); return;
+            page++;
+            update(true);
+            return;
         }
 
         // Pattern slot clicked
@@ -149,8 +161,12 @@ public class ShieldPatternPickerGui extends GUI {
         } else {
             // Add new layer
             if (!layout.addLayer(chosenColor, pattern)) {
-                Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                        "GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.MESSAGE", "<red>Maximum layers reached!"));
+                Common.sendMMMessage(
+                        player,
+                        GUIFile.getConfig()
+                                .getString(
+                                        "GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.MESSAGE",
+                                        "<red>Maximum layers reached!"));
                 return;
             }
         }
@@ -162,8 +178,10 @@ public class ShieldPatternPickerGui extends GUI {
             ShieldCosmeticsUtil.applyShieldToPlayer(player);
         }
 
-        Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                "GUIS.COSMETICS.SHIELD.PATTERN-PICKER.APPLIED-MESSAGE", "<green>Layer applied!"));
+        Common.sendMMMessage(
+                player,
+                GUIFile.getConfig()
+                        .getString("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.APPLIED-MESSAGE", "<green>Layer applied!"));
 
         // Go back to editor
         backToGui.update(true);
@@ -180,8 +198,8 @@ public class ShieldPatternPickerGui extends GUI {
 
         ItemStack stack = item.get();
         // Apply the pattern using a contrasting colour so it is visible
-        DyeColor contrast = (chosenColor == DyeColor.WHITE || chosenColor == DyeColor.LIGHT_GRAY)
-                ? DyeColor.BLACK : DyeColor.WHITE;
+        DyeColor contrast =
+                (chosenColor == DyeColor.WHITE || chosenColor == DyeColor.LIGHT_GRAY) ? DyeColor.BLACK : DyeColor.WHITE;
         if (stack.getItemMeta() instanceof BannerMeta bm) {
             bm.addPattern(new Pattern(contrast, pattern));
             bm.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);

@@ -63,12 +63,10 @@ public abstract class DuelListener extends EventListenerInterface {
     }
 
     @Override
-    public void onPlayerInteract(Event event, PlayerInteractEvent e) {
-    }
+    public void onPlayerInteract(Event event, PlayerInteractEvent e) {}
 
     @Override
     public void onInventoryClick(Event event, InventoryClickEvent e) {
         // Default: no action needed
     }
-
 }

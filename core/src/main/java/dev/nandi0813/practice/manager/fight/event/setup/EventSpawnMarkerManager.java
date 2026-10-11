@@ -4,14 +4,13 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
 
 /**
  * Manages mannequin markers that show spawn positions in event setup mode.
@@ -54,11 +53,13 @@ public class EventSpawnMarkerManager {
                             .filter(entity -> entity instanceof Mannequin)
                             .forEach(entity -> {
                                 Mannequin mannequin = (Mannequin) entity;
-                                String customName = mannequin.customName() == null ? null : Common.serializeComponentToLegacyString(mannequin.customName());
+                                String customName = mannequin.customName() == null
+                                        ? null
+                                        : Common.serializeComponentToLegacyString(mannequin.customName());
                                 // Only remove mannequins that look like our markers
-                                if (customName != null &&
-                                    (customName.contains("Spawn #") ||
-                                     customName.contains("Right-click to remove"))) {
+                                if (customName != null
+                                        && (customName.contains("Spawn #")
+                                                || customName.contains("Right-click to remove"))) {
                                     mannequin.remove();
                                 }
                             });

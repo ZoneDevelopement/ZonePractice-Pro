@@ -18,12 +18,10 @@ public class GlobalHologram extends Hologram {
     }
 
     @Override
-    public void getAbstractData(YamlConfiguration config) {
-    }
+    public void getAbstractData(YamlConfiguration config) {}
 
     @Override
-    public void setAbstractData(YamlConfiguration config) {
-    }
+    public void setAbstractData(YamlConfiguration config) {}
 
     @Override
     public boolean isReadyToEnable() {
@@ -34,5 +32,4 @@ public class GlobalHologram extends Hologram {
     public Leaderboard getNextLeaderboard() {
         return LeaderboardManager.getInstance().searchLB(hologramType.getLbMainType(), leaderboardType, null);
     }
-
 }

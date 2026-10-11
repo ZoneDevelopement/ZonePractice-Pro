@@ -16,7 +16,8 @@ public class BreakAllBlocksItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (this.ladder.isBreakAllBlocks()) {
-            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.BREAK-ALL-BLOCKS.ENABLED").setGlowing(true);
+            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.BREAK-ALL-BLOCKS.ENABLED")
+                    .setGlowing(true);
         } else {
             this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.BREAK-ALL-BLOCKS.DISABLED");
         }
@@ -28,4 +29,3 @@ public class BreakAllBlocksItem extends SettingItem {
         this.build(true);
     }
 }
-

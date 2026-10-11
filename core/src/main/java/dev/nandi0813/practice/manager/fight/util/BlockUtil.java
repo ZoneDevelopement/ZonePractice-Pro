@@ -12,8 +12,7 @@ import org.bukkit.entity.Item;
 
 public final class BlockUtil {
 
-    private BlockUtil() {
-    }
+    private BlockUtil() {}
 
     public static void breakBlock(Match match, Block block) {
         if (match == null) return;
@@ -42,9 +41,7 @@ public final class BlockUtil {
             return null;
         }
 
-        return bisected.getHalf() == Bisected.Half.TOP
-                ? block.getRelative(0, -1, 0)
-                : block.getRelative(0, 1, 0);
+        return bisected.getHalf() == Bisected.Half.TOP ? block.getRelative(0, -1, 0) : block.getRelative(0, 1, 0);
     }
 
     private static void trackDoorOtherHalf(Match match, Block block) {
@@ -143,5 +140,4 @@ public final class BlockUtil {
     public static void clearAllMetadata(Entity entity) {
         PersistentTagUtil.clearAllEntityTags(entity);
     }
-
 }

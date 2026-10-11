@@ -31,11 +31,12 @@ public class StartMovingSettingHandler implements SettingHandler<Boolean> {
         }
 
         // Check if match is in countdown phase
-        if (match.getCurrentRound().getRoundStatus() == dev.nandi0813.practice.manager.fight.match.enums.RoundStatus.START) {
+        if (match.getCurrentRound().getRoundStatus()
+                == dev.nandi0813.practice.manager.fight.match.enums.RoundStatus.START) {
             // Cancel movement if location changed (not just head rotation)
-            if (e.getFrom().getX() != e.getTo().getX() ||
-                    e.getFrom().getY() != e.getTo().getY() ||
-                    e.getFrom().getZ() != e.getTo().getZ()) {
+            if (e.getFrom().getX() != e.getTo().getX()
+                    || e.getFrom().getY() != e.getTo().getY()
+                    || e.getFrom().getZ() != e.getTo().getZ()) {
                 e.setCancelled(true);
                 return true;
             }
@@ -43,5 +44,4 @@ public class StartMovingSettingHandler implements SettingHandler<Boolean> {
 
         return false;
     }
-
 }

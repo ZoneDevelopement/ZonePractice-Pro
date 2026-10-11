@@ -2,12 +2,6 @@ package dev.nandi0813.practice.util;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import lombok.Getter;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -17,6 +11,11 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
+import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Checks for new plugin releases via the GitHub REST API and notifies
@@ -38,20 +37,29 @@ public final class UpdateChecker {
      */
     private static final String GITHUB_REPO = "ZoneDevelopement/ZonePractice-Pro";
 
-    private static final String API_URL =
-            "https://api.github.com/repos/" + GITHUB_REPO + "/releases";
+    private static final String API_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/releases";
 
-    private static final String TAGS_API_URL =
-            "https://api.github.com/repos/" + GITHUB_REPO + "/tags";
+    private static final String TAGS_API_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/tags";
 
     // ------------------------------------------------------------------ state
 
-    @Getter private static volatile boolean checked = false;
-    @Getter private static volatile boolean updateAvailable = false;
-    @Getter private static volatile String latestVersion = null;
-    @Getter private static volatile String currentVersion = null;
-    @Getter private static volatile int versionsBehind = 0;
-    @Getter private static volatile String releaseUrl = null;
+    @Getter
+    private static volatile boolean checked = false;
+
+    @Getter
+    private static volatile boolean updateAvailable = false;
+
+    @Getter
+    private static volatile String latestVersion = null;
+
+    @Getter
+    private static volatile String currentVersion = null;
+
+    @Getter
+    private static volatile int versionsBehind = 0;
+
+    @Getter
+    private static volatile String releaseUrl = null;
 
     // ------------------------------------------------------------------ API
 
@@ -66,7 +74,8 @@ public final class UpdateChecker {
         if (!ConfigManager.getBoolean("UPDATE-CHECKER.ENABLED", true)) return;
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
-                currentVersion = plugin.getDescription().getVersion()
+                currentVersion = plugin.getDescription()
+                        .getVersion()
                         .replace("-SNAPSHOT", "")
                         .replace("-snapshot", "")
                         .trim();
@@ -125,8 +134,8 @@ public final class UpdateChecker {
 
     private static void notifyConsole() {
         if (!updateAvailable) {
-            Common.sendConsoleMMMessage(
-                    "<gray>[ZonePractice] <green>You are running the latest version <white>(" + latestVersion + ")<green>.");
+            Common.sendConsoleMMMessage("<gray>[ZonePractice] <green>You are running the latest version <white>("
+                    + latestVersion + ")<green>.");
             return;
         }
 
@@ -136,8 +145,7 @@ public final class UpdateChecker {
         Common.sendConsoleMMMessage("<gray>[ZonePractice] <gray>  Latest version  : <green>" + latestVersion);
 
         if (versionsBehind > 1) {
-            Common.sendConsoleMMMessage(
-                    "<gray>[ZonePractice] <gray>  Versions behind : <gold>" + versionsBehind);
+            Common.sendConsoleMMMessage("<gray>[ZonePractice] <gray>  Versions behind : <gold>" + versionsBehind);
         }
 
         Common.sendConsoleMMMessage("<gray>[ZonePractice] <gray>  Download        : <aqua>" + releaseUrl);
@@ -151,12 +159,12 @@ public final class UpdateChecker {
         Common.sendMMMessage(player, "<gray>  Latest version  : <green>" + latestVersion);
 
         if (versionsBehind > 1) {
-            Common.sendMMMessage(player,
-                    "<gray>  Versions behind : <gold>" + versionsBehind);
+            Common.sendMMMessage(player, "<gray>  Versions behind : <gold>" + versionsBehind);
         }
 
-        Common.sendMMMessage(player, "<gray>  Download        : <aqua><click:open_url:'" + releaseUrl + "'>"
-                + releaseUrl + "</click>");
+        Common.sendMMMessage(
+                player,
+                "<gray>  Download        : <aqua><click:open_url:'" + releaseUrl + "'>" + releaseUrl + "</click>");
         Common.sendMMMessage(player, "<yellow>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     }
 

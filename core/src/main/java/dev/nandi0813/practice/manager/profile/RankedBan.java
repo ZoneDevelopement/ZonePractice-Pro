@@ -1,13 +1,12 @@
 package dev.nandi0813.practice.manager.profile;
 
 import dev.nandi0813.practice.ZonePractice;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.UUID;
 
 @Getter
 @Setter
@@ -42,8 +41,7 @@ public class RankedBan {
             return;
         }
 
-        if (banner != null)
-            config.set(path + ".banner", banner.getUuid().toString());
+        if (banner != null) config.set(path + ".banner", banner.getUuid().toString());
 
         config.set(path + ".banned", true);
         config.set(path + ".reason", reason);
@@ -57,16 +55,18 @@ public class RankedBan {
 
         if (!isBanned()) return;
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (config.isString(path + ".banner"))
-                banner = ProfileManager.getInstance().getProfile(UUID.fromString(config.getString(path + ".banner")));
-        }, 20L * 3);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (config.isString(path + ".banner"))
+                                banner = ProfileManager.getInstance()
+                                        .getProfile(UUID.fromString(config.getString(path + ".banner")));
+                        },
+                        20L * 3);
 
-        if (config.isString(path + ".reason"))
-            reason = config.getString(path + ".reason");
+        if (config.isString(path + ".reason")) reason = config.getString(path + ".reason");
 
-        if (config.isLong(path + ".bannedAt"))
-            time = config.getLong(path + ".bannedAt");
+        if (config.isLong(path + ".bannedAt")) time = config.getLong(path + ".bannedAt");
     }
-
 }

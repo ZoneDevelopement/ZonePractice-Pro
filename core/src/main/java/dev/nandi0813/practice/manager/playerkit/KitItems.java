@@ -2,13 +2,12 @@ package dev.nandi0813.practice.manager.playerkit;
 
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.KitData;
-import lombok.Getter;
-import org.bukkit.inventory.ItemStack;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
+import org.bukkit.inventory.ItemStack;
 
 @Getter
 public class KitItems {
@@ -51,7 +50,8 @@ public class KitItems {
                 hotbar.put(i, new KitItem(StaticItems.MAIN_GUI_HOTBAR_PLACEHOLDER_ICON, kitData.getStorage()[i]));
             }
             for (int i = 9; i < 36; i++) {
-                inventory.put(i - 9, new KitItem(StaticItems.MAIN_GUI_INVENTORY_PLACEHOLDER_ICON, kitData.getStorage()[i]));
+                inventory.put(
+                        i - 9, new KitItem(StaticItems.MAIN_GUI_INVENTORY_PLACEHOLDER_ICON, kitData.getStorage()[i]));
             }
         } else {
             for (int i = 0; i < 9; i++) {
@@ -85,11 +85,9 @@ public class KitItems {
     public List<ItemStack> getInventoryContent() {
         List<ItemStack> inventoryContent = new ArrayList<>();
 
-        for (KitItem kitItem : hotbar.values())
-            inventoryContent.add(kitItem.get());
+        for (KitItem kitItem : hotbar.values()) inventoryContent.add(kitItem.get());
 
-        for (KitItem kitItem : inventory.values())
-            inventoryContent.add(kitItem.get());
+        for (KitItem kitItem : inventory.values()) inventoryContent.add(kitItem.get());
 
         return inventoryContent;
     }
@@ -113,8 +111,7 @@ public class KitItems {
 
     public void resetNull() {
         for (KitItem kitItem : slots.values()) {
-            if (kitItem.isNull())
-                kitItem.reset();
+            if (kitItem.isNull()) kitItem.reset();
         }
     }
 
@@ -125,5 +122,4 @@ public class KitItems {
         this.kitData.setStorage(this.getInventoryContent().toArray(new ItemStack[0]));
         this.kitData.setArmor(this.getArmorContent().toArray(new ItemStack[0]));
     }
-
 }

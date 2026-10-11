@@ -18,5 +18,4 @@ public class DivisionComparator implements Comparator<Division> {
 
         return experienceComparison;
     }
-
 }

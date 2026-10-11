@@ -20,5 +20,4 @@ public abstract class PlayersVsPlayersRound extends Round {
     public PlayersVsPlayers getMatch() {
         return (PlayersVsPlayers) this.match;
     }
-
 }

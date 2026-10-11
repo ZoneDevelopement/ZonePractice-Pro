@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.fight.match.util;
 
+import static dev.nandi0813.practice.manager.fight.match.util.TeamUtil.replaceTeamNames;
+
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -17,11 +19,10 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import static dev.nandi0813.practice.manager.fight.match.util.TeamUtil.replaceTeamNames;
-
 public class TempKillPlayer extends BukkitRunnable {
 
     private final String languagePath;
+
     @Getter
     private boolean running = false;
 
@@ -30,6 +31,7 @@ public class TempKillPlayer extends BukkitRunnable {
 
     @Getter
     private final Player player;
+
     private final TeamEnum playerTeam;
     private int respawnTime;
 
@@ -40,10 +42,8 @@ public class TempKillPlayer extends BukkitRunnable {
         this.player = player;
         this.respawnTime = respawnTime;
 
-        if (match instanceof Team)
-            playerTeam = ((Team) match).getTeam(player);
-        else
-            playerTeam = TeamEnum.TEAM1;
+        if (match instanceof Team) playerTeam = ((Team) match).getTeam(player);
+        else playerTeam = TeamEnum.TEAM1;
 
         // Use the ladder's language path method
         this.languagePath = resolveLanguagePath(match.getLadder());
@@ -101,7 +101,9 @@ public class TempKillPlayer extends BukkitRunnable {
         if (!match.getPlayers().contains(player)) return;
 
         if (languagePath != null && respawnTime > 0)
-            match.sendMessage(replaceTeamNames(LanguageManager.getString(languagePath + ".PLAYER-RESPAWNED"), player, playerTeam), true);
+            match.sendMessage(
+                    replaceTeamNames(LanguageManager.getString(languagePath + ".PLAYER-RESPAWNED"), player, playerTeam),
+                    true);
 
         // Clear spectator remnants immediately so damage/projectile listeners no longer treat the player as protected.
         player.setGameMode(GameMode.SURVIVAL);
@@ -122,11 +124,12 @@ public class TempKillPlayer extends BukkitRunnable {
         }
 
         if (languagePath != null)
-            Common.sendMMMessage(player, StringUtil.replaceSecondString(
-                    replaceTeamNames(LanguageManager.getString(languagePath + ".RESPAWN"), player, playerTeam),
-                    respawnTime));
+            Common.sendMMMessage(
+                    player,
+                    StringUtil.replaceSecondString(
+                            replaceTeamNames(LanguageManager.getString(languagePath + ".RESPAWN"), player, playerTeam),
+                            respawnTime));
 
         respawnTime--;
     }
-
 }

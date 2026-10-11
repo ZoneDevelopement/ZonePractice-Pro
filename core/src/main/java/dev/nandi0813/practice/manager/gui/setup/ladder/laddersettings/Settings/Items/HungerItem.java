@@ -16,9 +16,9 @@ public class HungerItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (ladder.isHunger())
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.HUNGER.ENABLED").setGlowing(true);
-        else
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.HUNGER.DISABLED");
+            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.HUNGER.ENABLED")
+                    .setGlowing(true);
+        else guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.HUNGER.DISABLED");
     }
 
     @Override
@@ -27,5 +27,4 @@ public class HungerItem extends SettingItem {
 
         build(true);
     }
-
 }

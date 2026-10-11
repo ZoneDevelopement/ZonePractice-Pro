@@ -18,10 +18,9 @@ import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 @Getter
 public class PartyFFA extends Match {
@@ -40,12 +39,18 @@ public class PartyFFA extends Match {
 
         if (round.getRoundNumber() == 1) {
             for (String line : LanguageManager.getList("MATCH.PARTY-FFA.MATCH-START")) {
-                this.sendMessage(line
-                        .replace("%matchTypeName%", MatchType.PARTY_FFA.getName(true))
-                        .replace("%ladder%", ladder.getDisplayName())
-                        .replace("%arena%", arena.getDisplayName())
-                        .replace("%rounds%", String.valueOf(this.winsNeeded))
-                        .replace("%players%", PlayerUtil.getPlayerNames(players).toString().replace("[", "").replace("]", "")), false);
+                this.sendMessage(
+                        line.replace("%matchTypeName%", MatchType.PARTY_FFA.getName(true))
+                                .replace("%ladder%", ladder.getDisplayName())
+                                .replace("%arena%", arena.getDisplayName())
+                                .replace("%rounds%", String.valueOf(this.winsNeeded))
+                                .replace(
+                                        "%players%",
+                                        PlayerUtil.getPlayerNames(players)
+                                                .toString()
+                                                .replace("[", "")
+                                                .replace("]", "")),
+                        false);
             }
         }
 
@@ -61,8 +66,7 @@ public class PartyFFA extends Match {
     public int getWonRounds(Player player) {
         int wonRounds = 0;
         for (Round round : this.rounds.values()) {
-            if (((PartyFfaRound) round).getRoundWinner() == player)
-                wonRounds++;
+            if (((PartyFfaRound) round).getRoundWinner() == player) wonRounds++;
         }
         return wonRounds;
     }
@@ -77,10 +81,8 @@ public class PartyFFA extends Match {
         int randomNum;
         if (arena.getFfaPositions().isEmpty()) {
             randomNum = new Random().nextInt(2);
-            if (randomNum == 0)
-                player.teleport(arena.getPosition1());
-            else
-                player.teleport(arena.getPosition2());
+            if (randomNum == 0) player.teleport(arena.getPosition1());
+            else player.teleport(arena.getPosition2());
         } else {
             randomNum = new Random().nextInt(arena.getFfaPositions().size());
             player.teleport(arena.getFfaPositions().get(randomNum));
@@ -99,7 +101,9 @@ public class PartyFFA extends Match {
                 // Ladder supports respawning - create temp kill
                 asRespawnableLadder().ifPresent(respawnableLadder -> {
                     new TempKillPlayer(round, player, respawnableLadder.getRespawnTime());
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_TEMP_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_TEMP_DEATH)
+                            .play(this.getPeople());
                 });
                 dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                 PlayerUtil.healToMaxHealth(player);
@@ -113,21 +117,27 @@ public class PartyFFA extends Match {
 
                 // Standard or respawnable-eliminated death behavior
                 this.getCurrentStat(player).end(true);
-                SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_DEATH).play(this.getPeople());
+                SoundManager.getInstance()
+                        .getSound(SoundType.MATCH_PLAYER_DEATH)
+                        .play(this.getPeople());
 
                 PlayerUtil.setFightPlayer(player, ladder);
 
                 if (ladder.isDropInventory())
                     addEntityChange(dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
-                else
-                    dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+                else dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
 
                 // Send a death notification message
                 String playerDieMsg = LanguageManager.getString("MATCH.PARTY-FFA.PLAYER-DIE");
                 if (playerDieMsg != null) {
-                    this.sendMessage(playerDieMsg
-                            .replace("%player%", player.getName())
-                            .replace("%alivePlayers%", String.valueOf(this.getAlivePlayers().size())), true);
+                    this.sendMessage(
+                            playerDieMsg
+                                    .replace("%player%", player.getName())
+                                    .replace(
+                                            "%alivePlayers%",
+                                            String.valueOf(
+                                                    this.getAlivePlayers().size())),
+                            true);
                 }
 
                 Player winnerPlayer = this.getWinnerPlayer();
@@ -157,8 +167,9 @@ public class PartyFFA extends Match {
         if (quit && !this.status.equals(MatchStatus.END) && !this.status.equals(MatchStatus.OVER)) {
             this.getCurrentStat(player).end(true);
 
-            this.sendMessage(LanguageManager.getString("MATCH.PARTY-FFA.PLAYER-LEFT")
-                    .replace("%player%", player.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString("MATCH.PARTY-FFA.PLAYER-LEFT").replace("%player%", player.getName()),
+                    true);
 
             Player winnerPlayer = this.getWinnerPlayer();
             if (winnerPlayer != null) {
@@ -182,14 +193,11 @@ public class PartyFFA extends Match {
 
     @Override
     public boolean isEndMatch() {
-        if (this.getStatus().equals(MatchStatus.END))
-            return true;
+        if (this.getStatus().equals(MatchStatus.END)) return true;
 
         if (this.players.size() <= 1) {
-            if (status.equals(MatchStatus.START) || this.players.isEmpty())
-                this.matchWinner = null;
-            else
-                this.matchWinner = this.players.stream().findAny().get();
+            if (status.equals(MatchStatus.START) || this.players.isEmpty()) this.matchWinner = null;
+            else this.matchWinner = this.players.stream().findAny().get();
 
             return true;
         }
@@ -209,10 +217,8 @@ public class PartyFFA extends Match {
         for (Player player : this.players) {
             Statistic statistic = this.getCurrentStat(player);
             if (!statistic.isSet()) {
-                if (winnerPlayer == null)
-                    winnerPlayer = statistic.getPlayer();
-                else
-                    return null;
+                if (winnerPlayer == null) winnerPlayer = statistic.getPlayer();
+                else return null;
             }
         }
         return winnerPlayer;
@@ -221,21 +227,17 @@ public class PartyFFA extends Match {
     public List<Player> getAlivePlayers() {
         List<Player> alivePlayers = new ArrayList<>();
 
-        for (Player player : this.players)
-            if (!this.getCurrentStat(player).isSet())
-                alivePlayers.add(player);
+        for (Player player : this.players) if (!this.getCurrentStat(player).isSet()) alivePlayers.add(player);
 
         return alivePlayers;
     }
 
     public Player getTopPlayer(int rank) {
         Map<Player, Integer> wonRounds = new HashMap<>();
-        for (Player player : this.players)
-            wonRounds.put(player, this.getWonRounds(player));
+        for (Player player : this.players) wonRounds.put(player, this.getWonRounds(player));
 
         if (wonRounds.size() < rank) return null;
 
         return new ArrayList<>(PlayerUtil.sortByValue(wonRounds).keySet()).get(rank - 1);
     }
-
 }

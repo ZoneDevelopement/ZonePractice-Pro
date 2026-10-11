@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import io.papermc.paper.event.player.PlayerFlowerPotManipulateEvent;
+import java.util.Objects;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
@@ -17,13 +18,10 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Objects;
-
 public class PlayerInteract implements Listener {
 
-    private static final double SOUP_HEAL = Math.clamp(
-            ConfigManager.getDouble("MATCH-SETTINGS.SOUP.HEAL", 6.5), 0.0, 20.0
-    );
+    private static final double SOUP_HEAL =
+            Math.clamp(ConfigManager.getDouble("MATCH-SETTINGS.SOUP.HEAL", 6.5), 0.0, 20.0);
 
     @EventHandler
     public void onFlowerPotManipulate(PlayerFlowerPotManipulateEvent e) {
@@ -77,7 +75,8 @@ public class PlayerInteract implements Listener {
                 }
 
                 double health = player.getHealth();
-                double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+                double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH))
+                        .getValue();
                 if (health >= maxHealth) return;
 
                 double newHealth = Math.min(health + SOUP_HEAL, maxHealth);
@@ -107,15 +106,18 @@ public class PlayerInteract implements Listener {
         Block block = e.getClickedBlock();
         if (block == null || !block.getType().name().endsWith("_BED")) return;
 
-        if (profile.getStatus() == ProfileStatus.MATCH || profile.getStatus() == ProfileStatus.FFA
+        if (profile.getStatus() == ProfileStatus.MATCH
+                || profile.getStatus() == ProfileStatus.FFA
                 || profile.getStatus() == ProfileStatus.EVENT) e.setCancelled(true);
     }
 
     @EventHandler
     public void onPlayerSleep(PlayerBedEnterEvent e) {
         Profile profile = ProfileManager.getInstance().getProfile(e.getPlayer());
-        if (profile != null && (profile.getStatus() == ProfileStatus.MATCH
-                || profile.getStatus() == ProfileStatus.FFA || profile.getStatus() == ProfileStatus.EVENT)) {
+        if (profile != null
+                && (profile.getStatus() == ProfileStatus.MATCH
+                        || profile.getStatus() == ProfileStatus.FFA
+                        || profile.getStatus() == ProfileStatus.EVENT)) {
             e.setCancelled(true);
         }
     }

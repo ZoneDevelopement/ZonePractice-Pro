@@ -14,7 +14,6 @@ public class LeaveSpecInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         Spectatable spectatable = SpectatorManager.getInstance().getSpectators().get(player);
-        if (spectatable != null)
-            spectatable.removeSpectator(player);
+        if (spectatable != null) spectatable.removeSpectator(player);
     }
 }

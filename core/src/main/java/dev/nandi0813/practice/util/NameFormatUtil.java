@@ -60,20 +60,32 @@ public final class NameFormatUtil {
     public static Component applyDivisionPlaceholders(Component template, Profile profile) {
         if (template == null) return Component.empty();
         Component division = profile.getStats().getDivision() != null
-                ? profile.getStats().getDivision().getComponentFullName() : Component.empty();
+                ? profile.getStats().getDivision().getComponentFullName()
+                : Component.empty();
         Component divisionShort = profile.getStats().getDivision() != null
-                ? profile.getStats().getDivision().getComponentShortName() : Component.empty();
-        return template
-                .replaceText(TextReplacementConfig.builder().matchLiteral("%division%").replacement(division).build())
-                .replaceText(TextReplacementConfig.builder().matchLiteral("%division_short%").replacement(divisionShort).build());
+                ? profile.getStats().getDivision().getComponentShortName()
+                : Component.empty();
+        return template.replaceText(TextReplacementConfig.builder()
+                        .matchLiteral("%division%")
+                        .replacement(division)
+                        .build())
+                .replaceText(TextReplacementConfig.builder()
+                        .matchLiteral("%division_short%")
+                        .replacement(divisionShort)
+                        .build());
     }
 
     public static Component applyPlayerPlaceholders(Component template, String playerName) {
         if (template == null) return Component.empty();
         Component player = Component.text(playerName == null ? "" : playerName);
-        return template
-                .replaceText(TextReplacementConfig.builder().matchLiteral("%player%").replacement(player).build())
-                .replaceText(TextReplacementConfig.builder().matchLiteral("%%player%%").replacement(player).build());
+        return template.replaceText(TextReplacementConfig.builder()
+                        .matchLiteral("%player%")
+                        .replacement(player)
+                        .build())
+                .replaceText(TextReplacementConfig.builder()
+                        .matchLiteral("%%player%%")
+                        .replacement(player)
+                        .build());
     }
 
     /**
@@ -88,7 +100,7 @@ public final class NameFormatUtil {
         if (component == null || player == null) return component;
         if (!SoftDependUtil.isPAPI_ENABLED) return component;
         String serialized = ZonePractice.getMiniMessage().serialize(component);
-        String resolved   = PlaceholderAPI.setPlaceholders(player, serialized);
+        String resolved = PlaceholderAPI.setPlaceholders(player, serialized);
         return ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(resolved));
     }
 
@@ -97,7 +109,9 @@ public final class NameFormatUtil {
         rawTemplate = StringUtil.stripObfuscationTags(rawTemplate);
         boolean hasPlayerPlaceholder = rawTemplate.contains("%player%") || rawTemplate.contains("%%player%%");
         if (hasPlayerPlaceholder) return rawTemplate;
-        String plainText = PLAIN_TEXT_SERIALIZER.serialize(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(rawTemplate))).trim();
+        String plainText = PLAIN_TEXT_SERIALIZER
+                .serialize(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(rawTemplate)))
+                .trim();
         if (!plainText.isEmpty()) return rawTemplate;
         return rawTemplate + "%player%";
     }
@@ -130,13 +144,19 @@ public final class NameFormatUtil {
         normalized = StringUtil.legacyToMiniMessage(normalized);
 
         String division = profile.getStats().getDivision() != null
-                ? ZonePractice.getMiniMessage().serialize(profile.getStats().getDivision().getComponentFullName()) : "";
+                ? ZonePractice.getMiniMessage()
+                        .serialize(profile.getStats().getDivision().getComponentFullName())
+                : "";
         String divisionShort = profile.getStats().getDivision() != null
-                ? ZonePractice.getMiniMessage().serialize(profile.getStats().getDivision().getComponentShortName()) : "";
+                ? ZonePractice.getMiniMessage()
+                        .serialize(profile.getStats().getDivision().getComponentShortName())
+                : "";
 
         normalized = normalized
-                .replace("%division%", division).replace("%%division%%", division)
-                .replace("%division_short%", divisionShort).replace("%%division_short%%", divisionShort);
+                .replace("%division%", division)
+                .replace("%%division%%", division)
+                .replace("%division_short%", divisionShort)
+                .replace("%%division_short%%", divisionShort);
 
         if (playerName != null) {
             normalized = normalized.replace("%%player%%", playerName).replace("%player%", playerName);
@@ -240,7 +260,8 @@ public final class NameFormatUtil {
         } else if (group != null && group.getNameTemplate() != null) {
             nameComponent = renderTemplate(group.getNameTemplate(), profile, playerName, player);
         } else if (group != null && group.getNameFormat() != null) {
-            nameComponent = applyPlayerPlaceholders(applyDivisionPlaceholders(group.getNameFormat(), profile), playerName);
+            nameComponent =
+                    applyPlayerPlaceholders(applyDivisionPlaceholders(group.getNameFormat(), profile), playerName);
         } else {
             nameComponent = Component.text(playerName == null ? "" : playerName, NamedTextColor.GRAY);
         }
@@ -253,9 +274,7 @@ public final class NameFormatUtil {
     }
 
     public static Component resolveFullName(Profile profile, String playerName) {
-        return resolvePrefix(profile)
-                .append(resolveName(profile, playerName))
-                .append(resolveSuffix(profile));
+        return resolvePrefix(profile).append(resolveName(profile, playerName)).append(resolveSuffix(profile));
     }
 
     /**
@@ -265,7 +284,7 @@ public final class NameFormatUtil {
      */
     public static Component resolveFullName(Profile profile, Player player, String playerName) {
         Component prefix = resolvePrefix(profile, player);
-        Component name   = resolveName(profile, playerName, player, extractTrailingColor(prefix));
+        Component name = resolveName(profile, playerName, player, extractTrailingColor(prefix));
         Component suffix = resolveSuffix(profile, player);
         return prefix.append(name).append(suffix);
     }

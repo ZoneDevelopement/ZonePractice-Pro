@@ -27,5 +27,4 @@ public class ExtraInvItem extends InvItem {
 
         player.performCommand(command.replace("%player%", player.getName()));
     }
-
 }

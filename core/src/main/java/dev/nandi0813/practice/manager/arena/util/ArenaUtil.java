@@ -16,6 +16,9 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.util.BasicItem;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NumberUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -24,10 +27,6 @@ import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 public enum ArenaUtil {
     ;
 
@@ -35,15 +34,14 @@ public enum ArenaUtil {
         WorldCreator wc = new WorldCreator(worldName);
         wc.type(WorldType.FLAT);
         wc.generateStructures(false);
-        wc.generatorSettings("{\"layers\": [{\"block\": \"air\", \"height\": 1}, {\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\"}");
+        wc.generatorSettings(
+                "{\"layers\": [{\"block\": \"air\", \"height\": 1}, {\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\"}");
         return wc.createWorld();
     }
 
     public static Arena getArena(BasicArena arena) {
-        if (arena instanceof ArenaCopy)
-            return ((ArenaCopy) arena).getMainArena();
-        else if (arena instanceof Arena)
-            return (Arena) arena;
+        if (arena instanceof ArenaCopy) return ((ArenaCopy) arena).getMainArena();
+        else if (arena instanceof Arena) return (Arena) arena;
         return null;
     }
 
@@ -60,24 +58,31 @@ public enum ArenaUtil {
     public static String convertLocation(final PortalLocation portalLocation) {
         if (portalLocation != null && portalLocation.getCenter() != null) {
             return LanguageManager.getString("ARENA.LOCATION-CONVERSION.CONVERSION")
-                    .replace("%x%", String.valueOf(NumberUtil.doubleToInt(Math.ceil(portalLocation.getCenter().getX()))))
-                    .replace("%y%", String.valueOf(NumberUtil.doubleToInt(Math.ceil(portalLocation.getCenter().getY()))))
-                    .replace("%z%", String.valueOf(NumberUtil.doubleToInt(Math.ceil(portalLocation.getCenter().getZ()))));
+                    .replace(
+                            "%x%",
+                            String.valueOf(NumberUtil.doubleToInt(
+                                    Math.ceil(portalLocation.getCenter().getX()))))
+                    .replace(
+                            "%y%",
+                            String.valueOf(NumberUtil.doubleToInt(
+                                    Math.ceil(portalLocation.getCenter().getY()))))
+                    .replace(
+                            "%z%",
+                            String.valueOf(NumberUtil.doubleToInt(
+                                    Math.ceil(portalLocation.getCenter().getZ()))));
         }
         return LanguageManager.getString("ARENA.LOCATION-CONVERSION.LOCATION-NULL");
     }
 
     public static List<String> getLadderTypeNames(Arena arena) {
         List<String> names = new ArrayList<>();
-        for (LadderType ladderType : arena.getAssignedLadderTypes())
-            names.add(ladderType.name());
+        for (LadderType ladderType : arena.getAssignedLadderTypes()) names.add(ladderType.name());
         return names;
     }
 
     public static List<String> getLadderNames(DisplayArena arena) {
         List<String> ladderStrings = new ArrayList<>();
-        for (Ladder ladder : arena.getAssignedLadders())
-            ladderStrings.add(ladder.getName());
+        for (Ladder ladder : arena.getAssignedLadders()) ladderStrings.add(ladder.getName());
         return ladderStrings;
     }
 
@@ -95,10 +100,11 @@ public enum ArenaUtil {
                 returnVal = false;
             }
 
-//            if (arena.getAssignedLadders().isEmpty()) {
-//                Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-LADDER-ASSIGNED"));
-//                returnVal = false;
-//            }
+            //            if (arena.getAssignedLadders().isEmpty()) {
+            //                Common.sendMMMessage(player,
+            // LanguageManager.getString("ARENA.STATUS-CHANGE.NO-LADDER-ASSIGNED"));
+            //                returnVal = false;
+            //            }
 
             if (arena instanceof Arena) {
                 if (isArenaBedRelated((Arena) arena) && !arena.isBedSet()) {
@@ -147,7 +153,8 @@ public enum ArenaUtil {
             List<Player> editors = new ArrayList<>(setupManager.getPlayersSettingUpArena(arena));
             for (Player editor : editors) {
                 setupManager.stopSetup(editor);
-                Common.sendMMMessage(editor, "<red>Setup mode force ended because the arena has been <green>ENABLED<red>!");
+                Common.sendMMMessage(
+                        editor, "<red>Setup mode force ended because the arena has been <green>ENABLED<red>!");
             }
         }
 
@@ -193,8 +200,7 @@ public enum ArenaUtil {
                 config.getInt(path + ".x"),
                 config.getInt(path + ".y"),
                 config.getInt(path + ".z"),
-                BlockFace.valueOf(config.getString(path + ".face"))
-        );
+                BlockFace.valueOf(config.getString(path + ".face")));
     }
 
     public static boolean isArenaBedRelated(Arena arena) {
@@ -209,14 +215,13 @@ public enum ArenaUtil {
         return assignedLadders.contains(LadderType.BRIDGES) || assignedLadders.contains(LadderType.BATTLE_RUSH);
     }
 
-        public static boolean turnsToDirt(Block block) {
+    public static boolean turnsToDirt(Block block) {
         Material type = block.getType();
-        return
-                type.equals(Material.GRASS_BLOCK) ||
-                        type.equals(Material.MYCELIUM) ||
-                        type.equals(Material.DIRT_PATH) ||
-                        type.equals(Material.FARMLAND) ||
-                        type.equals(Material.WARPED_NYLIUM);
+        return type.equals(Material.GRASS_BLOCK)
+                || type.equals(Material.MYCELIUM)
+                || type.equals(Material.DIRT_PATH)
+                || type.equals(Material.FARMLAND)
+                || type.equals(Material.WARPED_NYLIUM);
     }
 
     public static boolean containsDestroyableBlock(Ladder ladder, Block block) {
@@ -227,8 +232,7 @@ public enum ArenaUtil {
         if (block == null) return false;
 
         for (BasicItem basicItem : normalLadder.getDestroyableBlocks()) {
-            if (block.getType().equals(basicItem.getMaterial()))
-                return true;
+            if (block.getType().equals(basicItem.getMaterial())) return true;
         }
         return false;
     }
@@ -238,13 +242,15 @@ public enum ArenaUtil {
         return Tag.FLOWERS.isTagged(type)
                 || Tag.SAPLINGS.isTagged(type)
                 || Tag.CROPS.isTagged(type)
-                || Tag.WALL_POST_OVERRIDE.isTagged(type)   // torches, signs on walls, etc.
+                || Tag.WALL_POST_OVERRIDE.isTagged(type) // torches, signs on walls, etc.
                 || type == Material.DEAD_BUSH
                 || type == Material.SHORT_GRASS
                 || type == Material.TALL_GRASS
                 || type == Material.FERN
                 || type == Material.LARGE_FERN
-                || type.name().equals("VINE") || type.name().contains("_VINE") || type.name().contains("_VINES")
+                || type.name().equals("VINE")
+                || type.name().contains("_VINE")
+                || type.name().contains("_VINES")
                 || type == Material.SUGAR_CANE
                 || type == Material.CACTUS
                 || type == Material.SNOW
@@ -307,5 +313,4 @@ public enum ArenaUtil {
         // Keep setup markers non-persistent so they do not survive server restarts.
         mannequin.setPersistent(false);
     }
-
 }

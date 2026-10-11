@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 
 public class ItemConsume implements Listener {
 
-    @EventHandler ( ignoreCancelled = true )
+    @EventHandler(ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
@@ -24,10 +24,15 @@ public class ItemConsume implements Listener {
             case MATCH:
             case FFA:
             case EVENT:
-                if (item != null && item.getType() == Material.POTION && ConfigManager.getConfig().getBoolean("MATCH-SETTINGS.REMOVE-EMPTY-BOTTLE"))
-                    Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> player.getInventory().remove(Material.GLASS_BOTTLE), 1L);
+                if (item != null
+                        && item.getType() == Material.POTION
+                        && ConfigManager.getConfig().getBoolean("MATCH-SETTINGS.REMOVE-EMPTY-BOTTLE"))
+                    Bukkit.getScheduler()
+                            .runTaskLater(
+                                    ZonePractice.getInstance(),
+                                    () -> player.getInventory().remove(Material.GLASS_BOTTLE),
+                                    1L);
                 break;
         }
     }
-
 }

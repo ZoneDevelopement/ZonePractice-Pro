@@ -17,12 +17,11 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.WorldEnum;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class HologramArg {
 
@@ -49,20 +48,28 @@ public final class HologramArg {
             return;
         }
 
-        if (!ServerManager.getInstance().getInWorld().containsKey(player) || !ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.LOBBY)) {
+        if (!ServerManager.getInstance().getInWorld().containsKey(player)
+                || !ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.LOBBY)) {
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.ONLY-IN-LOBBY"));
             return;
         }
 
         if (args.length >= 2 && args[1].equalsIgnoreCase("teleport")) {
             if (args.length != 3) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.COMMAND-HELP").replace("%label%", label + " hologram"));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.COMMAND-HELP")
+                                .replace("%label%", label + " hologram"));
                 return;
             }
 
-            Hologram hologram = HologramManager.getInstance().findHologram(args[2]).orElse(null);
+            Hologram hologram =
+                    HologramManager.getInstance().findHologram(args[2]).orElse(null);
             if (hologram == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.HOLOGRAM-NOT-EXISTS").replace("%hologram%", args[2]));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.HOLOGRAM-NOT-EXISTS")
+                                .replace("%hologram%", args[2]));
                 return;
             }
 
@@ -78,7 +85,10 @@ public final class HologramArg {
             }
 
             GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.TELEPORTED").replace("%hologram%", hologram.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.TELEPORTED")
+                            .replace("%hologram%", hologram.getName()));
             return;
         }
 
@@ -129,10 +139,19 @@ public final class HologramArg {
 
         HologramManager.getInstance().createHologram(hologram);
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                HologramSetupManager.getInstance().getHologramSetupGUIs().get(hologram).get(GUIType.Hologram_Main).open(player), 3L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> HologramSetupManager.getInstance()
+                                .getHologramSetupGUIs()
+                                .get(hologram)
+                                .get(GUIType.Hologram_Main)
+                                .open(player),
+                        3L);
 
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.CREATE-SUCCESS").replace("%hologram%", hologram.getName()));
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("COMMAND.HOLOGRAM.CREATE-SUCCESS").replace("%hologram%", hologram.getName()));
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
@@ -163,4 +182,3 @@ public final class HologramArg {
         return arguments;
     }
 }
-

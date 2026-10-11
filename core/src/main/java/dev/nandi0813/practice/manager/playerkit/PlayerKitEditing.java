@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 public class PlayerKitEditing {
 
     private final CustomLadder customLadder;
+
     @Setter
     private KitItem kitItem;
 
@@ -56,13 +57,21 @@ public class PlayerKitEditing {
     }
 
     public void reopenMainEditorLater(Player player) {
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (!player.isOnline() || PlayerKitManager.getInstance().getEditing().get(player) != this
-                    || GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                return;
-            }
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (!player.isOnline()
+                                    || PlayerKitManager.getInstance()
+                                                    .getEditing()
+                                                    .get(player)
+                                            != this
+                                    || GUIManager.getInstance().getOpenGUI().containsKey(player)) {
+                                return;
+                            }
 
-            customLadder.getMainGUI().open(player);
-        }, 5L);
+                            customLadder.getMainGUI().open(player);
+                        },
+                        5L);
     }
 }

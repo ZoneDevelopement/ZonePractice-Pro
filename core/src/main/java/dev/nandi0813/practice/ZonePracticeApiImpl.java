@@ -91,8 +91,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
         if (match == null) return;
 
-        if (s != null)
-            match.sendMessage(s, true);
+        if (s != null) match.sendMessage(s, true);
 
         match.endMatch();
     }
@@ -172,5 +171,4 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
         return InventoryUtil.getLobbyNametag(profile);
     }
-
 }

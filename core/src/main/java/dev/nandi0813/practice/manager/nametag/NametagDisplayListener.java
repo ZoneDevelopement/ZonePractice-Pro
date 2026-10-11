@@ -2,6 +2,9 @@ package dev.nandi0813.practice.manager.nametag;
 
 import dev.nandi0813.practice.ZonePractice;
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -14,10 +17,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class NametagDisplayListener implements Listener {
 
@@ -93,11 +92,15 @@ public final class NametagDisplayListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (player.isOnline()) {
-                NametagManager.getInstance().onVisibilityStateChange(player);
-            }
-        }, 1L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (player.isOnline()) {
+                                NametagManager.getInstance().onVisibilityStateChange(player);
+                            }
+                        },
+                        1L);
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -135,4 +138,3 @@ public final class NametagDisplayListener implements Listener {
         });
     }
 }
-

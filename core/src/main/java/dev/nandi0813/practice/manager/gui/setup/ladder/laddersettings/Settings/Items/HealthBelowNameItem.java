@@ -28,7 +28,11 @@ public class HealthBelowNameItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         this.ladder.setHealthBelowName(!ladder.isHealthBelowName());
 
-        LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Inventory).update();
+        LadderSetupManager.getInstance()
+                .getLadderSetupGUIs()
+                .get(ladder)
+                .get(GUIType.Ladder_Inventory)
+                .update();
 
         this.build(true);
     }

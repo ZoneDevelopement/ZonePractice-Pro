@@ -5,12 +5,11 @@ import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.util.actionbar.ActionBar;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
 import dev.nandi0813.practice.util.interfaces.Runnable;
-import org.bukkit.Bukkit;
-import org.bukkit.scheduler.BukkitTask;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.bukkit.Bukkit;
+import org.bukkit.scheduler.BukkitTask;
 
 public abstract class SearchRunnable extends Runnable {
 
@@ -55,11 +54,11 @@ public abstract class SearchRunnable extends Runnable {
     }
 
     protected List<dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder> getShuffledQueuedLadders() {
-        List<dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder> ladders = new ArrayList<>(queue.getQueuedLadders());
+        List<dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder> ladders =
+                new ArrayList<>(queue.getQueuedLadders());
         Collections.shuffle(ladders);
         return ladders;
     }
 
     public abstract void run();
-
 }

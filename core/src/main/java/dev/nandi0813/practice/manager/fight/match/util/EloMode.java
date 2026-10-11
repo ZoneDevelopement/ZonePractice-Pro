@@ -19,7 +19,6 @@ import lombok.Getter;
  */
 @Getter
 public enum EloMode {
-
     SKILL,
     RANDOM;
 
@@ -53,5 +52,4 @@ public enum EloMode {
                     + "'. Valid options: SKILL, RANDOM. Defaulting to SKILL.");
         }
     }
-
 }

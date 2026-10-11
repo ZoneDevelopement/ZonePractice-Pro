@@ -34,17 +34,13 @@ public class LadderStats {
     }
 
     public void increaseWins(boolean ranked) {
-        if (ranked)
-            rankedWins++;
-        else
-            unRankedWins++;
+        if (ranked) rankedWins++;
+        else unRankedWins++;
     }
 
     public void increaseLosses(boolean ranked) {
-        if (ranked)
-            rankedLosses++;
-        else
-            unRankedLosses++;
+        if (ranked) rankedLosses++;
+        else unRankedLosses++;
     }
 
     public void increaseWinStreak(boolean ranked) {
@@ -52,14 +48,12 @@ public class LadderStats {
             rankedWinStreak++;
             rankedLoseStreak = 0;
 
-            if (rankedWinStreak > rankedBestWinStreak)
-                rankedBestWinStreak = rankedWinStreak;
+            if (rankedWinStreak > rankedBestWinStreak) rankedBestWinStreak = rankedWinStreak;
         } else {
             unRankedWinStreak++;
             unRankedLoseStreak = 0;
 
-            if (unRankedWinStreak > unRankedBestWinStreak)
-                unRankedBestWinStreak = unRankedWinStreak;
+            if (unRankedWinStreak > unRankedBestWinStreak) unRankedBestWinStreak = unRankedWinStreak;
         }
     }
 
@@ -68,14 +62,12 @@ public class LadderStats {
             rankedLoseStreak++;
             rankedWinStreak = 0;
 
-            if (rankedLoseStreak > rankedBestLoseStreak)
-                rankedBestLoseStreak = rankedLoseStreak;
+            if (rankedLoseStreak > rankedBestLoseStreak) rankedBestLoseStreak = rankedLoseStreak;
         } else {
             unRankedLoseStreak++;
             unRankedWinStreak = 0;
 
-            if (unRankedLoseStreak > unRankedBestLoseStreak)
-                unRankedBestLoseStreak = unRankedLoseStreak;
+            if (unRankedLoseStreak > unRankedBestLoseStreak) unRankedBestLoseStreak = unRankedLoseStreak;
         }
     }
 
@@ -84,8 +76,7 @@ public class LadderStats {
     }
 
     public void decreaseElo(int elo) {
-        if (this.elo < 100)
-            return;
+        if (this.elo < 100) return;
 
         this.elo -= elo;
     }
@@ -139,8 +130,7 @@ public class LadderStats {
             rankedBestLoseStreak = config.getInt(base + ".ranked.best-lose-streak");
             elo = config.getInt(base + ".ranked.elo");
 
-            if (elo == 0)
-                elo = LadderManager.getDEFAULT_ELO();
+            if (elo == 0) elo = LadderManager.getDEFAULT_ELO();
         }
 
         kills = config.getInt(base + ".global.kills");
@@ -166,5 +156,4 @@ public class LadderStats {
         kills = 0;
         deaths = 0;
     }
-
 }

@@ -8,7 +8,9 @@ import org.bukkit.entity.Player;
 public class SpectateModeInvItem extends InvItem {
 
     public SpectateModeInvItem() {
-        super(getItemStack("LOBBY-BASIC.NORMAL.ENABLE-SPECTATE-MODE.ITEM"), getInt("LOBBY-BASIC.NORMAL.ENABLE-SPECTATE-MODE.SLOT"));
+        super(
+                getItemStack("LOBBY-BASIC.NORMAL.ENABLE-SPECTATE-MODE.ITEM"),
+                getInt("LOBBY-BASIC.NORMAL.ENABLE-SPECTATE-MODE.SLOT"));
     }
 
     @Override
@@ -16,5 +18,4 @@ public class SpectateModeInvItem extends InvItem {
         ProfileManager.getInstance().getProfile(player).setSpectatorMode(true);
         InventoryManager.getInstance().setLobbyInventory(player, false);
     }
-
 }

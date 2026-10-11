@@ -150,13 +150,17 @@ public class SpectatorListener implements Listener {
         ZonePractice plugin = ZonePractice.getInstance();
         if (plugin != null && plugin.isEnabled()) {
             Bukkit.getScheduler().runTask(plugin, () -> ensureSpectatorFlight(player));
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                // Skip if the player is no longer a spectator by the time this runs.
-                if (player.isOnline() && hasSpectatorRestrictions(player)) {
-                    player.setAllowFlight(false);
-                    ensureSpectatorFlight(player);
-                }
-            }, 2L);
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            plugin,
+                            () -> {
+                                // Skip if the player is no longer a spectator by the time this runs.
+                                if (player.isOnline() && hasSpectatorRestrictions(player)) {
+                                    player.setAllowFlight(false);
+                                    ensureSpectatorFlight(player);
+                                }
+                            },
+                            2L);
         }
     }
 
@@ -167,12 +171,12 @@ public class SpectatorListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (profile != null && profile.getStatus().equals(ProfileStatus.SPECTATE)) {
-            Spectatable spectatable = SpectatorManager.getInstance().getSpectators().get(player);
+            Spectatable spectatable =
+                    SpectatorManager.getInstance().getSpectators().get(player);
             if (spectatable != null) {
                 Cuboid cuboid = spectatable.getCuboid();
 
-                if (!cuboid.contains(e.getTo()))
-                    player.teleport(cuboid.getCenter());
+                if (!cuboid.contains(e.getTo())) player.teleport(cuboid.getCenter());
             }
         }
     }
@@ -217,7 +221,6 @@ public class SpectatorListener implements Listener {
     public void onItemPickup(EntityPickupItemEvent e) {
         if (e.getEntity() instanceof Player player && hasSpectatorRestrictions(player)) {
             e.setCancelled(true);
-
         }
     }
 
@@ -261,10 +264,9 @@ public class SpectatorListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (profile != null && profile.getStatus().equals(ProfileStatus.SPECTATE)) {
-            Spectatable spectatable = SpectatorManager.getInstance().getSpectators().get(player);
-            if (spectatable != null)
-                spectatable.removeSpectator(player);
+            Spectatable spectatable =
+                    SpectatorManager.getInstance().getSpectators().get(player);
+            if (spectatable != null) spectatable.removeSpectator(player);
         }
     }
-
 }

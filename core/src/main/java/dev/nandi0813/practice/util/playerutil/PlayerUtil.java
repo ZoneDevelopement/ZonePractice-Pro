@@ -6,6 +6,11 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
@@ -13,26 +18,15 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 public final class PlayerUtil {
 
     private static final double DEFAULT_FIGHT_MAX_HEALTH = 20.0D;
     private static final long RESET_DELAY_TICKS = 2L;
 
-    private PlayerUtil() {
-    }
+    private PlayerUtil() {}
 
     public static void clearPlayer(
-            Player player,
-            boolean deleteInventory,
-            boolean allowFlight,
-            boolean entityCollision
-    ) {
+            Player player, boolean deleteInventory, boolean allowFlight, boolean entityCollision) {
         player.setFallDistance(0);
         resetMaxHealth(player);
         healToMaxHealth(player);
@@ -87,9 +81,7 @@ public final class PlayerUtil {
 
     public static void healToMaxHealth(Player player) {
         AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
-        double value = maxHealth != null
-                ? maxHealth.getValue()
-                : DEFAULT_FIGHT_MAX_HEALTH;
+        double value = maxHealth != null ? maxHealth.getValue() : DEFAULT_FIGHT_MAX_HEALTH;
 
         player.setHealth(Math.max(1.0D, value));
     }
@@ -107,15 +99,11 @@ public final class PlayerUtil {
     }
 
     public static List<String> getPlayerNames(List<Player> players) {
-        return players.stream()
-                .map(Player::getName)
-                .toList();
+        return players.stream().map(Player::getName).toList();
     }
 
     public static void sendStaffMessage(Player sender, String message) {
-        String senderName = sender != null
-                ? sender.getName()
-                : LanguageManager.getString("CONSOLE-NAME");
+        String senderName = sender != null ? sender.getName() : LanguageManager.getString("CONSOLE-NAME");
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             if (!online.hasPermission("zpp.staffmode.chat")) {
@@ -163,9 +151,8 @@ public final class PlayerUtil {
             return;
         }
 
-        double targetHealth = ladder == null
-                ? DEFAULT_FIGHT_MAX_HEALTH
-                : Math.clamp(ladder.getHearts() * 2.0D, 2.0D, 40.0D);
+        double targetHealth =
+                ladder == null ? DEFAULT_FIGHT_MAX_HEALTH : Math.clamp(ladder.getHearts() * 2.0D, 2.0D, 40.0D);
 
         maxHealth.setBaseValue(targetHealth);
     }
@@ -177,16 +164,11 @@ public final class PlayerUtil {
     }
 
     private static void setEntityCollision(Player player, boolean enabled) {
-        dev.nandi0813.practice.manager.fight.util.PlayerUtil
-                .setCollidesWithEntities(player, enabled);
+        dev.nandi0813.practice.manager.fight.util.PlayerUtil.setCollidesWithEntities(player, enabled);
     }
 
     private static void runLater(Runnable task) {
-        Bukkit.getScheduler().runTaskLater(
-                ZonePractice.getInstance(),
-                task,
-                RESET_DELAY_TICKS
-        );
+        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), task, RESET_DELAY_TICKS);
     }
 
     private static void clearStuckArrows(Player player) {

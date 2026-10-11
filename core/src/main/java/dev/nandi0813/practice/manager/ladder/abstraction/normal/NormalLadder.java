@@ -10,11 +10,10 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.util.BasicItem;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
 
 @Getter
 public abstract class NormalLadder extends Ladder {
@@ -24,7 +23,9 @@ public abstract class NormalLadder extends Ladder {
     // Settings the admins can set.
     @Setter
     protected WeightClassType weightClass = WeightClassType.UNRANKED;
+
     protected boolean frozen; // If the ladder is frozen, players can't start a new game with it.
+
     @Setter
     protected boolean editable = true;
 
@@ -78,7 +79,11 @@ public abstract class NormalLadder extends Ladder {
         this.frozen = frozen;
 
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
-        LadderSetupManager.getInstance().getLadderSetupGUIs().get(this).get(GUIType.Ladder_Main).update();
+        LadderSetupManager.getInstance()
+                .getLadderSetupGUIs()
+                .get(this)
+                .get(GUIType.Ladder_Main)
+                .update();
         GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update(true);
 
         if (this.isRanked())
@@ -105,5 +110,4 @@ public abstract class NormalLadder extends Ladder {
         }
         return arenas;
     }
-
 }

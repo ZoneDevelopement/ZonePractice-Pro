@@ -16,9 +16,9 @@ public class DropInventoryItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (ladder.isDropInventory())
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.DROP-INVENTORY-PARTY-GAMES.ENABLED").setGlowing(true);
-        else
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.DROP-INVENTORY-PARTY-GAMES.DISABLED");
+            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.DROP-INVENTORY-PARTY-GAMES.ENABLED")
+                    .setGlowing(true);
+        else guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.DROP-INVENTORY-PARTY-GAMES.DISABLED");
     }
 
     @Override
@@ -27,5 +27,4 @@ public class DropInventoryItem extends SettingItem {
 
         build(true);
     }
-
 }

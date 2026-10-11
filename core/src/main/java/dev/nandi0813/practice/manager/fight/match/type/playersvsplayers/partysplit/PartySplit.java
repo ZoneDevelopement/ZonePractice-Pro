@@ -2,22 +2,21 @@ package dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partysp
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
-import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersVsPlayers;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
-import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
+import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
-import org.bukkit.entity.Player;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 public class PartySplit extends PlayersVsPlayers {
 
@@ -27,11 +26,22 @@ public class PartySplit extends PlayersVsPlayers {
         this(ladder, arena, party, winsNeeded, null, null);
     }
 
-    public PartySplit(Ladder ladder, Arena arena, Party party, int winsNeeded, @Nullable Map<TeamEnum, List<Player>> assignedTeams) {
+    public PartySplit(
+            Ladder ladder,
+            Arena arena,
+            Party party,
+            int winsNeeded,
+            @Nullable Map<TeamEnum, List<Player>> assignedTeams) {
         this(ladder, arena, party, winsNeeded, assignedTeams, null);
     }
 
-    public PartySplit(Ladder ladder, Arena arena, Party party, int winsNeeded, @Nullable Map<TeamEnum, List<Player>> assignedTeams, @Nullable List<Player> spectators) {
+    public PartySplit(
+            Ladder ladder,
+            Arena arena,
+            Party party,
+            int winsNeeded,
+            @Nullable Map<TeamEnum, List<Player>> assignedTeams,
+            @Nullable List<Player> spectators) {
         super(ladder, arena, fighters(party, spectators), winsNeeded);
 
         this.type = MatchType.PARTY_SPLIT;
@@ -93,7 +103,13 @@ public class PartySplit extends PlayersVsPlayers {
     private void addToTeam(Player player, TeamEnum team) {
         this.teams.get(team).add(player);
         this.originalTeams.get(team).add(player); // Track original team members
-        NametagManager.getInstance().setNametag(player, team.getPrefix(), team.getNameColor(), team.getSuffix(), team == TeamEnum.TEAM1 ? 20 : 21);
+        NametagManager.getInstance()
+                .setNametag(
+                        player,
+                        team.getPrefix(),
+                        team.getNameColor(),
+                        team.getSuffix(),
+                        team == TeamEnum.TEAM1 ? 20 : 21);
     }
 
     @Override
@@ -103,19 +119,29 @@ public class PartySplit extends PlayersVsPlayers {
 
         if (round.getRoundNumber() == 1) {
             for (String line : LanguageManager.getList("MATCH.PARTY-SPLIT.MATCH-START")) {
-                this.sendMessage(line
-                        .replace("%matchTypeName%", MatchType.PARTY_SPLIT.getName(false))
-                        .replace("%ladder%", ladder.getDisplayName())
-                        .replace("%map%", arena.getDisplayName())
-                        .replace("%rounds%", String.valueOf(this.winsNeeded))
-                        .replace("%team1name%", TeamEnum.TEAM1.getNameMM())
-                        .replace("%team2name%", TeamEnum.TEAM2.getNameMM())
-                        .replace("%team1players%", PlayerUtil.getPlayerNames(teams.get(TeamEnum.TEAM1)).toString().replace("[", "").replace("]", ""))
-                        .replace("%team2players%", PlayerUtil.getPlayerNames(teams.get(TeamEnum.TEAM2)).toString().replace("[", "").replace("]", "")), false);
+                this.sendMessage(
+                        line.replace("%matchTypeName%", MatchType.PARTY_SPLIT.getName(false))
+                                .replace("%ladder%", ladder.getDisplayName())
+                                .replace("%map%", arena.getDisplayName())
+                                .replace("%rounds%", String.valueOf(this.winsNeeded))
+                                .replace("%team1name%", TeamEnum.TEAM1.getNameMM())
+                                .replace("%team2name%", TeamEnum.TEAM2.getNameMM())
+                                .replace(
+                                        "%team1players%",
+                                        PlayerUtil.getPlayerNames(teams.get(TeamEnum.TEAM1))
+                                                .toString()
+                                                .replace("[", "")
+                                                .replace("]", ""))
+                                .replace(
+                                        "%team2players%",
+                                        PlayerUtil.getPlayerNames(teams.get(TeamEnum.TEAM2))
+                                                .toString()
+                                                .replace("[", "")
+                                                .replace("]", "")),
+                        false);
             }
         }
 
         round.startRound();
     }
-
 }

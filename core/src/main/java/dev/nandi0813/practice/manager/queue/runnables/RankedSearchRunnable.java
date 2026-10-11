@@ -20,22 +20,23 @@ public class RankedSearchRunnable extends SearchRunnable {
             @Override
             public void run() {
                 for (Queue q : queueManager.getQueues()) {
-                    if (q == queueManager.getQueue(queue.getPlayer()))
-                        continue;
+                    if (q == queueManager.getQueue(queue.getPlayer())) continue;
 
-                    if (q.getPlayer() == queue.getPlayer())
-                        continue;
+                    if (q.getPlayer() == queue.getPlayer()) continue;
 
-                    if (!q.isRanked())
-                        continue;
+                    if (!q.isRanked()) continue;
 
                     for (NormalLadder ladder : getShuffledQueuedLadders()) {
                         if (!q.isQueued(ladder)) {
                             continue;
                         }
 
-                        int selfElo = queue.getProfile().getStats().getLadderStat(ladder).getElo();
-                        int queueElo = q.getProfile().getStats().getLadderStat(ladder).getElo();
+                        int selfElo = queue.getProfile()
+                                .getStats()
+                                .getLadderStat(ladder)
+                                .getElo();
+                        int queueElo =
+                                q.getProfile().getStats().getLadderStat(ladder).getElo();
 
                         if ((selfElo - range) <= queueElo && (selfElo + range) >= queueElo) {
                             queue.startMatch(q, ladder);
@@ -51,7 +52,8 @@ public class RankedSearchRunnable extends SearchRunnable {
 
     @Override
     public void run() {
-        if (queueManager.getQueue(queue.getPlayer()) == null || queue.getQueuedLadders().isEmpty()) {
+        if (queueManager.getQueue(queue.getPlayer()) == null
+                || queue.getQueuedLadders().isEmpty()) {
             this.cancel();
             return;
         }
@@ -76,5 +78,4 @@ public class RankedSearchRunnable extends SearchRunnable {
                 .replace("%from%", String.valueOf(elo - range))
                 .replace("%to%", String.valueOf(elo + range)));
     }
-
 }

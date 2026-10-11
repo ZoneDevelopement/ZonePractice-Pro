@@ -18,7 +18,8 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.jetbrains.annotations.NotNull;
 
-public class BattleRush extends PortalFight implements LadderHandle, TempBuild, RespawnableLadder, TempBuildReturnDelay {
+public class BattleRush extends PortalFight
+        implements LadderHandle, TempBuild, RespawnableLadder, TempBuildReturnDelay {
 
     @Getter
     @Setter
@@ -79,6 +80,4 @@ public class BattleRush extends PortalFight implements LadderHandle, TempBuild, 
             dev.nandi0813.practice.util.playerutil.PlayerUtil.healToMaxHealth(player);
         }
     }
-
-
 }

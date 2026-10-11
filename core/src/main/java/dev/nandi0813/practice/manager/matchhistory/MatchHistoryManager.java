@@ -7,15 +7,14 @@ import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.util.Common;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Central manager for match history.
@@ -56,48 +55,109 @@ public class MatchHistoryManager implements Listener {
      * Records a completed 1v1 duel match for both participants asynchronously.
      * Always writes to YAML; also writes to MySQL when connected (via MysqlManager).
      */
-    public void saveMatchAsync(UUID playerUuid, UUID opponentUuid,
-                               String playerName, String opponentName,
-                               String kitName, String arenaName,
-                               int playerScore, int opponentScore,
-                               double playerFinalHealth, double opponentFinalHealth,
-                               UUID winnerUuid, int matchDuration) {
+    public void saveMatchAsync(
+            UUID playerUuid,
+            UUID opponentUuid,
+            String playerName,
+            String opponentName,
+            String kitName,
+            String arenaName,
+            int playerScore,
+            int opponentScore,
+            double playerFinalHealth,
+            double opponentFinalHealth,
+            UUID winnerUuid,
+            int matchDuration) {
 
         long now = System.currentTimeMillis();
 
         CompletableFuture.runAsync(() -> {
             MatchHistoryEntry playerPov = new MatchHistoryEntry(
-                    -1, playerUuid, opponentUuid, playerName, opponentName,
-                    kitName, arenaName, playerScore, opponentScore,
-                    playerFinalHealth, opponentFinalHealth, winnerUuid, matchDuration, now);
+                    -1,
+                    playerUuid,
+                    opponentUuid,
+                    playerName,
+                    opponentName,
+                    kitName,
+                    arenaName,
+                    playerScore,
+                    opponentScore,
+                    playerFinalHealth,
+                    opponentFinalHealth,
+                    winnerUuid,
+                    matchDuration,
+                    now);
 
             MatchHistoryEntry opponentPov = new MatchHistoryEntry(
-                    -1, opponentUuid, playerUuid, opponentName, playerName,
-                    kitName, arenaName, opponentScore, playerScore,
-                    opponentFinalHealth, playerFinalHealth, winnerUuid, matchDuration, now);
+                    -1,
+                    opponentUuid,
+                    playerUuid,
+                    opponentName,
+                    playerName,
+                    kitName,
+                    arenaName,
+                    opponentScore,
+                    playerScore,
+                    opponentFinalHealth,
+                    playerFinalHealth,
+                    winnerUuid,
+                    matchDuration,
+                    now);
 
             int assignedId = saveToYaml(playerUuid, playerPov);
             saveToYaml(opponentUuid, opponentPov);
 
             // Build final entries with real id for cache
             MatchHistoryEntry finalPlayerPov = new MatchHistoryEntry(
-                    assignedId, playerUuid, opponentUuid, playerName, opponentName,
-                    kitName, arenaName, playerScore, opponentScore,
-                    playerFinalHealth, opponentFinalHealth, winnerUuid, matchDuration, now);
+                    assignedId,
+                    playerUuid,
+                    opponentUuid,
+                    playerName,
+                    opponentName,
+                    kitName,
+                    arenaName,
+                    playerScore,
+                    opponentScore,
+                    playerFinalHealth,
+                    opponentFinalHealth,
+                    winnerUuid,
+                    matchDuration,
+                    now);
 
             MatchHistoryEntry finalOpponentPov = new MatchHistoryEntry(
-                    assignedId, opponentUuid, playerUuid, opponentName, playerName,
-                    kitName, arenaName, opponentScore, playerScore,
-                    opponentFinalHealth, playerFinalHealth, winnerUuid, matchDuration, now);
+                    assignedId,
+                    opponentUuid,
+                    playerUuid,
+                    opponentName,
+                    playerName,
+                    kitName,
+                    arenaName,
+                    opponentScore,
+                    playerScore,
+                    opponentFinalHealth,
+                    playerFinalHealth,
+                    winnerUuid,
+                    matchDuration,
+                    now);
 
             getMatchHistory(playerUuid).add(finalPlayerPov);
             getMatchHistory(opponentUuid).add(finalOpponentPov);
 
             if (MysqlManager.isConnected(false)) {
                 MysqlManager.saveMatchHistoryAsync(
-                        playerUuid, opponentUuid, playerName, opponentName,
-                        kitName, arenaName, playerScore, opponentScore,
-                        playerFinalHealth, opponentFinalHealth, winnerUuid, matchDuration, now);
+                        playerUuid,
+                        opponentUuid,
+                        playerName,
+                        opponentName,
+                        kitName,
+                        arenaName,
+                        playerScore,
+                        opponentScore,
+                        playerFinalHealth,
+                        opponentFinalHealth,
+                        winnerUuid,
+                        matchDuration,
+                        now);
             }
         });
     }
@@ -162,16 +222,19 @@ public class MatchHistoryManager implements Listener {
 
         UUID winnerUuid = duel.getMatchWinner() != null ? duel.getMatchWinner().getUniqueId() : null;
 
-        MatchHistoryManager.getInstance().saveMatchAsync(
-                player1.getUniqueId(), player2.getUniqueId(),
-                player1.getName(), player2.getName(),
-                duel.getLadder().getName(),
-                duel.getArena().getName(),
-                duel.getWonRounds(player1), duel.getWonRounds(player2),
-                p1Health, p2Health,
-                winnerUuid,
-                duel.getDuration()
-        );
+        MatchHistoryManager.getInstance()
+                .saveMatchAsync(
+                        player1.getUniqueId(),
+                        player2.getUniqueId(),
+                        player1.getName(),
+                        player2.getName(),
+                        duel.getLadder().getName(),
+                        duel.getArena().getName(),
+                        duel.getWonRounds(player1),
+                        duel.getWonRounds(player2),
+                        p1Health,
+                        p2Health,
+                        winnerUuid,
+                        duel.getDuration());
     }
-
 }

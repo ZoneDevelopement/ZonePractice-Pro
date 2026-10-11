@@ -21,6 +21,9 @@ import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.WorldEnum;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NameFormatUtil;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -31,17 +34,12 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
-import java.util.EnumSet;
-import java.util.List;
-import java.util.UUID;
-
 public class PlayerHider implements Listener {
 
     private static PlayerHider instance;
 
     public static PlayerHider getInstance() {
-        if (instance == null)
-            instance = new PlayerHider();
+        if (instance == null) instance = new PlayerHider();
         return instance;
     }
 
@@ -49,50 +47,60 @@ public class PlayerHider implements Listener {
         Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
     }
 
-    @EventHandler ( priority = EventPriority.MONITOR )
+    @EventHandler(priority = EventPriority.MONITOR)
     public void playerJoin(PlayerJoinEvent e) {
         if (checkInvalidLobby()) return;
 
         final Player player = e.getPlayer();
         final Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-        {
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (player == online) continue;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            for (Player online : Bukkit.getOnlinePlayers()) {
+                                if (player == online) continue;
 
-                Profile onlineProfile = ProfileManager.getInstance().getProfile(online);
-                if (onlineProfile == null) continue;
-                ProfileStatus onlineStatus = onlineProfile.getStatus();
+                                Profile onlineProfile =
+                                        ProfileManager.getInstance().getProfile(online);
+                                if (onlineProfile == null) continue;
+                                ProfileStatus onlineStatus = onlineProfile.getStatus();
 
-                /*
-                 * Hide the player from the online.
-                 */
-                if (onlineStatus.equals(ProfileStatus.MATCH) || onlineStatus.equals(ProfileStatus.EVENT) || onlineStatus.equals(ProfileStatus.FFA)) {
-                    hidePlayer(online, player);
-                    if (!ConfigManager.isShowPlayersInTab()) {
-                        hidePlayer(player, online);
-                    }
-                } else if (!onlineStatus.equals(ProfileStatus.SPECTATE) && onlineProfile.isHidePlayers()) {
-                    hidePlayer(online, player);
-                } else if (profile.isHideFromPlayers() && !online.hasPermission("zpp.staffmode.see")) {
-                    hidePlayer(online, player);
-                }
+                                /*
+                                 * Hide the player from the online.
+                                 */
+                                if (onlineStatus.equals(ProfileStatus.MATCH)
+                                        || onlineStatus.equals(ProfileStatus.EVENT)
+                                        || onlineStatus.equals(ProfileStatus.FFA)) {
+                                    hidePlayer(online, player);
+                                    if (!ConfigManager.isShowPlayersInTab()) {
+                                        hidePlayer(player, online);
+                                    }
+                                } else if (!onlineStatus.equals(ProfileStatus.SPECTATE)
+                                        && onlineProfile.isHidePlayers()) {
+                                    hidePlayer(online, player);
+                                } else if (profile.isHideFromPlayers() && !online.hasPermission("zpp.staffmode.see")) {
+                                    hidePlayer(online, player);
+                                }
 
-
-                /*
-                 * Hide the online from the player.
-                 */
-                if (onlineProfile.isHideFromPlayers() && !player.hasPermission("zpp.staffmode.see")) {
-                    hidePlayer(player, online);
-                } else if (profile.isHidePlayers() && ServerManager.getInstance().getInWorld().get(online) == WorldEnum.LOBBY) {
-                    hidePlayer(player, online);
-                }
-            }
-        }, 2L);
+                                /*
+                                 * Hide the online from the player.
+                                 */
+                                if (onlineProfile.isHideFromPlayers() && !player.hasPermission("zpp.staffmode.see")) {
+                                    hidePlayer(player, online);
+                                } else if (profile.isHidePlayers()
+                                        && ServerManager.getInstance()
+                                                        .getInWorld()
+                                                        .get(online)
+                                                == WorldEnum.LOBBY) {
+                                    hidePlayer(player, online);
+                                }
+                            }
+                        },
+                        2L);
     }
 
-    @EventHandler ( priority = EventPriority.MONITOR )
+    @EventHandler(priority = EventPriority.MONITOR)
     public void playerTeleport(PlayerTeleportEvent e) {
         if (checkInvalidLobby()) return;
         if (e.getFrom().getWorld().equals(e.getTo().getWorld())) return;
@@ -101,42 +109,58 @@ public class PlayerHider implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-        {
-            if (ServerManager.getInstance().getInWorld().get(player) != WorldEnum.LOBBY) return;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (ServerManager.getInstance().getInWorld().get(player) != WorldEnum.LOBBY) return;
 
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (player == online) continue;
+                            for (Player online : Bukkit.getOnlinePlayers()) {
+                                if (player == online) continue;
 
-                Profile onlineProfile = ProfileManager.getInstance().getProfile(online);
-                if (onlineProfile == null) continue;
+                                Profile onlineProfile =
+                                        ProfileManager.getInstance().getProfile(online);
+                                if (onlineProfile == null) continue;
 
-                // Handle the teleported player
-                if (profile.isHidePlayers() && ServerManager.getInstance().getInWorld().get(online) == WorldEnum.LOBBY) {
-                    hidePlayer(player, online);
-                } else if (!onlineProfile.isHideFromPlayers() || player.hasPermission("zpp.staffmode.see")) {
-                    showPlayer(player, online);
-                } else {
-                    hidePlayer(player, online);
-                }
+                                // Handle the teleported player
+                                if (profile.isHidePlayers()
+                                        && ServerManager.getInstance()
+                                                        .getInWorld()
+                                                        .get(online)
+                                                == WorldEnum.LOBBY) {
+                                    hidePlayer(player, online);
+                                } else if (!onlineProfile.isHideFromPlayers()
+                                        || player.hasPermission("zpp.staffmode.see")) {
+                                    showPlayer(player, online);
+                                } else {
+                                    hidePlayer(player, online);
+                                }
 
-                // Handle the online player
-                if (!(onlineProfile.getStatus().equals(ProfileStatus.MATCH) || onlineProfile.getStatus().equals(ProfileStatus.EVENT) || onlineProfile.getStatus().equals(ProfileStatus.FFA))) {
-                    if (onlineProfile.isHidePlayers() && ServerManager.getInstance().getInWorld().get(online) == WorldEnum.LOBBY) {
-                        hidePlayer(online, player);
-                    } else if (!profile.isHideFromPlayers() || online.hasPermission("zpp.staffmode.see")) {
-                        showPlayer(online, player);
-                        showTabEntry(online, player);
-                    } else if (profile.isHideFromPlayers() || !online.hasPermission("zpp.staffmode.see")) {
-                        hidePlayer(online, player);
-                    }
-                } else if (!ConfigManager.isShowPlayersInTab()) {
-                    hidePlayer(player, online);
-                }
-            }
-        }, 2L);
+                                // Handle the online player
+                                if (!(onlineProfile.getStatus().equals(ProfileStatus.MATCH)
+                                        || onlineProfile.getStatus().equals(ProfileStatus.EVENT)
+                                        || onlineProfile.getStatus().equals(ProfileStatus.FFA))) {
+                                    if (onlineProfile.isHidePlayers()
+                                            && ServerManager.getInstance()
+                                                            .getInWorld()
+                                                            .get(online)
+                                                    == WorldEnum.LOBBY) {
+                                        hidePlayer(online, player);
+                                    } else if (!profile.isHideFromPlayers()
+                                            || online.hasPermission("zpp.staffmode.see")) {
+                                        showPlayer(online, player);
+                                        showTabEntry(online, player);
+                                    } else if (profile.isHideFromPlayers()
+                                            || !online.hasPermission("zpp.staffmode.see")) {
+                                        hidePlayer(online, player);
+                                    }
+                                } else if (!ConfigManager.isShowPlayersInTab()) {
+                                    hidePlayer(player, online);
+                                }
+                            }
+                        },
+                        2L);
     }
-
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent e) {
@@ -173,16 +197,13 @@ public class PlayerHider implements Listener {
         for (Player online : match.getSpectators()) {
             if (player == online) continue;
 
-            if (profile.isHideSpectators())
-                hidePlayer(player, online, false);
+            if (profile.isHideSpectators()) hidePlayer(player, online, false);
 
-            if (ProfileManager.getInstance().getProfile(online).isHidePlayers())
-                hidePlayer(online, player);
+            if (ProfileManager.getInstance().getProfile(online).isHidePlayers()) hidePlayer(online, player);
         }
 
         // Show match players.
-        for (Player matchPlayer : match.getPlayers())
-            showPlayer(player, matchPlayer);
+        for (Player matchPlayer : match.getPlayers()) showPlayer(player, matchPlayer);
 
         // Show the spectator in the tab list of the fighters, with the configured prefix in front of the
         // name. Sent per viewer, because the tab list name of a player is global.
@@ -191,13 +212,11 @@ public class PlayerHider implements Listener {
             String prefix = ConfigManager.getSpectatorTabPrefix();
 
             if (!prefix.isEmpty()) {
-                tabName = NameFormatUtil
-                        .parseConfiguredComponent(prefix.replace("%player%", player.getName()))
+                tabName = NameFormatUtil.parseConfiguredComponent(prefix.replace("%player%", player.getName()))
                         .append(tabName);
             }
 
-            for (Player matchPlayer : match.getPlayers())
-                showTabEntry(matchPlayer, player, tabName);
+            for (Player matchPlayer : match.getPlayers()) showTabEntry(matchPlayer, player, tabName);
         }
 
         // Hide other players.
@@ -207,7 +226,6 @@ public class PlayerHider implements Listener {
             }
         }
     }
-
 
     /**
      * Takes the spectator back out of the tab list of the fighters once they stopped spectating. The
@@ -237,8 +255,7 @@ public class PlayerHider implements Listener {
     public void toggleLobbyVisibility(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (!ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.LOBBY))
-            return;
+        if (!ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.LOBBY)) return;
 
         for (Player online : ServerManager.getInstance().getInWorld().keySet()) {
             if (player.equals(online)) continue;
@@ -255,7 +272,6 @@ public class PlayerHider implements Listener {
             }
         }
     }
-
 
     /**
      * If the player is spectating, hide or show all the other spectators in the match
@@ -290,7 +306,6 @@ public class PlayerHider implements Listener {
         }
     }
 
-
     /**
      * If the player is in staff mode, hide them from all players who are not in staff mode
      *
@@ -311,14 +326,11 @@ public class PlayerHider implements Listener {
 
                 Profile onlineProfile = ProfileManager.getInstance().getProfile(online);
 
-                if (!onlineProfile.isHidePlayers())
-                    showPlayer(online, player);
-                else
-                    hidePlayer(online, player);
+                if (!onlineProfile.isHidePlayers()) showPlayer(online, player);
+                else hidePlayer(online, player);
             }
         }
     }
-
 
     public void hidePlayer(Player observer, Player target) {
         hidePlayer(observer, target, ConfigManager.isShowPlayersInLobbyTab() && isLobbyPlayer(observer));
@@ -331,7 +343,8 @@ public class PlayerHider implements Listener {
         observer.hidePlayer(ZonePractice.getInstance(), target);
 
         if (showPlayersInTab) {
-            showTabEntry(observer, target, inLobby ? NametagManager.getInstance().getTabListName(target) : null);
+            showTabEntry(
+                    observer, target, inLobby ? NametagManager.getInstance().getTabListName(target) : null);
         } else {
             removeTabEntry(observer, target);
         }
@@ -360,11 +373,8 @@ public class PlayerHider implements Listener {
                 new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(target.getUniqueId());
         playerInfo.setListed(false);
 
-        WrapperPlayServerPlayerInfoUpdate playerInfoUpdate =
-                new WrapperPlayServerPlayerInfoUpdate(
-                        WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LISTED,
-                        playerInfo
-                );
+        WrapperPlayServerPlayerInfoUpdate playerInfoUpdate = new WrapperPlayServerPlayerInfoUpdate(
+                WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LISTED, playerInfo);
 
         PacketEvents.getAPI().getPlayerManager().sendPacket(observer, playerInfoUpdate);
     }
@@ -391,11 +401,7 @@ public class PlayerHider implements Listener {
         if (!observer.isOnline() || !target.isOnline()) return;
 
         List<TextureProperty> properties = target.getPlayerProfile().getProperties().stream()
-                .map(property -> new TextureProperty(
-                        property.getName(),
-                        property.getValue(),
-                        property.getSignature()
-                ))
+                .map(property -> new TextureProperty(property.getName(), property.getValue(), property.getSignature()))
                 .toList();
 
         EnumSet<WrapperPlayServerPlayerInfoUpdate.Action> actions = EnumSet.of(
@@ -403,36 +409,24 @@ public class PlayerHider implements Listener {
                 WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LISTED,
                 WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LATENCY,
                 WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_GAME_MODE,
-                WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LIST_ORDER
-        );
+                WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_LIST_ORDER);
 
         if (tabName != null) {
-            actions.add(
-                    WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_DISPLAY_NAME
-            );
+            actions.add(WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_DISPLAY_NAME);
         }
 
-        WrapperPlayServerPlayerInfoUpdate packet =
-                new WrapperPlayServerPlayerInfoUpdate(
-                        actions,
-                        new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(
-                                new UserProfile(
-                                        target.getUniqueId(),
-                                        target.getName(),
-                                        properties
-                                ),
-                                true,
-                                target.getPing(),
-                                GameMode.valueOf(target.getGameMode().name()),
-                                tabName,
-                                null,
-                                target.getPlayerListOrder()
-                        )
-                );
+        WrapperPlayServerPlayerInfoUpdate packet = new WrapperPlayServerPlayerInfoUpdate(
+                actions,
+                new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(
+                        new UserProfile(target.getUniqueId(), target.getName(), properties),
+                        true,
+                        target.getPing(),
+                        GameMode.valueOf(target.getGameMode().name()),
+                        tabName,
+                        null,
+                        target.getPlayerListOrder()));
 
-        PacketEvents.getAPI()
-                .getPlayerManager()
-                .sendPacket(observer, packet);
+        PacketEvents.getAPI().getPlayerManager().sendPacket(observer, packet);
     }
 
     private boolean checkInvalidLobby() {
@@ -442,5 +436,4 @@ public class PlayerHider implements Listener {
         }
         return false;
     }
-
 }

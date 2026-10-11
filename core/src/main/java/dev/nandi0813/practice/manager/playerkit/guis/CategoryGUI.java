@@ -10,16 +10,15 @@ import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 public class CategoryGUI extends GUI {
 
@@ -61,7 +60,8 @@ public class CategoryGUI extends GUI {
                 inventory.setItem(LEFT_NAV_SLOT, StaticItems.CATEGORY_GUI_PAGE_PREVIOUS_ICON.get());
             }
 
-            if (PageUtil.getMaxPage(items, ITEMS_PER_PAGE) > 1 && PageUtil.isPageValid(items, page + 1, ITEMS_PER_PAGE)) {
+            if (PageUtil.getMaxPage(items, ITEMS_PER_PAGE) > 1
+                    && PageUtil.isPageValid(items, page + 1, ITEMS_PER_PAGE)) {
                 inventory.setItem(RIGHT_NAV_SLOT, StaticItems.CATEGORY_GUI_PAGE_NEXT_ICON.get());
             }
 
@@ -100,7 +100,8 @@ public class CategoryGUI extends GUI {
                 return;
             }
 
-            PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
+            PlayerKitEditing playerKitEditing =
+                    PlayerKitManager.getInstance().getEditing().get(player);
             if (playerKitEditing == null) return;
             KitItem kitItem = playerKitEditing.getKitItem();
             kitItem.setItemStack(item.clone());
@@ -111,8 +112,8 @@ public class CategoryGUI extends GUI {
     @Override
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
-        PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
+        PlayerKitEditing playerKitEditing =
+                PlayerKitManager.getInstance().getEditing().get(player);
         if (playerKitEditing != null) playerKitEditing.reopenMainEditorLater(player);
     }
-
 }

@@ -7,49 +7,63 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.util.LadderKnockback;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Getter
 public abstract class Ladder {
 
     protected final String name;
+
     @Setter
     protected String displayName;
+
     protected ItemStack icon;
+
     @Setter
     protected LadderType type;
+
     @Setter
     protected boolean enabled;
 
     // Settings the admins/players can set.
     @Setter
     protected KitData kitData;
+
     protected final LadderKnockback ladderKnockback;
+
     @Setter
     protected boolean regen = true;
+
     @Setter
     protected boolean hunger = true;
+
     @Setter
     protected boolean build;
+
     @Setter
     protected double attackCooldownModifier = 1.0;
+
     @Setter
     protected int rounds = 1;
+
     protected int hearts = 10;
 
     // Cooldowns
     @Setter
     protected double enderPearlCooldown = ConfigManager.getDouble("MATCH-SETTINGS.COOLDOWN.ENDER-PEARL.SECONDS");
+
     @Setter
     protected double goldenAppleCooldown = ConfigManager.getDouble("MATCH-SETTINGS.COOLDOWN.GOLDEN-APPLE.SECONDS");
+
     @Setter
-    protected double fireworkRocketCooldown = ConfigManager.getDouble("MATCH-SETTINGS.COOLDOWN.FIREWORK-ROCKET.SECONDS");
+    protected double fireworkRocketCooldown =
+            ConfigManager.getDouble("MATCH-SETTINGS.COOLDOWN.FIREWORK-ROCKET.SECONDS");
+
     @Setter
     protected double windChargeCooldown = ConfigManager.getDouble("MATCH-SETTINGS.COOLDOWN.WIND-CHARGE.SECONDS");
 
@@ -58,30 +72,43 @@ public abstract class Ladder {
     // Cannot be set by player in custom
     @Setter
     protected int startCountdown = 3;
+
     @Setter
     protected int tntFuseTime = 4;
+
     @Setter
     protected boolean tntAutoIgnite;
+
     @Setter
     protected boolean pullPlayersWithRod = true;
+
     @Setter
     protected int maxDuration = 600;
+
     @Setter
     protected boolean multiRoundStartCountdown = true;
+
     @Setter
     protected boolean dropInventory = false;
+
     @Setter
     protected boolean startMove = true;
+
     @Setter
     protected boolean healthBelowName = false;
+
     @Setter
     protected boolean resetBuildAfterRound = false;
+
     @Setter
     protected boolean breakAllBlocks = false;
+
     @Setter
     protected int roundEndDelay = 3;
+
     @Setter
     protected boolean roundStatusTitles = true;
+
     @Setter
     protected boolean countdownTitles = true;
 
@@ -138,9 +165,7 @@ public abstract class Ladder {
 
     public List<Arena> getAvailableArenas() {
         List<Arena> arenas = new ArrayList<>();
-        for (Arena arena : getArenas())
-            if (arena.getAvailableArena() != null)
-                arenas.add(arena);
+        for (Arena arena : getArenas()) if (arena.getAvailableArena() != null) arenas.add(arena);
         return arenas;
     }
 
@@ -169,5 +194,4 @@ public abstract class Ladder {
     public abstract void getData();
 
     public abstract boolean isReadyToEnable();
-
 }

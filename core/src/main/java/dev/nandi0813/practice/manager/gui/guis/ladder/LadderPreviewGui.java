@@ -9,16 +9,15 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 public class LadderPreviewGui extends GUI {
 
@@ -27,7 +26,11 @@ public class LadderPreviewGui extends GUI {
 
     public LadderPreviewGui(NormalLadder ladder) {
         super(GUIType.Ladder_Preview);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.LADDER-PREVIEW.TITLE").replace("%ladder%", ladder.getDisplayName()), 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.LADDER-PREVIEW.TITLE").replace("%ladder%", ladder.getDisplayName()),
+                        6));
 
         this.ladder = ladder;
         this.kitData = ladder.getKitData();
@@ -42,13 +45,12 @@ public class LadderPreviewGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
             inventory.clear();
 
             // Set filler items
-            for (int i : new int[]{36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49})
+            for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49})
                 gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
 
             gui.get(1).setItem(45, getEffectItem());
@@ -58,8 +60,7 @@ public class LadderPreviewGui extends GUI {
                 List<ItemStack> inventoryContent = Arrays.asList(kitData.getStorage());
                 List<ItemStack> firstLine = new ArrayList<>();
                 for (int i = 0; i < 36; i++) {
-                    if (i < 9)
-                        firstLine.add(inventoryContent.get(i));
+                    if (i < 9) firstLine.add(inventoryContent.get(i));
 
                     if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
                     else inventory.setItem(i, firstLine.get(i - 27));
@@ -69,8 +70,7 @@ public class LadderPreviewGui extends GUI {
             if (kitData.getArmor() != null) {
                 // Armor content
                 List<ItemStack> armorContent = new ArrayList<>(Arrays.asList(kitData.getArmor()));
-                for (int i = 50; i < 54; i++)
-                    gui.get(1).setItem(i, armorContent.get(i - 50));
+                for (int i = 50; i < 54; i++) gui.get(1).setItem(i, armorContent.get(i - 50));
             }
 
             updatePlayers();
@@ -87,25 +87,30 @@ public class LadderPreviewGui extends GUI {
             List<String> effects = new ArrayList<>();
             for (PotionEffect potionEffect : kitData.getEffects()) {
                 effects.add(GUIFile.getString("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.FORMAT")
-                        .replace("%name%", StringUtils.capitalize(potionEffect.getType().getKey().getKey().replace("_", " ").toLowerCase()))
+                        .replace(
+                                "%name%",
+                                StringUtils.capitalize(potionEffect
+                                        .getType()
+                                        .getKey()
+                                        .getKey()
+                                        .replace("_", " ")
+                                        .toLowerCase()))
                         .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace("%time%", StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L))
-                );
+                        .replace(
+                                "%time%",
+                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
             }
 
             List<String> lore = new ArrayList<>();
             for (String line : GUIFile.getStringList("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.ICON.LORE")) {
                 if (line.contains("%effects%")) lore.addAll(effects);
-                else
-                    lore.add(line.replace("%ladder%", ladder.getDisplayName()));
+                else lore.add(line.replace("%ladder%", ladder.getDisplayName()));
             }
 
             return GUIFile.getGuiItem("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.ICON")
                     .replace("%ladder%", ladder.getDisplayName())
                     .setLore(lore)
                     .get();
-        } else
-            return GUIFile.getGuiItem("GUIS.LADDER-PREVIEW.ICONS.NO-EFFECT").get();
+        } else return GUIFile.getGuiItem("GUIS.LADDER-PREVIEW.ICONS.NO-EFFECT").get();
     }
-
 }

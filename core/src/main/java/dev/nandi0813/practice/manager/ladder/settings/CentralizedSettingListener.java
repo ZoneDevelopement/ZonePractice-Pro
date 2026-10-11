@@ -49,7 +49,7 @@ public class CentralizedSettingListener implements Listener {
     /**
      * Called when a match starts - triggers onMatchStart for all active setting handlers.
      */
-    @EventHandler ( priority = EventPriority.NORMAL )
+    @EventHandler(priority = EventPriority.NORMAL)
     public void onMatchStart(MatchStartEvent e) {
         Match match = (Match) e.getMatch();
 
@@ -69,7 +69,7 @@ public class CentralizedSettingListener implements Listener {
     /**
      * Called when a match ends - triggers onMatchEnd for all active setting handlers.
      */
-    @EventHandler ( priority = EventPriority.NORMAL )
+    @EventHandler(priority = EventPriority.NORMAL)
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
 
@@ -86,32 +86,31 @@ public class CentralizedSettingListener implements Listener {
         }
     }
 
-    @EventHandler ( priority = EventPriority.LOW )
+    @EventHandler(priority = EventPriority.LOW)
     public void onEntityRegainHealth(EntityRegainHealthEvent e) {
         if (!(e.getEntity() instanceof Player player)) return;
         processEvent(e, player);
     }
 
-    @EventHandler ( priority = EventPriority.LOW )
+    @EventHandler(priority = EventPriority.LOW)
     public void onFoodLevelChange(FoodLevelChangeEvent e) {
         if (!(e.getEntity() instanceof Player player)) return;
         processEvent(e, player);
     }
 
-    @EventHandler ( priority = EventPriority.LOW )
+    @EventHandler(priority = EventPriority.LOW)
     public void onPlayerItemConsume(PlayerItemConsumeEvent e) {
         processEvent(e, e.getPlayer());
     }
 
-    @EventHandler ( priority = EventPriority.LOW )
+    @EventHandler(priority = EventPriority.LOW)
     public void onPlayerMove(PlayerMoveEvent e) {
         processEvent(e, e.getPlayer());
     }
 
-    @EventHandler ( priority = EventPriority.LOW, ignoreCancelled = true )
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onProjectileLaunch(ProjectileLaunchEvent e) {
         if (!(e.getEntity().getShooter() instanceof Player player)) return;
         processEvent(e, player);
     }
-
 }

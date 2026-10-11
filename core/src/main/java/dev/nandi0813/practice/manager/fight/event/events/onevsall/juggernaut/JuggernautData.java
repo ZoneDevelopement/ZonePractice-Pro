@@ -3,9 +3,8 @@ package dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.util.KitData;
-import lombok.Getter;
-
 import java.io.IOException;
+import lombok.Getter;
 
 @Getter
 public class JuggernautData extends EventData {
@@ -47,5 +46,4 @@ public class JuggernautData extends EventData {
             throw new IOException("Player kit data is not set.");
         }
     }
-
 }

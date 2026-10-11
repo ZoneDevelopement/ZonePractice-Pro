@@ -1,17 +1,15 @@
 package dev.nandi0813.practice.command.event.arguments.Events;
 
-import dev.nandi0813.practice.command.event.arguments.SpawnPointArg;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.onevsall.tnttag.TNTTagData;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class TNTTagArg {
 
@@ -23,7 +21,8 @@ public final class TNTTagArg {
             return;
         }
 
-        TNTTagData tntTagData = (TNTTagData) EventManager.getInstance().getEventData().get(EventType.TNTTAG);
+        TNTTagData tntTagData =
+                (TNTTagData) EventManager.getInstance().getEventData().get(EventType.TNTTAG);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.TNTTAG)) {
@@ -33,17 +32,16 @@ public final class TNTTagArg {
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
-            if (!tntTagData.isEnabled())
-                EventUtil.changeStatus(tntTagData, player);
+            if (!tntTagData.isEnabled()) EventUtil.changeStatus(tntTagData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-ENABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-ENABLED"));
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
-            if (tntTagData.isEnabled())
-                EventUtil.changeStatus(tntTagData, player);
+            if (tntTagData.isEnabled()) EventUtil.changeStatus(tntTagData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-DISABLED"));
-        } else
-            sendHelpMSG(player, label);
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-DISABLED"));
+        } else sendHelpMSG(player, label);
     }
 
     private static void sendHelpMSG(Player player, String label) {
@@ -65,5 +63,4 @@ public final class TNTTagArg {
 
         return arguments;
     }
-
 }

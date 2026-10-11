@@ -42,8 +42,7 @@ public class MatchLifecycleListener implements Listener {
         // Update GUIs
         if (match instanceof Duel && ((Duel) match).isRanked())
             GUIManager.getInstance().searchGUI(GUIType.Queue_Ranked).update();
-        else
-            GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update();
+        else GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update();
     }
 
     @EventHandler
@@ -55,8 +54,7 @@ public class MatchLifecycleListener implements Listener {
             MatchManager.getInstance().getPlayerMatches().remove(player, match);
 
         for (Party party : PartyManager.getInstance().getParties()) {
-            if (party.getMatch() == match)
-                party.setMatch(null);
+            if (party.getMatch() == match) party.setMatch(null);
         }
 
         // Live match removal is deferred to after rollback completes in Match.endMatch().
@@ -67,17 +65,16 @@ public class MatchLifecycleListener implements Listener {
         // Update GUIs
         if (match instanceof Duel && ((Duel) match).isRanked())
             GUIManager.getInstance().searchGUI(GUIType.Queue_Ranked).update();
-        else
-            GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update();
+        else GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update();
 
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
 
         DeleteRunnable.start(match);
 
         // Set rematch request items
-        if (ZonePractice.getInstance().isEnabled() &&
-                match.getType().equals(MatchType.DUEL) &&
-                ConfigManager.getBoolean("MATCH-SETTINGS.REMATCH.ENABLED")) {
+        if (ZonePractice.getInstance().isEnabled()
+                && match.getType().equals(MatchType.DUEL)
+                && ConfigManager.getBoolean("MATCH-SETTINGS.REMATCH.ENABLED")) {
 
             boolean sendRematchRequest = true;
             for (Player matchPlayer : match.getPlayers()) {

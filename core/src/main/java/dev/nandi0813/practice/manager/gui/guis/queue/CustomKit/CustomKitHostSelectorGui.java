@@ -13,17 +13,16 @@ import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class CustomKitHostSelectorGui extends GUI {
 
@@ -94,9 +93,11 @@ public class CustomKitHostSelectorGui extends GUI {
             inventory.setItem(backSlot(), backItem);
         }
 
-        List<CustomLadder> hostableKits = new ArrayList<>(CustomKitQueueManager.getInstance().getHostableKits(profile));
+        List<CustomLadder> hostableKits =
+                new ArrayList<>(CustomKitQueueManager.getInstance().getHostableKits(profile));
         if (hostableKits.isEmpty()) {
-            ItemStack noKitsItem = GUIFile.getGuiItem(GUI_PATH + ".ICONS.NO-KITS").get();
+            ItemStack noKitsItem =
+                    GUIFile.getGuiItem(GUI_PATH + ".ICONS.NO-KITS").get();
             if (noKitsItem == null) {
                 noKitsItem = ItemCreateUtil.createItem("<red>No Saved Custom Kits", Material.BARRIER);
             }
@@ -171,8 +172,3 @@ public class CustomKitHostSelectorGui extends GUI {
         }
     }
 }
-
-
-
-
-

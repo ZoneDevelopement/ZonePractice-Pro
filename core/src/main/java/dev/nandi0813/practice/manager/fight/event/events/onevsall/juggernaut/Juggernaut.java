@@ -24,7 +24,10 @@ public class Juggernaut extends FFAEvent {
     protected void customCustomStart() {
         this.juggernaut = this.players.get(random.nextInt(this.players.size()));
         this.startPlayerCount = this.startPlayerCount - 1;
-        this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-ANNOUNCE").replace("%player%", juggernaut.getName()), false);
+        this.sendMessage(
+                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-ANNOUNCE")
+                        .replace("%player%", juggernaut.getName()),
+                false);
     }
 
     @Override
@@ -45,13 +48,17 @@ public class Juggernaut extends FFAEvent {
         }
 
         if (this.juggernaut != player) {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.PLAYER-DIED")
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.PLAYER-DIED")
                             .replace("%player%", player.getName())
                             .replace("%startPlayerCount%", String.valueOf(this.getStartPlayerCount()))
-                            .replace("%playerCount%", String.valueOf(this.players.size() - 2))
-                    , true);
+                            .replace("%playerCount%", String.valueOf(this.players.size() - 2)),
+                    true);
         } else {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-DIED").replace("%player%", juggernaut.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-DIED")
+                            .replace("%player%", juggernaut.getName()),
+                    true);
         }
 
         this.players.remove(player);
@@ -65,7 +72,9 @@ public class Juggernaut extends FFAEvent {
                 this.endEvent();
             }
         } else {
-            this.winner = players.stream().findAny().isPresent() ? players.stream().findAny().get() : null;
+            this.winner = players.stream().findAny().isPresent()
+                    ? players.stream().findAny().get()
+                    : null;
             this.endEvent();
         }
     }
@@ -90,7 +99,10 @@ public class Juggernaut extends FFAEvent {
 
         if (this.winner != null) {
             if (this.winner == juggernaut) {
-                this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-WON").replace("%player%", winner.getName()), true);
+                this.sendMessage(
+                        LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-WON")
+                                .replace("%player%", winner.getName()),
+                        true);
 
                 for (String cmd : eventData.getType().getWinnerCMD())
                     ServerManager.runConsoleCommand(cmd.replace("%player%", juggernaut.getName()));
@@ -105,10 +117,8 @@ public class Juggernaut extends FFAEvent {
                     }
                 }
             }
-        } else
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.NO-WINNER"), true);
+        } else this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.NO-WINNER"), true);
     }
-
 
     @Override
     public JuggernautData getEventData() {

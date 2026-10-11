@@ -11,15 +11,14 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.defaults.BukkitCommand;
 import org.bukkit.entity.Player;
-
-import java.lang.reflect.Field;
-import java.util.Collections;
-import java.util.List;
 
 public class LeaveCommand extends BukkitCommand {
 
@@ -101,5 +100,4 @@ public class LeaveCommand extends BukkitCommand {
     public List<String> tabComplete(CommandSender sender, String alias, String[] args) throws IllegalArgumentException {
         return Collections.emptyList();
     }
-
 }

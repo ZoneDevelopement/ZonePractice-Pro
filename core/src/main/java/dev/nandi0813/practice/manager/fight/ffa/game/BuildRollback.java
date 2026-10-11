@@ -46,7 +46,10 @@ public class BuildRollback extends Runnable {
         this.seconds = ROLLBACK_SECONDS;
 
         if (ZonePractice.getInstance().isEnabled()) {
-            fightChange.rollback(PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS, PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES, onRollbackComplete);
+            fightChange.rollback(
+                    PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
+                    PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,
+                    onRollbackComplete);
         } else {
             fightChange.quickRollback();
             if (onRollbackComplete != null) {
@@ -54,5 +57,4 @@ public class BuildRollback extends Runnable {
             }
         }
     }
-
 }

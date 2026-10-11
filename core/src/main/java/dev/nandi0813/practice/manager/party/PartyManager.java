@@ -17,6 +17,8 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -25,17 +27,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Getter
 public class PartyManager implements Listener {
 
     private static PartyManager instance;
 
     public static PartyManager getInstance() {
-        if (instance == null)
-            instance = new PartyManager();
+        if (instance == null) instance = new PartyManager();
         return instance;
     }
 
@@ -43,7 +41,8 @@ public class PartyManager implements Listener {
     private final List<Party> parties = new ArrayList<>();
 
     public static final long INVITE_COOLDOWN = ConfigManager.getInt("PARTY.PARTY-INVITE-COOLDOWN") * 1000L;
-    private static final int DEFAULT_MAX_PARTY_MEMBERS = ConfigManager.getInt("PARTY.SETTINGS.MAX-PARTY-MEMBERS.DEFAULT");
+    private static final int DEFAULT_MAX_PARTY_MEMBERS =
+            ConfigManager.getInt("PARTY.SETTINGS.MAX-PARTY-MEMBERS.DEFAULT");
 
     private PartyManager() {
         // Assigned before the GUIs below are built, some of them read from this manager while being constructed.
@@ -57,23 +56,19 @@ public class PartyManager implements Listener {
     }
 
     public Party getParty(Player player) {
-        for (Party party : parties)
-            if (party.getMembers().contains(player))
-                return party;
+        for (Party party : parties) if (party.getMembers().contains(player)) return party;
         return null;
     }
 
     public Party getParty(Match match) {
         for (Party party : parties)
-            if (party.getMatch() != null && party.getMatch().equals(match))
-                return party;
+            if (party.getMatch() != null && party.getMatch().equals(match)) return party;
         return null;
     }
 
     public boolean hasJoinablePublicParty() {
         for (Party party : parties)
-            if (party.isPublicParty() && party.getMembers().size() < party.getMaxPlayerLimit())
-                return true;
+            if (party.isPublicParty() && party.getMembers().size() < party.getMaxPlayerLimit()) return true;
         return false;
     }
 
@@ -125,13 +120,11 @@ public class PartyManager implements Listener {
         }
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST, ignoreCancelled = true )
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
         Party party = this.getParty(player);
 
-        if (party != null)
-            party.removeMember(player, false);
+        if (party != null) party.removeMember(player, false);
     }
-
 }

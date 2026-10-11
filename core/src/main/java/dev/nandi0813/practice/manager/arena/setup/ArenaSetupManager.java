@@ -6,6 +6,11 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -14,19 +19,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 public class ArenaSetupManager {
 
     private static ArenaSetupManager instance;
 
     public static ArenaSetupManager getInstance() {
-        if (instance == null)
-            instance = new ArenaSetupManager();
+        if (instance == null) instance = new ArenaSetupManager();
         return instance;
     }
 
@@ -119,7 +117,10 @@ public class ArenaSetupManager {
     }
 
     public boolean isSetupWand(ItemStack item) {
-        return item != null && item.getType() == Material.BLAZE_ROD && item.hasItemMeta() && Common.getItemDisplayName(item).contains("Arena Wand");
+        return item != null
+                && item.getType() == Material.BLAZE_ROD
+                && item.hasItemMeta()
+                && Common.getItemDisplayName(item).contains("Arena Wand");
     }
 
     public SetupMode getNextMode(DisplayArena arena, SetupMode current) {
@@ -178,7 +179,8 @@ public class ArenaSetupManager {
         ItemMeta meta = wand.getItemMeta();
         SetupMode mode = session.getCurrentMode();
 
-        meta.displayName(Common.legacyToComponent(Common.colorize("<gold>Arena Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
+        meta.displayName(Common.legacyToComponent(
+                Common.colorize("<gold>Arena Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
 
         List<String> lore = new ArrayList<>();
         lore.add(Common.colorize("<gray>Editing: <green>" + arena.getName()));

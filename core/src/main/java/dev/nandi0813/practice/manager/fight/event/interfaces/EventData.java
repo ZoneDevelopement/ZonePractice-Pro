@@ -6,14 +6,13 @@ import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Cuboid;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.Material;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 @Setter
@@ -80,34 +79,25 @@ public abstract class EventData extends ConfigFile {
     public void getData() {
         spawns.clear();
 
-        if (config.isItemStack("icon"))
-            this.icon = new GUIItem(config.getItemStack("icon"));
+        if (config.isItemStack("icon")) this.icon = new GUIItem(config.getItemStack("icon"));
 
         if (config.isInt("settings.broadcastInterval"))
             this.broadcastInterval = config.getInt("settings.broadcastInterval");
 
-        if (config.isInt("settings.waitBeforeStart"))
-            this.waitBeforeStart = config.getInt("settings.waitBeforeStart");
+        if (config.isInt("settings.waitBeforeStart")) this.waitBeforeStart = config.getInt("settings.waitBeforeStart");
 
-        if (config.isInt("settings.maxQueueTime"))
-            this.maxQueueTime = config.getInt("settings.maxQueueTime");
+        if (config.isInt("settings.maxQueueTime")) this.maxQueueTime = config.getInt("settings.maxQueueTime");
 
-        if (config.isInt("settings.duration"))
-            this.duration = config.getInt("settings.duration");
+        if (config.isInt("settings.duration")) this.duration = config.getInt("settings.duration");
 
-        if (config.isInt("settings.startTime"))
-            this.startTime = config.getInt("settings.startTime");
+        if (config.isInt("settings.startTime")) this.startTime = config.getInt("settings.startTime");
 
-        if (config.isInt("settings.minPlayer"))
-            this.minPlayer = config.getInt("settings.minPlayer");
+        if (config.isInt("settings.minPlayer")) this.minPlayer = config.getInt("settings.minPlayer");
 
-        if (config.isInt("settings.maxPlayer"))
-            this.maxPlayer = config.getInt("settings.maxPlayer");
+        if (config.isInt("settings.maxPlayer")) this.maxPlayer = config.getInt("settings.maxPlayer");
 
-        if (config.isSet("cuboid.1"))
-            this.setCuboidLoc1((Location) config.get("cuboid.1"));
-        if (config.isSet("cuboid.2"))
-            this.setCuboidLoc2((Location) config.get("cuboid.2"));
+        if (config.isSet("cuboid.1")) this.setCuboidLoc1((Location) config.get("cuboid.1"));
+        if (config.isSet("cuboid.2")) this.setCuboidLoc2((Location) config.get("cuboid.2"));
 
         if (config.isList("spawns")) {
             List<?> savedSpawns = config.getList("spawns");
@@ -139,7 +129,8 @@ public abstract class EventData extends ConfigFile {
         }
 
         if (cuboid == null) {
-            throw new IllegalStateException(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.NO-REGION"));
+            throw new IllegalStateException(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.NO-REGION"));
         }
 
         if (!cuboid.contains(spawn)) {
@@ -240,7 +231,8 @@ public abstract class EventData extends ConfigFile {
                 // Always remove spawn-point marker armor stands before going live.
                 // This must happen unconditionally here rather than at each call-site
                 // so that every enable path (wand, GUI, command) is covered.
-                dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance().clearMarkers(this);
+                dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance()
+                        .clearMarkers(this);
                 enable();
             }
         } else {
@@ -259,5 +251,4 @@ public abstract class EventData extends ConfigFile {
 
         return null;
     }
-
 }

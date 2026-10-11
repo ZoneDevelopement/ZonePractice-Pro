@@ -10,7 +10,9 @@ import org.bukkit.entity.Player;
 public class HideOnInvItem extends InvItem {
 
     public HideOnInvItem() {
-        super(getItemStack("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-ON.ITEM"), getInt("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-ON.SLOT"));
+        super(
+                getItemStack("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-ON.ITEM"),
+                getInt("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-ON.SLOT"));
     }
 
     @Override
@@ -21,5 +23,4 @@ public class HideOnInvItem extends InvItem {
         PlayerHider.getInstance().toggleStaffVisibility(player);
         InventoryManager.getInstance().setStaffModeInventory(player);
     }
-
 }

@@ -13,7 +13,10 @@ public final class PartyInfoArg {
 
     public static void InfoCommand(Player player, String label, String[] args) {
         if (args.length != 1 && args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
@@ -31,27 +34,44 @@ public final class PartyInfoArg {
 
             Player target = Bukkit.getPlayer(args[1]);
             if (target == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.NOT-ONLINE").replace("%target%", args[1]));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.NOT-ONLINE")
+                                .replace("%target%", args[1]));
                 return;
             }
 
             party = PartyManager.getInstance().getParty(target);
             if (party == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.PLAYER-NO-PARTY").replace("%target%", target.getName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.PLAYER-NO-PARTY")
+                                .replace("%target%", target.getName()));
                 return;
             }
         }
 
         for (String line : LanguageManager.getList("COMMAND.PARTY.ARGUMENTS.INFO.PARTY-INFO")) {
-            Common.sendMMMessage(player, line
-
-                    .replace("%leader%", party.getLeader().getName())
-                    .replace("%partyState%", (party.isPublicParty() ? LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.PARTY-STATES.PUBLIC") : LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.PARTY-STATES.PRIVATE")))
-                    .replace("%maxPlayerLimit%", String.valueOf(party.getMaxPlayerLimit()))
-                    .replace("%memberSize%", String.valueOf(party.getMembers().size()))
-                    .replace("%members%", party.getMemberNames().toString().replace("[", "").replace("]", ""))
-            );
+            Common.sendMMMessage(
+                    player,
+                    line.replace("%leader%", party.getLeader().getName())
+                            .replace(
+                                    "%partyState%",
+                                    (party.isPublicParty()
+                                            ? LanguageManager.getString(
+                                                    "COMMAND.PARTY.ARGUMENTS.INFO.PARTY-STATES.PUBLIC")
+                                            : LanguageManager.getString(
+                                                    "COMMAND.PARTY.ARGUMENTS.INFO.PARTY-STATES.PRIVATE")))
+                            .replace("%maxPlayerLimit%", String.valueOf(party.getMaxPlayerLimit()))
+                            .replace(
+                                    "%memberSize%",
+                                    String.valueOf(party.getMembers().size()))
+                            .replace(
+                                    "%members%",
+                                    party.getMemberNames()
+                                            .toString()
+                                            .replace("[", "")
+                                            .replace("]", "")));
         }
     }
-
 }

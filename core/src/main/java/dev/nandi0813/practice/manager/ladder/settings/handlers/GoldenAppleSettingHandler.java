@@ -40,7 +40,8 @@ public class GoldenAppleSettingHandler implements SettingHandler<Double> {
 
         // Golden heads have their own consume logic/cooldown.
         if (dev.nandi0813.practice.manager.server.ServerManager.getInstance()
-                .getGoldenHead().isGoldenHead(item)) {
+                .getGoldenHead()
+                .isGoldenHead(item)) {
             return false; // Golden heads don't have cooldown
         }
 
@@ -48,5 +49,4 @@ public class GoldenAppleSettingHandler implements SettingHandler<Double> {
 
         return e.isCancelled();
     }
-
 }

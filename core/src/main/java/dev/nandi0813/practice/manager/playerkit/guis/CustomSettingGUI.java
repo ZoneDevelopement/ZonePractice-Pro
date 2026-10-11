@@ -10,6 +10,8 @@ import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.ArrayList;
+import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,9 +19,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class CustomSettingGUI extends GUI {
 
@@ -41,7 +40,10 @@ public class CustomSettingGUI extends GUI {
         super(GUIType.PlayerCustom_Setting);
         this.ladder = ladder;
         this.backTo = backTo;
-        this.gui.put(1, InventoryUtil.createInventory(PlayerKitManager.getInstance().getString("GUI.CUSTOM-SETTINGS.TITLE"), 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        PlayerKitManager.getInstance().getString("GUI.CUSTOM-SETTINGS.TITLE"), 6));
 
         this.build();
     }
@@ -59,16 +61,50 @@ public class CustomSettingGUI extends GUI {
     public void update() {
         Inventory inventory = this.gui.get(1);
 
-        inventory.setItem(REGENERATION_SLOT, ladder.isRegen() ? StaticItems.REGEN_ITEM.getFirst() : StaticItems.REGEN_ITEM.getSecond());
-        inventory.setItem(HUNGER_SLOT, ladder.isHunger() ? StaticItems.HUNGER_ITEM.getFirst() : StaticItems.HUNGER_ITEM.getSecond());
-        inventory.setItem(BUILD_SLOT, ladder.isBuild() ? StaticItems.BUILD_ITEM.getFirst() : StaticItems.BUILD_ITEM.getSecond());
-        inventory.setItem(ROUNDS_SLOT, StaticItems.ROUNDS_ITEM.cloneItem().replace("%rounds%", String.valueOf(ladder.getRounds())).get());
+        inventory.setItem(
+                REGENERATION_SLOT,
+                ladder.isRegen() ? StaticItems.REGEN_ITEM.getFirst() : StaticItems.REGEN_ITEM.getSecond());
+        inventory.setItem(
+                HUNGER_SLOT,
+                ladder.isHunger() ? StaticItems.HUNGER_ITEM.getFirst() : StaticItems.HUNGER_ITEM.getSecond());
+        inventory.setItem(
+                BUILD_SLOT, ladder.isBuild() ? StaticItems.BUILD_ITEM.getFirst() : StaticItems.BUILD_ITEM.getSecond());
+        inventory.setItem(
+                ROUNDS_SLOT,
+                StaticItems.ROUNDS_ITEM
+                        .cloneItem()
+                        .replace("%rounds%", String.valueOf(ladder.getRounds()))
+                        .get());
         inventory.setItem(KNOCKBACK_SLOT, getKnockbackItem(ladder));
-        inventory.setItem(HEALTH_BELOW_NAME_SLOT, ladder.isHealthBelowName() ? StaticItems.HEALTH_BELOW_NAME_ITEM.getFirst() : StaticItems.HEALTH_BELOW_NAME_ITEM.getSecond());
-        inventory.setItem(HITDELAY_SLOT, StaticItems.HITDELAY_ITEM.cloneItem().replace("%hitdelay%", String.format("%.1f", ladder.getAttackCooldownModifier())).get());
-        inventory.setItem(ENDERPEARL_SLOT, StaticItems.ENDERPEARL_ITEM.cloneItem().replace("%epCooldown%", String.valueOf(ladder.getEnderPearlCooldown())).get());
-        inventory.setItem(GOLDENAPPLE_SLOT, StaticItems.GAPPLE_ITEM.cloneItem().replace("%gaCooldown%", String.valueOf(ladder.getGoldenAppleCooldown())).get());
-        inventory.setItem(WIND_CHARGE_SLOT, StaticItems.WIND_CHARGE_ITEM.cloneItem().replace("%windChargeCooldown%", String.valueOf(ladder.getWindChargeCooldown())).get());
+        inventory.setItem(
+                HEALTH_BELOW_NAME_SLOT,
+                ladder.isHealthBelowName()
+                        ? StaticItems.HEALTH_BELOW_NAME_ITEM.getFirst()
+                        : StaticItems.HEALTH_BELOW_NAME_ITEM.getSecond());
+        inventory.setItem(
+                HITDELAY_SLOT,
+                StaticItems.HITDELAY_ITEM
+                        .cloneItem()
+                        .replace("%hitdelay%", String.format("%.1f", ladder.getAttackCooldownModifier()))
+                        .get());
+        inventory.setItem(
+                ENDERPEARL_SLOT,
+                StaticItems.ENDERPEARL_ITEM
+                        .cloneItem()
+                        .replace("%epCooldown%", String.valueOf(ladder.getEnderPearlCooldown()))
+                        .get());
+        inventory.setItem(
+                GOLDENAPPLE_SLOT,
+                StaticItems.GAPPLE_ITEM
+                        .cloneItem()
+                        .replace("%gaCooldown%", String.valueOf(ladder.getGoldenAppleCooldown()))
+                        .get());
+        inventory.setItem(
+                WIND_CHARGE_SLOT,
+                StaticItems.WIND_CHARGE_ITEM
+                        .cloneItem()
+                        .replace("%windChargeCooldown%", String.valueOf(ladder.getWindChargeCooldown()))
+                        .get());
 
         this.updatePlayers();
     }
@@ -95,10 +131,8 @@ public class CustomSettingGUI extends GUI {
                     ladder.setBuild(!ladder.isBuild());
                     break;
                 case ROUNDS_SLOT:
-                    if (e.isLeftClick() && ladder.getRounds() > 1)
-                        ladder.setRounds(ladder.getRounds() - 1);
-                    else if (e.isRightClick() && ladder.getRounds() < 5)
-                        ladder.setRounds(ladder.getRounds() + 1);
+                    if (e.isLeftClick() && ladder.getRounds() > 1) ladder.setRounds(ladder.getRounds() - 1);
+                    else if (e.isRightClick() && ladder.getRounds() < 5) ladder.setRounds(ladder.getRounds() + 1);
                     break;
                 case KNOCKBACK_SLOT:
                     setKnockback(ladder);
@@ -152,10 +186,8 @@ public class CustomSettingGUI extends GUI {
         }
 
         for (String line : guiItem.getLore()) {
-            if (line.contains("%knockbackTypes%"))
-                lore.addAll(extension);
-            else
-                lore.add(line);
+            if (line.contains("%knockbackTypes%")) lore.addAll(extension);
+            else lore.add(line);
         }
         guiItem.setLore(lore);
 
@@ -180,12 +212,14 @@ public class CustomSettingGUI extends GUI {
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (GUIManager.getInstance().getOpenGUI().containsKey(player))
-                return;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (GUIManager.getInstance().getOpenGUI().containsKey(player)) return;
 
-            backTo.open(player);
-        }, 5L);
+                            backTo.open(player);
+                        },
+                        5L);
     }
-
 }

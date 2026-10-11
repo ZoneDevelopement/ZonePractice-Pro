@@ -12,10 +12,8 @@ public final class StartUpUtil {
     }
 
     public static boolean isStartUpReady() {
-        for (boolean b : ZonePractice.getInstance().getStartUpProgress().values())
-            if (!b) return false;
+        for (boolean b : ZonePractice.getInstance().getStartUpProgress().values()) if (!b) return false;
 
         return true;
     }
-
 }

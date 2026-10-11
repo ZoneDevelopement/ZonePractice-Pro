@@ -11,20 +11,13 @@ public enum KnockbackUtil {
         Vector currentVelocity = target.getVelocity().clone();
         boolean targetOnGround = target.isOnGround();
 
-        double horizontalScale = targetOnGround
-                ? knockbackType.getHorizontal()
-                : knockbackType.getAirhorizontal();
-        double verticalScale = targetOnGround
-                ? knockbackType.getVertical()
-                : knockbackType.getAirvertical();
-        double maxHorizontal = targetOnGround
-                ? knockbackType.getMaxHorizontal()
-                : knockbackType.getMaxAirhorizontal();
-        double maxVertical = targetOnGround
-                ? knockbackType.getMaxVertical()
-                : knockbackType.getMaxAirvertical();
+        double horizontalScale = targetOnGround ? knockbackType.getHorizontal() : knockbackType.getAirhorizontal();
+        double verticalScale = targetOnGround ? knockbackType.getVertical() : knockbackType.getAirvertical();
+        double maxHorizontal = targetOnGround ? knockbackType.getMaxHorizontal() : knockbackType.getMaxAirhorizontal();
+        double maxVertical = targetOnGround ? knockbackType.getMaxVertical() : knockbackType.getMaxAirvertical();
 
-        Vector awayFromAttacker = target.getLocation().toVector().subtract(attacker.getLocation().toVector());
+        Vector awayFromAttacker =
+                target.getLocation().toVector().subtract(attacker.getLocation().toVector());
         awayFromAttacker.setY(0);
 
         // Fallback for overlapping hitboxes where distance can be ~0.
@@ -59,10 +52,8 @@ public enum KnockbackUtil {
         Vector adjustedVelocity = new Vector(
                 awayFromAttacker.getX() * appliedHorizontal,
                 appliedVertical,
-                awayFromAttacker.getZ() * appliedHorizontal
-        );
+                awayFromAttacker.getZ() * appliedHorizontal);
 
         target.setVelocity(adjustedVelocity);
     }
-
 }

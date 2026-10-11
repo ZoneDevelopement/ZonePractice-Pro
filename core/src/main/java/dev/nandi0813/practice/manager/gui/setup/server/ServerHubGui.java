@@ -47,21 +47,28 @@ public class ServerHubGui extends GUI {
     public void build() {
         Inventory inventory = gui.get(1);
 
-        inventory.setItem(27, GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.BACK-TO").get());
+        inventory.setItem(
+                27,
+                GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.BACK-TO")
+                        .get());
 
-        for (int i : new int[]{28, 29, 30, 31, 32, 33, 34, 35})
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {28, 29, 30, 31, 32, 33, 34, 35}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-        inventory.setItem(13, GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.SAVE").get());
-        inventory.setItem(14, GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.LOBBY-ARMORS").get());
+        inventory.setItem(
+                13,
+                GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.SAVE")
+                        .get());
+        inventory.setItem(
+                14,
+                GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.LOBBY-ARMORS")
+                        .get());
 
         update();
     }
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             inventory.setItem(10, getInformationItem());
@@ -98,8 +105,12 @@ public class ServerHubGui extends GUI {
                             return;
                         }
 
-                        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-                                ServerManager.getInstance().getAutoSaveRunnable().save());
+                        Bukkit.getScheduler()
+                                .runTaskAsynchronously(
+                                        ZonePractice.getInstance(),
+                                        () -> ServerManager.getInstance()
+                                                .getAutoSaveRunnable()
+                                                .save());
 
                         Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.SAVED-ALL-FILES"));
 
@@ -123,29 +134,58 @@ public class ServerHubGui extends GUI {
 
     private ItemStack getInformationItem() {
         return GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS")
-                .replace("%onlinePlayers%", String.valueOf(Bukkit.getOnlinePlayers().size()))
-                .replace("%onlineStaffs%", String.valueOf(PlayerUtil.getOnlineStaff().size()))
-                .replace("%requiredDivision%", DivisionManager.getInstance().getMinimumForRanked() != null ? DivisionManager.getInstance().getMinimumForRanked().getFullName() : "<red>N/A")
-                .replace("%lobbyStatus%", ServerManager.getLobby() != null ? GUIFile.getString("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS.STATUS-NAMES.SET") : GUIFile.getString("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS.STATUS-NAMES.UNSET"))
-                .replace("%enabledArena%", String.valueOf(
-                        ArenaManager.getInstance().getEnabledArenas().size() +
-                                ArenaManager.getInstance().getEnabledFFAArenas().size()
-                ))
-                .replace("%enabledLadder%", String.valueOf(LadderManager.getInstance().getEnabledLadders().size()))
-                .replace("%enabledEvents%", String.valueOf(EventManager.getInstance().getEnabledEvents().size()))
+                .replace(
+                        "%onlinePlayers%",
+                        String.valueOf(Bukkit.getOnlinePlayers().size()))
+                .replace(
+                        "%onlineStaffs%",
+                        String.valueOf(PlayerUtil.getOnlineStaff().size()))
+                .replace(
+                        "%requiredDivision%",
+                        DivisionManager.getInstance().getMinimumForRanked() != null
+                                ? DivisionManager.getInstance()
+                                        .getMinimumForRanked()
+                                        .getFullName()
+                                : "<red>N/A")
+                .replace(
+                        "%lobbyStatus%",
+                        ServerManager.getLobby() != null
+                                ? GUIFile.getString(
+                                        "GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS.STATUS-NAMES.SET")
+                                : GUIFile.getString(
+                                        "GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS.STATUS-NAMES.UNSET"))
+                .replace(
+                        "%enabledArena%",
+                        String.valueOf(
+                                ArenaManager.getInstance().getEnabledArenas().size()
+                                        + ArenaManager.getInstance()
+                                                .getEnabledFFAArenas()
+                                                .size()))
+                .replace(
+                        "%enabledLadder%",
+                        String.valueOf(
+                                LadderManager.getInstance().getEnabledLadders().size()))
+                .replace(
+                        "%enabledEvents%",
+                        String.valueOf(
+                                EventManager.getInstance().getEnabledEvents().size()))
                 .get();
     }
 
     private ItemStack getMatchesItem() {
         return GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.MATCHES")
-                .replace("%liveMatches%", String.valueOf(MatchManager.getInstance().getLiveMatches().size()))
+                .replace(
+                        "%liveMatches%",
+                        String.valueOf(
+                                MatchManager.getInstance().getLiveMatches().size()))
                 .get();
     }
 
     private ItemStack getEventsItem() {
         return GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.EVENTS")
-                .replace("%liveEvents%", String.valueOf(EventManager.getInstance().getEvents().size()))
+                .replace(
+                        "%liveEvents%",
+                        String.valueOf(EventManager.getInstance().getEvents().size()))
                 .get();
     }
-
 }

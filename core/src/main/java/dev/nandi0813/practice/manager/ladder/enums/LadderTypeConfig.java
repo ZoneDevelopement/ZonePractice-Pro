@@ -1,12 +1,11 @@
 package dev.nandi0813.practice.manager.ladder.enums;
 
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
-import lombok.Getter;
-import org.bukkit.Material;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.Getter;
+import org.bukkit.Material;
 
 /**
  * Builder class for creating LadderType configurations in a more readable and maintainable way.
@@ -43,7 +42,8 @@ public class LadderTypeConfig {
      * @param classInstance  The ladder implementation class
      * @return A new builder instance
      */
-    public static LadderTypeConfig builder(String nameKey, Material icon, String descriptionKey, Class<?> classInstance) {
+    public static LadderTypeConfig builder(
+            String nameKey, Material icon, String descriptionKey, Class<?> classInstance) {
         return new LadderTypeConfig(nameKey, icon, descriptionKey, classInstance);
     }
 
@@ -97,11 +97,10 @@ public class LadderTypeConfig {
 
     public LadderTypeConfig withRegenSettings() {
         return withSettings(
-            SettingType.HUNGER,
-            SettingType.REGENERATION,
-            SettingType.HEALTH_BELOW_NAME,
-            SettingType.GOLDEN_APPLE_COOLDOWN
-        );
+                SettingType.HUNGER,
+                SettingType.REGENERATION,
+                SettingType.HEALTH_BELOW_NAME,
+                SettingType.GOLDEN_APPLE_COOLDOWN);
     }
     /**
      * Adds common settings that most ladders use.
@@ -122,36 +121,28 @@ public class LadderTypeConfig {
                 SettingType.ROUND_END_DELAY,
                 SettingType.ROUND_STATUS_TITLES,
                 SettingType.COUNTDOWN_TITLES,
-                SettingType.PULL_PLAYERS_WITH_ROD
-        );
+                SettingType.PULL_PLAYERS_WITH_ROD);
     }
 
     /**
      * Adds pearl-related settings (ender pearl and golden apple cooldowns).
      */
     public LadderTypeConfig withPearlSettings() {
-        return withSettings(
-                SettingType.ENDER_PEARL_COOLDOWN
-        );
+        return withSettings(SettingType.ENDER_PEARL_COOLDOWN);
     }
 
     /**
      * Adds team-based settings.
      */
     public LadderTypeConfig withTeamSettings() {
-        return withSettings(
-                SettingType.MULTI_ROUND_START_COUNTDOWN
-        );
+        return withSettings(SettingType.MULTI_ROUND_START_COUNTDOWN);
     }
 
     /**
      * Adds respawn-related settings for ladders that support respawning.
      */
     public LadderTypeConfig withRespawnSettings() {
-        return withSettings(
-                SettingType.RESPAWN_TIME,
-                SettingType.MULTI_ROUND_START_COUNTDOWN
-        );
+        return withSettings(SettingType.RESPAWN_TIME, SettingType.MULTI_ROUND_START_COUNTDOWN);
     }
 
     /**
@@ -162,8 +153,7 @@ public class LadderTypeConfig {
                 SettingType.TNT_FUSE_TIME,
                 SettingType.TNT_AUTO_IGNITE,
                 SettingType.BREAK_ALL_BLOCKS,
-                SettingType.WIND_CHARGE_COOLDOWN
-        );
+                SettingType.WIND_CHARGE_COOLDOWN);
     }
 
     /**

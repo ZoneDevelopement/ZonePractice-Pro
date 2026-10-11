@@ -4,9 +4,8 @@ import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.guis.arena.ArenaCreateGui;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-
 import java.text.Normalizer;
+import org.bukkit.entity.Player;
 
 public final class CreateArg {
 
@@ -19,7 +18,10 @@ public final class CreateArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CREATE.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CREATE.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
@@ -39,20 +41,14 @@ public final class CreateArg {
     }
 
     public static String checkName(String input) {
-        if (input.isEmpty())
-            return LanguageManager.getString("ARENA.CREATE.NO-NAME");
-        else if (input.contains(" "))
-            return LanguageManager.getString("ARENA.CREATE.ONLY-ALPHANUMERIC");
+        if (input.isEmpty()) return LanguageManager.getString("ARENA.CREATE.NO-NAME");
+        else if (input.contains(" ")) return LanguageManager.getString("ARENA.CREATE.ONLY-ALPHANUMERIC");
         else if (!Normalizer.isNormalized(input, Normalizer.Form.NFD))
             return LanguageManager.getString("ARENA.CREATE.NO-ACCENTS");
-        else if (input.length() < 4)
-            return LanguageManager.getString("ARENA.CREATE.FEW-CHAR");
-        else if (input.length() > 16)
-            return LanguageManager.getString("ARENA.CREATE.MANY-CHAR");
+        else if (input.length() < 4) return LanguageManager.getString("ARENA.CREATE.FEW-CHAR");
+        else if (input.length() > 16) return LanguageManager.getString("ARENA.CREATE.MANY-CHAR");
         else if (ArenaManager.getInstance().getArena(input) != null)
             return LanguageManager.getString("ARENA.CREATE.NAME-TAKEN");
-        else
-            return null;
+        else return null;
     }
-
 }

@@ -19,8 +19,7 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class SpectatorCrystalPlacementUtil {
 
-    private SpectatorCrystalPlacementUtil() {
-    }
+    private SpectatorCrystalPlacementUtil() {}
 
     public static void clearSpectatorsBlockingCrystalPlacement(PlayerInteractEvent event, Cuboid arenaCuboid) {
         if (!isCrystalPlacementAttempt(event)) {
@@ -87,4 +86,3 @@ public final class SpectatorCrystalPlacementUtil {
         return profile != null && profile.getStatus() == ProfileStatus.SPECTATE;
     }
 }
-

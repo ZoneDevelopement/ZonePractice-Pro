@@ -8,6 +8,8 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -23,9 +25,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
-
-import java.nio.charset.StandardCharsets;
-import java.util.*;
 
 public class GoldenHead implements Listener {
 
@@ -45,7 +44,8 @@ public class GoldenHead implements Listener {
     public void reload() {
         this.consumeCooldownSeconds = Math.max(0, ConfigManager.getInt("MATCH-SETTINGS.GOLDEN-HEAD.COOLDOWN"));
 
-        ItemStack item = ConfigManager.getGuiItem("MATCH-SETTINGS.GOLDEN-HEAD.ITEM").get();
+        ItemStack item =
+                ConfigManager.getGuiItem("MATCH-SETTINGS.GOLDEN-HEAD.ITEM").get();
         if (item == null) {
             this.goldenHeadItem = new ItemStack(org.bukkit.Material.GOLDEN_APPLE);
         } else {
@@ -71,7 +71,8 @@ public class GoldenHead implements Listener {
 
             PotionEffectType type = Registry.EFFECT.get(NamespacedKey.minecraft(split[0].toLowerCase()));
             if (type == null) {
-                type = Registry.EFFECT.get(NamespacedKey.minecraft(split[0].replace(' ', '_').toLowerCase()));
+                type = Registry.EFFECT.get(
+                        NamespacedKey.minecraft(split[0].replace(' ', '_').toLowerCase()));
             }
             if (type == null) continue;
 
@@ -111,7 +112,9 @@ public class GoldenHead implements Listener {
     }
 
     private ItemStack applyCustomTexture(ItemStack item) {
-        String textureConfigValue = ConfigManager.getConfig().getString("MATCH-SETTINGS.GOLDEN-HEAD.TEXTURE", "").trim();
+        String textureConfigValue = ConfigManager.getConfig()
+                .getString("MATCH-SETTINGS.GOLDEN-HEAD.TEXTURE", "")
+                .trim();
         if (textureConfigValue.isEmpty()) {
             return item;
         }
@@ -166,42 +169,47 @@ public class GoldenHead implements Listener {
             existingTask.cancel();
         }
 
-        BukkitTask task = Bukkit.getScheduler().runTaskTimer(ZonePractice.getInstance(), () -> {
-            Player onlinePlayer = profile.getPlayer().getPlayer();
+        BukkitTask task = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            Player onlinePlayer = profile.getPlayer().getPlayer();
 
-            if (onlinePlayer == null ||
-                !onlinePlayer.isOnline() ||
-                (!profile.getStatus().equals(ProfileStatus.MATCH) &&
-                 !profile.getStatus().equals(ProfileStatus.EVENT) &&
-                 !profile.getStatus().equals(ProfileStatus.FFA))
-            ) {
-                profile.getActionBar().removeMessage("golden_head");
-                BukkitTask removed = this.cooldownActionBarTasks.remove(playerId);
-                if (removed != null) {
-                    removed.cancel();
-                }
-                return;
-            }
+                            if (onlinePlayer == null
+                                    || !onlinePlayer.isOnline()
+                                    || (!profile.getStatus().equals(ProfileStatus.MATCH)
+                                            && !profile.getStatus().equals(ProfileStatus.EVENT)
+                                            && !profile.getStatus().equals(ProfileStatus.FFA))) {
+                                profile.getActionBar().removeMessage("golden_head");
+                                BukkitTask removed = this.cooldownActionBarTasks.remove(playerId);
+                                if (removed != null) {
+                                    removed.cancel();
+                                }
+                                return;
+                            }
 
-            long remaining = getRemainingCooldownSeconds(playerId);
+                            long remaining = getRemainingCooldownSeconds(playerId);
 
-            if (remaining <= 0) {
-                profile.getActionBar().removeMessage("golden_head");
-                BukkitTask removed = this.cooldownActionBarTasks.remove(playerId);
-                if (removed != null) {
-                    removed.cancel();
-                }
-                return;
-            }
+                            if (remaining <= 0) {
+                                profile.getActionBar().removeMessage("golden_head");
+                                BukkitTask removed = this.cooldownActionBarTasks.remove(playerId);
+                                if (removed != null) {
+                                    removed.cancel();
+                                }
+                                return;
+                            }
 
-            profile.getActionBar().setMessage(
-                    "golden_head",
-                    ConfigManager.getString("MATCH-SETTINGS.GOLDEN-HEAD.ACTION-BAR-COOLDOWN-MSG").replace("%remaining%", String.valueOf(remaining)),
-                    2,
-                    ActionBarPriority.HIGHEST
-            );
-
-        }, 0L, 20L);
+                            profile.getActionBar()
+                                    .setMessage(
+                                            "golden_head",
+                                            ConfigManager.getString(
+                                                            "MATCH-SETTINGS.GOLDEN-HEAD.ACTION-BAR-COOLDOWN-MSG")
+                                                    .replace("%remaining%", String.valueOf(remaining)),
+                                            2,
+                                            ActionBarPriority.HIGHEST);
+                        },
+                        0L,
+                        20L);
 
         this.cooldownActionBarTasks.put(playerId, task);
     }
@@ -245,8 +253,7 @@ public class GoldenHead implements Listener {
         for (PotionEffect effect : effects) {
             boolean activate = true;
             for (PotionEffect active : player.getActivePotionEffects()) {
-                if (!effect.getType().equals(active.getType()))
-                    continue;
+                if (!effect.getType().equals(active.getType())) continue;
 
                 if (effect.getAmplifier() < active.getAmplifier()) {
                     activate = false;
@@ -258,8 +265,7 @@ public class GoldenHead implements Listener {
                 }
             }
 
-            if (activate)
-                player.addPotionEffect(effect);
+            if (activate) player.addPotionEffect(effect);
         }
 
         player.updateInventory();

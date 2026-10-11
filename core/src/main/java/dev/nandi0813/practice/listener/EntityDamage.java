@@ -19,10 +19,8 @@ public class EntityDamage implements Listener {
         WorldEnum worldEnum = ServerManager.getInstance().getInWorld().get(player);
         if (worldEnum == WorldEnum.LOBBY) {
             Location lobbyLocation = ServerManager.getLobby();
-            if (lobbyLocation != null)
-                player.teleport(lobbyLocation);
+            if (lobbyLocation != null) player.teleport(lobbyLocation);
             e.setCancelled(true);
         }
     }
-
 }

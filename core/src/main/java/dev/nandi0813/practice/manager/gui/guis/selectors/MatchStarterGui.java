@@ -12,11 +12,10 @@ import dev.nandi0813.practice.manager.gui.guis.party.PartySplitGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.manager.party.Party;
-import org.bukkit.entity.Player;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class MatchStarterGui extends GUI {
 
@@ -64,5 +63,4 @@ public abstract class MatchStarterGui extends GUI {
         }
         return match;
     }
-
 }

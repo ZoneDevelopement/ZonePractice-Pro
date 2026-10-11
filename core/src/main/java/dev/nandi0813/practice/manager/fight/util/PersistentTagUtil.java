@@ -1,17 +1,16 @@
 package dev.nandi0813.practice.manager.fight.util;
 
 import dev.nandi0813.practice.ZonePractice;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataHolder;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.HashSet;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Runtime tag bridge that stores identifiers in PersistentDataContainer and keeps
@@ -140,4 +139,3 @@ public enum PersistentTagUtil {
         return block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ() + ":" + tag;
     }
 }
-

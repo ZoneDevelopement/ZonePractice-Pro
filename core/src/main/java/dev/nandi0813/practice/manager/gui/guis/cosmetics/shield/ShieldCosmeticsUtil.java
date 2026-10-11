@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.gui.guis.cosmetics.shield;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
+import java.util.ArrayList;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.block.Banner;
@@ -11,8 +12,6 @@ import org.bukkit.block.banner.Pattern;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
-
-import java.util.ArrayList;
 
 /**
  * Static utility for applying shield layout designs to ItemStacks and player inventories.

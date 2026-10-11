@@ -90,5 +90,4 @@ public class Bridges extends PortalFight implements LadderHandle, RespawnableLad
             player.setHealth(player.getHealthScale());
         }
     }
-
 }

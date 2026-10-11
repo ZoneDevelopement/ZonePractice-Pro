@@ -5,11 +5,10 @@ import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
-import lombok.Getter;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import org.bukkit.scheduler.BukkitRunnable;
 
 @Getter
 public class MysqlSaveRunnable extends BukkitRunnable {
@@ -28,8 +27,8 @@ public class MysqlSaveRunnable extends BukkitRunnable {
     public void save() {
         if (!MysqlManager.isConnected(true)) return;
 
-        List<Profile> profiles = new ArrayList<>(ProfileManager.getInstance().getProfiles().values());
+        List<Profile> profiles =
+                new ArrayList<>(ProfileManager.getInstance().getProfiles().values());
         MysqlManager.saveProfilesAsync(profiles);
     }
-
 }

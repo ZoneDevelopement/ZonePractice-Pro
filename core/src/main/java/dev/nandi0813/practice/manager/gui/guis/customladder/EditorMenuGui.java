@@ -16,7 +16,8 @@ import org.bukkit.inventory.ItemStack;
 
 public class EditorMenuGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.FILLER-ITEM").get();
 
     public EditorMenuGui() {
         super(GUIType.CustomLadder_EditorMenu);
@@ -38,8 +39,14 @@ public class EditorMenuGui extends GUI {
             inventory.setItem(i, FILLER_ITEM);
         }
 
-        inventory.setItem(11, GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.PREMADE-LADDER").get());
-        inventory.setItem(15, GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.PLAYER-LADDER").get());
+        inventory.setItem(
+                11,
+                GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.PREMADE-LADDER")
+                        .get());
+        inventory.setItem(
+                15,
+                GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.PLAYER-LADDER")
+                        .get());
 
         this.updatePlayers();
     }
@@ -53,7 +60,9 @@ public class EditorMenuGui extends GUI {
         e.setCancelled(true);
         switch (slot) {
             case 11:
-                GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).open(player);
+                GUIManager.getInstance()
+                        .searchGUI(GUIType.CustomLadder_Selector)
+                        .open(player);
                 break;
             case 15:
                 if (profile.getGroup() == null || profile.getGroup().getCustomKitLimit() == 0) {
@@ -66,5 +75,4 @@ public class EditorMenuGui extends GUI {
                 break;
         }
     }
-
 }

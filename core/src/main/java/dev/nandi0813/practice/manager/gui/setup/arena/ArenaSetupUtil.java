@@ -8,14 +8,13 @@ import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
-import lombok.Getter;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 
 public enum ArenaSetupUtil {
     ;
@@ -27,11 +26,9 @@ public enum ArenaSetupUtil {
     public static ItemStack getNameItem(Arena arena) {
         List<String> lore = new ArrayList<>();
         for (String line : GUIFile.getStringList("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.ARENA-NAME.LORE")) {
-            lore.add(line
-                    .replace("%arenaName%", arena.getName())
+            lore.add(line.replace("%arenaName%", arena.getName())
                     .replace("%arenaDisplayName%", arena.getDisplayName())
-                    .replace("%arenaType%", arena.getType().getName())
-            );
+                    .replace("%arenaType%", arena.getType().getName()));
         }
 
         if (arena.getIcon() != null) {
@@ -54,9 +51,11 @@ public enum ArenaSetupUtil {
     // Status item
     public static ItemStack getStatusItem(Arena arena) {
         if (arena.isEnabled())
-            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATUS.ENABLED").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATUS.ENABLED")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATUS.DISABLED").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATUS.DISABLED")
+                    .get();
     }
 
     // Arena copies item
@@ -66,7 +65,8 @@ public enum ArenaSetupUtil {
         int size = arena.getCopies().size();
         if (size < 1) size = 1;
 
-        ItemStack item = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.COPIES").get();
+        ItemStack item =
+                GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.COPIES").get();
         item.setAmount(size);
 
         return item;
@@ -75,8 +75,7 @@ public enum ArenaSetupUtil {
     public static ItemStack getCopyArenaItem(Arena arena, int number) {
         GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.COPY-ARENA");
 
-        guiItem
-                .replace("%arenaName%", arena.getName())
+        guiItem.replace("%arenaName%", arena.getName())
                 .replace("%arenaDisplayName%", arena.getDisplayName())
                 .replace("%copyNumber%", String.valueOf(number));
 
@@ -102,8 +101,12 @@ public enum ArenaSetupUtil {
                     .replace("%portal1%", Common.mmToNormal(ArenaUtil.convertLocation(arena.getPortalLoc1())))
                     .replace("%portal2%", Common.mmToNormal(ArenaUtil.convertLocation(arena.getPortalLoc2())))
                     .replace("%sideBuildLimit%", String.valueOf(arena.getSideBuildLimit()))
-                    .replace("%buildMaxY%", arena.isBuildMax() ? String.valueOf(arena.getBuildMaxValue()) : "<red>Not Set")
-                    .replace("%deathZoneY%", arena.isDeadZone() ? String.valueOf(arena.getDeadZoneValue()) : "<red>Not Set");
+                    .replace(
+                            "%buildMaxY%",
+                            arena.isBuildMax() ? String.valueOf(arena.getBuildMaxValue()) : "<red>Not Set")
+                    .replace(
+                            "%deathZoneY%",
+                            arena.isDeadZone() ? String.valueOf(arena.getDeadZoneValue()) : "<red>Not Set");
         } else {
             guiItem = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.LOCATION.NOT-BUILD")
                     .replace("%arenaName%", arena.getName())
@@ -112,7 +115,9 @@ public enum ArenaSetupUtil {
                     .replace("%corner2%", Common.mmToNormal(ArenaUtil.convertLocation(arena.getCorner2())))
                     .replace("%position1%", Common.mmToNormal(ArenaUtil.convertLocation(arena.getPosition1())))
                     .replace("%position2%", Common.mmToNormal(ArenaUtil.convertLocation(arena.getPosition2())))
-                    .replace("%deathZoneY%", arena.isDeadZone() ? String.valueOf(arena.getDeadZoneValue()) : "<red>Not Set");
+                    .replace(
+                            "%deathZoneY%",
+                            arena.isDeadZone() ? String.valueOf(arena.getDeadZoneValue()) : "<red>Not Set");
         }
 
         return guiItem.get();
@@ -120,9 +125,11 @@ public enum ArenaSetupUtil {
 
     public static ItemStack getFreezeItem(Arena arena) {
         if (arena.isFrozen())
-            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.FREEZE.FROZEN").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.FREEZE.FROZEN")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.FREEZE.NOT-FROZEN").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.FREEZE.NOT-FROZEN")
+                    .get();
     }
 
     public static ItemStack getCopyGuiNavMainItem(Arena arena, int copies) {
@@ -160,5 +167,4 @@ public enum ArenaSetupUtil {
                 .replace("%ladderName%", ladder.getName())
                 .get();
     }
-
 }

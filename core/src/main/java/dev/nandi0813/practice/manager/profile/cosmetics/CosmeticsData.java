@@ -4,15 +4,14 @@ import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.manager.profile.cosmetics.deatheffect.DeathEffect;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
-import lombok.Getter;
-import lombok.Setter;
-import org.bukkit.inventory.meta.trim.TrimMaterial;
-import org.bukkit.inventory.meta.trim.TrimPattern;
-
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.inventory.meta.trim.TrimMaterial;
+import org.bukkit.inventory.meta.trim.TrimPattern;
 
 @Getter
 @Setter
@@ -41,8 +40,7 @@ public class CosmeticsData {
     public CosmeticsData() {
         for (ArmorTrimTier tier : ArmorTrimTier.values()) {
             Map<ArmorSlot, SlotData> bySlot = new EnumMap<>(ArmorSlot.class);
-            for (ArmorSlot armorSlot : ArmorSlot.values())
-                bySlot.put(armorSlot, new SlotData());
+            for (ArmorSlot armorSlot : ArmorSlot.values()) bySlot.put(armorSlot, new SlotData());
             tierData.put(tier, bySlot);
         }
     }
@@ -101,13 +99,11 @@ public class CosmeticsData {
 
     public void setShieldLayouts(List<ShieldLayout> layouts) {
         shieldLayouts.clear();
-        if (layouts != null)
-            shieldLayouts.addAll(layouts);
+        if (layouts != null) shieldLayouts.addAll(layouts);
     }
 
     private static final class SlotData {
         private TrimPattern pattern;
         private TrimMaterial material;
     }
-
 }

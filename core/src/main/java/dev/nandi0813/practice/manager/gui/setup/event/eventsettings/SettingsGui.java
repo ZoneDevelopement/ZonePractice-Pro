@@ -26,7 +26,12 @@ public class SettingsGui extends GUI {
 
     public SettingsGui(EventData eventData) {
         super(GUIType.Event_Settings);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.EVENT.EVENT-SETTINGS.TITLE").replace("%eventName%", eventData.getType().getName()), 3));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.EVENT.EVENT-SETTINGS.TITLE")
+                                .replace("%eventName%", eventData.getType().getName()),
+                        3));
         this.eventData = eventData;
 
         build();
@@ -35,19 +40,21 @@ public class SettingsGui extends GUI {
     @Override
     public void build() {
         // Frame
-        for (int i = 0; i < gui.get(1).getSize(); i++)
-            gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i = 0; i < gui.get(1).getSize(); i++) gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
 
         // Back to Ladder Gui Icon
-        gui.get(1).setItem(18, GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-SETTINGS.ICONS.BACK-TO").get());
+        gui.get(1)
+                .setItem(
+                        18,
+                        GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-SETTINGS.ICONS.BACK-TO")
+                                .get());
 
         update();
     }
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             gui.get(1).setItem(10, EventSetupUtil.getBroadcastIntervalItem(eventData.getBroadcastInterval()));
             gui.get(1).setItem(11, EventSetupUtil.getWaitBeforeStartItem(eventData.getWaitBeforeStart()));
             gui.get(1).setItem(12, EventSetupUtil.getMaxQueueTimeItem(eventData.getMaxQueueTime()));
@@ -76,7 +83,11 @@ public class SettingsGui extends GUI {
         if (item.equals(GUIManager.getFILLER_ITEM())) return;
 
         if (slot == 18) {
-            EventSetupManager.getInstance().getEventSetupGUIs().get(eventData).get(GUIType.Event_Main).open(player);
+            EventSetupManager.getInstance()
+                    .getEventSetupGUIs()
+                    .get(eventData)
+                    .get(GUIType.Event_Main)
+                    .open(player);
             return;
         }
 
@@ -89,83 +100,67 @@ public class SettingsGui extends GUI {
             case 10:
                 int broadcastInterval = eventData.getBroadcastInterval();
 
-                if (click.isLeftClick() && broadcastInterval > 5)
-                    eventData.setBroadcastInterval(broadcastInterval - 1);
+                if (click.isLeftClick() && broadcastInterval > 5) eventData.setBroadcastInterval(broadcastInterval - 1);
                 else if (click.isRightClick() && broadcastInterval < 30)
                     eventData.setBroadcastInterval(broadcastInterval + 1);
                 break;
             case 11:
                 int waitBeforeStart = eventData.getWaitBeforeStart();
 
-                if (click.isLeftClick() && waitBeforeStart > 5)
-                    eventData.setWaitBeforeStart(waitBeforeStart - 1);
+                if (click.isLeftClick() && waitBeforeStart > 5) eventData.setWaitBeforeStart(waitBeforeStart - 1);
                 else if (click.isRightClick() && waitBeforeStart < 60)
                     eventData.setWaitBeforeStart(waitBeforeStart + 1);
                 break;
             case 12:
                 int maxQueueTime = eventData.getMaxQueueTime();
 
-                if (click.isLeftClick() && maxQueueTime > 5 * 30)
-                    eventData.setMaxQueueTime(maxQueueTime - 60);
-                else if (click.isRightClick() && maxQueueTime < 30 * 30)
-                    eventData.setMaxQueueTime(maxQueueTime + 60);
+                if (click.isLeftClick() && maxQueueTime > 5 * 30) eventData.setMaxQueueTime(maxQueueTime - 60);
+                else if (click.isRightClick() && maxQueueTime < 30 * 30) eventData.setMaxQueueTime(maxQueueTime + 60);
                 break;
             case 13:
                 switch (eventData.getType()) {
                     case TNTTAG:
                         int tntExplode = eventData.getDuration();
 
-                        if (click.isLeftClick() && tntExplode > 10)
-                            eventData.setDuration(tntExplode - 1);
-                        else if (click.isRightClick() && tntExplode < 60)
-                            eventData.setDuration(tntExplode + 1);
+                        if (click.isLeftClick() && tntExplode > 10) eventData.setDuration(tntExplode - 1);
+                        else if (click.isRightClick() && tntExplode < 60) eventData.setDuration(tntExplode + 1);
                         break;
                     case BRACKETS:
                     case SUMO:
                         int duration = eventData.getDuration();
 
-                        if (click.isLeftClick() && duration > 2 * 60)
-                            eventData.setDuration(duration - 60);
-                        else if (click.isRightClick() && duration < 15 * 60)
-                            eventData.setDuration(duration + 60);
+                        if (click.isLeftClick() && duration > 2 * 60) eventData.setDuration(duration - 60);
+                        else if (click.isRightClick() && duration < 15 * 60) eventData.setDuration(duration + 60);
                         break;
                     default:
                         int duration2 = eventData.getDuration();
 
-                        if (click.isLeftClick() && duration2 > 10 * 60)
-                            eventData.setDuration(duration2 - 60);
-                        else if (click.isRightClick() && duration2 < 75 * 60)
-                            eventData.setDuration(duration2 + 60);
+                        if (click.isLeftClick() && duration2 > 10 * 60) eventData.setDuration(duration2 - 60);
+                        else if (click.isRightClick() && duration2 < 75 * 60) eventData.setDuration(duration2 + 60);
                         break;
                 }
                 break;
             case 14:
                 int startTime = eventData.getStartTime();
 
-                if (click.isLeftClick() && startTime > 0)
-                    eventData.setStartTime(startTime - 1);
-                else if (click.isRightClick() && startTime < 10)
-                    eventData.setStartTime(startTime + 1);
+                if (click.isLeftClick() && startTime > 0) eventData.setStartTime(startTime - 1);
+                else if (click.isRightClick() && startTime < 10) eventData.setStartTime(startTime + 1);
                 break;
             case 15:
                 int minPlayer = eventData.getMinPlayer();
 
-                if (click.isLeftClick() && minPlayer > 2)
-                    eventData.setMinPlayer(minPlayer - 1);
+                if (click.isLeftClick() && minPlayer > 2) eventData.setMinPlayer(minPlayer - 1);
                 else if (click.isRightClick() && minPlayer < eventData.getMaxPlayer())
                     eventData.setMinPlayer(minPlayer + 1);
                 break;
             case 16:
                 int maxPlayer = eventData.getMaxPlayer();
 
-                if (click.isLeftClick() && maxPlayer > eventData.getMinPlayer())
-                    eventData.setMaxPlayer(maxPlayer - 1);
-                else if (click.isRightClick() && maxPlayer < 100)
-                    eventData.setMaxPlayer(maxPlayer + 1);
+                if (click.isLeftClick() && maxPlayer > eventData.getMinPlayer()) eventData.setMaxPlayer(maxPlayer - 1);
+                else if (click.isRightClick() && maxPlayer < 100) eventData.setMaxPlayer(maxPlayer + 1);
                 break;
         }
 
         update();
     }
-
 }

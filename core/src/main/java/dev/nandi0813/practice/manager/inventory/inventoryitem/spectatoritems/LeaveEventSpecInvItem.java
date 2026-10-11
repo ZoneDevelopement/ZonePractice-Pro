@@ -14,8 +14,6 @@ public class LeaveEventSpecInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         Event event = EventManager.getInstance().getEventBySpectator(player);
-        if (event != null)
-            event.removeSpectator(player);
+        if (event != null) event.removeSpectator(player);
     }
-
 }

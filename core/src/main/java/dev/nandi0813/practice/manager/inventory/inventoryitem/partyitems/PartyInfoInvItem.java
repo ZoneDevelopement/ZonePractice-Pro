@@ -13,5 +13,4 @@ public class PartyInfoInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         player.performCommand("party info");
     }
-
 }

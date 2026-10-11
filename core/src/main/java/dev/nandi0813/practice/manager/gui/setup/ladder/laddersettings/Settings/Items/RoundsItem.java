@@ -23,12 +23,9 @@ public class RoundsItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         int round = ladder.getRounds();
 
-        if (e.getClick().isLeftClick() && round > 1)
-            ladder.setRounds(round - 1);
-        else if (e.getClick().isRightClick() && round < 10)
-            ladder.setRounds(round + 1);
+        if (e.getClick().isLeftClick() && round > 1) ladder.setRounds(round - 1);
+        else if (e.getClick().isRightClick() && round < 10) ladder.setRounds(round + 1);
 
         this.settingsGui.build();
     }
-
 }

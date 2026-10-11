@@ -3,18 +3,17 @@ package dev.nandi0813.practice.manager.nametag;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.util.Vector3f;
-import lombok.Getter;
-import lombok.Setter;
-import net.kyori.adventure.text.Component;
-import org.bukkit.Location;
-import org.bukkit.entity.Player;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import lombok.Getter;
+import lombok.Setter;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
 
 public final class ClientTextDisplay {
 
@@ -23,16 +22,21 @@ public final class ClientTextDisplay {
     private static final Vector3f DEFAULT_SCALE = new Vector3f(1.0F, 1.0F, 1.0F);
 
     private final UUID ownerUuid;
+
     @Getter
     private final UUID entityUuid;
+
     @Getter
     private final int entityId;
+
     private final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
 
     @Getter
     private volatile Component text = Component.empty();
+
     @Setter
     private volatile int background = -1;
+
     private volatile int textFlags = 0;
 
     public ClientTextDisplay(Player owner) {
@@ -106,4 +110,3 @@ public final class ClientTextDisplay {
         }
     }
 }
-

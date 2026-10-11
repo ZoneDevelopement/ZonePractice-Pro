@@ -3,13 +3,12 @@ package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.BedLocation;
 import dev.nandi0813.practice.manager.arena.util.PortalLocation;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.configuration.file.YamlConfiguration;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 @Setter
@@ -48,70 +47,44 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
     }
 
     public void setBasicData(YamlConfiguration config, String path) {
-        if (corner1 != null)
-            config.set(path + "corner.1", corner1);
-        else
-            config.set(path + "corner.1", null);
+        if (corner1 != null) config.set(path + "corner.1", corner1);
+        else config.set(path + "corner.1", null);
 
-        if (corner2 != null)
-            config.set(path + "corner.2", corner2);
-        else
-            config.set(path + "corner.2", null);
+        if (corner2 != null) config.set(path + "corner.2", corner2);
+        else config.set(path + "corner.2", null);
 
-        if (position1 != null)
-            config.set(path + "position.1", position1);
-        else
-            config.set(path + "position.1", null);
+        if (position1 != null) config.set(path + "position.1", position1);
+        else config.set(path + "position.1", null);
 
-        if (position2 != null)
-            config.set(path + "position.2", position2);
-        else
-            config.set(path + "position.2", null);
+        if (position2 != null) config.set(path + "position.2", position2);
+        else config.set(path + "position.2", null);
 
-        if (!ffaPositions.isEmpty())
-            config.set(path + "ffa-positions", ffaPositions);
-        else
-            config.set(path + "ffa-positions", null);
+        if (!ffaPositions.isEmpty()) config.set(path + "ffa-positions", ffaPositions);
+        else config.set(path + "ffa-positions", null);
 
-        if (isBuildMax())
-            config.set(path + "buildmax", buildMaxValue);
-        else
-            config.set(path + "buildmax", null);
+        if (isBuildMax()) config.set(path + "buildmax", buildMaxValue);
+        else config.set(path + "buildmax", null);
 
-        if (isDeadZone())
-            config.set(path + "deadzone", deadZoneValue);
-        else
-            config.set(path + "deadzone", null);
+        if (isDeadZone()) config.set(path + "deadzone", deadZoneValue);
+        else config.set(path + "deadzone", null);
 
-        if (isPortalProtection())
-            config.set(path + "portalprot", portalProtectionValue);
-        else
-            config.set(path + "portalprot", null);
+        if (isPortalProtection()) config.set(path + "portalprot", portalProtectionValue);
+        else config.set(path + "portalprot", null);
 
-        if (bedLoc1 != null)
-            ArenaUtil.saveBedData(config, path + "bedlocation.1", bedLoc1);
-        else
-            config.set(path + "bedlocation.1", null);
+        if (bedLoc1 != null) ArenaUtil.saveBedData(config, path + "bedlocation.1", bedLoc1);
+        else config.set(path + "bedlocation.1", null);
 
-        if (bedLoc2 != null)
-            ArenaUtil.saveBedData(config, path + "bedlocation.2", bedLoc2);
-        else
-            config.set(path + "bedlocation.2", null);
+        if (bedLoc2 != null) ArenaUtil.saveBedData(config, path + "bedlocation.2", bedLoc2);
+        else config.set(path + "bedlocation.2", null);
 
-        if (portalLoc1 != null)
-            config.set(path + "portallocation.1", portalLoc1.getCenter());
-        else
-            config.set(path + "portallocation.1", null);
+        if (portalLoc1 != null) config.set(path + "portallocation.1", portalLoc1.getCenter());
+        else config.set(path + "portallocation.1", null);
 
-        if (portalLoc2 != null)
-            config.set(path + "portallocation.2", portalLoc2.getCenter());
-        else
-            config.set(path + "portallocation.2", null);
+        if (portalLoc2 != null) config.set(path + "portallocation.2", portalLoc2.getCenter());
+        else config.set(path + "portallocation.2", null);
 
-        if (partyFfaCenter != null)
-            config.set(path + "party-ffa-center", partyFfaCenter);
-        else
-            config.set(path + "party-ffa-center", null);
+        if (partyFfaCenter != null) config.set(path + "party-ffa-center", partyFfaCenter);
+        else config.set(path + "party-ffa-center", null);
     }
 
     public void getBasicData(YamlConfiguration config, String path) {
@@ -168,5 +141,4 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
     public boolean isPortalSet() {
         return portalLoc1 != null && portalLoc2 != null;
     }
-
 }

@@ -42,10 +42,8 @@ public final class PartyChatArg {
         }
 
         StringBuilder message = new StringBuilder();
-        for (int i = 1; i < args.length; i++)
-            message.append(args[i]).append(" ");
+        for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
 
         party.sendMessage(ChatFormatUtil.buildPartyChatMessage(player).replace("%%message%%", message.toString()));
     }
-
 }

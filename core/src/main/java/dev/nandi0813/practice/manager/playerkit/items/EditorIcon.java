@@ -13,5 +13,4 @@ public class EditorIcon extends GUIItem {
     public boolean equals(EditorIcon editorIcon) {
         return this.getMaterial() == editorIcon.getMaterial() && this.getSlot() == editorIcon.getSlot();
     }
-
 }

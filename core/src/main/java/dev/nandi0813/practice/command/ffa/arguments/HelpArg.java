@@ -13,5 +13,4 @@ public final class HelpArg {
             Common.sendMMMessage(player, line.replace("%label%", label));
         }
     }
-
 }

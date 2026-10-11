@@ -1,12 +1,11 @@
 package dev.nandi0813.practice.util.cooldown;
 
-import lombok.Getter;
-import org.bukkit.entity.Player;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.Getter;
+import org.bukkit.entity.Player;
 
 public final class PlayerCooldown {
 
@@ -36,8 +35,7 @@ public final class PlayerCooldown {
     }
 
     public static void removeCooldown(Player player, CooldownObject object) {
-        if (cooldowns.containsKey(player))
-            cooldowns.get(player).remove(object);
+        if (cooldowns.containsKey(player)) cooldowns.get(player).remove(object);
     }
 
     public static void clearPlayer(Player player) {
@@ -46,7 +44,8 @@ public final class PlayerCooldown {
 
     public static boolean isActive(Player player, CooldownObject object) {
         if (cooldowns.containsKey(player))
-            return cooldowns.get(player).containsKey(object) && System.currentTimeMillis() < cooldowns.get(player).get(object);
+            return cooldowns.get(player).containsKey(object)
+                    && System.currentTimeMillis() < cooldowns.get(player).get(object);
         return false;
     }
 
@@ -61,5 +60,4 @@ public final class PlayerCooldown {
         bd = bd.setScale(1, RoundingMode.HALF_UP);
         return bd.doubleValue();
     }
-
 }

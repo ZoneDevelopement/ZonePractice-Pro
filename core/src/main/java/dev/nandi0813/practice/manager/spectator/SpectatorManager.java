@@ -13,11 +13,10 @@ import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 @Getter
 public class SpectatorManager {
@@ -25,8 +24,7 @@ public class SpectatorManager {
     private static SpectatorManager instance;
 
     public static SpectatorManager getInstance() {
-        if (instance == null)
-            instance = new SpectatorManager();
+        if (instance == null) instance = new SpectatorManager();
         return instance;
     }
 
@@ -55,12 +53,18 @@ public class SpectatorManager {
             return;
         }
 
-        if (!player.hasPermission("zpp.bypass.cooldown") && PlayerCooldown.isActive(player, CooldownObject.RANDOM_MATCH)) {
-            Common.sendMMMessage(player, StringUtil.replaceSecondString(LanguageManager.getString("SPECTATE.RANDOM-MATCH-COOLDOWN"), PlayerCooldown.getLeftInDouble(player, CooldownObject.RANDOM_MATCH)));
+        if (!player.hasPermission("zpp.bypass.cooldown")
+                && PlayerCooldown.isActive(player, CooldownObject.RANDOM_MATCH)) {
+            Common.sendMMMessage(
+                    player,
+                    StringUtil.replaceSecondString(
+                            LanguageManager.getString("SPECTATE.RANDOM-MATCH-COOLDOWN"),
+                            PlayerCooldown.getLeftInDouble(player, CooldownObject.RANDOM_MATCH)));
             return;
         }
 
-        PlayerCooldown.addCooldown(player, CooldownObject.RANDOM_MATCH, ConfigManager.getInt("SPECTATOR-SETTINGS.RANDOM-MATCH-COOLDOWN"));
+        PlayerCooldown.addCooldown(
+                player, CooldownObject.RANDOM_MATCH, ConfigManager.getInt("SPECTATOR-SETTINGS.RANDOM-MATCH-COOLDOWN"));
         spectateRandomMatch(player);
     }
 
@@ -76,7 +80,8 @@ public class SpectatorManager {
     }
 
     public static void spectateRandomMatch(Player player) {
-        List<Spectatable> spectatables = new ArrayList<>(MatchManager.getInstance().getLiveMatches());
+        List<Spectatable> spectatables =
+                new ArrayList<>(MatchManager.getInstance().getLiveMatches());
         spectatables.addAll(FFAManager.getInstance().getOpenFFAs());
 
         if (spectatables.isEmpty()) {
@@ -105,5 +110,4 @@ public class SpectatorManager {
 
         match.addSpectator(player, null, true, false);
     }
-
 }

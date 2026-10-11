@@ -26,23 +26,21 @@ public class EventQueueInventory extends Inventory {
 
         for (InvItem invItem : invItems) {
             int slot = invItem.getSlot();
-            if (slot == -1)
-                continue;
+            if (slot == -1) continue;
 
             if (invItem instanceof EventQueueLeaveInvItem) {
                 Event event = EventManager.getInstance().getEventByPlayer(player);
-                if (event == null)
-                    continue;
+                if (event == null) continue;
 
                 ItemStack item = invItem.getItem().clone();
                 ItemMeta itemMeta = item.getItemMeta();
                 String displayName = Common.serializeComponentToLegacyString(itemMeta.displayName());
-                itemMeta.displayName(Common.legacyToComponent(StringUtil.CC(displayName.replace("%event%", event.getType().getName()))));
+                itemMeta.displayName(Common.legacyToComponent(StringUtil.CC(
+                        displayName.replace("%event%", event.getType().getName()))));
                 item.setItemMeta(itemMeta);
 
                 playerInventory.setItem(slot, item);
             }
         }
     }
-
 }

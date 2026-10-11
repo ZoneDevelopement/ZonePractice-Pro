@@ -6,10 +6,9 @@ import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
+import java.util.List;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-
-import java.util.List;
 
 public interface Spectatable {
 
@@ -64,8 +63,7 @@ public interface Spectatable {
             return match.getLadder().isBreakAllBlocks();
         }
         if (this instanceof FFA ffa) {
-            return ffa.getPlayers().values().stream()
-                    .anyMatch(ladder -> ladder != null && ladder.isBreakAllBlocks());
+            return ffa.getPlayers().values().stream().anyMatch(ladder -> ladder != null && ladder.isBreakAllBlocks());
         }
         return false;
     }
@@ -87,5 +85,4 @@ public interface Spectatable {
         FightChangeOptimized fc = getFightChange();
         if (fc != null) fc.addEntityChange(entity);
     }
-
 }

@@ -16,7 +16,7 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
  */
 public class PlayerPreLogin implements Listener {
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         // Check if plugin is fully loaded
         if (!ZonePractice.isFullyLoaded()) {

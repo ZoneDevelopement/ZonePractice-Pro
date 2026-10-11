@@ -30,5 +30,4 @@ public class GoldenAppleItem extends SettingItem {
 
         build(true);
     }
-
 }

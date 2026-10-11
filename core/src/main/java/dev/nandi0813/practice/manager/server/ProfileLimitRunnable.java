@@ -7,19 +7,20 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.util.TimeZone;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 
 public class ProfileLimitRunnable extends BukkitRunnable {
 
     public void begin() {
-        ZonedDateTime zdt = LocalDate.now(TimeZone.getDefault().toZoneId()).atTime(LocalTime.of(23, 59, 59)).atZone(TimeZone.getDefault().toZoneId());
+        ZonedDateTime zdt = LocalDate.now(TimeZone.getDefault().toZoneId())
+                .atTime(LocalTime.of(23, 59, 59))
+                .atZone(TimeZone.getDefault().toZoneId());
 
         long i2 = zdt.toInstant().toEpochMilli() - System.currentTimeMillis();
         long i3 = (i2 / 1000) * 20;
@@ -39,10 +40,10 @@ public class ProfileLimitRunnable extends BukkitRunnable {
         }
 
         for (Player player : Bukkit.getOnlinePlayers())
-            Common.sendMMMessage(player, LanguageManager.getString("GAMES-RESET")
-                    .replace("%unranked%", WeightClass.UNRANKED.getMMName())
-                    .replace("%ranked%", WeightClass.RANKED.getMMName())
-            );
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("GAMES-RESET")
+                            .replace("%unranked%", WeightClass.UNRANKED.getMMName())
+                            .replace("%ranked%", WeightClass.RANKED.getMMName()));
     }
-
 }

@@ -1,5 +1,11 @@
 package dev.nandi0813.practice.util;
 
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.Context;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -12,36 +18,21 @@ import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-import java.util.Set;
-import java.util.UUID;
-import java.util.regex.Pattern;
-
 public final class MiniMessageTagResolver {
 
-    private static final String TEXTURE_URL =
-            "https://textures.minecraft.net/texture/";
+    private static final String TEXTURE_URL = "https://textures.minecraft.net/texture/";
 
-    private static final Set<String> TEXTURE_TAGS =
-            Set.of("head_texture", "headtexture");
+    private static final Set<String> TEXTURE_TAGS = Set.of("head_texture", "headtexture");
 
-    private static final Pattern TEXTURE_HASH =
-            Pattern.compile("[0-9a-fA-F]{64}");
+    private static final Pattern TEXTURE_HASH = Pattern.compile("[0-9a-fA-F]{64}");
 
     private static final Pattern UUID_PATTERN =
-            Pattern.compile(
-                    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-"
-                            + "[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
-                            + "[0-9a-fA-F]{12}"
-            );
+            Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-" + "[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-" + "[0-9a-fA-F]{12}");
 
     private static final Base64.Decoder DECODER = Base64.getDecoder();
     private static final Base64.Encoder ENCODER = Base64.getEncoder();
 
-    private MiniMessageTagResolver() {
-    }
+    private MiniMessageTagResolver() {}
 
     /**
      * Creates a MiniMessage instance with standard tags
@@ -67,15 +58,8 @@ public final class MiniMessageTagResolver {
         String parsedTexture = parseTexture(texture);
 
         PlayerHeadObjectContents contents = ObjectContents.playerHead()
-                .id(UUID.nameUUIDFromBytes(
-                        parsedTexture.getBytes(StandardCharsets.UTF_8)
-                ))
-                .profileProperty(
-                        PlayerHeadObjectContents.property(
-                                "textures",
-                                parsedTexture
-                        )
-                )
+                .id(UUID.nameUUIDFromBytes(parsedTexture.getBytes(StandardCharsets.UTF_8)))
+                .profileProperty(PlayerHeadObjectContents.property("textures", parsedTexture))
                 .hat(hat)
                 .build();
 
@@ -85,9 +69,7 @@ public final class MiniMessageTagResolver {
     private static String parseTexture(String texture) {
         texture = texture.trim();
 
-        if (texture.length() >= 2
-                && texture.startsWith("\"")
-                && texture.endsWith("\"")) {
+        if (texture.length() >= 2 && texture.startsWith("\"") && texture.endsWith("\"")) {
             texture = texture.substring(1, texture.length() - 1);
         }
 
@@ -103,12 +85,9 @@ public final class MiniMessageTagResolver {
     }
 
     private static String encodeTexture(String url) {
-        String json =
-                "{\"textures\":{\"SKIN\":{\"url\":\"" + url + "\"}}}";
+        String json = "{\"textures\":{\"SKIN\":{\"url\":\"" + url + "\"}}}";
 
-        return ENCODER.encodeToString(
-                json.getBytes(StandardCharsets.UTF_8)
-        );
+        return ENCODER.encodeToString(json.getBytes(StandardCharsets.UTF_8));
     }
 
     private static boolean isHttpsUrl(String value) {
@@ -125,13 +104,11 @@ public final class MiniMessageTagResolver {
     }
 
     private static boolean isTexture(String texture) {
-        if (isHttpsUrl(texture)
-                || TEXTURE_HASH.matcher(texture).matches()) {
+        if (isHttpsUrl(texture) || TEXTURE_HASH.matcher(texture).matches()) {
             return true;
         }
 
-        if (UUID_PATTERN.matcher(texture).matches()
-                || texture.contains(":")) {
+        if (UUID_PATTERN.matcher(texture).matches() || texture.contains(":")) {
             return false;
         }
 
@@ -142,10 +119,7 @@ public final class MiniMessageTagResolver {
                 return false;
             }
 
-            String decodedTexture = new String(
-                    decoded,
-                    StandardCharsets.UTF_8
-            );
+            String decodedTexture = new String(decoded, StandardCharsets.UTF_8);
 
             return decodedTexture.contains("\"textures\"")
                     && decodedTexture.contains("\"SKIN\"")
@@ -163,24 +137,16 @@ public final class MiniMessageTagResolver {
         Tag.Argument argument = args.pop();
         String value = argument.value();
 
-        return !argument.isFalse()
-                && !"false".equalsIgnoreCase(value);
+        return !argument.isFalse() && !"false".equalsIgnoreCase(value);
     }
 
     private static final class HeadTagResolver implements TagResolver {
 
         @Override
-        public @Nullable Tag resolve(
-                @NonNull String name,
-                @NonNull ArgumentQueue args,
-                @NonNull Context ctx
-        ) {
+        public @Nullable Tag resolve(@NonNull String name, @NonNull ArgumentQueue args, @NonNull Context ctx) {
             if (TEXTURE_TAGS.contains(name)) {
                 if (!args.hasNext()) {
-                    throw ctx.newException(
-                            "Missing texture argument for head_texture tag",
-                            args
-                    );
+                    throw ctx.newException("Missing texture argument for head_texture tag", args);
                 }
 
                 String texture = args.pop().value();
@@ -205,8 +171,7 @@ public final class MiniMessageTagResolver {
 
         @Override
         public boolean has(@NonNull String name) {
-            return TEXTURE_TAGS.contains(name)
-                    || "head".equals(name);
+            return TEXTURE_TAGS.contains(name) || "head".equals(name);
         }
     }
 }

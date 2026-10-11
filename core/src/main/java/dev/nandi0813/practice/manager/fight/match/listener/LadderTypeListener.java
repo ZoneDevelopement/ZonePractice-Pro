@@ -1,5 +1,8 @@
 package dev.nandi0813.practice.manager.fight.match.listener;
 
+import static dev.nandi0813.practice.manager.arena.util.ArenaUtil.containsDestroyableBlock;
+import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
+
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
@@ -49,10 +52,6 @@ import org.bukkit.inventory.EnchantingInventory;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-import static dev.nandi0813.practice.manager.arena.util.ArenaUtil.containsDestroyableBlock;
-import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
-
 public class LadderTypeListener implements Listener {
 
     @EventHandler
@@ -67,7 +66,6 @@ public class LadderTypeListener implements Listener {
 
     private static final int SKYWARS_KILLER_EXP_LEVEL_REWARD = 5;
     private static final int SKYWARS_ENCHANT_LAPIS_AMOUNT = 3;
-
 
     /**
      * Gets the match for a player if they are in MATCH status.
@@ -90,7 +88,8 @@ public class LadderTypeListener implements Listener {
         // Check height limit
         // Note: The limit represents the maximum Y coordinate blocks can reach (top of block)
         // Since blocks occupy Y to Y+1, we check if the block's position (bottom) is >= limit
-        if (match.getArena().isBuildMax() && block.getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(match.getArena())) {
+        if (match.getArena().isBuildMax()
+                && block.getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(match.getArena())) {
             Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BUILD-OVER-LIMIT"));
             return false;
         }
@@ -158,7 +157,8 @@ public class LadderTypeListener implements Listener {
 
     // EVENT HANDLERS
 
-    protected static void arrowDisplayHearth(Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
+    protected static void arrowDisplayHearth(
+            Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
         if (!PermanentConfig.DISPLAY_ARROW_HIT) return;
         if (shooter == null || target == null) return;
         if (event.isCancelled()) return;
@@ -171,9 +171,11 @@ public class LadderTypeListener implements Listener {
         double health = NumberUtil.roundDouble((target.getHealth() - finalDamage) / 2);
         if (health <= 0) return;
 
-        Common.sendMMMessage(shooter, LanguageManager.getString("MATCH.ARROW-HIT-PLAYER")
-                .replace("%player%", target.getName())
-                .replace("%health%", String.valueOf(health)));
+        Common.sendMMMessage(
+                shooter,
+                LanguageManager.getString("MATCH.ARROW-HIT-PLAYER")
+                        .replace("%player%", target.getName())
+                        .replace("%health%", String.valueOf(health)));
     }
 
     private static boolean isShieldBlockedHit(EntityDamageByEntityEvent e, Player target) {
@@ -190,7 +192,6 @@ public class LadderTypeListener implements Listener {
         return match.getLadder().getType() == LadderType.SKYWARS
                 && match.getCurrentRound().getRoundStatus() == RoundStatus.LIVE;
     }
-
 
     @EventHandler
     public void onProjectileLaunch(ProjectileLaunchEvent e) {
@@ -214,7 +215,8 @@ public class LadderTypeListener implements Listener {
         if (e.getEntity() instanceof org.bukkit.entity.Snowball snowball) {
             if (snowball.getShooter() instanceof Player player) {
                 Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
-                if (match != null && match.getLadder() instanceof dev.nandi0813.practice.manager.ladder.type.Spleef spleef
+                if (match != null
+                        && match.getLadder() instanceof dev.nandi0813.practice.manager.ladder.type.Spleef spleef
                         && spleef.isSnowballMode()) {
                     BlockUtil.setMetadata(snowball, FIGHT_ENTITY, match);
                 }
@@ -229,7 +231,6 @@ public class LadderTypeListener implements Listener {
         }
     }
 
-
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent e) {
         Projectile projectile = e.getEntity();
@@ -242,7 +243,6 @@ public class LadderTypeListener implements Listener {
             ladderHandle.handleEvents(e, match);
         }
     }
-
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent e) {
@@ -257,24 +257,23 @@ public class LadderTypeListener implements Listener {
 
         RoundStatus roundStatus = match.getCurrentRound().getRoundStatus();
         if (roundStatus.equals(RoundStatus.LIVE) && match.getLadder().isBuild()) {
-            SpectatorCrystalPlacementUtil.clearSpectatorsBlockingCrystalPlacement(e, match.getArena().getCuboid());
+            SpectatorCrystalPlacementUtil.clearSpectatorsBlockingCrystalPlacement(
+                    e, match.getArena().getCuboid());
         }
 
         if (!roundStatus.equals(RoundStatus.LIVE)) {
             ItemStack item = e.getItem();
-            if (roundStatus.equals(RoundStatus.START) && item != null &&
-                    (
-                            item.getType().equals(Material.POTION) ||
-                                    item.getType().equals(Material.SPLASH_POTION) ||
-                                    item.getType().isEdible()
-                    )) {
+            if (roundStatus.equals(RoundStatus.START)
+                    && item != null
+                    && (item.getType().equals(Material.POTION)
+                            || item.getType().equals(Material.SPLASH_POTION)
+                            || item.getType().isEdible())) {
                 e.setCancelled(false);
             }
         }
 
         delegateToLadderHandle(e, match);
     }
-
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent e) {
@@ -325,7 +324,6 @@ public class LadderTypeListener implements Listener {
         e.setCancelled(true);
     }
 
-
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
         Player player = e.getPlayer();
@@ -359,12 +357,10 @@ public class LadderTypeListener implements Listener {
         // Tagging and tracking handled by BuildListener at MONITOR priority
     }
 
-
     // REMOVED: onLiquidFlow - Now handled by MatchTntListener.onBlockFromTo()
     // The old implementation had a bug where it only tracked non-solid blocks (!toBlock.getType().isSolid())
     // This caused cobblestone/obsidian from lava+water to not be tracked
     // The new MatchTntListener.onBlockFromTo() properly tracks ALL liquid flows
-
 
     @EventHandler
     public void onBucketEmpty(PlayerBucketEmptyEvent e) {
@@ -400,7 +396,6 @@ public class LadderTypeListener implements Listener {
         // Liquid source block captured for rollback at MONITOR priority by AbstractBuildListener.onBucketEmpty
     }
 
-
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent e) {
         Player player = e.getPlayer();
@@ -410,7 +405,8 @@ public class LadderTypeListener implements Listener {
         // Freeze players on their spawn position while the arena is regenerating
         // between rounds. Any horizontal movement is snapped back instantly.
         if (match.isRollingBack()) {
-            if (e.getTo().getX() != e.getFrom().getX() || e.getTo().getZ() != e.getFrom().getZ()) {
+            if (e.getTo().getX() != e.getFrom().getX()
+                    || e.getTo().getZ() != e.getFrom().getZ()) {
                 match.teleportPlayer(player);
             }
             return;
@@ -419,26 +415,27 @@ public class LadderTypeListener implements Listener {
         RoundStatus roundStatus = match.getCurrentRound().getRoundStatus();
         BasicArena arena = match.getArena();
         Cuboid cuboid = arena.getCuboid();
-        boolean inRoundEndDelay = roundStatus.equals(RoundStatus.END) && match.getLadder().getRoundEndDelay() > 0;
+        boolean inRoundEndDelay =
+                roundStatus.equals(RoundStatus.END) && match.getLadder().getRoundEndDelay() > 0;
         boolean allowEndDelayTeleport = !inRoundEndDelay || match.wasLastDeathVoid(player);
 
-        if ((match.getCurrentStat(player).isSet() || match.getCurrentRound().getTempKill(player) != null) && !arena.getCuboid().contains(e.getTo())) {
+        if ((match.getCurrentStat(player).isSet() || match.getCurrentRound().getTempKill(player) != null)
+                && !arena.getCuboid().contains(e.getTo())) {
             if (roundStatus.equals(RoundStatus.LIVE))
                 player.teleport(arena.getCuboid().getCenter());
-            else if (allowEndDelayTeleport)
-                match.teleportPlayer(player);
+            else if (allowEndDelayTeleport) match.teleportPlayer(player);
 
             return;
         }
 
         if (!roundStatus.equals(RoundStatus.LIVE) && !arena.getCuboid().contains(e.getTo())) {
-            if (allowEndDelayTeleport)
-                match.teleportPlayer(player);
+            if (allowEndDelayTeleport) match.teleportPlayer(player);
             return;
         }
 
         if (!match.getLadder().isStartMove() && roundStatus.equals(RoundStatus.START)) {
-            if (e.getTo().getX() != e.getFrom().getX() || e.getTo().getZ() != e.getFrom().getZ()) {
+            if (e.getTo().getX() != e.getFrom().getX()
+                    || e.getTo().getZ() != e.getFrom().getZ()) {
                 player.teleport(e.getFrom());
                 return;
             }
@@ -446,15 +443,13 @@ public class LadderTypeListener implements Listener {
 
         if (roundStatus.equals(RoundStatus.LIVE)) {
             int deadZone = cuboid.getLowerY();
-            if (arena.isDeadZone())
-                deadZone = arena.getDeadZoneValue();
+            if (arena.isDeadZone()) deadZone = arena.getDeadZoneValue();
 
             if (!match.getCurrentStat(player).isSet() && match.getCurrentRound().getTempKill(player) == null) {
                 if (e.getTo().getBlockY() <= deadZone || !arena.getCuboid().contains(e.getTo())) {
                     match.killPlayer(player, null, DeathCause.VOID.getMessage());
 
-                    if (!arena.getCuboid().contains(e.getTo()))
-                        match.teleportPlayer(player);
+                    if (!arena.getCuboid().contains(e.getTo())) match.teleportPlayer(player);
                     return;
                 }
             }
@@ -463,14 +458,14 @@ public class LadderTypeListener implements Listener {
         delegateToLadderHandle(e, match);
     }
 
-
     @EventHandler
     public void onCraft(CraftItemEvent e) {
         Player player = (Player) e.getWhoClicked();
         Match match = getPlayerMatch(player);
         if (match == null) return;
 
-        boolean canCraftInLadder = match.getLadder().getType() == LadderType.BUILD || match.getLadder().getType() == LadderType.SKYWARS;
+        boolean canCraftInLadder = match.getLadder().getType() == LadderType.BUILD
+                || match.getLadder().getType() == LadderType.SKYWARS;
         if (!canCraftInLadder || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
             e.setCancelled(true);
             Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-CRAFT"));
@@ -479,7 +474,6 @@ public class LadderTypeListener implements Listener {
 
         delegateToLadderHandle(e, match);
     }
-
 
     private static final String HIDDEN_ITEM = "ZPP_HIDDEN_ITEM";
 
@@ -495,7 +489,8 @@ public class LadderTypeListener implements Listener {
 
             // Restore equipment manually to avoid losing it when the inventory is full.
             ItemStack stack = e.getItemDrop().getItemStack();
-            EquipmentSlot equipmentSlot = stack.getType().isAir() ? null : stack.getType().getEquipmentSlot();
+            EquipmentSlot equipmentSlot =
+                    stack.getType().isAir() ? null : stack.getType().getEquipmentSlot();
 
             if (equipmentSlot == EquipmentSlot.HEAD
                     || equipmentSlot == EquipmentSlot.CHEST
@@ -509,7 +504,8 @@ public class LadderTypeListener implements Listener {
 
             // Restore equipment manually to avoid losing it when the inventory is full.
             ItemStack offHand = player.getInventory().getItemInOffHand();
-            if (offHand.getType().isAir() && !player.getInventory().getItemInMainHand().isSimilar(stack)) {
+            if (offHand.getType().isAir()
+                    && !player.getInventory().getItemInMainHand().isSimilar(stack)) {
                 e.getItemDrop().setItemStack(new ItemStack(Material.AIR));
                 player.getInventory().setItemInOffHand(stack);
                 return;
@@ -678,8 +674,14 @@ public class LadderTypeListener implements Listener {
         }
 
         DeathCause cause = FightUtil.convert(damageSource.getDamageType());
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                match.killPlayer(player, killer, cause.getMessage().replace("%killer%", killer != null ? killer.getName() : "Unknown")), 1L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> match.killPlayer(
+                                player,
+                                killer,
+                                cause.getMessage().replace("%killer%", killer != null ? killer.getName() : "Unknown")),
+                        1L);
 
         if (killer != null) {
             Statistic statistic = match.getCurrentStat(killer);
@@ -756,12 +758,15 @@ public class LadderTypeListener implements Listener {
 
         boolean shieldBlocked = isShieldBlockedHit(e, target);
 
-        if (!e.isCancelled() && !match.getLadder().getLadderKnockback().getKnockbackType().equals(KnockbackType.DEFAULT)) {
+        if (!e.isCancelled()
+                && !match.getLadder().getLadderKnockback().getKnockbackType().equals(KnockbackType.DEFAULT)) {
             if (shieldBlocked) {
                 // Shield blocks should recoil the attacker, not launch the blocker forward.
-                KnockbackUtil.setPlayerKnockback(attacker, target, match.getLadder().getLadderKnockback().getKnockbackType());
+                KnockbackUtil.setPlayerKnockback(
+                        attacker, target, match.getLadder().getLadderKnockback().getKnockbackType());
             } else {
-                KnockbackUtil.setPlayerKnockback(target, attacker, match.getLadder().getLadderKnockback().getKnockbackType());
+                KnockbackUtil.setPlayerKnockback(
+                        target, attacker, match.getLadder().getLadderKnockback().getKnockbackType());
             }
         }
     }
@@ -820,7 +825,9 @@ public class LadderTypeListener implements Listener {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
             if (match != null && isSkyWarsLiveMatch(match)) {
                 InventoryType topType = e.getView().getTopInventory().getType();
-                if (topType == InventoryType.CRAFTING || topType == InventoryType.WORKBENCH || topType == InventoryType.ENCHANTING) {
+                if (topType == InventoryType.CRAFTING
+                        || topType == InventoryType.WORKBENCH
+                        || topType == InventoryType.ENCHANTING) {
                     return;
                 }
             }
@@ -831,7 +838,8 @@ public class LadderTypeListener implements Listener {
                 case MATCH -> {
                     Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
                     if (match != null) {
-                        MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
+                        MatchFightPlayer matchFightPlayer =
+                                match.getMatchPlayers().get(player);
                         if (!matchFightPlayer.isHasChosenKit()) {
                             e.setCancelled(true);
                         }
@@ -880,5 +888,4 @@ public class LadderTypeListener implements Listener {
         LadderType ladderType = match.getLadder().getType();
         return ladderType == LadderType.FIREBALL_FIGHT || ladderType == LadderType.TNT_SUMO;
     }
-
 }

@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.event.EventSetupManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.*;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -22,9 +23,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.EquipmentSlot;
 
-import java.util.*;
-
-
 public class EventSetupListener implements Listener {
 
     private final EventWandSetupManager setupManager;
@@ -35,6 +33,7 @@ public class EventSetupListener implements Listener {
      * processed this tick and skip any duplicate invocation within the same tick.
      */
     private final Set<UUID> interactCooldown = new HashSet<>();
+
     private final Set<UUID> entityInteractCooldown = new HashSet<>();
     private final Set<UUID> markerDamageCooldown = new HashSet<>();
 
@@ -62,10 +61,10 @@ public class EventSetupListener implements Listener {
         if (!interactCooldown.add(player.getUniqueId())) {
             return;
         }
-        org.bukkit.Bukkit.getScheduler().runTask(
-                dev.nandi0813.practice.ZonePractice.getInstance(),
-                () -> interactCooldown.remove(player.getUniqueId())
-        );
+        org.bukkit.Bukkit.getScheduler()
+                .runTask(
+                        dev.nandi0813.practice.ZonePractice.getInstance(),
+                        () -> interactCooldown.remove(player.getUniqueId()));
 
         EventWandSetupManager.SetupSession session = setupManager.getSession(player);
         EventData eventData = session.getEventData();
@@ -85,7 +84,8 @@ public class EventSetupListener implements Listener {
 
         EventSetupMode currentMode = session.getCurrentMode();
 
-        boolean isAirAllowed = (currentMode == EventSetupMode.TOGGLE_STATUS || currentMode == EventSetupMode.SPAWN_POINTS);
+        boolean isAirAllowed =
+                (currentMode == EventSetupMode.TOGGLE_STATUS || currentMode == EventSetupMode.SPAWN_POINTS);
 
         if (!isAirAllowed) {
             if (action != Action.LEFT_CLICK_BLOCK && action != Action.RIGHT_CLICK_BLOCK) return;
@@ -130,11 +130,13 @@ public class EventSetupListener implements Listener {
         }
 
         Player player = event.getPlayer();
-        if (!setupManager.isSettingUp(player) || !setupManager.isSetupWand(player.getInventory().getItemInMainHand())) {
+        if (!setupManager.isSettingUp(player)
+                || !setupManager.isSetupWand(player.getInventory().getItemInMainHand())) {
             return;
         }
 
-        if (event.getRightClicked() instanceof Mannequin mannequin && EventSpawnMarkerManager.getInstance().isMarker(mannequin)) {
+        if (event.getRightClicked() instanceof Mannequin mannequin
+                && EventSpawnMarkerManager.getInstance().isMarker(mannequin)) {
             event.setCancelled(true);
         }
     }
@@ -147,17 +149,16 @@ public class EventSetupListener implements Listener {
 
         Player player = event.getPlayer();
 
-        if (!setupManager.isSettingUp(player) || !setupManager.isSetupWand(player.getInventory().getItemInMainHand())) {
+        if (!setupManager.isSettingUp(player)
+                || !setupManager.isSetupWand(player.getInventory().getItemInMainHand())) {
             return;
         }
 
         if (!entityInteractCooldown.add(player.getUniqueId())) {
             return;
         }
-        org.bukkit.Bukkit.getScheduler().runTask(
-                ZonePractice.getInstance(),
-                () -> entityInteractCooldown.remove(player.getUniqueId())
-        );
+        org.bukkit.Bukkit.getScheduler()
+                .runTask(ZonePractice.getInstance(), () -> entityInteractCooldown.remove(player.getUniqueId()));
 
         EventWandSetupManager.SetupSession session = setupManager.getSession(player);
         if (session == null) {
@@ -202,7 +203,10 @@ public class EventSetupListener implements Listener {
         updateGui(eventData);
         scheduleSave(eventData);
 
-        Common.sendMMMessage(player, "<green>Removed spawn point #" + (spawnIndex + 1) + ". Remaining: " + eventData.getSpawns().size());
+        Common.sendMMMessage(
+                player,
+                "<green>Removed spawn point #" + (spawnIndex + 1) + ". Remaining: "
+                        + eventData.getSpawns().size());
     }
 
     // Prevent damage to marker mannequins
@@ -220,10 +224,8 @@ public class EventSetupListener implements Listener {
 
         // Some client/server combos can emit duplicate damage callbacks for one swing.
         if (!markerDamageCooldown.add(player.getUniqueId())) return;
-        org.bukkit.Bukkit.getScheduler().runTask(
-                ZonePractice.getInstance(),
-                () -> markerDamageCooldown.remove(player.getUniqueId())
-        );
+        org.bukkit.Bukkit.getScheduler()
+                .runTask(ZonePractice.getInstance(), () -> markerDamageCooldown.remove(player.getUniqueId()));
 
         // Check if player is in setup mode
         if (!setupManager.isSettingUp(player)) return;
@@ -270,7 +272,9 @@ public class EventSetupListener implements Listener {
         }
 
         setupManager.updateWand(player);
-        Common.sendMMMessage(player, "<yellow>Switched to mode: <white>" + session.getCurrentMode().getDisplayName());
+        Common.sendMMMessage(
+                player,
+                "<yellow>Switched to mode: <white>" + session.getCurrentMode().getDisplayName());
     }
 
     private void handleCornerSelection(Player player, EventData eventData, Action action, PlayerInteractEvent event) {
@@ -294,12 +298,16 @@ public class EventSetupListener implements Listener {
         int cornerId = (action == Action.LEFT_CLICK_BLOCK) ? 1 : 2;
         if (cornerId == 1) {
             eventData.setCuboidLoc1(cornerLocation);
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.SET-FIRST-CORNER")
-                    .replace("%event%", eventData.getType().getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.SETUP.EVENT.SET-FIRST-CORNER")
+                            .replace("%event%", eventData.getType().getName()));
         } else {
             eventData.setCuboidLoc2(cornerLocation);
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.SET-SECOND-CORNER")
-                    .replace("%event%", eventData.getType().getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.SETUP.EVENT.SET-SECOND-CORNER")
+                            .replace("%event%", eventData.getType().getName()));
         }
 
         updateGui(eventData);
@@ -341,7 +349,8 @@ public class EventSetupListener implements Listener {
             updateGui(eventData);
             scheduleSave(eventData);
 
-            Common.sendMMMessage(player, "<green>Added spawn point #" + eventData.getSpawns().size() + " at your location.");
+            Common.sendMMMessage(
+                    player, "<green>Added spawn point #" + eventData.getSpawns().size() + " at your location.");
         }
         // Left-click anywhere to remove the last spawn point
         else if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
@@ -366,7 +375,9 @@ public class EventSetupListener implements Listener {
         try {
             if (eventData.isEnabled()) {
                 eventData.setEnabled(false);
-                Common.sendMMMessage(player, "<red>Disabled event: <yellow>" + eventData.getType().getName());
+                Common.sendMMMessage(
+                        player,
+                        "<red>Disabled event: <yellow>" + eventData.getType().getName());
             } else {
                 if (eventData.getCuboidLoc1() == null || eventData.getCuboidLoc2() == null) {
                     Common.sendMMMessage(player, "<red>You must set both corners first!");
@@ -378,7 +389,9 @@ public class EventSetupListener implements Listener {
                 }
 
                 eventData.setEnabled(true);
-                Common.sendMMMessage(player, "<green>Enabled event: <yellow>" + eventData.getType().getName());
+                Common.sendMMMessage(
+                        player,
+                        "<green>Enabled event: <yellow>" + eventData.getType().getName());
 
                 // End setup mode for all players currently setting up this event
                 List<Player> playersSettingUp = new ArrayList<>(setupManager.getPlayersSettingUpEvent(eventData));
@@ -396,8 +409,15 @@ public class EventSetupListener implements Listener {
 
     private void updateGui(EventData eventData) {
         if (EventSetupManager.getInstance().getEventSetupGUIs().containsKey(eventData)) {
-            if (EventSetupManager.getInstance().getEventSetupGUIs().get(eventData).containsKey(GUIType.Event_Main)) {
-                EventSetupManager.getInstance().getEventSetupGUIs().get(eventData).get(GUIType.Event_Main).update();
+            if (EventSetupManager.getInstance()
+                    .getEventSetupGUIs()
+                    .get(eventData)
+                    .containsKey(GUIType.Event_Main)) {
+                EventSetupManager.getInstance()
+                        .getEventSetupGUIs()
+                        .get(eventData)
+                        .get(GUIType.Event_Main)
+                        .update();
             }
             GUIManager.getInstance().getGuis().get(GUIType.Event_Summary).update();
         }

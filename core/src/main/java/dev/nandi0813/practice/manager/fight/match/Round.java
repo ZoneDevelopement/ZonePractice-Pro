@@ -18,19 +18,19 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.*;
-
 @Getter
 public abstract class Round extends BukkitRunnable {
 
     protected final Match match;
     protected final int roundNumber;
+
     @Setter
     protected RoundStatus roundStatus = RoundStatus.START; // Ha azt írja hogy nincs használva bugos
 
@@ -42,6 +42,7 @@ public abstract class Round extends BukkitRunnable {
 
     protected int durationTime = 0;
     protected RoundStartRunnable roundStartRunnable;
+
     @Setter
     protected RoundEndRunnable roundEndRunnable;
 
@@ -50,12 +51,15 @@ public abstract class Round extends BukkitRunnable {
         this.roundNumber = roundNumber;
 
         if (MatchUtil.isLadderBedRelated(match.getLadder())) {
-            for (TeamEnum team : TeamEnum.values())
-                this.bedStatus.put(team, true);
+            for (TeamEnum team : TeamEnum.values()) this.bedStatus.put(team, true);
 
             // Set the beds
-            BedUtil.placeBed(match.getArena().getBedLoc1().getLocation(), match.getArena().getBedLoc1().getFacing());
-            BedUtil.placeBed(match.getArena().getBedLoc2().getLocation(), match.getArena().getBedLoc2().getFacing());
+            BedUtil.placeBed(
+                    match.getArena().getBedLoc1().getLocation(),
+                    match.getArena().getBedLoc1().getFacing());
+            BedUtil.placeBed(
+                    match.getArena().getBedLoc2().getLocation(),
+                    match.getArena().getBedLoc2().getFacing());
         }
 
         for (Player player : match.getPlayers()) {
@@ -76,10 +80,15 @@ public abstract class Round extends BukkitRunnable {
             PlayerUtil.setFightPlayer(player, match.getLadder());
 
             MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
-            matchFightPlayer.setKitChooserOrKit(match instanceof Team ? ((Team) match).getTeam(player) : TeamEnum.TEAM1);
+            matchFightPlayer.setKitChooserOrKit(
+                    match instanceof Team ? ((Team) match).getTeam(player) : TeamEnum.TEAM1);
 
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                    player.addPotionEffects(match.getLadder().getKitData().getEffects()), 2L);
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> player.addPotionEffects(
+                                    match.getLadder().getKitData().getEffects()),
+                            2L);
         }
 
         this.showPlayersToEachOther();
@@ -92,19 +101,16 @@ public abstract class Round extends BukkitRunnable {
 
         this.closeAllStatistics();
 
-        for (TempKillPlayer tempKillPlayer : new ArrayList<>(this.tempDead))
-            tempKillPlayer.cancel(true);
+        for (TempKillPlayer tempKillPlayer : new ArrayList<>(this.tempDead)) tempKillPlayer.cancel(true);
 
         boolean isEndMatch = match.isEndMatch();
 
         // Determine whether the arena needs to be rolled back before the next round.
-        boolean needsReset = !isEndMatch && (
-                !this.match.getLadder().getType().equals(LadderType.BRIDGES) ||
-                this.match.getLadder().isResetBuildAfterRound()
-        );
+        boolean needsReset = !isEndMatch
+                && (!this.match.getLadder().getType().equals(LadderType.BRIDGES)
+                        || this.match.getLadder().isResetBuildAfterRound());
 
-        if (this.roundStartRunnable != null)
-            this.roundStartRunnable.cancel();
+        if (this.roundStartRunnable != null) this.roundStartRunnable.cancel();
 
         if (isEndMatch) {
             // Match is over — start the end countdown normally.
@@ -126,8 +132,7 @@ public abstract class Round extends BukkitRunnable {
             this.roundEndRunnable = new RoundEndRunnable(this, false).begin();
         }
 
-        if (this.isRunning())
-            Bukkit.getScheduler().cancelTask(this.getTaskId());
+        if (this.isRunning()) Bukkit.getScheduler().cancelTask(this.getTaskId());
 
         // Send the end message to the players
         this.sendEndMessage(isEndMatch);
@@ -138,14 +143,12 @@ public abstract class Round extends BukkitRunnable {
     public abstract Match getMatch();
 
     public void closeAllStatistics() {
-        for (Statistic statistic : statistics.values())
-            statistic.end(false);
+        for (Statistic statistic : statistics.values()) statistic.end(false);
     }
 
     public TempKillPlayer getTempKill(Player player) {
         for (TempKillPlayer tempKillPlayer : this.tempDead)
-            if (tempKillPlayer.getPlayer().equals(player))
-                return tempKillPlayer;
+            if (tempKillPlayer.getPlayer().equals(player)) return tempKillPlayer;
         return null;
     }
 
@@ -179,5 +182,4 @@ public abstract class Round extends BukkitRunnable {
             }
         }
     }
-
 }

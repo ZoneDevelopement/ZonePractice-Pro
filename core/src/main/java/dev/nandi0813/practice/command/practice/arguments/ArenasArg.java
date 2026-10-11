@@ -24,5 +24,4 @@ public final class ArenasArg {
 
         player.teleport(ArenaWorldUtil.getArenasWorld().getSpawnLocation());
     }
-
 }

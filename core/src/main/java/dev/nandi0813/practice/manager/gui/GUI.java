@@ -3,6 +3,8 @@ package dev.nandi0813.practice.manager.gui;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.confirmgui.ConfirmGUI;
 import dev.nandi0813.practice.manager.gui.confirmgui.ConfirmGuiType;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -10,9 +12,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 public abstract class GUI {
@@ -71,15 +70,16 @@ public abstract class GUI {
         if (gui.containsKey(page)) {
             player.openInventory(gui.get(page));
 
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-            {
-                inGuiPlayers.put(player, page);
-                GUIManager.getInstance().getOpenGUI().put(player, this);
-            }, 2L);
-        } else if (page > 1)
-            open(player, page - 1);
-        else
-            player.closeInventory();
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                inGuiPlayers.put(player, page);
+                                GUIManager.getInstance().getOpenGUI().put(player, this);
+                            },
+                            2L);
+        } else if (page > 1) open(player, page - 1);
+        else player.closeInventory();
     }
 
     public void open(Player player) {
@@ -92,7 +92,10 @@ public abstract class GUI {
         }
 
         for (Player player : inGuiPlayers.keySet()) {
-            if (player != null && player.isOnline() && player.getOpenInventory() != null && inGuiPlayers.get(player) != -1) {
+            if (player != null
+                    && player.isOnline()
+                    && player.getOpenInventory() != null
+                    && inGuiPlayers.get(player) != -1) {
                 player.updateInventory();
             }
         }
@@ -106,7 +109,11 @@ public abstract class GUI {
         for (Map.Entry<Player, Integer> entry : viewers.entrySet()) {
             Player player = entry.getKey();
             Integer page = entry.getValue();
-            if (player == null || !player.isOnline() || page == null || page < 1 || GUIManager.getInstance().getOpenGUI().get(player) != this) {
+            if (player == null
+                    || !player.isOnline()
+                    || page == null
+                    || page < 1
+                    || GUIManager.getInstance().getOpenGUI().get(player) != this) {
                 continue;
             }
 
@@ -125,22 +132,23 @@ public abstract class GUI {
 
     public abstract void handleClickEvent(InventoryClickEvent e);
 
-    public void handleCloseEvent(InventoryCloseEvent e) {
-    }
+    public void handleCloseEvent(InventoryCloseEvent e) {}
 
-    public void handleDragEvent(InventoryDragEvent e) {
-    }
+    public void handleDragEvent(InventoryDragEvent e) {}
 
     public void openConfirmGUI(Player player, ConfirmGuiType confirmGuiType, GUI backToConfirm, GUI backToCancel) {
         ConfirmGUI confirmGUI = new ConfirmGUI(confirmGuiType, backToConfirm, backToCancel);
         confirmGUI.openInventory(player);
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-        {
-            inGuiPlayers.put(player, -1);
-            inConfirmationGui.put(player, confirmGUI);
-            GUIManager.getInstance().getOpenGUI().put(player, this);
-        }, 2L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            inGuiPlayers.put(player, -1);
+                            inConfirmationGui.put(player, confirmGUI);
+                            GUIManager.getInstance().getOpenGUI().put(player, this);
+                        },
+                        2L);
     }
 
     public void handleConfirmGUIClick(InventoryClickEvent e) {
@@ -174,7 +182,5 @@ public abstract class GUI {
         }
     }
 
-    public void handleConfirm(Player player, ConfirmGuiType confirmGuiType) {
-    }
-
+    public void handleConfirm(Player player, ConfirmGuiType confirmGuiType) {}
 }

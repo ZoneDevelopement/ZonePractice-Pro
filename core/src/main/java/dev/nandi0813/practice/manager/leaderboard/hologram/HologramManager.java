@@ -11,10 +11,9 @@ import dev.nandi0813.practice.manager.leaderboard.hologram.holograms.LadderDynam
 import dev.nandi0813.practice.manager.leaderboard.hologram.holograms.LadderStaticHologram;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.util.Common;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
-
-import java.util.*;
 
 /**
  * Manages all leaderboard holograms in the plugin.
@@ -128,13 +127,17 @@ public class HologramManager {
             Hologram hologram = holograms.get(i);
             long delay = STARTUP_DELAY_TICKS + ((long) i * STARTUP_STAGGER_TICKS);
 
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-                if (hologram.isEnabled()) {
-                    hologram.getHologramRunnable().begin();
-                } else {
-                    hologram.setSetupHologram(SetupHologramType.SETUP);
-                }
-            }, delay);
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                if (hologram.isEnabled()) {
+                                    hologram.getHologramRunnable().begin();
+                                } else {
+                                    hologram.setSetupHologram(SetupHologramType.SETUP);
+                                }
+                            },
+                            delay);
         }
     }
 
@@ -142,15 +145,19 @@ public class HologramManager {
      * Checks if a hologram's location conflicts with existing holograms.
      */
     private boolean isDuplicateLocation(Hologram newHologram) {
-        if (newHologram.getBaseLocation() == null || newHologram.getBaseLocation().getWorld() == null) {
+        if (newHologram.getBaseLocation() == null
+                || newHologram.getBaseLocation().getWorld() == null) {
             return false;
         }
 
         return holograms.stream()
                 .filter(h -> h.getBaseLocation() != null)
                 .filter(h -> h.getBaseLocation().getWorld() != null)
-                .filter(h -> h.getBaseLocation().getWorld().equals(newHologram.getBaseLocation().getWorld()))
-                .anyMatch(h -> h.getBaseLocation().distance(newHologram.getBaseLocation()) < DUPLICATE_DISTANCE_THRESHOLD);
+                .filter(h -> h.getBaseLocation()
+                        .getWorld()
+                        .equals(newHologram.getBaseLocation().getWorld()))
+                .anyMatch(h ->
+                        h.getBaseLocation().distance(newHologram.getBaseLocation()) < DUPLICATE_DISTANCE_THRESHOLD);
     }
 
     /**
@@ -178,7 +185,8 @@ public class HologramManager {
             if (hologram instanceof LadderStaticHologram staticHolo && staticHolo.getLadder() == ladder) {
                 staticHolo.setLadder(null);
                 hologram.setEnabled(false);
-            } else if (hologram instanceof LadderDynamicHologram dynamicHolo && dynamicHolo.getLadders().contains(ladder)) {
+            } else if (hologram instanceof LadderDynamicHologram dynamicHolo
+                    && dynamicHolo.getLadders().contains(ladder)) {
                 dynamicHolo.getLadders().remove(ladder);
                 if (dynamicHolo.getLadders().isEmpty()) {
                     hologram.setEnabled(false);

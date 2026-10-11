@@ -1,9 +1,8 @@
 package dev.nandi0813.practice.util;
 
+import java.util.*;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.*;
 
 public class LastAttackerTracker {
 

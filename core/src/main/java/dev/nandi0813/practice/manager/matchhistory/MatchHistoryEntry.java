@@ -1,8 +1,7 @@
 package dev.nandi0813.practice.manager.matchhistory;
 
-import lombok.Getter;
-
 import java.util.UUID;
+import lombok.Getter;
 
 @Getter
 public class MatchHistoryEntry {
@@ -22,12 +21,21 @@ public class MatchHistoryEntry {
     private final int matchDuration;
     private final long playedAt;
 
-    public MatchHistoryEntry(int matchId, UUID playerUuid, UUID opponentUuid,
-                             String playerName, String opponentName,
-                             String kitName, String arenaName,
-                             int playerScore, int opponentScore,
-                             double playerFinalHealth, double opponentFinalHealth,
-                             UUID winnerUuid, int matchDuration, long playedAt) {
+    public MatchHistoryEntry(
+            int matchId,
+            UUID playerUuid,
+            UUID opponentUuid,
+            String playerName,
+            String opponentName,
+            String kitName,
+            String arenaName,
+            int playerScore,
+            int opponentScore,
+            double playerFinalHealth,
+            double opponentFinalHealth,
+            UUID winnerUuid,
+            int matchDuration,
+            long playedAt) {
         this.matchId = matchId;
         this.playerUuid = playerUuid;
         this.opponentUuid = opponentUuid;

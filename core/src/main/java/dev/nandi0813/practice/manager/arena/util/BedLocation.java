@@ -23,12 +23,10 @@ public class BedLocation extends Location {
     public boolean equals(Object obj) {
         if (!(obj instanceof BedLocation bedLocation)) return false;
 
-        return
-                this.getX() == bedLocation.getX() &&
-                        this.getY() == bedLocation.getY() &&
-                        this.getZ() == bedLocation.getZ() &&
-                        this.getWorld() == bedLocation.getWorld() &&
-                        this.getFacing() == bedLocation.getFacing();
+        return this.getX() == bedLocation.getX()
+                && this.getY() == bedLocation.getY()
+                && this.getZ() == bedLocation.getZ()
+                && this.getWorld() == bedLocation.getWorld()
+                && this.getFacing() == bedLocation.getFacing();
     }
-
 }

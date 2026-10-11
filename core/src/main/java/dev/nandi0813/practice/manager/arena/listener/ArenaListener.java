@@ -1,5 +1,8 @@
 package dev.nandi0813.practice.manager.arena.listener;
 
+import static dev.nandi0813.practice.manager.arena.ArenaManager.LOADED_CHUNK_KEYS;
+import static dev.nandi0813.practice.manager.arena.ArenaManager.LOAD_CHUNKS;
+
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
@@ -28,9 +31,6 @@ import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
-import static dev.nandi0813.practice.manager.arena.ArenaManager.LOADED_CHUNK_KEYS;
-import static dev.nandi0813.practice.manager.arena.ArenaManager.LOAD_CHUNKS;
-
 public class ArenaListener implements Listener {
 
     @EventHandler
@@ -45,19 +45,19 @@ public class ArenaListener implements Listener {
         }
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent e) {
         Player player = e.getPlayer();
         protectArenaEdit(player, e.getBlock().getLocation(), e);
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onBlockPlace(BlockPlaceEvent e) {
         Player player = e.getPlayer();
         protectArenaEdit(player, e.getBlock().getLocation(), e);
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent e) {
         Player player = e.getPlayer();
         Action action = e.getAction();
@@ -87,17 +87,25 @@ public class ArenaListener implements Listener {
         } else if (playerWorld.equals(ArenaWorldUtil.getArenasWorld())) {
             for (Cuboid cuboid : ArenaManager.getInstance().getArenaCuboids().keySet()) {
                 if (cuboid.contains(blockLoc)) {
-                    BasicArena arena = ArenaManager.getInstance().getArenaCuboids().get(cuboid);
+                    BasicArena arena =
+                            ArenaManager.getInstance().getArenaCuboids().get(cuboid);
                     Arena mainArena = ArenaUtil.getArena(arena);
-                    if (mainArena == null)
-                        return;
+                    if (mainArena == null) return;
 
                     if (mainArena.isBuild() && !mainArena.getCopies().isEmpty()) {
                         event.setCancelled(true);
-                        Common.sendMMMessage(player, LanguageManager.getString("ARENA.CANT-EDIT-ARENA-WITH-COPIES").replace("%arena%", mainArena.getDisplayName()));
-                    } else if (!MatchManager.getInstance().getLiveMatchesByArena(arena).isEmpty()) {
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("ARENA.CANT-EDIT-ARENA-WITH-COPIES")
+                                        .replace("%arena%", mainArena.getDisplayName()));
+                    } else if (!MatchManager.getInstance()
+                            .getLiveMatchesByArena(arena)
+                            .isEmpty()) {
                         event.setCancelled(true);
-                        Common.sendMMMessage(player, LanguageManager.getString("ARENA.CANT-EDIT-ARENA-WITH-MATCH").replace("%arena%", mainArena.getDisplayName()));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("ARENA.CANT-EDIT-ARENA-WITH-MATCH")
+                                        .replace("%arena%", mainArena.getDisplayName()));
                     }
                 }
             }
@@ -133,5 +141,4 @@ public class ArenaListener implements Listener {
             e.setCancelled(true);
         }
     }
-
 }

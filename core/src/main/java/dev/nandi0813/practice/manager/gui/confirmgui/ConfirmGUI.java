@@ -11,8 +11,10 @@ import org.bukkit.inventory.ItemStack;
 @Getter
 public class ConfirmGUI {
 
-    private static final ItemStack CANCEL_ITEM = GUIFile.getGuiItem("GUIS.VALIDATION-GUI.ICONS.CANCEL").get();
-    private static final ItemStack APPROVE_ITEM = GUIFile.getGuiItem("GUIS.VALIDATION-GUI.ICONS.APPROVE").get();
+    private static final ItemStack CANCEL_ITEM =
+            GUIFile.getGuiItem("GUIS.VALIDATION-GUI.ICONS.CANCEL").get();
+    private static final ItemStack APPROVE_ITEM =
+            GUIFile.getGuiItem("GUIS.VALIDATION-GUI.ICONS.APPROVE").get();
 
     private final ConfirmGuiType type;
     private final String description;
@@ -33,13 +35,11 @@ public class ConfirmGUI {
     private void buildInventory() {
         inventory = InventoryUtil.createInventory(GUIFile.getString("GUIS.VALIDATION-GUI.TITLE"), 1);
 
-        for (int i = 0; i < 9; i++)
-            inventory.setItem(i, CANCEL_ITEM);
+        for (int i = 0; i < 9; i++) inventory.setItem(i, CANCEL_ITEM);
         inventory.setItem(4, APPROVE_ITEM);
     }
 
     public void openInventory(Player player) {
         player.openInventory(inventory);
     }
-
 }

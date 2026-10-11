@@ -7,5 +7,4 @@ public interface PlayerWinner {
     void setRoundWinner(Player roundWinner);
 
     Player getRoundWinner();
-
 }

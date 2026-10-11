@@ -11,12 +11,11 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 public class EventHostGui extends GUI {
@@ -45,7 +44,14 @@ public class EventHostGui extends GUI {
                 int slot = gui.get(1).firstEmpty();
                 eventSlots.put(slot, eventType);
 
-                gui.get(1).setItem(slot, EventManager.getInstance().getEventData().get(eventType).getIcon().get());
+                gui.get(1)
+                        .setItem(
+                                slot,
+                                EventManager.getInstance()
+                                        .getEventData()
+                                        .get(eventType)
+                                        .getIcon()
+                                        .get());
             }
         }
     }
@@ -67,8 +73,11 @@ public class EventHostGui extends GUI {
                     return;
                 }
 
-                if (!player.hasPermission("zpp.event.host." + eventType.name().toLowerCase()) && !player.hasPermission("zpp.event.host.all")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("EVENT.CANT-HOST-EVENT").replace("%event%", eventType.getName()));
+                if (!player.hasPermission("zpp.event.host." + eventType.name().toLowerCase())
+                        && !player.hasPermission("zpp.event.host.all")) {
+                    Common.sendMMMessage(
+                            player,
+                            LanguageManager.getString("EVENT.CANT-HOST-EVENT").replace("%event%", eventType.getName()));
                     return;
                 }
 
@@ -87,5 +96,4 @@ public class EventHostGui extends GUI {
             }
         }
     }
-
 }

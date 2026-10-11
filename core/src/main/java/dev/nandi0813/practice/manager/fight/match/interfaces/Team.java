@@ -6,5 +6,4 @@ import org.bukkit.entity.Player;
 public interface Team {
 
     TeamEnum getTeam(Player player);
-
 }

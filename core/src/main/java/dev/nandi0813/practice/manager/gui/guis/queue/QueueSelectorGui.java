@@ -13,8 +13,9 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
-import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -28,13 +29,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
-
 public abstract class QueueSelectorGui extends GUI {
 
     /** Interval between real-time count updates, in ticks (2 seconds). */
     private static final long TICK_INTERVAL = 40L;
+
     private static final int DEFAULT_QUICK_MATCH_SLOT = 45;
 
     private final long UPDATE_COOLDOWN_MS =
@@ -58,17 +57,23 @@ public abstract class QueueSelectorGui extends GUI {
     // -------------------------------------------------------------------------
 
     protected abstract long getUpdateCooldownMinutes();
+
     protected abstract String getQueueConfigPath();
+
     protected abstract String getGuiConfigPath();
+
     protected abstract WeightClass getWeightClass();
+
     protected abstract boolean isRanked();
+
     protected abstract boolean isValidLadder(NormalLadder ladder);
+
     protected abstract void onLadderClick(Player player, NormalLadder ladder);
 
-    protected void decoratePage(int pageId, Inventory inventory) {
-    }
+    protected void decoratePage(int pageId, Inventory inventory) {}
 
-    protected boolean handleCustomTopInventoryClick(Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
+    protected boolean handleCustomTopInventoryClick(
+            Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
         return false;
     }
 
@@ -134,7 +139,8 @@ public abstract class QueueSelectorGui extends GUI {
 
         for (int i = 0; i < categories.size(); i++) {
             int pageId = i + 1;
-            setupCategoryPage(pageId, rows, filler, ladderTemplate, categories.get(i), categories, guiPath, existingInventories);
+            setupCategoryPage(
+                    pageId, rows, filler, ladderTemplate, categories.get(i), categories, guiPath, existingInventories);
         }
 
         updatePlayers();
@@ -151,13 +157,18 @@ public abstract class QueueSelectorGui extends GUI {
     private void startTicker() {
         if (tickerTask != null) return;
 
-        tickerTask = Bukkit.getScheduler().runTaskTimer(ZonePractice.getInstance(), () -> {
-            if (inGuiPlayers.isEmpty()) {
-                stopTicker();
-                return;
-            }
-            tickUpdate();
-        }, TICK_INTERVAL, TICK_INTERVAL);
+        tickerTask = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (inGuiPlayers.isEmpty()) {
+                                stopTicker();
+                                return;
+                            }
+                            tickUpdate();
+                        },
+                        TICK_INTERVAL,
+                        TICK_INTERVAL);
     }
 
     private void stopTicker() {
@@ -229,11 +240,15 @@ public abstract class QueueSelectorGui extends GUI {
     public void open(Player player, int page) {
         super.open(player, page);
         // Delay matches the 2L delay in GUI.open so we start only after inGuiPlayers is set
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            this.startTicker();
-            InventoryView view = player.getOpenInventory();
-            applySelectionGlow(player, page, view.getTopInventory());
-        }, 3L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            this.startTicker();
+                            InventoryView view = player.getOpenInventory();
+                            applySelectionGlow(player, page, view.getTopInventory());
+                        },
+                        3L);
     }
 
     @Override
@@ -248,9 +263,15 @@ public abstract class QueueSelectorGui extends GUI {
     // Inventory setup
     // -------------------------------------------------------------------------
 
-    private void setupCategoryPage(int pageId, int rows, ItemStack filler, GUIItem ladderTemplate,
-                                   CategoryConfig currentCategory, List<CategoryConfig> allCategories,
-                                   String guiPath, Map<Integer, Inventory> existingInventories) {
+    private void setupCategoryPage(
+            int pageId,
+            int rows,
+            ItemStack filler,
+            GUIItem ladderTemplate,
+            CategoryConfig currentCategory,
+            List<CategoryConfig> allCategories,
+            String guiPath,
+            Map<Integer, Inventory> existingInventories) {
 
         String title = GUIFile.getString(guiPath + ".TITLE")
                 .replace("%weight_class%", getWeightClass().getName())
@@ -279,7 +300,9 @@ public abstract class QueueSelectorGui extends GUI {
         placeCategorySelectors(inventory, currentCategory, allCategories, actualSize, guiPath);
         placeQuickMatchItem(inventory, filler, actualSize, guiPath);
 
-        int ladderAmount = Math.min(currentCategory.ladderNames().size(), currentCategory.ladderSlots().size());
+        int ladderAmount = Math.min(
+                currentCategory.ladderNames().size(),
+                currentCategory.ladderSlots().size());
         for (int index = 0; index < ladderAmount; index++) {
             String ladderName = currentCategory.ladderNames().get(index).trim();
             int slot = currentCategory.ladderSlots().get(index);
@@ -293,7 +316,9 @@ public abstract class QueueSelectorGui extends GUI {
             }
 
             NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
-            if (ladder == null || !isValidLadder(ladder) || !ladder.getMatchTypes().contains(MatchType.DUEL)) {
+            if (ladder == null
+                    || !isValidLadder(ladder)
+                    || !ladder.getMatchTypes().contains(MatchType.DUEL)) {
                 continue;
             }
 
@@ -402,15 +427,21 @@ public abstract class QueueSelectorGui extends GUI {
             return;
         }
 
-        GUIItem icon = quickMatch.cloneItem().replace("%weight_class%", getWeightClass().getName());
+        GUIItem icon = quickMatch
+                .cloneItem()
+                .replace("%weight_class%", getWeightClass().getName());
         ItemStack renderedItem = icon.get();
         if (renderedItem != null) {
             inventory.setItem(quickMatchSlot, renderedItem);
         }
     }
 
-    private void placeCategorySelectors(Inventory inventory, CategoryConfig currentCategory,
-                                        List<CategoryConfig> allCategories, int actualSize, String guiPath) {
+    private void placeCategorySelectors(
+            Inventory inventory,
+            CategoryConfig currentCategory,
+            List<CategoryConfig> allCategories,
+            int actualSize,
+            String guiPath) {
         for (CategoryConfig category : allCategories) {
             if (category.iconDisabled()) {
                 continue;
@@ -427,7 +458,8 @@ public abstract class QueueSelectorGui extends GUI {
                 continue;
             }
 
-            GUIItem selectorIcon = selectorTemplate.cloneItem()
+            GUIItem selectorIcon = selectorTemplate
+                    .cloneItem()
                     .replace("%category%", category.displayName())
                     .replace("%category_ladders%", getCategoryLadderPreview(category))
                     .replace("%weight_class%", getWeightClass().getName());
@@ -601,9 +633,9 @@ public abstract class QueueSelectorGui extends GUI {
      */
     private void setStackAmount(ItemStack item, int amount) {
         if (item == null || amount <= 0) return;
-        
+
         item.setAmount(Math.min(amount, 64));
-        
+
         if (amount > 1) {
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
@@ -685,8 +717,10 @@ public abstract class QueueSelectorGui extends GUI {
 
     private List<CategoryConfig> loadCategories(String queuePath) {
         List<Integer> sharedLadderSlots = getConfiguredIntList(queuePath + ".LADDER-SLOTS");
-        ConfigurationSection categoriesSection = ConfigManager.getConfig().getConfigurationSection(queuePath + ".CATEGORIES");
-        ConfigurationSection selectorSection = ConfigManager.getConfig().getConfigurationSection(queuePath + ".CATEGORY-SELECTOR-SLOTS");
+        ConfigurationSection categoriesSection =
+                ConfigManager.getConfig().getConfigurationSection(queuePath + ".CATEGORIES");
+        ConfigurationSection selectorSection =
+                ConfigManager.getConfig().getConfigurationSection(queuePath + ".CATEGORY-SELECTOR-SLOTS");
 
         if (categoriesSection == null || selectorSection == null) {
             return Collections.emptyList();
@@ -725,8 +759,7 @@ public abstract class QueueSelectorGui extends GUI {
                     selectedIconMaterial,
                     ladders,
                     new ArrayList<>(ladderSlots),
-                    iconDisabled
-            ));
+                    iconDisabled));
         }
 
         return categories;
@@ -794,11 +827,15 @@ public abstract class QueueSelectorGui extends GUI {
         return candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
     }
 
-    private record CategoryConfig(String key, String displayName, int selectorSlot,
-                                  String iconMaterial, String selectedIconMaterial,
-                                  List<String> ladderNames, List<Integer> ladderSlots,
-                                  boolean iconDisabled) {
-    }
+    private record CategoryConfig(
+            String key,
+            String displayName,
+            int selectorSlot,
+            String iconMaterial,
+            String selectedIconMaterial,
+            List<String> ladderNames,
+            List<Integer> ladderSlots,
+            boolean iconDisabled) {}
     /**
      * Replaces %in_queue% and %in_fight% in a Component using Adventure's
      * text replacement API so colors and decorations (italic=false) are preserved.
@@ -806,15 +843,9 @@ public abstract class QueueSelectorGui extends GUI {
     private static net.kyori.adventure.text.Component replacePlaceholders(
             net.kyori.adventure.text.Component component, int inQueue, int inFight) {
         return component
-                .replaceText(b -> b.matchLiteral("%in_queue%")
-                        .replacement(net.kyori.adventure.text.Component.text(inQueue)))
-                .replaceText(b -> b.matchLiteral("%in_fight%")
-                        .replacement(net.kyori.adventure.text.Component.text(inFight)));
+                .replaceText(
+                        b -> b.matchLiteral("%in_queue%").replacement(net.kyori.adventure.text.Component.text(inQueue)))
+                .replaceText(b ->
+                        b.matchLiteral("%in_fight%").replacement(net.kyori.adventure.text.Component.text(inFight)));
     }
-
 }
-
-
-
-
-

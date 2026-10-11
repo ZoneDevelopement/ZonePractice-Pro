@@ -6,11 +6,10 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class SideBuildLimitArg {
 
@@ -23,36 +22,60 @@ public final class SideBuildLimitArg {
         }
 
         if (args.length != 4) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.COMMAND-HELP").replace("%label%", label).replace("%label2%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.COMMAND-HELP")
+                            .replace("%label%", label)
+                            .replace("%label2%", args[1]));
             return;
         }
 
         Arena arena = ArenaManager.getInstance().getNormalArena(args[2]);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.ARENA-NOT-EXISTS").replace("%arena%", args[2]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.ARENA-NOT-EXISTS")
+                            .replace("%arena%", args[2]));
             return;
         }
 
         if (arena.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.ARENA-ENABLED").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.ARENA-ENABLED")
+                            .replace("%arena%", arena.getName()));
             return;
         }
 
         if (!arena.isBuild()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.NOT-BUILD").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.NOT-BUILD")
+                            .replace("%arena%", arena.getName()));
             return;
         }
 
         int sideBuildLimit = Integer.parseInt(args[3]);
         if (sideBuildLimit < 0 || sideBuildLimit > 10) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.INVALID-NUMBER").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.INVALID-NUMBER")
+                            .replace("%arena%", arena.getName()));
             return;
         }
 
         arena.setSideBuildLimit(sideBuildLimit);
-        ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Main).update();
+        ArenaGUISetupManager.getInstance()
+                .getArenaSetupGUIs()
+                .get(arena)
+                .get(GUIType.Arena_Main)
+                .update();
 
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.SET-SIDEBUILDLIMIT").replace("%arena%", arena.getName()).replace("%sideBuildLimit%", args[3]));
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.SET-SIDEBUILDLIMIT")
+                        .replace("%arena%", arena.getName())
+                        .replace("%sideBuildLimit%", args[3]));
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
@@ -60,13 +83,11 @@ public final class SideBuildLimitArg {
         if (!player.hasPermission("zpp.setup")) return arguments;
 
         if (args.length == 3) {
-            for (Arena arena : ArenaManager.getInstance().getNormalArenas())
-                arguments.add(arena.getName());
+            for (Arena arena : ArenaManager.getInstance().getNormalArenas()) arguments.add(arena.getName());
 
             return StringUtil.copyPartialMatches(args[2], arguments, new ArrayList<>());
         }
 
         return arguments;
     }
-
 }

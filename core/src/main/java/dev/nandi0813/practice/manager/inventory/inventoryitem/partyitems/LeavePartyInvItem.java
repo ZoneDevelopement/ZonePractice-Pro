@@ -18,5 +18,4 @@ public class LeavePartyInvItem extends InvItem {
 
         party.removeMember(player, false);
     }
-
 }

@@ -8,11 +8,10 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class SpectateArg {
 
@@ -20,7 +19,9 @@ public final class SpectateArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.SPECTATE.HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("FFA.COMMAND.SPECTATE.HELP").replace("%label%", label));
             return;
         }
 
@@ -32,12 +33,16 @@ public final class SpectateArg {
 
         FFA ffa = ffaArena.getFfa();
         if (ffa == null || !ffa.isOpen()) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.SPECTATE.ARENA-CLOSED").replace("%arena%", ffaArena.getDisplayName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("FFA.COMMAND.SPECTATE.ARENA-CLOSED")
+                            .replace("%arena%", ffaArena.getDisplayName()));
             return;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.SPECTATE)) {
+        if (!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE)) {
             Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.SPECTATE.CANT-JOIN-FFA"));
             return;
         }
@@ -49,8 +54,8 @@ public final class SpectateArg {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         List<String> arguments = new ArrayList<>();
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.SPECTATE))
-            return arguments;
+        if (!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE)) return arguments;
 
         if (args.length == 2) {
             for (FFAArena ffaArena : ArenaManager.getInstance().getFFAArenas()) {
@@ -65,5 +70,4 @@ public final class SpectateArg {
 
         return arguments;
     }
-
 }

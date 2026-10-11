@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.util.cooldown;
 
 public enum CooldownObject {
-
     ENDER_PEARL,
     BRIDGE_ARROW,
     GOLDEN_APPLE,
@@ -17,5 +16,4 @@ public enum CooldownObject {
     SERVER_SETUP_SAVEALLDATA,
     PUBLIC_PARTY_CHANGE,
     BROADCAST_PARTY_CHANGE,
-
 }

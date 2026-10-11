@@ -18,5 +18,4 @@ public final class SoftDependUtil {
             isPAPI_ENABLED = true;
         }
     }
-
 }

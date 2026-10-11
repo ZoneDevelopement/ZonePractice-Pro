@@ -17,13 +17,12 @@ import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.PermanentConfig;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 @Getter
 public abstract class DuelEvent extends Event {
@@ -34,6 +33,7 @@ public abstract class DuelEvent extends Event {
     private final List<DuelFight> fights = new ArrayList<>();
     private final Map<Player, Player> duelList = new HashMap<>();
     private final Map<Player, Player> spectating = new HashMap<>();
+
     @Setter
     private int round;
 
@@ -52,14 +52,16 @@ public abstract class DuelEvent extends Event {
 
     protected void startNextRound() {
         if (this.round != 0) {
-            this.fightChange.rollback(PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
+            this.fightChange.rollback(
+                    PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
         }
 
         this.round++;
 
-        this.getNextFights(leftPlayer ->
-        {
-            sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".ROUND-DRAWN").replace("%round%", String.valueOf(round)), true);
+        this.getNextFights(leftPlayer -> {
+            sendMessage(
+                    LanguageManager.getString(LANGUAGE_PATH + ".ROUND-DRAWN").replace("%round%", String.valueOf(round)),
+                    true);
 
             for (DuelFight fight : fights) {
                 Player player1 = fight.getPlayers().get(0);
@@ -71,8 +73,7 @@ public abstract class DuelEvent extends Event {
                         PlayerHider.getInstance().hidePlayer(player2, eventPlayer);
                     }
 
-                    if (eventPlayer != leftPlayer)
-                        PlayerUtil.setFightPlayer(eventPlayer);
+                    if (eventPlayer != leftPlayer) PlayerUtil.setFightPlayer(eventPlayer);
                 }
 
                 PlayerHider.getInstance().showPlayer(player1, player2);
@@ -84,7 +85,10 @@ public abstract class DuelEvent extends Event {
 
             Set<Player> spectatorsToRefresh = new LinkedHashSet<>(this.getSpectators());
             if (leftPlayer != null) {
-                this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".PLAYER-OUT-OF-ROUND").replace("%player%", leftPlayer.getName()), true);
+                this.sendMessage(
+                        LanguageManager.getString(LANGUAGE_PATH + ".PLAYER-OUT-OF-ROUND")
+                                .replace("%player%", leftPlayer.getName()),
+                        true);
                 spectatorsToRefresh.add(leftPlayer);
             }
 
@@ -120,15 +124,21 @@ public abstract class DuelEvent extends Event {
             this.getDurationRunnable().begin();
             this.status = EventStatus.LIVE;
         } else {
-            int titleCountdownFrom = dev.nandi0813.practice.manager.backend.ConfigManager.getInt("MATCH-SETTINGS.TITLE.START-COUNTDOWN-FROM", 5);
+            int titleCountdownFrom = dev.nandi0813.practice.manager.backend.ConfigManager.getInt(
+                    "MATCH-SETTINGS.TITLE.START-COUNTDOWN-FROM", 5);
             if (seconds <= titleCountdownFrom) {
                 this.sendEventStartCountdownTitle(seconds);
             }
 
             if (seconds <= 5) {
-                this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".ROUND-STARTING")
+                this.sendMessage(
+                        LanguageManager.getString(LANGUAGE_PATH + ".ROUND-STARTING")
                                 .replace("%seconds%", String.valueOf(seconds))
-                                .replace("%secondName%", (seconds == 1 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC"))),
+                                .replace(
+                                        "%secondName%",
+                                        (seconds == 1
+                                                ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                                : LanguageManager.getString("SECOND-NAME.1<SEC"))),
                         true);
 
                 SoundEffect sound = SoundManager.getInstance().getSound(SoundType.EVENT_START_COUNTDOWN);
@@ -140,7 +150,8 @@ public abstract class DuelEvent extends Event {
     }
 
     private void sendEventStartCountdownTitle(int seconds) {
-        String countdownTitle = LanguageManager.getString("MATCH.START-TITLES.COUNTDOWN").replace("%remaining%", String.valueOf(seconds));
+        String countdownTitle = LanguageManager.getString("MATCH.START-TITLES.COUNTDOWN")
+                .replace("%remaining%", String.valueOf(seconds));
         for (Player recipient : this.getTitleRecipients()) {
             EventManager.getInstance().sendRawEventTitle(recipient, countdownTitle, "");
         }
@@ -169,14 +180,18 @@ public abstract class DuelEvent extends Event {
 
             if (!this.status.equals(EventStatus.END)) {
                 List<DuelFight> fights = new ArrayList<>(this.fights);
-                for (DuelFight fight : fights)
-                    fight.endFight(null);
+                for (DuelFight fight : fights) fight.endFight(null);
             }
         } else {
             if (seconds <= 5 || seconds == 30 || seconds == 60)
-                sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".ROUND-ENDING")
+                sendMessage(
+                        LanguageManager.getString(LANGUAGE_PATH + ".ROUND-ENDING")
                                 .replace("%seconds%", String.valueOf(seconds))
-                                .replace("%secondName%", (seconds == 1 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC"))),
+                                .replace(
+                                        "%secondName%",
+                                        (seconds == 1
+                                                ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                                : LanguageManager.getString("SECOND-NAME.1<SEC"))),
                         true);
 
             durationRunnable.decreaseTime();
@@ -225,13 +240,14 @@ public abstract class DuelEvent extends Event {
 
         if (this.winner != null) {
 
-            this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".WON-EVENT").replace("%winner%", this.winner.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString(LANGUAGE_PATH + ".WON-EVENT").replace("%winner%", this.winner.getName()),
+                    true);
 
             for (String cmd : this.eventData.getType().getWinnerCMD()) {
                 ServerManager.runConsoleCommand(cmd.replace("%player%", this.winner.getName()));
             }
-        } else
-            this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".NO-WINNER"), true);
+        } else this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".NO-WINNER"), true);
     }
 
     @Override
@@ -240,16 +256,12 @@ public abstract class DuelEvent extends Event {
     }
 
     public boolean isInFight(Player player) {
-        for (DuelFight fight : fights)
-            if (fight.getPlayers().contains(player))
-                return true;
+        for (DuelFight fight : fights) if (fight.getPlayers().contains(player)) return true;
         return false;
     }
 
     public DuelFight getFight(Player player) {
-        for (DuelFight fight : fights)
-            if (fight.getPlayers().contains(player))
-                return fight;
+        for (DuelFight fight : fights) if (fight.getPlayers().contains(player)) return fight;
         return null;
     }
 
@@ -267,14 +279,12 @@ public abstract class DuelEvent extends Event {
         duelList.clear();
         Collections.shuffle(players);
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             for (Player player : players) {
                 if (!isInFight(player)) {
                     List<Player> notInFight = new ArrayList<>();
                     for (Player enemy : players) {
-                        if (player != enemy && !isInFight(enemy))
-                            notInFight.add(enemy);
+                        if (player != enemy && !isInFight(enemy)) notInFight.add(enemy);
                     }
 
                     if (notInFight.isEmpty()) {
@@ -356,7 +366,10 @@ public abstract class DuelEvent extends Event {
             EventUtil.setEventSpectatorInventory(spectator);
 
             if (message && !this.status.equals(EventStatus.END)) {
-                sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".STARTED-SPECTATING").replace("%spectator%", spectator.getName()), true);
+                sendMessage(
+                        LanguageManager.getString(LANGUAGE_PATH + ".STARTED-SPECTATING")
+                                .replace("%spectator%", spectator.getName()),
+                        true);
             }
         }
 
@@ -365,8 +378,7 @@ public abstract class DuelEvent extends Event {
 
             if (fight.getPlayers().contains(eventPlayer))
                 PlayerHider.getInstance().showPlayer(spectator, eventPlayer);
-            else
-                PlayerHider.getInstance().hidePlayer(spectator, eventPlayer);
+            else PlayerHider.getInstance().hidePlayer(spectator, eventPlayer);
         }
     }
 
@@ -404,5 +416,4 @@ public abstract class DuelEvent extends Event {
 
         return this.durationRunnable;
     }
-
 }

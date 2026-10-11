@@ -8,12 +8,11 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class ResetArg {
 
@@ -26,18 +25,30 @@ public final class ResetArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
-        Profile target = ProfileManager.getInstance().getProfile(ServerManager.getInstance().resolvePlayer(args[1]));
+        Profile target = ProfileManager.getInstance()
+                .getProfile(ServerManager.getInstance().resolvePlayer(args[1]));
         if (target == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OFFLINE").replace("%target%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OFFLINE")
+                            .replace("%target%", args[1]));
             return;
         }
 
-        if (player != target.getPlayer() && target.getPlayer().isOp() && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-FULL-RESET")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OP").replace("%target%", target.getPlayer().getName()));
+        if (player != target.getPlayer()
+                && target.getPlayer().isOp()
+                && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-FULL-RESET")) {
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OP")
+                            .replace("%target%", target.getPlayer().getName()));
             return;
         }
 
@@ -52,18 +63,24 @@ public final class ResetArg {
         }
         target.getStats().setExperience(0);
 
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER").replace("%target%", target.getPlayer().getName()));
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER")
+                        .replace("%target%", target.getPlayer().getName()));
     }
 
     public static void run(String label, String[] args) {
         if (args.length != 2) {
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP").replace("%label%", label));
+            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP")
+                    .replace("%label%", label));
             return;
         }
 
-        Profile target = ProfileManager.getInstance().getProfile(ServerManager.getInstance().resolvePlayer(args[1]));
+        Profile target = ProfileManager.getInstance()
+                .getProfile(ServerManager.getInstance().resolvePlayer(args[1]));
         if (target == null) {
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OFFLINE").replace("%target%", args[1]));
+            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OFFLINE")
+                    .replace("%target%", args[1]));
             return;
         }
 
@@ -76,7 +93,8 @@ public final class ResetArg {
         }
         target.getStats().setExperience(0);
 
-        Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER").replace("%target%", target.getPlayer().getName()));
+        Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER")
+                .replace("%target%", target.getPlayer().getName()));
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
@@ -85,13 +103,11 @@ public final class ResetArg {
         if (!player.hasPermission("zpp.practice.reset")) return arguments;
 
         if (args.length == 2) {
-            for (Player online : Bukkit.getOnlinePlayers())
-                arguments.add(online.getName());
+            for (Player online : Bukkit.getOnlinePlayers()) arguments.add(online.getName());
 
             return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
         }
 
         return arguments;
     }
-
 }

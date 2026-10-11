@@ -5,6 +5,4 @@ public interface TempBuildReturnDelay {
     int getTempBuildReturnDelaySeconds();
 
     void setTempBuildReturnDelaySeconds(int delaySeconds);
-
 }
-

@@ -25,5 +25,4 @@ public class Sumo extends DuelEvent {
 
         this.getEventData().getKitData().loadKitData(player, true);
     }
-
 }

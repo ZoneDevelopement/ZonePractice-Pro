@@ -16,5 +16,4 @@ public class StaffMode extends InvItem {
         ProfileManager.getInstance().getProfile(player).setStaffMode(true);
         InventoryManager.getInstance().setLobbyInventory(player, false);
     }
-
 }

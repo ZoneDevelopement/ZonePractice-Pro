@@ -11,6 +11,10 @@ import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -18,19 +22,18 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 public class MaterialSelectionGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
-    
-    private static final int INVENTORY_ROWS = GUIFile.getConfig().getInt("GUIS.COSMETICS.MATERIAL-SELECTION.INVENTORY-ROWS", 5);
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+
+    private static final int INVENTORY_ROWS =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.MATERIAL-SELECTION.INVENTORY-ROWS", 5);
     private static final int BACK_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.MATERIAL-SELECTION.BACK-SLOT", 36);
-    private static final int START_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.MATERIAL-SELECTION.START-SLOT", 10);
+    private static final int START_SLOT =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.MATERIAL-SELECTION.START-SLOT", 10);
 
     private final Profile profile;
     private final ArmorSlot armorSlot;
@@ -42,8 +45,9 @@ public class MaterialSelectionGui extends GUI {
         this.profile = profile;
         this.armorSlot = armorSlot;
         this.backToGui = backToGui;
-        String title = GUIFile.getConfig().getString("GUIS.COSMETICS.MATERIAL-SELECTION.INVENTORY-TITLE", "<dark_gray>Select Material - %armor%")
-            .replace("%armor%", armorSlot.getDisplayName());
+        String title = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.MATERIAL-SELECTION.INVENTORY-TITLE", "<dark_gray>Select Material - %armor%")
+                .replace("%armor%", armorSlot.getDisplayName());
         this.gui.put(1, InventoryUtil.createInventory(title, INVENTORY_ROWS));
         build();
     }
@@ -108,14 +112,20 @@ public class MaterialSelectionGui extends GUI {
 
         ArmorTrimTier tier = profile.getCosmeticsData().getActiveTier();
         if (!player.hasPermission(tier.getPermissionNode())) {
-            String tierPermDeniedMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.TIER-PERMISSION-DENIED-MESSAGE", "<red>You do not have permission for this armor tier.");
+            String tierPermDeniedMessage = GUIFile.getConfig()
+                    .getString(
+                            "GUIS.COSMETICS.TIER-PERMISSION-DENIED-MESSAGE",
+                            "<red>You do not have permission for this armor tier.");
             Common.sendMMMessage(player, tierPermDeniedMessage);
             return;
         }
 
         String permissionNode = "zpp.cosmetics.armortrim.material." + CosmeticsPermissionManager.getTrimId(material);
         if (!player.hasPermission(permissionNode)) {
-            String permDeniedMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.MATERIAL-PERMISSION-DENIED-MESSAGE", "<red>You do not have permission to use this trim material.");
+            String permDeniedMessage = GUIFile.getConfig()
+                    .getString(
+                            "GUIS.COSMETICS.MATERIAL-PERMISSION-DENIED-MESSAGE",
+                            "<red>You do not have permission to use this trim material.");
             Common.sendMMMessage(player, permDeniedMessage);
             return;
         }
@@ -135,18 +145,19 @@ public class MaterialSelectionGui extends GUI {
                 && CosmeticsPermissionManager.getTrimId(activeMaterial).equalsIgnoreCase(materialId);
 
         GUIItem item = new GUIItem(resolveIcon(materialId));
-        
-        String itemName = GUIFile.getConfig().getString("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ITEM.NAME", "<gold>%material_name% Material")
-            .replace("%material_name%", StringUtil.getNormalizedName(materialId));
+
+        String itemName = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ITEM.NAME", "<gold>%material_name% Material")
+                .replace("%material_name%", StringUtil.getNormalizedName(materialId));
         item.setName(itemName);
 
-        List<String> configLore = GUIFile.getConfig().getStringList("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ITEM.LORE");
+        List<String> configLore =
+                GUIFile.getConfig().getStringList("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ITEM.LORE");
         List<String> lore = new ArrayList<>();
         for (String loreLine : configLore) {
-            lore.add(loreLine
-                .replace("%state%", active ? "<green>Active" : "<red>Inactive")
-                .replace("%access%", hasPermission ? "<green>Unlocked" : "<red>Locked")
-                .replace("%permission%", permissionNode));
+            lore.add(loreLine.replace("%state%", active ? "<green>Active" : "<red>Inactive")
+                    .replace("%access%", hasPermission ? "<green>Unlocked" : "<red>Locked")
+                    .replace("%permission%", permissionNode));
         }
         item.setLore(lore);
         item.setGlowing(active);
@@ -156,7 +167,8 @@ public class MaterialSelectionGui extends GUI {
 
     private Material resolveIcon(String materialId) {
         // Check if material icon is configured
-        String configuredMaterial = GUIFile.getConfig().getString("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ICONS." + materialId.toUpperCase(), null);
+        String configuredMaterial = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ICONS." + materialId.toUpperCase(), null);
         if (configuredMaterial != null) {
             try {
                 return Material.valueOf(configuredMaterial);
@@ -164,7 +176,7 @@ public class MaterialSelectionGui extends GUI {
                 // Fall through to default resolution
             }
         }
-        
+
         // Default resolution logic
         return switch (materialId) {
             case "lapis" -> Material.LAPIS_LAZULI;
@@ -188,8 +200,3 @@ public class MaterialSelectionGui extends GUI {
         }
     }
 }
-
-
-
-
-

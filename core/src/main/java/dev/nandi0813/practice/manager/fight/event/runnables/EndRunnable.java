@@ -29,9 +29,10 @@ public class EndRunnable extends Runnable {
         this.cancel();
 
         this.event.removeAll();
-        this.event.getFightChange().rollback(PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
+        this.event
+                .getFightChange()
+                .rollback(PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
 
         EventManager.getInstance().getEvents().remove(event);
     }
-
 }

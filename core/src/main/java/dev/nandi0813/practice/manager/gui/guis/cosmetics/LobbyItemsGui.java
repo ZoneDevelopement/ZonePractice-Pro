@@ -11,20 +11,21 @@ import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManag
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-
 public class LobbyItemsGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK_ITEM =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
 
     private static final int ROWS = 3;
     private static final int BACK_SLOT = 18;
@@ -89,10 +90,10 @@ public class LobbyItemsGui extends GUI {
         }
 
         if (!CosmeticsPermissionManager.hasLobbyItemPermission(player, clicked)) {
-            String noPerm = GUIFile.getConfig().getString(
-                    "GUIS.COSMETICS.LOBBY-ITEMS.NO-PERMISSION-MESSAGE",
-                    "<red>You don't have permission for this lobby cosmetic item!"
-            );
+            String noPerm = GUIFile.getConfig()
+                    .getString(
+                            "GUIS.COSMETICS.LOBBY-ITEMS.NO-PERMISSION-MESSAGE",
+                            "<red>You don't have permission for this lobby cosmetic item!");
             Common.sendMMMessage(player, noPerm);
             return;
         }
@@ -115,7 +116,8 @@ public class LobbyItemsGui extends GUI {
         return null;
     }
 
-    private ItemStack buildOptionItem(CosmeticsData.LobbyItemType type, CosmeticsData.LobbyItemType selected, Player player) {
+    private ItemStack buildOptionItem(
+            CosmeticsData.LobbyItemType type, CosmeticsData.LobbyItemType selected, Player player) {
         boolean unlocked = player != null && CosmeticsPermissionManager.hasLobbyItemPermission(player, type);
         boolean active = type == selected;
 
@@ -125,20 +127,14 @@ public class LobbyItemsGui extends GUI {
 
         List<String> lore = GUIFile.getConfig().getStringList(basePath + ".LORE");
         if (lore.isEmpty()) {
-            lore = new ArrayList<>(List.of(
-                    "",
-                    "<gray>Status: %status%",
-                    "<gray>Required: <white>%permission%",
-                    ""
-            ));
+            lore = new ArrayList<>(List.of("", "<gray>Status: %status%", "<gray>Required: <white>%permission%", ""));
         } else {
             lore = new ArrayList<>(lore);
         }
 
         String status = active ? "<green>Selected" : (unlocked ? "<yellow>Unlocked" : "<red>Locked");
         String permission = type == CosmeticsData.LobbyItemType.NONE ? "none" : type.getPermissionNode();
-        lore.replaceAll(line -> line
-                .replace("%status%", status)
+        lore.replaceAll(line -> line.replace("%status%", status)
                 .replace("%permission%", permission)
                 .replace("%type%", formatName(type)));
 
@@ -179,5 +175,3 @@ public class LobbyItemsGui extends GUI {
         return Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 }
-
-

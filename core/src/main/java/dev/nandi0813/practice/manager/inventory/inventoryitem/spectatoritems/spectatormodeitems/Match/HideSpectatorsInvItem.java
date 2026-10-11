@@ -17,7 +17,9 @@ import org.bukkit.entity.Player;
 public class HideSpectatorsInvItem extends InvItem {
 
     public HideSpectatorsInvItem() {
-        super(getItemStack("SPECTATOR.MATCH.NORMAL.HIDE-SPECTATORS.ITEM"), getInt("SPECTATOR.MATCH.NORMAL.HIDE-SPECTATORS.SLOT"));
+        super(
+                getItemStack("SPECTATOR.MATCH.NORMAL.HIDE-SPECTATORS.ITEM"),
+                getInt("SPECTATOR.MATCH.NORMAL.HIDE-SPECTATORS.SLOT"));
     }
 
     @Override
@@ -27,11 +29,19 @@ public class HideSpectatorsInvItem extends InvItem {
             return;
         }
 
-        if (!player.hasPermission("zpp.bypass.cooldown") && PlayerCooldown.isActive(player, CooldownObject.SPECTATOR_VANISH)) {
-            Common.sendMMMessage(player, StringUtil.replaceSecondString(LanguageManager.getString("SPECTATE.VANISH-COOLDOWN"), PlayerCooldown.getLeftInDouble(player, CooldownObject.SPECTATOR_VANISH)));
+        if (!player.hasPermission("zpp.bypass.cooldown")
+                && PlayerCooldown.isActive(player, CooldownObject.SPECTATOR_VANISH)) {
+            Common.sendMMMessage(
+                    player,
+                    StringUtil.replaceSecondString(
+                            LanguageManager.getString("SPECTATE.VANISH-COOLDOWN"),
+                            PlayerCooldown.getLeftInDouble(player, CooldownObject.SPECTATOR_VANISH)));
             return;
         } else
-            PlayerCooldown.addCooldown(player, CooldownObject.SPECTATOR_VANISH, ConfigManager.getInt("SPECTATOR-SETTINGS.VANISH-COOLDOWN"));
+            PlayerCooldown.addCooldown(
+                    player,
+                    CooldownObject.SPECTATOR_VANISH,
+                    ConfigManager.getInt("SPECTATOR-SETTINGS.VANISH-COOLDOWN"));
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 

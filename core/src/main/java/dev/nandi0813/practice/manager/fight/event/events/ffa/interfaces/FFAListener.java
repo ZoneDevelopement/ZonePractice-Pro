@@ -18,5 +18,4 @@ public abstract class FFAListener extends EventListenerInterface {
     public void onInventoryClick(Event event, InventoryClickEvent e) {
         // Default: no action needed
     }
-
 }

@@ -14,8 +14,10 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class BroadcastTask extends BukkitRunnable {
 
     private final Party party;
+
     @Getter
     private boolean running = false;
+
     @Getter
     private int count;
 
@@ -28,7 +30,8 @@ public class BroadcastTask extends BukkitRunnable {
         running = true;
         party.setBroadcastParty(true);
 
-        this.runTaskTimerAsynchronously(ZonePractice.getInstance(), 0, ConfigManager.getInt("PARTY.PUBLIC-BROADCAST-TIME") * 20L);
+        this.runTaskTimerAsynchronously(
+                ZonePractice.getInstance(), 0, ConfigManager.getInt("PARTY.PUBLIC-BROADCAST-TIME") * 20L);
     }
 
     @Override
@@ -49,7 +52,8 @@ public class BroadcastTask extends BukkitRunnable {
             return;
         }
 
-        String broadcastMSG = LanguageManager.getString("PARTY.BROADCAST-MSG").replace("%player%", party.getLeader().getName());
+        String broadcastMSG = LanguageManager.getString("PARTY.BROADCAST-MSG")
+                .replace("%player%", party.getLeader().getName());
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             Profile profile = ProfileManager.getInstance().getProfile(online);
@@ -62,13 +66,13 @@ public class BroadcastTask extends BukkitRunnable {
 
             Party playerParty = PartyManager.getInstance().getParty(online);
 
-            if (playerParty != null && playerParty.equals(party) && !playerParty.getLeader().equals(online))
-                return;
+            if (playerParty != null
+                    && playerParty.equals(party)
+                    && !playerParty.getLeader().equals(online)) return;
 
             Common.sendMMMessage(online, broadcastMSG);
         }
 
         count++;
     }
-
 }

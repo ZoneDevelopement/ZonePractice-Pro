@@ -6,6 +6,10 @@ import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -14,11 +18,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
 
 public final class InventoryCosmeticService {
 
@@ -29,7 +28,8 @@ public final class InventoryCosmeticService {
             return;
         }
 
-        Profile profile = dev.nandi0813.practice.manager.profile.ProfileManager.getInstance().getProfile(player);
+        Profile profile = dev.nandi0813.practice.manager.profile.ProfileManager.getInstance()
+                .getProfile(player);
         if (profile == null || profile.getCosmeticsData() == null) {
             clearLobbyCosmeticItems(player);
             return;
@@ -37,7 +37,9 @@ public final class InventoryCosmeticService {
 
         if (shouldRenderLobbyCosmetics(profile)) {
             CosmeticsData.LobbyItemType type = profile.getCosmeticsData().getLobbyItemType();
-            if (type == null || type == CosmeticsData.LobbyItemType.NONE || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
+            if (type == null
+                    || type == CosmeticsData.LobbyItemType.NONE
+                    || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
                 clearLobbyCosmeticItems(player);
                 return;
             }
@@ -71,7 +73,8 @@ public final class InventoryCosmeticService {
         }
 
         ItemMeta meta = itemStack.getItemMeta();
-        return meta.getPersistentDataContainer().has(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE);
+        return meta.getPersistentDataContainer()
+                .has(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE);
     }
 
     public CosmeticsData.LobbyItemType getLobbyCosmeticType(ItemStack itemStack) {
@@ -80,7 +83,8 @@ public final class InventoryCosmeticService {
         }
 
         ItemMeta meta = itemStack.getItemMeta();
-        String typeName = meta.getPersistentDataContainer().get(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING);
+        String typeName = meta.getPersistentDataContainer()
+                .get(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING);
         if (typeName == null || typeName.isBlank()) {
             return CosmeticsData.LobbyItemType.NONE;
         }
@@ -215,8 +219,9 @@ public final class InventoryCosmeticService {
     }
 
     private void tagAsLobbyCosmetic(ItemMeta meta, CosmeticsData.LobbyItemType type) {
-        meta.getPersistentDataContainer().set(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE, (byte) 1);
-        meta.getPersistentDataContainer().set(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING, type.name());
+        meta.getPersistentDataContainer()
+                .set(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE, (byte) 1);
+        meta.getPersistentDataContainer()
+                .set(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING, type.name());
     }
 }
-

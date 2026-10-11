@@ -7,15 +7,14 @@ import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 public abstract class BasicArena {
@@ -24,25 +23,31 @@ public abstract class BasicArena {
 
     @Setter
     protected Location corner1;
+
     @Setter
     protected Location corner2;
+
     @Setter
     protected Cuboid cuboid;
 
     @Setter
     protected Location position1;
+
     @Setter
     protected Location position2;
+
     @Setter
     protected List<Location> ffaPositions = new ArrayList<>();
 
     @Setter
     protected boolean buildMax = false;
+
     @Setter
     protected int buildMaxValue = ConfigManager.getInt("MATCH-SETTINGS.BUILD-LIMIT-DEFAULT");
 
     @Setter
     protected boolean deadZone = false;
+
     @Setter
     protected int deadZoneValue = 0;
 
@@ -100,5 +105,4 @@ public abstract class BasicArena {
             });
         }
     }
-
 }

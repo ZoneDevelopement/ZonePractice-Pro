@@ -27,16 +27,13 @@ public abstract class Runnable extends BukkitRunnable {
     }
 
     public boolean begin() {
-        if (this.hasRun)
-            return false;
+        if (this.hasRun) return false;
 
         this.running = true;
         this.hasRun = true;
 
-        if (async)
-            this.runTaskTimerAsynchronously(ZonePractice.getInstance(), delay, period);
-        else
-            this.runTaskTimer(ZonePractice.getInstance(), delay, period);
+        if (async) this.runTaskTimerAsynchronously(ZonePractice.getInstance(), delay, period);
+        else this.runTaskTimer(ZonePractice.getInstance(), delay, period);
 
         return true;
     }
@@ -54,5 +51,4 @@ public abstract class Runnable extends BukkitRunnable {
     public String getFormattedTime() {
         return StringUtil.formatMillisecondsToMinutes(seconds * 1000L);
     }
-
 }

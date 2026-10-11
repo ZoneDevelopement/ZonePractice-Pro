@@ -4,11 +4,10 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.deatheffect.DeathEffect;
+import java.util.EnumSet;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
-
-import java.util.EnumSet;
 
 public enum CosmeticsPermissionSanitizer {
     ;
@@ -20,12 +19,8 @@ public enum CosmeticsPermissionSanitizer {
 
         boolean changed = false;
 
-        EnumSet<ArmorSlot> supportedSlots = EnumSet.of(
-                ArmorSlot.HELMET,
-                ArmorSlot.CHESTPLATE,
-                ArmorSlot.LEGGINGS,
-                ArmorSlot.BOOTS
-        );
+        EnumSet<ArmorSlot> supportedSlots =
+                EnumSet.of(ArmorSlot.HELMET, ArmorSlot.CHESTPLATE, ArmorSlot.LEGGINGS, ArmorSlot.BOOTS);
 
         for (ArmorTrimTier tier : ArmorTrimTier.values()) {
             boolean hasTierPermission = CosmeticsPermissionManager.hasBasePermission(player, tier);
@@ -112,7 +107,5 @@ public enum CosmeticsPermissionSanitizer {
         if (changed) {
             profile.save();
         }
-
     }
 }
-

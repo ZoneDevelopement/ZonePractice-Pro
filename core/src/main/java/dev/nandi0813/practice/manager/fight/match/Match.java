@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.fight.match;
 
+import static dev.nandi0813.practice.manager.fight.util.PlayerUtil.isPlayerStuck;
+
 import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.api.Event.Spectate.End.MatchSpectateEndEvent;
@@ -40,7 +42,7 @@ import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
-import static dev.nandi0813.practice.manager.fight.util.PlayerUtil.isPlayerStuck;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -51,8 +53,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.*;
 
 @Getter
 public abstract class Match extends BukkitRunnable implements Spectatable, dev.nandi0813.api.Interface.Match {
@@ -84,6 +84,7 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     // Spectator variables
     @Setter
     private boolean allowSpectators = true;
+
     protected final List<Player> spectators = new ArrayList<>(); // List of the spectators
 
     // Fight change
@@ -107,7 +108,8 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
         if (resolvedArena == null) {
             String ladderName = ladder != null ? ladder.getName() : "unknown";
             String arenaName = arena != null ? arena.getName() : "null";
-            throw new IllegalStateException("Cannot create match without available arena (ladder=" + ladderName + ", arena=" + arenaName + ")");
+            throw new IllegalStateException(
+                    "Cannot create match without available arena (ladder=" + ladderName + ", arena=" + arenaName + ")");
         }
 
         this.arena = resolvedArena;
@@ -121,9 +123,9 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
         this.fightChange = new FightChangeOptimized(this);
 
         if (arena.getSideBuildLimit() > 0)
-            this.sideBuildLimit = MatchUtil.getSideBuildLimitCube(this.arena.getCuboid().clone(), arena.getSideBuildLimit());
-        else
-            this.sideBuildLimit = null;
+            this.sideBuildLimit =
+                    MatchUtil.getSideBuildLimitCube(this.arena.getCuboid().clone(), arena.getSideBuildLimit());
+        else this.sideBuildLimit = null;
     }
 
     public void startMatch() {
@@ -178,8 +180,7 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
                     if (!(entity instanceof Player)) {
                         if (fightChange.containsEntity(entity))
                             ZonePractice.getEntityHider().showEntity(player, entity);
-                        else
-                            ZonePractice.getEntityHider().hideEntity(player, entity);
+                        else ZonePractice.getEntityHider().hideEntity(player, entity);
                     }
                 }
             }
@@ -243,8 +244,7 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     }
 
     public void killPlayer(Player player, Player killer, String deathMessage) {
-        if (this.getCurrentStat(player).isSet())
-            return;
+        if (this.getCurrentStat(player).isSet()) return;
 
         boolean voidDeath = isVoidDeathMessage(deathMessage);
 
@@ -252,7 +252,9 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
         // check whether a recent attacker should be credited instead.
         if (killer == null) {
             Player lastAttacker = getLastAttacker(player);
-            if (lastAttacker != null && !lastAttacker.equals(player) && deathMessage != null
+            if (lastAttacker != null
+                    && !lastAttacker.equals(player)
+                    && deathMessage != null
                     && deathMessage.equals(dev.nandi0813.practice.manager.fight.util.DeathCause.VOID.getMessage())) {
                 killer = lastAttacker;
                 voidDeath = true;
@@ -264,7 +266,10 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
 
         lastDeathWasVoid.put(player.getUniqueId(), voidDeath);
 
-        deathMessage = TeamUtil.replaceTeamNames((deathMessage != null ? deathMessage : ""), player, this instanceof Team team ? team.getTeam(player) : TeamEnum.FFA);
+        deathMessage = TeamUtil.replaceTeamNames(
+                (deathMessage != null ? deathMessage : ""),
+                player,
+                this instanceof Team team ? team.getTeam(player) : TeamEnum.FFA);
         matchPlayers.get(player).die(deathMessage, this.getCurrentStat(player));
 
         if (ladder instanceof NormalLadder) {
@@ -309,11 +314,9 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
 
         Bukkit.getPluginManager().callEvent(new MatchEndEvent(this));
 
-        for (Player player : new ArrayList<>(players))
-            removePlayer(player, false);
+        for (Player player : new ArrayList<>(players)) removePlayer(player, false);
 
-        for (Player spectator : new ArrayList<>(spectators))
-            removeSpectator(spectator);
+        for (Player spectator : new ArrayList<>(spectators)) removeSpectator(spectator);
 
         // Reset the arena and only make it reusable after rollback completes.
         // Also defer live-match removal to the rollback callback so block event listeners
@@ -341,8 +344,9 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     public Statistic getCurrentStat(Player player) {
         Round currentRound = this.getCurrentRound();
         if (currentRound == null) return null;
-        return currentRound.getStatistics().getOrDefault(
-                ProfileManager.getInstance().getUuids().get(player), null);
+        return currentRound
+                .getStatistics()
+                .getOrDefault(ProfileManager.getInstance().getUuids().get(player), null);
     }
 
     /*
@@ -432,7 +436,9 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
         this.addPlayerToBelowName(player);
 
         if (message) {
-            sendMessage(LanguageManager.getString("SPECTATE.MATCH.SPECTATE-START").replace("%player%", player.getName()), true);
+            sendMessage(
+                    LanguageManager.getString("SPECTATE.MATCH.SPECTATE-START").replace("%player%", player.getName()),
+                    true);
         }
 
         entityVanish(player);
@@ -501,8 +507,7 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     }
 
     public void addEntityChange(@NotNull List<Entity> entities) {
-        for (Entity entity : entities)
-            addEntityChange(entity);
+        for (Entity entity : entities) addEntityChange(entity);
     }
 
     /**
@@ -531,7 +536,7 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
         }
 
         if (this.isBuild()) {
-             // Inform everyone that they must wait for the arena to regenerate.
+            // Inform everyone that they must wait for the arena to regenerate.
             sendMessage(LanguageManager.getString("MATCH.ARENA-ROLLING-BACK"), true);
         }
 
@@ -547,10 +552,19 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
         };
 
         if (ZonePractice.getInstance().isEnabled()) {
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                    fightChange.rollback(PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS, PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES, onRollbackComplete), 2L);
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> fightChange.rollback(
+                                    PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
+                                    PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,
+                                    onRollbackComplete),
+                            2L);
         } else {
-            fightChange.rollback(PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS, PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES, onRollbackComplete);
+            fightChange.rollback(
+                    PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
+                    PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,
+                    onRollbackComplete);
         }
     }
 
@@ -634,7 +648,11 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
                 .setMaterial(ladder.getIcon().getType())
                 .setDamage(Common.getItemDamage(ladder.getIcon()))
                 .replace("%match_id%", id)
-                .replace("%weight_class%", ((this instanceof Duel && ((Duel) this).isRanked()) ? WeightClass.RANKED.getName() : WeightClass.UNRANKED.getName()))
+                .replace(
+                        "%weight_class%",
+                        ((this instanceof Duel && ((Duel) this).isRanked())
+                                ? WeightClass.RANKED.getName()
+                                : WeightClass.UNRANKED.getName()))
                 .replace("%match_type%", type.getName(false))
                 .replace("%ladder%", ladder.getDisplayName())
                 .replace("%arena%", arena.getDisplayName())
@@ -654,5 +672,4 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     public Cuboid getCuboid() {
         return arena != null ? arena.getCuboid() : null;
     }
-
 }

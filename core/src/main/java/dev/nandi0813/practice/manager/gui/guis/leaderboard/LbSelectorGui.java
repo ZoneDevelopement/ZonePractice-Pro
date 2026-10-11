@@ -22,10 +22,12 @@ import org.bukkit.inventory.ItemStack;
 
 public class LbSelectorGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.FILLER-ITEM").get();
 
     @Getter
     private static LbEloGui sharedLbEloGui;
+
     @Getter
     private static LbWinGui sharedLbWinGui;
 
@@ -66,14 +68,19 @@ public class LbSelectorGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             inventory.setItem(13, LbGuiUtil.createProfileStatItem(profile, opener));
-            inventory.setItem(20, GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.ELO-LEADERBOARD").get());
+            inventory.setItem(
+                    20,
+                    GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.ELO-LEADERBOARD")
+                            .get());
             inventory.setItem(22, getDivisionItem(profile));
-            inventory.setItem(24, GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.TOP-WIN-LEADERBOARD").get());
+            inventory.setItem(
+                    24,
+                    GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.TOP-WIN-LEADERBOARD")
+                            .get());
 
             updatePlayers();
         });
@@ -110,19 +117,21 @@ public class LbSelectorGui extends GUI {
         if (nextDivision != null) {
             guiItem = GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.VIEW-DIVISIONS.HAS-NEXT");
 
-            guiItem
-                    .replace("%nextDivision_fullName%", Common.mmToNormal(nextDivision.getFullName()))
+            guiItem.replace("%nextDivision_fullName%", Common.mmToNormal(nextDivision.getFullName()))
                     .replace("%nextDivision_shortName%", Common.mmToNormal(nextDivision.getShortName()))
                     .replace("%nextDivision_exp%", String.valueOf(nextDivision.getExperience()))
                     .replace("%nextDivision_wins%", String.valueOf(nextDivision.getWin()))
-                    .replace("%progress_bar%", StatisticUtil.getProgressBar(DivisionUtil.getDivisionProgress(profile, nextDivision)))
-                    .replace("%progress_percent%", String.valueOf(DivisionUtil.getDivisionProgress(profile, nextDivision)));
+                    .replace(
+                            "%progress_bar%",
+                            StatisticUtil.getProgressBar(DivisionUtil.getDivisionProgress(profile, nextDivision)))
+                    .replace(
+                            "%progress_percent%",
+                            String.valueOf(DivisionUtil.getDivisionProgress(profile, nextDivision)));
         } else {
             guiItem = GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.VIEW-DIVISIONS.NO-NEXT");
         }
 
-        guiItem
-                .replace("%division_fullName%", Common.mmToNormal(division.getFullName()))
+        guiItem.replace("%division_fullName%", Common.mmToNormal(division.getFullName()))
                 .replace("%division_shortName%", Common.mmToNormal(division.getShortName()))
                 .replace("%exp%", String.valueOf(profile.getStats().getExperience()))
                 .replace("%elo%", String.valueOf(profile.getStats().getGlobalElo()))
@@ -130,5 +139,4 @@ public class LbSelectorGui extends GUI {
 
         return guiItem.get();
     }
-
 }

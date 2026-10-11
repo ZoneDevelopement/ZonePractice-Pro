@@ -50,18 +50,19 @@ public class EnderpearlRunnable extends BukkitRunnable {
     @Override
     public void run() {
         if (PlayerCooldown.isActive(player, CooldownObject.ENDER_PEARL)) {
-            if (profile.getStatus().equals(ProfileStatus.MATCH) || profile.getStatus().equals(ProfileStatus.FFA)) {
+            if (profile.getStatus().equals(ProfileStatus.MATCH)
+                    || profile.getStatus().equals(ProfileStatus.FFA)) {
                 Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
                 Statistic roundStatistic = match.getCurrentStat(player);
 
-                if (roundStatistic.isSet())
-                    cancel();
+                if (roundStatistic.isSet()) cancel();
                 else {
                     if (ConfigManager.getBoolean("MATCH-SETTINGS.COOLDOWN.ENDER-PEARL.EXP-BAR")) {
                         int level = (int) (PlayerCooldown.getLeft(player, CooldownObject.ENDER_PEARL) / 1000);
                         player.setLevel(level);
 
-                        float exp = ((PlayerCooldown.getLeft(player, CooldownObject.ENDER_PEARL) / (float) seconds) / 1000);
+                        float exp =
+                                ((PlayerCooldown.getLeft(player, CooldownObject.ENDER_PEARL) / (float) seconds) / 1000);
                         player.setExp(exp);
                     }
                 }
@@ -76,10 +77,7 @@ public class EnderpearlRunnable extends BukkitRunnable {
                 if (eventStatus.equals(EventStatus.END) || eventStatus.equals(EventStatus.START)) {
                     cancel();
                 }
-            } else
-                cancel();
-        } else
-            cancel();
+            } else cancel();
+        } else cancel();
     }
-
 }

@@ -12,6 +12,10 @@ import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,11 +23,6 @@ import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
 
 public enum KitUtil {
     ;
@@ -33,7 +32,8 @@ public enum KitUtil {
         loadKit(player, team, kitData.getArmor(), kitData.getStorage(), kitData.getExtra());
     }
 
-    public static void loadKit(Player player, TeamEnum team, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {
+    public static void loadKit(
+            Player player, TeamEnum team, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {
         PlayerUtil.clearInventory(player);
 
         ItemStack[] armorCopy = InventoryUtil.copyContents(armor);
@@ -75,7 +75,8 @@ public enum KitUtil {
                 }
             }
 
-            LadderUtil.loadInventory(player,
+            LadderUtil.loadInventory(
+                    player,
                     armorList.toArray(new ItemStack[0]),
                     inventoryList.toArray(new ItemStack[0]),
                     extraCopy != null ? extraList.toArray(new ItemStack[0]) : null);
@@ -132,8 +133,8 @@ public enum KitUtil {
     /**
      * Apply a trim pattern and material to an armor piece if both are set.
      */
-    private static void applyTrimToArmor(Player player, Profile profile, ItemStack[] armorContents,
-                                         ArmorSlot slot, int armorIndex) {
+    private static void applyTrimToArmor(
+            Player player, Profile profile, ItemStack[] armorContents, ArmorSlot slot, int armorIndex) {
         ItemStack item = armorContents[armorIndex];
         if (item == null) {
             return;

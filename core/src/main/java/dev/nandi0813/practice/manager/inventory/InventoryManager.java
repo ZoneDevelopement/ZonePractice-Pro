@@ -12,12 +12,11 @@ import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecModeLob
 import dev.nandi0813.practice.manager.inventory.service.InventoryCosmeticService;
 import dev.nandi0813.practice.manager.inventory.service.InventoryTransitionService;
 import dev.nandi0813.practice.util.ItemSerializationUtil;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 @Getter
 public class InventoryManager extends ConfigFile {
@@ -25,8 +24,7 @@ public class InventoryManager extends ConfigFile {
     private static InventoryManager instance;
 
     public static InventoryManager getInstance() {
-        if (instance == null)
-            instance = new InventoryManager();
+        if (instance == null) instance = new InventoryManager();
         return instance;
     }
 
@@ -36,8 +34,10 @@ public class InventoryManager extends ConfigFile {
 
     private final Map<Inventory.InventoryType, Inventory> inventories = new HashMap<>();
     private final List<Player> setupModePlayers = new ArrayList<>();
-    private final NamespacedKey lobbyCosmeticItemKey = new NamespacedKey(ZonePractice.getInstance(), "zpp-cosmetic-item");
-    private final NamespacedKey lobbyCosmeticTypeKey = new NamespacedKey(ZonePractice.getInstance(), "zpp-cosmetic-type");
+    private final NamespacedKey lobbyCosmeticItemKey =
+            new NamespacedKey(ZonePractice.getInstance(), "zpp-cosmetic-item");
+    private final NamespacedKey lobbyCosmeticTypeKey =
+            new NamespacedKey(ZonePractice.getInstance(), "zpp-cosmetic-type");
     private final InventoryCosmeticService cosmeticService = new InventoryCosmeticService();
     private final InventoryTransitionService transitionService = new InventoryTransitionService(this);
 
@@ -65,8 +65,7 @@ public class InventoryManager extends ConfigFile {
 
     public Inventory getPlayerInventory(Player player) {
         for (Inventory inventory : this.inventories.values())
-            if (inventory.getPlayers().contains(player))
-                return inventory;
+            if (inventory.getPlayers().contains(player)) return inventory;
         return null;
     }
 
@@ -98,7 +97,6 @@ public class InventoryManager extends ConfigFile {
         transitionService.setMatchQueueInventory(player, closeInventory);
     }
 
-
     public void applyLobbyCosmetics(Player player) {
         cosmeticService.applyLobbyCosmetics(player);
     }
@@ -112,7 +110,8 @@ public class InventoryManager extends ConfigFile {
         return cosmeticService.isLobbyCosmeticItem(itemStack);
     }
 
-    public dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData.LobbyItemType getLobbyCosmeticType(org.bukkit.inventory.ItemStack itemStack) {
+    public dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData.LobbyItemType getLobbyCosmeticType(
+            org.bukkit.inventory.ItemStack itemStack) {
         return cosmeticService.getLobbyCosmeticType(itemStack);
     }
 
@@ -128,12 +127,14 @@ public class InventoryManager extends ConfigFile {
     public void setData() {
         for (Inventory inventory : this.inventories.values()) {
             if (inventory.getInvArmor().isNull()) {
-                BackendManager.getConfig().set("INV-ARMORS." + inventory.getType().name().toUpperCase(), null);
+                BackendManager.getConfig()
+                        .set("INV-ARMORS." + inventory.getType().name().toUpperCase(), null);
             } else {
-                BackendManager.getConfig().set(
-                        "INV-ARMORS." + inventory.getType().name().toUpperCase(),
-                        ItemSerializationUtil.itemStackArrayToBase64(inventory.getInvArmor().getArmorContent())
-                );
+                BackendManager.getConfig()
+                        .set(
+                                "INV-ARMORS." + inventory.getType().name().toUpperCase(),
+                                ItemSerializationUtil.itemStackArrayToBase64(
+                                        inventory.getInvArmor().getArmorContent()));
             }
         }
 
@@ -144,14 +145,15 @@ public class InventoryManager extends ConfigFile {
     public void getData() {
         if (!BackendManager.getConfig().isConfigurationSection("INV-ARMORS")) return;
 
-        for (String key : Objects.requireNonNull(BackendManager.getConfig().getConfigurationSection("INV-ARMORS")).getKeys(false)) {
+        for (String key : Objects.requireNonNull(BackendManager.getConfig().getConfigurationSection("INV-ARMORS"))
+                .getKeys(false)) {
             Inventory inventory = this.inventories.get(Inventory.InventoryType.valueOf(key));
             if (inventory == null) continue;
 
-            inventory.getInvArmor().setArmorContent(
-                    Objects.requireNonNull(ItemSerializationUtil.itemStackArrayFromBase64(BackendManager.getConfig().getString("INV-ARMORS." + key)))
-            );
+            inventory
+                    .getInvArmor()
+                    .setArmorContent(Objects.requireNonNull(ItemSerializationUtil.itemStackArrayFromBase64(
+                            BackendManager.getConfig().getString("INV-ARMORS." + key))));
         }
     }
-
 }

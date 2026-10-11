@@ -1,8 +1,8 @@
 package dev.nandi0813.practice;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import dev.faststats.bukkit.BukkitContext;
 import dev.faststats.ErrorTracker;
+import dev.faststats.bukkit.BukkitContext;
 import dev.nandi0813.practice.command.arena.ArenaCommand;
 import dev.nandi0813.practice.command.event.EventCommand;
 import dev.nandi0813.practice.command.ffa.FFACommand;
@@ -48,6 +48,9 @@ import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.*;
 import dev.nandi0813.practice.util.placeholderapi.PlayerExpansion;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.Map;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bstats.bukkit.Metrics;
@@ -59,10 +62,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.Map;
-
 public final class ZonePractice extends JavaPlugin {
 
     @Getter
@@ -70,10 +69,13 @@ public final class ZonePractice extends JavaPlugin {
 
     @Getter
     private static ZonePractice instance;
+
     @Getter
     private static MiniMessage miniMessage;
+
     @Getter
     private static EntityHider entityHider;
+
     @Getter
     private static ArenaCopyUtilListener arenaCopyUtilListener;
 
@@ -140,13 +142,11 @@ public final class ZonePractice extends JavaPlugin {
         PlayerKitManager.getInstance().load();
         NametagManager.getInstance().initialize(); // Initialize after all plugins loaded to detect TAB conflicts
 
-        LadderManager.getInstance().loadLadders(() ->
-        {
+        LadderManager.getInstance().loadLadders(() -> {
             LadderManager.getInstance().getLadders().sort(Comparator.comparing(Ladder::getName));
             startUpProgress.replace(StartUpTypes.LADDER_LOADING, true);
 
-            ArenaManager.getInstance().loadArenas(() ->
-            {
+            ArenaManager.getInstance().loadArenas(() -> {
                 ArenaGUISetupManager.getInstance().loadGUIs();
                 startUpProgress.replace(StartUpTypes.ARENA_LOADING, true);
 
@@ -157,13 +157,11 @@ public final class ZonePractice extends JavaPlugin {
                 }
             });
 
-            ProfileManager.getInstance().loadProfiles(() ->
-            {
+            ProfileManager.getInstance().loadProfiles(() -> {
                 ProfileManager.getInstance().loadAllProfileInformations();
                 startUpProgress.replace(StartUpTypes.PROFILE_LOADING, true);
 
-                LeaderboardManager.getInstance().createAllLB(() ->
-                {
+                LeaderboardManager.getInstance().createAllLB(() -> {
                     startUpProgress.replace(StartUpTypes.LEADERBOARD_LOADING, true);
                     LadderManager.getInstance().loadGUIs();
 
@@ -185,8 +183,7 @@ public final class ZonePractice extends JavaPlugin {
             });
         });
 
-        EventManager.getInstance().loadEventData(() ->
-        {
+        EventManager.getInstance().loadEventData(() -> {
             EventManager.getInstance().loadGUIs();
             startUpProgress.replace(StartUpTypes.EVENT_LOADING, true);
         });
@@ -206,16 +203,19 @@ public final class ZonePractice extends JavaPlugin {
         SpawnMarkerManager.getInstance().clearAllMarkers();
 
         // Clear all event spawn markers
-        dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance().clearAllMarkers();
+        dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance()
+                .clearAllMarkers();
 
         MatchManager.getInstance().endMatches();
         FFAManager.getInstance().endFFAs();
-        HologramManager.getInstance().saveAndDespawnHolograms(); // Use saveAndDespawn for shutdown to clean up armor stands
+        HologramManager.getInstance()
+                .saveAndDespawnHolograms(); // Use saveAndDespawn for shutdown to clean up armor stands
         EventManager.getInstance().endEvents();
         EventManager.getInstance().saveEventData();
         ArenaManager.getInstance().saveArenas();
         ProfileManager.getInstance().saveProfiles();
-        MysqlManager.saveProfilesBlocking(ProfileManager.getInstance().getProfiles().values());
+        MysqlManager.saveProfilesBlocking(
+                ProfileManager.getInstance().getProfiles().values());
         LadderManager.getInstance().saveLadders();
         SidebarManager.getInstance().close();
         InventoryManager.getInstance().setData();
@@ -306,5 +306,4 @@ public final class ZonePractice extends JavaPlugin {
         pm.registerEvents(new FireworkRocketCooldownListener(), this);
         pm.registerEvents(new PlayerChatListener(), this);
     }
-
 }

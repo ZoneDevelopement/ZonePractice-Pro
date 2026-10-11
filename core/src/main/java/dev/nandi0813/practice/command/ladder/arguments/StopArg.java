@@ -6,11 +6,10 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class StopArg {
 
@@ -23,32 +22,50 @@ public final class StopArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
         Ladder ladder = LadderManager.getInstance().getLadder(args[1]);
         if (ladder == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.NOT-EXISTS").replace("%ladder%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.NOT-EXISTS")
+                            .replace("%ladder%", args[1]));
             return;
         }
 
         if (!ladder.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.LADDER-DISABLED").replace("%ladder%", ladder.getDisplayName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.LADDER-DISABLED")
+                            .replace("%ladder%", ladder.getDisplayName()));
             return;
         }
 
         List<Match> matches = MatchManager.getInstance().getLiveMatchesByLadder(ladder);
         if (matches.isEmpty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.NO-MATCHES").replace("%ladder%", ladder.getDisplayName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.NO-MATCHES")
+                            .replace("%ladder%", ladder.getDisplayName()));
             return;
         }
 
         for (Match match : matches) {
-            match.sendMessage(LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.MATCH-END-MESSAGE").replace("%player%", player.getName()), true);
+            match.sendMessage(
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.MATCH-END-MESSAGE")
+                            .replace("%player%", player.getName()),
+                    true);
             match.endMatch();
         }
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.PLAYER-ENDED").replace("%ladder%", ladder.getDisplayName()));
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.PLAYER-ENDED")
+                        .replace("%ladder%", ladder.getDisplayName()));
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
@@ -67,5 +84,4 @@ public final class StopArg {
 
         return arguments;
     }
-
 }

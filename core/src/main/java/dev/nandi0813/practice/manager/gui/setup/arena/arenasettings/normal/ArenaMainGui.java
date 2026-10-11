@@ -26,15 +26,22 @@ import org.bukkit.inventory.ItemStack;
 @Getter
 public class ArenaMainGui extends GUI {
 
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GO-BACK").get();
-    private static final ItemStack LADDER_ITEM = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.LADDER").get();
-    private static final ItemStack DELETE_ITEM = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.DELETE").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GO-BACK").get();
+    private static final ItemStack LADDER_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.LADDER").get();
+    private static final ItemStack DELETE_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.DELETE").get();
 
     private final Arena arena;
 
     public ArenaMainGui(Arena arena) {
         super(GUIType.Arena_Main);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.ARENA.ARENA-MAIN.TITLE").replace("%arenaName%", arena.getName()), 4));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.ARENA.ARENA-MAIN.TITLE").replace("%arenaName%", arena.getName()),
+                        4));
         this.arena = arena;
 
         build();
@@ -45,8 +52,7 @@ public class ArenaMainGui extends GUI {
         Inventory inventory = gui.get(1);
 
         inventory.setItem(27, BACK_TO_ITEM);
-        for (int i : new int[]{28, 29, 30, 31, 32, 33})
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {28, 29, 30, 31, 32, 33}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         inventory.setItem(15, LADDER_ITEM);
         inventory.setItem(35, DELETE_ITEM);
@@ -56,15 +62,13 @@ public class ArenaMainGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             inventory.setItem(10, ArenaSetupUtil.getNameItem(arena));
             inventory.setItem(11, ArenaSetupUtil.getStatusItem(arena));
             inventory.setItem(16, ArenaSetupUtil.getLocationItem(arena));
-            if (arena.isBuild())
-                inventory.setItem(14, ArenaSetupUtil.getArenaCopiesItem(arena));
+            if (arena.isBuild()) inventory.setItem(14, ArenaSetupUtil.getArenaCopiesItem(arena));
             inventory.setItem(34, ArenaSetupUtil.getFreezeItem(arena));
 
             updatePlayers();
@@ -85,7 +89,8 @@ public class ArenaMainGui extends GUI {
 
         switch (slot) {
             case 27:
-                ArenaSummaryGui arenaSummaryGui = (ArenaSummaryGui) GUIManager.getInstance().searchGUI(GUIType.Arena_Summary);
+                ArenaSummaryGui arenaSummaryGui =
+                        (ArenaSummaryGui) GUIManager.getInstance().searchGUI(GUIType.Arena_Summary);
                 arenaSummaryGui.open(player, arenaSummaryGui.getBackToPage().getOrDefault(player, 1));
                 arenaSummaryGui.getBackToPage().remove(player);
                 break;
@@ -103,10 +108,18 @@ public class ArenaMainGui extends GUI {
                 break;
             case 14:
                 if (arena.isBuild())
-                    ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Copy).open(player, 1);
+                    ArenaGUISetupManager.getInstance()
+                            .getArenaSetupGUIs()
+                            .get(arena)
+                            .get(GUIType.Arena_Copy)
+                            .open(player, 1);
                 break;
             case 15:
-                ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Ladders_Type).open(player, 1);
+                ArenaGUISetupManager.getInstance()
+                        .getArenaSetupGUIs()
+                        .get(arena)
+                        .get(GUIType.Arena_Ladders_Type)
+                        .open(player, 1);
                 break;
             case 34:
                 player.performCommand("arena freeze " + arena.getName());
@@ -116,7 +129,11 @@ public class ArenaMainGui extends GUI {
                     Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED"));
                     return;
                 }
-                openConfirmGUI(player, ConfirmGuiType.ARENA_DELETE, GUIManager.getInstance().searchGUI(GUIType.Arena_Summary), this);
+                openConfirmGUI(
+                        player,
+                        ConfirmGuiType.ARENA_DELETE,
+                        GUIManager.getInstance().searchGUI(GUIType.Arena_Summary),
+                        this);
                 break;
         }
     }
@@ -127,5 +144,4 @@ public class ArenaMainGui extends GUI {
             player.performCommand("arena delete " + arena.getName());
         }
     }
-
 }

@@ -2,33 +2,32 @@ package dev.nandi0813.practice.manager.profile.group;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
-import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NameFormatUtil;
+import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-
 @Getter
 public class GroupManager extends ConfigFile {
 
-    private static final int DEFAULT_PARTY_MEMBER_LIMIT = ConfigManager.getInt("PARTY.SETTINGS.MAX-PARTY-MEMBERS.DEFAULT");
+    private static final int DEFAULT_PARTY_MEMBER_LIMIT =
+            ConfigManager.getInt("PARTY.SETTINGS.MAX-PARTY-MEMBERS.DEFAULT");
 
     private static GroupManager instance;
 
     public static GroupManager getInstance() {
-        if (instance == null)
-            instance = new GroupManager();
+        if (instance == null) instance = new GroupManager();
         return instance;
     }
 
@@ -40,7 +39,8 @@ public class GroupManager extends ConfigFile {
     }
 
     public void loadGroups() {
-        for (String groupName : Objects.requireNonNull(this.config.getConfigurationSection("GROUPS")).getKeys(false)) {
+        for (String groupName : Objects.requireNonNull(this.config.getConfigurationSection("GROUPS"))
+                .getKeys(false)) {
             String chatFormat = null;
             if (this.config.isSet("GROUPS." + groupName + ".CHAT-FORMAT"))
                 chatFormat = this.getString("GROUPS." + groupName + ".CHAT-FORMAT");
@@ -49,7 +49,8 @@ public class GroupManager extends ConfigFile {
             List<String> sidebarExtensionRaw = new ArrayList<>();
             if (SidebarManager.getInstance().isList("GROUP-EXTENSIONS." + groupName)) {
                 for (String line : SidebarManager.getInstance().getList("GROUP-EXTENSIONS." + groupName)) {
-                    sidebarExtension.add(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(line)));
+                    sidebarExtension.add(
+                            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(line)));
                     sidebarExtensionRaw.add(line);
                 }
             }
@@ -97,9 +98,7 @@ public class GroupManager extends ConfigFile {
     }
 
     public Group getGroup(String name) {
-        for (Group group : groups)
-            if (group.getName().equalsIgnoreCase(name))
-                return group;
+        for (Group group : groups) if (group.getName().equalsIgnoreCase(name)) return group;
         return null;
     }
 
@@ -109,7 +108,8 @@ public class GroupManager extends ConfigFile {
             try {
                 profile.setGroup(groups.getLast());
             } catch (Exception e) {
-                Common.sendConsoleMMMessage("<red>Failed to set group for " + profile.getPlayer().getName() + "! Error: " + e.getMessage());
+                Common.sendConsoleMMMessage(
+                        "<red>Failed to set group for " + profile.getPlayer().getName() + "! Error: " + e.getMessage());
             }
             return profile.getGroup();
         }
@@ -117,7 +117,9 @@ public class GroupManager extends ConfigFile {
         Group currentGroup = profile.getGroup();
 
         // If player is not OP and has a current group, validate they still have permission for it
-        if (currentGroup != null && currentGroup.getPermission() != null && !player.hasPermission(currentGroup.getPermission())) {
+        if (currentGroup != null
+                && currentGroup.getPermission() != null
+                && !player.hasPermission(currentGroup.getPermission())) {
             currentGroup = null;
         }
 
@@ -126,8 +128,7 @@ public class GroupManager extends ConfigFile {
             if (currentGroup != null && currentGroup.getWeight() > group.getWeight()) continue;
             if (group.getPermission() == null) continue;
 
-            if (player.hasPermission(group.getPermission()))
-                currentGroup = group;
+            if (player.hasPermission(group.getPermission())) currentGroup = group;
         }
 
         // If player has no permissions for any group, assign them to the lowest weighted group (default)
@@ -139,10 +140,8 @@ public class GroupManager extends ConfigFile {
     }
 
     @Override
-    public void setData() {
-    }
+    public void setData() {}
 
     @Override
-    public void getData() {
-    }
+    public void getData() {}
 }

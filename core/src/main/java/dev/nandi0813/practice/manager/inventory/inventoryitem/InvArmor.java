@@ -14,7 +14,7 @@ public class InvArmor {
     private ItemStack boots;
 
     public ItemStack[] getArmorContent() {
-        return new ItemStack[]{this.boots, this.leggings, this.chestplate, this.helmet};
+        return new ItemStack[] {this.boots, this.leggings, this.chestplate, this.helmet};
     }
 
     public void setArmorContent(ItemStack[] armorContent) {
@@ -27,5 +27,4 @@ public class InvArmor {
     public boolean isNull() {
         return this.helmet == null && this.chestplate == null && this.leggings == null && this.boots == null;
     }
-
 }

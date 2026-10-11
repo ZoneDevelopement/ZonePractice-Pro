@@ -27,5 +27,4 @@ public class OtherPartiesInvItem extends InvItem {
 
         GUIManager.getInstance().searchGUI(GUIType.Party_OtherParties).open(player);
     }
-
 }

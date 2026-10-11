@@ -19,12 +19,15 @@ public class QueueRunnable extends Runnable {
 
     private static final boolean MESSAGE_ENABLED = ConfigManager.getBoolean("EVENT.BROADCAST.ENABLE");
     private static final boolean MESSAGE_IN_PARTY = ConfigManager.getBoolean("EVENT.BROADCAST.MESSAGE-TO.IN-PARTY");
-    private static final boolean MESSAGE_IN_MATCH_UNRANKED = ConfigManager.getBoolean("EVENT.BROADCAST.MESSAGE-TO.IN-UNRANKED-MATCH");
-    private static final boolean MESSAGE_IN_MATCH_RANKED = ConfigManager.getBoolean("EVENT.BROADCAST.MESSAGE-TO.IN-RANKED-MATCH");
+    private static final boolean MESSAGE_IN_MATCH_UNRANKED =
+            ConfigManager.getBoolean("EVENT.BROADCAST.MESSAGE-TO.IN-UNRANKED-MATCH");
+    private static final boolean MESSAGE_IN_MATCH_RANKED =
+            ConfigManager.getBoolean("EVENT.BROADCAST.MESSAGE-TO.IN-RANKED-MATCH");
     private static final boolean MESSAGE_IN_EVENT = ConfigManager.getBoolean("EVENT.BROADCAST.MESSAGE-TO.IN-EVENT");
 
     @Getter
     private final Event event;
+
     private int broadcastCounter = 0;
 
     private QueueStartRunnable queueStartRunnable;
@@ -43,9 +46,7 @@ public class QueueRunnable extends Runnable {
         }
 
         if (seconds == 0) {
-            if (queueStartRunnable != null &&
-                    queueStartRunnable.isRunning() &&
-                    queueStartRunnable.getSeconds() < 20) {
+            if (queueStartRunnable != null && queueStartRunnable.isRunning() && queueStartRunnable.getSeconds() < 20) {
                 this.seconds = 20;
                 return;
             }
@@ -103,8 +104,7 @@ public class QueueRunnable extends Runnable {
                     Match match = MatchManager.getInstance().getLiveMatchByPlayer(online);
 
                     if (match != null) {
-                        if (match instanceof Duel && (((Duel) match).isRanked() && MESSAGE_IN_MATCH_RANKED))
-                            continue;
+                        if (match instanceof Duel && (((Duel) match).isRanked() && MESSAGE_IN_MATCH_RANKED)) continue;
                         else if (MESSAGE_IN_MATCH_UNRANKED) {
                             continue;
                         }
@@ -138,5 +138,4 @@ public class QueueRunnable extends Runnable {
         }
         return null;
     }
-
 }

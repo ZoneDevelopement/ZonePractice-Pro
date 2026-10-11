@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.server.sound;
 
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.util.Common;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,8 +11,7 @@ public class SoundManager {
     private static SoundManager instance;
 
     public static SoundManager getInstance() {
-        if (instance == null)
-            instance = new SoundManager();
+        if (instance == null) instance = new SoundManager();
         return instance;
     }
 
@@ -39,5 +37,4 @@ public class SoundManager {
     public SoundEffect getSound(SoundType type) {
         return sounds.getOrDefault(type, DISABLED);
     }
-
 }

@@ -21,5 +21,4 @@ public class StartRunnable extends Runnable {
     public void decreaseTime() {
         this.seconds--;
     }
-
 }

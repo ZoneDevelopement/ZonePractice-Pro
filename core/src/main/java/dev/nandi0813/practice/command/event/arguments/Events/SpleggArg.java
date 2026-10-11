@@ -1,17 +1,15 @@
 package dev.nandi0813.practice.command.event.arguments.Events;
 
-import dev.nandi0813.practice.command.event.arguments.SpawnPointArg;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.splegg.SpleggData;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class SpleggArg {
 
@@ -23,7 +21,8 @@ public final class SpleggArg {
             return;
         }
 
-        SpleggData spleggData = (SpleggData) EventManager.getInstance().getEventData().get(EventType.SPLEGG);
+        SpleggData spleggData =
+                (SpleggData) EventManager.getInstance().getEventData().get(EventType.SPLEGG);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.SPLEGG)) {
@@ -33,17 +32,16 @@ public final class SpleggArg {
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
-            if (!spleggData.isEnabled())
-                EventUtil.changeStatus(spleggData, player);
+            if (!spleggData.isEnabled()) EventUtil.changeStatus(spleggData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-ENABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-ENABLED"));
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
-            if (spleggData.isEnabled())
-                EventUtil.changeStatus(spleggData, player);
+            if (spleggData.isEnabled()) EventUtil.changeStatus(spleggData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-DISABLED"));
-        } else
-            sendHelpMSG(player, label);
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-DISABLED"));
+        } else sendHelpMSG(player, label);
     }
 
     private static void sendHelpMSG(Player player, String label) {
@@ -65,5 +63,4 @@ public final class SpleggArg {
 
         return arguments;
     }
-
 }

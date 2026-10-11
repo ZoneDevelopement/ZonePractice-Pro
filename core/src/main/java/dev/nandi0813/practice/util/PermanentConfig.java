@@ -15,11 +15,14 @@ public final class PermanentConfig {
     public static int EVENT_ROLLBACK_MAX_CHANGES = 50;
     public static int EVENT_ROLLBACK_MAX_CHECKS = 100;
     public static final boolean JOIN_TELEPORT_LOBBY = ConfigManager.getBoolean("PLAYER.JOIN-TELEPORT-LOBBY");
-    public static final boolean NAMETAG_MANAGEMENT_ENABLED = ConfigManager.getBoolean("PLAYER.NAMETAG-MANAGEMENT.ENABLED");
+    public static final boolean NAMETAG_MANAGEMENT_ENABLED =
+            ConfigManager.getBoolean("PLAYER.NAMETAG-MANAGEMENT.ENABLED");
 
     public static final boolean DISPLAY_ARROW_HIT = ConfigManager.getBoolean("MATCH-SETTINGS.DISPLAY-ARROW-HIT-HEALTH");
-    public static final boolean PARTY_SPLIT_TEAM_DAMAGE = ConfigManager.getBoolean("MATCH-SETTINGS.PARTY.SPLIT-TEAM-DAMAGE");
-    public static final boolean PARTY_VS_PARTY_TEAM_DAMAGE = ConfigManager.getBoolean("MATCH-SETTINGS.PARTY.PARTY-VS-PARTY-TEAM-DAMAGE");
+    public static final boolean PARTY_SPLIT_TEAM_DAMAGE =
+            ConfigManager.getBoolean("MATCH-SETTINGS.PARTY.SPLIT-TEAM-DAMAGE");
+    public static final boolean PARTY_VS_PARTY_TEAM_DAMAGE =
+            ConfigManager.getBoolean("MATCH-SETTINGS.PARTY.PARTY-VS-PARTY-TEAM-DAMAGE");
 
     public static final String FIGHT_ENTITY = "ZONEPRACTICE_PRO_FIGHT_ENTITY";
     public static final String PLACED_IN_FIGHT = "ZONE_PRACTICE_BLOCK_CHANGE";
@@ -49,5 +52,4 @@ public final class PermanentConfig {
         EVENT_ROLLBACK_MAX_CHANGES = EVENT_ROLLBACK_MAX_CHANGES * rollbackMultiplier;
         EVENT_ROLLBACK_MAX_CHECKS = EVENT_ROLLBACK_MAX_CHECKS * rollbackMultiplier;
     }
-
 }

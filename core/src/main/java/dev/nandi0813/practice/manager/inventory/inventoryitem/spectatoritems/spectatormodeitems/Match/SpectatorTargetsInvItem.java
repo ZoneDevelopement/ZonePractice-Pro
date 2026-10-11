@@ -25,5 +25,4 @@ public class SpectatorTargetsInvItem extends InvItem {
             new SpectatorTargetsGui(match).open(player);
         }
     }
-
 }

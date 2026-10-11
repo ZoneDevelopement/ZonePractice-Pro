@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.util.Cuboid;
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -20,8 +21,6 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BlockIterator;
-
-import java.util.List;
 
 public class SpleggListener extends FFAListener {
 
@@ -44,9 +43,7 @@ public class SpleggListener extends FFAListener {
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {
-
-    }
+    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {
@@ -76,7 +73,8 @@ public class SpleggListener extends FFAListener {
                 return;
             }
 
-            ItemStack item = PlayerUtil.getItemInUse(player, splegg.getEventData().getEggLauncher().getType());
+            ItemStack item = PlayerUtil.getItemInUse(
+                    player, splegg.getEventData().getEggLauncher().getType());
             if (item != null) {
                 Egg egg = player.launchProjectile(Egg.class);
                 egg.customName(Component.text("SPLEGG"));
@@ -96,13 +94,17 @@ public class SpleggListener extends FFAListener {
             e.setHatching(false);
             e.setNumHatches((byte) 0);
 
-            BlockIterator blockIterator = new BlockIterator(egg.getWorld(), egg.getLocation().toVector(), egg.getVelocity().normalize(), 0.0D, 4);
+            BlockIterator blockIterator = new BlockIterator(
+                    egg.getWorld(),
+                    egg.getLocation().toVector(),
+                    egg.getVelocity().normalize(),
+                    0.0D,
+                    4);
             Block hitBlock = null;
 
             while (blockIterator.hasNext()) {
                 hitBlock = blockIterator.next();
-                if (hitBlock.getType() != Material.AIR)
-                    break;
+                if (hitBlock.getType() != Material.AIR) break;
             }
 
             if (hitBlock == null) return;
@@ -137,12 +139,10 @@ public class SpleggListener extends FFAListener {
         return false;
     }
 
-
     @Override
     public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {
         if (event instanceof Splegg) {
             e.setCancelled(true);
         }
     }
-
 }

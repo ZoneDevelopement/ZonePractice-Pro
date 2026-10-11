@@ -13,13 +13,12 @@ import dev.nandi0813.practice.manager.ladder.settings.CentralizedSettingListener
 import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import lombok.Getter;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 @Getter
 public class MatchManager {
@@ -27,8 +26,7 @@ public class MatchManager {
     private static MatchManager instance;
 
     public static MatchManager getInstance() {
-        if (instance == null)
-            instance = new MatchManager();
+        if (instance == null) instance = new MatchManager();
         return instance;
     }
 
@@ -56,9 +54,9 @@ public class MatchManager {
 
         Bukkit.getPluginManager().registerEvents(new LadderTypeListener(), practice);
 
-
         this.belowNameManager = NametagManager.getInstance();
-        // PacketEvents.getAPI().getEventManager().registerListener(this.belowNameManager, PacketListenerPriority.NORMAL);
+        // PacketEvents.getAPI().getEventManager().registerListener(this.belowNameManager,
+        // PacketListenerPriority.NORMAL);
     }
 
     public Match getLiveMatchByPlayer(Player player) {
@@ -84,17 +82,14 @@ public class MatchManager {
 
     public Match getLiveMatchBySpectator(Player spectator) {
         Spectatable spectatable = SpectatorManager.getInstance().getSpectators().get(spectator);
-        if (spectatable instanceof Match)
-            return (Match) spectatable;
-        else
-            return null;
+        if (spectatable instanceof Match) return (Match) spectatable;
+        else return null;
     }
 
     public List<Match> getLiveMatchesByArena(BasicArena arena) {
         List<Match> list = new ArrayList<>();
         for (Match match : liveMatches) {
-            if (match.getArena().equals(arena))
-                list.add(match);
+            if (match.getArena().equals(arena)) list.add(match);
         }
         return list;
     }
@@ -102,8 +97,7 @@ public class MatchManager {
     public List<Match> getLiveMatchesByLadder(Ladder ladder) {
         List<Match> list = new ArrayList<>();
         for (Match match : liveMatches) {
-            if (match.getLadder().equals(ladder))
-                list.add(match);
+            if (match.getLadder().equals(ladder)) list.add(match);
         }
         return list;
     }
@@ -114,8 +108,7 @@ public class MatchManager {
             if (match.getLadder().equals(ladder)) {
                 if (ranked && match instanceof Duel duel) {
                     if (duel.isRanked()) size++;
-                } else
-                    size++;
+                } else size++;
             }
         }
         return size * 2;
@@ -123,16 +116,14 @@ public class MatchManager {
 
     public int getPlayerInMatchSize() {
         int size = 0;
-        for (Match match : liveMatches)
-            size += match.getPlayers().size();
+        for (Match match : liveMatches) size += match.getPlayers().size();
         return size;
     }
 
     public int getPlayerInMatchSize(final Ladder ladder) {
         int size = 0;
         for (Match match : liveMatches)
-            if (match.getLadder().equals(ladder))
-                size += match.getPlayers().size();
+            if (match.getLadder().equals(ladder)) size += match.getPlayers().size();
         return size;
     }
 
@@ -161,8 +152,7 @@ public class MatchManager {
      * End all live matches.
      */
     public void endMatches() {
-        for (Match match : liveMatches)
-            match.endMatch();
+        for (Match match : liveMatches) match.endMatch();
     }
 
     /**
@@ -173,8 +163,7 @@ public class MatchManager {
      */
     public RematchRequest getRematchRequest(Player player) {
         for (RematchRequest rematchRequest : rematches)
-            if (rematchRequest.getPlayers().contains(player))
-                return rematchRequest;
+            if (rematchRequest.getPlayers().contains(player)) return rematchRequest;
         return null;
     }
 
@@ -194,5 +183,4 @@ public class MatchManager {
             invalidateRematch(rematchRequest);
         }
     }
-
 }

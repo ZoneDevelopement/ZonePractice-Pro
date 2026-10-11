@@ -14,8 +14,6 @@ public class LeaveFfaSpecInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         FFA ffa = FFAManager.getInstance().getFFABySpectator(player);
-        if (ffa != null)
-            ffa.removeSpectator(player);
+        if (ffa != null) ffa.removeSpectator(player);
     }
-
 }

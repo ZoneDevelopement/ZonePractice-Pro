@@ -5,12 +5,11 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.interfaces.PlayerWinner;
 import dev.nandi0813.practice.manager.fight.match.util.EndMessageUtil;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Setter
 @Getter
@@ -38,9 +37,13 @@ public class PartyFfaRound extends Round implements PlayerWinner {
         } else {
             if (roundWinner != null) {
                 for (String line : LanguageManager.getList("MATCH.PARTY-FFA.MATCH-END-ROUND"))
-                    this.match.sendMessage(line
-                            .replace("%player%", roundWinner.getName())
-                            .replace("%round%", String.valueOf((match.getWinsNeeded() - partyFFA.getWonRounds(roundWinner)))), true);
+                    this.match.sendMessage(
+                            line.replace("%player%", roundWinner.getName())
+                                    .replace(
+                                            "%round%",
+                                            String.valueOf(
+                                                    (match.getWinsNeeded() - partyFFA.getWonRounds(roundWinner)))),
+                            true);
             } else {
                 for (String line : LanguageManager.getList("MATCH.PARTY-FFA.MATCH-END-ROUND-DRAW"))
                     this.match.sendMessage(line, true);
@@ -50,9 +53,7 @@ public class PartyFfaRound extends Round implements PlayerWinner {
 
     private List<Player> getLosers() {
         List<Player> losers = new ArrayList<>();
-        for (Player player : this.match.getMatchPlayers().keySet())
-            if (!player.equals(roundWinner))
-                losers.add(player);
+        for (Player player : this.match.getMatchPlayers().keySet()) if (!player.equals(roundWinner)) losers.add(player);
         return losers;
     }
 
@@ -60,5 +61,4 @@ public class PartyFfaRound extends Round implements PlayerWinner {
     public PartyFFA getMatch() {
         return (PartyFFA) this.match;
     }
-
 }

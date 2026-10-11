@@ -20,17 +20,16 @@ public enum FaweUtil {
             editSession.setBlocks(
                     (Region) new CuboidRegion(
                             BukkitAdapter.adapt(cuboid.getLowerNE()).toBlockPoint(),
-                            BukkitAdapter.adapt(cuboid.getUpperSW()).toBlockPoint()
-                    ),
-                    BlockTypes.AIR
-            );
+                            BukkitAdapter.adapt(cuboid.getUpperSW()).toBlockPoint()),
+                    BlockTypes.AIR);
             editSession.flushQueue();
         } catch (Exception e) {
             Common.sendConsoleMMMessage("<red>Error during delete operation: " + e.getMessage());
         }
     }
 
-    public static boolean copyFAWEWithResult(final Cuboid copyFrom, final Location reference, final Location newLocation) {
+    public static boolean copyFAWEWithResult(
+            final Cuboid copyFrom, final Location reference, final Location newLocation) {
         int targetX = copyFrom.getLowerX() - reference.getBlockX() + newLocation.getBlockX();
         int targetY = copyFrom.getLowerY() - reference.getBlockY() + newLocation.getBlockY();
         int targetZ = copyFrom.getLowerZ() - reference.getBlockZ() + newLocation.getBlockZ();
@@ -43,8 +42,7 @@ public enum FaweUtil {
                             BukkitAdapter.adapt(copyFrom.getLowerNE()).toBlockPoint(),
                             BukkitAdapter.adapt(copyFrom.getUpperSW()).toBlockPoint()),
                     BukkitAdapter.adapt(ArenaWorldUtil.getArenasCopyWorld()),
-                    BukkitAdapter.adapt(destination).toBlockPoint()
-            );
+                    BukkitAdapter.adapt(destination).toBlockPoint());
 
             forwardExtentCopy.setCopyingEntities(true);
 
@@ -56,5 +54,4 @@ public enum FaweUtil {
             return false;
         }
     }
-
 }

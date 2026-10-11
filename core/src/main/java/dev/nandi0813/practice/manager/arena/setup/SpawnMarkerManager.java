@@ -6,16 +6,14 @@ import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.*;
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.*;
 
 /**
  * Manages mannequin markers that show spawn positions in arena setup mode.
@@ -42,8 +40,7 @@ public class SpawnMarkerManager {
     // Map: Main marker mannequin -> spawn index (for FFA arenas)
     private final Map<UUID, Integer> markerToSpawnIndex = new HashMap<>();
 
-    private SpawnMarkerManager() {
-    }
+    private SpawnMarkerManager() {}
 
     /**
      * Shows all spawn position markers for an arena
@@ -108,7 +105,7 @@ public class SpawnMarkerManager {
         mannequin.setGravity(false);
         mannequin.setCanPickupItems(false);
         mannequin.setCustomNameVisible(true);
-                mannequin.customName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(name));
+        mannequin.customName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(name));
         mannequin.setAI(false);
         mannequin.setCollidable(false);
         mannequin.setSilent(true);
@@ -152,7 +149,7 @@ public class SpawnMarkerManager {
         labelStand.setGravity(false);
         labelStand.setCanPickupItems(false);
         labelStand.setCustomNameVisible(true);
-                labelStand.customName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(text));
+        labelStand.customName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(text));
         labelStand.setAI(false);
         labelStand.setCollidable(false);
         labelStand.setSilent(true);
@@ -336,9 +333,10 @@ public class SpawnMarkerManager {
         for (org.bukkit.entity.Entity entity : world.getEntities()) {
             if (entity instanceof Mannequin mannequin) {
                 // Check if this looks like one of our markers but isn't tracked
-                String customName = mannequin.customName() == null ? null : Common.serializeComponentToLegacyString(mannequin.customName());
-                if (customName != null &&
-                        !markerStandIds.contains(mannequin.getUniqueId())) {
+                String customName = mannequin.customName() == null
+                        ? null
+                        : Common.serializeComponentToLegacyString(mannequin.customName());
+                if (customName != null && !markerStandIds.contains(mannequin.getUniqueId())) {
 
                     // Check if it matches our marker naming patterns
                     if (customName.contains("Spawn") || customName.contains("Right-click to remove")) {

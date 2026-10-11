@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 public class PortalLocation {
 
     private final Location center;
+
     @Getter
     private final Cuboid cuboid;
 
@@ -37,8 +38,7 @@ public class PortalLocation {
     public boolean isOverlap(PortalLocation pl) {
         for (Block block1 : cuboid.getBlocks()) {
             for (Block block2 : pl.getCuboid().getBlocks()) {
-                if (block1.getX() == block2.getX() && block1.getZ() == block2.getZ())
-                    return true;
+                if (block1.getX() == block2.getX() && block1.getZ() == block2.getZ()) return true;
             }
         }
         return false;
@@ -51,5 +51,4 @@ public class PortalLocation {
     public boolean isInsidePortalProtection(Block block, int maxDistance) {
         return (center.distance(block.getLocation()) + 1) <= maxDistance;
     }
-
 }

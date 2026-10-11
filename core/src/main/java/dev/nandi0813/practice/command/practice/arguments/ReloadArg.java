@@ -21,31 +21,42 @@ public final class ReloadArg {
         }
 
         if (args.length != 1) {
-            Common.sendMMMessage(player, message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.COMMAND-HELP", "<red>/%label% reload").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.COMMAND-HELP", "<red>/%label% reload")
+                            .replace("%label%", label));
             return;
         }
 
         if (ServerManager.getInstance().reloadFiles()) {
-            Common.sendMMMessage(player, message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.RELOADED", "<green>Practice config files have been reloaded."));
+            Common.sendMMMessage(
+                    player,
+                    message(
+                            "COMMAND.PRACTICE.ARGUMENTS.RELOAD.RELOADED",
+                            "<green>Practice config files have been reloaded."));
             return;
         }
 
-        Common.sendMMMessage(player, message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.FAILED", "<red>Reload failed. Check console for details."));
+        Common.sendMMMessage(
+                player,
+                message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.FAILED", "<red>Reload failed. Check console for details."));
     }
 
     public static void run(String label, String[] args) {
         if (args.length != 1) {
-            Common.sendConsoleMMMessage(message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.COMMAND-HELP", "<red>/%label% reload").replace("%label%", label));
+            Common.sendConsoleMMMessage(
+                    message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.COMMAND-HELP", "<red>/%label% reload")
+                            .replace("%label%", label));
             return;
         }
 
         if (ServerManager.getInstance().reloadFiles()) {
-            Common.sendConsoleMMMessage(message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.RELOADED", "<green>Practice config files have been reloaded."));
+            Common.sendConsoleMMMessage(message(
+                    "COMMAND.PRACTICE.ARGUMENTS.RELOAD.RELOADED", "<green>Practice config files have been reloaded."));
             return;
         }
 
-        Common.sendConsoleMMMessage(message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.FAILED", "<red>Reload failed. Check console for details."));
+        Common.sendConsoleMMMessage(
+                message("COMMAND.PRACTICE.ARGUMENTS.RELOAD.FAILED", "<red>Reload failed. Check console for details."));
     }
 }
-
-

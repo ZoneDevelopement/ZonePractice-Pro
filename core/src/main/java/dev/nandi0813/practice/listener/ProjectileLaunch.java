@@ -43,5 +43,4 @@ public class ProjectileLaunch implements Listener {
         // Only remove arrows that are NOT part of any fight (e.g. shot by a lobby player).
         arrow.remove();
     }
-
 }

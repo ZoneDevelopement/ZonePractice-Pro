@@ -1,14 +1,12 @@
 package dev.nandi0813.practice.manager.profile.enums;
 
 import dev.nandi0813.practice.manager.backend.LanguageManager;
-import lombok.Getter;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.Getter;
 
 public enum ProfileWorldTime {
-
     SUNRISE(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.SUNRISE"), 24000),
     DAY(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.DAY"), 6000),
     SUNSET(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.SUNSET"), 12000),
@@ -16,6 +14,7 @@ public enum ProfileWorldTime {
 
     @Getter
     private final String name;
+
     @Getter
     private final long time;
 
@@ -30,12 +29,8 @@ public enum ProfileWorldTime {
         if (profileWorldTime != null) {
             int c = list.indexOf(profileWorldTime);
 
-            if (list.size() - 1 == c)
-                return list.getFirst();
-            else
-                return list.get(c + 1);
-        } else
-            return list.getFirst();
+            if (list.size() - 1 == c) return list.getFirst();
+            else return list.get(c + 1);
+        } else return list.getFirst();
     }
-
 }

@@ -3,13 +3,12 @@ package dev.nandi0813.practice.command.practice.arguments;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.Arrays;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-
-import java.util.Arrays;
-import java.util.List;
 
 public final class RenameArg {
 
@@ -22,7 +21,10 @@ public final class RenameArg {
         }
 
         if (args.length <= 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RENAME.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RENAME.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
@@ -37,8 +39,7 @@ public final class RenameArg {
 
         for (int i = 1; i < name.size(); i++) {
             builder.append(name.get(i));
-            if (name.size() - 1 != i)
-                builder.append(" ");
+            if (name.size() - 1 != i) builder.append(" ");
         }
 
         ItemStack item = player.getInventory().getItemInMainHand();
@@ -47,5 +48,4 @@ public final class RenameArg {
         item.setItemMeta(itemMeta);
         player.getInventory().setItemInMainHand(item);
     }
-
 }

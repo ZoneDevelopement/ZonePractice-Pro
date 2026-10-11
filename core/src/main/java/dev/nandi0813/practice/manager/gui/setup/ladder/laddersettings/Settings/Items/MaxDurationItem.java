@@ -23,12 +23,9 @@ public class MaxDurationItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         int duration = ladder.getMaxDuration();
 
-        if (e.getClick().isLeftClick() && duration > 60)
-            ladder.setMaxDuration(duration - 30);
-        else if (e.getClick().isRightClick() && duration < 6000)
-            ladder.setMaxDuration(duration + 30);
+        if (e.getClick().isLeftClick() && duration > 60) ladder.setMaxDuration(duration - 30);
+        else if (e.getClick().isRightClick() && duration < 6000) ladder.setMaxDuration(duration + 30);
 
         this.settingsGui.build();
     }
-
 }

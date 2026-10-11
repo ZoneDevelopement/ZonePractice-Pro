@@ -9,6 +9,9 @@ import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManag
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -19,27 +22,27 @@ import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-
 public class ArmorPieceHubGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
-    
-    private static final int INVENTORY_ROWS = GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.INVENTORY-ROWS", 4);
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+
+    private static final int INVENTORY_ROWS =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.INVENTORY-ROWS", 4);
     private static final int BACK_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.BACK", 27);
-    private static final int PREVIEW_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.PREVIEW", 13);
-    private static final int PATTERN_MENU_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.PATTERN-MENU", 20);
-    private static final int MATERIAL_MENU_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.MATERIAL-MENU", 24);
-    
-    private static final Material DEFAULT_PATTERN_BUTTON_MATERIAL = Material.valueOf(
-        GUIFile.getConfig().getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.PATTERN-SELECTION-BUTTON.DEFAULT-MATERIAL", "SMITHING_TABLE")
-    );
-    private static final Material DEFAULT_MATERIAL_BUTTON_MATERIAL = Material.valueOf(
-        GUIFile.getConfig().getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.MATERIAL-SELECTION-BUTTON.DEFAULT-MATERIAL", "ANVIL")
-    );
+    private static final int PREVIEW_SLOT =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.PREVIEW", 13);
+    private static final int PATTERN_MENU_SLOT =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.PATTERN-MENU", 20);
+    private static final int MATERIAL_MENU_SLOT =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.ARMOR-PIECE-HUB.SLOTS.MATERIAL-MENU", 24);
+
+    private static final Material DEFAULT_PATTERN_BUTTON_MATERIAL = Material.valueOf(GUIFile.getConfig()
+            .getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.PATTERN-SELECTION-BUTTON.DEFAULT-MATERIAL", "SMITHING_TABLE"));
+    private static final Material DEFAULT_MATERIAL_BUTTON_MATERIAL = Material.valueOf(GUIFile.getConfig()
+            .getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.MATERIAL-SELECTION-BUTTON.DEFAULT-MATERIAL", "ANVIL"));
 
     private final Profile profile;
     private final ArmorSlot armorSlot;
@@ -50,7 +53,10 @@ public class ArmorPieceHubGui extends GUI {
         this.profile = profile;
         this.armorSlot = armorSlot;
         this.backToGui = backToGui;
-        this.gui.put(1, InventoryUtil.createInventory("<dark_gray>" + armorSlot.getDisplayName() + " Cosmetics", INVENTORY_ROWS));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        "<dark_gray>" + armorSlot.getDisplayName() + " Cosmetics", INVENTORY_ROWS));
         build();
     }
 
@@ -106,10 +112,14 @@ public class ArmorPieceHubGui extends GUI {
     private ItemStack buildPreviewItem(ArmorTrimTier tier, TrimPattern pattern, TrimMaterial material) {
         Material previewMaterial = tier.getMaterial(armorSlot);
         GUIItem item = new GUIItem(previewMaterial);
-        item.setName(GUIFile.getConfig().getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.PREVIEW-ITEM.NAME", "<yellow>Current Preview"));
+        item.setName(GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.PREVIEW-ITEM.NAME", "<yellow>Current Preview"));
 
         ItemStack itemStack = item.get();
-        if (armorSlot != ArmorSlot.SHIELD && pattern != null && material != null && itemStack.getItemMeta() instanceof ArmorMeta armorMeta) {
+        if (armorSlot != ArmorSlot.SHIELD
+                && pattern != null
+                && material != null
+                && itemStack.getItemMeta() instanceof ArmorMeta armorMeta) {
             armorMeta.setTrim(new ArmorTrim(material, pattern));
             itemStack.setItemMeta(armorMeta);
         }
@@ -133,14 +143,18 @@ public class ArmorPieceHubGui extends GUI {
         Material buttonMaterial = DEFAULT_PATTERN_BUTTON_MATERIAL;
         if (activePattern != null) {
             String patternId = CosmeticsPermissionManager.getTrimId(activePattern);
-            Material activePatternMaterial = resolveMaterial(patternId.toUpperCase(Locale.ROOT) + "_ARMOR_TRIM_SMITHING_TEMPLATE");
+            Material activePatternMaterial =
+                    resolveMaterial(patternId.toUpperCase(Locale.ROOT) + "_ARMOR_TRIM_SMITHING_TEMPLATE");
             if (activePatternMaterial != null) {
                 buttonMaterial = activePatternMaterial;
             }
         }
 
-        String name = GUIFile.getConfig().getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.PATTERN-SELECTION-BUTTON.NAME", "<aqua>Pattern Selection");
-        String loreLine = GUIFile.getConfig().getStringList("GUIS.COSMETICS.ARMOR-PIECE-HUB.PATTERN-SELECTION-BUTTON.LORE").getFirst();
+        String name = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.PATTERN-SELECTION-BUTTON.NAME", "<aqua>Pattern Selection");
+        String loreLine = GUIFile.getConfig()
+                .getStringList("GUIS.COSMETICS.ARMOR-PIECE-HUB.PATTERN-SELECTION-BUTTON.LORE")
+                .getFirst();
         return buildNavigationItem(buttonMaterial, name, loreLine);
     }
 
@@ -153,8 +167,11 @@ public class ArmorPieceHubGui extends GUI {
             }
         }
 
-        String name = GUIFile.getConfig().getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.MATERIAL-SELECTION-BUTTON.NAME", "<gold>Material Selection");
-        String loreLine = GUIFile.getConfig().getStringList("GUIS.COSMETICS.ARMOR-PIECE-HUB.MATERIAL-SELECTION-BUTTON.LORE").getFirst();
+        String name = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.MATERIAL-SELECTION-BUTTON.NAME", "<gold>Material Selection");
+        String loreLine = GUIFile.getConfig()
+                .getStringList("GUIS.COSMETICS.ARMOR-PIECE-HUB.MATERIAL-SELECTION-BUTTON.LORE")
+                .getFirst();
         return buildNavigationItem(buttonMaterial, name, loreLine);
     }
 
@@ -191,5 +208,3 @@ public class ArmorPieceHubGui extends GUI {
         }
     }
 }
-
-

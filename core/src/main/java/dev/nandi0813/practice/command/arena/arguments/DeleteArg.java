@@ -6,11 +6,10 @@ import dev.nandi0813.practice.manager.arena.setup.SpawnMarkerManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class DeleteArg {
 
@@ -23,18 +22,27 @@ public final class DeleteArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.arguments.delete.command-help").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.arena.arguments.delete.command-help")
+                            .replace("%label%", label));
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.arguments.delete.not-exists").replace("%arena%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.arena.arguments.delete.not-exists")
+                            .replace("%arena%", args[1]));
             return;
         }
 
         if (arena.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.arguments.delete.arena-enabled").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.arena.arguments.delete.arena-enabled")
+                            .replace("%arena%", arena.getName()));
             return;
         }
 
@@ -45,7 +53,10 @@ public final class DeleteArg {
             ArenaManager.getInstance().getArenaList().remove(arena);
             ArenaGUISetupManager.getInstance().removeArenaGUIs(arena);
 
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.arguments.delete.delete-success").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.arena.arguments.delete.delete-success")
+                            .replace("%arena%", arena.getName()));
         }
     }
 
@@ -55,8 +66,7 @@ public final class DeleteArg {
 
         if (args.length == 2) {
             for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) {
-                if (!arena.isEnabled())
-                    arguments.add(arena.getName());
+                if (!arena.isEnabled()) arguments.add(arena.getName());
             }
 
             return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
@@ -64,5 +74,4 @@ public final class DeleteArg {
 
         return arguments;
     }
-
 }

@@ -16,9 +16,9 @@ public class RegenerationItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (ladder.isRegen())
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.REGENERATION.ENABLED").setGlowing(true);
-        else
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.REGENERATION.DISABLED");
+            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.REGENERATION.ENABLED")
+                    .setGlowing(true);
+        else guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.REGENERATION.DISABLED");
     }
 
     @Override
@@ -27,5 +27,4 @@ public class RegenerationItem extends SettingItem {
 
         build(true);
     }
-
 }

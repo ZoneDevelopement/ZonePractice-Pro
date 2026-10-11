@@ -11,6 +11,9 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -18,10 +21,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class AcceptCommand implements CommandExecutor, TabCompleter {
 
@@ -35,11 +34,14 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.accept.command-help").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.accept.command-help").replace("%label%", label));
             return false;
         }
 
-        if ((!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.SPECTATE))) {
+        if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE))) {
             Common.sendMMMessage(player, LanguageManager.getString("command.accept.cant-accept"));
             return false;
         }
@@ -47,7 +49,9 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Player target = Bukkit.getPlayer(args[0]);
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
         if (target == null || targetProfile == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.accept.player-offline").replace("%target%", args[0]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.accept.player-offline").replace("%target%", args[0]));
             return false;
         }
 
@@ -58,22 +62,30 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
 
         if (profile.isParty()) {
             if (!targetProfile.isParty()) {
-                Common.sendMMMessage(player, LanguageManager.getString("command.accept.no-longer-party").replace("%target%", target.getName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("command.accept.no-longer-party")
+                                .replace("%target%", target.getName()));
                 return false;
             }
 
             Party playerParty = PartyManager.getInstance().getParty(player);
             Party targetParty = PartyManager.getInstance().getParty(target);
 
-            List<PartyRequest> partyRequests = PartyManager.getInstance().getRequestManager().getRequests().get(playerParty);
+            List<PartyRequest> partyRequests =
+                    PartyManager.getInstance().getRequestManager().getRequests().get(playerParty);
             if (partyRequests != null) {
                 for (PartyRequest partyRequest : partyRequests) {
                     if (!partyRequest.getSender().equals(targetParty)) continue;
 
-                    if (targetProfile.getStatus().equals(ProfileStatus.LOBBY) || targetProfile.getStatus().equals(ProfileStatus.EDITOR)) {
+                    if (targetProfile.getStatus().equals(ProfileStatus.LOBBY)
+                            || targetProfile.getStatus().equals(ProfileStatus.EDITOR)) {
                         partyRequest.acceptRequest();
                     } else
-                        Common.sendMMMessage(player, LanguageManager.getString("command.accept.party-not-available").replace("%target%", target.getName()));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("command.accept.party-not-available")
+                                        .replace("%target%", target.getName()));
 
                     return true;
                 }
@@ -86,9 +98,14 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                 for (DuelRequest request : requests) {
                     if (!request.getSender().equals(target)) continue;
 
-                    if ((targetProfile.getStatus().equals(ProfileStatus.LOBBY) || targetProfile.getStatus().equals(ProfileStatus.EDITOR)) && !targetProfile.isParty()) {
+                    if ((targetProfile.getStatus().equals(ProfileStatus.LOBBY)
+                                    || targetProfile.getStatus().equals(ProfileStatus.EDITOR))
+                            && !targetProfile.isParty()) {
                         if (profile.getStatus().equals(ProfileStatus.SPECTATE)) {
-                            SpectatorManager.getInstance().getSpectators().get(player).removeSpectator(player);
+                            SpectatorManager.getInstance()
+                                    .getSpectators()
+                                    .get(player)
+                                    .removeSpectator(player);
                         }
 
                         // Update sender reference to the current online Player instance
@@ -96,12 +113,17 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                         request.setSender(target);
                         request.acceptRequest();
                     } else
-                        Common.sendMMMessage(player, LanguageManager.getString("command.accept.player-not-available").replace("%target%", target.getName()));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("command.accept.player-not-available")
+                                        .replace("%target%", target.getName()));
 
                     return true;
                 }
             }
-            Common.sendMMMessage(player, LanguageManager.getString("command.accept.player-no-invite").replace("%target%", target.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.accept.player-no-invite").replace("%target%", target.getName()));
         }
 
         return true;
@@ -115,24 +137,30 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if ((!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.SPECTATE)))
-            return arguments;
+        if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE))) return arguments;
 
         if (args.length == 1) {
             if (profile.isParty()) {
-                List<PartyRequest> requests = PartyManager.getInstance().getRequestManager().getRequests().get(PartyManager.getInstance().getParty(player));
+                List<PartyRequest> requests = PartyManager.getInstance()
+                        .getRequestManager()
+                        .getRequests()
+                        .get(PartyManager.getInstance().getParty(player));
 
                 if (requests != null) {
                     for (PartyRequest partyRequest : requests) {
-                        if (!arguments.contains(partyRequest.getSender().getLeader().getName()))
+                        if (!arguments.contains(
+                                partyRequest.getSender().getLeader().getName()))
                             arguments.add(partyRequest.getSender().getLeader().getName());
                     }
                 }
             } else {
-                List<DuelRequest> requests = DuelManager.getInstance().getRequests().get(player);
+                List<DuelRequest> requests =
+                        DuelManager.getInstance().getRequests().get(player);
 
                 if (requests != null) {
-                    for (DuelRequest duelRequest : DuelManager.getInstance().getRequests().get(player)) {
+                    for (DuelRequest duelRequest :
+                            DuelManager.getInstance().getRequests().get(player)) {
                         if (!arguments.contains(duelRequest.getSender().getName()))
                             arguments.add(duelRequest.getSender().getName());
                     }
@@ -145,5 +173,4 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

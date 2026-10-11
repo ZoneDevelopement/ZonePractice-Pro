@@ -3,21 +3,21 @@ package dev.nandi0813.practice.manager.backend;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Common;
-import lombok.Getter;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.Getter;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 public enum ConfigManager {
     ;
 
     private static final ZonePractice practice = ZonePractice.getInstance();
     private static File file;
+
     @Getter
     private static YamlConfiguration config;
 
@@ -49,8 +49,7 @@ public enum ConfigManager {
 
     public static String getString(String loc) {
         String s = config.getString(loc);
-        if (s != null)
-            return s;
+        if (s != null) return s;
         return "";
     }
 
@@ -125,5 +124,4 @@ public enum ConfigManager {
     public static GUIItem getGuiItem(String loc) {
         return BackendUtil.getGuiItem(config, loc);
     }
-
 }

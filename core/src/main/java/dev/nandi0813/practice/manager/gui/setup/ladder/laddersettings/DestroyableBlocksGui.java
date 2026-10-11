@@ -12,6 +12,7 @@ import dev.nandi0813.practice.util.BasicItem;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.List;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -26,12 +27,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.List;
-
 public class DestroyableBlocksGui extends GUI {
 
     @Getter
     private final NormalLadder ladder;
+
     private final List<BasicItem> basicItems;
 
     private static final int BACK_SLOT = 45;
@@ -39,7 +39,12 @@ public class DestroyableBlocksGui extends GUI {
 
     public DestroyableBlocksGui(final NormalLadder ladder) {
         super(GUIType.Ladder_DestroyableBlock);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.LADDER.DESTROYABLE-BLOCKS.TITLE").replace("%ladder%", ladder.getName()), 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.LADDER.DESTROYABLE-BLOCKS.TITLE")
+                                .replace("%ladder%", ladder.getName()),
+                        6));
 
         this.ladder = ladder;
         this.basicItems = ladder.getDestroyableBlocks();
@@ -49,21 +54,23 @@ public class DestroyableBlocksGui extends GUI {
 
     @Override
     public void build() {
-        gui.get(1).setItem(BACK_SLOT, GUIFile.getGuiItem("GUIS.SETUP.LADDER.DESTROYABLE-BLOCKS.ICONS.BACK-TO").get());
+        gui.get(1)
+                .setItem(
+                        BACK_SLOT,
+                        GUIFile.getGuiItem("GUIS.SETUP.LADDER.DESTROYABLE-BLOCKS.ICONS.BACK-TO")
+                                .get());
 
         update();
     }
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             // Clear all editable slots (everything except the back button)
             for (int i = 0; i <= INVENTORY_LAST_SLOT; i++) {
-                if (i != BACK_SLOT)
-                    inventory.setItem(i, null);
+                if (i != BACK_SLOT) inventory.setItem(i, null);
             }
 
             for (BasicItem block : this.basicItems) {
@@ -94,7 +101,11 @@ public class DestroyableBlocksGui extends GUI {
         ClickType click = e.getClick();
 
         if (slot == BACK_SLOT) {
-            LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Main).open(player);
+            LadderSetupManager.getInstance()
+                    .getLadderSetupGUIs()
+                    .get(ladder)
+                    .get(GUIType.Ladder_Main)
+                    .open(player);
             e.setCancelled(true);
             return;
         }
@@ -124,8 +135,7 @@ public class DestroyableBlocksGui extends GUI {
     }
 
     public void handleCloseEvent(InventoryCloseEvent e) {
-        if (LadderManager.getInstance().getLadders().contains(ladder) && !ladder.isEnabled())
-            this.save();
+        if (LadderManager.getInstance().getLadders().contains(ladder) && !ladder.isEnabled()) this.save();
     }
 
     @Override
@@ -169,25 +179,30 @@ public class DestroyableBlocksGui extends GUI {
                 Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.ONLY-PUT-BLOCKS"));
                 e.setCancelled(true);
             } else {
-                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-                    for (int i = 0; i <= INVENTORY_LAST_SLOT; i++) {
-                        if (i == BACK_SLOT) continue;
-                        ItemStack itemStack = gui.get(1).getItem(i);
-                        if (itemStack != null && !itemStack.getType().equals(Material.AIR)) {
-                            itemStack.setAmount(1);
-                            if (itemStack.hasItemMeta()) {
-                                ItemMeta itemMeta = itemStack.getItemMeta();
-                                itemMeta.displayName(Component.text(StringUtil.getNormalizedName(itemStack.getType().name())));
-                                itemMeta.lore(null);
-                                itemMeta.getItemFlags().clear();
-                                itemStack.setItemMeta(itemMeta);
-                            }
-                        }
-                    }
-                    updatePlayers();
-                }, 2L);
+                Bukkit.getScheduler()
+                        .runTaskLater(
+                                ZonePractice.getInstance(),
+                                () -> {
+                                    for (int i = 0; i <= INVENTORY_LAST_SLOT; i++) {
+                                        if (i == BACK_SLOT) continue;
+                                        ItemStack itemStack = gui.get(1).getItem(i);
+                                        if (itemStack != null
+                                                && !itemStack.getType().equals(Material.AIR)) {
+                                            itemStack.setAmount(1);
+                                            if (itemStack.hasItemMeta()) {
+                                                ItemMeta itemMeta = itemStack.getItemMeta();
+                                                itemMeta.displayName(Component.text(StringUtil.getNormalizedName(
+                                                        itemStack.getType().name())));
+                                                itemMeta.lore(null);
+                                                itemMeta.getItemFlags().clear();
+                                                itemStack.setItemMeta(itemMeta);
+                                            }
+                                        }
+                                    }
+                                    updatePlayers();
+                                },
+                                2L);
             }
         }
     }
-
 }

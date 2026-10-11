@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.*;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -18,14 +19,15 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 
-import java.util.*;
-
 public class PatternSelectionGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
-    
-    private static final int INVENTORY_ROWS = GUIFile.getConfig().getInt("GUIS.COSMETICS.PATTERN-SELECTION.INVENTORY-ROWS", 5);
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+
+    private static final int INVENTORY_ROWS =
+            GUIFile.getConfig().getInt("GUIS.COSMETICS.PATTERN-SELECTION.INVENTORY-ROWS", 5);
     private static final int BACK_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.PATTERN-SELECTION.BACK-SLOT", 36);
     private static final int START_SLOT = GUIFile.getConfig().getInt("GUIS.COSMETICS.PATTERN-SELECTION.START-SLOT", 10);
 
@@ -39,8 +41,9 @@ public class PatternSelectionGui extends GUI {
         this.profile = profile;
         this.armorSlot = armorSlot;
         this.backToGui = backToGui;
-        String title = GUIFile.getConfig().getString("GUIS.COSMETICS.PATTERN-SELECTION.INVENTORY-TITLE", "<dark_gray>Select Pattern - %armor%")
-            .replace("%armor%", armorSlot.getDisplayName());
+        String title = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.PATTERN-SELECTION.INVENTORY-TITLE", "<dark_gray>Select Pattern - %armor%")
+                .replace("%armor%", armorSlot.getDisplayName());
         this.gui.put(1, InventoryUtil.createInventory(title, INVENTORY_ROWS));
         build();
     }
@@ -105,14 +108,20 @@ public class PatternSelectionGui extends GUI {
 
         ArmorTrimTier tier = profile.getCosmeticsData().getActiveTier();
         if (!player.hasPermission(tier.getPermissionNode())) {
-            String tierPermDeniedMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.TIER-PERMISSION-DENIED-MESSAGE", "<red>You do not have permission for this armor tier.");
+            String tierPermDeniedMessage = GUIFile.getConfig()
+                    .getString(
+                            "GUIS.COSMETICS.TIER-PERMISSION-DENIED-MESSAGE",
+                            "<red>You do not have permission for this armor tier.");
             Common.sendMMMessage(player, tierPermDeniedMessage);
             return;
         }
 
         String permissionNode = "zpp.cosmetics.armortrim.pattern." + CosmeticsPermissionManager.getTrimId(pattern);
         if (!player.hasPermission(permissionNode)) {
-            String permDeniedMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.PATTERN-PERMISSION-DENIED-MESSAGE", "<red>You do not have permission to use this trim pattern.");
+            String permDeniedMessage = GUIFile.getConfig()
+                    .getString(
+                            "GUIS.COSMETICS.PATTERN-PERMISSION-DENIED-MESSAGE",
+                            "<red>You do not have permission to use this trim pattern.");
             Common.sendMMMessage(player, permDeniedMessage);
             return;
         }
@@ -131,23 +140,25 @@ public class PatternSelectionGui extends GUI {
         boolean active = activePattern != null
                 && CosmeticsPermissionManager.getTrimId(activePattern).equalsIgnoreCase(patternId);
 
-        Material templateMaterial = resolveMaterial(patternId.toUpperCase(Locale.ROOT) + "_ARMOR_TRIM_SMITHING_TEMPLATE");
+        Material templateMaterial =
+                resolveMaterial(patternId.toUpperCase(Locale.ROOT) + "_ARMOR_TRIM_SMITHING_TEMPLATE");
         if (templateMaterial == null) {
             templateMaterial = resolveMaterial(patternId.toUpperCase(Locale.ROOT) + "_SMITHING_TEMPLATE");
         }
         GUIItem item = new GUIItem(templateMaterial == null ? Material.PAPER : templateMaterial);
-        
-        String itemName = GUIFile.getConfig().getString("GUIS.COSMETICS.PATTERN-SELECTION.PATTERN-ITEM.NAME", "<aqua>%pattern_name% Pattern")
-            .replace("%pattern_name%", StringUtil.getNormalizedName(patternId));
+
+        String itemName = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.PATTERN-SELECTION.PATTERN-ITEM.NAME", "<aqua>%pattern_name% Pattern")
+                .replace("%pattern_name%", StringUtil.getNormalizedName(patternId));
         item.setName(itemName);
 
-        List<String> configLore = GUIFile.getConfig().getStringList("GUIS.COSMETICS.PATTERN-SELECTION.PATTERN-ITEM.LORE");
+        List<String> configLore =
+                GUIFile.getConfig().getStringList("GUIS.COSMETICS.PATTERN-SELECTION.PATTERN-ITEM.LORE");
         List<String> lore = new ArrayList<>();
         for (String loreLine : configLore) {
-            lore.add(loreLine
-                .replace("%state%", active ? "<green>Active" : "<red>Inactive")
-                .replace("%access%", hasPermission ? "<green>Unlocked" : "<red>Locked")
-                .replace("%permission%", permissionNode));
+            lore.add(loreLine.replace("%state%", active ? "<green>Active" : "<red>Inactive")
+                    .replace("%access%", hasPermission ? "<green>Unlocked" : "<red>Locked")
+                    .replace("%permission%", permissionNode));
         }
         item.setLore(lore);
         item.setGlowing(active);

@@ -15,11 +15,15 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
-import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.CombatLogUtil;
+import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.GoldenHead;
 import dev.nandi0813.practice.util.StartUpTypes;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -34,11 +38,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 public class ServerManager implements Listener {
 
     private final ZonePractice zonePractice;
@@ -46,18 +45,19 @@ public class ServerManager implements Listener {
     private static ServerManager instance;
 
     public static ServerManager getInstance() {
-        if (instance == null)
-            instance = new ServerManager();
+        if (instance == null) instance = new ServerManager();
         return instance;
     }
 
     @Getter
     private static Location lobby = null;
+
     @Getter
     private final Map<Player, WorldEnum> inWorld = new HashMap<>();
 
     @Getter
-    private final Map<String, OfflinePlayer> offlinePlayers = new HashMap<>(); // All the player that has ever been on the server is here.
+    private final Map<String, OfflinePlayer> offlinePlayers =
+            new HashMap<>(); // All the player that has ever been on the server is here.
 
     @Getter
     private final List<Player> onlineStaffs = new ArrayList<>();
@@ -67,10 +67,13 @@ public class ServerManager implements Listener {
 
     @Getter
     private final AutoSaveRunnable autoSaveRunnable = new AutoSaveRunnable();
+
     @Getter
     private final MysqlSaveRunnable mysqlSaveRunnable = new MysqlSaveRunnable();
+
     @Getter
     private final InactiveProfileRunnable inactiveProfileRunnable = new InactiveProfileRunnable();
+
     @Getter
     private final ProfileLimitRunnable profileLimitRunnable = new ProfileLimitRunnable();
 
@@ -84,8 +87,7 @@ public class ServerManager implements Listener {
     }
 
     public void start() {
-        if (ConfigManager.getBoolean("AUTO-SAVE.ENABLED"))
-            autoSaveRunnable.begin();
+        if (ConfigManager.getBoolean("AUTO-SAVE.ENABLED")) autoSaveRunnable.begin();
         if (ConfigManager.getBoolean("PLAYER.DELETE-INACTIVE-USER.ENABLED")) {
             BukkitRunnable runnable = new BukkitRunnable() {
                 @Override
@@ -98,17 +100,14 @@ public class ServerManager implements Listener {
             };
             runnable.runTaskTimer(ZonePractice.getInstance(), 0, 20L * 5);
         }
-        if (ConfigManager.getBoolean("RANKED.LIMIT.ENABLED"))
-            profileLimitRunnable.begin();
-        if (ConfigManager.getBoolean("MYSQL-DATABASE.ENABLED"))
-            mysqlSaveRunnable.begin();
+        if (ConfigManager.getBoolean("RANKED.LIMIT.ENABLED")) profileLimitRunnable.begin();
+        if (ConfigManager.getBoolean("MYSQL-DATABASE.ENABLED")) mysqlSaveRunnable.begin();
 
         loadOfflinePlayers();
     }
 
     public void loadOfflinePlayers() {
-        Bukkit.getScheduler().runTaskAsynchronously(zonePractice, () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(zonePractice, () -> {
             for (OfflinePlayer offlinePlayer : Bukkit.getOfflinePlayers()) {
                 offlinePlayers.put(offlinePlayer.getName(), offlinePlayer);
             }
@@ -129,7 +128,8 @@ public class ServerManager implements Listener {
                 if (lobby.getWorld() != null) {
                     writeLobbyPrimitives(lobby);
                     BackendManager.save();
-                    Common.sendConsoleMMMessage("<yellow>Migrated lobby location to primitive-field format in backend.yml.");
+                    Common.sendConsoleMMMessage(
+                            "<yellow>Migrated lobby location to primitive-field format in backend.yml.");
                 }
             } else if (BackendManager.getConfig().isConfigurationSection("lobby")) {
                 // New format: plain fields — world, x, y, z, yaw, pitch.
@@ -142,8 +142,7 @@ public class ServerManager implements Listener {
                             BackendManager.getConfig().getDouble("lobby.y"),
                             BackendManager.getConfig().getDouble("lobby.z"),
                             (float) BackendManager.getConfig().getDouble("lobby.yaw"),
-                            (float) BackendManager.getConfig().getDouble("lobby.pitch")
-                    );
+                            (float) BackendManager.getConfig().getDouble("lobby.pitch"));
                 }
             }
         } catch (Exception e) {
@@ -178,7 +177,7 @@ public class ServerManager implements Listener {
         BackendManager.save();
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onTeleport(PlayerTeleportEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
@@ -199,13 +198,16 @@ public class ServerManager implements Listener {
                 }
 
                 final Profile profile1 = profile;
-                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                {
-                    PlayerUtil.setPlayerWorldTime(player);
+                Bukkit.getScheduler()
+                        .runTaskLater(
+                                ZonePractice.getInstance(),
+                                () -> {
+                                    PlayerUtil.setPlayerWorldTime(player);
 
-                    if (ConfigManager.getBoolean("STAFF-MODE.JOIN-HIDE-FROM-PLAYERS") && player.hasPermission("zpp.staffmode"))
-                        profile1.setHideFromPlayers(true);
-                }, 10L);
+                                    if (ConfigManager.getBoolean("STAFF-MODE.JOIN-HIDE-FROM-PLAYERS")
+                                            && player.hasPermission("zpp.staffmode")) profile1.setHideFromPlayers(true);
+                                },
+                                10L);
             }
 
             inWorld.put(player, WorldEnum.LOBBY);
@@ -233,8 +235,7 @@ public class ServerManager implements Listener {
 
         if (ServerManager.getLobby() == null) {
             Common.sendConsoleMMMessage(LanguageManager.getString("SET-SERVER-LOBBY"));
-            if (player.isOp())
-                Common.sendMMMessage(player, LanguageManager.getString("SET-SERVER-LOBBY"));
+            if (player.isOp()) Common.sendMMMessage(player, LanguageManager.getString("SET-SERVER-LOBBY"));
         }
 
         // Add player to the offline players list if they aren't in it.
@@ -278,11 +279,9 @@ public class ServerManager implements Listener {
     }
 
     public void alertPlayers(String permission, String message) {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             for (Player player : Bukkit.getOnlinePlayers())
-                if (player.hasPermission(permission))
-                    Common.sendMMMessage(player, message);
+                if (player.hasPermission(permission)) Common.sendMMMessage(player, message);
         });
     }
 
@@ -311,5 +310,4 @@ public class ServerManager implements Listener {
         ConsoleCommandSender console = Bukkit.getServer().getConsoleSender();
         Bukkit.dispatchCommand(console, command);
     }
-
 }

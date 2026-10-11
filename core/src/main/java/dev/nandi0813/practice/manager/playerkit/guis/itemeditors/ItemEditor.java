@@ -3,9 +3,8 @@ package dev.nandi0813.practice.manager.playerkit.guis.itemeditors;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.playerkit.items.EditorIcon;
-import org.bukkit.inventory.Inventory;
-
 import java.util.List;
+import org.bukkit.inventory.Inventory;
 
 public abstract class ItemEditor extends GUI {
 
@@ -44,5 +43,4 @@ public abstract class ItemEditor extends GUI {
 
         this.updatePlayers();
     }
-
 }

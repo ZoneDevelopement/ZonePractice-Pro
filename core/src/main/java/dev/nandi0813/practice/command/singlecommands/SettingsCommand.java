@@ -21,7 +21,8 @@ public class SettingsCommand implements CommandExecutor {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.STAFF_MODE)) {
+        if (!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.STAFF_MODE)) {
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETTINGS.CANT-USE"));
             return false;
         }
@@ -35,5 +36,4 @@ public class SettingsCommand implements CommandExecutor {
 
         return true;
     }
-
 }

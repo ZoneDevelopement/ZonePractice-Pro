@@ -17,13 +17,12 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashSet;
-import java.util.Set;
 
 @Getter
 public abstract class DisplayArena extends NormalArena {
@@ -33,13 +32,16 @@ public abstract class DisplayArena extends NormalArena {
 
     protected final ArenaFile arenaFile;
     protected ItemStack icon;
+
     @Setter
     protected String displayName;
 
     protected boolean enabled;
     protected final ArenaType type;
+
     @Setter
     protected boolean build;
+
     @Setter
     protected Set<NormalLadder> assignedLadders = new HashSet<>();
 
@@ -109,7 +111,11 @@ public abstract class DisplayArena extends NormalArena {
         }
 
         if (ArenaGUISetupManager.getInstance().getArenaSetupGUIs().containsKey(this)) {
-            ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(this).get(GUIType.Arena_Main).update();
+            ArenaGUISetupManager.getInstance()
+                    .getArenaSetupGUIs()
+                    .get(this)
+                    .get(GUIType.Arena_Main)
+                    .update();
         }
 
         GUI arenaSummary = GUIManager.getInstance().searchGUI(GUIType.Arena_Summary);
@@ -127,5 +133,4 @@ public abstract class DisplayArena extends NormalArena {
     public abstract Set<NormalLadder> getAssignableLadders();
 
     public abstract boolean deleteData();
-
 }

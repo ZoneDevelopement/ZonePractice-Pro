@@ -47,8 +47,7 @@ public class LadderLeaderboardGui extends GUI {
         Inventory inventory = gui.get(1);
         inventory.clear();
 
-        for (int i = 45; i < 54; i++)
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i = 45; i < 54; i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
             if (!ladder.isEnabled()) continue;
@@ -60,14 +59,15 @@ public class LadderLeaderboardGui extends GUI {
             inventory.setItem(slot, elo ? LbGuiUtil.createEloLbItem(ladder) : LbGuiUtil.createWinLbItem(ladder));
         }
 
-        ItemStack fillerItem = GUIFile.getGuiItem(configPath + ".ICONS.FILLER-ITEM").get();
+        ItemStack fillerItem =
+                GUIFile.getGuiItem(configPath + ".ICONS.FILLER-ITEM").get();
         for (int i = 0; i < 45; i++) {
             ItemStack current = inventory.getItem(i);
-            if (current == null || current.getType().equals(Material.AIR))
-                inventory.setItem(i, fillerItem);
+            if (current == null || current.getType().equals(Material.AIR)) inventory.setItem(i, fillerItem);
         }
 
-        inventory.setItem(45, GUIFile.getGuiItem(configPath + ".ICONS.BACK-TO-HUB").get());
+        inventory.setItem(
+                45, GUIFile.getGuiItem(configPath + ".ICONS.BACK-TO-HUB").get());
         inventory.setItem(49, elo ? LbGuiUtil.createGlobalEloLb() : LbGuiUtil.createGlobalWinLb());
         inventory.setItem(53, LbGuiUtil.getCacheInfoItem());
 

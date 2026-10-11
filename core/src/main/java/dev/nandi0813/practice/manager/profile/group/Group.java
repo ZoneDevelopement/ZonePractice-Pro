@@ -1,13 +1,12 @@
 package dev.nandi0813.practice.manager.profile.group;
 
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import java.util.List;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
-
-import java.util.List;
 
 @Getter
 public class Group {
@@ -41,7 +40,27 @@ public class Group {
     private final List<Component> sidebarExtension;
     private final List<String> sidebarExtensionRaw;
 
-    public Group(String name, String displayName, int weight, int unrankedLimit, int rankedLimit, int eventStartLimit, int partyBroadcastLimit, int partyMemberLimit, int customKitLimit, int modifiableKitLimit, String prefixTemplate, Component prefix, String nameTemplate, Component nameFormat, String suffixTemplate, Component suffix, int sortPriority, String chatFormat, List<Component> sidebarExtension, List<String> sidebarExtensionRaw) {
+    public Group(
+            String name,
+            String displayName,
+            int weight,
+            int unrankedLimit,
+            int rankedLimit,
+            int eventStartLimit,
+            int partyBroadcastLimit,
+            int partyMemberLimit,
+            int customKitLimit,
+            int modifiableKitLimit,
+            String prefixTemplate,
+            Component prefix,
+            String nameTemplate,
+            Component nameFormat,
+            String suffixTemplate,
+            Component suffix,
+            int sortPriority,
+            String chatFormat,
+            List<Component> sidebarExtension,
+            List<String> sidebarExtensionRaw) {
         this.name = name;
         this.displayName = displayName;
 
@@ -88,5 +107,4 @@ public class Group {
                 PermissionDefault.FALSE);
         Bukkit.getPluginManager().addPermission(perm);
     }
-
 }

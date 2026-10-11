@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.gui.setup.server;
 
+import static dev.nandi0813.practice.manager.inventory.Inventory.InventoryType;
+
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -8,6 +10,8 @@ import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.util.ArmorUtil;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.Arrays;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -17,18 +21,17 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
-import java.util.List;
-
-import static dev.nandi0813.practice.manager.inventory.Inventory.InventoryType;
-
 public class ServerArmorLobbyGui extends GUI {
 
     private final GUI backTo;
 
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.BACK-TO").get();
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.FILLER-ITEM").get();
-    private static final ItemStack FILLER_ITEM2 = GUIFile.getGuiItem("GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.FILLER-ITEM2").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.BACK-TO").get();
+    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.FILLER-ITEM")
+            .get();
+    private static final ItemStack FILLER_ITEM2 = GUIFile.getGuiItem(
+                    "GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.FILLER-ITEM2")
+            .get();
     private static final GUIItem NAME_ITEM = GUIFile.getGuiItem("GUIS.SETUP.SERVER.LOBBY-ARMORS.ICONS.NAME-ITEM");
 
     private static final List<Integer> helmetSlots = Arrays.asList(9, 11, 13, 15, 17);
@@ -49,9 +52,7 @@ public class ServerArmorLobbyGui extends GUI {
         org.bukkit.inventory.Inventory inventory = this.gui.get(1);
 
         // Filler item
-        for (int x : new int[]{1, 3, 5, 7})
-            for (int y = 0; y < 6; y++)
-                inventory.setItem(x + (y * 9), FILLER_ITEM);
+        for (int x : new int[] {1, 3, 5, 7}) for (int y = 0; y < 6; y++) inventory.setItem(x + (y * 9), FILLER_ITEM);
 
         // Back to item
         inventory.setItem(45, BACK_TO_ITEM);
@@ -71,7 +72,12 @@ public class ServerArmorLobbyGui extends GUI {
                 int slot = column + (c * 9);
                 switch (c) {
                     case 0:
-                        inventory.setItem(slot, NAME_ITEM.cloneItem().replace("%inventoryName%", type.getName()).get());
+                        inventory.setItem(
+                                slot,
+                                NAME_ITEM
+                                        .cloneItem()
+                                        .replace("%inventoryName%", type.getName())
+                                        .get());
                         break;
                     case 1:
                         inventory.setItem(slot, inv.getInvArmor().getHelmet());
@@ -86,8 +92,7 @@ public class ServerArmorLobbyGui extends GUI {
                         inventory.setItem(slot, inv.getInvArmor().getBoots());
                         break;
                     case 5:
-                        if (column != 0)
-                            inventory.setItem(slot, FILLER_ITEM2);
+                        if (column != 0) inventory.setItem(slot, FILLER_ITEM2);
                         break;
                 }
             }
@@ -107,7 +112,10 @@ public class ServerArmorLobbyGui extends GUI {
             e.setCancelled(true);
             backTo.open(player);
         } else {
-            if (!helmetSlots.contains(slot) && !chestplateSlots.contains(slot) && !leggingsSlots.contains(slot) && !bootsSlots.contains(slot)) {
+            if (!helmetSlots.contains(slot)
+                    && !chestplateSlots.contains(slot)
+                    && !leggingsSlots.contains(slot)
+                    && !bootsSlots.contains(slot)) {
                 if (clickedInv == null || clickedInv.getSize() <= slot) return;
 
                 e.setCancelled(true);
@@ -124,8 +132,7 @@ public class ServerArmorLobbyGui extends GUI {
                         e.setCancelled(true);
                     if (bootsSlots.contains(slot) && !ArmorUtil.isBoots(player.getItemOnCursor())) e.setCancelled(true);
                 }
-            } else
-                e.setCancelled(true);
+            } else e.setCancelled(true);
         }
     }
 
@@ -183,5 +190,4 @@ public class ServerArmorLobbyGui extends GUI {
             this.inventoryType = inventoryType;
         }
     }
-
 }

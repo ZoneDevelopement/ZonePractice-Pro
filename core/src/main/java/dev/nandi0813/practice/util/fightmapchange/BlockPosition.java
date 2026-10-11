@@ -20,9 +20,9 @@ public final class BlockPosition {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    private static final long X_MASK = 0x1FFFFFL;  // 21 bits
-    private static final long Z_MASK = 0x1FFFFFL;  // 21 bits
-    private static final long Y_MASK = 0xFFFL;     // 12 bits
+    private static final long X_MASK = 0x1FFFFFL; // 21 bits
+    private static final long Z_MASK = 0x1FFFFFL; // 21 bits
+    private static final long Y_MASK = 0xFFFL; // 12 bits
 
     private static final int X_SHIFT = 43;
     private static final int Z_SHIFT = 22;
@@ -38,9 +38,7 @@ public final class BlockPosition {
      * @return Encoded position as long
      */
     public static long encode(int x, int y, int z) {
-        return ((long) (x & X_MASK) << X_SHIFT)
-                | ((long) (z & Z_MASK) << Z_SHIFT)
-                | ((long) (y & Y_MASK) << Y_SHIFT);
+        return ((long) (x & X_MASK) << X_SHIFT) | ((long) (z & Z_MASK) << Z_SHIFT) | ((long) (y & Y_MASK) << Y_SHIFT);
     }
 
     /**
@@ -115,7 +113,6 @@ public final class BlockPosition {
      * Format encoded position as a human-readable string for debugging.
      */
     public static String toString(long encoded) {
-        return String.format("BlockPos{x=%d, y=%d, z=%d}",
-                getX(encoded), getY(encoded), getZ(encoded));
+        return String.format("BlockPos{x=%d, y=%d, z=%d}", getX(encoded), getY(encoded), getZ(encoded));
     }
 }

@@ -17,6 +17,8 @@ import dev.nandi0813.practice.util.PAPIUtil;
 import dev.nandi0813.practice.util.SoftDependUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import io.papermc.paper.event.player.AsyncChatEvent;
+import java.util.Collection;
+import java.util.Set;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
@@ -26,9 +28,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.Set;
 
 public class PlayerChatListener implements Listener {
 
@@ -41,9 +40,7 @@ public class PlayerChatListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         Party party = PartyManager.getInstance().getParty(player);
 
-        String rawMessage = PlainTextComponentSerializer.plainText()
-                .serialize(e.message());
-
+        String rawMessage = PlainTextComponentSerializer.plainText().serialize(e.message());
 
         // Party chat
         String partyChatShortcut = ConfigManager.getPartyChatShortcut();
@@ -54,36 +51,25 @@ public class PlayerChatListener implements Listener {
                 && party != null
                 && (partyChatShortcutUsed || profile.isPartyChat())) {
 
-            String partyChatMessage = partyChatShortcutUsed
-                    ? rawMessage.substring(partyChatShortcut.length())
-                    : rawMessage;
+            String partyChatMessage =
+                    partyChatShortcutUsed ? rawMessage.substring(partyChatShortcut.length()) : rawMessage;
 
             if (party.canUsePartyChat(player)) {
 
                 setViewers(e, party.getMembers());
 
-                applyRenderer(
-                        e,
-                        Component.text(partyChatMessage),
-                        ChatFormatUtil.buildPartyChatMessage(player)
-                );
+                applyRenderer(e, Component.text(partyChatMessage), ChatFormatUtil.buildPartyChatMessage(player));
 
             } else {
                 e.setCancelled(true);
 
-                String cantUse = LanguageManager.getString(
-                        "PARTY.PARTY-CHAT-DISABLED-BY-LEADER"
-                );
+                String cantUse = LanguageManager.getString("PARTY.PARTY-CHAT-DISABLED-BY-LEADER");
 
-                Bukkit.getScheduler().runTask(
-                        ZonePractice.getInstance(),
-                        () -> Common.sendMMMessage(player, cantUse)
-                );
+                Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> Common.sendMMMessage(player, cantUse));
             }
 
             return;
         }
-
 
         // Staff chat toggle
         if (profile.isStaffChat()) {
@@ -93,107 +79,56 @@ public class PlayerChatListener implements Listener {
             return;
         }
 
-
         // Staff shortcut
         if (player.hasPermission("zpp.staff")
                 && ConfigManager.getBoolean("CHAT.STAFF-CHAT.SHORTCUT")
                 && rawMessage.startsWith("#")) {
 
-            applyStaffChat(
-                    e,
-                    player,
-                    rawMessage.substring(1)
-            );
+            applyStaffChat(e, player, rawMessage.substring(1));
 
             return;
         }
-
 
         // Server chat
         if (ConfigManager.getBoolean("CHAT.SERVER-CHAT-ENABLED")) {
 
             applyMatchChatIsolation(e, player);
 
-            applyRenderer(
-                    e,
-                    Component.text(rawMessage),
-                    ChatFormatUtil.buildServerChatMessage(
-                            profile,
-                            player
-                    )
-            );
+            applyRenderer(e, Component.text(rawMessage), ChatFormatUtil.buildServerChatMessage(profile, player));
         }
     }
 
+    private void applyStaffChat(AsyncChatEvent e, Player player, String message) {
 
-    private void applyStaffChat(
-            AsyncChatEvent e,
-            Player player,
-            String message
-    ) {
+        setViewers(e, ChatFormatUtil.getStaffRecipients());
 
-        setViewers(
-                e,
-                ChatFormatUtil.getStaffRecipients()
-        );
-
-        applyRenderer(
-                e,
-                Component.text(message),
-                ChatFormatUtil.buildStaffChatMessage(
-                        player
-                )
-        );
+        applyRenderer(e, Component.text(message), ChatFormatUtil.buildStaffChatMessage(player));
     }
 
-
-    private void applyRenderer(
-            AsyncChatEvent e,
-            Component message,
-            String formatString
-    ) {
+    private void applyRenderer(AsyncChatEvent e, Component message, String formatString) {
 
         e.renderer((_, _, _, viewer) -> {
-
-            String format = formatString.replace(
-                    "%%message%%",
-                    MESSAGE_PLACEHOLDER
-            );
-
+            String format = formatString.replace("%%message%%", MESSAGE_PLACEHOLDER);
 
             Component component;
 
-            if (SoftDependUtil.isPAPI_ENABLED
-                    && viewer instanceof Player viewerPlayer) {
+            if (SoftDependUtil.isPAPI_ENABLED && viewer instanceof Player viewerPlayer) {
 
-                component = PAPIUtil.runThroughFormat(
-                        viewerPlayer,
-                        format
-                );
+                component = PAPIUtil.runThroughFormat(viewerPlayer, format);
 
             } else {
 
-                component = ZonePractice.getMiniMessage()
-                        .deserialize(
-                                StringUtil.legacyToMiniMessage(format)
-                        );
+                component = ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(format));
             }
 
-
-            return component.replaceText(
-                    TextReplacementConfig.builder()
-                            .matchLiteral(MESSAGE_PLACEHOLDER)
-                            .replacement(message)
-                            .build()
-            );
+            return component.replaceText(TextReplacementConfig.builder()
+                    .matchLiteral(MESSAGE_PLACEHOLDER)
+                    .replacement(message)
+                    .build());
         });
     }
 
-
-    private void applyMatchChatIsolation(
-            AsyncChatEvent e,
-            Player sender
-    ) {
+    private void applyMatchChatIsolation(AsyncChatEvent e, Player sender) {
 
         if (!ConfigManager.isMatchChatIsolated()) {
             return;
@@ -206,7 +141,6 @@ public class PlayerChatListener implements Listener {
 
         viewers.add(Bukkit.getConsoleSender());
 
-
         Match match = matchManager.getLiveMatchByPlayer(sender);
 
         if (match != null) {
@@ -217,7 +151,6 @@ public class PlayerChatListener implements Listener {
             }
             return;
         }
-
 
         FFA ffa = ffaManager.getFFAByPlayer(sender);
 
@@ -230,22 +163,12 @@ public class PlayerChatListener implements Listener {
             return;
         }
 
-
-        viewers.removeIf(viewer ->
-                viewer instanceof Player recipient
-                        && (
-                        matchManager.getLiveMatchByPlayer(recipient) != null
-                                ||
-                                ffaManager.getFFAByPlayer(recipient) != null
-                )
-        );
+        viewers.removeIf(viewer -> viewer instanceof Player recipient
+                && (matchManager.getLiveMatchByPlayer(recipient) != null
+                        || ffaManager.getFFAByPlayer(recipient) != null));
     }
 
-
-    private void setViewers(
-            AsyncChatEvent e,
-            Collection<? extends Audience> targets
-    ) {
+    private void setViewers(AsyncChatEvent e, Collection<? extends Audience> targets) {
 
         Set<Audience> viewers = e.viewers();
 

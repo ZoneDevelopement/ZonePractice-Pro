@@ -39,7 +39,8 @@ public class MatchEventListener implements Listener {
 
         Block clickedBlock = e.getClickedBlock();
         if (action.equals(Action.RIGHT_CLICK_BLOCK) && clickedBlock != null) {
-            if (clickedBlock.getType().equals(Material.CHEST) || clickedBlock.getType().equals(Material.TRAPPED_CHEST)) {
+            if (clickedBlock.getType().equals(Material.CHEST)
+                    || clickedBlock.getType().equals(Material.TRAPPED_CHEST)) {
                 match.addBlockChange(new ChangedBlock(clickedBlock));
             }
         }
@@ -60,14 +61,12 @@ public class MatchEventListener implements Listener {
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(e.getPlayer());
         if (match == null) return;
 
-        if (match.getStatus().equals(MatchStatus.END) || match.getStatus().equals(MatchStatus.OVER))
-            return;
+        if (match.getStatus().equals(MatchStatus.END) || match.getStatus().equals(MatchStatus.OVER)) return;
 
-        if (!match.getArena().getCuboid().contains(e.getTo()))
-            e.setCancelled(true);
+        if (!match.getArena().getCuboid().contains(e.getTo())) e.setCancelled(true);
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
 

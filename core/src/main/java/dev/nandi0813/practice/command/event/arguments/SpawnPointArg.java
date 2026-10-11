@@ -16,20 +16,32 @@ public final class SpawnPointArg {
                 switch (args[2]) {
                     case "add":
                         eventData.addSpawn(player.getLocation());
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.SPAWN-ADDED")
-                                .replace("%event%", eventData.getType().name())
-                                .replace("%posCount%", String.valueOf(eventData.getSpawns().size())));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.SPAWN-ADDED")
+                                        .replace("%event%", eventData.getType().name())
+                                        .replace(
+                                                "%posCount%",
+                                                String.valueOf(
+                                                        eventData.getSpawns().size())));
                         break;
                     case "remove":
                         eventData.removeSpawn(player.getLocation());
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.SPAWN-REMOVED")
-                                .replace("%event%", eventData.getType().name())
-                                .replace("%posCount%", String.valueOf(eventData.getSpawns().size())));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.SPAWN-REMOVED")
+                                        .replace("%event%", eventData.getType().name())
+                                        .replace(
+                                                "%posCount%",
+                                                String.valueOf(
+                                                        eventData.getSpawns().size())));
                         break;
                     case "clear":
                         eventData.clearSpawn();
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.SPAWN-CLEARED")
-                                .replace("%event%", eventData.getType().name()));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPAWN-POSITION.SPAWN-CLEARED")
+                                        .replace("%event%", eventData.getType().name()));
                         break;
                     case "list":
                         if (eventData.getSpawns().isEmpty()) {
@@ -37,14 +49,19 @@ public final class SpawnPointArg {
                         } else {
                             int i = 1;
                             for (Location location : eventData.getSpawns()) {
-                                Common.sendMMMessage(player, "<gold>[" + i + "]: <gray>" + location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ());
+                                Common.sendMMMessage(
+                                        player,
+                                        "<gold>[" + i + "]: <gray>" + location.getBlockX() + ", " + location.getBlockY()
+                                                + ", " + location.getBlockZ());
                                 i++;
 
-                                Common.sendMMMessage(player,
+                                Common.sendMMMessage(
+                                        player,
                                         " <red>» <click:run_command:'/tp " + player.getName() + " "
                                                 + location.getBlockX() + " "
                                                 + location.getBlockY() + " "
-                                                + location.getBlockZ() + "'><hover:show_text:'<gray>Teleport to this position.'>Click to teleport</hover></click>");
+                                                + location.getBlockZ()
+                                                + "'><hover:show_text:'<gray>Teleport to this position.'>Click to teleport</hover></click>");
                             }
                         }
                         break;
@@ -55,5 +72,4 @@ public final class SpawnPointArg {
         }
         // No help message - spawn commands work silently or show error
     }
-
 }

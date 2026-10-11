@@ -11,6 +11,9 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -18,10 +21,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class SpectateCommand implements CommandExecutor, TabCompleter {
 
@@ -38,19 +37,26 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if ((!profile.getStatus().equals(ProfileStatus.LOBBY) && !profile.getStatus().equals(ProfileStatus.SPECTATE)) || profile.isParty() || profile.isStaffMode()) {
+        if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                        && !profile.getStatus().equals(ProfileStatus.SPECTATE))
+                || profile.isParty()
+                || profile.isStaffMode()) {
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.CANT-SPECTATE"));
             return false;
         }
 
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.SPECTATE.COMMAND-HELP").replace("%label%", label));
             return false;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.TARGET-OFFLINE").replace("%target%", args[0]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.SPECTATE.TARGET-OFFLINE").replace("%target%", args[0]));
             return false;
         }
 
@@ -63,20 +69,16 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
         if (targetProfile.getStatus().equals(ProfileStatus.MATCH)) {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(target);
 
-            if (match != null)
-                match.addSpectator(player, target, true, true);
+            if (match != null) match.addSpectator(player, target, true, true);
         } else if (targetProfile.getStatus().equals(ProfileStatus.EVENT)) {
             Event event = EventManager.getInstance().getEventByPlayer(target);
 
-            if (event != null)
-                event.addSpectator(player, target, true, true);
+            if (event != null) event.addSpectator(player, target, true, true);
         } else if (targetProfile.getStatus().equals(ProfileStatus.FFA)) {
             FFA ffa = FFAManager.getInstance().getFFAByPlayer(target);
 
-            if (ffa != null)
-                ffa.addSpectator(player, target, true, true);
-        } else
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.PLAYER-INACTIVE"));
+            if (ffa != null) ffa.addSpectator(player, target, true, true);
+        } else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.PLAYER-INACTIVE"));
 
         return true;
     }
@@ -89,8 +91,7 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
         if (!player.hasPermission("zpp.spectate")) return arguments;
 
         if (args.length == 1) {
-            for (Player online : Bukkit.getOnlinePlayers())
-                if (player != online) arguments.add(online.getName());
+            for (Player online : Bukkit.getOnlinePlayers()) if (player != online) arguments.add(online.getName());
 
             StringUtil.copyPartialMatches(args[0], arguments, completion);
         }
@@ -98,5 +99,4 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

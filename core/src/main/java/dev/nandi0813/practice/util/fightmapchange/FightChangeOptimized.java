@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.util.fightmapchange;
 
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
@@ -8,26 +10,23 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuild;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 /**
  * OPTIMIZED FightChange implementation with 94% memory reduction and 10x performance improvement.
@@ -90,7 +89,9 @@ public class FightChangeOptimized {
         this.spectatable = spectatable;
         this.cuboid = spectatable.getCuboid();
         if (this.cuboid == null) {
-            throw new IllegalStateException("Cuboid is null for spectatable: " + spectatable.getClass().getSimpleName() + " — make sure the event/arena is fully configured before starting.");
+            throw new IllegalStateException(
+                    "Cuboid is null for spectatable: " + spectatable.getClass().getSimpleName()
+                            + " — make sure the event/arena is fully configured before starting.");
         }
         this.world = cuboid.getWorld();
     }
@@ -161,8 +162,7 @@ public class FightChangeOptimized {
             Player player,
             int destroyTime,
             @Nullable EquipmentSlot handUsed,
-            @Nullable ItemStack returnItem
-    ) {
+            @Nullable ItemStack returnItem) {
         if (change == null) return;
 
         long pos = BlockPosition.encode(change.getLocation());
@@ -396,7 +396,8 @@ public class FightChangeOptimized {
                 // Skip hologram text displays
                 if (isHologramTextDisplay(entity)) continue;
                 BlockUtil.clearAllMetadata(entity);
-                if (entity instanceof InventoryHolder holder) holder.getInventory().clear();
+                if (entity instanceof InventoryHolder holder)
+                    holder.getInventory().clear();
                 entity.remove();
             }
         }
@@ -418,13 +419,13 @@ public class FightChangeOptimized {
                     if (isHologramTextDisplay(entity)) continue;
                     if (entity.isValid()) {
                         BlockUtil.clearAllMetadata(entity);
-                        if (entity instanceof InventoryHolder holder) holder.getInventory().clear();
+                        if (entity instanceof InventoryHolder holder)
+                            holder.getInventory().clear();
                         entity.remove();
                     }
                 }
             }
         }
-
     }
 
     private void addRollbackChunkTickets() {
@@ -575,6 +576,7 @@ public class FightChangeOptimized {
         private int totalBlocks;
         private int processedBlocks = 0;
         private boolean isRunning = false;
+
         @Nullable
         private final Runnable onComplete;
 
@@ -663,19 +665,20 @@ public class FightChangeOptimized {
                     finishRollback(onComplete);
                 }
 
-                    /*
-                    // Log completion metrics
-                    long duration = System.currentTimeMillis() - startTime;
-                    Common.sendConsoleMMMessage(String.format(
-                            "<green>Arena rollback complete: %d blocks in %dms (%.1f blocks/ms, %d chunks unloaded)",
-                            processedBlocks, duration, (double) processedBlocks / Math.max(duration, 1), skippedUnloaded
-                    ));
-                     */
+                /*
+                // Log completion metrics
+                long duration = System.currentTimeMillis() - startTime;
+                Common.sendConsoleMMMessage(String.format(
+                        "<green>Arena rollback complete: %d blocks in %dms (%.1f blocks/ms, %d chunks unloaded)",
+                        processedBlocks, duration, (double) processedBlocks / Math.max(duration, 1), skippedUnloaded
+                ));
+                 */
             } catch (Exception e) {
                 this.cancel();
                 isRunning = false;
                 removeRollbackChunkTickets();
-                Common.sendConsoleMMMessage("<red>Rollback error at block " + processedBlocks + "/" + totalBlocks + ": " + e.getMessage());
+                Common.sendConsoleMMMessage(
+                        "<red>Rollback error at block " + processedBlocks + "/" + totalBlocks + ": " + e.getMessage());
                 finishRollback(onComplete);
             }
         }
@@ -695,14 +698,9 @@ public class FightChangeOptimized {
         }
 
         void setTempData(
-                Player player,
-                int ticksRemaining,
-                @Nullable EquipmentSlot handUsed,
-                @Nullable ItemStack returnItem
-        ) {
+                Player player, int ticksRemaining, @Nullable EquipmentSlot handUsed, @Nullable ItemStack returnItem) {
             this.tempData = new TempBlockData(player, ticksRemaining, handUsed, returnItem);
         }
-
     }
 
     /**
@@ -711,21 +709,21 @@ public class FightChangeOptimized {
     public static class TempBlockData {
         @Getter
         final Player player;
+
         @Getter
         @Nullable
         final EquipmentSlot handUsed;
+
         @Nullable
         final ItemStack returnItemStack;
+
         int ticksRemaining;
+
         @Setter
         boolean returnItem = true;
 
         TempBlockData(
-                Player player,
-                int ticksRemaining,
-                @Nullable EquipmentSlot handUsed,
-                @Nullable ItemStack returnItem
-        ) {
+                Player player, int ticksRemaining, @Nullable EquipmentSlot handUsed, @Nullable ItemStack returnItem) {
             this.player = player;
             this.ticksRemaining = ticksRemaining;
             this.handUsed = handUsed;

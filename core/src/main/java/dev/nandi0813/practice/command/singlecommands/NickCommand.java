@@ -9,6 +9,10 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NameFormatUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.regex.Pattern;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -16,11 +20,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.regex.Pattern;
 
 public class NickCommand implements CommandExecutor, TabCompleter {
 
@@ -44,39 +43,35 @@ public class NickCommand implements CommandExecutor, TabCompleter {
 
     private static boolean isTemplateKeepingRealName(Player player, String rawTemplate) {
         String normalizedTemplate = NameFormatUtil.normalizePlayerNameTemplate(rawTemplate);
-        String plainName = PLAIN_TEXT_SERIALIZER.serialize(
-                NameFormatUtil.applyPlayerPlaceholders(
-                        NameFormatUtil.parseConfiguredComponent(normalizedTemplate),
-                        player.getName()
-                )
-        ).trim();
+        String plainName = PLAIN_TEXT_SERIALIZER
+                .serialize(NameFormatUtil.applyPlayerPlaceholders(
+                        NameFormatUtil.parseConfiguredComponent(normalizedTemplate), player.getName()))
+                .trim();
 
         return plainName.equals(player.getName());
     }
 
     private static String renderNamePreview(Player target, String rawTemplate) {
         String normalizedTemplate = NameFormatUtil.normalizePlayerNameTemplate(rawTemplate);
-        return ZonePractice.getMiniMessage().serialize(
-                NameFormatUtil.applyPlayerPlaceholders(
-                        NameFormatUtil.parseConfiguredComponent(normalizedTemplate),
-                        target.getName()
-                )
-        );
+        return ZonePractice.getMiniMessage()
+                .serialize(NameFormatUtil.applyPlayerPlaceholders(
+                        NameFormatUtil.parseConfiguredComponent(normalizedTemplate), target.getName()));
     }
 
     private static String getPlainName(String rawTemplate, String playerName) {
-        String normalizedTemplate = NameFormatUtil.normalizePlayerNameTemplate(StringUtil.stripObfuscationTags(rawTemplate));
-        return PLAIN_TEXT_SERIALIZER.serialize(
-                NameFormatUtil.applyPlayerPlaceholders(
-                        NameFormatUtil.parseConfiguredComponent(normalizedTemplate),
-                        playerName
-                )
-        ).trim();
+        String normalizedTemplate =
+                NameFormatUtil.normalizePlayerNameTemplate(StringUtil.stripObfuscationTags(rawTemplate));
+        return PLAIN_TEXT_SERIALIZER
+                .serialize(NameFormatUtil.applyPlayerPlaceholders(
+                        NameFormatUtil.parseConfiguredComponent(normalizedTemplate), playerName))
+                .trim();
     }
 
     private static boolean isValidNickname(String rawTemplate, String playerName) {
         String plainName = getPlainName(rawTemplate, playerName);
-        return Pattern.compile(ConfigManager.getString("PLAYER.NICKNAME.VALIDATION-PATTERN")).matcher(plainName).matches();
+        return Pattern.compile(ConfigManager.getString("PLAYER.NICKNAME.VALIDATION-PATTERN"))
+                .matcher(plainName)
+                .matches();
     }
 
     @Override
@@ -87,7 +82,8 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!ConfigManager.getBoolean("PLAYER.LOBBY-NAMETAG.ENABLED")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.NAMETAG.NAMETAG-DISABLED"));
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.NAMETAG.NAMETAG-DISABLED"));
             return false;
         }
 
@@ -97,7 +93,8 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("COMMAND.NICK.HELP").replace("%label%", label));
             return false;
         }
 
@@ -117,7 +114,9 @@ public class NickCommand implements CommandExecutor, TabCompleter {
 
             Player target = Bukkit.getPlayer(args[1]);
             if (target == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.TARGET-OFFLINE").replace("%target%", args[1]));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.NICK.TARGET-OFFLINE").replace("%target%", args[1]));
                 return false;
             }
 
@@ -125,9 +124,13 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             targetProfile.setNameTemplate(null);
             InventoryUtil.setLobbyNametag(target, targetProfile);
 
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.RESET-OTHER").replace("%target%", target.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.NICK.RESET-OTHER").replace("%target%", target.getName()));
             if (!target.equals(player)) {
-                Common.sendMMMessage(target, LanguageManager.getString("COMMAND.NICK.RESETED-BY").replace("%player%", player.getName()));
+                Common.sendMMMessage(
+                        target,
+                        LanguageManager.getString("COMMAND.NICK.RESETED-BY").replace("%player%", player.getName()));
             }
             return true;
         }
@@ -145,7 +148,8 @@ public class NickCommand implements CommandExecutor, TabCompleter {
 
         String nameTemplate = joinArgs(args, templateStartIndex).trim();
         if (nameTemplate.isEmpty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("COMMAND.NICK.HELP").replace("%label%", label));
             return false;
         }
 
@@ -163,15 +167,19 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         String formattedNamePreview = renderNamePreview(target, nameTemplate);
 
         if (target.equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.SET-SELF")
-                    .replace("%name%", formattedNamePreview));
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("COMMAND.NICK.SET-SELF").replace("%name%", formattedNamePreview));
         } else {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.SET-OTHER")
-                    .replace("%target%", target.getName())
-                    .replace("%name%", formattedNamePreview));
-            Common.sendMMMessage(target, LanguageManager.getString("COMMAND.NICK.SET-BY")
-                    .replace("%player%", player.getName())
-                    .replace("%name%", formattedNamePreview));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.NICK.SET-OTHER")
+                            .replace("%target%", target.getName())
+                            .replace("%name%", formattedNamePreview));
+            Common.sendMMMessage(
+                    target,
+                    LanguageManager.getString("COMMAND.NICK.SET-BY")
+                            .replace("%player%", player.getName())
+                            .replace("%name%", formattedNamePreview));
         }
 
         return true;
@@ -194,7 +202,9 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                 }
             }
             org.bukkit.util.StringUtil.copyPartialMatches(args[0], arguments, completion);
-        } else if (args.length == 2 && args[0].equalsIgnoreCase("reset") && player.hasPermission("zpp.nick.reset.others")) {
+        } else if (args.length == 2
+                && args[0].equalsIgnoreCase("reset")
+                && player.hasPermission("zpp.nick.reset.others")) {
             for (Player online : Bukkit.getOnlinePlayers()) {
                 arguments.add(online.getName());
             }

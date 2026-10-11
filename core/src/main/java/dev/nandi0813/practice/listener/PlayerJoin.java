@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.PermanentConfig;
 import dev.nandi0813.practice.util.UpdateChecker;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,22 +23,18 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-import java.util.UUID;
-
 public class PlayerJoin implements Listener {
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerJoin(PlayerJoinEvent e) {
         final Player player = e.getPlayer();
         final UUID uuid = player.getUniqueId();
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         // Suppress default join message if disabled in config
-        if (!ConfigManager.getBoolean("PLAYER.JOIN-MESSAGE"))
-            e.joinMessage(Component.empty());
+        if (!ConfigManager.getBoolean("PLAYER.JOIN-MESSAGE")) e.joinMessage(Component.empty());
 
-        if (profile == null)
-            profile = ProfileManager.getInstance().newProfile(player, uuid);
+        if (profile == null) profile = ProfileManager.getInstance().newProfile(player, uuid);
 
         // Ensure action-bar state from any previous session is fully reset before new queue/status flows start.
         profile.getActionBar().resetForReconnect();
@@ -58,20 +55,22 @@ public class PlayerJoin implements Listener {
         // Set the lobby inventory
         if (PermanentConfig.JOIN_TELEPORT_LOBBY) {
             final Profile profile1 = profile;
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-            {
-                PlayerUtil.setPlayerWorldTime(player);
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                PlayerUtil.setPlayerWorldTime(player);
 
-                if (ConfigManager.getBoolean("STAFF-MODE.JOIN-HIDE-FROM-PLAYERS") && player.hasPermission("zpp.staffmode"))
-                    profile1.setHideFromPlayers(true);
-            }, 10L);
+                                if (ConfigManager.getBoolean("STAFF-MODE.JOIN-HIDE-FROM-PLAYERS")
+                                        && player.hasPermission("zpp.staffmode")) profile1.setHideFromPlayers(true);
+                            },
+                            10L);
 
             // If the player was disconnected while in a match, remove them from it
             // to prevent ending up in the match with lobby items on rejoin
             if (profile.getStatus() == ProfileStatus.MATCH) {
                 Match liveMatch = MatchManager.getInstance().getLiveMatchByPlayer(player);
-                if (liveMatch != null)
-                    liveMatch.removePlayer(player, true);
+                if (liveMatch != null) liveMatch.removePlayer(player, true);
             }
 
             InventoryManager.getInstance().setLobbyInventory(player, true);
@@ -81,22 +80,24 @@ public class PlayerJoin implements Listener {
         }
 
         // Notify operators about available updates (delayed so the player is fully in the world)
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                UpdateChecker.notifyPlayer(player), 40L);
+        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> UpdateChecker.notifyPlayer(player), 40L);
 
         // Revalidate saved cosmetics after permission plugins have finished loading player nodes.
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (!player.isOnline()) {
-                return;
-            }
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (!player.isOnline()) {
+                                return;
+                            }
 
-            Profile liveProfile = ProfileManager.getInstance().getProfile(player);
-            if (liveProfile == null) {
-                return;
-            }
+                            Profile liveProfile = ProfileManager.getInstance().getProfile(player);
+                            if (liveProfile == null) {
+                                return;
+                            }
 
-            CosmeticsPermissionSanitizer.sanitize(player, liveProfile);
-        }, 40L);
+                            CosmeticsPermissionSanitizer.sanitize(player, liveProfile);
+                        },
+                        40L);
     }
-
 }

@@ -14,5 +14,4 @@ public class PartyCreateInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         PartyManager.getInstance().createParty(player);
     }
-
 }

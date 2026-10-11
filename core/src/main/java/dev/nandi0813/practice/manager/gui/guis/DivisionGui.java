@@ -10,18 +10,20 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StatisticUtil;
+import java.util.List;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
-
 public class DivisionGui extends GUI {
 
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.DIVISION.ICONS.BACK-TO").get();
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.DIVISION.ICONS.FILLER-ITEM").get();
-    private static final ItemStack FILLER_ITEM2 = GUIFile.getGuiItem("GUIS.DIVISION.ICONS.FILLER-ITEM2").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.DIVISION.ICONS.BACK-TO").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.DIVISION.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM2 =
+            GUIFile.getGuiItem("GUIS.DIVISION.ICONS.FILLER-ITEM2").get();
     private static final GUIItem PAST_DIVISION_ITEM = GUIFile.getGuiItem("GUIS.DIVISION.ICONS.PAST-DIVISION");
     private static final GUIItem CURRENT_DIVISION_ITEM = GUIFile.getGuiItem("GUIS.DIVISION.ICONS.CURRENT-DIVISION");
     private static final GUIItem NEXT_DIVISION_ITEM = GUIFile.getGuiItem("GUIS.DIVISION.ICONS.NEXT-DIVISION");
@@ -50,11 +52,11 @@ public class DivisionGui extends GUI {
         Inventory inventory = this.gui.get(1);
         inventory.clear();
 
-        for (int i : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18, 27, 36, 17, 26, 35, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53})
-            inventory.setItem(i, FILLER_ITEM);
+        for (int i :
+                new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18, 27, 36, 17, 26, 35, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53
+                }) inventory.setItem(i, FILLER_ITEM);
 
-        if (backToGui != null)
-            inventory.setItem(45, BACK_TO_ITEM);
+        if (backToGui != null) inventory.setItem(45, BACK_TO_ITEM);
 
         for (Division division : DivisionManager.getInstance().getDivisions()) {
             inventory.addItem(getDivisionItem(division));
@@ -77,8 +79,7 @@ public class DivisionGui extends GUI {
         e.setCancelled(true);
 
         if (slot == 45) {
-            if (backToGui != null)
-                backToGui.open(player);
+            if (backToGui != null) backToGui.open(player);
         }
     }
 
@@ -106,16 +107,17 @@ public class DivisionGui extends GUI {
             guiItem.replace("%current_exp%", String.valueOf(profile.getStats().getExperience()));
             guiItem.replace("%win_progress_percent%", String.valueOf(DivisionUtil.getWinProgress(profile, division)));
             guiItem.replace("%elo_progress_percent%", String.valueOf(DivisionUtil.getEloProgress(profile, division)));
-            guiItem.replace("%exp_progress_percent%", String.valueOf(DivisionUtil.getExperienceProgress(profile, division)));
-            guiItem.replace("%progress_bar%", StatisticUtil.getProgressBar(DivisionUtil.getDivisionProgress(profile, division)));
+            guiItem.replace(
+                    "%exp_progress_percent%", String.valueOf(DivisionUtil.getExperienceProgress(profile, division)));
+            guiItem.replace(
+                    "%progress_bar%",
+                    StatisticUtil.getProgressBar(DivisionUtil.getDivisionProgress(profile, division)));
             guiItem.replace("%progress_percent%", String.valueOf(DivisionUtil.getDivisionProgress(profile, division)));
         }
 
-        if (guiItem.getMaterial() == null)
-            guiItem.setMaterial(division.getIconMaterial());
+        if (guiItem.getMaterial() == null) guiItem.setMaterial(division.getIconMaterial());
 
-        if (guiItem.getDamage() != null)
-            guiItem.setDamage(division.getIconDamage());
+        if (guiItem.getDamage() != null) guiItem.setDamage(division.getIconDamage());
 
         guiItem = replacePlaceholders(guiItem, division);
 
@@ -130,8 +132,7 @@ public class DivisionGui extends GUI {
     }
 
     private static GUIItem replacePlaceholders(final GUIItem guiItem, final Division division) {
-        return guiItem
-                .replace("%fullName%", division.getFullName())
+        return guiItem.replace("%fullName%", division.getFullName())
                 .replace("%shortName%", division.getShortName())
                 .replace("%color%", String.valueOf(division.getColor()))
                 .replace("%required_wins%", String.valueOf(division.getWin()))
@@ -139,5 +140,4 @@ public class DivisionGui extends GUI {
                 .replace("%required_exp%", String.valueOf(division.getExperience()))
                 .replaceMMtoNormal();
     }
-
 }

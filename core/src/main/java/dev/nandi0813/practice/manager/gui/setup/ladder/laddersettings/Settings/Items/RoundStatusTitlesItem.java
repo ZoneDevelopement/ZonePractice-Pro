@@ -28,4 +28,3 @@ public class RoundStatusTitlesItem extends SettingItem {
         this.build(true);
     }
 }
-

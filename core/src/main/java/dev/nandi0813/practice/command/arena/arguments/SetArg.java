@@ -4,12 +4,11 @@ import dev.nandi0813.practice.command.arena.arguments.Set.IconArg;
 import dev.nandi0813.practice.command.arena.arguments.Set.PartyFfaCenterArg;
 import dev.nandi0813.practice.command.arena.arguments.Set.PortalProtArg;
 import dev.nandi0813.practice.command.arena.arguments.Set.SideBuildLimitArg;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class SetArg {
 
@@ -31,8 +30,7 @@ public final class SetArg {
                     PartyFfaCenterArg.run(player, label, args);
                     break;
             }
-        } else
-            HelpArg.run_setCommand(player, label);
+        } else HelpArg.run_setCommand(player, label);
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
@@ -60,5 +58,4 @@ public final class SetArg {
         Collections.sort(completion);
         return completion;
     }
-
 }

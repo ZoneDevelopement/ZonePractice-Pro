@@ -16,6 +16,9 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.util.*;
 import dev.nandi0813.practice.util.actionbar.ActionBar;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -28,10 +31,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 
 public class ArenaCopyUtilListener implements Listener {
 
@@ -89,7 +88,10 @@ public class ArenaCopyUtilListener implements Listener {
 
         for (Player player : Bukkit.getOnlinePlayers())
             if (player.hasPermission("zpp.setup"))
-                Common.sendMMMessage(player, LanguageManager.getString("ARENA.GENERATE-COPY").replace("%arena%", Common.serializeNormalToMMString(arena.getDisplayName())));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("ARENA.GENERATE-COPY")
+                                .replace("%arena%", Common.serializeNormalToMMString(arena.getDisplayName())));
 
         if (newLocation != null) {
             Location position1 = arena.getPosition1().clone();
@@ -97,14 +99,17 @@ public class ArenaCopyUtilListener implements Listener {
             position1.setWorld(copyWorld);
             position2.setWorld(copyWorld);
 
-            ArenaCopy arenaCopy = new ArenaCopy(arena.getName() + "_" + (arena.getCopies().size() + 1), arena);
+            ArenaCopy arenaCopy =
+                    new ArenaCopy(arena.getName() + "_" + (arena.getCopies().size() + 1), arena);
             arenaCopy.setCorner1(newLocation.clone());
-            arenaCopy.setCorner2(newLocation.clone().add(sourceCuboid.getSizeX() - 1, sourceCuboid.getSizeY() - 1, sourceCuboid.getSizeZ() - 1));
+            arenaCopy.setCorner2(newLocation
+                    .clone()
+                    .add(sourceCuboid.getSizeX() - 1, sourceCuboid.getSizeY() - 1, sourceCuboid.getSizeZ() - 1));
             arenaCopy.createCuboid();
 
             arenaCopy.getMainArena().setCopying(true);
             copyingCuboids.add(arenaCopy.getCuboid());
-            addCopyingChunks(arenaCopy.getCuboid());  // Register chunks for O(1) physics blocking
+            addCopyingChunks(arenaCopy.getCuboid()); // Register chunks for O(1) physics blocking
 
             this.copyArena(profile, arenaCopy, sourceCuboid, reference, newLocation);
 
@@ -133,14 +138,24 @@ public class ArenaCopyUtilListener implements Listener {
                 Location bedLoc1 = arena.getBedLoc1().clone();
                 bedLoc1.setWorld(copyWorld);
                 bedLoc1 = translateLocation(bedLoc1, reference, newLocation);
-                arenaCopy.setBedLoc1(new BedLocation(bedLoc1.getWorld(), bedLoc1.getX(), bedLoc1.getY(), bedLoc1.getZ(), arena.getBedLoc1().getFacing()));
+                arenaCopy.setBedLoc1(new BedLocation(
+                        bedLoc1.getWorld(),
+                        bedLoc1.getX(),
+                        bedLoc1.getY(),
+                        bedLoc1.getZ(),
+                        arena.getBedLoc1().getFacing()));
             }
 
             if (arena.getBedLoc2() != null) {
                 Location bedLoc2 = arena.getBedLoc2().clone();
                 bedLoc2.setWorld(copyWorld);
                 bedLoc2 = translateLocation(bedLoc2, reference, newLocation);
-                arenaCopy.setBedLoc2(new BedLocation(bedLoc2.getWorld(), bedLoc2.getX(), bedLoc2.getY(), bedLoc2.getZ(), arena.getBedLoc2().getFacing()));
+                arenaCopy.setBedLoc2(new BedLocation(
+                        bedLoc2.getWorld(),
+                        bedLoc2.getX(),
+                        bedLoc2.getY(),
+                        bedLoc2.getZ(),
+                        arena.getBedLoc2().getFacing()));
             }
 
             if (arena.getPortalLoc1() != null) {
@@ -170,8 +185,7 @@ public class ArenaCopyUtilListener implements Listener {
                 original.getY() - reference.getBlockY() + newLocation.getBlockY(),
                 original.getZ() - reference.getBlockZ() + newLocation.getBlockZ(),
                 original.getYaw(),
-                original.getPitch()
-        );
+                original.getPitch());
     }
 
     protected static Location getAvailableLocation(Cuboid sourceCuboid) {
@@ -190,8 +204,7 @@ public class ArenaCopyUtilListener implements Listener {
                     location.getBlockZ(),
                     location.getBlockX() + maxX,
                     location.getBlockY() + maxY,
-                    location.getBlockZ() + maxZ
-            );
+                    location.getBlockZ() + maxZ);
             if (!isCuboidContainsLocation(candidate)) {
                 return location;
             }
@@ -203,9 +216,12 @@ public class ArenaCopyUtilListener implements Listener {
         if (!a.getWorld().equals(b.getWorld())) {
             return false;
         }
-        return a.getLowerX() <= b.getUpperX() && a.getUpperX() >= b.getLowerX()
-                && a.getLowerY() <= b.getUpperY() && a.getUpperY() >= b.getLowerY()
-                && a.getLowerZ() <= b.getUpperZ() && a.getUpperZ() >= b.getLowerZ();
+        return a.getLowerX() <= b.getUpperX()
+                && a.getUpperX() >= b.getLowerX()
+                && a.getLowerY() <= b.getUpperY()
+                && a.getUpperY() >= b.getLowerY()
+                && a.getLowerZ() <= b.getUpperZ()
+                && a.getUpperZ() >= b.getLowerZ();
     }
 
     protected static boolean isCuboidContainsLocation(Cuboid candidate) {
@@ -217,7 +233,8 @@ public class ArenaCopyUtilListener implements Listener {
         return false;
     }
 
-    protected void copyNormal(Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
+    protected void copyNormal(
+            Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
         final World copyWorld = ArenaWorldUtil.getArenasCopyWorld();
 
         final Iterator<Block> blockIterator = copyFrom.iterator();
@@ -234,7 +251,9 @@ public class ArenaCopyUtilListener implements Listener {
                 int checkCounter = 0;
 
                 try {
-                    while (blockIterator.hasNext() && changeCounter < PermanentConfig.ARENA_COPY_MAX_CHANGES && checkCounter < PermanentConfig.ARENA_COPY_MAX_CHECKS) {
+                    while (blockIterator.hasNext()
+                            && changeCounter < PermanentConfig.ARENA_COPY_MAX_CHANGES
+                            && checkCounter < PermanentConfig.ARENA_COPY_MAX_CHECKS) {
                         Block block = blockIterator.next();
 
                         if (block.getType() == Material.AIR) {
@@ -250,7 +269,10 @@ public class ArenaCopyUtilListener implements Listener {
                         int dx = originLoc.getBlockX() - reference.getBlockX();
                         int dy = originLoc.getBlockY() - reference.getBlockY();
                         int dz = originLoc.getBlockZ() - reference.getBlockZ();
-                        Block newBlock = copyWorld.getBlockAt(newLocation.getBlockX() + dx, newLocation.getBlockY() + dy, newLocation.getBlockZ() + dz);
+                        Block newBlock = copyWorld.getBlockAt(
+                                newLocation.getBlockX() + dx,
+                                newLocation.getBlockY() + dy,
+                                newLocation.getBlockZ() + dz);
                         copyBlock(block, newBlock);
 
                         changeCounter++;
@@ -259,8 +281,13 @@ public class ArenaCopyUtilListener implements Listener {
                     double progress = NumberUtil.roundDouble(((double) currentSize[0] / maxSize) * 100.0);
 
                     String message = LanguageManager.getString("ARENA.ACTION-BAR-MSG")
-                            .replace("%arena%", Common.serializeNormalToMMString(arenaCopy.getMainArena().getDisplayName()))
-                            .replace("%progress_bar%", Common.serializeNormalToMMString(StatisticUtil.getProgressBar(progress)))
+                            .replace(
+                                    "%arena%",
+                                    Common.serializeNormalToMMString(
+                                            arenaCopy.getMainArena().getDisplayName()))
+                            .replace(
+                                    "%progress_bar%",
+                                    Common.serializeNormalToMMString(StatisticUtil.getProgressBar(progress)))
                             .replace("%progress_percent%", Common.serializeNormalToMMString(String.valueOf(progress)));
 
                     actionBar.setMessage(ACTION_BAR_ID, message, -1, ActionBarPriority.HIGH);
@@ -270,7 +297,14 @@ public class ArenaCopyUtilListener implements Listener {
 
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         if (player.hasPermission("zpp.setup"))
-                            Common.sendMMMessage(player, LanguageManager.getString("ARENA.ERROR-DURING-COPY-GENERATE").replace("%arena%", Common.serializeNormalToMMString(arenaCopy.getMainArena().getDisplayName())));
+                            Common.sendMMMessage(
+                                    player,
+                                    LanguageManager.getString("ARENA.ERROR-DURING-COPY-GENERATE")
+                                            .replace(
+                                                    "%arena%",
+                                                    Common.serializeNormalToMMString(arenaCopy
+                                                            .getMainArena()
+                                                            .getDisplayName())));
                     }
 
                     Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
@@ -285,7 +319,12 @@ public class ArenaCopyUtilListener implements Listener {
 
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         if (player.hasPermission("zpp.setup"))
-                            Common.sendMMMessage(player, LanguageManager.getString("ARENA.COPY-GENERATED").replace("%arena%", arenaCopy.getMainArena().getDisplayName()));
+                            Common.sendMMMessage(
+                                    player,
+                                    LanguageManager.getString("ARENA.COPY-GENERATED")
+                                            .replace(
+                                                    "%arena%",
+                                                    arenaCopy.getMainArena().getDisplayName()));
                     }
                 }
             }
@@ -310,7 +349,9 @@ public class ArenaCopyUtilListener implements Listener {
                 int checkCounter = 0;
 
                 try {
-                    while (iterator.hasNext() && changeCounter < PermanentConfig.ARENA_COPY_MAX_CHANGES && checkCounter < PermanentConfig.ARENA_COPY_MAX_CHECKS) {
+                    while (iterator.hasNext()
+                            && changeCounter < PermanentConfig.ARENA_COPY_MAX_CHANGES
+                            && checkCounter < PermanentConfig.ARENA_COPY_MAX_CHECKS) {
                         Block block = iterator.next();
                         checkCounter++;
 
@@ -344,7 +385,10 @@ public class ArenaCopyUtilListener implements Listener {
 
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         if (player.hasPermission("zpp.setup"))
-                            Common.sendMMMessage(player, LanguageManager.getString("ARENA.LAST-COPY-DELETED").replace("%arena%", arena));
+                            Common.sendMMMessage(
+                                    player,
+                                    LanguageManager.getString("ARENA.LAST-COPY-DELETED")
+                                            .replace("%arena%", arena));
                     }
                 }
             }
@@ -363,12 +407,13 @@ public class ArenaCopyUtilListener implements Listener {
         }
     }
 
-    protected static void cancelTask(BukkitRunnable runnable, ArenaCopy arenaCopy, ActionBar actionBar, String actionBarId) {
+    protected static void cancelTask(
+            BukkitRunnable runnable, ArenaCopy arenaCopy, ActionBar actionBar, String actionBarId) {
         runnable.cancel();
         arenaCopy.getMainArena().setCopying(false);
 
         ArenaCopyUtilListener.getCopyingCuboids().remove(arenaCopy.getCuboid());
-        removeCopyingChunks(arenaCopy.getCuboid());  // Unregister chunks
+        removeCopyingChunks(arenaCopy.getCuboid()); // Unregister chunks
         removeNonPlayerEntities(arenaCopy.getCuboid());
 
         if (actionBar != null) {
@@ -384,7 +429,8 @@ public class ArenaCopyUtilListener implements Listener {
         cuboid.getEntities().forEach(entity -> {
             if (!(entity instanceof Player)) {
                 // Skip hologram text displays
-                if (dev.nandi0813.practice.manager.leaderboard.hologram.TextDisplayFactory.isHologramTextDisplay(entity)) {
+                if (dev.nandi0813.practice.manager.leaderboard.hologram.TextDisplayFactory.isHologramTextDisplay(
+                        entity)) {
                     return;
                 }
                 entity.remove();
@@ -402,7 +448,7 @@ public class ArenaCopyUtilListener implements Listener {
 
             // Clone block data
             newState.setBlockData(oldState.getBlockData().clone());
-            newState.update(true, false);  // force=true, applyPhysics=false
+            newState.update(true, false); // force=true, applyPhysics=false
 
             newBlock.setBiome(oldBlock.getBiome());
         } catch (Exception e) {
@@ -413,12 +459,21 @@ public class ArenaCopyUtilListener implements Listener {
 
     private void completeCopy(ArenaCopy arenaCopy) {
         arenaCopy.getMainArena().getCopies().add(arenaCopy);
-        ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arenaCopy.getMainArena()).get(GUIType.Arena_Copy).update();
-        ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arenaCopy.getMainArena()).get(GUIType.Arena_Main).update();
+        ArenaGUISetupManager.getInstance()
+                .getArenaSetupGUIs()
+                .get(arenaCopy.getMainArena())
+                .get(GUIType.Arena_Copy)
+                .update();
+        ArenaGUISetupManager.getInstance()
+                .getArenaSetupGUIs()
+                .get(arenaCopy.getMainArena())
+                .get(GUIType.Arena_Main)
+                .update();
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
     }
 
-    protected void copyArena(Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
+    protected void copyArena(
+            Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
         if (SoftDependUtil.isFAWE_ENABLED && PermanentConfig.ARENA_COPY_FAWE_ENABLED) {
             boolean success = FaweUtil.copyFAWEWithResult(copyFrom, reference, newLocation);
 
@@ -430,8 +485,13 @@ public class ArenaCopyUtilListener implements Listener {
             if (!success) {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     if (player.hasPermission("zpp.setup")) {
-                        Common.sendMMMessage(player, LanguageManager.getString("ARENA.ERROR-DURING-COPY-GENERATE")
-                                .replace("%arena%", Common.serializeNormalToMMString(arenaCopy.getMainArena().getDisplayName())));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("ARENA.ERROR-DURING-COPY-GENERATE")
+                                        .replace(
+                                                "%arena%",
+                                                Common.serializeNormalToMMString(
+                                                        arenaCopy.getMainArena().getDisplayName())));
                     }
                 }
                 return;
@@ -441,8 +501,10 @@ public class ArenaCopyUtilListener implements Listener {
 
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (player.hasPermission("zpp.setup")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.COPY-GENERATED")
-                            .replace("%arena%", arenaCopy.getMainArena().getDisplayName()));
+                    Common.sendMMMessage(
+                            player,
+                            LanguageManager.getString("ARENA.COPY-GENERATED")
+                                    .replace("%arena%", arenaCopy.getMainArena().getDisplayName()));
                 }
             }
         } else {
@@ -457,5 +519,4 @@ public class ArenaCopyUtilListener implements Listener {
             deleteNormal(arena, cuboid);
         }
     }
-
 }

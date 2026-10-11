@@ -6,16 +6,16 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
-import lombok.Getter;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import lombok.Getter;
+import org.bukkit.scheduler.BukkitRunnable;
 
 public class InactiveProfileRunnable extends BukkitRunnable {
 
     private final int deleteAfter = ConfigManager.getInt("PLAYER.DELETE-INACTIVE-USER.DAYS");
+
     @Getter
     private boolean running = false;
 
@@ -28,7 +28,8 @@ public class InactiveProfileRunnable extends BukkitRunnable {
     public void run() {
         int count = 0;
 
-        List<Profile> profiles = new ArrayList<>(ProfileManager.getInstance().getProfiles().values());
+        List<Profile> profiles =
+                new ArrayList<>(ProfileManager.getInstance().getProfiles().values());
 
         for (Profile profile : profiles) {
             long timeDiff = Math.abs(System.currentTimeMillis() - profile.getLastJoin());
@@ -45,7 +46,11 @@ public class InactiveProfileRunnable extends BukkitRunnable {
         }
 
         if (count > 0)
-            ServerManager.getInstance().alertPlayers("zpp.admin", LanguageManager.getString("PROFILE.INACTIVITY-REMOVED").replace("%count%", String.valueOf(count)));
+            ServerManager.getInstance()
+                    .alertPlayers(
+                            "zpp.admin",
+                            LanguageManager.getString("PROFILE.INACTIVITY-REMOVED")
+                                    .replace("%count%", String.valueOf(count)));
     }
 
     private void deleteStatsFromMysql(Profile profile) {
@@ -53,5 +58,4 @@ public class InactiveProfileRunnable extends BukkitRunnable {
 
         MysqlManager.deleteProfileStatsAsync(profile.getUuid());
     }
-
 }

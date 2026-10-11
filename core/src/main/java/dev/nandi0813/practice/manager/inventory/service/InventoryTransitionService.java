@@ -31,7 +31,8 @@ public final class InventoryTransitionService {
         PlayerUtil.clearPlayer(player, false, profile.isFlying(), true);
 
         if (ZonePractice.getInstance().isEnabled()) {
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
         } else {
             InventoryUtil.setLobbyNametag(player, profile);
         }
@@ -82,5 +83,3 @@ public final class InventoryTransitionService {
         inventoryManager.setInventory(player, Inventory.InventoryType.STAFF_MODE);
     }
 }
-
-

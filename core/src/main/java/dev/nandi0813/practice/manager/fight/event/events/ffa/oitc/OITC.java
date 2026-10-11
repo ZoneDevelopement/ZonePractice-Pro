@@ -10,14 +10,13 @@ import dev.nandi0813.practice.manager.fight.event.events.ffa.interfaces.FFAEvent
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 public class OITC extends FFAEvent {
@@ -65,20 +64,23 @@ public class OITC extends FFAEvent {
         if (playerLives.get(player) == 1) {
             players.remove(player);
 
-            for (Player eventPlayer : players)
-                this.givePoints(eventPlayer, 5);
+            for (Player eventPlayer : players) this.givePoints(eventPlayer, 5);
 
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.PLAYER-DIED")
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.PLAYER-DIED")
                             .replace("%player%", player.getName())
                             .replace("%startPlayerCount%", String.valueOf(playerLives.size()))
-                            .replace("%playerCount%", String.valueOf(players.size()))
-                    , true);
+                            .replace("%playerCount%", String.valueOf(players.size())),
+                    true);
 
             this.addSpectator(player, null, teleport, false);
             this.checkIfEnd();
         } else {
             this.teleport(player);
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.LIFE-LEFT").replace("%life%", String.valueOf(newLife)));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.LIFE-LEFT")
+                            .replace("%life%", String.valueOf(newLife)));
         }
 
         playerLives.replace(player, newLife);
@@ -89,7 +91,10 @@ public class OITC extends FFAEvent {
             playerPoints.replace(player, playerPoints.get(player) + point);
         }
 
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.POINTS-RECEIVED").replace("%point%", String.valueOf(point)));
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.POINTS-RECEIVED")
+                        .replace("%point%", String.valueOf(point)));
     }
 
     @Override
@@ -110,22 +115,21 @@ public class OITC extends FFAEvent {
         }
 
         if (winner != null) {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.WON-EVENT")
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.WON-EVENT")
                             .replace("%winner%", winner.getName())
-                            .replace("%points%", String.valueOf(playerPoints.get(winner)))
-                    , true);
+                            .replace("%points%", String.valueOf(playerPoints.get(winner))),
+                    true);
 
             for (String cmd : eventData.getType().getWinnerCMD())
                 ServerManager.runConsoleCommand(cmd.replace("%player%", winner.getName()));
-        } else
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.NO-WINNER"), true);
+        } else this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.NO-WINNER"), true);
     }
 
     public Player getHighestPointPlayer() {
         Map<Player, Integer> points = getOrder(playerPoints);
 
-        for (Player player : points.keySet())
-            return player;
+        for (Player player : points.keySet()) return player;
 
         return null;
     }
@@ -133,5 +137,4 @@ public class OITC extends FFAEvent {
     public Map<Player, Integer> getOrder(Map<Player, Integer> map) {
         return PlayerUtil.sortByValue(map);
     }
-
 }

@@ -7,12 +7,11 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileFile;
 import dev.nandi0813.practice.util.NumberUtil;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.configuration.file.YamlConfiguration;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class ProfileStat {
 
@@ -26,6 +25,7 @@ public class ProfileStat {
     @Getter
     @Setter
     private int winStreak = 0;
+
     @Getter
     @Setter
     private int bestWinStreak = 0;
@@ -33,6 +33,7 @@ public class ProfileStat {
     @Getter
     @Setter
     private int loseStreak = 0;
+
     @Getter
     @Setter
     private int bestLoseStreak = 0;
@@ -40,6 +41,7 @@ public class ProfileStat {
     @Getter
     @Setter
     private Division division;
+
     @Getter
     @Setter
     private int experience = 0;
@@ -96,15 +98,12 @@ public class ProfileStat {
             getLadderStat(ladder).setData(ladder.getName().toLowerCase(), ladder.isRanked());
         }
 
-        if (save)
-            profileFile.saveFile();
+        if (save) profileFile.saveFile();
     }
 
     private void setConfigIntIfNonZero(String path, int value) {
-        if (value != 0)
-            config.set(path, value);
-        else
-            config.set(path, null);
+        if (value != 0) config.set(path, value);
+        else config.set(path, null);
     }
 
     public void getData() {
@@ -287,5 +286,4 @@ public class ProfileStat {
         if (d == 0) return k;
         return NumberUtil.roundDouble((double) k / d);
     }
-
 }

@@ -67,8 +67,7 @@ public abstract class BedFight extends NormalLadder implements RespawnableLadder
             }
 
             int deadZone = cuboid.getLowerY();
-            if (arena.isDeadZone())
-                deadZone = arena.getDeadZoneValue();
+            if (arena.isDeadZone()) deadZone = arena.getDeadZoneValue();
 
             if (e.getTo().getBlockY() <= deadZone && tempKillPlayer == null) {
                 match.killPlayer(player, null, DeathCause.VOID.getMessage());
@@ -81,5 +80,4 @@ public abstract class BedFight extends NormalLadder implements RespawnableLadder
             SoundManager.getInstance().getSound(SoundType.BED_BREAK).play(match.getPlayers());
         }
     }
-
 }

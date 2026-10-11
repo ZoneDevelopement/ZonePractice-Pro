@@ -6,10 +6,9 @@ import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
 
 public final class InfoArg {
 
@@ -22,31 +21,55 @@ public final class InfoArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.arguments.info.command-help").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.arena.arguments.info.command-help")
+                            .replace("%label%", label));
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.arguments.info.not-exists").replace("%arena%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("command.arena.arguments.info.not-exists")
+                            .replace("%arena%", args[1]));
             return;
         }
 
         List<String> ladderNames = ArenaUtil.getLadderNames(arena);
         for (String line : LanguageManager.getList("command.arena.arguments.info.arena-info")) {
-            Common.sendMMMessage(player, line
-                    .replace("%arena%", arena.getName())
-                    .replace("%type%", arena.getType().getName())
-                    .replace("%icon%", arena.getIcon() != null ? LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.SET") : LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.NOT-SET"))
-                    .replace("%displayName%", arena.getDisplayName())
-                    .replace("%ladders%", (ladderNames.isEmpty() ? StringUtil.CC("<red>NULL") : ladderNames.toString().replace("]", "").replace("[", "")))
-                    .replace("%corner1%", ArenaUtil.convertLocation(arena.getCorner1()))
-                    .replace("%corner2%", ArenaUtil.convertLocation(arena.getCorner2()))
-                    .replace("%position1%", ArenaUtil.convertLocation(arena.getPosition1()))
-                    .replace("%position2%", ArenaUtil.convertLocation(arena.getPosition2()))
-                    .replace("%partyFfaCenter%", ArenaUtil.convertLocation(arena.getPartyFfaCenter()))
-                    .replace("%status%", arena.isEnabled() ? LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.ENABLED") : LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.DISABLED"))
-            );
+            Common.sendMMMessage(
+                    player,
+                    line.replace("%arena%", arena.getName())
+                            .replace("%type%", arena.getType().getName())
+                            .replace(
+                                    "%icon%",
+                                    arena.getIcon() != null
+                                            ? LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.SET")
+                                            : LanguageManager.getString(
+                                                    "COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.NOT-SET"))
+                            .replace("%displayName%", arena.getDisplayName())
+                            .replace(
+                                    "%ladders%",
+                                    (ladderNames.isEmpty()
+                                            ? StringUtil.CC("<red>NULL")
+                                            : ladderNames
+                                                    .toString()
+                                                    .replace("]", "")
+                                                    .replace("[", "")))
+                            .replace("%corner1%", ArenaUtil.convertLocation(arena.getCorner1()))
+                            .replace("%corner2%", ArenaUtil.convertLocation(arena.getCorner2()))
+                            .replace("%position1%", ArenaUtil.convertLocation(arena.getPosition1()))
+                            .replace("%position2%", ArenaUtil.convertLocation(arena.getPosition2()))
+                            .replace("%partyFfaCenter%", ArenaUtil.convertLocation(arena.getPartyFfaCenter()))
+                            .replace(
+                                    "%status%",
+                                    arena.isEnabled()
+                                            ? LanguageManager.getString(
+                                                    "COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.ENABLED")
+                                            : LanguageManager.getString(
+                                                    "COMMAND.ARENA.ARGUMENTS.INFO.STATUS-NAMES.DISABLED")));
         }
     }
 
@@ -55,13 +78,11 @@ public final class InfoArg {
         if (!player.hasPermission("zpp.setup")) return arguments;
 
         if (args.length == 2) {
-            for (DisplayArena arena : ArenaManager.getInstance().getArenaList())
-                arguments.add(arena.getName());
+            for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) arguments.add(arena.getName());
 
             return org.bukkit.util.StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
         }
 
         return arguments;
     }
-
 }

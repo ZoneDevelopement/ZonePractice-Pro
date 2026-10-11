@@ -8,9 +8,10 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
-import dev.nandi0813.practice.util.StringUtil;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.block.banner.PatternType;
@@ -21,49 +22,53 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Shield editor with a clear layout: preview + controls on top, 6 layer slots centered.
  */
 public class ShieldEditorGui extends GUI {
 
     /* ── Slot map ─────────────────────────────────────────────────── */
-    private static final int ROWS          = 6;
-    private static final int PREVIEW_SLOT  = 4;   // row 1 center
+    private static final int ROWS = 6;
+    private static final int PREVIEW_SLOT = 4; // row 1 center
     private static final int BASE_COLOR_SLOT = 2; // row 1 left-side control
-    private static final int APPLY_SLOT    = 6;   // row 1 right-side control
+    private static final int APPLY_SLOT = 6; // row 1 right-side control
     private static final int ADD_LAYER_SLOT = 24; // row 3 right utility
     private static final int REMOVE_LAYER_SLOT = 33; // row 4 right utility
-    private static final int BACK_SLOT     = 45;  // row 6
+    private static final int BACK_SLOT = 45; // row 6
 
     /* Two rows of three layer slots (max 6) */
     private static final int[] LAYER_SLOTS = {19, 20, 21, 28, 29, 30};
 
-    private static final ItemStack FILLER = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK   = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+    private static final ItemStack FILLER =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
 
     private final Profile profile;
     /** Index into profile.getCosmeticsData().getShieldLayouts() */
-    private final int     layoutIndex;
-    private final GUI     backToGui;
+    private final int layoutIndex;
+
+    private final GUI backToGui;
 
     public ShieldEditorGui(Profile profile, int layoutIndex, GUI backToGui) {
         super(GUIType.Cosmetics_Shield_Editor);
-        this.profile     = profile;
+        this.profile = profile;
         this.layoutIndex = layoutIndex;
-        this.backToGui   = backToGui;
+        this.backToGui = backToGui;
 
         ShieldLayout layout = getLayout();
-        String layoutName   = layout != null ? layout.getName() : "Shield";
-        String title = GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.EDITOR.TITLE",
-                "<dark_gray>Editing: <yellow>%name%").replace("%name%", layoutName);
+        String layoutName = layout != null ? layout.getName() : "Shield";
+        String title = GUIFile.getConfig()
+                .getString("GUIS.COSMETICS.SHIELD.EDITOR.TITLE", "<dark_gray>Editing: <yellow>%name%")
+                .replace("%name%", layoutName);
         this.gui.put(1, InventoryUtil.createInventory(title, ROWS));
         build();
     }
 
-    @Override public void build() { update(); }
+    @Override
+    public void build() {
+        update();
+    }
 
     @Override
     public void update() {
@@ -77,7 +82,10 @@ public class ShieldEditorGui extends GUI {
         }
 
         ShieldLayout layout = getLayout();
-        if (layout == null) { backToGui.open(null); return; }
+        if (layout == null) {
+            backToGui.open(null);
+            return;
+        }
 
         boolean isActive = (profile.getCosmeticsData().getActiveShieldLayoutIndex() == layoutIndex);
 
@@ -98,9 +106,12 @@ public class ShieldEditorGui extends GUI {
         // Add layer button (only if below max)
         boolean canAdd = layout.getLayers().size() < ShieldLayout.MAX_LAYERS;
         GUIItem addBtn = new GUIItem(canAdd ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE);
-        addBtn.setName(canAdd
-                ? GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.EDITOR.ADD-LAYER.NAME", "<green>Add Layer")
-                : GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.NAME", "<red>Max Layers Reached"));
+        addBtn.setName(
+                canAdd
+                        ? GUIFile.getConfig()
+                                .getString("GUIS.COSMETICS.SHIELD.EDITOR.ADD-LAYER.NAME", "<green>Add Layer")
+                        : GUIFile.getConfig()
+                                .getString("GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.NAME", "<red>Max Layers Reached"));
         List<String> addLore = new ArrayList<>();
         addLore.add("<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS);
         if (canAdd) {
@@ -112,10 +123,13 @@ public class ShieldEditorGui extends GUI {
 
         // Remove top layer button
         boolean canRemove = !layout.getLayers().isEmpty();
-        GUIItem removeBtn = new GUIItem(canRemove ? Material.ORANGE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE);
-        removeBtn.setName(canRemove
-                ? GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.EDITOR.REMOVE-LAYER.NAME", "<red>Remove Top Layer")
-                : "<dark_gray>No layers to remove");
+        GUIItem removeBtn =
+                new GUIItem(canRemove ? Material.ORANGE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE);
+        removeBtn.setName(
+                canRemove
+                        ? GUIFile.getConfig()
+                                .getString("GUIS.COSMETICS.SHIELD.EDITOR.REMOVE-LAYER.NAME", "<red>Remove Top Layer")
+                        : "<dark_gray>No layers to remove");
         if (canRemove) {
             List<String> remLore = new ArrayList<>();
             remLore.add("<gray>Removes the most recently added layer.");
@@ -139,7 +153,11 @@ public class ShieldEditorGui extends GUI {
         ShieldLayout layout = getLayout();
         if (layout == null) return;
 
-        if (slot == BACK_SLOT) { backToGui.update(true); backToGui.open(player); return; }
+        if (slot == BACK_SLOT) {
+            backToGui.update(true);
+            backToGui.open(player);
+            return;
+        }
 
         if (slot == APPLY_SLOT) {
             handleApply(player);
@@ -153,12 +171,18 @@ public class ShieldEditorGui extends GUI {
 
         if (slot == ADD_LAYER_SLOT) {
             if (layout.getLayers().size() >= ShieldLayout.MAX_LAYERS) {
-                Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                        "GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.MESSAGE", "<red>Maximum layers reached!"));
+                Common.sendMMMessage(
+                        player,
+                        GUIFile.getConfig()
+                                .getString(
+                                        "GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.MESSAGE",
+                                        "<red>Maximum layers reached!"));
                 return;
             }
             // Open color picker for new layer (layer index = layers.size() = about to be added)
-            new ShieldColorPickerGui(profile, layoutIndex, null, layout.getLayers().size(), this).open(player);
+            new ShieldColorPickerGui(
+                            profile, layoutIndex, null, layout.getLayers().size(), this)
+                    .open(player);
             return;
         }
 
@@ -176,8 +200,9 @@ public class ShieldEditorGui extends GUI {
         // Layer slot clicked → open layer editor (color+pattern picker for that index)
         for (int i = 0; i < LAYER_SLOTS.length && i < layout.getLayers().size(); i++) {
             if (slot == LAYER_SLOTS[i]) {
-                new ShieldColorPickerGui(profile, layoutIndex,
-                        layout.getLayers().get(i).color(), i, this).open(player);
+                new ShieldColorPickerGui(
+                                profile, layoutIndex, layout.getLayers().get(i).color(), i, this)
+                        .open(player);
                 return;
             }
         }
@@ -190,14 +215,20 @@ public class ShieldEditorGui extends GUI {
             // Unapply
             profile.getCosmeticsData().setActiveShieldLayoutIndex(-1);
             ShieldCosmeticsUtil.applyShieldToPlayer(player);
-            Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                    "GUIS.COSMETICS.SHIELD.EDITOR.UNAPPLIED-MESSAGE", "<gray>Shield cosmetic removed."));
+            Common.sendMMMessage(
+                    player,
+                    GUIFile.getConfig()
+                            .getString(
+                                    "GUIS.COSMETICS.SHIELD.EDITOR.UNAPPLIED-MESSAGE",
+                                    "<gray>Shield cosmetic removed."));
         } else {
             profile.getCosmeticsData().setActiveShieldLayoutIndex(layoutIndex);
             ShieldCosmeticsUtil.applyShieldToPlayer(player);
-            Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                    "GUIS.COSMETICS.SHIELD.EDITOR.APPLIED-MESSAGE",
-                    "<green>Shield layout applied!"));
+            Common.sendMMMessage(
+                    player,
+                    GUIFile.getConfig()
+                            .getString(
+                                    "GUIS.COSMETICS.SHIELD.EDITOR.APPLIED-MESSAGE", "<green>Shield layout applied!"));
         }
         profile.save();
         update(true);
@@ -211,8 +242,10 @@ public class ShieldEditorGui extends GUI {
         if (meta != null) {
             meta.displayName(tc("<yellow>Shield Preview"));
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            lore.add(tc("<gray>Base: <white>" + (layout.getBaseColor() != null ? fmt(layout.getBaseColor().name()) : "White")));
-            lore.add(tc("<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
+            lore.add(tc("<gray>Base: <white>"
+                    + (layout.getBaseColor() != null ? fmt(layout.getBaseColor().name()) : "White")));
+            lore.add(tc(
+                    "<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             shield.setItemMeta(meta);
@@ -223,7 +256,7 @@ public class ShieldEditorGui extends GUI {
     private ItemStack buildBaseColorButton(ShieldLayout layout) {
         DyeColor base = layout.getBaseColor() != null ? layout.getBaseColor() : DyeColor.WHITE;
         Material wool = dyeToWool(base);
-        GUIItem item  = new GUIItem(wool);
+        GUIItem item = new GUIItem(wool);
         item.setName("<aqua>Base Color: <white>" + fmt(base.name()));
         List<String> lore = new ArrayList<>();
         lore.add("<gray>The background color of your shield.");
@@ -291,7 +324,9 @@ public class ShieldEditorGui extends GUI {
             return "Unknown";
         }
 
-        var key = RegistryAccess.registryAccess().getRegistry(RegistryKey.BANNER_PATTERN).getKey(pattern);
+        var key = RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.BANNER_PATTERN)
+                .getKey(pattern);
         if (key != null) {
             return fmt(key.getKey());
         }
@@ -310,27 +345,43 @@ public class ShieldEditorGui extends GUI {
 
     static Material dyeToWool(DyeColor c) {
         return switch (c) {
-            case WHITE -> Material.WHITE_WOOL; case ORANGE -> Material.ORANGE_WOOL;
-            case MAGENTA -> Material.MAGENTA_WOOL; case LIGHT_BLUE -> Material.LIGHT_BLUE_WOOL;
-            case YELLOW -> Material.YELLOW_WOOL; case LIME -> Material.LIME_WOOL;
-            case PINK -> Material.PINK_WOOL; case GRAY -> Material.GRAY_WOOL;
-            case LIGHT_GRAY -> Material.LIGHT_GRAY_WOOL; case CYAN -> Material.CYAN_WOOL;
-            case PURPLE -> Material.PURPLE_WOOL; case BLUE -> Material.BLUE_WOOL;
-            case BROWN -> Material.BROWN_WOOL; case GREEN -> Material.GREEN_WOOL;
-            case RED -> Material.RED_WOOL; case BLACK -> Material.BLACK_WOOL;
+            case WHITE -> Material.WHITE_WOOL;
+            case ORANGE -> Material.ORANGE_WOOL;
+            case MAGENTA -> Material.MAGENTA_WOOL;
+            case LIGHT_BLUE -> Material.LIGHT_BLUE_WOOL;
+            case YELLOW -> Material.YELLOW_WOOL;
+            case LIME -> Material.LIME_WOOL;
+            case PINK -> Material.PINK_WOOL;
+            case GRAY -> Material.GRAY_WOOL;
+            case LIGHT_GRAY -> Material.LIGHT_GRAY_WOOL;
+            case CYAN -> Material.CYAN_WOOL;
+            case PURPLE -> Material.PURPLE_WOOL;
+            case BLUE -> Material.BLUE_WOOL;
+            case BROWN -> Material.BROWN_WOOL;
+            case GREEN -> Material.GREEN_WOOL;
+            case RED -> Material.RED_WOOL;
+            case BLACK -> Material.BLACK_WOOL;
         };
     }
 
     static Material dyeToBanner(DyeColor c) {
         return switch (c) {
-            case WHITE -> Material.WHITE_BANNER; case ORANGE -> Material.ORANGE_BANNER;
-            case MAGENTA -> Material.MAGENTA_BANNER; case LIGHT_BLUE -> Material.LIGHT_BLUE_BANNER;
-            case YELLOW -> Material.YELLOW_BANNER; case LIME -> Material.LIME_BANNER;
-            case PINK -> Material.PINK_BANNER; case GRAY -> Material.GRAY_BANNER;
-            case LIGHT_GRAY -> Material.LIGHT_GRAY_BANNER; case CYAN -> Material.CYAN_BANNER;
-            case PURPLE -> Material.PURPLE_BANNER; case BLUE -> Material.BLUE_BANNER;
-            case BROWN -> Material.BROWN_BANNER; case GREEN -> Material.GREEN_BANNER;
-            case RED -> Material.RED_BANNER; case BLACK -> Material.BLACK_BANNER;
+            case WHITE -> Material.WHITE_BANNER;
+            case ORANGE -> Material.ORANGE_BANNER;
+            case MAGENTA -> Material.MAGENTA_BANNER;
+            case LIGHT_BLUE -> Material.LIGHT_BLUE_BANNER;
+            case YELLOW -> Material.YELLOW_BANNER;
+            case LIME -> Material.LIME_BANNER;
+            case PINK -> Material.PINK_BANNER;
+            case GRAY -> Material.GRAY_BANNER;
+            case LIGHT_GRAY -> Material.LIGHT_GRAY_BANNER;
+            case CYAN -> Material.CYAN_BANNER;
+            case PURPLE -> Material.PURPLE_BANNER;
+            case BLUE -> Material.BLUE_BANNER;
+            case BROWN -> Material.BROWN_BANNER;
+            case GREEN -> Material.GREEN_BANNER;
+            case RED -> Material.RED_BANNER;
+            case BLACK -> Material.BLACK_BANNER;
         };
     }
 }

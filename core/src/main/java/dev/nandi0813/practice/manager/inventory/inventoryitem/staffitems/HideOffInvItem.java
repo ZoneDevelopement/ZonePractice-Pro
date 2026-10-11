@@ -10,7 +10,9 @@ import org.bukkit.entity.Player;
 public class HideOffInvItem extends InvItem {
 
     public HideOffInvItem() {
-        super(getItemStack("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-OFF.ITEM"), getInt("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-OFF.SLOT"));
+        super(
+                getItemStack("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-OFF.ITEM"),
+                getInt("STAFF-MODE.NORMAL.HIDE-FROM-PLAYERS-OFF.SLOT"));
     }
 
     @Override

@@ -12,18 +12,17 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
-import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
 
 public class BracketsKitSelectorGui extends GUI {
 
-    private static final int[] CUSTOM_SLOTS = new int[]{10, 11, 12, 13, 14, 15, 16};
+    private static final int[] CUSTOM_SLOTS = new int[] {10, 11, 12, 13, 14, 15, 16};
 
     private final Player host;
     private final Profile hostProfile;
@@ -54,7 +53,8 @@ public class BracketsKitSelectorGui extends GUI {
             inventory.setItem(i, GUIManager.getFILLER_ITEM());
         }
 
-        GUIItem defaultKitIcon = GUIFile.getGuiItem("GUIS.BRACKETS-KIT-SELECTOR.ICONS.DEFAULT-KIT").cloneItem();
+        GUIItem defaultKitIcon = GUIFile.getGuiItem("GUIS.BRACKETS-KIT-SELECTOR.ICONS.DEFAULT-KIT")
+                .cloneItem();
         inventory.setItem(4, defaultKitIcon.get());
         this.selectableKits.put(4, null);
 
@@ -79,7 +79,10 @@ public class BracketsKitSelectorGui extends GUI {
         }
 
         if (availableCustomKits.isEmpty()) {
-            inventory.setItem(13, GUIFile.getGuiItem("GUIS.BRACKETS-KIT-SELECTOR.ICONS.NO-CUSTOM-KIT").get());
+            inventory.setItem(
+                    13,
+                    GUIFile.getGuiItem("GUIS.BRACKETS-KIT-SELECTOR.ICONS.NO-CUSTOM-KIT")
+                            .get());
         }
     }
 
@@ -122,5 +125,3 @@ public class BracketsKitSelectorGui extends GUI {
         this.host.closeInventory();
     }
 }
-
-

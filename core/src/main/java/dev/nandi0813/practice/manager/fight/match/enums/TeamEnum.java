@@ -8,41 +8,59 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 public enum TeamEnum {
-
     TEAM1(
-            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(ConfigManager.getConfig().getString("MATCH-SETTINGS.TEAMS.TEAM1.NAME"))),
+            ZonePractice.getMiniMessage()
+                    .deserialize(StringUtil.legacyToMiniMessage(
+                            ConfigManager.getConfig().getString("MATCH-SETTINGS.TEAMS.TEAM1.NAME"))),
             ConfigManager.getConfig().getString("MATCH-SETTINGS.TEAMS.TEAM1.COLOR"),
-            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM1.NAMETAG.PREFIX"))),
-            NamedTextColor.NAMES.valueOr(ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM1.NAMETAG.NAME-COLOR").toLowerCase(), NamedTextColor.WHITE),
-            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM1.NAMETAG.SUFFIX")))
-    ),
+            ZonePractice.getMiniMessage()
+                    .deserialize(StringUtil.legacyToMiniMessage(
+                            ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM1.NAMETAG.PREFIX"))),
+            NamedTextColor.NAMES.valueOr(
+                    ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM1.NAMETAG.NAME-COLOR")
+                            .toLowerCase(),
+                    NamedTextColor.WHITE),
+            ZonePractice.getMiniMessage()
+                    .deserialize(StringUtil.legacyToMiniMessage(
+                            ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM1.NAMETAG.SUFFIX")))),
     TEAM2(
-            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(ConfigManager.getConfig().getString("MATCH-SETTINGS.TEAMS.TEAM2.NAME"))),
+            ZonePractice.getMiniMessage()
+                    .deserialize(StringUtil.legacyToMiniMessage(
+                            ConfigManager.getConfig().getString("MATCH-SETTINGS.TEAMS.TEAM2.NAME"))),
             ConfigManager.getConfig().getString("MATCH-SETTINGS.TEAMS.TEAM2.COLOR"),
-            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM2.NAMETAG.PREFIX"))),
-            NamedTextColor.NAMES.valueOr(ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM2.NAMETAG.NAME-COLOR").toLowerCase(), NamedTextColor.WHITE),
-            ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM2.NAMETAG.SUFFIX")))
-    ),
+            ZonePractice.getMiniMessage()
+                    .deserialize(StringUtil.legacyToMiniMessage(
+                            ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM2.NAMETAG.PREFIX"))),
+            NamedTextColor.NAMES.valueOr(
+                    ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM2.NAMETAG.NAME-COLOR")
+                            .toLowerCase(),
+                    NamedTextColor.WHITE),
+            ZonePractice.getMiniMessage()
+                    .deserialize(StringUtil.legacyToMiniMessage(
+                            ConfigManager.getString("MATCH-SETTINGS.TEAMS.TEAM2.NAMETAG.SUFFIX")))),
     FFA(
             Component.empty(),
             ConfigManager.getString("MATCH-SETTINGS.TEAMS.FFA.COLOR"),
             Component.empty(),
             NamedTextColor.WHITE,
-            Component.empty()
-    );
+            Component.empty());
 
     private final Component name;
     private final String color;
 
     @Getter
     private final Component prefix;
+
     @Getter
     private final NamedTextColor nameColor;
+
     @Getter
     private final Component suffix;
 
     TeamEnum(Component name, String color, Component prefix, NamedTextColor nameColor, Component suffix) {
-        this.name = ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(color)).append(name);
+        this.name = ZonePractice.getMiniMessage()
+                .deserialize(StringUtil.legacyToMiniMessage(color))
+                .append(name);
         this.color = color;
 
         this.prefix = prefix;
@@ -65,5 +83,4 @@ public enum TeamEnum {
     public String getColorMM() {
         return color;
     }
-
 }

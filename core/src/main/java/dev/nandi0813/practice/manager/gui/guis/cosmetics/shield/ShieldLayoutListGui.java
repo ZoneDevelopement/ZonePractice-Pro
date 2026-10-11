@@ -13,6 +13,8 @@ import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.ArrayList;
+import java.util.List;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
@@ -24,9 +26,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Lists all of a player's saved shield layouts.
  * Layout slots: 10-16, 19-25, 28-34 (up to 21 layouts).
@@ -34,32 +33,38 @@ import java.util.List;
  */
 public class ShieldLayoutListGui extends GUI {
 
-    private static final ItemStack FILLER = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
-    private static final ItemStack BACK   = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+    private static final ItemStack FILLER =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack BACK =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
 
-    private static final int ROWS      = 6;
+    private static final int ROWS = 6;
     private static final int BACK_SLOT = 45;
-    private static final int NEW_SLOT  = 49;
+    private static final int NEW_SLOT = 49;
 
     private static final int[] LAYOUT_SLOTS = {
-            10, 11, 12, 13, 14, 15, 16,
-            19, 20, 21, 22, 23, 24, 25,
-            28, 29, 30, 31, 32, 33, 34
+        10, 11, 12, 13, 14, 15, 16,
+        19, 20, 21, 22, 23, 24, 25,
+        28, 29, 30, 31, 32, 33, 34
     };
 
     private final Profile profile;
-    private final GUI     backToGui;
+    private final GUI backToGui;
 
     public ShieldLayoutListGui(Profile profile, GUI backToGui) {
         super(GUIType.Cosmetics_Shield_Layouts);
-        this.profile   = profile;
+        this.profile = profile;
         this.backToGui = backToGui;
-        String title = GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.LAYOUTS.TITLE", "<dark_gray>Shield Layouts");
+        String title =
+                GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.LAYOUTS.TITLE", "<dark_gray>Shield Layouts");
         this.gui.put(1, InventoryUtil.createInventory(title, ROWS));
         build();
     }
 
-    @Override public void build() { update(); }
+    @Override
+    public void build() {
+        update();
+    }
 
     @Override
     public void update() {
@@ -83,8 +88,10 @@ public class ShieldLayoutListGui extends GUI {
         int maxLayouts = getMaxLayouts(profile.getPlayer().getPlayer());
         boolean canCreate = layouts.size() < maxLayouts;
         GUIItem newItem = new GUIItem(
-                GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.LAYOUTS.NEW-BUTTON.NAME",
-                        canCreate ? "<green>New Layout" : "<red>Layout limit reached"),
+                GUIFile.getConfig()
+                        .getString(
+                                "GUIS.COSMETICS.SHIELD.LAYOUTS.NEW-BUTTON.NAME",
+                                canCreate ? "<green>New Layout" : "<red>Layout limit reached"),
                 canCreate ? Material.LIME_DYE : Material.RED_DYE);
         List<String> newLore = new ArrayList<>();
         newLore.add("<gray>Saved: <yellow>" + layouts.size() + "<gray>/<yellow>" + maxLayouts);
@@ -112,15 +119,26 @@ public class ShieldLayoutListGui extends GUI {
         Player player = (Player) e.getWhoClicked();
         int slot = e.getRawSlot();
 
-        if (slot == BACK_SLOT) { backToGui.update(true); backToGui.open(player); return; }
-
-        if (!CosmeticsPermissionManager.hasShieldPermission(player)) {
-            Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                    "GUIS.COSMETICS.SHIELD.NO-PERMISSION-MESSAGE", "<red>You do not have permission to use shield cosmetics."));
+        if (slot == BACK_SLOT) {
+            backToGui.update(true);
+            backToGui.open(player);
             return;
         }
 
-        if (slot == NEW_SLOT) { handleCreateNew(player); return; }
+        if (!CosmeticsPermissionManager.hasShieldPermission(player)) {
+            Common.sendMMMessage(
+                    player,
+                    GUIFile.getConfig()
+                            .getString(
+                                    "GUIS.COSMETICS.SHIELD.NO-PERMISSION-MESSAGE",
+                                    "<red>You do not have permission to use shield cosmetics."));
+            return;
+        }
+
+        if (slot == NEW_SLOT) {
+            handleCreateNew(player);
+            return;
+        }
 
         // Layout slot clicked
         List<ShieldLayout> layouts = profile.getCosmeticsData().getShieldLayouts();
@@ -145,8 +163,12 @@ public class ShieldLayoutListGui extends GUI {
         List<ShieldLayout> layouts = profile.getCosmeticsData().getShieldLayouts();
         int max = getMaxLayouts(player);
         if (layouts.size() >= max) {
-            Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                    "GUIS.COSMETICS.SHIELD.LAYOUTS.LIMIT-REACHED", "<red>You've reached your layout limit!"));
+            Common.sendMMMessage(
+                    player,
+                    GUIFile.getConfig()
+                            .getString(
+                                    "GUIS.COSMETICS.SHIELD.LAYOUTS.LIMIT-REACHED",
+                                    "<red>You've reached your layout limit!"));
             return;
         }
 
@@ -163,8 +185,10 @@ public class ShieldLayoutListGui extends GUI {
                     int newIndex = layouts.size() - 1;
                     profile.save();
                     final int finalIndex = newIndex;
-                    org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(),
-                            () -> new ShieldEditorGui(profile, finalIndex, this).open(player));
+                    org.bukkit.Bukkit.getScheduler()
+                            .runTask(
+                                    ZonePractice.getInstance(),
+                                    () -> new ShieldEditorGui(profile, finalIndex, this).open(player));
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
                 .text("My Layout")
@@ -186,8 +210,10 @@ public class ShieldLayoutListGui extends GUI {
             profile.getCosmeticsData().setActiveShieldLayoutIndex(active - 1);
         }
         profile.save();
-        Common.sendMMMessage(player, GUIFile.getConfig().getString(
-                "GUIS.COSMETICS.SHIELD.LAYOUTS.DELETED-MESSAGE", "<green>Layout deleted."));
+        Common.sendMMMessage(
+                player,
+                GUIFile.getConfig()
+                        .getString("GUIS.COSMETICS.SHIELD.LAYOUTS.DELETED-MESSAGE", "<green>Layout deleted."));
         update(true);
     }
 
@@ -205,8 +231,7 @@ public class ShieldLayoutListGui extends GUI {
                     if (name.length() > 24) name = name.substring(0, 24);
                     layouts.get(index).setName(name);
                     profile.save();
-                    org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(),
-                            () -> update(true));
+                    org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update(true));
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
                 .text(currentName)
@@ -226,15 +251,19 @@ public class ShieldLayoutListGui extends GUI {
             meta.displayName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(nameColor + layout.getName()));
 
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            String base = layout.getBaseColor() != null ? formatName(layout.getBaseColor().name()) : "White";
+            String base = layout.getBaseColor() != null
+                    ? formatName(layout.getBaseColor().name())
+                    : "White";
             lore.add(tc("<gray>Base color: <white>" + base));
-            lore.add(tc("<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
+            lore.add(tc(
+                    "<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
             if (!layout.getLayers().isEmpty()) {
                 lore.add(tc("<dark_gray>─────────────────"));
                 for (int i = 0; i < layout.getLayers().size(); i++) {
                     ShieldLayout.PatternLayer layer = layout.getLayers().get(i);
-                    lore.add(tc("<gray>" + (i + 1) + ". <white>" + formatName(layer.color().name())
-                            + " <dark_gray>│ <white>" + getPatternDisplayName(layer.pattern())));
+                    lore.add(tc("<gray>" + (i + 1) + ". <white>"
+                            + formatName(layer.color().name()) + " <dark_gray>│ <white>"
+                            + getPatternDisplayName(layer.pattern())));
                 }
             }
             lore.add(tc("<dark_gray>─────────────────"));

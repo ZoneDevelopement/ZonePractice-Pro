@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.util.Common;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -15,8 +16,6 @@ import org.bukkit.block.data.type.Bed;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Map;
 
 public class BedUtil {
 
@@ -65,7 +64,13 @@ public class BedUtil {
 
         boolean destroy = false;
         if (match.getArena().getBedLoc1().getLocation().equals(bedLoc)
-                || match.getArena().getBedLoc1().getLocation().getBlock().getRelative(match.getArena().getBedLoc1().getFacing()).getLocation().equals(bedLoc)) {
+                || match.getArena()
+                        .getBedLoc1()
+                        .getLocation()
+                        .getBlock()
+                        .getRelative(match.getArena().getBedLoc1().getFacing())
+                        .getLocation()
+                        .equals(bedLoc)) {
             e.setCancelled(true);
 
             if (team.equals(TeamEnum.TEAM2)) {
@@ -75,10 +80,15 @@ public class BedUtil {
                     bedStatus.replace(TeamEnum.TEAM1, false);
                     sendBedDestroyMessage(match, TeamEnum.TEAM1);
                 }
-            } else
-                Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BREAK-OWN-BED"));
+            } else Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BREAK-OWN-BED"));
         } else if (match.getArena().getBedLoc2().getLocation().equals(bedLoc)
-                || match.getArena().getBedLoc2().getLocation().getBlock().getRelative(match.getArena().getBedLoc2().getFacing()).getLocation().equals(bedLoc)) {
+                || match.getArena()
+                        .getBedLoc2()
+                        .getLocation()
+                        .getBlock()
+                        .getRelative(match.getArena().getBedLoc2().getFacing())
+                        .getLocation()
+                        .equals(bedLoc)) {
             e.setCancelled(true);
 
             if (team.equals(TeamEnum.TEAM1)) {
@@ -88,8 +98,7 @@ public class BedUtil {
                     bedStatus.replace(TeamEnum.TEAM2, false);
                     sendBedDestroyMessage(match, TeamEnum.TEAM2);
                 }
-            } else
-                Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BREAK-OWN-BED"));
+            } else Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BREAK-OWN-BED"));
         }
 
         if (destroy) {
@@ -115,10 +124,10 @@ public class BedUtil {
 
         if (languagePath == null) return;
 
-        match.sendMessage(LanguageManager.getString(languagePath + ".BED-DESTROYED")
+        match.sendMessage(
+                LanguageManager.getString(languagePath + ".BED-DESTROYED")
                         .replace("%team%", team.getNameMM())
-                        .replace("%teamColor%", team.getColorMM())
-                , true);
+                        .replace("%teamColor%", team.getColorMM()),
+                true);
     }
-
 }

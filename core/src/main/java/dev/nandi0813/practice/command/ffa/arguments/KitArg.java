@@ -25,6 +25,4 @@ public final class KitArg {
         ffa.getLadderSelectorGui().update();
         ffa.getLadderSelectorGui().open(player);
     }
-
 }
-

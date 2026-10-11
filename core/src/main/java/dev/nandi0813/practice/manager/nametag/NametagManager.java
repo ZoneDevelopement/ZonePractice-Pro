@@ -10,6 +10,11 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.PAPIUtil;
 import dev.nandi0813.practice.util.PermanentConfig;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -20,12 +25,6 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.*;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class NametagManager {
 
@@ -62,8 +61,7 @@ public class NametagManager {
     private static NametagManager instance;
 
     public static NametagManager getInstance() {
-        if (instance == null)
-            instance = new NametagManager();
+        if (instance == null) instance = new NametagManager();
         return instance;
     }
 
@@ -191,7 +189,8 @@ public class NametagManager {
         updateNametag(online);
     }
 
-    public void setNametag(Player player, Component prefix, NamedTextColor namedTextColor, Component suffix, int sortPriority) {
+    public void setNametag(
+            Player player, Component prefix, NamedTextColor namedTextColor, Component suffix, int sortPriority) {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
             return;
         }
@@ -307,10 +306,8 @@ public class NametagManager {
         for (Player target : Bukkit.getOnlinePlayers()) {
             hideVanillaNametag(target);
 
-            ClientTextDisplay display = displays.computeIfAbsent(
-                    target.getUniqueId(),
-                    ignored -> createDisplay(target)
-            );
+            ClientTextDisplay display =
+                    displays.computeIfAbsent(target.getUniqueId(), ignored -> createDisplay(target));
 
             applyNametagStyle(display, target);
             display.setText(buildNametagComponent(target));
@@ -345,15 +342,18 @@ public class NametagManager {
         boolean newlyVisible = !display.isViewing(viewer.getUniqueId());
         if (newlyVisible) {
             display.addViewer(viewer.getUniqueId());
-            Packet.sendSpawnTextDisplay(viewer, display.getEntityId(), display.getEntityUuid(), display.getSpawnLocation(target));
+            Packet.sendSpawnTextDisplay(
+                    viewer, display.getEntityId(), display.getEntityUuid(), display.getSpawnLocation(target));
             Packet.sendMetadataTextDisplay(viewer, display);
-            Packet.sendSetPassengers(viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
+            Packet.sendSetPassengers(
+                    viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
             return;
         }
 
         if (pushMetadata) {
             Packet.sendMetadataTextDisplay(viewer, display);
-            Packet.sendSetPassengers(viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
+            Packet.sendSetPassengers(
+                    viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
         }
     }
 
@@ -403,7 +403,6 @@ public class NametagManager {
             return false;
         }
 
-
         if (target.getGameMode() == GameMode.SPECTATOR) {
             return false;
         }
@@ -436,14 +435,12 @@ public class NametagManager {
 
     private Component buildNametagComponent(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        InventoryUtil.LobbyNametag listing = profile != null
-                ? InventoryUtil.getLobbyNametag(profile, player.getName(), player)
-                : null;
+        InventoryUtil.LobbyNametag listing =
+                profile != null ? InventoryUtil.getLobbyNametag(profile, player.getName(), player) : null;
 
         Component basePrefix = listing != null ? listing.getPrefix() : Component.empty();
-        Component baseName = listing != null
-                ? listing.getName()
-                : Component.text(player.getName(), NamedTextColor.GRAY);
+        Component baseName =
+                listing != null ? listing.getName() : Component.text(player.getName(), NamedTextColor.GRAY);
         Component baseSuffix = listing != null ? listing.getSuffix() : Component.empty();
 
         NametagOverride override = customNametags.get(player.getUniqueId());
@@ -467,7 +464,8 @@ public class NametagManager {
             composed = applyNametagLines(player, composed, topLine, bottomLine);
         }
 
-        if (profile != null && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
+        if (profile != null
+                && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
             composed = applyNametagLines(player, composed, lobbyTopLine, lobbyBottomLine);
         } else if (profile != null && profile.getStatus() == ProfileStatus.FFA) {
             composed = applyNametagLines(player, composed, ffaTopLine, ffaBottomLine);
@@ -500,7 +498,8 @@ public class NametagManager {
 
         Objective objective = scoreboard.getObjective(BELOW_NAME_OBJECTIVE);
         if (objective == null) {
-            objective = scoreboard.registerNewObjective(BELOW_NAME_OBJECTIVE, Criteria.DUMMY, Component.empty(), RenderType.INTEGER);
+            objective = scoreboard.registerNewObjective(
+                    BELOW_NAME_OBJECTIVE, Criteria.DUMMY, Component.empty(), RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
     }
@@ -564,7 +563,8 @@ public class NametagManager {
         }
 
         double scale = Math.clamp(configScale == 0 ? 20.0 : configScale, 10.0, 100.0);
-        double maxHealth = java.util.Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+        double maxHealth = java.util.Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH))
+                .getValue();
         double displayHealth = (health / maxHealth) * scale;
 
         if (decimalAlwaysShow || (lowHealthRatio && health < lowHealthThreshold)) {
@@ -577,7 +577,8 @@ public class NametagManager {
     }
 
     private boolean isSaturated(Player player) {
-        return player.hasPotionEffect(PotionEffectType.SATURATION) || (player.getFoodLevel() >= 20 && player.getSaturation() > 0);
+        return player.hasPotionEffect(PotionEffectType.SATURATION)
+                || (player.getFoodLevel() >= 20 && player.getSaturation() > 0);
     }
 
     private Component applyNametagLines(Player player, Component nametag, String topLine, String bottomLine) {
@@ -586,7 +587,9 @@ public class NametagManager {
         if (!top.equals(Component.empty())) {
             nametag = top.append(Component.newline()).append(nametag);
         }
-        return bottom.equals(Component.empty()) ? nametag : nametag.append(Component.newline()).append(bottom);
+        return bottom.equals(Component.empty())
+                ? nametag
+                : nametag.append(Component.newline()).append(bottom);
     }
 
     private void applyNametagStyle(ClientTextDisplay display, Player player) {
@@ -600,7 +603,8 @@ public class NametagManager {
         if (profile != null && profile.getStatus() == ProfileStatus.FFA) {
             display.setTextShadow(ffaTextShadow);
             display.setBackground(ffaBackground);
-        } else if (profile != null && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
+        } else if (profile != null
+                && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
             display.setTextShadow(lobbyTextShadow);
             display.setBackground(lobbyBackground);
         } else {
@@ -677,12 +681,14 @@ public class NametagManager {
             InventoryUtil.LobbyNametag lobbyNametag = InventoryUtil.getLobbyNametag(profile, player.getName(), player);
 
             NametagOverride override = customNametags.get(player.getUniqueId());
-            Component prefix = override != null && override.prefix() != null ? override.prefix() : lobbyNametag.getPrefix();
+            Component prefix =
+                    override != null && override.prefix() != null ? override.prefix() : lobbyNametag.getPrefix();
             Component name = lobbyNametag.getName();
             if (override != null && override.nameColor() != null) {
                 name = name.color(override.nameColor());
             }
-            Component suffix = override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
+            Component suffix =
+                    override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
 
             Component tabListName = prefix.append(name).append(suffix);
             TabIntegration tabIntegration = TeamPacketBlocker.getInstance().getTabIntegration();
@@ -699,14 +705,11 @@ public class NametagManager {
             return Component.text(player.getName(), NamedTextColor.GRAY);
         }
 
-        InventoryUtil.LobbyNametag lobbyNametag =
-                InventoryUtil.getLobbyNametag(profile, player.getName(), player);
+        InventoryUtil.LobbyNametag lobbyNametag = InventoryUtil.getLobbyNametag(profile, player.getName(), player);
 
         NametagOverride override = customNametags.get(player.getUniqueId());
 
-        Component prefix = override != null && override.prefix() != null
-                ? override.prefix()
-                : lobbyNametag.getPrefix();
+        Component prefix = override != null && override.prefix() != null ? override.prefix() : lobbyNametag.getPrefix();
 
         Component name = lobbyNametag.getName();
 
@@ -714,31 +717,29 @@ public class NametagManager {
             name = name.color(override.nameColor());
         }
 
-        Component suffix = override != null && override.suffix() != null
-                ? override.suffix()
-                : lobbyNametag.getSuffix();
+        Component suffix = override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
 
         return prefix.append(name).append(suffix);
     }
 
     private void startRefreshTask() {
         stopRefreshTask();
-        refreshTask = Bukkit.getScheduler().runTaskTimer(
-                ZonePractice.getInstance(),
-                this::refreshAllNametags,
-                REFRESH_INTERVAL_TICKS,
-                REFRESH_INTERVAL_TICKS
-        );
+        refreshTask = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        this::refreshAllNametags,
+                        REFRESH_INTERVAL_TICKS,
+                        REFRESH_INTERVAL_TICKS);
     }
 
     private void startBelowNameRefreshTask() {
         stopBelowNameRefreshTask();
-        belowNameRefreshTask = Bukkit.getScheduler().runTaskTimer(
-                ZonePractice.getInstance(),
-                this::updateBelowNameHealthLines,
-                0L,
-                BELOW_NAME_REFRESH_INTERVAL_TICKS
-        );
+        belowNameRefreshTask = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        this::updateBelowNameHealthLines,
+                        0L,
+                        BELOW_NAME_REFRESH_INTERVAL_TICKS);
     }
 
     private void stopRefreshTask() {
@@ -774,6 +775,5 @@ public class NametagManager {
         addToHideTeam(player);
     }
 
-    private record NametagOverride(Component prefix, NamedTextColor nameColor, Component suffix) {
-    }
+    private record NametagOverride(Component prefix, NamedTextColor nameColor, Component suffix) {}
 }

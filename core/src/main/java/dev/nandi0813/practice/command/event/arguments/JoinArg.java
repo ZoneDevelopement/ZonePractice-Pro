@@ -16,7 +16,10 @@ public final class JoinArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
@@ -44,5 +47,4 @@ public final class JoinArg {
         }
         Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.NO-EVENT"));
     }
-
 }

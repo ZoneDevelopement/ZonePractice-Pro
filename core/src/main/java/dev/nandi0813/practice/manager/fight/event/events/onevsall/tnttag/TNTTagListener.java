@@ -5,7 +5,6 @@ import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventListenerInterface;
 import dev.nandi0813.practice.util.Cuboid;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -44,16 +43,15 @@ public class TNTTagListener extends EventListenerInterface {
                 return;
             }
 
-            if (tntTag.getTaggedPlayers().contains(attacker) && !tntTag.getTaggedPlayers().contains(target)) {
+            if (tntTag.getTaggedPlayers().contains(attacker)
+                    && !tntTag.getTaggedPlayers().contains(target)) {
                 tntTag.setTag(attacker, target);
             }
         }
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {
-
-    }
+    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerQuit(Event event, PlayerQuitEvent e) {
@@ -70,7 +68,10 @@ public class TNTTagListener extends EventListenerInterface {
                             continue;
                         }
 
-                        tntTag.sendMessage("<red>Since " + player.getName() + " left the game, the new IT will be " + eventPlayer.getName() + ".", true);
+                        tntTag.sendMessage(
+                                "<red>Since " + player.getName() + " left the game, the new IT will be "
+                                        + eventPlayer.getName() + ".",
+                                true);
                         tntTag.setTag(null, eventPlayer);
                         break;
                     }
@@ -86,7 +87,8 @@ public class TNTTagListener extends EventListenerInterface {
         if (event instanceof TNTTag tntTag) {
             // Only enforce boundary for active players during LIVE/START phase.
             // Spectators are free to move and the event may still fire during END.
-            if (!event.getStatus().equals(EventStatus.LIVE) && !event.getStatus().equals(EventStatus.START)) {
+            if (!event.getStatus().equals(EventStatus.LIVE)
+                    && !event.getStatus().equals(EventStatus.START)) {
                 return;
             }
             Player player = e.getPlayer();
@@ -101,14 +103,10 @@ public class TNTTagListener extends EventListenerInterface {
     }
 
     @Override
-    public void onPlayerInteract(Event event, PlayerInteractEvent e) {
-
-    }
+    public void onPlayerInteract(Event event, PlayerInteractEvent e) {}
 
     @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {
-
-    }
+    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 
     @Override
     public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {

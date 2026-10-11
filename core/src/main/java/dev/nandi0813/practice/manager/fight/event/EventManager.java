@@ -37,16 +37,15 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
 import dev.nandi0813.practice.util.StartUpCallback;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Getter
 public class EventManager {
@@ -58,8 +57,7 @@ public class EventManager {
     private static EventManager instance;
 
     public static EventManager getInstance() {
-        if (instance == null)
-            instance = new EventManager();
+        if (instance == null) instance = new EventManager();
         return instance;
     }
 
@@ -72,7 +70,8 @@ public class EventManager {
     @Getter
     private AutoEventScheduler autoEventScheduler;
 
-    public static final ItemStack PLAYER_TRACKER = ConfigManager.getGuiItem("EVENT.PLAYER-TRACKER").get();
+    public static final ItemStack PLAYER_TRACKER =
+            ConfigManager.getGuiItem("EVENT.PLAYER-TRACKER").get();
 
     private EventManager() {
         this.events = new ArrayList<>();
@@ -84,8 +83,7 @@ public class EventManager {
     }
 
     public void loadEventData(final StartUpCallback startUpCallback) {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             this.eventData.put(EventType.BRACKETS, new BracketsData());
             this.eventListeners.put(EventType.BRACKETS, new BracketsListener());
 
@@ -157,9 +155,13 @@ public class EventManager {
         }
 
         if (starter != null) {
-            if (!starter.hasPermission("zpp.event.host") ||
-                    (!starter.hasPermission("zpp.event.host." + eventType.name().toLowerCase()) && !starter.hasPermission("zpp.event.host.all"))) {
-                Common.sendMMMessage(starter, LanguageManager.getString("EVENT.CANT-HOST-EVENT").replace("%event%", eventType.getName()));
+            if (!starter.hasPermission("zpp.event.host")
+                    || (!starter.hasPermission(
+                                    "zpp.event.host." + eventType.name().toLowerCase())
+                            && !starter.hasPermission("zpp.event.host.all"))) {
+                Common.sendMMMessage(
+                        starter,
+                        LanguageManager.getString("EVENT.CANT-HOST-EVENT").replace("%event%", eventType.getName()));
                 return;
             }
 
@@ -172,9 +174,12 @@ public class EventManager {
 
         if (!this.events.isEmpty() && ConfigManager.getBoolean("EVENT.MULTIPLE")) {
             for (Event liveEvent : this.events) {
-                if (liveEvent.getStatus().equals(dev.nandi0813.practice.manager.fight.event.enums.EventStatus.COLLECTING)) {
+                if (liveEvent
+                        .getStatus()
+                        .equals(dev.nandi0813.practice.manager.fight.event.enums.EventStatus.COLLECTING)) {
                     if (starter != null) {
-                        Common.sendMMMessage(starter, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.HOST.CANT-HOST-NOW"));
+                        Common.sendMMMessage(
+                                starter, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.HOST.CANT-HOST-NOW"));
                     }
                     return;
                 }
@@ -188,9 +193,12 @@ public class EventManager {
 
         if (this.isEventLive(eventType)) {
             if (starter != null)
-                Common.sendMMMessage(starter, LanguageManager.getString("EVENT.CANT-START-EVENT").replace("%event%", eventType.getName()));
+                Common.sendMMMessage(
+                        starter,
+                        LanguageManager.getString("EVENT.CANT-START-EVENT").replace("%event%", eventType.getName()));
             else
-                Common.sendConsoleMMMessage(LanguageManager.getString("EVENT.CANT-START-EVENT").replace("%event%", eventType.getName()));
+                Common.sendConsoleMMMessage(
+                        LanguageManager.getString("EVENT.CANT-START-EVENT").replace("%event%", eventType.getName()));
 
             return;
         }
@@ -199,7 +207,8 @@ public class EventManager {
             case LMS -> new LMS(starter, (LMSData) eventData.get(EventType.LMS));
             case OITC -> new OITC(starter, (OITCData) eventData.get(EventType.OITC));
             case TNTTAG -> new TNTTag(starter, (TNTTagData) eventData.get(EventType.TNTTAG));
-            case BRACKETS -> new Brackets(starter, (BracketsData) eventData.get(EventType.BRACKETS), bracketsKitOverride);
+            case BRACKETS ->
+                new Brackets(starter, (BracketsData) eventData.get(EventType.BRACKETS), bracketsKitOverride);
             case SUMO -> new Sumo(starter, (SumoData) eventData.get(EventType.SUMO));
             case SPLEGG -> new Splegg(starter, (SpleggData) eventData.get(EventType.SPLEGG));
             case JUGGERNAUT -> new Juggernaut(starter, (JuggernautData) eventData.get(EventType.JUGGERNAUT));
@@ -217,7 +226,6 @@ public class EventManager {
                 starterProfile.setEventStartLeft(Math.max(0, starterProfile.getEventStartLeft() - 1));
             }
         }
-
     }
 
     public boolean isEventLive(EventType eventType) {
@@ -262,7 +270,8 @@ public class EventManager {
         return Math.max(0, seconds) * 20;
     }
 
-    public void sendConfiguredEventTitle(Player player, String titlePath, String subtitlePath, Map<String, String> placeholders) {
+    public void sendConfiguredEventTitle(
+            Player player, String titlePath, String subtitlePath, Map<String, String> placeholders) {
         if (player == null) {
             return;
         }
@@ -276,8 +285,7 @@ public class EventManager {
                 toTitleComponent(subtitleRaw),
                 TITLE_FADE_IN_MS,
                 TITLE_STAY_MS,
-                TITLE_FADE_OUT_MS
-        );
+                TITLE_FADE_OUT_MS);
     }
 
     public void sendRawEventTitle(Player player, String titleRaw, String subtitleRaw) {
@@ -291,8 +299,7 @@ public class EventManager {
                 toTitleComponent(subtitleRaw),
                 TITLE_FADE_IN_MS,
                 TITLE_STAY_MS,
-                TITLE_FADE_OUT_MS
-        );
+                TITLE_FADE_OUT_MS);
     }
 
     private String applyPlaceholders(String raw, Map<String, String> placeholders) {
@@ -314,5 +321,4 @@ public class EventManager {
 
         return Common.deserializeMiniMessage(line);
     }
-
 }

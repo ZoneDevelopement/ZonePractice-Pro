@@ -13,22 +13,52 @@ import org.bukkit.inventory.ItemStack;
 
 public class FFASettingsGui extends GUI {
 
-    private static final ItemStack GO_BACK_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.GO-BACK").get();
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.FILLER").get();
-    private static final ItemStack BUILD_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.BUILD.ENABLED").get();
-    private static final ItemStack BUILD_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.BUILD.DISABLED").get();
-    private static final ItemStack TNT_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.MAP-BLOWABLE.ENABLED").get();
-    private static final ItemStack TNT_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.MAP-BLOWABLE.DISABLED").get();
-    private static final ItemStack REKIT_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.RE-KIT-AFTER-KILL.ENABLED").get();
-    private static final ItemStack REKIT_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.RE-KIT-AFTER-KILL.DISABLED").get();
-    private static final ItemStack HEALTH_BELOW_NAME_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-BELOW-NAME.ENABLED").get();
-    private static final ItemStack HEALTH_BELOW_NAME_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-BELOW-NAME.DISABLED").get();
-    private static final ItemStack HEALTH_RESET_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-RESET-ON-KILL.ENABLED").get();
-    private static final ItemStack HEALTH_RESET_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-RESET-ON-KILL.DISABLED").get();
-    private static final ItemStack LOBBYDEATH_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.LOBBY-AFTER-DEATH.ENABLED").get();
-    private static final ItemStack LOBBYDEATH_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.LOBBY-AFTER-DEATH.DISABLED").get();
-    private static final ItemStack ALLOW_DROP_ENABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-DROP-ITEMS.ENABLED").get();
-    private static final ItemStack ALLOW_DROP_DISABLED_ITEM = GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-DROP-ITEMS.DISABLED").get();
+    private static final ItemStack GO_BACK_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.GO-BACK").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.FILLER").get();
+    private static final ItemStack BUILD_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.BUILD.ENABLED")
+            .get();
+    private static final ItemStack BUILD_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.BUILD.DISABLED")
+            .get();
+    private static final ItemStack TNT_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.MAP-BLOWABLE.ENABLED")
+            .get();
+    private static final ItemStack TNT_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.MAP-BLOWABLE.DISABLED")
+            .get();
+    private static final ItemStack REKIT_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.RE-KIT-AFTER-KILL.ENABLED")
+            .get();
+    private static final ItemStack REKIT_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.RE-KIT-AFTER-KILL.DISABLED")
+            .get();
+    private static final ItemStack HEALTH_BELOW_NAME_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-BELOW-NAME.ENABLED")
+            .get();
+    private static final ItemStack HEALTH_BELOW_NAME_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-BELOW-NAME.DISABLED")
+            .get();
+    private static final ItemStack HEALTH_RESET_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-RESET-ON-KILL.ENABLED")
+            .get();
+    private static final ItemStack HEALTH_RESET_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-RESET-ON-KILL.DISABLED")
+            .get();
+    private static final ItemStack LOBBYDEATH_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.LOBBY-AFTER-DEATH.ENABLED")
+            .get();
+    private static final ItemStack LOBBYDEATH_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.LOBBY-AFTER-DEATH.DISABLED")
+            .get();
+    private static final ItemStack ALLOW_DROP_ENABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-DROP-ITEMS.ENABLED")
+            .get();
+    private static final ItemStack ALLOW_DROP_DISABLED_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-DROP-ITEMS.DISABLED")
+            .get();
 
     private final FFAArena ffaArena;
     private final ArenaMainGui arenaMainGui;
@@ -36,7 +66,12 @@ public class FFASettingsGui extends GUI {
     public FFASettingsGui(FFAArena ffaArena, ArenaMainGui arenaMainGui) {
         super(GUIType.FFA_Arena_Settings);
 
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.FFA-ARENA.SETTINGS.TITLE").replace("%arenaName%", ffaArena.getName()), 4));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.FFA-ARENA.SETTINGS.TITLE")
+                                .replace("%arenaName%", ffaArena.getName()),
+                        4));
         this.ffaArena = ffaArena;
         this.arenaMainGui = arenaMainGui;
 
@@ -48,7 +83,7 @@ public class FFASettingsGui extends GUI {
         Inventory inventory = this.gui.get(1);
 
         inventory.setItem(27, GO_BACK_ITEM);
-        for (int i : new int[]{28, 29, 30, 31, 32, 33, 34, 35}) {
+        for (int i : new int[] {28, 29, 30, 31, 32, 33, 34, 35}) {
             inventory.setItem(i, FILLER_ITEM);
         }
 
@@ -149,5 +184,4 @@ public class FFASettingsGui extends GUI {
             Common.sendMMMessage(player, "<red>" + exception.getMessage());
         }
     }
-
 }

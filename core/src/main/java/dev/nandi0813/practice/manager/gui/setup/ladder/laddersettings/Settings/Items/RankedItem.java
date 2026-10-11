@@ -11,11 +11,10 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.S
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingsGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
-import org.apache.commons.lang3.StringUtils;
-import org.bukkit.event.inventory.InventoryClickEvent;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class RankedItem extends SettingItem {
 
@@ -37,10 +36,8 @@ public class RankedItem extends SettingItem {
 
         List<String> lore = new ArrayList<>();
         for (String line : guiItem.getLore()) {
-            if (line.contains("%weightClassTypes%"))
-                lore.addAll(extension);
-            else
-                lore.add(line);
+            if (line.contains("%weightClassTypes%")) lore.addAll(extension);
+            else lore.add(line);
         }
 
         guiItem.setLore(lore);
@@ -56,7 +53,11 @@ public class RankedItem extends SettingItem {
                 ladder.getMatchTypes().clear();
                 ladder.getMatchTypes().add(MatchType.DUEL);
 
-                LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_MatchType).update();
+                LadderSetupManager.getInstance()
+                        .getLadderSetupGUIs()
+                        .get(ladder)
+                        .get(GUIType.Ladder_MatchType)
+                        .update();
                 break;
             case RANKED:
                 ladder.setWeightClass(WeightClassType.UNRANKED_AND_RANKED);
@@ -67,10 +68,17 @@ public class RankedItem extends SettingItem {
         }
 
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
-        LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_CustomKitExtra_unRanked).update();
-        LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_CustomKitExtra_Ranked).update();
+        LadderSetupManager.getInstance()
+                .getLadderSetupGUIs()
+                .get(ladder)
+                .get(GUIType.Ladder_CustomKitExtra_unRanked)
+                .update();
+        LadderSetupManager.getInstance()
+                .getLadderSetupGUIs()
+                .get(ladder)
+                .get(GUIType.Ladder_CustomKitExtra_Ranked)
+                .update();
 
         build(true);
     }
-
 }

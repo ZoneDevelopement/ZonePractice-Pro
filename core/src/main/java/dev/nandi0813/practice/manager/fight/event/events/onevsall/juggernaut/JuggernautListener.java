@@ -55,9 +55,7 @@ public class JuggernautListener extends FFAListener {
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {
-
-    }
+    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {
@@ -74,18 +72,11 @@ public class JuggernautListener extends FFAListener {
     }
 
     @Override
-    public void onPlayerInteract(Event event, PlayerInteractEvent e) {
-
-    }
+    public void onPlayerInteract(Event event, PlayerInteractEvent e) {}
 
     @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {
-
-    }
+    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 
     @Override
-    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {
-
-    }
-
+    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {}
 }

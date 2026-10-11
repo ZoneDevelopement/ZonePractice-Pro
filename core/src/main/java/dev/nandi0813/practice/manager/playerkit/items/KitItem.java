@@ -108,5 +108,4 @@ public class KitItem {
         itemStack.setAmount(amount);
         return this;
     }
-
 }

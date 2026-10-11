@@ -55,5 +55,4 @@ public class MatchFightPlayer extends FightPlayer {
             this.hasChosenKit = this.kitSelectionHandler.isHasChosenKit();
         }
     }
-
 }

@@ -14,4 +14,3 @@ public class CosmeticsInvItem extends InvItem {
         player.performCommand("cosmetics");
     }
 }
-

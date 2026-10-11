@@ -16,7 +16,10 @@ public final class HostArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.HOST.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.HOST.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
@@ -39,5 +42,4 @@ public final class HostArg {
 
         GUIManager.getInstance().searchGUI(GUIType.Event_Host).open(player);
     }
-
 }

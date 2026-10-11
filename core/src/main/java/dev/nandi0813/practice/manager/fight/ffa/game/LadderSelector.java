@@ -10,18 +10,18 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.HashMap;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class LadderSelector extends GUI {
 
     private static final GUIItem LADDER_ITEM = GUIFile.getGuiItem("GUIS.FFA.LADDER-SELECTOR.ICONS.LADDER");
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.FFA.LADDER-SELECTOR.ICONS.FILLER").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.FFA.LADDER-SELECTOR.ICONS.FILLER").get();
 
     private final FFA ffa;
     private final FFAArena ffaArena;
@@ -48,8 +48,7 @@ public class LadderSelector extends GUI {
         ladderSlots.clear();
 
         for (NormalLadder ladder : ffaArena.getAssignedLadders()) {
-            GUIItem guiItem = LADDER_ITEM.cloneItem()
-                    .replace("%ladder%", ladder.getDisplayName());
+            GUIItem guiItem = LADDER_ITEM.cloneItem().replace("%ladder%", ladder.getDisplayName());
 
             if (ladder.getIcon() != null) {
                 guiItem.setBaseItem(ladder.getIcon());
@@ -83,8 +82,7 @@ public class LadderSelector extends GUI {
             return;
         }
 
-        if (!ladderSlots.containsKey(slot))
-            return;
+        if (!ladderSlots.containsKey(slot)) return;
 
         NormalLadder ladder = ladderSlots.get(slot);
         if (ladder == null) {
@@ -101,7 +99,8 @@ public class LadderSelector extends GUI {
         }
 
         if (!ffa.isOpen()) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.FFA-CLOSED").replace("%arena%", ffaArena.getDisplayName()));
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("FFA.FFA-CLOSED").replace("%arena%", ffaArena.getDisplayName()));
             player.closeInventory();
             return;
         }
@@ -115,7 +114,10 @@ public class LadderSelector extends GUI {
 
             Ladder oldLadder = ffa.getPlayers().get(player);
             if (oldLadder == ladder) {
-                Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.KIT.ALREADY-IN-KIT").replace("%ladder%", ladder.getDisplayName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("FFA.COMMAND.KIT.ALREADY-IN-KIT")
+                                .replace("%ladder%", ladder.getDisplayName()));
                 return;
             }
 
@@ -126,5 +128,4 @@ public class LadderSelector extends GUI {
 
         player.closeInventory();
     }
-
 }

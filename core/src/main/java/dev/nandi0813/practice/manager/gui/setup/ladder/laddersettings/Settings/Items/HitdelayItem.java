@@ -30,5 +30,4 @@ public class HitdelayItem extends SettingItem {
 
         build(true);
     }
-
 }

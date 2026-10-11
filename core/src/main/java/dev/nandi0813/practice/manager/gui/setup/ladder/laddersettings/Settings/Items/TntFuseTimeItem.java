@@ -23,12 +23,9 @@ public class TntFuseTimeItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         int tntFuseTime = ladder.getTntFuseTime();
 
-        if (e.getClick().isLeftClick() && tntFuseTime > 1)
-            ladder.setTntFuseTime(tntFuseTime - 1);
-        else if (e.getClick().isRightClick() && tntFuseTime < 10)
-            ladder.setTntFuseTime(tntFuseTime + 1);
+        if (e.getClick().isLeftClick() && tntFuseTime > 1) ladder.setTntFuseTime(tntFuseTime - 1);
+        else if (e.getClick().isRightClick() && tntFuseTime < 10) ladder.setTntFuseTime(tntFuseTime + 1);
 
         build(true);
     }
-
 }

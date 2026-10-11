@@ -4,88 +4,72 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.ladder.type.*;
 import dev.nandi0813.practice.util.Common;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Material;
-
-import java.util.List;
 
 /**
  * Enum defining all available ladder types in the practice plugin.
  * Uses LadderTypeConfig builder for cleaner configuration.
  */
 public enum LadderType {
-
     BASIC(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BASIC.NAME",
-            Material.DIRT,
+                    Material.DIRT,
                     "LADDER.LADDER-TYPES.BASIC.DESCRIPTION",
-                    Basic.class
-            )
+                    Basic.class)
             .withMovementSettings()
             .withTeamSettings()
             .withRegenSettings()
             .withCommonSettings()
-            .withPearlSettings()
-    ),
+            .withPearlSettings()),
 
     BUILD(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BUILD.NAME",
-            Material.STONE_PICKAXE,
+                    Material.STONE_PICKAXE,
                     "LADDER.LADDER-TYPES.BUILD.DESCRIPTION",
-                    Build.class
-            )
+                    Build.class)
             .withBuild()
             .withMovementSettings()
             .withTeamSettings()
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withBuildSettings()
-    ),
+            .withBuildSettings()),
 
     SUMO(LadderTypeConfig.builder(
-                    "LADDER.LADDER-TYPES.SUMO.NAME",
-            Material.STICK,
-                    "LADDER.LADDER-TYPES.SUMO.DESCRIPTION",
-                    Sumo.class
-            )
+                    "LADDER.LADDER-TYPES.SUMO.NAME", Material.STICK, "LADDER.LADDER-TYPES.SUMO.DESCRIPTION", Sumo.class)
             .withTeamSettings()
             .withCommonSettings()
-            .withPearlSettings()
-    ),
+            .withPearlSettings()),
 
     TNT_SUMO(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.TNT-SUMO.NAME",
-            Material.TNT,
+                    Material.TNT,
                     "LADDER.LADDER-TYPES.TNT-SUMO.DESCRIPTION",
-                    TntSumo.class
-            )
+                    TntSumo.class)
             .withBuild()
             .withTeamSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)
-    ),
+            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)),
 
     BOXING(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BOXING.NAME",
-            Material.DIAMOND_CHESTPLATE,
+                    Material.DIAMOND_CHESTPLATE,
                     "LADDER.LADDER-TYPES.BOXING.DESCRIPTION",
-                    Boxing.class
-            )
+                    Boxing.class)
             .withMovementSettings()
             .withTeamSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withSetting(SettingType.BOXING_HITS)
-    ),
+            .withSetting(SettingType.BOXING_HITS)),
 
     PEARL_FIGHT(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.PEARL-FIGHT.NAME",
-            Material.ENDER_PEARL,
+                    Material.ENDER_PEARL,
                     "LADDER.LADDER-TYPES.PEARL-FIGHT.DESCRIPTION",
-                    PearlFight.class
-            )
+                    PearlFight.class)
             .withBuild()
             .withMovementSettings()
             .withCommonSettings()
@@ -93,17 +77,14 @@ public enum LadderType {
             .withSettings(
                     SettingType.GOLDEN_APPLE_COOLDOWN,
                     SettingType.TEMP_BUILD_RETURN_DELAY,
-                    SettingType.MULTI_ROUND_START_COUNTDOWN
-            )
-            .withBuildSettings()
-    ),
+                    SettingType.MULTI_ROUND_START_COUNTDOWN)
+            .withBuildSettings()),
 
     SPLEEF(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.SPLEEF.NAME",
-            Material.IRON_SHOVEL,
+                    Material.IRON_SHOVEL,
                     "LADDER.LADDER-TYPES.SPLEEF.DESCRIPTION",
-                    Spleef.class
-            )
+                    Spleef.class)
             .withBuild()
             .withMovementSettings()
             .withSettings(
@@ -120,31 +101,26 @@ public enum LadderType {
                     SettingType.SPLEEF_SNOWBALL_MODE,
                     SettingType.ROUND_END_DELAY,
                     SettingType.COUNTDOWN_TITLES,
-                    SettingType.ROUND_STATUS_TITLES
-            )
-    ),
+                    SettingType.ROUND_STATUS_TITLES)),
 
     SKYWARS(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.SKYWARS.NAME",
-            Material.ENDER_EYE,
+                    Material.ENDER_EYE,
                     "LADDER.LADDER-TYPES.SKYWARS.DESCRIPTION",
-                    SkyWars.class
-            )
+                    SkyWars.class)
             .withBuild()
             .withTeamSettings()
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.SKYWARS_LOOT)
-    ),
+            .withSetting(SettingType.SKYWARS_LOOT)),
 
     BEDWARS(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BEDWARS.NAME",
-            Material.RED_BED,
+                    Material.RED_BED,
                     "LADDER.LADDER-TYPES.BEDWARS.DESCRIPTION",
-                    BedWars.class
-            )
+                    BedWars.class)
             .withBuild()
             .withBed()
             .noPartyFFA()
@@ -152,15 +128,13 @@ public enum LadderType {
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withBuildSettings()
-    ),
+            .withBuildSettings()),
 
     FIREBALL_FIGHT(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.FIREBALL-FIGHT.NAME",
-            Material.FIRE_CHARGE,
+                    Material.FIRE_CHARGE,
                     "LADDER.LADDER-TYPES.FIREBALL-FIGHT.DESCRIPTION",
-                    FireballFight.class
-            )
+                    FireballFight.class)
             .withBuild()
             .withBed()
             .noPartyFFA()
@@ -171,30 +145,26 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.FIREBALL_COOLDOWN)
-            .withSetting(SettingType.FIREBALL_BLOCK_DESTROY)
-    ),
+            .withSetting(SettingType.FIREBALL_BLOCK_DESTROY)),
 
     MLG_RUSH(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.MLG-RUSH.NAME",
-            Material.BLUE_TERRACOTTA,
+                    Material.BLUE_TERRACOTTA,
                     "LADDER.LADDER-TYPES.MLG-RUSH.DESCRIPTION",
-                    MLGRush.class
-            )
+                    MLGRush.class)
             .withBuild()
             .withBed()
             .noPartyFFA()
             .withRespawnSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withSetting(SettingType.BLOCK_RETURN_DELAY)
-    ),
+            .withSetting(SettingType.BLOCK_RETURN_DELAY)),
 
     BRIDGES(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BRIDGES.NAME",
-            Material.RED_TERRACOTTA,
+                    Material.RED_TERRACOTTA,
                     "LADDER.LADDER-TYPES.BRIDGES.DESCRIPTION",
-                    Bridges.class
-            )
+                    Bridges.class)
             .withBuild()
             .withPortal()
             .noPartyFFA()
@@ -202,15 +172,13 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.RESET_BUILD_AFTER_ROUND)
-    ),
+            .withSetting(SettingType.RESET_BUILD_AFTER_ROUND)),
 
     BATTLE_RUSH(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BATTLE-RUSH.NAME",
-            Material.LILY_PAD,
+                    Material.LILY_PAD,
                     "LADDER.LADDER-TYPES.BATTLE-RUSH.DESCRIPTION",
-                    BattleRush.class
-            )
+                    BattleRush.class)
             .withBuild()
             .withPortal()
             .noPartyFFA()
@@ -218,38 +186,41 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)
-    ),
+            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)),
 
     CREEPER(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.CREEPER.NAME",
                     Material.CREEPER_HEAD,
                     "LADDER.LADDER-TYPES.CREEPER.DESCRIPTION",
-                    Creeper.class
-            )
+                    Creeper.class)
             .withBuild()
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.CREEPER_EXPLOSION_DELAY)
-    );
+            .withSetting(SettingType.CREEPER_EXPLOSION_DELAY));
 
     private final String name;
     private final List<String> description;
 
     @Getter
     private final Material icon;
+
     @Getter
     private final boolean build;
+
     @Getter
     private final boolean isPartyFFASupported;
+
     @Getter
     private final Class<?> classInstance;
+
     @Getter
     private final List<SettingType> settingTypes;
+
     @Getter
     private final boolean bed;
+
     @Getter
     private final boolean portal;
 
@@ -272,5 +243,4 @@ public enum LadderType {
     public List<String> getDescription() {
         return Common.mmToNormal(this.description);
     }
-
 }

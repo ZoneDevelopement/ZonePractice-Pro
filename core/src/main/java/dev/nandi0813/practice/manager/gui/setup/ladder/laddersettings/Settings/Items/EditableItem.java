@@ -18,18 +18,21 @@ public class EditableItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (ladder.isEditable())
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.EDITABLE.ENABLED").setGlowing(true);
-        else
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.EDITABLE.DISABLED");
+            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.EDITABLE.ENABLED")
+                    .setGlowing(true);
+        else guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.EDITABLE.DISABLED");
     }
 
     @Override
     public void clickEvent(InventoryClickEvent e) {
         ladder.setEditable(!ladder.isEditable());
 
-        LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Inventory).update();
+        LadderSetupManager.getInstance()
+                .getLadderSetupGUIs()
+                .get(ladder)
+                .get(GUIType.Ladder_Inventory)
+                .update();
 
         build(true);
     }
-
 }

@@ -13,5 +13,4 @@ public class UnrankedInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         player.performCommand("unranked");
     }
-
 }

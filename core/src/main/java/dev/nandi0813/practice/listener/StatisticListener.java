@@ -14,6 +14,8 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -32,9 +34,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 public class StatisticListener implements Listener {
 
     private boolean CUSTOM_COOLDOWN_ENABLED;
@@ -43,26 +42,36 @@ public class StatisticListener implements Listener {
 
     @Getter
     protected final ZonePractice practice = ZonePractice.getInstance();
+
     @Getter
     protected static final Map<Player, Integer> CURRENT_CPS = new ConcurrentHashMap<>();
+
     @Getter
     protected static final Map<Player, Integer> CPS = new ConcurrentHashMap<>();
+
     @Getter
     protected static final Map<Player, Integer> CURRENT_COMBO = new ConcurrentHashMap<>();
 
     public StatisticListener() {
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            CUSTOM_COOLDOWN_ENABLED = ConfigManager.getBoolean("MATCH-SETTINGS.BOXING.CUSTOM-ATTACK-COOLDOWN.ENABLED");
-            ONLY_SWORD = ConfigManager.getBoolean("MATCH-SETTINGS.BOXING.CUSTOM-ATTACK-COOLDOWN.ONLY-SWORD");
-            double value = ConfigManager.getDouble("MATCH-SETTINGS.BOXING.CUSTOM-ATTACK-COOLDOWN.COUNT-FROM");
-            if (value < 0.0 || value > 1.0) {
-                value = 0.0;
-            }
-            CUSTOM_COOLDOWN_VALUE = value;
-        }, 20L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            CUSTOM_COOLDOWN_ENABLED =
+                                    ConfigManager.getBoolean("MATCH-SETTINGS.BOXING.CUSTOM-ATTACK-COOLDOWN.ENABLED");
+                            ONLY_SWORD =
+                                    ConfigManager.getBoolean("MATCH-SETTINGS.BOXING.CUSTOM-ATTACK-COOLDOWN.ONLY-SWORD");
+                            double value =
+                                    ConfigManager.getDouble("MATCH-SETTINGS.BOXING.CUSTOM-ATTACK-COOLDOWN.COUNT-FROM");
+                            if (value < 0.0 || value > 1.0) {
+                                value = 0.0;
+                            }
+                            CUSTOM_COOLDOWN_VALUE = value;
+                        },
+                        20L);
     }
 
-    @EventHandler ( priority = EventPriority.LOWEST )
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onClick(PlayerInteractEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
@@ -117,7 +126,11 @@ public class StatisticListener implements Listener {
         };
     }
 
-    protected static @NotNull BukkitRunnable hitRunnable(final Player attacker, final Statistic attackerStats, final Player defender, final Statistic defenderStats) {
+    protected static @NotNull BukkitRunnable hitRunnable(
+            final Player attacker,
+            final Statistic attackerStats,
+            final Player defender,
+            final Statistic defenderStats) {
         return new BukkitRunnable() {
             @Override
             public void run() {
@@ -131,7 +144,8 @@ public class StatisticListener implements Listener {
                 if (defenderStats != null) {
                     defenderStats.setGetHit(defenderStats.getGetHit() + 1);
 
-                    if (CURRENT_COMBO.containsKey(defender) && defenderStats.getLongestCombo() < CURRENT_COMBO.get(defender)) {
+                    if (CURRENT_COMBO.containsKey(defender)
+                            && defenderStats.getLongestCombo() < CURRENT_COMBO.get(defender)) {
                         defenderStats.setLongestCombo(CURRENT_COMBO.get(defender));
                     }
                     CURRENT_COMBO.put(defender, 0);
@@ -140,16 +154,18 @@ public class StatisticListener implements Listener {
                 // Immediately update scoreboards for real-time hit counter display
                 // Schedule on main thread since scoreboard updates must be on main thread
                 if (attacker != null && defender != null) {
-                    ZonePractice.getInstance().getServer().getScheduler().runTask(
-                            ZonePractice.getInstance(),
-                            () -> SidebarManager.getInstance().updatePlayersSidebar(attacker, defender)
-                    );
+                    ZonePractice.getInstance()
+                            .getServer()
+                            .getScheduler()
+                            .runTask(
+                                    ZonePractice.getInstance(),
+                                    () -> SidebarManager.getInstance().updatePlayersSidebar(attacker, defender));
                 }
             }
         };
     }
 
-    @EventHandler ( priority = EventPriority.LOWEST )
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerHit(EntityDamageByEntityEvent e) {
         if (e.isCancelled()) return;
 
@@ -163,14 +179,11 @@ public class StatisticListener implements Listener {
         Statistic defenderStats = null;
         switch (attackerProfile.getStatus()) {
             case MATCH:
-                if (!defenderProfile.getStatus().equals(ProfileStatus.MATCH))
-                    return;
+                if (!defenderProfile.getStatus().equals(ProfileStatus.MATCH)) return;
 
                 Match match = MatchManager.getInstance().getLiveMatchByPlayer(attacker);
-                if (match == null)
-                    return;
-                if (!match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE))
-                    return;
+                if (match == null) return;
+                if (!match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) return;
 
                 attackerStats = match.getCurrentStat(attacker);
                 defenderStats = match.getCurrentStat(defender);
@@ -191,8 +204,7 @@ public class StatisticListener implements Listener {
                 break;
             case FFA:
                 FFA ffa = FFAManager.getInstance().getFFAByPlayer(attacker);
-                if (ffa == null)
-                    return;
+                if (ffa == null) return;
 
                 attackerStats = ffa.getStatistics().get(attacker);
                 defenderStats = ffa.getStatistics().get(defender);
@@ -207,7 +219,7 @@ public class StatisticListener implements Listener {
         task.runTaskAsynchronously(ZonePractice.getInstance());
     }
 
-    @EventHandler ( priority = EventPriority.LOWEST )
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onPotionSplash(PotionSplashEvent e) {
         ThrownPotion potion = e.getPotion();
         if (!(potion.getShooter() instanceof Player player)) {
@@ -258,5 +270,4 @@ public class StatisticListener implements Listener {
         }
         return false;
     }
-
 }

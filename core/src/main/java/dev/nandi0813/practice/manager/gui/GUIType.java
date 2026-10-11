@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui;
 
 public enum GUIType {
-
     Setup_Hub,
 
     Ladder_Summary,
@@ -126,5 +125,4 @@ public enum GUIType {
 
     // Match History
     MatchHistory_Gui,
-
 }

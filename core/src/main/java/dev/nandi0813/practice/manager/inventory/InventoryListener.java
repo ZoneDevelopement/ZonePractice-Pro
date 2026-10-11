@@ -54,7 +54,8 @@ public class InventoryListener implements Listener {
             if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
                 ItemStack offHand = e.getPlayer().getInventory().getItemInOffHand();
                 if (isTaggedCosmetic(offHand)
-                        && InventoryManager.getInstance().getLobbyCosmeticType(offHand) == CosmeticsData.LobbyItemType.WIND_CHARGE) {
+                        && InventoryManager.getInstance().getLobbyCosmeticType(offHand)
+                                == CosmeticsData.LobbyItemType.WIND_CHARGE) {
                     ItemStack mainHand = e.getPlayer().getInventory().getItemInMainHand();
                     if (!mainHand.getType().isAir() && !isTaggedCosmetic(mainHand)) {
                         e.setCancelled(true);
@@ -91,14 +92,18 @@ public class InventoryListener implements Listener {
         if (!action.equals(Action.RIGHT_CLICK_AIR) && !action.equals(Action.RIGHT_CLICK_BLOCK)) return;
 
         if (ServerManager.getLobby() == null) {
-            Common.sendConsoleMMMessage("<red>Please set the lobby (/prac lobby set) and restart the server before doing anything.");
+            Common.sendConsoleMMMessage(
+                    "<red>Please set the lobby (/prac lobby set) and restart the server before doing anything.");
             return;
         }
 
         InvItem invItem;
         String itemDisplayName = Common.getItemDisplayName(item);
         if (isInLobbyWorld(player) && !player.hasPermission("zpp.admin")) {
-            invItem = inventory.getHoldItem(itemDisplayName, item.getType(), e.getPlayer().getInventory().getHeldItemSlot());
+            invItem = inventory.getHoldItem(
+                    itemDisplayName,
+                    item.getType(),
+                    e.getPlayer().getInventory().getHeldItemSlot());
         } else {
             int slot = -1;
             if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
@@ -122,8 +127,7 @@ public class InventoryListener implements Listener {
         ProfileStatus profileStatus = profile.getStatus();
 
         if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-lobby-interact")
-                    && !player.hasPermission("zpp.admin")) {
+            if (!isLobbyProtectionAllowed("allow-lobby-interact") && !player.hasPermission("zpp.admin")) {
 
                 Block clickedBlock = e.getClickedBlock();
                 if (clickedBlock == null) return;
@@ -224,8 +228,7 @@ public class InventoryListener implements Listener {
             if (itemInHand.getType() == Material.AIR || !itemInHand.hasItemMeta()) return;
 
             InvItem heldInvItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
-            if (!(heldInvItem instanceof UnrankedInvItem) && !(heldInvItem instanceof QueueInvItem))
-                return;
+            if (!(heldInvItem instanceof UnrankedInvItem) && !(heldInvItem instanceof QueueInvItem)) return;
 
             e.setCancelled(true);
             player.performCommand("duel " + target.getName());
@@ -316,7 +319,8 @@ public class InventoryListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         ProfileStatus profileStatus = profile != null ? profile.getStatus() : null;
 
-        if (profileStatus != ProfileStatus.OFFLINE && isTaggedCosmetic(e.getItemDrop().getItemStack())) {
+        if (profileStatus != ProfileStatus.OFFLINE
+                && isTaggedCosmetic(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
             return;
         }
@@ -347,7 +351,8 @@ public class InventoryListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         ProfileStatus profileStatus = profile.getStatus();
 
-        if (ServerManager.getInstance().getInWorld().containsKey(player) && ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.OTHER)) {
+        if (ServerManager.getInstance().getInWorld().containsKey(player)
+                && ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.OTHER)) {
             return;
         }
 
@@ -445,7 +450,6 @@ public class InventoryListener implements Listener {
         }
     }
 
-
     private boolean isLobbyStatus(ProfileStatus profileStatus) {
         return profileStatus == ProfileStatus.LOBBY;
     }
@@ -485,7 +489,10 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
+        Bukkit.getScheduler()
+                .runTask(
+                        ZonePractice.getInstance(),
+                        () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -547,14 +554,16 @@ public class InventoryListener implements Listener {
         Vector velocity = direction.multiply(2.5).setY(1.2);
 
         player.setVelocity(velocity);
-        //player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1.0f, 1.0f);
+        // player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1.0f, 1.0f);
 
         // Elindítjuk a Riptide animációt (20 tick = 1 másodperc)
         player.startRiptideAttack(20, 2.5f, item);
         player.setCooldown(Material.TRIDENT, 12);
 
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () ->
-            InventoryManager.getInstance().applyLobbyCosmetics(player));
+        Bukkit.getScheduler()
+                .runTask(
+                        ZonePractice.getInstance(),
+                        () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
     }
 
     private boolean isNpcEntity(Entity entity) {
@@ -564,7 +573,6 @@ public class InventoryListener implements Listener {
             case Player targetPlayer -> ProfileManager.getInstance().getProfile(targetPlayer) == null;
             case null, default -> false;
         };
-
     }
 
     private boolean isTaggedCosmetic(ItemStack itemStack) {
@@ -609,5 +617,4 @@ public class InventoryListener implements Listener {
             default -> false;
         };
     }
-
 }

@@ -35,12 +35,20 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         if (MIN_ROUNDS < 1) MIN_ROUNDS = 1;
     }
 
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.BACK-TO").get();
-    private static final GUIItem ROUND_SELECTOR = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.ROUND-SELECTOR");
-    private static final GUIItem SHOW_LADDER = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-LADDER");
-    private static final GUIItem SHOW_ARENA = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-ARENA");
-    private static final ItemStack START_MATCH_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.START-MATCH").get();
-    private static final ItemStack TEAM_SETUP_ITEM = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.TEAM-SETUP").get();
+    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem(
+                    "GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.BACK-TO")
+            .get();
+    private static final GUIItem ROUND_SELECTOR =
+            GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.ROUND-SELECTOR");
+    private static final GUIItem SHOW_LADDER =
+            GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-LADDER");
+    private static final GUIItem SHOW_ARENA =
+            GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-ARENA");
+    private static final ItemStack START_MATCH_ITEM = GUIFile.getGuiItem(
+                    "GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.START-MATCH")
+            .get();
+    private static final ItemStack TEAM_SETUP_ITEM =
+            GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.TEAM-SETUP").get();
 
     private final Party party;
     private Arena arena;
@@ -53,7 +61,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         this.party = party;
         this.rounds = ladder.getRounds();
 
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.TITLE"), 1));
+        this.gui.put(
+                1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.TITLE"), 1));
 
         this.build();
     }
@@ -69,9 +78,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             ladderIconItem.setBaseItem(ladder.getIcon());
         }
 
-        inventory.setItem(5, ladderIconItem
-                .replace("%ladder%", ladder.getDisplayName())
-                .get());
+        inventory.setItem(
+                5, ladderIconItem.replace("%ladder%", ladder.getDisplayName()).get());
 
         if (arena != null) {
             GUIItem arenaIconItem = SHOW_ARENA.cloneItem();
@@ -79,22 +87,31 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                 arenaIconItem.setBaseItem(arena.getIcon());
             }
 
-            inventory.setItem(6, arenaIconItem
-                    .replace("%arena%", arena.getDisplayName())
-                    .get());
+            inventory.setItem(
+                    6, arenaIconItem.replace("%arena%", arena.getDisplayName()).get());
         }
 
-        inventory.setItem(8, matchType.equals(MatchType.PARTY_SPLIT) && party != null && party.getMembers().size() > 2 ? TEAM_SETUP_ITEM : START_MATCH_ITEM);
+        inventory.setItem(
+                8,
+                matchType.equals(MatchType.PARTY_SPLIT)
+                                && party != null
+                                && party.getMembers().size() > 2
+                        ? TEAM_SETUP_ITEM
+                        : START_MATCH_ITEM);
 
         update();
     }
 
     @Override
     public void update() {
-        gui.get(1).setItem(3, ROUND_SELECTOR.cloneItem()
-                .replace("%rounds%", String.valueOf(rounds))
-                .replace("%recommended_rounds%", String.valueOf(ladder.getRounds()))
-                .get());
+        gui.get(1)
+                .setItem(
+                        3,
+                        ROUND_SELECTOR
+                                .cloneItem()
+                                .replace("%rounds%", String.valueOf(rounds))
+                                .replace("%recommended_rounds%", String.valueOf(ladder.getRounds()))
+                                .get());
 
         this.updatePlayers();
     }
@@ -157,7 +174,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
              * Duel games arena selector
              */
             if (party == null) {
-                Player target = DuelManager.getInstance().getPendingRequestTarget().get(player);
+                Player target =
+                        DuelManager.getInstance().getPendingRequestTarget().get(player);
 
                 if (!target.isOnline()) {
                     Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.ENEMY-OFFLINE"));
@@ -183,7 +201,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
                     if (party.getMembers().size() < 2) {
                         player.closeInventory();
-                        Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.PARTY-NOT-ENOUGH-PLAYERS"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("DUEL-ROUND-SELECTOR.PARTY-NOT-ENOUGH-PLAYERS"));
                         return;
                     }
 
@@ -202,11 +221,17 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                  * Party vs party game arena selector
                  */
                 else {
-                    Party target = PartyManager.getInstance().getRequestManager().getPendingRequestTarget().get(party);
+                    Party target = PartyManager.getInstance()
+                            .getRequestManager()
+                            .getPendingRequestTarget()
+                            .get(party);
 
                     if (!PartyManager.getInstance().getParties().contains(target)) {
-                        Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.ENEMY-PARTY-OFFLINE"));
-                        GUIManager.getInstance().searchGUI(GUIType.Party_OtherParties).open(player);
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("DUEL-ROUND-SELECTOR.ENEMY-PARTY-OFFLINE"));
+                        GUIManager.getInstance()
+                                .searchGUI(GUIType.Party_OtherParties)
+                                .open(player);
                         return;
                     }
 
@@ -227,5 +252,4 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         }
         return null;
     }
-
 }

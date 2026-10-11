@@ -3,15 +3,13 @@ package dev.nandi0813.practice.manager.fight.event.enums;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
-
 @Getter
 public enum EventType {
-
     LMS(
             10,
             ConfigManager.getString("EVENT.LMS.NAME"),
@@ -24,8 +22,7 @@ public enum EventType {
             30 * 60,
             15,
             10,
-            50
-    ),
+            50),
     OITC(
             11,
             ConfigManager.getString("EVENT.OITC.NAME"),
@@ -38,8 +35,7 @@ public enum EventType {
             30 * 60,
             20,
             10,
-            30
-    ),
+            30),
     TNTTAG(
             12,
             ConfigManager.getString("EVENT.TNTTAG.NAME"),
@@ -52,8 +48,7 @@ public enum EventType {
             30, // TNT Explode time
             5,
             12,
-            20
-    ),
+            20),
     BRACKETS(
             13,
             ConfigManager.getString("EVENT.BRACKETS.NAME"),
@@ -66,8 +61,7 @@ public enum EventType {
             8 * 60,
             5,
             10,
-            60
-    ),
+            60),
     SUMO(
             14,
             ConfigManager.getString("EVENT.SUMO.NAME"),
@@ -80,8 +74,7 @@ public enum EventType {
             3 * 60,
             3,
             20,
-            100
-    ),
+            100),
     SPLEGG(
             15,
             ConfigManager.getString("EVENT.SPLEGG.NAME"),
@@ -94,8 +87,7 @@ public enum EventType {
             15 * 60,
             10,
             20,
-            50
-    ),
+            50),
     JUGGERNAUT(
             16,
             ConfigManager.getString("EVENT.JUGGERNAUT.NAME"),
@@ -108,9 +100,7 @@ public enum EventType {
             30 * 60,
             15,
             20,
-            50
-    );
-
+            50);
 
     private final int guiSlot;
     private final String name;
@@ -125,19 +115,33 @@ public enum EventType {
     private final int minPlayer;
     private final int maxPlayer;
 
-    EventType(int guiSlot, String name, ItemStack icon, int broadcastInterval, String broadcastMSG, List<String> winnerCMD, int waitBeforeStart, int maxQueueTime, int duration, int startTime, int minPlayer, int maxPlayer) {
+    EventType(
+            int guiSlot,
+            String name,
+            ItemStack icon,
+            int broadcastInterval,
+            String broadcastMSG,
+            List<String> winnerCMD,
+            int waitBeforeStart,
+            int maxQueueTime,
+            int duration,
+            int startTime,
+            int minPlayer,
+            int maxPlayer) {
         this.guiSlot = guiSlot;
         this.name = name;
         this.icon = icon;
         this.broadcastInterval = broadcastInterval;
         this.broadcastMSG = broadcastMSG;
         this.winnerCMD = winnerCMD;
-        this.waitBeforeStart = waitBeforeStart; // Once the required player has entered the queue the countdown starts from here. (seconds)
-        this.maxQueueTime = maxQueueTime; // If the event doesn't start before this time expires, the event stops. (minutes)
+        this.waitBeforeStart =
+                waitBeforeStart; // Once the required player has entered the queue the countdown starts from here.
+        // (seconds)
+        this.maxQueueTime =
+                maxQueueTime; // If the event doesn't start before this time expires, the event stops. (minutes)
         this.duration = duration; // The maximum duration of the event in minutes. (minutes)
         this.startTime = startTime; // The time before the players can start killing each other.
         this.minPlayer = minPlayer; // Minimum players that needs to join for the event to start.
         this.maxPlayer = maxPlayer; // Maximum player that can join the event.
     }
-
 }

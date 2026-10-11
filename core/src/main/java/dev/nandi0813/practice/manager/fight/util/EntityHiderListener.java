@@ -26,6 +26,12 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.WorldEnum;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -39,32 +45,24 @@ import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicInteger;
-
 public class EntityHiderListener implements PacketListener, Listener {
 
     private static EntityHiderListener instance;
 
     public static EntityHiderListener getInstance() {
-        if (instance == null)
-            instance = new EntityHiderListener();
+        if (instance == null) instance = new EntityHiderListener();
         return instance;
     }
 
     protected EntityHiderListener() {
         Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
-        PacketEvents.getAPI().getEventManager().registerListener(
-                this, PacketListenerPriority.NORMAL);
+        PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.NORMAL);
     }
 
     protected final Set<Player> effectTo = new HashSet<>();
     private final ConcurrentHashMap<java.util.UUID, AtomicInteger> allowedParticlePackets = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<java.util.UUID, CopyOnWriteArrayList<ParticleBurstPermit>> allowedParticleBursts = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<java.util.UUID, CopyOnWriteArrayList<ParticleBurstPermit>> allowedParticleBursts =
+            new ConcurrentHashMap<>();
 
     private final ConcurrentHashMap<Integer, Location> entityLocations = new ConcurrentHashMap<>();
 
@@ -78,14 +76,16 @@ public class EntityHiderListener implements PacketListener, Listener {
                 .addAndGet(packetCount);
     }
 
-    public void allowNextParticleBurst(Player player, double x, double y, double z, int packetCount, long ttlMillis, double radius) {
+    public void allowNextParticleBurst(
+            Player player, double x, double y, double z, int packetCount, long ttlMillis, double radius) {
         if (player == null || packetCount <= 0 || ttlMillis <= 0L || radius <= 0.0D) {
             return;
         }
 
         allowedParticleBursts
                 .computeIfAbsent(player.getUniqueId(), ignored -> new CopyOnWriteArrayList<>())
-                .add(new ParticleBurstPermit(x, y, z, radius * radius, System.currentTimeMillis() + ttlMillis, packetCount));
+                .add(new ParticleBurstPermit(
+                        x, y, z, radius * radius, System.currentTimeMillis() + ttlMillis, packetCount));
     }
 
     private boolean consumeAllowedParticlePacket(Player player) {
@@ -240,7 +240,8 @@ public class EntityHiderListener implements PacketListener, Listener {
         } else if (e.getPacketType() == PacketType.Play.Server.SOUND_EFFECT) {
             WrapperPlayServerSoundEffect soundWrapper = new WrapperPlayServerSoundEffect(e);
             Vector3i pos = soundWrapper.getEffectPosition();
-            Location location = new Location(player.getWorld(), (double) pos.getX() / 8, (double) pos.getY() / 8, (double) pos.getZ() / 8);
+            Location location = new Location(
+                    player.getWorld(), (double) pos.getX() / 8, (double) pos.getY() / 8, (double) pos.getZ() / 8);
 
             int closestEntityID = -1;
             double closestDistanceSquared = Double.MAX_VALUE;
@@ -285,7 +286,8 @@ public class EntityHiderListener implements PacketListener, Listener {
         private final long expiresAtMillis;
         private final AtomicInteger remaining;
 
-        private ParticleBurstPermit(double x, double y, double z, double radiusSquared, long expiresAtMillis, int packetCount) {
+        private ParticleBurstPermit(
+                double x, double y, double z, double radiusSquared, long expiresAtMillis, int packetCount) {
             this.x = x;
             this.y = y;
             this.z = z;
@@ -314,7 +316,7 @@ public class EntityHiderListener implements PacketListener, Listener {
         }
     }
 
-    @EventHandler ( ignoreCancelled = true, priority = EventPriority.MONITOR )
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onPotionSplash(PotionSplashEvent e) {
         if (!(e.getEntity().getShooter() instanceof Player player)) {
             return;
@@ -357,8 +359,7 @@ public class EntityHiderListener implements PacketListener, Listener {
                 }
 
                 DuelFight duelFight = brackets.getFight(player);
-                if (duelFight == null)
-                    return;
+                if (duelFight == null) return;
 
                 for (LivingEntity entity : e.getAffectedEntities()) {
                     if (!duelFight.getPlayers().contains((Player) entity)) {
@@ -371,5 +372,4 @@ public class EntityHiderListener implements PacketListener, Listener {
                 break;
         }
     }
-
 }

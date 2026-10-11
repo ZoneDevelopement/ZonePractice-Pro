@@ -16,15 +16,14 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 public class HologramMainGui extends GUI {
@@ -33,7 +32,12 @@ public class HologramMainGui extends GUI {
 
     public HologramMainGui(Hologram hologram) {
         super(GUIType.Hologram_Main);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.TITLE").replace("%hologram%", hologram.getName()), 4));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.TITLE")
+                                .replace("%hologram%", hologram.getName()),
+                        4));
         this.hologram = hologram;
 
         build();
@@ -42,11 +46,18 @@ public class HologramMainGui extends GUI {
     @Override
     public void build() {
         // Navigation
-        gui.get(1).setItem(27, GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.BACK-TO").get());
-        for (int i : new int[]{28, 29, 30, 31, 32, 33, 34})
-            gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
+        gui.get(1)
+                .setItem(
+                        27,
+                        GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.BACK-TO")
+                                .get());
+        for (int i : new int[] {28, 29, 30, 31, 32, 33, 34}) gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
 
-        gui.get(1).setItem(35, GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.DELETE").get());
+        gui.get(1)
+                .setItem(
+                        35,
+                        GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.DELETE")
+                                .get());
 
         update();
     }
@@ -81,13 +92,14 @@ public class HologramMainGui extends GUI {
                 break;
             case 10:
                 if (!hologram.isEnabled()) {
-                    hologram.setLeaderboardType(HologramManager.getInstance().getNextType(hologram.getLeaderboardType()));
+                    hologram.setLeaderboardType(
+                            HologramManager.getInstance().getNextType(hologram.getLeaderboardType()));
 
                     if (hologram.getLeaderboardType().isRankedRelated()) {
                         if (hologram instanceof LadderStaticHologram staticHologram) {
 
-                            if (staticHologram.getLadder() != null && !staticHologram.getLadder().isRanked())
-                                staticHologram.setLadder(null);
+                            if (staticHologram.getLadder() != null
+                                    && !staticHologram.getLadder().isRanked()) staticHologram.setLadder(null);
                         } else if (hologram instanceof LadderDynamicHologram dynamicHologram) {
                             dynamicHologram.getLadders().removeIf(ladder -> !ladder.isRanked());
                         }
@@ -95,7 +107,10 @@ public class HologramMainGui extends GUI {
 
                     this.update();
                     GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
-                    GUI ladderGUI = HologramSetupManager.getInstance().getHologramSetupGUIs().get(hologram).get(GUIType.Hologram_Ladder);
+                    GUI ladderGUI = HologramSetupManager.getInstance()
+                            .getHologramSetupGUIs()
+                            .get(hologram)
+                            .get(GUIType.Hologram_Ladder);
                     if (ladderGUI != null) {
                         ladderGUI.update();
                     }
@@ -103,17 +118,20 @@ public class HologramMainGui extends GUI {
                     Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED"));
                 break;
             case 12:
-                if (hologram.getHologramType() != null && !hologram.getHologramType().equals(HologramType.GLOBAL))
-                    HologramSetupManager.getInstance().getHologramSetupGUIs().get(hologram).get(GUIType.Hologram_Ladder).open(player);
+                if (hologram.getHologramType() != null
+                        && !hologram.getHologramType().equals(HologramType.GLOBAL))
+                    HologramSetupManager.getInstance()
+                            .getHologramSetupGUIs()
+                            .get(hologram)
+                            .get(GUIType.Hologram_Ladder)
+                            .open(player);
                 break;
             case 14:
                 if (!hologram.isEnabled()) {
                     int currentShowStat = hologram.getShowStat();
 
-                    if (click.isLeftClick() && currentShowStat > 3)
-                        hologram.setShowStat(currentShowStat - 1);
-                    else if (click.isRightClick() && currentShowStat < 15)
-                        hologram.setShowStat(currentShowStat + 1);
+                    if (click.isLeftClick() && currentShowStat > 3) hologram.setShowStat(currentShowStat - 1);
+                    else if (click.isRightClick() && currentShowStat < 15) hologram.setShowStat(currentShowStat + 1);
 
                     update();
                     GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
@@ -125,7 +143,8 @@ public class HologramMainGui extends GUI {
                     hologram.setEnabled(false);
                 } else {
                     if (!hologram.isReadyToEnable()) {
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.NO-REQUIREMENTS"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.NO-REQUIREMENTS"));
                         break;
                     } else {
                         hologram.setEnabled(true);
@@ -136,7 +155,11 @@ public class HologramMainGui extends GUI {
                 GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
                 break;
             case 35:
-                openConfirmGUI(player, ConfirmGuiType.HOLOGRAM_DELETE, GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary), this);
+                openConfirmGUI(
+                        player,
+                        ConfirmGuiType.HOLOGRAM_DELETE,
+                        GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary),
+                        this);
                 break;
         }
     }
@@ -144,15 +167,15 @@ public class HologramMainGui extends GUI {
     private static ItemStack getTypeItem(Hologram hologram) {
         List<String> typeExtension = new ArrayList<>();
         for (LbSecondaryType hologramType : HologramManager.getInstance().getLbSecondaryTypes()) {
-            typeExtension.add((hologramType.equals(hologram.getLeaderboardType()) ? "<green>" : "<red>") + " <bold>► <yellow>" + StringUtil.getNormalizedName(hologramType.name()));
+            typeExtension.add((hologramType.equals(hologram.getLeaderboardType()) ? "<green>" : "<red>")
+                    + " <bold>► <yellow>" + StringUtil.getNormalizedName(hologramType.name()));
         }
 
         GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.EVENT-TYPE");
 
         List<String> lore = new ArrayList<>();
         for (String line : guiItem.getLore()) {
-            if (line.contains("%eventTypes%"))
-                lore.addAll(typeExtension);
+            if (line.contains("%eventTypes%")) lore.addAll(typeExtension);
         }
         guiItem.setLore(lore);
 
@@ -161,9 +184,11 @@ public class HologramMainGui extends GUI {
 
     private static ItemStack getLadderItem(Hologram hologram) {
         if (hologram.getHologramType().equals(HologramType.GLOBAL))
-            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.LADDER.NO-LADDER-SETTINGS").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.LADDER.NO-LADDER-SETTINGS")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.LADDER.HAS-LADDER-SETTINGS").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.LADDER.HAS-LADDER-SETTINGS")
+                    .get();
     }
 
     private static ItemStack getShowItem(Hologram hologram) {
@@ -174,9 +199,11 @@ public class HologramMainGui extends GUI {
 
     private static ItemStack getStatusItem(Hologram hologram) {
         if (hologram.isEnabled())
-            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.STATUS.ENABLED").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.STATUS.ENABLED")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.STATUS.DISABLED").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MAIN.ICONS.STATUS.DISABLED")
+                    .get();
     }
 
     @Override
@@ -187,8 +214,10 @@ public class HologramMainGui extends GUI {
             update();
             GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
 
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.HOLOGRAM-DELETED").replace("%hologram%", hologram.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.HOLOGRAM-DELETED")
+                            .replace("%hologram%", hologram.getName()));
         }
     }
-
 }

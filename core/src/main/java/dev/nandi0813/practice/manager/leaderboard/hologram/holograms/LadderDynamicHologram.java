@@ -7,13 +7,12 @@ import dev.nandi0813.practice.manager.leaderboard.Leaderboard;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.hologram.Hologram;
 import dev.nandi0813.practice.manager.leaderboard.hologram.HologramType;
-import lombok.Getter;
-import org.bukkit.Location;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import org.bukkit.Location;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
  * Dynamic hologram that rotates through multiple ladders on a timer.
@@ -50,7 +49,6 @@ public class LadderDynamicHologram extends Hologram {
                 }
             }
         }
-
 
         if (!ladders.isEmpty()) {
             currentLadderIndex = 0;

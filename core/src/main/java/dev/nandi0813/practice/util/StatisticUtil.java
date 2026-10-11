@@ -9,16 +9,13 @@ public final class StatisticUtil {
         int numberOfEmptyBars = 10 - numberOfColoredBars;
 
         String progressBar = "<bold>";
-        for (int i = 0; i < numberOfColoredBars; i++)
-            progressBar = progressBar.concat("┃");
+        for (int i = 0; i < numberOfColoredBars; i++) progressBar = progressBar.concat("┃");
 
         if (numberOfEmptyBars > 0) {
             progressBar = progressBar.concat("<gray><bold>");
-            for (int i = 0; i < numberOfEmptyBars; i++)
-                progressBar = progressBar.concat("┃");
+            for (int i = 0; i < numberOfEmptyBars; i++) progressBar = progressBar.concat("┃");
         }
 
         return progressBar;
     }
-
 }

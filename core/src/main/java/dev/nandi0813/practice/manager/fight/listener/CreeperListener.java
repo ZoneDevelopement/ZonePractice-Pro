@@ -31,10 +31,12 @@ public class CreeperListener implements Listener {
 
                     for (Player player : match.getPlayers()) {
                         if (!player.isValid() || player.isDead()) continue;
-                        for (Entity entity : player.getNearbyEntities(
-                                TRIGGER_DISTANCE, TRIGGER_DISTANCE, TRIGGER_DISTANCE)) {
+                        for (Entity entity :
+                                player.getNearbyEntities(TRIGGER_DISTANCE, TRIGGER_DISTANCE, TRIGGER_DISTANCE)) {
                             if (entity instanceof org.bukkit.entity.Creeper creeper
-                                    && creeper.isValid() && !creeper.isDead() && !creeper.isIgnited()) {
+                                    && creeper.isValid()
+                                    && !creeper.isDead()
+                                    && !creeper.isIgnited()) {
                                 creeper.setMaxFuseTicks(fuseTicks);
                                 creeper.ignite();
                             }
@@ -70,14 +72,16 @@ public class CreeperListener implements Listener {
     }
 
     private static boolean isLiveCreeperMatch(Match match) {
-        return match != null && match.getLadder().getType() == LadderType.CREEPER
+        return match != null
+                && match.getLadder().getType() == LadderType.CREEPER
                 && match.getCurrentRound().getRoundStatus() == RoundStatus.LIVE;
     }
 
     private static Match getCreeperMatch(Location location) {
         for (Match match : MatchManager.getInstance().getLiveMatches()) {
             if (match.getLadder().getType() == LadderType.CREEPER
-                    && match.getCuboid() != null && match.getCuboid().contains(location)) return match;
+                    && match.getCuboid() != null
+                    && match.getCuboid().contains(location)) return match;
         }
         return null;
     }

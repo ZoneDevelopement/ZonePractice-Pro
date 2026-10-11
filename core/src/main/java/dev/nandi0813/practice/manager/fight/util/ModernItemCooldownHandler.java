@@ -29,15 +29,19 @@ public class ModernItemCooldownHandler {
     }
 
     public static void handleFireworkRocket(Player player, double duration, Cancellable event) {
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (player.hasCooldown(Material.FIREWORK_ROCKET)) {
-                if (event != null) {
-                    event.setCancelled(true);
-                }
-            } else {
-                player.setCooldown(Material.FIREWORK_ROCKET, (int) (duration * 20));
-            }
-        }, 2L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (player.hasCooldown(Material.FIREWORK_ROCKET)) {
+                                if (event != null) {
+                                    event.setCancelled(true);
+                                }
+                            } else {
+                                player.setCooldown(Material.FIREWORK_ROCKET, (int) (duration * 20));
+                            }
+                        },
+                        2L);
     }
 
     public static boolean handleFireballMatch(Player player, double duration) {

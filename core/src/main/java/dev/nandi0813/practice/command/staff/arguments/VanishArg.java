@@ -20,12 +20,16 @@ public final class VanishArg {
         }
 
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.VANISH.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.VANISH.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile.getStatus().equals(ProfileStatus.MATCH) || profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile.getStatus().equals(ProfileStatus.MATCH)
+                || profile.getStatus().equals(ProfileStatus.EVENT)) {
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.VANISH.CANT-USE"));
             return;
         }
@@ -39,8 +43,6 @@ public final class VanishArg {
 
         if (profile.isHideFromPlayers())
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.VANISH.INVISIBLE"));
-        else
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.VANISH.VISIBLE"));
+        else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.VANISH.VISIBLE"));
     }
-
 }

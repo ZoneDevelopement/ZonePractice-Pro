@@ -16,7 +16,8 @@ public class ResetBuildAfterRoundItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (this.ladder.isResetBuildAfterRound()) {
-            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.RESET-BUILD-AFTER-ROUND.ENABLED").setGlowing(true);
+            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.RESET-BUILD-AFTER-ROUND.ENABLED")
+                    .setGlowing(true);
         } else {
             this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.RESET-BUILD-AFTER-ROUND.DISABLED");
         }

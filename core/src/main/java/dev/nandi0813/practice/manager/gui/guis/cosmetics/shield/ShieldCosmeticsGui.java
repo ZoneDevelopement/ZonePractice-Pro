@@ -22,9 +22,20 @@ public class ShieldCosmeticsGui extends GUI {
         this.gui.putAll(delegate.getGui());
     }
 
-    @Override public void build()  { delegate.build(); }
-    @Override public void update() { delegate.update(); }
-    @Override public void handleClickEvent(InventoryClickEvent e) { delegate.handleClickEvent(e); }
+    @Override
+    public void build() {
+        delegate.build();
+    }
+
+    @Override
+    public void update() {
+        delegate.update();
+    }
+
+    @Override
+    public void handleClickEvent(InventoryClickEvent e) {
+        delegate.handleClickEvent(e);
+    }
 
     /** Static helper kept for backwards compatibility (PlayerJoin calls this). */
     public static void applyShieldToPlayer(Player player) {

@@ -16,5 +16,4 @@ public abstract class FullRunnableInterface extends Event {
         this.startRunnable = new StartRunnable(this);
         this.durationRunnable = new DurationRunnable(this);
     }
-
 }

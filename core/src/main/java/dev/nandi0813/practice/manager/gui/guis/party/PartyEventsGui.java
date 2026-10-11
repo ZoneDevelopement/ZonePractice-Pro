@@ -17,7 +17,8 @@ import org.bukkit.inventory.ItemStack;
 
 public class PartyEventsGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.PARTY.PARTY-GAMES.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.PARTY.PARTY-GAMES.ICONS.FILLER-ITEM").get();
 
     public PartyEventsGui() {
         super(GUIType.Party_Events);
@@ -39,8 +40,11 @@ public class PartyEventsGui extends GUI {
             inventory.setItem(i, FILLER_ITEM);
         }
 
-        inventory.setItem(11, GUIFile.getGuiItem("GUIS.PARTY.PARTY-GAMES.ICONS.PARTY_SPLIT").get());
-        inventory.setItem(15, GUIFile.getGuiItem("GUIS.PARTY.PARTY-GAMES.ICONS.PARTY_FFA").get());
+        inventory.setItem(
+                11,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-GAMES.ICONS.PARTY_SPLIT").get());
+        inventory.setItem(
+                15, GUIFile.getGuiItem("GUIS.PARTY.PARTY-GAMES.ICONS.PARTY_FFA").get());
 
         updatePlayers();
     }
@@ -65,5 +69,4 @@ public class PartyEventsGui extends GUI {
                 break;
         }
     }
-
 }

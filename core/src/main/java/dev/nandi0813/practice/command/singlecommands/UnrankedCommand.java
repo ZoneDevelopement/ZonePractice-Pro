@@ -23,7 +23,8 @@ public class UnrankedCommand implements CommandExecutor {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        boolean lobbyOrQueue = profile.getStatus().equals(ProfileStatus.LOBBY) || profile.getStatus().equals(ProfileStatus.QUEUE);
+        boolean lobbyOrQueue = profile.getStatus().equals(ProfileStatus.LOBBY)
+                || profile.getStatus().equals(ProfileStatus.QUEUE);
         if (!lobbyOrQueue || profile.isStaffMode() || profile.isParty()) {
             Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
             return false;
@@ -42,7 +43,10 @@ public class UnrankedCommand implements CommandExecutor {
         if (args.length == 1) {
             NormalLadder ladder = LadderManager.getInstance().getLadder(args[0]);
             if (ladder == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.UNRANKED.LADDER-NOT-FOUND").replace("%ladder%", args[0]));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.QUEUES.UNRANKED.LADDER-NOT-FOUND")
+                                .replace("%ladder%", args[0]));
                 return false;
             }
 
@@ -51,5 +55,4 @@ public class UnrankedCommand implements CommandExecutor {
 
         return true;
     }
-
 }

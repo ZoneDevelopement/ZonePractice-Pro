@@ -1,9 +1,8 @@
 package dev.nandi0813.practice.manager.sidebar.adapter;
 
+import java.util.List;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-
-import java.util.List;
 
 public interface SidebarAdapter {
 
@@ -22,5 +21,4 @@ public interface SidebarAdapter {
      * @return lines.
      */
     List<Component> getLines(Player player);
-
 }

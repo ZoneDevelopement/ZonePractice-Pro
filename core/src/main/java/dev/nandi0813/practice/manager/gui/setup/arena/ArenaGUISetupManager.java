@@ -14,6 +14,9 @@ import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.Ladde
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.LadderTypeGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -23,18 +26,13 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-
 @Getter
 public class ArenaGUISetupManager implements Listener {
 
     private static ArenaGUISetupManager instance;
 
     public static ArenaGUISetupManager getInstance() {
-        if (instance == null)
-            instance = new ArenaGUISetupManager();
+        if (instance == null) instance = new ArenaGUISetupManager();
         return instance;
     }
 
@@ -48,22 +46,26 @@ public class ArenaGUISetupManager implements Listener {
         Map<GUIType, GUI> guis = new HashMap<>();
 
         if (arena instanceof FFAArena) {
-            guis.put(GUIType.Arena_Main, new dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.ffa.ArenaMainGui((FFAArena) arena));
-            guis.put(GUIType.Arena_Ladders_Single, new dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.ffa.LadderSingleGui((FFAArena) arena));
+            guis.put(
+                    GUIType.Arena_Main,
+                    new dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.ffa.ArenaMainGui(
+                            (FFAArena) arena));
+            guis.put(
+                    GUIType.Arena_Ladders_Single,
+                    new dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.ffa.LadderSingleGui(
+                            (FFAArena) arena));
         } else {
             guis.put(GUIType.Arena_Main, new ArenaMainGui((Arena) arena));
             guis.put(GUIType.Arena_Ladders_Single, new LadderSingleGui((Arena) arena));
             guis.put(GUIType.Arena_Ladders_Type, new LadderTypeGui((Arena) arena));
-            if (arena.isBuild())
-                guis.put(GUIType.Arena_Copy, new CopyGui((Arena) arena));
+            if (arena.isBuild()) guis.put(GUIType.Arena_Copy, new CopyGui((Arena) arena));
         }
 
         arenaSetupGUIs.put(arena, guis);
     }
 
     public void loadGUIs() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             GUIManager.getInstance().addGUI(new ArenaSummaryGui());
 
             for (DisplayArena arena : new ArrayList<>(ArenaManager.getInstance().getArenaList())) {
@@ -108,10 +110,7 @@ public class ArenaGUISetupManager implements Listener {
 
         e.setCancelled(true);
 
-        if (action.equals(Action.LEFT_CLICK_BLOCK))
-            player.performCommand("arena set corner " + arena.getName() + " 1");
-        else
-            player.performCommand("arena set corner " + arena.getName() + " 2");
+        if (action.equals(Action.LEFT_CLICK_BLOCK)) player.performCommand("arena set corner " + arena.getName() + " 1");
+        else player.performCommand("arena set corner " + arena.getName() + " 2");
     }
-
 }

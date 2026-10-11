@@ -7,5 +7,4 @@ public interface CustomConfig {
     void setCustomConfig(YamlConfiguration config);
 
     void getCustomConfig(YamlConfiguration config);
-
 }
