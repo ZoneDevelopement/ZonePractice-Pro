@@ -2,7 +2,9 @@ package dev.nandi0813.practice.manager.fight.ffa.game;
 
 import static dev.nandi0813.practice.manager.fight.util.PlayerUtil.isPlayerStuck;
 
+import dev.nandi0813.api.Enum.FightType;
 import dev.nandi0813.api.Event.FFARemovePlayerEvent;
+import dev.nandi0813.api.Event.FightDeathEvent;
 import dev.nandi0813.api.Event.Spectate.End.FFASpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.FFASpectateStartEvent;
 import dev.nandi0813.practice.ZonePractice;
@@ -277,6 +279,17 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
                 this.clearFfaCombat(killer);
             }
         }
+
+        NormalLadder deathLadder = players.get(player);
+        Player apiKiller = killer != null && !killer.equals(player) ? killer : null;
+        Bukkit.getPluginManager()
+                .callEvent(new FightDeathEvent(
+                        player,
+                        apiKiller,
+                        FightType.FFA,
+                        this,
+                        deathLadder != null ? deathLadder.getName() : null,
+                        deathMessage));
 
         if (arena.isLobbyAfterDeath()) {
             this.removePlayer(player);

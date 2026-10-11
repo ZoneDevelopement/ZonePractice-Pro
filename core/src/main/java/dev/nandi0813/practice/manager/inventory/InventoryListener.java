@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.inventory;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.inventories.StaffInventory;
@@ -90,6 +91,11 @@ public class InventoryListener implements Listener {
 
         Action action = e.getAction();
         if (!action.equals(Action.RIGHT_CLICK_AIR) && !action.equals(Action.RIGHT_CLICK_BLOCK)) return;
+        if (HotbarItemRegistryImpl.getInstance().handleUse(player, item)) {
+            e.setCancelled(true);
+            e.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
 
         if (ServerManager.getLobby() == null) {
             Common.sendConsoleMMMessage(
@@ -292,7 +298,7 @@ public class InventoryListener implements Listener {
 
         ItemStack currentItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
-        if (isTaggedCosmetic(currentItem) || isTaggedCosmetic(cursorItem)) {
+        if (isProtectedItem(currentItem) || isProtectedItem(cursorItem)) {
             e.setCancelled(true);
             return;
         }
@@ -320,7 +326,7 @@ public class InventoryListener implements Listener {
         ProfileStatus profileStatus = profile != null ? profile.getStatus() : null;
 
         if (profileStatus != ProfileStatus.OFFLINE
-                && isTaggedCosmetic(e.getItemDrop().getItemStack())) {
+                && isProtectedItem(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
             return;
         }
@@ -434,7 +440,7 @@ public class InventoryListener implements Listener {
     public void onItemSwitchHand(PlayerSwapHandItemsEvent e) {
         Player player = e.getPlayer();
 
-        if (isTaggedCosmetic(e.getMainHandItem()) || isTaggedCosmetic(e.getOffHandItem())) {
+        if (isProtectedItem(e.getMainHandItem()) || isProtectedItem(e.getOffHandItem())) {
             e.setCancelled(true);
             return;
         }
@@ -457,7 +463,7 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent e) {
         for (ItemStack itemStack : e.getNewItems().values()) {
-            if (isTaggedCosmetic(itemStack)) {
+            if (isProtectedItem(itemStack)) {
                 e.setCancelled(true);
                 return;
             }
@@ -467,7 +473,7 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onPrepareCraft(PrepareItemCraftEvent e) {
         for (ItemStack matrixItem : e.getInventory().getMatrix()) {
-            if (isTaggedCosmetic(matrixItem)) {
+            if (isProtectedItem(matrixItem)) {
                 e.getInventory().setResult(null);
                 return;
             }
@@ -577,6 +583,11 @@ public class InventoryListener implements Listener {
 
     private boolean isTaggedCosmetic(ItemStack itemStack) {
         return InventoryManager.getInstance().isLobbyCosmeticItem(itemStack);
+    }
+
+    private boolean isProtectedItem(ItemStack itemStack) {
+        return isTaggedCosmetic(itemStack)
+                || HotbarItemRegistryImpl.getInstance().getItemId(itemStack) != null;
     }
 
     private boolean isLobbyProtectionAllowed(String setting) {

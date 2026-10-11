@@ -1,5 +1,8 @@
 package dev.nandi0813.practice.manager.gui.guis.cosmetics;
 
+import dev.nandi0813.api.Interface.CosmeticCategory;
+import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -14,7 +17,9 @@ import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -28,26 +33,36 @@ import org.bukkit.inventory.ItemStack;
  *  • Shield       (new ShieldCosmeticsGui)
  *  • Lobby Items  (new LobbyItemsGui)
  *  • Kill Effects (new KillEffectGui)
+ * Addon categories registered through the API are placed in the rows below.
  */
 public class CosmeticsHubGui extends GUI {
 
     private static final ItemStack FILLER_ITEM =
             GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
 
-    private static final int ROWS = 3;
+    private static final int BASE_ROWS = 3;
+    private static final int MAX_ROWS = 6;
+    private static final int ADDON_COLUMNS = 7;
+    private static final int FIRST_ADDON_ROW = 2;
+
+    private static boolean addonOverflowWarned = false;
+
     private static final int TRIMS_SLOT = 10;
     private static final int SHIELD_SLOT = 12;
     private static final int LOBBY_ITEMS_SLOT = 14;
     private static final int KILL_EFF_SLOT = 16;
 
     private final Profile profile;
+    private final int rows;
+    private final Map<Integer, CosmeticCategory> addonSlots = new HashMap<>();
 
     public CosmeticsHubGui(Profile profile) {
         super(GUIType.Cosmetics_Hub);
         this.profile = profile;
+        this.rows = calculateRows(countVisibleCategories());
 
         String title = GUIFile.getConfig().getString("GUIS.COSMETICS.HUB.TITLE", "<dark_gray>✦ Cosmetics");
-        this.gui.put(1, InventoryUtil.createInventory(title, ROWS));
+        this.gui.put(1, InventoryUtil.createInventory(title, rows));
         build();
     }
 
@@ -66,6 +81,7 @@ public class CosmeticsHubGui extends GUI {
         inv.setItem(SHIELD_SLOT, buildShieldButton());
         inv.setItem(LOBBY_ITEMS_SLOT, buildLobbyItemsButton());
         inv.setItem(KILL_EFF_SLOT, buildKillEffectButton());
+        placeAddonCategories(inv);
 
         updatePlayers();
     }
@@ -81,6 +97,10 @@ public class CosmeticsHubGui extends GUI {
             case SHIELD_SLOT -> new ShieldLayoutListGui(profile, this).open(player);
             case LOBBY_ITEMS_SLOT -> new LobbyItemsGui(profile, this).open(player);
             case KILL_EFF_SLOT -> new DeathEffectsGui(profile, this).open(player);
+            default -> {
+                CosmeticCategory category = addonSlots.get(slot);
+                if (category != null) CosmeticsRegistryImpl.getInstance().click(category, player);
+            }
         }
     }
 
@@ -160,6 +180,58 @@ public class CosmeticsHubGui extends GUI {
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.LOBBY-ITEMS.GLOW", false));
         return item.get();
+    }
+
+    // Addon categories
+    private Player getViewer() {
+        return profile.getPlayer().getPlayer();
+    }
+
+    private int countVisibleCategories() {
+        Player viewer = getViewer();
+        if (viewer == null) return 0;
+
+        int count = 0;
+        for (CosmeticCategory category : CosmeticsRegistryImpl.getInstance().getCategories()) {
+            if (CosmeticsRegistryImpl.getInstance().getIcon(category, viewer) != null) count++;
+        }
+        return count;
+    }
+
+    private static int calculateRows(int addonCount) {
+        if (addonCount == 0) return BASE_ROWS;
+
+        int addonRows = (addonCount + ADDON_COLUMNS - 1) / ADDON_COLUMNS;
+        return Math.min(MAX_ROWS, BASE_ROWS + addonRows);
+    }
+
+    private void placeAddonCategories(Inventory inv) {
+        addonSlots.clear();
+        Player viewer = getViewer();
+        if (viewer == null) return;
+
+        int capacity = (rows - BASE_ROWS) * ADDON_COLUMNS;
+        int index = 0;
+        for (CosmeticCategory category : CosmeticsRegistryImpl.getInstance().getCategories()) {
+            ItemStack icon = CosmeticsRegistryImpl.getInstance().getIcon(category, viewer);
+            if (icon == null) continue;
+
+            if (index >= capacity) {
+                if (capacity > 0 && !addonOverflowWarned) {
+                    addonOverflowWarned = true;
+                    ZonePractice.getInstance()
+                            .getLogger()
+                            .warning(
+                                    "Cosmetics hub has no room for more addon categories; extra categories are hidden.");
+                }
+                break;
+            }
+
+            int slot = (FIRST_ADDON_ROW + index / ADDON_COLUMNS) * 9 + 1 + index % ADDON_COLUMNS;
+            inv.setItem(slot, icon);
+            addonSlots.put(slot, category);
+            index++;
+        }
     }
 
     // Helpers

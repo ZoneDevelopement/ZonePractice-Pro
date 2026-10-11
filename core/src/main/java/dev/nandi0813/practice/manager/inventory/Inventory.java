@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.inventory;
 
+import dev.nandi0813.api.Event.HotbarApplyEvent;
+import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.ExtraInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvArmor;
@@ -9,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -62,8 +65,10 @@ public abstract class Inventory {
         this.set(player);
         this.setArmor(player);
         InventoryManager.getInstance().applyLobbyCosmetics(player);
+        HotbarItemRegistryImpl.getInstance().applyItems(player, type);
 
         player.updateInventory();
+        Bukkit.getPluginManager().callEvent(new HotbarApplyEvent(player, HotbarItemRegistryImpl.toLayout(type)));
     }
 
     public void setArmor(Player player) {

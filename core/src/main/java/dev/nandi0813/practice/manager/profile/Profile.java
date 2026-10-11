@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.profile;
 
 import dev.nandi0813.practice.event.ProfileStatusChangeEvent;
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.util.CustomKit;
 import dev.nandi0813.practice.manager.gui.guis.customladder.PlayerCustomKitSelector;
@@ -299,6 +300,7 @@ public class Profile {
         this.status = status;
 
         Bukkit.getPluginManager().callEvent(new ProfileStatusChangeEvent(this, previous, status));
+        ApiEventUtil.callPlayerStateChange(this, previous, status);
 
         invalidateRematchIfLeftLobby(previous, status);
     }

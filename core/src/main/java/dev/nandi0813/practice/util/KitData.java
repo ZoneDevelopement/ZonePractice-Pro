@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.util;
 
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -110,6 +111,7 @@ public class KitData {
         }
 
         player.updateInventory();
+        ApiEventUtil.callKitApplied(player);
     }
 
     public void setStorage(Player player) {

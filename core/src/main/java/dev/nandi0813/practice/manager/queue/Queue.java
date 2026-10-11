@@ -340,4 +340,9 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
     public String getFormattedDuration() {
         return StringUtil.formatMillisecondsToMinutes(seconds * 1000L);
     }
+
+    @Override
+    public String getLadderName() {
+        return ladder != null ? ladder.getName() : null;
+    }
 }

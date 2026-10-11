@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.fight.match.util;
 
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.gui.guis.cosmetics.shield.ShieldCosmeticsUtil;
@@ -85,6 +86,7 @@ public enum KitUtil {
         applyArmorTrimCosmetics(player);
         applyShieldCosmetics(player);
         player.updateInventory();
+        ApiEventUtil.callKitApplied(player);
     }
 
     /**

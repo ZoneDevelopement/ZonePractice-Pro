@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.command.practice.arguments;
 
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -7,6 +8,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
@@ -67,7 +69,7 @@ public final class EloArg {
                     return;
                 }
 
-                target.getStats().getLadderStat(ladder).setElo(defaultElo);
+                setElo(target, ladder, defaultElo);
                 Common.sendMMMessage(
                         player,
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-RESET")
@@ -76,8 +78,7 @@ public final class EloArg {
                                 .replace("%defaultElo%", String.valueOf(defaultElo)));
             } else {
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
-                    if (ladder.isRanked())
-                        target.getStats().getLadderStat(ladder).setElo(defaultElo);
+                    if (ladder.isRanked()) setElo(target, ladder, defaultElo);
 
                 Common.sendMMMessage(
                         player,
@@ -141,7 +142,7 @@ public final class EloArg {
                     return;
                 }
 
-                target.getStats().getLadderStat(ladder).setElo(newElo);
+                setElo(target, ladder, newElo);
                 Common.sendMMMessage(
                         player,
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-SET")
@@ -150,8 +151,7 @@ public final class EloArg {
                                 .replace("%newElo%", String.valueOf(newElo)));
             } else {
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
-                    if (ladder.isRanked())
-                        target.getStats().getLadderStat(ladder).setElo(newElo);
+                    if (ladder.isRanked()) setElo(target, ladder, newElo);
 
                 Common.sendMMMessage(
                         player,
@@ -195,7 +195,7 @@ public final class EloArg {
                     return;
                 }
 
-                target.getStats().getLadderStat(ladder).setElo(defaultElo);
+                setElo(target, ladder, defaultElo);
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-RESET")
                                 .replace("%target%", target.getPlayer().getName())
@@ -203,8 +203,7 @@ public final class EloArg {
                                 .replace("%defaultElo%", String.valueOf(defaultElo)));
             } else {
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
-                    if (ladder.isRanked())
-                        target.getStats().getLadderStat(ladder).setElo(defaultElo);
+                    if (ladder.isRanked()) setElo(target, ladder, defaultElo);
 
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.ALL-LADDER-ELO-RESET")
@@ -247,7 +246,7 @@ public final class EloArg {
                     return;
                 }
 
-                target.getStats().getLadderStat(ladder).setElo(newElo);
+                setElo(target, ladder, newElo);
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-SET")
                                 .replace("%target%", target.getPlayer().getName())
@@ -255,8 +254,7 @@ public final class EloArg {
                                 .replace("%newElo%", String.valueOf(newElo)));
             } else {
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
-                    if (ladder.isRanked())
-                        target.getStats().getLadderStat(ladder).setElo(newElo);
+                    if (ladder.isRanked()) setElo(target, ladder, newElo);
 
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.ALL-LADDER-ELO-SET")
@@ -309,5 +307,12 @@ public final class EloArg {
         }
 
         return arguments;
+    }
+
+    private static void setElo(Profile target, NormalLadder ladder, int newElo) {
+        LadderStats stats = target.getStats().getLadderStat(ladder);
+        int oldElo = stats.getElo();
+        stats.setElo(newElo);
+        ApiEventUtil.callEloChange(target, ladder.getName(), oldElo, newElo, null);
     }
 }

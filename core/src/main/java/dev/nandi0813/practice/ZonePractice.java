@@ -3,6 +3,7 @@ package dev.nandi0813.practice;
 import com.github.retrooper.packetevents.PacketEvents;
 import dev.faststats.ErrorTracker;
 import dev.faststats.bukkit.BukkitContext;
+import dev.nandi0813.api.Event.ZonePracticeReadyEvent;
 import dev.nandi0813.practice.command.arena.ArenaCommand;
 import dev.nandi0813.practice.command.event.EventCommand;
 import dev.nandi0813.practice.command.ffa.FFACommand;
@@ -14,6 +15,7 @@ import dev.nandi0813.practice.command.privatemessage.ReplyCommand;
 import dev.nandi0813.practice.command.singlecommands.*;
 import dev.nandi0813.practice.command.staff.StaffCommand;
 import dev.nandi0813.practice.listener.*;
+import dev.nandi0813.practice.manager.api.ApiRegistryListener;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.listener.ArenaCopyUtilListener;
 import dev.nandi0813.practice.manager.arena.listener.ArenaListener;
@@ -176,6 +178,7 @@ public final class ZonePractice extends JavaPlugin {
 
                     // Mark plugin as fully loaded
                     fullyLoaded = true;
+                    Bukkit.getPluginManager().callEvent(new ZonePracticeReadyEvent());
 
                     // Check for updates asynchronously and log to console
                     UpdateChecker.checkAsync(ZonePractice.this);
@@ -305,5 +308,6 @@ public final class ZonePractice extends JavaPlugin {
         pm.registerEvents(new EPCountdownListener(), this);
         pm.registerEvents(new FireworkRocketCooldownListener(), this);
         pm.registerEvents(new PlayerChatListener(), this);
+        pm.registerEvents(new ApiRegistryListener(), this);
     }
 }

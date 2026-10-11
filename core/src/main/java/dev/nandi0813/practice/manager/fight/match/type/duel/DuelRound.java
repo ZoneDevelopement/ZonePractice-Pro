@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.fight.match.type.duel;
 
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
@@ -61,6 +62,11 @@ public class DuelRound extends Round implements PlayerWinner {
 
                         int loserOldElo = lLadderStats.getElo();
                         lLadderStats.decreaseElo(loserEloChange);
+
+                        ApiEventUtil.callEloChange(
+                                winnerProfile, normalLadder.getName(), winnerOldElo, wLadderStats.getElo(), duel);
+                        ApiEventUtil.callEloChange(
+                                loserProfile, normalLadder.getName(), loserOldElo, lLadderStats.getElo(), duel);
 
                         for (String reLine : LanguageManager.getList("MATCH.DUEL.MATCH-END.RANKED-EXTENSION")) {
                             rankedExtension.add(reLine.replace("%winner%", matchWinner.getName())

@@ -2,6 +2,8 @@ package dev.nandi0813.practice.manager.fight.match;
 
 import static dev.nandi0813.practice.manager.fight.util.PlayerUtil.isPlayerStuck;
 
+import dev.nandi0813.api.Enum.FightType;
+import dev.nandi0813.api.Event.FightDeathEvent;
 import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.api.Event.Spectate.End.MatchSpectateEndEvent;
@@ -283,6 +285,11 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
 
         playDeathEffect(killer, player);
 
+        Player apiKiller = killer != null && !killer.equals(player) ? killer : null;
+        Bukkit.getPluginManager()
+                .callEvent(
+                        new FightDeathEvent(player, apiKiller, FightType.MATCH, this, ladder.getName(), deathMessage));
+
         killPlayer(player, deathMessage);
     }
 
@@ -483,6 +490,54 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     @Override
     public List<Player> getActivePlayerList() {
         return this.players;
+    }
+
+    @Override
+    public String getMatchId() {
+        return id;
+    }
+
+    @Override
+    public String getLadderName() {
+        return ladder.getName();
+    }
+
+    @Override
+    public String getLadderDisplayName() {
+        return ladder.getDisplayName();
+    }
+
+    @Override
+    public String getArenaName() {
+        return arena.getName();
+    }
+
+    @Override
+    public boolean isRanked() {
+        return false; // Duel overrides via its Lombok getter
+    }
+
+    @Override
+    public dev.nandi0813.api.Enum.MatchType getMatchType() {
+        if (type == null) return dev.nandi0813.api.Enum.MatchType.UNKNOWN;
+
+        return switch (type) {
+            case DUEL -> dev.nandi0813.api.Enum.MatchType.DUEL;
+            case PARTY_FFA -> dev.nandi0813.api.Enum.MatchType.PARTY_FFA;
+            case PARTY_SPLIT -> dev.nandi0813.api.Enum.MatchType.PARTY_SPLIT;
+            case PARTY_VS_PARTY -> dev.nandi0813.api.Enum.MatchType.PARTY_VS_PARTY;
+        };
+    }
+
+    @Override
+    public int getDurationSeconds() {
+        return duration;
+    }
+
+    @Override
+    public int getCurrentRoundNumber() {
+        Round round = getCurrentRound();
+        return round != null ? round.getRoundNumber() : 0;
     }
 
     @Override
