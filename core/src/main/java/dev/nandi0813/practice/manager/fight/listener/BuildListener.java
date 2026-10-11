@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.fight.listener;
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
+import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
@@ -640,6 +641,11 @@ public class BuildListener implements Listener {
         Spectatable spectatable = getByLocation(e.getLocation());
         if (spectatable == null) return;
 
+        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+            e.setCancelled(true);
+            return;
+        }
+
         // On 1.8.8: block is already AIR — track with Material.TNT override so rollback restores it
         // On modern: TNTPrimeEvent already captured the block; here we just register entity + fuse
         if (spectatable.isBuild() && !isTntBlockAlreadyTracked()) {
@@ -1153,6 +1159,11 @@ public class BuildListener implements Listener {
     public void onTntPrimeEvent(TNTPrimeEvent e) {
         Spectatable spectatable = getByBlock(e.getBlock());
         if (spectatable == null) return;
+
+        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+            e.setCancelled(true);
+            return;
+        }
 
         // Track the TNT block NOW — it is still TNT in the world at this point.
         if (spectatable.isBuild()) {
