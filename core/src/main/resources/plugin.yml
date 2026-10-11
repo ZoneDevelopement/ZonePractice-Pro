@@ -405,6 +405,7 @@ permissions:
       zpp.cosmetics.lobby.wind_charge: true
       zpp.cosmetics.lobby.trident: true
       zpp.cosmetics.lobby.spear: true
+      zpp.cosmetics.lobby.elytra: true
   zpp.cosmetics.lobby.none:
     description: Select no lobby movement cosmetic.
   zpp.cosmetics.lobby.wind_charge:
@@ -413,6 +414,9 @@ permissions:
     description: Select the lobby trident cosmetic.
   zpp.cosmetics.lobby.spear:
     description: Select the lobby spear cosmetic.
+  zpp.cosmetics.lobby.elytra:
+    description: Receive the lobby elytra and rockets when PLAYER.LOBBY-ELYTRA is enabled.
+    default: true
 
   # Note: zpp.cosmetics.pattern.* and zpp.cosmetics.material.* permissions are
   # dynamically registered at runtime by ArmorTrimPermissionManager based on

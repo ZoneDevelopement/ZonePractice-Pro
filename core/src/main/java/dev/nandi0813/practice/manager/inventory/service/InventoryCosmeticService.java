@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.inventory.service;
 
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
@@ -36,21 +37,26 @@ public final class InventoryCosmeticService {
         }
 
         if (shouldRenderLobbyCosmetics(profile)) {
+            clearLobbyCosmeticItems(player);
+
+            boolean lobbyElytra = hasLobbyElytra(player);
+            if (lobbyElytra) {
+                player.getInventory().setChestplate(createLobbyElytra());
+                giveLobbyRockets(player);
+            }
+
             CosmeticsData.LobbyItemType type = profile.getCosmeticsData().getLobbyItemType();
             if (type == null
                     || type == CosmeticsData.LobbyItemType.NONE
                     || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
-                clearLobbyCosmeticItems(player);
                 return;
             }
 
-            clearLobbyCosmeticItems(player);
-
-            if (type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
+            if (type == CosmeticsData.LobbyItemType.WIND_CHARGE && !lobbyElytra) {
                 player.getInventory().setChestplate(createLobbyElytra());
                 player.getInventory().setItemInOffHand(createLobbyMovementItem(type));
             } else {
-                setMovementItemDynamic(player, createLobbyMovementItem(type));
+                setMovementItemDynamic(player, createLobbyMovementItem(type), lobbyElytra);
             }
             return;
         }
@@ -96,7 +102,7 @@ public final class InventoryCosmeticService {
         }
     }
 
-    private void setMovementItemDynamic(Player player, ItemStack movementItem) {
+    private void setMovementItemDynamic(Player player, ItemStack movementItem, boolean offHandReserved) {
         if (movementItem == null || movementItem.getType().isAir()) {
             return;
         }
@@ -106,6 +112,10 @@ public final class InventoryCosmeticService {
 
         if (firstEmpty != -1) {
             inv.setItem(firstEmpty, movementItem);
+            return;
+        }
+
+        if (offHandReserved) {
             return;
         }
 
@@ -164,6 +174,38 @@ public final class InventoryCosmeticService {
         if (firstEmpty != -1) {
             inv.setItem(firstEmpty, stored);
         }
+    }
+
+    private boolean hasLobbyElytra(Player player) {
+        return ConfigManager.getBoolean("PLAYER.LOBBY-ELYTRA.ENABLED", false)
+                && player.hasPermission("zpp.cosmetics.lobby.elytra");
+    }
+
+    private void giveLobbyRockets(Player player) {
+        PlayerInventory inv = player.getInventory();
+        ItemStack offHand = inv.getItemInOffHand();
+
+        if (!offHand.getType().isAir() && !isLobbyCosmeticItem(offHand)) {
+            int firstEmpty = inv.firstEmpty();
+            if (firstEmpty == -1) {
+                return;
+            }
+            inv.setItem(firstEmpty, offHand);
+        }
+
+        inv.setItemInOffHand(createLobbyRockets());
+    }
+
+    private ItemStack createLobbyRockets() {
+        ItemStack rockets = new ItemStack(Material.FIREWORK_ROCKET, 64);
+        ItemMeta meta = rockets.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Common.legacyToComponent("<red>Lobby Rockets"));
+            tagAsLobbyCosmetic(meta, CosmeticsData.LobbyItemType.NONE);
+            rockets.setItemMeta(meta);
+        }
+
+        return rockets;
     }
 
     private ItemStack createLobbyElytra() {

@@ -42,6 +42,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.util.Vector;
 
 public class InventoryListener implements Listener {
@@ -570,6 +571,43 @@ public class InventoryListener implements Listener {
                 .runTask(
                         ZonePractice.getInstance(),
                         () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
+    }
+
+    @EventHandler
+    public void onLobbyRocketUse(PlayerInteractEvent e) {
+        Action action = e.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+
+        ItemStack item = e.getItem();
+        if (item == null || item.getType() != Material.FIREWORK_ROCKET || !isTaggedCosmetic(item)) {
+            return;
+        }
+
+        Player player = e.getPlayer();
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
+            return;
+        }
+
+        if (!player.isGliding() || player.hasCooldown(Material.FIREWORK_ROCKET)) {
+            e.setCancelled(true);
+            e.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
+
+        player.setCooldown(Material.FIREWORK_ROCKET, 20);
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> refillLobbyRockets(player));
+    }
+
+    private void refillLobbyRockets(Player player) {
+        PlayerInventory inventory = player.getInventory();
+        ItemStack offHand = inventory.getItemInOffHand();
+        if (offHand.getType() == Material.FIREWORK_ROCKET && isTaggedCosmetic(offHand)) {
+            offHand.setAmount(64);
+            inventory.setItemInOffHand(offHand);
+        }
     }
 
     private boolean isNpcEntity(Entity entity) {

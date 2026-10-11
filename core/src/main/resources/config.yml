@@ -1,4 +1,4 @@
-VERSION: 75
+VERSION: 76
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -719,6 +719,8 @@ PLAYER:
     allow-block-break: false
     allow-block-place: false
     allow-lobby-interact: false
+  LOBBY-ELYTRA:
+    ENABLED: false # Gives lobby players an unbreakable elytra and refilling rockets in the off hand. Requires zpp.cosmetics.lobby.elytra (default: everyone).
   NICKNAME:
     VALIDATION-PATTERN: "^[a-zA-Z0-9_]{3,16}$"
   LOBBY-NAMETAG:
