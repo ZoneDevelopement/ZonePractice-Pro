@@ -250,7 +250,7 @@ public final class InventoryCosmeticService {
             if (type == CosmeticsData.LobbyItemType.TRIDENT) {
                 meta.addEnchant(Enchantment.RIPTIDE, 3, true);
             } else if (type == CosmeticsData.LobbyItemType.SPEAR) {
-                meta.addEnchant(Enchantment.LUNGE, 6, true);
+                meta.setEnchantmentGlintOverride(true);
             }
 
             tagAsLobbyCosmetic(meta, type);

@@ -520,7 +520,10 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onLobbyTridentBoost(PlayerInteractEvent event) {
         Action action = event.getAction();
-        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+        if (action != Action.RIGHT_CLICK_AIR
+                && action != Action.RIGHT_CLICK_BLOCK
+                && action != Action.LEFT_CLICK_AIR
+                && action != Action.LEFT_CLICK_BLOCK) {
             return;
         }
 
@@ -571,6 +574,42 @@ public class InventoryListener implements Listener {
                 .runTask(
                         ZonePractice.getInstance(),
                         () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
+    }
+
+    @EventHandler
+    public void onLobbySpearLunge(PlayerInteractEvent event) {
+        Action action = event.getAction();
+        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) {
+            return;
+        }
+
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+
+        ItemStack item = event.getItem();
+        if (item == null
+                || !isTaggedCosmetic(item)
+                || InventoryManager.getInstance().getLobbyCosmeticType(item) != CosmeticsData.LobbyItemType.SPEAR) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
+            return;
+        }
+
+        Material material = item.getType();
+        if (player.hasCooldown(material)) {
+            return;
+        }
+
+        Vector velocity = player.getLocation().getDirection().multiply(1.8);
+        velocity.setY(Math.max(velocity.getY(), 0.4));
+
+        player.setVelocity(velocity);
+        player.setCooldown(material, 15);
     }
 
     @EventHandler
