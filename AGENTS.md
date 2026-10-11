@@ -63,8 +63,11 @@ Rules:
 ./gradlew -q :core:compileJava          # fast check, use after every change
 ./gradlew build                         # full build (CI equivalent); jar in distribution/build/libs/
 ./gradlew deployToTestServers           # build + copy jar into test_servers/*/plugins
+./gradlew spotlessApply                 # format Java files changed vs origin/dev (Palantir Java Format)
+./gradlew spotlessApply -PspotlessAll   # format every Java file (ignores the origin/dev ratchet)
 ```
 
+- Formatting: Spotless with Palantir Java Format, ratcheted from `origin/dev` (only changed files are formatted; `-PspotlessAll` formats everything). `spotlessCheck` is not part of `build`. Wrap code that must keep its layout in `// spotless:off` / `// spotless:on`.
 - No unit tests exist. Verification = compile + manual test on a server in `test_servers/` (1.21.11, 26.1).
 - PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.

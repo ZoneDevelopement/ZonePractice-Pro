@@ -17,6 +17,8 @@ zonepractice-api = "2.2.0"
 shadow = "9.6.1"
 proguard = "7.10.0"
 hangar-publish = "0.1.4"
+spotless = "8.10.3"
+palantir-java-format = "2.99.0"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -41,3 +43,4 @@ proguard-base = { module = "com.guardsquare:proguard-base", version.ref = "progu
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 hangar-publish = { id = "io.papermc.hangar-publish-plugin", version.ref = "hangar-publish" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

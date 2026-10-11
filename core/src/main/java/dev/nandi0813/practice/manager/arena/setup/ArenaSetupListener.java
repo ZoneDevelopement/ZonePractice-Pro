@@ -68,11 +68,12 @@ public class ArenaSetupListener implements Listener {
 
         SetupMode currentMode = session.getCurrentMode();
 
+        // Allow air clicks for FFA (left-click anywhere to remove last)
         boolean isAirAllowed = (
                 currentMode == SetupMode.BUILD_MAX ||
                         currentMode == SetupMode.DEAD_ZONE ||
                         currentMode == SetupMode.TOGGLE_STATUS ||
-                        currentMode == SetupMode.FFA_POSITIONS // Allow air clicks for FFA (left-click anywhere to remove last)
+                        currentMode == SetupMode.FFA_POSITIONS
         );
 
         if (!isAirAllowed) {
