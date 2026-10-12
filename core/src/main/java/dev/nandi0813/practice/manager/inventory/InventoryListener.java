@@ -527,21 +527,9 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        if (event.getHand() != EquipmentSlot.HAND) {
-            return;
-        }
-
         Player player = event.getPlayer();
-        ItemStack item = event.getItem();
-
-        // 1. Alap ellenőrzések
-        if (item == null || item.getType() != Material.TRIDENT || !isTaggedCosmetic(item)) {
-            return;
-        }
-
-        // 2. Típus ellenőrzése
-        CosmeticsData.LobbyItemType itemType = InventoryManager.getInstance().getLobbyCosmeticType(item);
-        if (itemType != CosmeticsData.LobbyItemType.TRIDENT) {
+        ItemStack item = findLobbyMovementItem(event, CosmeticsData.LobbyItemType.TRIDENT);
+        if (item == null) {
             return;
         }
 
@@ -587,10 +575,8 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        ItemStack item = event.getItem();
-        if (item == null
-                || !isTaggedCosmetic(item)
-                || InventoryManager.getInstance().getLobbyCosmeticType(item) != CosmeticsData.LobbyItemType.SPEAR) {
+        ItemStack item = findLobbyMovementItem(event, CosmeticsData.LobbyItemType.SPEAR);
+        if (item == null) {
             return;
         }
 
@@ -640,6 +626,30 @@ public class InventoryListener implements Listener {
             player.setCooldown(Material.FIREWORK_ROCKET, 20);
             refillLobbyRockets(player);
         });
+    }
+
+    private ItemStack findLobbyMovementItem(PlayerInteractEvent event, CosmeticsData.LobbyItemType type) {
+        ItemStack item = event.getItem();
+        if (isLobbyMovementItem(item, type)) {
+            return item;
+        }
+
+        Action action = event.getAction();
+        if (event.getHand() == EquipmentSlot.HAND
+                && (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK)) {
+            ItemStack offHand = event.getPlayer().getInventory().getItemInOffHand();
+            if (isLobbyMovementItem(offHand, type)) {
+                return offHand;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean isLobbyMovementItem(ItemStack item, CosmeticsData.LobbyItemType type) {
+        return item != null
+                && isTaggedCosmetic(item)
+                && InventoryManager.getInstance().getLobbyCosmeticType(item) == type;
     }
 
     private void refillLobbyRockets(Player player) {

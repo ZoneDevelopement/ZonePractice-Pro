@@ -109,7 +109,7 @@ These placeholders are available in `sidebar.yml`:
 
 ## Lobby elytra
 
-Set `PLAYER.LOBBY-ELYTRA.ENABLED: true` in `config.yml` to give lobby players an unbreakable elytra and 64 refilling firework rockets in the off hand. Rockets only work while gliding and have a 1-second cooldown. Players need `zpp.cosmetics.lobby.elytra` (default: everyone). While enabled, the wind charge cosmetic moves from the off hand to the hotbar.
+Set `PLAYER.LOBBY-ELYTRA.ENABLED: true` in `config.yml` to give lobby players an unbreakable elytra and 64 refilling firework rockets in the off hand. Rockets only work while gliding and have a 1-second cooldown. Players need `zpp.cosmetics.lobby.elytra` (default: everyone). While enabled, the wind charge, trident and spear cosmetics go to the hotbar instead of the off hand.
 
 ## Duel start message placeholders
 

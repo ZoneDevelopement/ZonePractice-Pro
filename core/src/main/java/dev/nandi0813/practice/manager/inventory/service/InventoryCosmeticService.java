@@ -52,11 +52,13 @@ public final class InventoryCosmeticService {
                 return;
             }
 
-            if (type == CosmeticsData.LobbyItemType.WIND_CHARGE && !lobbyElytra) {
-                player.getInventory().setChestplate(createLobbyElytra());
-                player.getInventory().setItemInOffHand(createLobbyMovementItem(type));
+            if (lobbyElytra) {
+                setMovementItemDynamic(player, createLobbyMovementItem(type), true);
             } else {
-                setMovementItemDynamic(player, createLobbyMovementItem(type), lobbyElytra);
+                if (type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
+                    player.getInventory().setChestplate(createLobbyElytra());
+                }
+                player.getInventory().setItemInOffHand(createLobbyMovementItem(type));
             }
             return;
         }
