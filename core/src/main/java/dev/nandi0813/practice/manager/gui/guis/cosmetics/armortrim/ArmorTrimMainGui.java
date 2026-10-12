@@ -4,10 +4,13 @@ import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.gui.guis.cosmetics.CosmeticPresetGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.TrimPreset;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
@@ -37,6 +40,7 @@ public class ArmorTrimMainGui extends GUI {
     private static final int BOOTS_SLOT = 16;
     private static final int INFO_SLOT = 30;
     private static final int APPLY_ALL_SLOT = 32;
+    private static final int PRESETS_SLOT = 40;
 
     private static final ItemStack FILLER_ITEM =
             GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
@@ -98,6 +102,19 @@ public class ArmorTrimMainGui extends GUI {
         inventory.setItem(INFO_SLOT, buildTierToggleItem(activeTier));
         inventory.setItem(APPLY_ALL_SLOT, buildApplyToAllTiersItem());
 
+        if (!CosmeticPresetManager.getTrimPresets().isEmpty()) {
+            TrimPreset activePreset = CosmeticPresetManager.getActiveTrimPreset(player, profile.getCosmeticsData());
+            inventory.setItem(
+                    PRESETS_SLOT,
+                    GUIFile.getGuiItem("GUIS.COSMETICS.PRESETS.OPEN-BUTTON")
+                            .replace(
+                                    "%active%",
+                                    activePreset == null
+                                            ? GUIFile.getString("GUIS.COSMETICS.PRESETS.NONE")
+                                            : activePreset.name())
+                            .get());
+        }
+
         if (backToGui != null) {
             ItemStack backItem = BACK_TO_ITEM == null ? new ItemStack(Material.ARROW) : BACK_TO_ITEM;
             inventory.setItem(BACK_SLOT, backItem);
@@ -134,6 +151,11 @@ public class ArmorTrimMainGui extends GUI {
             }
 
             applyActiveTierToAllTiers(player);
+            return;
+        }
+
+        if (slot == PRESETS_SLOT && !CosmeticPresetManager.getTrimPresets().isEmpty()) {
+            new CosmeticPresetGui(profile, CosmeticPresetGui.Type.TRIM, this).open(player);
             return;
         }
 

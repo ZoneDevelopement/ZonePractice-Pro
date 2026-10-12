@@ -120,6 +120,8 @@ public enum GUIType {
     Cosmetics_Pattern_Selection,
     Cosmetics_Material_Selection,
     Cosmetics_LobbyItems,
+    Cosmetics_TrimPresets,
+    Cosmetics_ShieldPresets,
 
     Cosmetics_DeathEffects,
 

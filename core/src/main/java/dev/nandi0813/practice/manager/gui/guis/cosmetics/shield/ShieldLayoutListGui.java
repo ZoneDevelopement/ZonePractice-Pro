@@ -5,8 +5,11 @@ import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.gui.guis.cosmetics.CosmeticPresetGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.ShieldPreset;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
@@ -41,6 +44,7 @@ public class ShieldLayoutListGui extends GUI {
     private static final int ROWS = 6;
     private static final int BACK_SLOT = 45;
     private static final int NEW_SLOT = 49;
+    private static final int PRESETS_SLOT = 53;
 
     private static final int[] LAYOUT_SLOTS = {
         10, 11, 12, 13, 14, 15, 16,
@@ -100,6 +104,20 @@ public class ShieldLayoutListGui extends GUI {
         newItem.setLore(newLore);
         inv.setItem(NEW_SLOT, newItem.get());
 
+        if (!CosmeticPresetManager.getShieldPresets().isEmpty()) {
+            ShieldPreset activePreset = CosmeticPresetManager.getActiveShieldPreset(
+                    profile.getPlayer().getPlayer(), profile.getCosmeticsData());
+            inv.setItem(
+                    PRESETS_SLOT,
+                    GUIFile.getGuiItem("GUIS.COSMETICS.PRESETS.OPEN-BUTTON")
+                            .replace(
+                                    "%active%",
+                                    activePreset == null
+                                            ? GUIFile.getString("GUIS.COSMETICS.PRESETS.NONE")
+                                            : activePreset.name())
+                            .get());
+        }
+
         inv.setItem(BACK_SLOT, BACK != null ? BACK : new ItemStack(Material.ARROW));
         updatePlayers();
     }
@@ -122,6 +140,11 @@ public class ShieldLayoutListGui extends GUI {
         if (slot == BACK_SLOT) {
             backToGui.update(true);
             backToGui.open(player);
+            return;
+        }
+
+        if (slot == PRESETS_SLOT && !CosmeticPresetManager.getShieldPresets().isEmpty()) {
+            new CosmeticPresetGui(profile, CosmeticPresetGui.Type.SHIELD, this).open(player);
             return;
         }
 

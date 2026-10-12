@@ -1,4 +1,4 @@
-VERSION: 50
+VERSION: 51
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3686,6 +3686,35 @@ GUIS:
             - ""
             - "<gray>Status: %status%"
             - ""
+    PRESETS:
+      TRIM-TITLE: "<dark_gray>✦ Armor Trim Presets"
+      SHIELD-TITLE: "<dark_gray>✦ Shield Presets"
+      NONE: "<red>None"
+      OPEN-BUTTON:
+        NAME: "<light_purple>✦ Presets"
+        MATERIAL: BOOKSHELF
+        LORE:
+          - ""
+          - "<gray>Pick a pre-made design."
+          - "<gray>Active: %active%"
+          - ""
+          - "<yellow>Click to open."
+      CUSTOM-BUTTON:
+        NAME: "<yellow>Use My Own Design"
+        MATERIAL: ANVIL
+        LORE:
+          - ""
+          - "<gray>Turn off the preset and use"
+          - "<gray>your own design again."
+      PRESET-LORE:
+        - ""
+        - "<gray>Status: %status%"
+      STATUS-SELECTED: "<green>Selected <gray>(click to turn off)"
+      STATUS-UNLOCKED: "<yellow>Click to select"
+      STATUS-LOCKED: "<red>Locked"
+      NO-PERMISSION-MESSAGE: "<red>You don't have permission for this preset!"
+      SELECTED-MESSAGE: "<green>Preset selected: %preset%"
+      CUSTOM-MESSAGE: "<gray>Using your own design again."
     DEATH-EFFECTS:
       TITLE: "<dark_gray>✦ Death Effects"
       NO-PERMISSION-MESSAGE: "<red>You don't have permission for this death effect!"
