@@ -16,6 +16,9 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.WorldEnum;
 import dev.nandi0813.practice.util.Common;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -39,6 +42,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -48,6 +52,8 @@ import org.bukkit.util.Vector;
 public class InventoryListener implements Listener {
 
     private static final String LOBBY_PROTECTION_PATH = "PLAYER.LOBBY-PROTECTION.";
+
+    private final Set<UUID> airborneSpearLunges = new HashSet<>();
 
     @EventHandler
     public void onPlayerInteractWithInvItem(PlayerInteractEvent e) {
@@ -571,6 +577,14 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onLobbySpearLunge(PlayerInteractEvent event) {
         Action action = event.getAction();
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            if (isLobbyMovementItem(event.getItem(), CosmeticsData.LobbyItemType.SPEAR)) {
+                event.setCancelled(true);
+                event.setUseItemInHand(Event.Result.DENY);
+            }
+            return;
+        }
+
         if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) {
             return;
         }
@@ -595,11 +609,24 @@ public class InventoryListener implements Listener {
             return;
         }
 
+        UUID uuid = player.getUniqueId();
+        if (player.isOnGround()) {
+            airborneSpearLunges.remove(uuid);
+        }
+        if (!airborneSpearLunges.add(uuid)) {
+            return;
+        }
+
         Vector velocity = player.getLocation().getDirection().multiply(1.8);
         velocity.setY(Math.max(velocity.getY(), 0.4));
 
         player.setVelocity(velocity);
         player.setCooldown(material, 15);
+    }
+
+    @EventHandler
+    public void onQuitClearSpearLunge(PlayerQuitEvent e) {
+        airborneSpearLunges.remove(e.getPlayer().getUniqueId());
     }
 
     @EventHandler
