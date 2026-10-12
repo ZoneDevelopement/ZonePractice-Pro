@@ -31,6 +31,7 @@ public class CosmeticsData {
     private ArmorTrimTier activeTier = ArmorTrimTier.LEATHER;
     private DeathEffect deathEffect = DeathEffect.NONE;
     private LobbyItemType lobbyItemType = LobbyItemType.NONE;
+    private boolean rocketsInOffHand = true;
 
     private final List<ShieldLayout> shieldLayouts = new ArrayList<>();
     private int activeShieldLayoutIndex = -1;

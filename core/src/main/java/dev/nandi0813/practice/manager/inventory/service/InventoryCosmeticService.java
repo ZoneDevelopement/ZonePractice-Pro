@@ -39,20 +39,28 @@ public final class InventoryCosmeticService {
         if (shouldRenderLobbyCosmetics(profile)) {
             clearLobbyCosmeticItems(player);
 
+            CosmeticsData.LobbyItemType type = profile.getCosmeticsData().getLobbyItemType();
+            boolean hasMovementItem = type != null
+                    && type != CosmeticsData.LobbyItemType.NONE
+                    && CosmeticsPermissionManager.hasLobbyItemPermission(player, type);
             boolean lobbyElytra = hasLobbyElytra(player);
+            boolean rocketsInOffHand =
+                    !hasMovementItem || profile.getCosmeticsData().isRocketsInOffHand();
+
             if (lobbyElytra) {
                 player.getInventory().setChestplate(createLobbyElytra());
-                giveLobbyRockets(player);
+                if (rocketsInOffHand) {
+                    giveLobbyRockets(player);
+                } else {
+                    setMovementItemDynamic(player, createLobbyRockets(), true);
+                }
             }
 
-            CosmeticsData.LobbyItemType type = profile.getCosmeticsData().getLobbyItemType();
-            if (type == null
-                    || type == CosmeticsData.LobbyItemType.NONE
-                    || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
+            if (!hasMovementItem) {
                 return;
             }
 
-            if (lobbyElytra) {
+            if (lobbyElytra && rocketsInOffHand) {
                 setMovementItemDynamic(player, createLobbyMovementItem(type), true);
             } else {
                 if (type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
@@ -178,7 +186,7 @@ public final class InventoryCosmeticService {
         }
     }
 
-    private boolean hasLobbyElytra(Player player) {
+    public boolean hasLobbyElytra(Player player) {
         return ConfigManager.getBoolean("PLAYER.LOBBY-ELYTRA.ENABLED", false)
                 && player.hasPermission("zpp.cosmetics.lobby.elytra");
     }

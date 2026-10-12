@@ -658,6 +658,16 @@ public class InventoryListener implements Listener {
         if (offHand.getType() == Material.FIREWORK_ROCKET && isTaggedCosmetic(offHand)) {
             offHand.setAmount(64);
             inventory.setItemInOffHand(offHand);
+            return;
+        }
+
+        for (int i = 0; i < inventory.getStorageContents().length; i++) {
+            ItemStack item = inventory.getItem(i);
+            if (item != null && item.getType() == Material.FIREWORK_ROCKET && isTaggedCosmetic(item)) {
+                item.setAmount(64);
+                inventory.setItem(i, item);
+                return;
+            }
         }
     }
 
