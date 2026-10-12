@@ -78,6 +78,7 @@ These placeholders are available in `sidebar.yml`:
 | `%playerNameOnly%` | Your name (always prefix/suffix-free) | ❌ |
 | `%enemyName%` | Enemy name | ✅ |
 | `%enemyNameOnly%` | Enemy name (always prefix/suffix-free) | ❌ |
+| `%your_player_head%` / `%enemy_player_head%` | Your / enemy player head (duel sidebar only) | ❌ |
 | `%partyLeader%` | Party leader name | ✅ |
 | `%partyLeaderNameOnly%` | Party leader name (always prefix/suffix-free) | ❌ |
 | `%player1%` | Player 1 name | ✅ |
@@ -105,3 +106,11 @@ These placeholders are available in `sidebar.yml`:
 | `%kills%` / `%deaths%` | Your kills/deaths (FFA) | ❌ |
 | `%players%` / `%alivePlayers%` / `%spectators%` | Player counts | ❌ |
 | `%hits%` / `%enemyHits%` / `%overAllHits%` | Boxing hit counts | ❌ |
+
+## Lobby elytra
+
+Set `PLAYER.LOBBY-ELYTRA.ENABLED: true` in `config.yml` to give lobby players an unbreakable elytra and 64 refilling firework rockets in the off hand. Rockets only work while gliding and have a 1-second cooldown. Players need `zpp.cosmetics.lobby.elytra` (default: everyone). While enabled, the wind charge cosmetic moves from the off hand to the hotbar.
+
+## Duel start message placeholders
+
+`MATCH-START-UNRANKED` and `MATCH-START-RANKED` in `language.yml` also support `%your_player_head%` and `%enemy_player_head%`. Each player sees their own head and their opponent's.

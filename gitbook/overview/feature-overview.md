@@ -30,7 +30,7 @@
 
 ## Player customization
 
-- Cosmetics GUI (`/cosmetics`): armor trims (5 tiers + all patterns/materials), death effects (11+ effects), shield banner layouts (up to 6 layers), lobby movement cosmetics (wind charge, trident, spear)
+- Cosmetics GUI (`/cosmetics`): armor trims (5 tiers + all patterns/materials), death effects (11+ effects), shield banner layouts (up to 6 layers), lobby movement cosmetics (wind charge, trident and spear with left-click boost), optional lobby elytra with refilling off-hand rockets
 - Custom player kits via `/editor` — full inventory editor with armor, weapons, tools, bows, potions, shulker boxes
 - Kit sharing via codes (`/copykit <code>`)
 - Name formatting (`/nick`) with MiniMessage display name support
