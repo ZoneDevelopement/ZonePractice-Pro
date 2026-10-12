@@ -126,6 +126,7 @@ public class PatternSelectionGui extends GUI {
             return;
         }
 
+        profile.getCosmeticsData().setTrimPresetId(null);
         profile.getCosmeticsData().setPattern(tier, armorSlot, pattern);
         profile.save();
         update(true);

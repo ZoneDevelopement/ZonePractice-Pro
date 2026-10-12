@@ -120,6 +120,8 @@ public class ProfileFile extends ConfigFile {
                 "cosmetics.lobby-item",
                 profile.getCosmeticsData().getLobbyItemType().name());
         config.set("cosmetics.rockets-in-offhand", profile.getCosmeticsData().isRocketsInOffHand());
+        config.set("cosmetics.trim-preset", profile.getCosmeticsData().getTrimPresetId());
+        config.set("cosmetics.shield-preset", profile.getCosmeticsData().getShieldPresetId());
         config.set(
                 "cosmetics.shield.active-layout-index",
                 profile.getCosmeticsData().getActiveShieldLayoutIndex());
@@ -315,6 +317,8 @@ public class ProfileFile extends ConfigFile {
                             config.getString("cosmetics.lobby-item", CosmeticsData.LobbyItemType.NONE.name())
                                     .toUpperCase(Locale.ROOT)));
             profile.getCosmeticsData().setRocketsInOffHand(config.getBoolean("cosmetics.rockets-in-offhand", true));
+            profile.getCosmeticsData().setTrimPresetId(config.getString("cosmetics.trim-preset"));
+            profile.getCosmeticsData().setShieldPresetId(config.getString("cosmetics.shield-preset"));
 
             List<ShieldLayout> shieldLayouts = new ArrayList<>();
             for (String serializedLayout : config.getStringList("cosmetics.shield.layouts")) {

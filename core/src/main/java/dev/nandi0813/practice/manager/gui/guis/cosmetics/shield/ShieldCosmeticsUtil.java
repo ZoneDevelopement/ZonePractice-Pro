@@ -2,6 +2,8 @@ package dev.nandi0813.practice.manager.gui.guis.cosmetics.shield;
 
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.ShieldPreset;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import java.util.ArrayList;
 import org.bukkit.DyeColor;
@@ -29,7 +31,9 @@ public final class ShieldCosmeticsUtil {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null || profile.getCosmeticsData() == null) return;
 
-        ShieldLayout active = profile.getCosmeticsData().getActiveShieldLayout();
+        ShieldPreset preset = CosmeticPresetManager.getActiveShieldPreset(player, profile.getCosmeticsData());
+        ShieldLayout active =
+                preset != null ? preset.layout() : profile.getCosmeticsData().getActiveShieldLayout();
 
         for (ItemStack item : player.getInventory().getContents()) {
             if (item == null || item.getType() != Material.SHIELD) continue;

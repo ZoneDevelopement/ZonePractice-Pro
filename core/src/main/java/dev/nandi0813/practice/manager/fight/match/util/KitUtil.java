@@ -11,6 +11,8 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.TrimPreset;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
 import java.util.ArrayList;
@@ -148,7 +150,10 @@ public enum KitUtil {
 
         ArmorTrim targetTrim = null;
         ArmorTrimTier armorTier = getArmorTier(item.getType());
-        if (armorTier != null && CosmeticsPermissionManager.hasBasePermission(player, armorTier)) {
+        TrimPreset trimPreset = CosmeticPresetManager.getActiveTrimPreset(player, profile.getCosmeticsData());
+        if (trimPreset != null) {
+            if (armorTier != null) targetTrim = trimPreset.trims().get(slot);
+        } else if (armorTier != null && CosmeticsPermissionManager.hasBasePermission(player, armorTier)) {
             TrimPattern pattern = profile.getCosmeticsData().getPattern(armorTier, slot);
             TrimMaterial material = profile.getCosmeticsData().getMaterial(armorTier, slot);
             if (pattern != null

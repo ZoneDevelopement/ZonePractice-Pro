@@ -45,6 +45,7 @@ import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.*;
@@ -132,6 +133,7 @@ public final class ZonePractice extends JavaPlugin {
         DivisionManager.getInstance().getData();
         ArenaWorldUtil.createArenaWorld();
         CosmeticsPermissionManager.registerAllPermissions();
+        CosmeticPresetManager.load();
 
         ZonePracticeApiImpl.setup();
         StartUpUtil.loadStartUpProgressMap();

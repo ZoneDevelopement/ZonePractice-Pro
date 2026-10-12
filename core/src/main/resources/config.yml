@@ -1,4 +1,4 @@
-VERSION: 76
+VERSION: 77
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -746,6 +746,42 @@ PLAYER:
     FLYING: false
     WORLD-TIME: DAY # Options: SUNRISE, DAY, SUNSET, NIGHT
     PREFIX-VISIBILITY: PREFIX_AND_SUFFIX # Options: NONE, PREFIX, SUFFIX, PREFIX_AND_SUFFIX
+#
+# Pre-made cosmetics players can pick in /cosmetics. Selecting a preset overrides the player's own design.
+# Permissions: zpp.cosmetics.preset.trim.<id>, zpp.cosmetics.preset.shield.<id>, or zpp.cosmetics.preset.* (default: op).
+# Add your own entries; set ENABLED: false to hide a bundled one.
+COSMETICS-PRESETS:
+  ARMOR-TRIMS:
+    gilded:
+      ENABLED: true
+      NAME: "<gold>Gilded"
+      ICON: GOLDEN_CHESTPLATE
+      PATTERN: eye # applies to every piece; override per piece with HELMET/CHESTPLATE/LEGGINGS/BOOTS -> PATTERN/MATERIAL
+      MATERIAL: gold
+    frost:
+      ENABLED: true
+      NAME: "<aqua>Frost"
+      ICON: DIAMOND_CHESTPLATE
+      PATTERN: snout
+      MATERIAL: diamond
+      HELMET:
+        PATTERN: eye
+        MATERIAL: quartz
+  SHIELDS:
+    royal:
+      ENABLED: true
+      NAME: "<blue>Royal"
+      BASE-COLOR: BLUE
+      LAYERS: # COLOR:pattern, bottom to top (max 6)
+        - "YELLOW:border"
+        - "YELLOW:flower"
+    inferno:
+      ENABLED: true
+      NAME: "<red>Inferno"
+      BASE-COLOR: BLACK
+      LAYERS:
+        - "RED:gradient_up"
+        - "ORANGE:triangles_bottom"
 #
 # Division settings
 DIVISIONS:

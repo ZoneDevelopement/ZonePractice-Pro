@@ -130,6 +130,7 @@ public class MaterialSelectionGui extends GUI {
             return;
         }
 
+        profile.getCosmeticsData().setTrimPresetId(null);
         profile.getCosmeticsData().setMaterial(tier, armorSlot, material);
         profile.save();
         update(true);

@@ -222,6 +222,7 @@ public class ShieldEditorGui extends GUI {
                                     "GUIS.COSMETICS.SHIELD.EDITOR.UNAPPLIED-MESSAGE",
                                     "<gray>Shield cosmetic removed."));
         } else {
+            profile.getCosmeticsData().setShieldPresetId(null);
             profile.getCosmeticsData().setActiveShieldLayoutIndex(layoutIndex);
             ShieldCosmeticsUtil.applyShieldToPlayer(player);
             Common.sendMMMessage(

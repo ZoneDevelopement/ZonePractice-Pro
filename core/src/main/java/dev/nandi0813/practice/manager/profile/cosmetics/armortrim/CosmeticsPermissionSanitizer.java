@@ -4,6 +4,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.deatheffect.DeathEffect;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import java.util.EnumSet;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
@@ -102,6 +103,18 @@ public enum CosmeticsPermissionSanitizer {
                 profile.getCosmeticsData().setActiveShieldLayoutIndex(-1);
                 changed = true;
             }
+        }
+
+        if (profile.getCosmeticsData().getTrimPresetId() != null
+                && CosmeticPresetManager.getActiveTrimPreset(player, profile.getCosmeticsData()) == null) {
+            profile.getCosmeticsData().setTrimPresetId(null);
+            changed = true;
+        }
+
+        if (profile.getCosmeticsData().getShieldPresetId() != null
+                && CosmeticPresetManager.getActiveShieldPreset(player, profile.getCosmeticsData()) == null) {
+            profile.getCosmeticsData().setShieldPresetId(null);
+            changed = true;
         }
 
         if (changed) {

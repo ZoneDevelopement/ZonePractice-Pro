@@ -32,6 +32,8 @@ public class CosmeticsData {
     private DeathEffect deathEffect = DeathEffect.NONE;
     private LobbyItemType lobbyItemType = LobbyItemType.NONE;
     private boolean rocketsInOffHand = true;
+    private String trimPresetId;
+    private String shieldPresetId;
 
     private final List<ShieldLayout> shieldLayouts = new ArrayList<>();
     private int activeShieldLayoutIndex = -1;
