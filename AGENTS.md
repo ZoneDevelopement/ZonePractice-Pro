@@ -36,7 +36,7 @@ After the implementer reports, run `git diff` and the planned verification. For 
 2. Threading: Bukkit API off main thread; blocking DB/IO on main thread; tasks not cancelled on match end / disable.
 3. Leaks: Player/UUID maps not cleared on quit or match end; listeners not unregistered.
 4. Plan conformance: every step done, nothing extra.
-5. Config: yml key changes without `VERSION` bump; hardcoded player text; legacy `&` colors.
+5. Config & docs: yml key changes without `VERSION` bump; hardcoded player text; legacy `&` colors; user-visible changes (permissions, commands, config keys, placeholders, features) missing from `gitbook/`.
 6. Compat: APIs missing on 1.21.11 or 26.1.
 
 Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix loops, then report to the user.
@@ -88,6 +88,7 @@ Rules:
 
 - **Config versioning:** resource ymls are migrated by BoostedYAML using a top-level `VERSION` key (`util/SaveResource.java`). Adding, renaming, or removing a key requires bumping that file's `VERSION` by 1.
 - **Messages:** player-facing text belongs in `language.yml`, not hardcoded. Use MiniMessage/Adventure, not legacy `&` or `ChatColor`.
+- **User docs:** when a change adds, renames, or removes anything server owners see — permissions (`plugin.yml`), commands, config/language/sidebar keys, placeholders, or features — update the matching page in `gitbook/` in the same change (`informations/permissions.md`, `informations/commands.md`, `informations/configuration-files.md`, `extra/placeholder-api.md`, `overview/feature-overview.md`).
 - **Threading:** Bukkit/Paper API on the main thread only. DB (HikariCP/MariaDB) and file IO async. Cancel scheduler tasks on match end and plugin disable.
 - **Cleanup:** clear Player/UUID-keyed maps on quit and match end. Unregister temporary listeners.
 - **Compat:** do not use APIs missing on 1.21.11 or 26.1. Runtime support is checked by `VersionChecker`.
