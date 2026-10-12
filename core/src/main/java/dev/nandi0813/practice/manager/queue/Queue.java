@@ -24,6 +24,7 @@ import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.interfaces.Runnable;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.DeathProtection;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -31,8 +32,6 @@ import org.bukkit.EntityEffect;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-
-import java.util.*;
 
 public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue {
 
@@ -44,17 +43,23 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
     @Getter
     @Setter
     private Player player;
+
     @Getter
     private final Profile profile;
+
     @Getter
     private NormalLadder ladder;
+
     private final Set<NormalLadder> queuedLadders = new LinkedHashSet<>();
+
     @Getter
     @Setter
     private boolean ranked;
+
     @Getter
     @Setter
     private int range;
+
     @Getter
     private SearchRunnable searchRunnable;
 
@@ -138,16 +143,17 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         String ladderDisplay = this.ladder != null ? this.ladder.getDisplayName() : "Unknown";
 
         // Send the player a message that they have started queueing
-        Common.sendMMMessage(player, LanguageManager.getString("QUEUES.QUEUE-START")
-                .replace("%weightClass%", (ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName()))
-                .replace("%ladder%", ladderDisplay)
-        );
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("QUEUES.QUEUE-START")
+                        .replace(
+                                "%weightClass%",
+                                (ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName()))
+                        .replace("%ladder%", ladderDisplay));
 
         // Start the queue based on the queue type
-        if (this.ranked)
-            startRankedQueue();
-        else
-            startUnrankedQueue();
+        if (this.ranked) startRankedQueue();
+        else startUnrankedQueue();
     }
 
     public void startRankedQueue() {
@@ -236,14 +242,19 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
             }
         }
 
-        Duel duel = new Duel(matchedLadder, arena, Arrays.asList(player, queue.getPlayer()), ranked, matchedLadder.getRounds());
+        Duel duel = new Duel(
+                matchedLadder, arena, Arrays.asList(player, queue.getPlayer()), ranked, matchedLadder.getRounds());
+        duel.setQueuedMatch(true);
 
         if (matchFoundAnimation)
-            Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-                if (player.isOnline() && queue.getPlayer().isOnline()) duel.startMatch();
-            }, ConfigManager.getInt("MATCH-SETTINGS.MATCH-FOUND.ICON-ANIMATION-DELAY", 40));
-        else
-            duel.startMatch();
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                if (player.isOnline() && queue.getPlayer().isOnline()) duel.startMatch();
+                            },
+                            ConfigManager.getInt("MATCH-SETTINGS.MATCH-FOUND.ICON-ANIMATION-DELAY", 40));
+        else duel.startMatch();
     }
 
     public void startMatch(Queue queue) {
@@ -297,7 +308,10 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
             }
 
             this.removeLadder(normalLadder);
-            Common.sendMMMessage(player, LanguageManager.getString("QUEUES.LADDER-FROZEN").replace("%ladder%", normalLadder.getDisplayName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("QUEUES.LADDER-FROZEN")
+                            .replace("%ladder%", normalLadder.getDisplayName()));
         }
 
         if (queuedLadders.isEmpty()) {
@@ -313,7 +327,10 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         }
 
         if (seconds >= maxQueueTime) {
-            this.endQueue(false, LanguageManager.getString("QUEUES.NO-MATCH-IN-TIME").replace("%maxTime%", String.valueOf(maxQueueTime / 60)));
+            this.endQueue(
+                    false,
+                    LanguageManager.getString("QUEUES.NO-MATCH-IN-TIME")
+                            .replace("%maxTime%", String.valueOf(maxQueueTime / 60)));
             return;
         }
 
@@ -324,4 +341,8 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         return StringUtil.formatMillisecondsToMinutes(seconds * 1000L);
     }
 
+    @Override
+    public String getLadderName() {
+        return ladder != null ? ladder.getName() : null;
+    }
 }

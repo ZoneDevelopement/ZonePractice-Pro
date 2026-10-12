@@ -1,4 +1,4 @@
-VERSION: 74
+VERSION: 80
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -122,6 +122,7 @@ QUEUE:
             - "MLGRUSH"
             - "BRIDGES"
             - "BATTLERUSH"
+            - "CREEPER"
             - "BEDWARS"
             - "SKYWARS"
   RANKED:
@@ -208,6 +209,7 @@ QUEUE:
             - "MLGRUSH"
             - "BRIDGES"
             - "BATTLERUSH"
+            - "CREEPER"
             - "BEDWARS"
             - "SKYWARS"
 #
@@ -231,6 +233,7 @@ AUTO-SAVE:
 # Match settings
 MATCH-SETTINGS:
   SHOW-PLAYERS-IN-TAB: false # If true, all online players remain visible in the tab list even when their entities are hidden.
+  SHOW-PLAYERS-IN-LOBBY-TAB: false # Keep hidden players in the tab list for lobby players.
   SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
   TEAMS:
@@ -326,6 +329,8 @@ MATCH-SETTINGS:
       - "ABSORPTION::90::1"
       - "REGENERATION::20::2"
   REMOVE-EMPTY-BOTTLE: true # Removes empty potion bottles after the player use it.
+  SOUP:
+    HEAL: 6.5 # Health points restored by mushroom stew in matches, FFA, and events.
   DUEL:
     SWORD-TO-DUEL: true # When enabled, hitting a player with the unranked sword in the lobby sends a duel request.
     INVITATION-EXPIRY: 60 # After the seconds, the duel request will expire.
@@ -407,11 +412,6 @@ MATCH-SETTINGS:
         ENABLED: true
         EXP-BAR: true
         TIME: 5 # In sec.
-    AXE:
-      SHIELD-STUN:
-        ENABLED: true
-        DURATION-TICKS: 100
-        REQUIRE-AXE: true
   DISPLAY-ARROW-HIT-HEALTH: true # If true, the player will see the health of the player they hit.
 #
 # FFA settings
@@ -719,6 +719,14 @@ PLAYER:
     allow-block-break: false
     allow-block-place: false
     allow-lobby-interact: false
+  LOBBY-COSMETICS:
+    DEFAULT-LOBBY-COSMETIC: ELYTRA # Lobby cosmetic for players who never picked one: NONE, ELYTRA, WIND_CHARGE, TRIDENT or SPEAR
+    SLOTS: # Where each lobby cosmetic item goes: OFF_HAND or a hotbar slot 0-8 (first free slot if taken)
+      ROCKETS: OFF_HAND
+      WIND_CHARGE: OFF_HAND
+      TRIDENT: OFF_HAND
+      SPEAR: OFF_HAND
+    PLAYER-SWAP: false # Let players press F (swap hands) to move their lobby cosmetic item between the off hand and the hotbar
   NICKNAME:
     VALIDATION-PATTERN: "^[a-zA-Z0-9_]{3,16}$"
   LOBBY-NAMETAG:
@@ -755,13 +763,17 @@ DIVISIONS:
 CHAT:
   SERVER-CHAT-ENABLED: true
   ISOLATE-MATCH-CHAT: true # If true, active match/FFA players only see messages from fighters in their own ongoing fight.
+  SHOW-MATCH-CHAT-TO-SPECTATORS: true # If true, match spectators also see chat from the fighters they watch.
   PARTY-CHAT:
     ENABLED: true
-    SHORTCUT: "@" # Prefix a message with this symbol to send it to your party instead of the server, like @hello world. Set to "" or false to disable the shortcut, then only /party chat <message> works.
+    SHORTCUT: "@" # Prefix a message with this symbol to send it to your party once. Use /party chat to toggle party chat mode. Set to "" or false to disable the shortcut.
   STAFF-CHAT:
     ENABLED: true
     SHORTCUT: true # If true, you can use send message like #hello world instead of enabling staff chat each time.
   PRIVATE-CHAT-ENABLED: true # Private message system /message (/m) and /reply (/re, /r).
+
+UPDATE-CHECKER:
+  ENABLED: true # Checks for a newer plugin release on startup.
 
 DEBUG:
   ACTIONBAR:

@@ -31,4 +31,3 @@ public class WindChargeCooldownItem extends SettingItem {
         build(true);
     }
 }
-

@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.profile;
 
 import dev.nandi0813.practice.event.ProfileStatusChangeEvent;
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.util.CustomKit;
 import dev.nandi0813.practice.manager.gui.guis.customladder.PlayerCustomKitSelector;
@@ -18,6 +19,7 @@ import dev.nandi0813.practice.manager.profile.group.GroupManager;
 import dev.nandi0813.practice.manager.profile.statistics.ProfileStat;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.actionbar.ActionBar;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
@@ -25,8 +27,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 @Getter
 @Setter
@@ -53,6 +53,7 @@ public class Profile {
     private ProfileStatus status;
     private boolean spectatorMode;
     private boolean party;
+    private boolean partyChat;
     private boolean hideSpectators;
 
     // Staff state
@@ -153,8 +154,8 @@ public class Profile {
         if (!file.getConfig().isConfigurationSection("player-custom-kit")) return;
 
         customLadders.clear();
-        for (String key : Objects.requireNonNull(
-                file.getConfig().getConfigurationSection("player-custom-kit")).getKeys(false)) {
+        for (String key : Objects.requireNonNull(file.getConfig().getConfigurationSection("player-custom-kit"))
+                .getKeys(false)) {
             if (!tryLoadCustomLadder(key)) break;
         }
 
@@ -207,7 +208,8 @@ public class Profile {
 
         Group newGroup = GroupManager.getInstance().getGroup(online);
         if (newGroup == null) {
-            Common.sendConsoleMMMessage("<red>Warning: Could not determine group for " + online.getName() + ". Assigning default (lowest weighted) group to them.");
+            Common.sendConsoleMMMessage("<red>Warning: Could not determine group for " + online.getName()
+                    + ". Assigning default (lowest weighted) group to them.");
             return;
         }
 
@@ -216,7 +218,8 @@ public class Profile {
         try {
             setGroup(newGroup);
         } catch (Exception e) {
-            Common.sendConsoleMMMessage("<red>Failed to set group for " + online.getName() + "! Error: " + e.getMessage());
+            Common.sendConsoleMMMessage(
+                    "<red>Failed to set group for " + online.getName() + "! Error: " + e.getMessage());
         }
     }
 
@@ -258,7 +261,8 @@ public class Profile {
 
     private void syncCustomLadderCount() {
         while (customLadders.size() < group.getCustomKitLimit()) {
-            customLadders.add(new CustomLadder(this, "player-custom-kit." + customLadders.size(), customLadders.size() + 1));
+            customLadders.add(
+                    new CustomLadder(this, "player-custom-kit." + customLadders.size(), customLadders.size() + 1));
         }
         while (customLadders.size() > group.getCustomKitLimit()) {
             customLadders.removeLast();
@@ -284,8 +288,7 @@ public class Profile {
     // Setters with side effects
 
     public void setSelectedCustomLadder(CustomLadder customLadder) {
-        if (customLadder == null)
-            throw new IllegalArgumentException("Custom ladder cannot be null.");
+        if (customLadder == null) throw new IllegalArgumentException("Custom ladder cannot be null.");
         if (!customLadders.contains(customLadder))
             throw new IllegalArgumentException("Custom ladder not found in profile.");
 
@@ -297,13 +300,15 @@ public class Profile {
         this.status = status;
 
         Bukkit.getPluginManager().callEvent(new ProfileStatusChangeEvent(this, previous, status));
+        ApiEventUtil.callPlayerStateChange(this, previous, status);
 
         invalidateRematchIfLeftLobby(previous, status);
     }
 
     private void invalidateRematchIfLeftLobby(ProfileStatus previous, ProfileStatus status) {
         boolean wasIdle = previous == ProfileStatus.LOBBY || previous == ProfileStatus.SPECTATE;
-        boolean isActive = status != ProfileStatus.LOBBY && status != ProfileStatus.SPECTATE && status != ProfileStatus.OFFLINE;
+        boolean isActive =
+                status != ProfileStatus.LOBBY && status != ProfileStatus.SPECTATE && status != ProfileStatus.OFFLINE;
 
         if (!wasIdle || !isActive) return;
 

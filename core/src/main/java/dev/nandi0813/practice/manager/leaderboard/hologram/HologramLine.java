@@ -24,6 +24,7 @@ public class HologramLine {
 
     @Setter
     private TextDisplay entity;
+
     private Location location;
     private String text = "";
     private boolean spawned;
@@ -95,7 +96,7 @@ public class HologramLine {
 
         // Auto-respawn if entity was killed externally
         if (spawned && location != null && location.getWorld() != null) {
-                this.entity = TextDisplayFactory.create(location, newText);
+            this.entity = TextDisplayFactory.create(location, newText);
         }
     }
 

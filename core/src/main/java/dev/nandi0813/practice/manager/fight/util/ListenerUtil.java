@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.fight.util;
 
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -8,11 +10,8 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
-
 public final class ListenerUtil {
-    private ListenerUtil() {
-    }
+    private ListenerUtil() {}
 
     /**
      * If the block was placed during the fight, cancels the event when the
@@ -30,18 +29,15 @@ public final class ListenerUtil {
     }
 
     public static boolean cancelEvent(Match match, Player player) {
-        if (match.getCurrentStat(player).isSet())
-            return true;
+        if (match.getCurrentStat(player).isSet()) return true;
 
         return !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE);
     }
 
-
     public static int getCalculatedBuildLimit(BasicArena arena) {
         int buildLimit;
 
-        if (arena.isBuildMax())
-            buildLimit = arena.getBuildMaxValue();
+        if (arena.isBuildMax()) buildLimit = arena.getBuildMaxValue();
         else {
             if (arena instanceof FFAArena) {
                 buildLimit = arena.getFfaPositions().getFirst().getBlockY() + arena.getBuildMaxValue();
@@ -56,5 +52,4 @@ public final class ListenerUtil {
     public static boolean checkMetaData(Object metadataValue) {
         return metadataValue == null;
     }
-
 }

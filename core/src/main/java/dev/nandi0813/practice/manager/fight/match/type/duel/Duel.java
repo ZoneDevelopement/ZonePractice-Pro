@@ -24,17 +24,22 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
+import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.*;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 @Getter
 public class Duel extends Match implements Team {
 
     private final boolean ranked;
+
+    @Getter
+    @Setter
+    private boolean queuedMatch;
 
     private final Player player1;
     private final Player player2;
@@ -43,6 +48,7 @@ public class Duel extends Match implements Team {
 
     @Getter
     private Player matchWinner;
+
     @Getter
     private Player loser;
 
@@ -73,33 +79,64 @@ public class Duel extends Match implements Team {
             if (ranked && ladder instanceof NormalLadder normalLadder) {
 
                 for (String line : LanguageManager.getList("MATCH.DUEL.MATCH-START-RANKED")) {
-                    this.sendMessage(line
-                                    .replace("%matchTypeName%", MatchType.DUEL.getName(true))
-                                    .replace("%weightClassName%", WeightClass.RANKED.getMMName())
-                                    .replace("%ladder%", ladder.getDisplayName())
-                                    .replace("%arena%", arena.getDisplayName())
-                                    .replace("%rounds%", String.valueOf(this.winsNeeded))
-                                    .replace("%player1%", player1.getName())
-                                    .replace("%player2%", player2.getName())
-                                    .replace("%player1elo%", String.valueOf(playerProfiles.get(player1).getStats().getLadderStat(normalLadder).getElo()))
-                                    .replace("%player1win%", String.valueOf(playerProfiles.get(player1).getStats().getLadderStat(normalLadder).getRankedWins()))
-                                    .replace("%player2elo%", String.valueOf(playerProfiles.get(player2).getStats().getLadderStat(normalLadder).getElo()))
-                                    .replace("%player2win%", String.valueOf(playerProfiles.get(player2).getStats().getLadderStat(normalLadder).getRankedWins()))
-                            , false);
+                    this.sendStartMessage(line.replace("%matchTypeName%", MatchType.DUEL.getName(true))
+                            .replace("%weightClassName%", WeightClass.RANKED.getMMName())
+                            .replace("%ladder%", ladder.getDisplayName())
+                            .replace("%arena%", arena.getDisplayName())
+                            .replace("%rounds%", String.valueOf(this.winsNeeded))
+                            .replace("%player1%", player1.getName())
+                            .replace("%player2%", player2.getName())
+                            .replace(
+                                    "%player1elo%",
+                                    String.valueOf(playerProfiles
+                                            .get(player1)
+                                            .getStats()
+                                            .getLadderStat(normalLadder)
+                                            .getElo()))
+                            .replace(
+                                    "%player1win%",
+                                    String.valueOf(playerProfiles
+                                            .get(player1)
+                                            .getStats()
+                                            .getLadderStat(normalLadder)
+                                            .getRankedWins()))
+                            .replace(
+                                    "%player2elo%",
+                                    String.valueOf(playerProfiles
+                                            .get(player2)
+                                            .getStats()
+                                            .getLadderStat(normalLadder)
+                                            .getElo()))
+                            .replace(
+                                    "%player2win%",
+                                    String.valueOf(playerProfiles
+                                            .get(player2)
+                                            .getStats()
+                                            .getLadderStat(normalLadder)
+                                            .getRankedWins())));
                 }
             } else {
                 for (String line : LanguageManager.getList("MATCH.DUEL.MATCH-START-UNRANKED")) {
-                    this.sendMessage(line
-                            .replace("%matchTypeName%", MatchType.DUEL.getName(true))
+                    this.sendStartMessage(line.replace("%matchTypeName%", MatchType.DUEL.getName(true))
                             .replace("%weightClassName%", WeightClass.UNRANKED.getMMName())
                             .replace("%ladder%", ladder.getDisplayName())
                             .replace("%arena%", arena.getDisplayName())
-                            .replace("%rounds%", String.valueOf(this.winsNeeded)), false);
+                            .replace("%rounds%", String.valueOf(this.winsNeeded)));
                 }
             }
         }
 
         round.startRound();
+    }
+
+    private void sendStartMessage(String line) {
+        for (Player player : players) {
+            Player enemy = getOppositePlayer(player);
+            Common.sendMMMessage(
+                    player,
+                    line.replace("%your_player_head%", "<head:" + player.getName() + ">")
+                            .replace("%enemy_player_head%", enemy != null ? "<head:" + enemy.getName() + ">" : ""));
+        }
     }
 
     @Override
@@ -113,18 +150,15 @@ public class Duel extends Match implements Team {
         int wonRounds = 0;
         for (Round round : this.rounds.values()) {
             Player winner = ((DuelRound) round).getRoundWinner();
-            if (winner != null && winner.getUniqueId().equals(playerUuid))
-                wonRounds++;
+            if (winner != null && winner.getUniqueId().equals(playerUuid)) wonRounds++;
         }
         return wonRounds;
     }
 
     @Override
     public void teleportPlayer(Player player) {
-        if (player.equals(player1))
-            player.teleport(arena.getPosition1());
-        else
-            player.teleport(arena.getPosition2());
+        if (player.equals(player1)) player.teleport(arena.getPosition1());
+        else player.teleport(arena.getPosition2());
     }
 
     @Override
@@ -141,7 +175,9 @@ public class Duel extends Match implements Team {
                 // Ladder supports respawning - create temp kill
                 asRespawnableLadder().ifPresent(respawnableLadder -> {
                     new TempKillPlayer(round, player, respawnableLadder.getRespawnTime());
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_TEMP_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_TEMP_DEATH)
+                            .play(this.getPeople());
                 });
                 dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                 PlayerUtil.healToMaxHealth(player);
@@ -155,7 +191,9 @@ public class Duel extends Match implements Team {
                         this.teleportPlayer(player);
                     }
                     endRound = true;
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_DEATH)
+                            .play(this.getPeople());
                     dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                     PlayerUtil.healToMaxHealth(player);
                 } else if (isScoringLadder()) {
@@ -166,10 +204,13 @@ public class Duel extends Match implements Team {
                     this.getCurrentStat(player).end(true);
                     PlayerUtil.setFightPlayer(player, ladder);
                     if (ladder.isDropInventory())
-                        addEntityChange(dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
+                        addEntityChange(
+                                dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
                     dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                     PlayerUtil.healToMaxHealth(player);
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_DEATH)
+                            .play(this.getPeople());
                     endRound = true;
                 }
                 break;
@@ -191,7 +232,7 @@ public class Duel extends Match implements Team {
 
         players.remove(player);
         matchPlayers.remove(player);
-        MatchManager.getInstance().getPlayerMatches().remove(player);
+        MatchManager.getInstance().getPlayerMatches().remove(player, this);
 
         // Only process quit logic if the match hasn't ended yet
         // When match status is END or OVER, players are being removed as part of cleanup
@@ -199,9 +240,8 @@ public class Duel extends Match implements Team {
             this.getCurrentStat(player).end(true);
 
             this.sendMessage(
-                    TeamUtil.replaceTeamNames(LanguageManager.getString("MATCH.DUEL.PLAYER-LEFT"),
-                            player,
-                            this.getTeam(player)),
+                    TeamUtil.replaceTeamNames(
+                            LanguageManager.getString("MATCH.DUEL.PLAYER-LEFT"), player, this.getTeam(player)),
                     true);
 
             DuelRound duelRound = this.getCurrentRound();
@@ -214,14 +254,11 @@ public class Duel extends Match implements Team {
         if (ZonePractice.getInstance().isEnabled()) {
             // Remove 1 from the player's left matches
             Profile profile = ProfileManager.getInstance().getProfile(player);
-            if (ranked)
-                profile.setRankedLeft(profile.getRankedLeft() - 1);
-            else
-                profile.setUnrankedLeft(profile.getUnrankedLeft() - 1);
+            if (ranked) profile.setRankedLeft(profile.getRankedLeft() - 1);
+            else profile.setUnrankedLeft(profile.getUnrankedLeft() - 1);
 
             // Set the player inventory to lobby inventory
-            if (player.isOnline())
-                InventoryManager.getInstance().setLobbyInventory(player, true);
+            if (player.isOnline()) InventoryManager.getInstance().setLobbyInventory(player, true);
 
             // Auto-queue: re-queue the player into the same ladder + weight class if enabled.
             scheduleAutoQueue(player, this.ranked, this.ladder);
@@ -236,23 +273,27 @@ public class Duel extends Match implements Team {
      */
     private void scheduleAutoQueue(Player player, boolean ranked, Ladder ladder) {
         if (!ZonePractice.getInstance().isEnabled()) return;
+        if (!this.queuedMatch) return;
         if (!(ladder instanceof NormalLadder normalLadder)) return;
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            boolean masterEnabled = ConfigManager.getBoolean("MATCH-SETTINGS.AUTO-QUEUE.ENABLED");
-            Profile profile = ProfileManager.getInstance().getProfile(player);
-            if (profile == null) return;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            boolean masterEnabled = ConfigManager.getBoolean("MATCH-SETTINGS.AUTO-QUEUE.ENABLED");
+                            Profile profile = ProfileManager.getInstance().getProfile(player);
+                            if (profile == null) return;
 
-            boolean online = player.isOnline();
-            boolean inLobby = profile.getStatus() == ProfileStatus.LOBBY;
+                            boolean online = player.isOnline();
+                            boolean inLobby = profile.getStatus() == ProfileStatus.LOBBY;
 
-            if (!shouldAutoQueue(masterEnabled, profile.isAutoQueue(), online, inLobby)) return;
+                            if (!shouldAutoQueue(
+                                    masterEnabled, profile.isAutoQueue(), this.queuedMatch, online, inLobby)) return;
 
-            if (ranked)
-                QueueManager.getInstance().createRankedQueue(player, normalLadder);
-            else
-                QueueManager.getInstance().createUnrankedQueue(player, normalLadder);
-        }, 5L);
+                            if (ranked) QueueManager.getInstance().createRankedQueue(player, normalLadder);
+                            else QueueManager.getInstance().createUnrankedQueue(player, normalLadder);
+                        },
+                        5L);
     }
 
     /**
@@ -260,14 +301,14 @@ public class Duel extends Match implements Team {
      *
      * @return true only when all conditions hold.
      */
-    static boolean shouldAutoQueue(boolean masterEnabled, boolean playerAutoQueue, boolean online, boolean inLobby) {
-        return masterEnabled && playerAutoQueue && online && inLobby;
+    static boolean shouldAutoQueue(
+            boolean masterEnabled, boolean playerAutoQueue, boolean queuedMatch, boolean online, boolean inLobby) {
+        return masterEnabled && playerAutoQueue && queuedMatch && online && inLobby;
     }
 
     @Override
     public boolean isEndMatch() {
-        if (this.getStatus().equals(MatchStatus.END))
-            return true;
+        if (this.getStatus().equals(MatchStatus.END)) return true;
 
         if (this.players.size() == 1) {
             if (status.equals(MatchStatus.START)) {
@@ -292,17 +333,12 @@ public class Duel extends Match implements Team {
 
     @Override
     public TeamEnum getTeam(Player player) {
-        if (player.equals(player1))
-            return TeamEnum.TEAM1;
-        else
-            return TeamEnum.TEAM2;
+        if (player.equals(player1)) return TeamEnum.TEAM1;
+        else return TeamEnum.TEAM2;
     }
 
     public Player getOppositePlayer(Player player) {
-        if (player1 == player)
-            return player2;
-        else
-            return player1;
+        if (player1 == player) return player2;
+        else return player1;
     }
-
 }

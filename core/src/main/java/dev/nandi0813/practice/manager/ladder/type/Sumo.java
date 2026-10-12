@@ -69,5 +69,4 @@ public class Sumo extends NormalLadder implements LadderHandle {
         e.setDamage(0);
         dev.nandi0813.practice.util.playerutil.PlayerUtil.healToMaxHealth(player);
     }
-
 }

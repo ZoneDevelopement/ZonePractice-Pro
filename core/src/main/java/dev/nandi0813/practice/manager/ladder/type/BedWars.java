@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.ladder.type;
 
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
@@ -19,8 +21,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.jetbrains.annotations.NotNull;
-
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 public class BedWars extends BedFight implements LadderHandle {
 
@@ -62,7 +62,8 @@ public class BedWars extends BedFight implements LadderHandle {
             BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
             match.addBlockChange(new ChangedBlock(e));
 
-            Block underBlock = e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
+            Block underBlock =
+                    e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
             if (ArenaUtil.turnsToDirt(underBlock))
                 match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
         }
@@ -79,5 +80,4 @@ public class BedWars extends BedFight implements LadderHandle {
             e.setCancelled(true);
         }
     }
-
 }

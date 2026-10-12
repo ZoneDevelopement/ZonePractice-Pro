@@ -3,14 +3,13 @@ package dev.nandi0813.practice.manager.ladder.settings;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.ladder.settings.handlers.*;
-import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
-
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 
 /**
  * Central registry for all setting handlers.
@@ -86,13 +85,12 @@ public enum SettingHandlerRegistry {
                 try {
                     handler.handleEvent(event, match, player);
                 } catch (Exception e) {
-                    LOGGER.severe("Error handling event " + event.getEventName() +
-                            " with handler " + handler.getClass().getSimpleName() + ": " + e.getMessage());
+                    LOGGER.severe("Error handling event " + event.getEventName() + " with handler "
+                            + handler.getClass().getSimpleName() + ": " + e.getMessage());
                     e.printStackTrace();
                 }
             }
         }
-
     }
 
     /**
@@ -116,5 +114,4 @@ public enum SettingHandlerRegistry {
     public static Map<SettingType, SettingHandler<?>> getAllHandlers() {
         return new EnumMap<>(HANDLERS);
     }
-
 }

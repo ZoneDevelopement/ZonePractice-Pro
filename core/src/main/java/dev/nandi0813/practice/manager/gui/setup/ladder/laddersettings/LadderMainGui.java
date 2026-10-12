@@ -23,18 +23,29 @@ import org.bukkit.inventory.ItemStack;
 @Getter
 public class LadderMainGui extends GUI {
 
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.BACK-TO").get();
-    private static final ItemStack DELETE_ITEM = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.DELETE").get();
-    private static final ItemStack DESTROYABLE_BLOCK_ITEM = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.DESTROYABLE-BLOCKS").get();
-    private static final ItemStack INVENTORY_ITEM = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.INVENTORY").get();
-    private static final ItemStack SETTINGS_ITEM = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.SETTINGS").get();
-    private static final ItemStack MATCH_TYPE_ITEM = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.MATCH-TYPE").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.BACK-TO").get();
+    private static final ItemStack DELETE_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.DELETE").get();
+    private static final ItemStack DESTROYABLE_BLOCK_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.DESTROYABLE-BLOCKS")
+            .get();
+    private static final ItemStack INVENTORY_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.INVENTORY").get();
+    private static final ItemStack SETTINGS_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.SETTINGS").get();
+    private static final ItemStack MATCH_TYPE_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.MATCH-TYPE").get();
 
     private final NormalLadder ladder;
 
     public LadderMainGui(NormalLadder ladder) {
         super(GUIType.Ladder_Main);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MAIN.TITLE").replace("%ladder%", ladder.getName()), 4));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MAIN.TITLE").replace("%ladder%", ladder.getName()),
+                        4));
 
         this.ladder = ladder;
 
@@ -49,11 +60,9 @@ public class LadderMainGui extends GUI {
         inventory.setItem(27, BACK_TO_ITEM);
         inventory.setItem(35, DELETE_ITEM);
 
-        for (int i : new int[]{28, 29, 30, 31, 32, 33})
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {28, 29, 30, 31, 32, 33}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-        if (ladder.isBuild())
-            inventory.setItem(13, DESTROYABLE_BLOCK_ITEM);
+        if (ladder.isBuild()) inventory.setItem(13, DESTROYABLE_BLOCK_ITEM);
         inventory.setItem(14, INVENTORY_ITEM);
         inventory.setItem(15, SETTINGS_ITEM);
         inventory.setItem(16, MATCH_TYPE_ITEM);
@@ -88,7 +97,8 @@ public class LadderMainGui extends GUI {
             case 27:
                 GUI summaryGui = GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary);
                 if (summaryGui instanceof LadderSummaryGui ladderSummaryGui) {
-                    ladderSummaryGui.open(player, ladderSummaryGui.getBackToPage().getOrDefault(player, 1));
+                    ladderSummaryGui.open(
+                            player, ladderSummaryGui.getBackToPage().getOrDefault(player, 1));
                     ladderSummaryGui.getBackToPage().remove(player);
                 } else {
                     summaryGui.open(player);
@@ -103,16 +113,32 @@ public class LadderMainGui extends GUI {
                 break;
             case 13:
                 if (ladder.isBuild())
-                    LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_DestroyableBlock).open(player);
+                    LadderSetupManager.getInstance()
+                            .getLadderSetupGUIs()
+                            .get(ladder)
+                            .get(GUIType.Ladder_DestroyableBlock)
+                            .open(player);
                 break;
             case 14:
-                LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Inventory).open(player);
+                LadderSetupManager.getInstance()
+                        .getLadderSetupGUIs()
+                        .get(ladder)
+                        .get(GUIType.Ladder_Inventory)
+                        .open(player);
                 break;
             case 15:
-                LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Settings).open(player);
+                LadderSetupManager.getInstance()
+                        .getLadderSetupGUIs()
+                        .get(ladder)
+                        .get(GUIType.Ladder_Settings)
+                        .open(player);
                 break;
             case 16:
-                LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_MatchType).open(player);
+                LadderSetupManager.getInstance()
+                        .getLadderSetupGUIs()
+                        .get(ladder)
+                        .get(GUIType.Ladder_MatchType)
+                        .open(player);
                 break;
             case 34:
                 player.performCommand("ladder freeze " + ladder.getName());
@@ -123,7 +149,11 @@ public class LadderMainGui extends GUI {
                     return;
                 }
 
-                openConfirmGUI(player, ConfirmGuiType.LADDER_DELETE, GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary), this);
+                openConfirmGUI(
+                        player,
+                        ConfirmGuiType.LADDER_DELETE,
+                        GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary),
+                        this);
                 break;
         }
     }
@@ -142,16 +172,20 @@ public class LadderMainGui extends GUI {
 
     private static ItemStack getStatusItem(Ladder ladder) {
         if (ladder.isEnabled())
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.STATUS.ENABLED").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.STATUS.ENABLED")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.STATUS.DISABLED").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.STATUS.DISABLED")
+                    .get();
     }
 
     private static ItemStack getFreezeItem(boolean isFrozen) {
         if (isFrozen)
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.FREEZE.FROZEN").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.FREEZE.FROZEN")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.FREEZE.NOT-FROZEN").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MAIN.ICONS.FREEZE.NOT-FROZEN")
+                    .get();
     }
 
     @Override
@@ -164,7 +198,8 @@ public class LadderMainGui extends GUI {
                 player.performCommand("ladder delete " + ladder.getName());
                 GUI summaryGui = GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary);
                 if (summaryGui instanceof LadderSummaryGui ladderSummaryGui) {
-                    ladderSummaryGui.open(player, ladderSummaryGui.getBackToPage().getOrDefault(player, 1));
+                    ladderSummaryGui.open(
+                            player, ladderSummaryGui.getBackToPage().getOrDefault(player, 1));
                     ladderSummaryGui.getBackToPage().remove(player);
                 } else {
                     summaryGui.open(player);
@@ -172,5 +207,4 @@ public class LadderMainGui extends GUI {
                 break;
         }
     }
-
 }

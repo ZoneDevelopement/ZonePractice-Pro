@@ -7,6 +7,9 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -16,10 +19,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 
 public class AmountChangeGUI extends GUI {
 
@@ -74,9 +73,8 @@ public class AmountChangeGUI extends GUI {
             case 18:
                 new AnvilGUI.Builder()
                         .plugin(ZonePractice.getInstance())
-                        .onClose(stateSnapshot ->
-                                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                                        backTo.open(player), 2L))
+                        .onClose(stateSnapshot -> Bukkit.getScheduler()
+                                .runTaskLater(ZonePractice.getInstance(), () -> backTo.open(player), 2L))
                         .onClick((anvilSlot, stateSnapshot) -> {
                             if (anvilSlot != AnvilGUI.Slot.OUTPUT) {
                                 return Collections.emptyList();
@@ -84,8 +82,7 @@ public class AmountChangeGUI extends GUI {
 
                             try {
                                 String text = stateSnapshot.getText();
-                                if (text.startsWith("#"))
-                                    text = text.replaceFirst("#", "");
+                                if (text.startsWith("#")) text = text.replaceFirst("#", "");
 
                                 int number = Integer.parseInt(text);
                                 if (number < 1) {
@@ -120,15 +117,19 @@ public class AmountChangeGUI extends GUI {
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (player.getOpenInventory() != null && player.getOpenInventory().getType().equals(InventoryType.ANVIL)) {
-                return;
-            } else if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                return;
-            }
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (player.getOpenInventory() != null
+                                    && player.getOpenInventory().getType().equals(InventoryType.ANVIL)) {
+                                return;
+                            } else if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
+                                return;
+                            }
 
-            backTo.open(player);
-        }, 5L);
+                            backTo.open(player);
+                        },
+                        5L);
     }
-
 }

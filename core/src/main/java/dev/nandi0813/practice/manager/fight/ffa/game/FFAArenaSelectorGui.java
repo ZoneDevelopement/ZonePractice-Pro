@@ -13,21 +13,23 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 public class FFAArenaSelectorGui extends GUI {
 
-    private static final String BUILD_ON = GUIFile.getString("GUIS.FFA.ARENA-SELECTOR.ICONS.ARENA.BUILD-STATUS.ENABLED");
-    private static final String BUILD_OFF = GUIFile.getString("GUIS.FFA.ARENA-SELECTOR.ICONS.ARENA.BUILD-STATUS.DISABLED");
+    private static final String BUILD_ON =
+            GUIFile.getString("GUIS.FFA.ARENA-SELECTOR.ICONS.ARENA.BUILD-STATUS.ENABLED");
+    private static final String BUILD_OFF =
+            GUIFile.getString("GUIS.FFA.ARENA-SELECTOR.ICONS.ARENA.BUILD-STATUS.DISABLED");
     private static final GUIItem ARENA_ITEM = GUIFile.getGuiItem("GUIS.FFA.ARENA-SELECTOR.ICONS.ARENA");
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.FFA.ARENA-SELECTOR.ICONS.FILLER").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.FFA.ARENA-SELECTOR.ICONS.FILLER").get();
 
     private final Map<Integer, FFAArena> arenaSlots = new HashMap<>();
 
@@ -50,20 +52,25 @@ public class FFAArenaSelectorGui extends GUI {
         arenaSlots.clear();
 
         List<FFAArena> openArenas = ArenaManager.getInstance().getFFAArenas().stream()
-                .filter(arena -> arena.isEnabled() && arena.getFfa() != null && arena.getFfa().isOpen())
+                .filter(arena -> arena.isEnabled()
+                        && arena.getFfa() != null
+                        && arena.getFfa().isOpen())
                 .toList();
 
         for (FFAArena arena : openArenas) {
             FFA ffa = arena.getFfa();
 
-            GUIItem guiItem = ARENA_ITEM.cloneItem()
+            GUIItem guiItem = ARENA_ITEM
+                    .cloneItem()
                     .replace("%arena%", arena.getDisplayName())
                     .replace("%players%", String.valueOf(ffa.getPlayers().size()))
                     .replace("%build_status%", arena.isBuild() ? BUILD_ON : BUILD_OFF)
                     .replace("%rekit_after_kill%", arena.isReKitAfterKill() ? BUILD_ON : BUILD_OFF)
                     .replace("%health_reset_on_kill%", arena.isHealthResetOnKill() ? BUILD_ON : BUILD_OFF)
                     .replace("%lobby_after_death%", arena.isLobbyAfterDeath() ? BUILD_ON : BUILD_OFF)
-                    .replace("%ladders%", String.valueOf(arena.getAssignedLadders().size()));
+                    .replace(
+                            "%ladders%",
+                            String.valueOf(arena.getAssignedLadders().size()));
 
             if (arena.getIcon() != null) {
                 guiItem.setBaseItem(arena.getIcon());
@@ -105,7 +112,10 @@ public class FFAArenaSelectorGui extends GUI {
 
         FFA ffa = arena.getFfa();
         if (ffa == null || !ffa.isOpen()) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.JOIN.ARENA-CLOSED").replace("%arena%", arena.getDisplayName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("FFA.COMMAND.JOIN.ARENA-CLOSED")
+                            .replace("%arena%", arena.getDisplayName()));
             player.closeInventory();
             return;
         }
@@ -121,6 +131,4 @@ public class FFAArenaSelectorGui extends GUI {
             ffa.getLadderSelectorGui().open(player);
         }
     }
-
 }
-

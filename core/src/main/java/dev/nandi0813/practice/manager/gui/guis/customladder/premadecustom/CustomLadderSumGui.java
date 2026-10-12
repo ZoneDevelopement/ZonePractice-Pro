@@ -33,10 +33,13 @@ public class CustomLadderSumGui extends GUI {
 
         this.profile = profile;
         this.ladder = ladder;
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.KIT-SELECTOR.TITLE")
-                        .replace("%ladder%", ladder.getDisplayName())
-                        .replace("%ladderOriginal%", ladder.getName())
-                , 4));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.KIT-EDITOR.KIT-SELECTOR.TITLE")
+                                .replace("%ladder%", ladder.getDisplayName())
+                                .replace("%ladderOriginal%", ladder.getName()),
+                        4));
 
         build();
     }
@@ -55,28 +58,46 @@ public class CustomLadderSumGui extends GUI {
             if (profile.getAllowedCustomKits() >= kit) {
                 GUIItem fillerItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.FILLER-ITEM-2");
 
-                if (profile.getUnrankedCustomKits().get(ladder) != null && profile.getUnrankedCustomKits().get(ladder).get(kit) != null) {
-                    inventory.setItem((kit - 1) * 2 + 1, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.EXISTING-KIT").replace("%kit%", String.valueOf(kit)).get());
-                    inventory.setItem((kit - 1) * 2 + 1 + 9 * 2, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.EDIT-KIT").get());
-                    inventory.setItem((kit - 1) * 2 + 1 + 9 * 3, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.DELETE-KIT").get());
+                if (profile.getUnrankedCustomKits().get(ladder) != null
+                        && profile.getUnrankedCustomKits().get(ladder).get(kit) != null) {
+                    inventory.setItem(
+                            (kit - 1) * 2 + 1,
+                            GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.EXISTING-KIT")
+                                    .replace("%kit%", String.valueOf(kit))
+                                    .get());
+                    inventory.setItem(
+                            (kit - 1) * 2 + 1 + 9 * 2,
+                            GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.EDIT-KIT")
+                                    .get());
+                    inventory.setItem(
+                            (kit - 1) * 2 + 1 + 9 * 3,
+                            GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.DELETE-KIT")
+                                    .get());
 
                     inventory.setItem((kit - 1) * 2 + 1 + 9, fillerItem.get());
                 } else {
-                    inventory.setItem((kit - 1) * 2 + 1, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.CREATE-KIT").get());
-                    for (int i = 1; i <= 3; i++)
-                        inventory.setItem((kit - 1) * 2 + 1 + 9 * i, fillerItem.get());
+                    inventory.setItem(
+                            (kit - 1) * 2 + 1,
+                            GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.CREATE-KIT")
+                                    .get());
+                    for (int i = 1; i <= 3; i++) inventory.setItem((kit - 1) * 2 + 1 + 9 * i, fillerItem.get());
                 }
             } else {
-                inventory.setItem((kit - 1) * 2 + 1, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.NO-PERMISSION").get());
+                inventory.setItem(
+                        (kit - 1) * 2 + 1,
+                        GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.NO-PERMISSION")
+                                .get());
                 for (int i = 1; i <= 3; i++)
-                    inventory.setItem((kit - 1) * 2 + 1 + 9 * i, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.FILLER-ITEM-1").get());
+                    inventory.setItem(
+                            (kit - 1) * 2 + 1 + 9 * i,
+                            GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.FILLER-ITEM-1")
+                                    .get());
             }
         }
 
         // Set filler items between kits
         for (int i = 0; i < inventory.getSize(); i++) {
-            if (inventory.getItem(i) == null)
-                inventory.setItem(i, GUIManager.getFILLER_ITEM());
+            if (inventory.getItem(i) == null) inventory.setItem(i, GUIManager.getFILLER_ITEM());
         }
 
         updatePlayers();
@@ -94,8 +115,13 @@ public class CustomLadderSumGui extends GUI {
 
         if (inventory.getSize() > slot && item != null) {
             if (!ladder.isEnabled() || !ladder.isEditable() || ladder.isFrozen()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.KIT-EDITOR.KIT-SELECTOR.NOT-AVAILABLE").replace("%ladder%", ladder.getDisplayName()));
-                GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).open(player);
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("LADDER.KIT-EDITOR.KIT-SELECTOR.NOT-AVAILABLE")
+                                .replace("%ladder%", ladder.getDisplayName()));
+                GUIManager.getInstance()
+                        .searchGUI(GUIType.CustomLadder_Selector)
+                        .open(player);
                 return;
             }
 
@@ -130,7 +156,9 @@ public class CustomLadderSumGui extends GUI {
             }
         } else {
             if (item != null && item.getType().equals(Material.ARROW)) {
-                GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).open(player);
+                GUIManager.getInstance()
+                        .searchGUI(GUIType.CustomLadder_Selector)
+                        .open(player);
             }
         }
     }
@@ -142,16 +170,20 @@ public class CustomLadderSumGui extends GUI {
 
         PlayerUtil.clearInventory(player);
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-        {
-            if (GUIManager.getInstance().getOpenGUI().containsKey(player) && (GUIManager.getInstance().getOpenGUI().get(player) instanceof CustomLadderEditorGui))
-                return;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (GUIManager.getInstance().getOpenGUI().containsKey(player)
+                                    && (GUIManager.getInstance().getOpenGUI().get(player)
+                                            instanceof CustomLadderEditorGui)) return;
 
-            if (profile.getStatus().equals(ProfileStatus.MATCH) || profile.getStatus().equals(ProfileStatus.EVENT))
-                return;
+                            if (profile.getStatus().equals(ProfileStatus.MATCH)
+                                    || profile.getStatus().equals(ProfileStatus.EVENT)) return;
 
-            InventoryManager.getInstance().setLobbyInventory(player, false);
-        }, 3L);
+                            InventoryManager.getInstance().setLobbyInventory(player, false);
+                        },
+                        3L);
     }
 
     @Override
@@ -159,11 +191,11 @@ public class CustomLadderSumGui extends GUI {
         open(player, 1);
         ProfileManager.getInstance().getProfile(player).setStatus(ProfileStatus.EDITOR);
 
-        ItemStack backToItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.BACK-TO-KIT-SELECTOR").get();
+        ItemStack backToItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.BACK-TO-KIT-SELECTOR")
+                .get();
 
         PlayerUtil.clearInventory(player);
-        for (int i = 0; i < 9; i++)
-            player.getInventory().setItem(i, backToItem);
+        for (int i = 0; i < 9; i++) player.getInventory().setItem(i, backToItem);
     }
 
     private void openEditor(int kit, Player player) {
@@ -174,5 +206,4 @@ public class CustomLadderSumGui extends GUI {
 
         editorGui.open(player);
     }
-
 }

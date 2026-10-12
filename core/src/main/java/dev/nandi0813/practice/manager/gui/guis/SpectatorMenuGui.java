@@ -10,6 +10,10 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -17,11 +21,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Getter
 public class SpectatorMenuGui extends GUI {
@@ -45,18 +44,24 @@ public class SpectatorMenuGui extends GUI {
         }
 
         List<ItemStack> iconsList = new ArrayList<>(icons.keySet());
-        ItemStack fillerItem = GUIFile.getGuiItem("GUIS.SPECTATOR-MENU.ICONS.FILLER-ITEM").get();
+        ItemStack fillerItem =
+                GUIFile.getGuiItem("GUIS.SPECTATOR-MENU.ICONS.FILLER-ITEM").get();
 
         for (int page = 1; page < 20; page++) {
             if (PageUtil.isPageValid(iconsList, page, spaces) || page == 1) {
                 if (!gui.containsKey(page))
-                    gui.put(page, InventoryUtil.createInventory(GUIFile.getString("GUIS.SPECTATOR-MENU.TITLE").replace("%page%", String.valueOf(page)), 5));
+                    gui.put(
+                            page,
+                            InventoryUtil.createInventory(
+                                    GUIFile.getString("GUIS.SPECTATOR-MENU.TITLE")
+                                            .replace("%page%", String.valueOf(page)),
+                                    5));
 
                 Inventory inventory = gui.get(page);
                 inventory.clear();
 
                 // Frame
-                for (int i : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 36, 37, 38, 39, 40, 41, 42, 43, 44})
+                for (int i : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 36, 37, 38, 39, 40, 41, 42, 43, 44})
                     inventory.setItem(i, fillerItem);
 
                 // Match icons
@@ -83,19 +88,16 @@ public class SpectatorMenuGui extends GUI {
                     right = GUIFile.getGuiItem("GUIS.SPECTATOR-MENU.ICONS.PAGE-RIGHT")
                             .replace("%page%", String.valueOf(page + 1))
                             .get();
-                } else
-                    right = fillerItem;
+                } else right = fillerItem;
                 inventory.setItem(44, right);
             } else {
                 if (gui.containsKey(page)) {
                     int finalPage = page;
-                    Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () ->
-                    {
+                    Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
                         gui.remove(finalPage);
 
                         for (Player player : inGuiPlayers.keySet()) {
-                            if (inGuiPlayers.get(player) == finalPage)
-                                open(player, finalPage - 1);
+                            if (inGuiPlayers.get(player) == finalPage) open(player, finalPage - 1);
                         }
                     });
                 }
@@ -107,8 +109,7 @@ public class SpectatorMenuGui extends GUI {
     public void update() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             build();
             updatePlayers();
         });
@@ -133,14 +134,11 @@ public class SpectatorMenuGui extends GUI {
 
             switch (slot) {
                 case 36:
-                    if (page == 1)
-                        player.closeInventory();
-                    else
-                        open(player, page - 1);
+                    if (page == 1) player.closeInventory();
+                    else open(player, page - 1);
                     break;
                 case 44:
-                    if (PageUtil.isPageValid(new ArrayList<>(icons.keySet()), page + 1, spaces))
-                        open(player, page + 1);
+                    if (PageUtil.isPageValid(new ArrayList<>(icons.keySet()), page + 1, spaces)) open(player, page + 1);
                     break;
                 default:
                     if (!icons.containsKey(item)) return;
@@ -158,5 +156,4 @@ public class SpectatorMenuGui extends GUI {
             }
         }
     }
-
 }

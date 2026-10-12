@@ -25,5 +25,4 @@ public abstract class InvItem {
     protected static int getInt(String path) {
         return InventoryManager.getInstance().getConfig().getInt(path);
     }
-
 }

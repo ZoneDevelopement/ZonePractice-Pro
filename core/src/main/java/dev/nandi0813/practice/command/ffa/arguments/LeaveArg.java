@@ -34,5 +34,4 @@ public final class LeaveArg {
         // Player is not in any FFA
         Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.LEAVE.NOT-IN-FFA"));
     }
-
 }

@@ -17,8 +17,7 @@ public class MultiRoundStartCountdownItem extends SettingItem {
     public void updateItemStack() {
         if (ladder.isMultiRoundStartCountdown())
             guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.MULTI-ROUND-START-COUNTDOWN.ENABLED");
-        else
-            guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.MULTI-ROUND-START-COUNTDOWN.DISABLED");
+        else guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.MULTI-ROUND-START-COUNTDOWN.DISABLED");
     }
 
     @Override
@@ -27,5 +26,4 @@ public class MultiRoundStartCountdownItem extends SettingItem {
 
         build(true);
     }
-
 }

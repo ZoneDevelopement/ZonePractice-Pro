@@ -20,7 +20,8 @@ public class FireballBlockDestroyItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (fireballFight.isFireballBlockDestroy()) {
-            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.FIREBALL-BLOCK-DESTROY.ENABLED").setGlowing(true);
+            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.FIREBALL-BLOCK-DESTROY.ENABLED")
+                    .setGlowing(true);
         } else {
             this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.FIREBALL-BLOCK-DESTROY.DISABLED");
         }
@@ -32,4 +33,3 @@ public class FireballBlockDestroyItem extends SettingItem {
         this.build(true);
     }
 }
-

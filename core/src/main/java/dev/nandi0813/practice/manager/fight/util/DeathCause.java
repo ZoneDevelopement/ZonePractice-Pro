@@ -5,7 +5,6 @@ import lombok.Getter;
 
 @Getter
 public enum DeathCause {
-
     VOID(LanguageManager.getString("FIGHT.DEATH-MESSAGES.VOID")),
     VOID_BY_PLAYER(LanguageManager.getString("FIGHT.DEATH-MESSAGES.VOID-BY-PLAYER")),
     WATER(LanguageManager.getString("FIGHT.DEATH-MESSAGES.WATER")),
@@ -26,5 +25,4 @@ public enum DeathCause {
     DeathCause(final String message) {
         this.message = message;
     }
-
 }

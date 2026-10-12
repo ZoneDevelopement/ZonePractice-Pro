@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings;
 
 public enum SettingType {
-
     REGENERATION,
     HUNGER,
     EDITABLE,
@@ -34,5 +33,7 @@ public enum SettingType {
     ROUND_STATUS_TITLES,
     COUNTDOWN_TITLES,
     WIND_CHARGE_COOLDOWN,
-
+    TNT_AUTO_IGNITE,
+    PULL_PLAYERS_WITH_ROD,
+    CREEPER_EXPLOSION_DELAY,
 }

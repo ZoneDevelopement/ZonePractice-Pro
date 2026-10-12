@@ -20,7 +20,11 @@ public class PartyVsPartyRound extends PlayersVsPlayersRound {
             TeamEnum matchWinner = this.getMatch().getMatchWinner();
             if (matchWinner != null) {
                 // Use getOriginalTeamPlayers to include all players who started the match (including those who left)
-                for (String message : EndMessageUtil.getEndMessage(partyVsParty, matchWinner, partyVsParty.getOriginalTeamPlayers(matchWinner), partyVsParty.getOriginalTeamPlayers(TeamUtil.getOppositeTeam(matchWinner))))
+                for (String message : EndMessageUtil.getEndMessage(
+                        partyVsParty,
+                        matchWinner,
+                        partyVsParty.getOriginalTeamPlayers(matchWinner),
+                        partyVsParty.getOriginalTeamPlayers(TeamUtil.getOppositeTeam(matchWinner))))
                     this.match.sendMessage(message, true);
             } else {
                 for (String line : LanguageManager.getList("MATCH.PARTY-VS-PARTY.MATCH-END-DRAW"))
@@ -29,14 +33,17 @@ public class PartyVsPartyRound extends PlayersVsPlayersRound {
         } else {
             if (roundWinner != null) {
                 for (String line : LanguageManager.getList("MATCH.PARTY-VS-PARTY.MATCH-END-ROUND"))
-                    this.match.sendMessage(line
-                            .replace("%team%", roundWinner.getNameMM())
-                            .replace("%round%", String.valueOf((match.getWinsNeeded() - partyVsParty.getWonRounds(roundWinner)))), true);
+                    this.match.sendMessage(
+                            line.replace("%team%", roundWinner.getNameMM())
+                                    .replace(
+                                            "%round%",
+                                            String.valueOf(
+                                                    (match.getWinsNeeded() - partyVsParty.getWonRounds(roundWinner)))),
+                            true);
             } else {
                 for (String line : LanguageManager.getList("MATCH.PARTY-VS-PARTY.match-end-round-draw"))
                     this.match.sendMessage(line, true);
             }
         }
     }
-
 }

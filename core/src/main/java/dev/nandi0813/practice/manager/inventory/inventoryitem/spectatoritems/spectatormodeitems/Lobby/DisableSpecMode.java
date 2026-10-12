@@ -16,5 +16,4 @@ public class DisableSpecMode extends InvItem {
         ProfileManager.getInstance().getProfile(player).setSpectatorMode(false);
         InventoryManager.getInstance().setLobbyInventory(player, false);
     }
-
 }

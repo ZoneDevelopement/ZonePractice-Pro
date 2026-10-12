@@ -22,6 +22,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      pull-requests: read
     uses: ./.github/workflows/reusable_build.yml
     with:
       is-release-build: true

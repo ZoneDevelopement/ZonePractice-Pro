@@ -42,18 +42,28 @@ So `%zpp_x%` and `%zppro_x%` both work.
 
 | Placeholder | Description |
 | --- | --- |
+| `%zpp_kills_global%` | Total global kills |
+| `%zpp_deaths_global%` | Total global deaths |
 | `%zpp_wins_global%` | Total global wins |
+| `%zpp_wins_ranked%` | Total ranked wins |
+| `%zpp_wins_unranked%` | Total unranked wins |
 | `%zpp_wins_global_u%` | Global unranked wins |
 | `%zpp_wins_global_r%` | Global ranked wins |
 | `%zpp_wins_ladder_<ladder>_u%` | Unranked wins on a specific ladder |
 | `%zpp_wins_ladder_<ladder>_r%` | Ranked wins on a specific ladder |
 | `%zpp_losses_global%` | Total global losses |
+| `%zpp_losses_ranked%` | Total ranked losses |
+| `%zpp_losses_unranked%` | Total unranked losses |
 | `%zpp_losses_global_u%` | Global unranked losses |
 | `%zpp_losses_global_r%` | Global ranked losses |
 | `%zpp_losses_ladder_<ladder>_u%` | Unranked losses on a specific ladder |
 | `%zpp_losses_ladder_<ladder>_r%` | Ranked losses on a specific ladder |
 | `%zpp_kills_ladder_<ladder>%` | Kills on a specific ladder |
 | `%zpp_deaths_ladder_<ladder>%` | Deaths on a specific ladder |
+| `%zpp_kdr_global%` | Global kills/deaths ratio; kills when deaths are zero, 0 when there are no stats |
+| `%zpp_winrate_global%` | Global win rate as a percentage from 0–100 (0 when there are no stats) |
+| `%zpp_winrate_ranked%` | Ranked win rate as a percentage from 0–100 (0 when there are no stats) |
+| `%zpp_winrate_unranked%` | Unranked win rate as a percentage from 0–100 (0 when there are no stats) |
 
 ## Elo placeholders
 

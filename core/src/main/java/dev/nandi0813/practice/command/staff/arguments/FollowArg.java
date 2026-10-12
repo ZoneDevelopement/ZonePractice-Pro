@@ -38,5 +38,4 @@ public final class FollowArg {
             Common.sendMMMessage(player, "<red>/" + label + " follow <yellow><player>"));
          */
     }
-
 }

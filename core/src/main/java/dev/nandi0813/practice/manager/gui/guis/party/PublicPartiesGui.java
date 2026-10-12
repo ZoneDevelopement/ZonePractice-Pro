@@ -13,6 +13,10 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -20,18 +24,13 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 @Getter
 public class PublicPartiesGui extends GUI {
 
     private static final String GUI_PATH = "GUIS.PARTY.PUBLIC-PARTIES";
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem(GUI_PATH + ".ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem(GUI_PATH + ".ICONS.FILLER-ITEM").get();
 
     private final int spaces = 45;
     private final Map<Integer, Map<Integer, Party>> partySlots = new HashMap<>();
@@ -94,36 +93,22 @@ public class PublicPartiesGui extends GUI {
             ItemStack left = page == 1
                     ? FILLER_ITEM
                     : GUIFile.getGuiItem(GUI_PATH + ".ICONS.PAGE-LEFT")
-                    .replace("%page%", String.valueOf(page - 1))
-                    .get();
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(45, left);
 
             ItemStack right = PageUtil.isPageValid(parties.size(), page + 1, spaces)
                     ? GUIFile.getGuiItem(GUI_PATH + ".ICONS.PAGE-RIGHT")
-                    .replace("%page%", String.valueOf(page + 1))
-                    .get()
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : FILLER_ITEM;
             inventory.setItem(53, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         partySlots.clear();
         partySlots.putAll(newPartySlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -174,14 +159,18 @@ public class PublicPartiesGui extends GUI {
         }
 
         if (!party.isPublicParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.NO-INVITE")
-                    .replace("%leader%", party.getLeader().getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.NO-INVITE")
+                            .replace("%leader%", party.getLeader().getName()));
             return false;
         }
 
         if (party.getMembers().size() >= party.getMaxPlayerLimit()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-FULL")
-                    .replace("%leader%", party.getLeader().getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-FULL")
+                            .replace("%leader%", party.getLeader().getName()));
             return false;
         }
 
@@ -200,8 +189,7 @@ public class PublicPartiesGui extends GUI {
             if (count < 6) {
                 if (!party.getLeader().equals(player)) {
                     memberStrings.add(GUIFile.getString(GUI_PATH + ".ICONS.PARTY-ITEM.LORE.MEMBER-FORMAT")
-                            .replace("%player%", player.getName())
-                    );
+                            .replace("%player%", player.getName()));
                     count++;
                 }
             } else break;
@@ -209,13 +197,11 @@ public class PublicPartiesGui extends GUI {
 
         List<String> lore = new ArrayList<>();
         for (String line : GUIFile.getStringList(GUI_PATH + ".ICONS.PARTY-ITEM.LORE.LORE")) {
-            if (line.contains("%members%"))
-                lore.addAll(memberStrings);
+            if (line.contains("%members%")) lore.addAll(memberStrings);
             else
-                lore.add(line
-                        .replace("%size%", String.valueOf(party.getMembers().size()))
-                        .replace("%maxsize%", String.valueOf(party.getMaxPlayerLimit()))
-                );
+                lore.add(
+                        line.replace("%size%", String.valueOf(party.getMembers().size()))
+                                .replace("%maxsize%", String.valueOf(party.getMaxPlayerLimit())));
         }
 
         itemMeta.displayName(Common.legacyToComponent(GUIFile.getString(GUI_PATH + ".ICONS.PARTY-ITEM.NAME")
@@ -229,5 +215,4 @@ public class PublicPartiesGui extends GUI {
 
         return itemStack;
     }
-
 }

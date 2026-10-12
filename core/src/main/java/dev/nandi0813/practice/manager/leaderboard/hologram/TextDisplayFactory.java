@@ -106,6 +106,3 @@ public class TextDisplayFactory {
         return display != null && !display.isDead();
     }
 }
-
-
-

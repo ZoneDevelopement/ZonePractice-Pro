@@ -2,12 +2,11 @@ package dev.nandi0813.practice.manager.backend;
 
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Common;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
-
-import java.util.List;
 
 public enum BackendUtil {
     ;
@@ -89,5 +88,4 @@ public enum BackendUtil {
 
         return guiItem;
     }
-
 }

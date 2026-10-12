@@ -11,15 +11,14 @@ import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.EditorIcon;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * The item category picker.
@@ -61,7 +60,8 @@ public class ItemCategory extends ItemEditor {
 
     private Inventory buildInventoryFor(Player player) {
         Inventory source = gui.get(1);
-        Inventory contextual = InventoryUtil.createInventory(StaticItems.CATEGORY_GUI_TITLE, StaticItems.CATEGORY_GUI_SIZE);
+        Inventory contextual =
+                InventoryUtil.createInventory(StaticItems.CATEGORY_GUI_TITLE, StaticItems.CATEGORY_GUI_SIZE);
 
         if (source != null) {
             contextual.setContents(source.getContents().clone());
@@ -83,10 +83,14 @@ public class ItemCategory extends ItemEditor {
 
         player.openInventory(buildInventoryFor(player));
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            inGuiPlayers.put(player, 1);
-            GUIManager.getInstance().getOpenGUI().put(player, this);
-        }, 2L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            inGuiPlayers.put(player, 1);
+                            GUIManager.getInstance().getOpenGUI().put(player, this);
+                        },
+                        2L);
     }
 
     @Override
@@ -123,17 +127,7 @@ public class ItemCategory extends ItemEditor {
         // None
         if (icon.equals(StaticItems.CATEGORY_GUI_NONE_ICON)) {
             kitItem.reset();
-            if (editing.isEditingShulker()) {
-                dev.nandi0813.practice.manager.playerkit.guis.ShulkerBoxEditorGUI editor = editing.getShulkerEditor();
-                int shulkerSlot = editing.getShulkerSlot();
-                editing.clearShulkerContext();
-                editor.onItemSelected(shulkerSlot, null);
-                editor.update(true);
-                editor.open(player);
-            } else {
-                mainGUI.update();
-                mainGUI.open(player);
-            }
+            editing.finishItemSelection(player);
             return;
         }
 
@@ -143,7 +137,9 @@ public class ItemCategory extends ItemEditor {
             return;
         }
         if (icon.equals(StaticItems.CATEGORY_GUI_WEAPON_TOOLS_ICON)) {
-            GUIManager.getInstance().searchGUI(GUIType.PlayerCustom_Weapons_Tools).open(player);
+            GUIManager.getInstance()
+                    .searchGUI(GUIType.PlayerCustom_Weapons_Tools)
+                    .open(player);
             return;
         }
         if (icon.equals(StaticItems.CATEGORY_GUI_BOWS_ICON)) {
@@ -173,10 +169,6 @@ public class ItemCategory extends ItemEditor {
         Player player = (Player) e.getPlayer();
         PlayerKitEditing editing = PlayerKitManager.getInstance().getEditing().get(player);
         if (editing == null) return;
-        GUI mainGUI = editing.getCustomLadder().getMainGUI();
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (!GUIManager.getInstance().getOpenGUI().containsKey(player))
-                mainGUI.open(player);
-        }, 5L);
+        editing.reopenMainEditorLater(player);
     }
 }

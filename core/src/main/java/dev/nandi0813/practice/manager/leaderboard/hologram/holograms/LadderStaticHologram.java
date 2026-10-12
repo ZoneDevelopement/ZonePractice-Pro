@@ -28,9 +28,9 @@ public class LadderStaticHologram extends Hologram {
     @Override
     public void getAbstractData(YamlConfiguration config) {
         if (config.isSet("holograms." + name + ".ladder")) {
-            NormalLadder ladder = LadderManager.getInstance().getLadder(config.getString("holograms." + name + ".ladder"));
-            if (ladder != null && ladder.isEnabled())
-                this.ladder = ladder;
+            NormalLadder ladder =
+                    LadderManager.getInstance().getLadder(config.getString("holograms." + name + ".ladder"));
+            if (ladder != null && ladder.isEnabled()) this.ladder = ladder;
         }
     }
 
@@ -52,5 +52,4 @@ public class LadderStaticHologram extends Hologram {
     public Leaderboard getNextLeaderboard() {
         return LeaderboardManager.getInstance().searchLB(hologramType.getLbMainType(), leaderboardType, ladder);
     }
-
 }

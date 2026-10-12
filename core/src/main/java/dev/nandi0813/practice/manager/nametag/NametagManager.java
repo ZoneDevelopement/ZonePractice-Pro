@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.nametag;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -9,6 +10,11 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.PAPIUtil;
 import dev.nandi0813.practice.util.PermanentConfig;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -20,32 +26,30 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 public class NametagManager {
 
-    private static final boolean SATURATED_HEART_INDICATOR = dev.nandi0813.practice.manager.backend.ConfigManager.getBoolean("MATCH-SETTINGS.HEALTH-BELOW-NAME.SATURATED-HEART-INDICATOR");
-    private static final boolean DECIMAL_ALWAYS_SHOW = dev.nandi0813.practice.manager.backend.ConfigManager.getBoolean("MATCH-SETTINGS.HEALTH-BELOW-NAME.DECIMAL-HEART-INDICATOR.ALWAYS-SHOW");
-    private static final boolean LOW_HEALTH_RATIO = dev.nandi0813.practice.manager.backend.ConfigManager.getBoolean("MATCH-SETTINGS.HEALTH-BELOW-NAME.DECIMAL-HEART-INDICATOR.LOW-HEALTH-DECIMAL-RATIO");
-    private static final double LOW_HEALTH_THRESHOLD = dev.nandi0813.practice.manager.backend.ConfigManager.getDouble("MATCH-SETTINGS.HEALTH-BELOW-NAME.LOW-HEALTH-THRESHOLD") * 2.0;
-    private static final double CONFIG_SCALE = dev.nandi0813.practice.manager.backend.ConfigManager.getDouble("MATCH-SETTINGS.HEALTH-BELOW-NAME.SCALE");
-    private static final String HEALTH_SYMBOL = dev.nandi0813.practice.manager.backend.ConfigManager.getString("MATCH-SETTINGS.HEALTH-BELOW-NAME.SYMBOL");
-    private static final boolean TEXT_SHADOW = dev.nandi0813.practice.manager.backend.ConfigManager.getBoolean("MATCH-SETTINGS.HEALTH-BELOW-NAME.TEXT-SHADOW");
-    private static final int BACKGROUND = dev.nandi0813.practice.manager.backend.ConfigManager.getInt("MATCH-SETTINGS.HEALTH-BELOW-NAME.BACKGROUND");
-    private static final String TOP_LINE = dev.nandi0813.practice.manager.backend.ConfigManager.getString("MATCH-SETTINGS.HEALTH-BELOW-NAME.TOP-LINE");
-    private static final String BOTTOM_LINE = dev.nandi0813.practice.manager.backend.ConfigManager.getString("MATCH-SETTINGS.HEALTH-BELOW-NAME.BOTTOM-LINE");
-    private static final String LOBBY_TOP_LINE = dev.nandi0813.practice.manager.backend.ConfigManager.getString("PLAYER.LOBBY-NAMETAG.TOP-LINE");
-    private static final String LOBBY_BOTTOM_LINE = dev.nandi0813.practice.manager.backend.ConfigManager.getString("PLAYER.LOBBY-NAMETAG.BOTTOM-LINE");
-    private static final boolean LOBBY_TEXT_SHADOW = dev.nandi0813.practice.manager.backend.ConfigManager.getBoolean("PLAYER.LOBBY-NAMETAG.TEXT-SHADOW");
-    private static final int LOBBY_BACKGROUND = dev.nandi0813.practice.manager.backend.ConfigManager.getInt("PLAYER.LOBBY-NAMETAG.BACKGROUND");
-    private static final String FFA_TOP_LINE = dev.nandi0813.practice.manager.backend.ConfigManager.getString("FFA.NAMETAG.TOP-LINE");
-    private static final String FFA_BOTTOM_LINE = dev.nandi0813.practice.manager.backend.ConfigManager.getString("FFA.NAMETAG.BOTTOM-LINE");
-    private static final boolean FFA_TEXT_SHADOW = dev.nandi0813.practice.manager.backend.ConfigManager.getBoolean("FFA.NAMETAG.TEXT-SHADOW");
-    private static final int FFA_BACKGROUND = dev.nandi0813.practice.manager.backend.ConfigManager.getInt("FFA.NAMETAG.BACKGROUND");
+    private static final String HEALTH_PATH = "MATCH-SETTINGS.HEALTH-BELOW-NAME";
+    private static final String LOBBY_PATH = "PLAYER.LOBBY-NAMETAG";
+    private static final String FFA_PATH = "FFA.NAMETAG";
+
+    private boolean saturatedHeartIndicator;
+    private boolean decimalAlwaysShow;
+    private boolean lowHealthRatio;
+    private double lowHealthThreshold;
+    private double configScale;
+    private String healthSymbol;
+    private boolean textShadow;
+    private int background;
+    private String topLine;
+    private String bottomLine;
+    private String lobbyTopLine;
+    private String lobbyBottomLine;
+    private boolean lobbyTextShadow;
+    private int lobbyBackground;
+    private String ffaTopLine;
+    private String ffaBottomLine;
+    private boolean ffaTextShadow;
+    private int ffaBackground;
 
     private static final String BELOW_NAME_OBJECTIVE = "ZPP_BELOW";
 
@@ -57,9 +61,12 @@ public class NametagManager {
     private static NametagManager instance;
 
     public static NametagManager getInstance() {
-        if (instance == null)
-            instance = new NametagManager();
+        if (instance == null) instance = new NametagManager();
         return instance;
+    }
+
+    private NametagManager() {
+        reloadConfig();
     }
 
     private final Map<UUID, ClientTextDisplay> displays = new ConcurrentHashMap<>();
@@ -71,6 +78,33 @@ public class NametagManager {
     private NametagDisplayListener listener;
     private BukkitTask refreshTask;
     private BukkitTask belowNameRefreshTask;
+
+    public void reload() {
+        reloadConfig();
+        refreshAllNametags();
+        updateBelowNameHealthLines();
+    }
+
+    private void reloadConfig() {
+        saturatedHeartIndicator = ConfigManager.getBoolean(HEALTH_PATH + ".SATURATED-HEART-INDICATOR");
+        decimalAlwaysShow = ConfigManager.getBoolean(HEALTH_PATH + ".DECIMAL-HEART-INDICATOR.ALWAYS-SHOW");
+        lowHealthRatio = ConfigManager.getBoolean(HEALTH_PATH + ".DECIMAL-HEART-INDICATOR.LOW-HEALTH-DECIMAL-RATIO");
+        lowHealthThreshold = ConfigManager.getDouble(HEALTH_PATH + ".LOW-HEALTH-THRESHOLD") * 2.0;
+        configScale = ConfigManager.getDouble(HEALTH_PATH + ".SCALE");
+        healthSymbol = ConfigManager.getString(HEALTH_PATH + ".SYMBOL");
+        textShadow = ConfigManager.getBoolean(HEALTH_PATH + ".TEXT-SHADOW");
+        background = ConfigManager.getInt(HEALTH_PATH + ".BACKGROUND");
+        topLine = ConfigManager.getString(HEALTH_PATH + ".TOP-LINE");
+        bottomLine = ConfigManager.getString(HEALTH_PATH + ".BOTTOM-LINE");
+        lobbyTopLine = ConfigManager.getString(LOBBY_PATH + ".TOP-LINE");
+        lobbyBottomLine = ConfigManager.getString(LOBBY_PATH + ".BOTTOM-LINE");
+        lobbyTextShadow = ConfigManager.getBoolean(LOBBY_PATH + ".TEXT-SHADOW");
+        lobbyBackground = ConfigManager.getInt(LOBBY_PATH + ".BACKGROUND");
+        ffaTopLine = ConfigManager.getString(FFA_PATH + ".TOP-LINE");
+        ffaBottomLine = ConfigManager.getString(FFA_PATH + ".BOTTOM-LINE");
+        ffaTextShadow = ConfigManager.getBoolean(FFA_PATH + ".TEXT-SHADOW");
+        ffaBackground = ConfigManager.getInt(FFA_PATH + ".BACKGROUND");
+    }
 
     public void initialize() {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
@@ -155,7 +189,8 @@ public class NametagManager {
         updateNametag(online);
     }
 
-    public void setNametag(Player player, Component prefix, NamedTextColor namedTextColor, Component suffix, int sortPriority) {
+    public void setNametag(
+            Player player, Component prefix, NamedTextColor namedTextColor, Component suffix, int sortPriority) {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
             return;
         }
@@ -172,9 +207,11 @@ public class NametagManager {
 
         hideVanillaNametag(player);
 
-        ClientTextDisplay display = displays.computeIfAbsent(player.getUniqueId(), ignored -> new ClientTextDisplay(player));
+        ClientTextDisplay display = displays.computeIfAbsent(player.getUniqueId(), ignored -> createDisplay(player));
         applyNametagStyle(display, player);
         display.setText(buildNametagComponent(player));
+
+        preserveTabListName(player);
 
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             refreshForViewer(viewer, player, true);
@@ -267,10 +304,10 @@ public class NametagManager {
         }
 
         for (Player target : Bukkit.getOnlinePlayers()) {
-            ClientTextDisplay display = displays.computeIfAbsent(
-                    target.getUniqueId(),
-                    ignored -> createDisplay(target)
-            );
+            hideVanillaNametag(target);
+
+            ClientTextDisplay display =
+                    displays.computeIfAbsent(target.getUniqueId(), ignored -> createDisplay(target));
 
             applyNametagStyle(display, target);
             display.setText(buildNametagComponent(target));
@@ -305,15 +342,18 @@ public class NametagManager {
         boolean newlyVisible = !display.isViewing(viewer.getUniqueId());
         if (newlyVisible) {
             display.addViewer(viewer.getUniqueId());
-            Packet.sendSpawnTextDisplay(viewer, display.getEntityId(), display.getEntityUuid(), display.getSpawnLocation(target));
+            Packet.sendSpawnTextDisplay(
+                    viewer, display.getEntityId(), display.getEntityUuid(), display.getSpawnLocation(target));
             Packet.sendMetadataTextDisplay(viewer, display);
-            Packet.sendSetPassengers(viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
+            Packet.sendSetPassengers(
+                    viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
             return;
         }
 
         if (pushMetadata) {
             Packet.sendMetadataTextDisplay(viewer, display);
-            Packet.sendSetPassengers(viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
+            Packet.sendSetPassengers(
+                    viewer, target.getEntityId(), getLivePassengerIdsWithDisplay(target, display.getEntityId()));
         }
     }
 
@@ -363,7 +403,6 @@ public class NametagManager {
             return false;
         }
 
-
         if (target.getGameMode() == GameMode.SPECTATOR) {
             return false;
         }
@@ -396,14 +435,12 @@ public class NametagManager {
 
     private Component buildNametagComponent(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        InventoryUtil.LobbyNametag listing = profile != null
-                ? InventoryUtil.getLobbyNametag(profile, player.getName(), player)
-                : null;
+        InventoryUtil.LobbyNametag listing =
+                profile != null ? InventoryUtil.getLobbyNametag(profile, player.getName(), player) : null;
 
         Component basePrefix = listing != null ? listing.getPrefix() : Component.empty();
-        Component baseName = listing != null
-                ? listing.getName()
-                : Component.text(player.getName(), NamedTextColor.GRAY);
+        Component baseName =
+                listing != null ? listing.getName() : Component.text(player.getName(), NamedTextColor.GRAY);
         Component baseSuffix = listing != null ? listing.getSuffix() : Component.empty();
 
         NametagOverride override = customNametags.get(player.getUniqueId());
@@ -424,13 +461,14 @@ public class NametagManager {
         }
 
         if (belowNameUsers.contains(player.getUniqueId())) {
-            composed = applyNametagLines(player, composed, TOP_LINE, BOTTOM_LINE);
+            composed = applyNametagLines(player, composed, topLine, bottomLine);
         }
 
-        if (profile != null && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
-            composed = applyNametagLines(player, composed, LOBBY_TOP_LINE, LOBBY_BOTTOM_LINE);
+        if (profile != null
+                && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
+            composed = applyNametagLines(player, composed, lobbyTopLine, lobbyBottomLine);
         } else if (profile != null && profile.getStatus() == ProfileStatus.FFA) {
-            composed = applyNametagLines(player, composed, FFA_TOP_LINE, FFA_BOTTOM_LINE);
+            composed = applyNametagLines(player, composed, ffaTopLine, ffaBottomLine);
         }
 
         Component belowLine = belowNameLines.get(player.getUniqueId());
@@ -460,7 +498,8 @@ public class NametagManager {
 
         Objective objective = scoreboard.getObjective(BELOW_NAME_OBJECTIVE);
         if (objective == null) {
-            objective = scoreboard.registerNewObjective(BELOW_NAME_OBJECTIVE, Criteria.DUMMY, Component.empty(), RenderType.INTEGER);
+            objective = scoreboard.registerNewObjective(
+                    BELOW_NAME_OBJECTIVE, Criteria.DUMMY, Component.empty(), RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
         }
     }
@@ -519,25 +558,27 @@ public class NametagManager {
 
     private Component formatHealth(Player player, double health) {
         NamedTextColor heartColor = NamedTextColor.RED;
-        if (SATURATED_HEART_INDICATOR && isSaturated(player)) {
+        if (saturatedHeartIndicator && isSaturated(player)) {
             heartColor = NamedTextColor.YELLOW;
         }
 
-        double scale = Math.clamp(CONFIG_SCALE == 0 ? 20.0 : CONFIG_SCALE, 10.0, 100.0);
-        double maxHealth = java.util.Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+        double scale = Math.clamp(configScale == 0 ? 20.0 : configScale, 10.0, 100.0);
+        double maxHealth = java.util.Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH))
+                .getValue();
         double displayHealth = (health / maxHealth) * scale;
 
-        if (DECIMAL_ALWAYS_SHOW || (LOW_HEALTH_RATIO && health < LOW_HEALTH_THRESHOLD)) {
+        if (decimalAlwaysShow || (lowHealthRatio && health < lowHealthThreshold)) {
             return Component.text(String.format(java.util.Locale.US, "%.1f", displayHealth), NamedTextColor.WHITE)
-                    .append(Component.text(HEALTH_SYMBOL, heartColor));
+                    .append(Component.text(healthSymbol, heartColor));
         }
 
         return Component.text((int) Math.ceil(displayHealth), NamedTextColor.WHITE)
-                .append(Component.text(HEALTH_SYMBOL, heartColor));
+                .append(Component.text(healthSymbol, heartColor));
     }
 
     private boolean isSaturated(Player player) {
-        return player.hasPotionEffect(PotionEffectType.SATURATION) || (player.getFoodLevel() >= 20 && player.getSaturation() > 0);
+        return player.hasPotionEffect(PotionEffectType.SATURATION)
+                || (player.getFoodLevel() >= 20 && player.getSaturation() > 0);
     }
 
     private Component applyNametagLines(Player player, Component nametag, String topLine, String bottomLine) {
@@ -546,23 +587,26 @@ public class NametagManager {
         if (!top.equals(Component.empty())) {
             nametag = top.append(Component.newline()).append(nametag);
         }
-        return bottom.equals(Component.empty()) ? nametag : nametag.append(Component.newline()).append(bottom);
+        return bottom.equals(Component.empty())
+                ? nametag
+                : nametag.append(Component.newline()).append(bottom);
     }
 
     private void applyNametagStyle(ClientTextDisplay display, Player player) {
         if (belowNameUsers.contains(player.getUniqueId())) {
-            display.setTextShadow(TEXT_SHADOW);
-            display.setBackground(BACKGROUND);
+            display.setTextShadow(textShadow);
+            display.setBackground(background);
             return;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile != null && profile.getStatus() == ProfileStatus.FFA) {
-            display.setTextShadow(FFA_TEXT_SHADOW);
-            display.setBackground(FFA_BACKGROUND);
-        } else if (profile != null && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
-            display.setTextShadow(LOBBY_TEXT_SHADOW);
-            display.setBackground(LOBBY_BACKGROUND);
+            display.setTextShadow(ffaTextShadow);
+            display.setBackground(ffaBackground);
+        } else if (profile != null
+                && (profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.STAFF_MODE)) {
+            display.setTextShadow(lobbyTextShadow);
+            display.setBackground(lobbyBackground);
         } else {
             display.setTextShadow(false);
             display.setBackground(0);
@@ -637,12 +681,14 @@ public class NametagManager {
             InventoryUtil.LobbyNametag lobbyNametag = InventoryUtil.getLobbyNametag(profile, player.getName(), player);
 
             NametagOverride override = customNametags.get(player.getUniqueId());
-            Component prefix = override != null && override.prefix() != null ? override.prefix() : lobbyNametag.getPrefix();
+            Component prefix =
+                    override != null && override.prefix() != null ? override.prefix() : lobbyNametag.getPrefix();
             Component name = lobbyNametag.getName();
             if (override != null && override.nameColor() != null) {
                 name = name.color(override.nameColor());
             }
-            Component suffix = override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
+            Component suffix =
+                    override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
 
             Component tabListName = prefix.append(name).append(suffix);
             TabIntegration tabIntegration = TeamPacketBlocker.getInstance().getTabIntegration();
@@ -659,14 +705,11 @@ public class NametagManager {
             return Component.text(player.getName(), NamedTextColor.GRAY);
         }
 
-        InventoryUtil.LobbyNametag lobbyNametag =
-                InventoryUtil.getLobbyNametag(profile, player.getName(), player);
+        InventoryUtil.LobbyNametag lobbyNametag = InventoryUtil.getLobbyNametag(profile, player.getName(), player);
 
         NametagOverride override = customNametags.get(player.getUniqueId());
 
-        Component prefix = override != null && override.prefix() != null
-                ? override.prefix()
-                : lobbyNametag.getPrefix();
+        Component prefix = override != null && override.prefix() != null ? override.prefix() : lobbyNametag.getPrefix();
 
         Component name = lobbyNametag.getName();
 
@@ -674,31 +717,29 @@ public class NametagManager {
             name = name.color(override.nameColor());
         }
 
-        Component suffix = override != null && override.suffix() != null
-                ? override.suffix()
-                : lobbyNametag.getSuffix();
+        Component suffix = override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
 
         return prefix.append(name).append(suffix);
     }
 
     private void startRefreshTask() {
         stopRefreshTask();
-        refreshTask = Bukkit.getScheduler().runTaskTimer(
-                ZonePractice.getInstance(),
-                this::refreshAllNametags,
-                REFRESH_INTERVAL_TICKS,
-                REFRESH_INTERVAL_TICKS
-        );
+        refreshTask = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        this::refreshAllNametags,
+                        REFRESH_INTERVAL_TICKS,
+                        REFRESH_INTERVAL_TICKS);
     }
 
     private void startBelowNameRefreshTask() {
         stopBelowNameRefreshTask();
-        belowNameRefreshTask = Bukkit.getScheduler().runTaskTimer(
-                ZonePractice.getInstance(),
-                this::updateBelowNameHealthLines,
-                0L,
-                BELOW_NAME_REFRESH_INTERVAL_TICKS
-        );
+        belowNameRefreshTask = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        this::updateBelowNameHealthLines,
+                        0L,
+                        BELOW_NAME_REFRESH_INTERVAL_TICKS);
     }
 
     private void stopRefreshTask() {
@@ -734,6 +775,5 @@ public class NametagManager {
         addToHideTeam(player);
     }
 
-    private record NametagOverride(Component prefix, NamedTextColor nameColor, Component suffix) {
-    }
+    private record NametagOverride(Component prefix, NamedTextColor nameColor, Component suffix) {}
 }

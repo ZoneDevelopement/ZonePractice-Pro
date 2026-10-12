@@ -7,11 +7,10 @@ import dev.nandi0813.practice.manager.fight.event.events.ffa.lms.LMSData;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class LMSArg {
 
@@ -33,17 +32,17 @@ public final class LMSArg {
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
-            if (!lmsData.isEnabled())
-                EventUtil.changeStatus(lmsData, player);
+            if (!lmsData.isEnabled()) EventUtil.changeStatus(lmsData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-ENABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-ENABLED"));
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
-            if (lmsData.isEnabled())
-                EventUtil.changeStatus(lmsData, player);
+            if (lmsData.isEnabled()) EventUtil.changeStatus(lmsData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-DISABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-DISABLED"));
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
@@ -89,5 +88,4 @@ public final class LMSArg {
 
         return arguments;
     }
-
 }

@@ -4,11 +4,10 @@ import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class TeleportArg {
 
@@ -21,13 +20,19 @@ public final class TeleportArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.TELEPORT.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.TELEPORT.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.TELEPORT.ARENA-NOT-EXISTS").replace("%arena%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.TELEPORT.ARENA-NOT-EXISTS")
+                            .replace("%arena%", args[1]));
             return;
         }
 
@@ -39,13 +44,11 @@ public final class TeleportArg {
         if (!player.hasPermission("zpp.setup")) return arguments;
 
         if (args.length == 2) {
-            for (DisplayArena arena : ArenaManager.getInstance().getArenaList())
-                arguments.add(arena.getName());
+            for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) arguments.add(arena.getName());
 
             return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
         }
 
         return arguments;
     }
-
 }

@@ -1,5 +1,9 @@
 package dev.nandi0813.practice.util;
 
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -7,21 +11,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
 @Getter
 public class KitData {
 
     protected ItemStack[] storage;
     protected ItemStack[] armor;
     protected ItemStack[] extra;
+
     @Setter
     protected List<PotionEffect> effects = new ArrayList<>();
 
-    public KitData() {
-    }
+    public KitData() {}
 
     public KitData(KitData kitData) {
         if (kitData.getStorage() != null) {
@@ -45,13 +45,14 @@ public class KitData {
 
     public void saveData(final FileConfiguration config, final String map) {
         if (storage != null)
-            config.set((map != null ? map + "." : "") + "inventory", ItemSerializationUtil.itemStackArrayToBase64(storage));
+            config.set(
+                    (map != null ? map + "." : "") + "inventory",
+                    ItemSerializationUtil.itemStackArrayToBase64(storage));
         if (armor != null)
             config.set((map != null ? map + "." : "") + "armor", ItemSerializationUtil.itemStackArrayToBase64(armor));
         if (extra != null)
             config.set((map != null ? map + "." : "") + "extra", ItemSerializationUtil.itemStackArrayToBase64(extra));
-        if (!effects.isEmpty())
-            config.set((map != null ? map + "." : "") + "effects", effects.toArray());
+        if (!effects.isEmpty()) config.set((map != null ? map + "." : "") + "effects", effects.toArray());
     }
 
     public void getData(final FileConfiguration config, final String map) {
@@ -95,7 +96,6 @@ public class KitData {
                 int roundedDurationInMillis = roundedDurationInSeconds * 20;
                 this.effects.add(new PotionEffect(effect.getType(), roundedDurationInMillis, effect.getAmplifier()));
             }
-
         }
     }
 
@@ -105,14 +105,13 @@ public class KitData {
         this.loadExtra(player);
 
         if (!effects.isEmpty()) {
-            if (clearActiveEffects)
-                player.getActivePotionEffects().clear();
+            if (clearActiveEffects) player.getActivePotionEffects().clear();
 
-            for (PotionEffect effect : effects)
-                player.addPotionEffect(effect);
+            for (PotionEffect effect : effects) player.addPotionEffect(effect);
         }
 
         player.updateInventory();
+        ApiEventUtil.callKitApplied(player);
     }
 
     public void setStorage(Player player) {
@@ -150,5 +149,4 @@ public class KitData {
     public void loadExtra(Player player) {
         player.getInventory().setExtraContents(this.extra.clone());
     }
-
 }

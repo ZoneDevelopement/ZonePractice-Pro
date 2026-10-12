@@ -4,14 +4,13 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
-import lombok.Getter;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import lombok.Getter;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
 /**
  * Global combat-log util (anti-logout / anti-relog).
@@ -26,18 +25,20 @@ public class CombatLogUtil {
 
     @Getter
     private boolean enabled;
+
     private int tagDuration;
     private boolean countAsKillOnQuit;
+
     @Getter
     private boolean clearOnKill;
+
     private boolean actionBar;
     private String actionBarMsg;
 
     private static CombatLogUtil instance;
 
     public static CombatLogUtil getInstance() {
-        if (instance == null)
-            instance = new CombatLogUtil();
+        if (instance == null) instance = new CombatLogUtil();
         return instance;
     }
 
@@ -82,14 +83,12 @@ public class CombatLogUtil {
      * is always available while the victim is still in combat.
      */
     public void tag(Player victim, Player attacker) {
-        if (!isEnabled())
-            return;
+        if (!isEnabled()) return;
 
         // Anti-relog only applies to real opponent fights. Self-inflicted or
         // unresolved damage (your own crystal/anchor/TNT, fall, etc.) must never
         // tag the victim.
-        if (attacker == null || attacker.equals(victim))
-            return;
+        if (attacker == null || attacker.equals(victim)) return;
 
         long expiry = System.currentTimeMillis() + tagDuration * 1000L;
         combatTags.put(victim.getUniqueId(), expiry);
@@ -99,48 +98,46 @@ public class CombatLogUtil {
 
         if (actionBar) {
             startActionBarTask(victim);
-            if (!attacker.getUniqueId().equals(victim.getUniqueId()))
-                startActionBarTask(attacker);
+            if (!attacker.getUniqueId().equals(victim.getUniqueId())) startActionBarTask(attacker);
         }
     }
 
     private void startActionBarTask(Player player) {
         UUID playerId = player.getUniqueId();
 
-        if (actionBarTasks.containsKey(playerId))
-            return;
+        if (actionBarTasks.containsKey(playerId)) return;
 
-        BukkitTask task = Bukkit.getScheduler().runTaskTimer(ZonePractice.getInstance(), () -> {
-            Player online = Bukkit.getPlayer(playerId);
-            if (online == null || !online.isOnline() || !isInCombat(online)) {
-                if (online != null)
-                    removeActionBar(online);
-                cancelTask(playerId);
-                return;
-            }
+        BukkitTask task = Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            Player online = Bukkit.getPlayer(playerId);
+                            if (online == null || !online.isOnline() || !isInCombat(online)) {
+                                if (online != null) removeActionBar(online);
+                                cancelTask(playerId);
+                                return;
+                            }
 
-            int seconds = getRemainingSeconds(online);
-            String text = actionBarMsg.replace("%remaining%", String.valueOf(seconds));
-            ProfileManager.getInstance().getProfile(online).getActionBar().setMessage(
-                    "combat_log",
-                    text,
-                    -1,
-                    ActionBarPriority.HIGHEST
-            );
-        }, 0L, 20L);
+                            int seconds = getRemainingSeconds(online);
+                            String text = actionBarMsg.replace("%remaining%", String.valueOf(seconds));
+                            ProfileManager.getInstance()
+                                    .getProfile(online)
+                                    .getActionBar()
+                                    .setMessage("combat_log", text, -1, ActionBarPriority.HIGHEST);
+                        },
+                        0L,
+                        20L);
 
         actionBarTasks.put(playerId, task);
     }
 
     private void cancelTask(UUID playerId) {
         BukkitTask removed = actionBarTasks.remove(playerId);
-        if (removed != null)
-            removed.cancel();
+        if (removed != null) removed.cancel();
     }
 
     private void removeActionBar(Player player) {
-        if (player == null)
-            return;
+        if (player == null) return;
 
         ProfileManager.getInstance().getProfile(player).getActionBar().removeMessage("combat_log");
     }
@@ -152,8 +149,7 @@ public class CombatLogUtil {
     private Long getUnexpiredExpiry(Player player) {
         UUID playerId = player.getUniqueId();
         Long expiry = combatTags.get(playerId);
-        if (expiry == null)
-            return null;
+        if (expiry == null) return null;
 
         if (System.currentTimeMillis() > expiry) {
             combatTags.remove(playerId);
@@ -167,8 +163,7 @@ public class CombatLogUtil {
      * Returns whether {@code player} is currently in combat.
      */
     public boolean isInCombat(Player player) {
-        if (!isEnabled())
-            return false;
+        if (!isEnabled()) return false;
 
         return getUnexpiredExpiry(player) != null;
     }
@@ -178,12 +173,10 @@ public class CombatLogUtil {
      * combat, or {@code null} if there is none / not in combat.
      */
     public Player getLastAttacker(Player victim) {
-        if (!isInCombat(victim))
-            return null;
+        if (!isInCombat(victim)) return null;
 
         UUID attackerId = lastAttackers.get(victim.getUniqueId());
-        if (attackerId == null)
-            return null;
+        if (attackerId == null) return null;
 
         return Bukkit.getPlayer(attackerId);
     }
@@ -194,8 +187,7 @@ public class CombatLogUtil {
      */
     public int getRemainingSeconds(Player player) {
         Long expiry = getUnexpiredExpiry(player);
-        if (expiry == null)
-            return 0;
+        if (expiry == null) return 0;
 
         long millis = expiry - System.currentTimeMillis();
         return (int) Math.ceil(millis / 1000.0);
@@ -208,5 +200,4 @@ public class CombatLogUtil {
         cancelTask(player.getUniqueId());
         removeActionBar(player);
     }
-
 }

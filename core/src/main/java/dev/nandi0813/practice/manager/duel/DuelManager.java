@@ -2,14 +2,13 @@ package dev.nandi0813.practice.manager.duel;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import lombok.Getter;
-import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 
 @Getter
 public class DuelManager {
@@ -17,13 +16,11 @@ public class DuelManager {
     private static DuelManager instance;
 
     public static DuelManager getInstance() {
-        if (instance == null)
-            instance = new DuelManager();
+        if (instance == null) instance = new DuelManager();
         return instance;
     }
 
-    private DuelManager() {
-    }
+    private DuelManager() {}
 
     private final Map<Player, Player> pendingRequestTarget = new HashMap<>();
     private final Map<Player, List<DuelRequest>> requests = new HashMap<>();
@@ -31,8 +28,7 @@ public class DuelManager {
     public boolean isRequested(Player sender, Player target) {
         if (requests.containsKey(target))
             for (DuelRequest request : requests.get(target))
-                if (request.getSender().equals(sender))
-                    return true;
+                if (request.getSender().equals(sender)) return true;
         return false;
     }
 
@@ -43,8 +39,7 @@ public class DuelManager {
 
         if (getRequests().containsKey(target))
             requests = new ArrayList<>(getRequests().get(target));
-        else
-            requests = new ArrayList<>();
+        else requests = new ArrayList<>();
 
         requests.removeIf(oldRequest -> oldRequest.getSender().equals(request.getSender()));
 
@@ -74,5 +69,4 @@ public class DuelManager {
             }
         }.runTaskLater(ZonePractice.getInstance(), 20L * ConfigManager.getInt("MATCH-SETTINGS.DUEL.INVITATION-EXPIRY"));
     }
-
 }

@@ -40,10 +40,11 @@ public class CopyKitCommand implements CommandExecutor {
             return false;
         }
 
-        PlayerKitManager.getInstance().getCopying().put(player, PlayerKitManager.getInstance().getCopy().get(code));
+        PlayerKitManager.getInstance()
+                .getCopying()
+                .put(player, PlayerKitManager.getInstance().getCopy().get(code));
         profile.getPlayerCustomKitSelector().open(player);
 
         return true;
     }
-
 }

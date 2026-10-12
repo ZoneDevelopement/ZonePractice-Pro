@@ -1,7 +1,9 @@
 package dev.nandi0813.practice.manager.fight.listener;
 
-import dev.nandi0813.practice.ZonePractice;
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
+import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
@@ -13,7 +15,10 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import org.bukkit.Bukkit;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -38,13 +43,6 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.StructureGrowEvent;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 /**
  * Abstract base listener that handles all block-world tracking events for every
@@ -74,7 +72,6 @@ import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
  */
 public class BuildListener implements Listener {
 
-
     private final Map<String, Integer> setFuseTick = new HashMap<>();
 
     /**
@@ -84,7 +81,8 @@ public class BuildListener implements Listener {
     protected static Spectatable getByLocation(Location location) {
         return FightUtil.getActiveBuildSpectatables().stream()
                 .filter(s -> s.getCuboid() != null && s.getCuboid().contains(location))
-                .findFirst().orElse(null);
+                .findFirst()
+                .orElse(null);
     }
 
     protected static Spectatable getByBlock(Block block) {
@@ -124,7 +122,8 @@ public class BuildListener implements Listener {
     protected static Spectatable getByPlayer(Player player) {
         return FightUtil.getActiveBuildSpectatables().stream()
                 .filter(s -> s.getActivePlayerList().contains(player))
-                .findFirst().orElse(null);
+                .findFirst()
+                .orElse(null);
     }
 
     /** Track the block under a placed block if it will naturally turn to dirt (grass -> dirt). */
@@ -175,7 +174,10 @@ public class BuildListener implements Listener {
     }
 
     private static void trackFireIfInsideArena(Spectatable spectatable, Block block) {
-        if (spectatable == null || !spectatable.isBuild() || spectatable.getFightChange() == null || spectatable.getCuboid() == null) {
+        if (spectatable == null
+                || !spectatable.isBuild()
+                || spectatable.getFightChange() == null
+                || spectatable.getCuboid() == null) {
             return;
         }
         if (!spectatable.getCuboid().contains(block.getLocation())) {
@@ -197,9 +199,7 @@ public class BuildListener implements Listener {
             return null;
         }
 
-        return bisected.getHalf() == Bisected.Half.TOP
-                ? block.getRelative(0, -1, 0)
-                : block.getRelative(0, 1, 0);
+        return bisected.getHalf() == Bisected.Half.TOP ? block.getRelative(0, -1, 0) : block.getRelative(0, 1, 0);
     }
 
     private static boolean isBedMaterial(Material material) {
@@ -216,7 +216,10 @@ public class BuildListener implements Listener {
     }
 
     private static void trackOpenableInteraction(Spectatable spectatable, Block clickedBlock) {
-        if (spectatable == null || !spectatable.isBuild() || spectatable.getFightChange() == null || spectatable.getCuboid() == null) {
+        if (spectatable == null
+                || !spectatable.isBuild()
+                || spectatable.getFightChange() == null
+                || spectatable.getCuboid() == null) {
             return;
         }
         if (clickedBlock == null || !spectatable.getCuboid().contains(clickedBlock.getLocation())) {
@@ -257,13 +260,14 @@ public class BuildListener implements Listener {
         final boolean mapBlowable = spectatable.isMapBlowable();
 
         blockList.removeIf(block -> {
-            if (block.getType().equals(Material.TNT)) return false;                    // keep -> chain-explodes
-            if (ArenaUtil.containsDestroyableBlock(l, block)) return false;            // keep -> destroyable
-            if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) return false;           // keep -> player placed
-            if (breakAll) return false;                                                 // keep -> break-all-blocks active
-            if (mapBlowable) return false;                                              // keep -> map blowable, explosions destroy all blocks
-            if (BlockUtil.hasMetadata(block.getRelative(0, 1, 0), PLACED_IN_FIGHT)) return true; // remove -> support block protected
-            return true;                                                                // remove -> pure arena block
+            if (block.getType().equals(Material.TNT)) return false; // keep -> chain-explodes
+            if (ArenaUtil.containsDestroyableBlock(l, block)) return false; // keep -> destroyable
+            if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) return false; // keep -> player placed
+            if (breakAll) return false; // keep -> break-all-blocks active
+            if (mapBlowable) return false; // keep -> map blowable, explosions destroy all blocks
+            if (BlockUtil.hasMetadata(block.getRelative(0, 1, 0), PLACED_IN_FIGHT))
+                return true; // remove -> support block protected
+            return true; // remove -> pure arena block
         });
 
         for (Block block : blockList) {
@@ -384,6 +388,18 @@ public class BuildListener implements Listener {
                 fightChange.trackFireAround(block);
             }
         }
+
+        if (placedType == Material.TNT
+                && spectatable instanceof Match match
+                && match.getLadder().isTntAutoIgnite()
+                && match.getCurrentRound().getRoundStatus() == RoundStatus.LIVE) {
+            Location tntLocation = block.getLocation();
+            block.setType(Material.AIR, false);
+
+            TNTPrimed tnt = block.getWorld().spawn(tntLocation.clone().add(0.5, 0.0, 0.5), TNTPrimed.class);
+            tnt.setFuseTicks(match.getLadder().getTntFuseTime() * 20);
+            tnt.setSource(event.getPlayer());
+        }
     }
 
     /**
@@ -412,7 +428,7 @@ public class BuildListener implements Listener {
         spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(block));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockIgnite(BlockIgniteEvent event) {
         Block ignitedBlock = event.getBlock();
         Spectatable spectatable = getByBlock(ignitedBlock);
@@ -426,6 +442,13 @@ public class BuildListener implements Listener {
         }
 
         if (spectatable == null || !spectatable.isBuild()) {
+            return;
+        }
+
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+        if (fightChange == null) return;
+        if (fightChange.isRollingBack()) {
+            event.setCancelled(true);
             return;
         }
 
@@ -450,9 +473,13 @@ public class BuildListener implements Listener {
         if (event.getItem() == null || event.getItem().getType() != Material.FLINT_AND_STEEL) {
             return;
         }
-        if (spectatable == null || !spectatable.isBuild() || spectatable.getCuboid() == null || spectatable.getFightChange() == null) {
+        if (spectatable == null
+                || !spectatable.isBuild()
+                || spectatable.getCuboid() == null
+                || spectatable.getFightChange() == null) {
             return;
         }
+        if (spectatable.getFightChange().isRollingBack()) return;
 
         Block target = event.getClickedBlock().getRelative(event.getBlockFace());
         if (!spectatable.getCuboid().contains(target.getLocation())) {
@@ -497,7 +524,7 @@ public class BuildListener implements Listener {
     }
 
     /**
-            trackGravityBlocksAbove(block, spectatable);
+     * trackGravityBlocksAbove(block, spectatable);
      * Core explosion handler shared by {@link EntityExplodeEvent} and
      * (on modern) {@code BlockExplodeEvent}.
      * <ul>
@@ -549,7 +576,6 @@ public class BuildListener implements Listener {
         if (spectatable == null) return;
         handleExplosion(e, e.blockList(), spectatable);
     }
-
 
     /**
      * Tracks a newly spawned {@link TNTPrimed} entity for rollback and applies
@@ -604,8 +630,7 @@ public class BuildListener implements Listener {
 
             if (!BlockUtil.hasMetadata(sourceBlock, PLACED_IN_FIGHT)) {
                 Material originalMaterial = fallingBlock.getBlockData().getMaterial();
-                spectatable.getFightChange().addArenaBlockChange(
-                        new ChangedBlock(sourceBlock, originalMaterial));
+                spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(sourceBlock, originalMaterial));
             }
             return;
         }
@@ -616,13 +641,19 @@ public class BuildListener implements Listener {
         Spectatable spectatable = getByLocation(e.getLocation());
         if (spectatable == null) return;
 
+        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+            e.setCancelled(true);
+            return;
+        }
+
         // On 1.8.8: block is already AIR — track with Material.TNT override so rollback restores it
         // On modern: TNTPrimeEvent already captured the block; here we just register entity + fuse
         if (spectatable.isBuild() && !isTntBlockAlreadyTracked()) {
             // Use the event location (exact spawn point) rather than tnt.getLocation() to avoid
             // fractional coordinates resolving to the wrong block.
-            spectatable.getFightChange().addArenaBlockChange(
-                    new ChangedBlock(e.getLocation().getBlock(), Material.TNT));
+            spectatable
+                    .getFightChange()
+                    .addArenaBlockChange(new ChangedBlock(e.getLocation().getBlock(), Material.TNT));
         }
 
         handleTntSpawn(tnt, spectatable);
@@ -685,7 +716,6 @@ public class BuildListener implements Listener {
         }
     }
 
-
     /**
      * Tracks blocks that turn to dirt when another block forms on top (e.g., grass
      * becoming dirt when cobblestone is generated via lava). This runs at LOWEST priority
@@ -702,8 +732,7 @@ public class BuildListener implements Listener {
         // Capture its current state so rollback restores the exact original type.
         if (ArenaUtil.turnsToDirt(below)) {
             Material originalMaterial = below.getType();
-            spectatable.getFightChange().addArenaBlockChange(
-                    new ChangedBlock(below, originalMaterial));
+            spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(below, originalMaterial));
         }
     }
 
@@ -712,7 +741,6 @@ public class BuildListener implements Listener {
         final Block formed = e.getBlock();
         final Spectatable spectatable = getByBlock(formed);
         if (spectatable == null || !spectatable.isBuild()) return;
-
 
         // Track generated block directly so rollback does not miss short-lived form changes.
         spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(formed));
@@ -880,8 +908,7 @@ public class BuildListener implements Listener {
         // Capture its current state so rollback restores the exact original type.
         if (ArenaUtil.turnsToDirt(toBlock)) {
             Material originalMaterial = toBlock.getType();
-            spectatable.getFightChange().addArenaBlockChange(
-                    new ChangedBlock(toBlock, originalMaterial));
+            spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(toBlock, originalMaterial));
         }
     }
 
@@ -936,7 +963,6 @@ public class BuildListener implements Listener {
         }
     }
 
-
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockSpread(BlockSpreadEvent e) {
         Block source = e.getSource();
@@ -957,21 +983,23 @@ public class BuildListener implements Listener {
 
         if (!spectatable.isBuild()) return;
 
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+        if (fightChange == null) return;
+
         // Cancel fire spread during rollback to prevent fire from re-igniting
         // freshly-restored flammable blocks while the multi-tick rollback is in progress.
-        if (spectatable.getFightChange() != null && spectatable.getFightChange().isRollingBack()) {
+        if (fightChange.isRollingBack()) {
             e.setCancelled(true);
             return;
         }
 
-        final Spectatable finalSpectatable = spectatable;
-        final Block newBlock = e.getNewState().getBlock();
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            if (BlockUtil.hasMetadata(newBlock, PLACED_IN_FIGHT)) return;
-            tagAndTrack(newBlock, finalSpectatable);
-        });
+        Block newBlock = e.getNewState().getBlock();
+        if (isFireMaterial(e.getNewState().getType())) {
+            trackFireIfInsideArena(spectatable, newBlock);
+            return;
+        }
+        if (!BlockUtil.hasMetadata(newBlock, PLACED_IN_FIGHT)) tagAndTrack(newBlock, spectatable);
     }
-
 
     /**
      * Tracks blocks that fade to another type (e.g. grass/mycelium turning to dirt when
@@ -987,10 +1015,8 @@ public class BuildListener implements Listener {
         if (spectatable == null || !spectatable.isBuild()) return;
 
         // At LOWEST the block is still grass/mycelium/etc. — capture the original type.
-        spectatable.getFightChange().addArenaBlockChange(
-                new ChangedBlock(block, block.getType()));
+        spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(block, block.getType()));
     }
-
 
     /**
      * Tracks blocks destroyed by fire so they are restored during rollback.
@@ -1021,9 +1047,12 @@ public class BuildListener implements Listener {
 
         if (!spectatable.isBuild()) return;
 
+        FightChangeOptimized fightChange = spectatable.getFightChange();
+        if (fightChange == null) return;
+
         // Cancel burns during rollback to prevent fire from destroying
         // freshly-restored blocks while the multi-tick rollback is in progress.
-        if (spectatable.getFightChange() != null && spectatable.getFightChange().isRollingBack()) {
+        if (fightChange.isRollingBack()) {
             e.setCancelled(true);
             return;
         }
@@ -1038,16 +1067,6 @@ public class BuildListener implements Listener {
         // Track adjacent fire blocks so rollback removes the fire that caused/surrounds the burn.
         // Without this, restoring the burned block leaves fire sitting on top of it.
         trackAdjacentFire(block, spectatable);
-
-        // After the burn event, the burned block may be replaced with fire.
-        // Schedule a 1-tick delayed check to track it if so.
-        final Spectatable finalSpectatable = spectatable;
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            String typeName = block.getType().name();
-            if ((typeName.equals("FIRE") || typeName.equals("SOUL_FIRE")) && !BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) {
-                tagAndTrack(block, finalSpectatable);
-            }
-        });
     }
 
     /**
@@ -1056,23 +1075,18 @@ public class BuildListener implements Listener {
      */
     private void trackAdjacentFire(Block center, Spectatable spectatable) {
         final Block[] adjacent = {
-                center.getRelative(0, 1, 0),   // above
-                center.getRelative(0, -1, 0),  // below
-                center.getRelative(1, 0, 0),   // east
-                center.getRelative(-1, 0, 0),  // west
-                center.getRelative(0, 0, 1),   // south
-                center.getRelative(0, 0, -1)   // north
+            center.getRelative(0, 1, 0), // above
+            center.getRelative(0, -1, 0), // below
+            center.getRelative(1, 0, 0), // east
+            center.getRelative(-1, 0, 0), // west
+            center.getRelative(0, 0, 1), // south
+            center.getRelative(0, 0, -1) // north
         };
 
         for (Block adj : adjacent) {
             String typeName = adj.getType().name();
             if (!typeName.equals("FIRE") && !typeName.equals("SOUL_FIRE")) continue;
-            if (BlockUtil.hasMetadata(adj, PLACED_IN_FIGHT)) continue;
-
-            tagAndTrack(adj, spectatable);
-            if (spectatable.getFightChange() != null) {
-                spectatable.getFightChange().trackFirePosition(adj);
-            }
+            trackFireIfInsideArena(spectatable, adj);
         }
     }
 
@@ -1105,14 +1119,12 @@ public class BuildListener implements Listener {
             if (isLanding) {
                 // Landing spot is still AIR at LOWEST — record as AIR so rollback clears it
                 if (!BlockUtil.hasMetadata(affectedBlock, PLACED_IN_FIGHT)) {
-                    spectatable.getFightChange().addArenaBlockChange(
-                            new ChangedBlock(affectedBlock, Material.AIR));
+                    spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(affectedBlock, Material.AIR));
                 }
             } else {
                 // Start falling: block is still its original material — capture it now
                 if (!BlockUtil.hasMetadata(affectedBlock, PLACED_IN_FIGHT)) {
-                    spectatable.getFightChange().addArenaBlockChange(
-                            new ChangedBlock(affectedBlock));
+                    spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(affectedBlock));
                 }
                 spectatable.addEntityChange(fallingBlock);
             }
@@ -1129,26 +1141,29 @@ public class BuildListener implements Listener {
 
         if (isLanding) {
             if (!BlockUtil.hasMetadata(affectedBlock, PLACED_IN_FIGHT)) {
-                spectatable.getFightChange().addArenaBlockChange(
-                        new ChangedBlock(affectedBlock, Material.AIR));
+                spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(affectedBlock, Material.AIR));
             }
         } else {
             if (!BlockUtil.hasMetadata(affectedBlock, PLACED_IN_FIGHT)) {
-                spectatable.getFightChange().addArenaBlockChange(
-                        new ChangedBlock(affectedBlock));
+                spectatable.getFightChange().addArenaBlockChange(new ChangedBlock(affectedBlock));
             }
         }
     }
 
     private String locationKey(Location loc) {
-        return Objects.requireNonNull(loc.getWorld()).getName()
-                + ":" + loc.getBlockX() + ":" + loc.getBlockY() + ":" + loc.getBlockZ();
+        return Objects.requireNonNull(loc.getWorld()).getName() + ":" + loc.getBlockX() + ":" + loc.getBlockY() + ":"
+                + loc.getBlockZ();
     }
 
     @EventHandler
     public void onTntPrimeEvent(TNTPrimeEvent e) {
         Spectatable spectatable = getByBlock(e.getBlock());
         if (spectatable == null) return;
+
+        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+            e.setCancelled(true);
+            return;
+        }
 
         // Track the TNT block NOW — it is still TNT in the world at this point.
         if (spectatable.isBuild()) {
@@ -1158,7 +1173,8 @@ public class BuildListener implements Listener {
         // Record custom fuse time for match contexts
         if (spectatable instanceof Match match) {
             if (!e.getCause().equals(TNTPrimeEvent.PrimeCause.EXPLOSION)) {
-                setFuseTick.put(locationKey(e.getBlock().getLocation()),
+                setFuseTick.put(
+                        locationKey(e.getBlock().getLocation()),
                         match.getLadder().getTntFuseTime() * 20);
             }
         }
@@ -1169,5 +1185,4 @@ public class BuildListener implements Listener {
         Spectatable spectatable = getByExplosion(e.getBlock().getLocation(), e.blockList());
         handleExplosion(e, e.blockList(), spectatable);
     }
-
 }

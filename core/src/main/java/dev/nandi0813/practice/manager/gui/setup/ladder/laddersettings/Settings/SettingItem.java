@@ -11,6 +11,7 @@ public abstract class SettingItem {
     protected final SettingsGui settingsGui;
 
     protected final SettingType settingType;
+
     @Getter
     @Setter
     protected int slot = -1;
@@ -31,13 +32,10 @@ public abstract class SettingItem {
 
         if (slot == -1) return;
 
-        if (guiItem != null)
-            settingsGui.getGui().get(1).setItem(slot, guiItem.get());
+        if (guiItem != null) settingsGui.getGui().get(1).setItem(slot, guiItem.get());
 
-        if (update)
-            settingsGui.update();
+        if (update) settingsGui.update();
     }
 
     public abstract void clickEvent(InventoryClickEvent e);
-
 }

@@ -4,13 +4,18 @@ import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.gui.guis.cosmetics.CosmeticPresetGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.TrimPreset;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -21,9 +26,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Main cosmetics GUI that displays armor pieces for the player to customize.
@@ -38,21 +40,21 @@ public class ArmorTrimMainGui extends GUI {
     private static final int BOOTS_SLOT = 16;
     private static final int INFO_SLOT = 30;
     private static final int APPLY_ALL_SLOT = 32;
+    private static final int PRESETS_SLOT = 40;
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
     private static final GUIItem HELMET_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.HELMET-ICON");
     private static final GUIItem CHESTPLATE_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.CHESTPLATE-ICON");
     private static final GUIItem LEGGINGS_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.LEGGINGS-ICON");
     private static final GUIItem BOOTS_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BOOTS-ICON");
     private static final GUIItem INFO_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.INFO-ICON");
     private static final GUIItem APPLY_ALL_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.APPLY-ALL-TIERS");
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
+    private static final ItemStack BACK_TO_ITEM =
+            GUIFile.getGuiItem("GUIS.COSMETICS.ICONS.BACK-TO").get();
 
     private static final ArmorSlot[] ARMOR_TYPE_SLOTS = {
-            ArmorSlot.HELMET,
-            ArmorSlot.CHESTPLATE,
-            ArmorSlot.LEGGINGS,
-            ArmorSlot.BOOTS
+        ArmorSlot.HELMET, ArmorSlot.CHESTPLATE, ArmorSlot.LEGGINGS, ArmorSlot.BOOTS
     };
 
     private final Profile profile;
@@ -100,6 +102,19 @@ public class ArmorTrimMainGui extends GUI {
         inventory.setItem(INFO_SLOT, buildTierToggleItem(activeTier));
         inventory.setItem(APPLY_ALL_SLOT, buildApplyToAllTiersItem());
 
+        if (!CosmeticPresetManager.getTrimPresets().isEmpty()) {
+            TrimPreset activePreset = CosmeticPresetManager.getActiveTrimPreset(player, profile.getCosmeticsData());
+            inventory.setItem(
+                    PRESETS_SLOT,
+                    GUIFile.getGuiItem("GUIS.COSMETICS.PRESETS.OPEN-BUTTON")
+                            .replace(
+                                    "%active%",
+                                    activePreset == null
+                                            ? GUIFile.getString("GUIS.COSMETICS.PRESETS.NONE")
+                                            : activePreset.name())
+                            .get());
+        }
+
         if (backToGui != null) {
             ItemStack backItem = BACK_TO_ITEM == null ? new ItemStack(Material.ARROW) : BACK_TO_ITEM;
             inventory.setItem(BACK_SLOT, backItem);
@@ -139,11 +154,19 @@ public class ArmorTrimMainGui extends GUI {
             return;
         }
 
+        if (slot == PRESETS_SLOT && !CosmeticPresetManager.getTrimPresets().isEmpty()) {
+            new CosmeticPresetGui(profile, CosmeticPresetGui.Type.TRIM, this).open(player);
+            return;
+        }
+
         ArmorSlot armorSlot = getArmorSlotFromSlot(slot);
         if (armorSlot != null) {
             ArmorTrimTier activeTier = profile.getCosmeticsData().getActiveTier();
             if (!player.hasPermission(activeTier.getPermissionNode())) {
-                String deniedMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.PERMISSION-DENIED-MESSAGE", "<red>You do not have permission for the selected armor tier.");
+                String deniedMessage = GUIFile.getConfig()
+                        .getString(
+                                "GUIS.COSMETICS.PERMISSION-DENIED-MESSAGE",
+                                "<red>You do not have permission for the selected armor tier.");
                 Common.sendMMMessage(player, deniedMessage);
                 return;
             }
@@ -182,14 +205,17 @@ public class ArmorTrimMainGui extends GUI {
         TrimMaterial activeMaterial = profile.getCosmeticsData().getMaterial(tier, slot);
 
         List<String> lore = guiItem.getLore() == null ? new ArrayList<>() : new ArrayList<>(guiItem.getLore());
-        
+
         // Get dynamic lore template from guis.yml
         List<String> lorTemplate = GUIFile.getConfig().getStringList("GUIS.COSMETICS.ARMOR-PREVIEW-LORE");
         for (String line : lorTemplate) {
-            String processedLine = line
-                .replace("%tier%", tier.getDisplayName())
-                .replace("%pattern%", activePattern == null ? "<red>None" : "<aqua>" + formatDisplayName(activePattern))
-                .replace("%material%", activeMaterial == null ? "<red>None" : "<gold>" + formatDisplayName(activeMaterial));
+            String processedLine = line.replace("%tier%", tier.getDisplayName())
+                    .replace(
+                            "%pattern%",
+                            activePattern == null ? "<red>None" : "<aqua>" + formatDisplayName(activePattern))
+                    .replace(
+                            "%material%",
+                            activeMaterial == null ? "<red>None" : "<gold>" + formatDisplayName(activeMaterial));
             lore.add(processedLine);
         }
         guiItem.setLore(lore);
@@ -206,8 +232,10 @@ public class ArmorTrimMainGui extends GUI {
         guiItem.setMaterial(guiItem.getMaterial() == null ? Material.NETHER_STAR : guiItem.getMaterial());
 
         Player player = profile.getPlayer().getPlayer();
-        int totalPatternPermissions = CosmeticsPermissionManager.getRegisteredPatterns().size();
-        int totalMaterialPermissions = CosmeticsPermissionManager.getRegisteredMaterials().size();
+        int totalPatternPermissions =
+                CosmeticsPermissionManager.getRegisteredPatterns().size();
+        int totalMaterialPermissions =
+                CosmeticsPermissionManager.getRegisteredMaterials().size();
         int playerPatternPermissions = 0;
         int playerMaterialPermissions = 0;
 
@@ -234,7 +262,7 @@ public class ArmorTrimMainGui extends GUI {
         guiItem.setName("<aqua>Armor Tier: <yellow>" + activeTier.getDisplayName());
 
         List<String> lore = guiItem.getLore() == null ? new ArrayList<>() : new ArrayList<>(guiItem.getLore());
-        
+
         // Get dynamic lore template from guis.yml
         List<String> loreTemplate = GUIFile.getConfig().getStringList("GUIS.COSMETICS.TIER-TOGGLE-LORE");
         for (String line : loreTemplate) {
@@ -285,7 +313,10 @@ public class ArmorTrimMainGui extends GUI {
             nextTier = forward ? nextTier.next() : previousTier(nextTier);
         }
 
-        String noPermMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.NO-TIER-PERMISSION-MESSAGE", "<red>You do not have permission for any armor tier.");
+        String noPermMessage = GUIFile.getConfig()
+                .getString(
+                        "GUIS.COSMETICS.NO-TIER-PERMISSION-MESSAGE",
+                        "<red>You do not have permission for any armor tier.");
         Common.sendMMMessage(player, noPermMessage);
     }
 
@@ -293,7 +324,10 @@ public class ArmorTrimMainGui extends GUI {
         ArmorTrimTier sourceTier = profile.getCosmeticsData().getActiveTier();
 
         if (!player.hasPermission(sourceTier.getPermissionNode())) {
-            String deniedMessage = GUIFile.getConfig().getString("GUIS.COSMETICS.PERMISSION-DENIED-MESSAGE", "<red>You do not have permission for the selected armor tier.");
+            String deniedMessage = GUIFile.getConfig()
+                    .getString(
+                            "GUIS.COSMETICS.PERMISSION-DENIED-MESSAGE",
+                            "<red>You do not have permission for the selected armor tier.");
             Common.sendMMMessage(player, deniedMessage);
             return;
         }
@@ -311,10 +345,10 @@ public class ArmorTrimMainGui extends GUI {
         profile.save();
         update(true);
 
-        String successMessage = GUIFile.getConfig().getString(
-                "GUIS.COSMETICS.APPLY-ALL-TIERS-SUCCESS-MESSAGE",
-                "<green>Applied the current tier trim setup to all armor tiers."
-        );
+        String successMessage = GUIFile.getConfig()
+                .getString(
+                        "GUIS.COSMETICS.APPLY-ALL-TIERS-SUCCESS-MESSAGE",
+                        "<green>Applied the current tier trim setup to all armor tiers.");
         Common.sendMMMessage(player, successMessage);
     }
 
@@ -361,7 +395,3 @@ public class ArmorTrimMainGui extends GUI {
         new ArmorPieceHubGui(profile, armorSlot, this).open(player);
     }
 }
-
-
-
-

@@ -2,6 +2,8 @@ package dev.nandi0813.practice.util;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import dev.nandi0813.practice.ZonePractice;
+import java.util.List;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -15,9 +17,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 public class ItemCreateUtil {
 
     /**
@@ -27,8 +26,10 @@ public class ItemCreateUtil {
      */
     private static Component parseColor(String raw) {
         if (raw == null || raw.isEmpty()) return Component.empty();
-        return ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(raw))
-                .decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC,
+        return ZonePractice.getMiniMessage()
+                .deserialize(StringUtil.legacyToMiniMessage(raw))
+                .decorationIfAbsent(
+                        net.kyori.adventure.text.format.TextDecoration.ITALIC,
                         net.kyori.adventure.text.format.TextDecoration.State.FALSE);
     }
 
@@ -36,7 +37,8 @@ public class ItemCreateUtil {
         return lore.stream().map(ItemCreateUtil::parseColor).collect(Collectors.toList());
     }
 
-    public static ItemStack createItem(String displayname, Material material, Short damage, int amount, List<String> lore) {
+    public static ItemStack createItem(
+            String displayname, Material material, Short damage, int amount, List<String> lore) {
         ItemStack itemStack = new ItemStack(material, amount);
         ItemMeta itemMeta = itemStack.getItemMeta();
         if (itemMeta != null) {
@@ -172,5 +174,4 @@ public class ItemCreateUtil {
         }
         return boots;
     }
-                }
-                                                 
+}

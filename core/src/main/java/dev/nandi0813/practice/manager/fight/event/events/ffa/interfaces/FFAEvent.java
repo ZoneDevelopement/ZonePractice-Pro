@@ -16,11 +16,10 @@ import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
+import java.util.Random;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-
-import java.util.Random;
 
 public abstract class FFAEvent extends FullRunnableInterface {
 
@@ -93,9 +92,14 @@ public abstract class FFAEvent extends FullRunnableInterface {
             this.status = EventStatus.LIVE;
             this.getDurationRunnable().begin();
         } else if (seconds % 10 == 0 || seconds <= 3) {
-            sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".GAME-STARTING")
+            sendMessage(
+                    LanguageManager.getString(LANGUAGE_PATH + ".GAME-STARTING")
                             .replace("%seconds%", String.valueOf(seconds))
-                            .replace("%secondName%", (seconds == 1 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC"))),
+                            .replace(
+                                    "%secondName%",
+                                    (seconds == 1
+                                            ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                            : LanguageManager.getString("SECOND-NAME.1<SEC"))),
                     true);
 
             SoundEffect sound = SoundManager.getInstance().getSound(SoundType.EVENT_START_COUNTDOWN);
@@ -113,8 +117,7 @@ public abstract class FFAEvent extends FullRunnableInterface {
             } else {
                 durationRunnable.cancel();
             }
-        } else
-            durationRunnable.decreaseTime();
+        } else durationRunnable.decreaseTime();
     }
 
     @Override
@@ -135,12 +138,13 @@ public abstract class FFAEvent extends FullRunnableInterface {
         }
 
         if (winner != null) {
-            this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".WON-EVENT").replace("%winner%", winner.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString(LANGUAGE_PATH + ".WON-EVENT").replace("%winner%", winner.getName()),
+                    true);
 
             for (String cmd : eventData.getType().getWinnerCMD())
                 ServerManager.runConsoleCommand(cmd.replace("%player%", winner.getName()));
-        } else
-            this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".NO-WINNER"), true);
+        } else this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".NO-WINNER"), true);
     }
 
     @Override
@@ -149,11 +153,12 @@ public abstract class FFAEvent extends FullRunnableInterface {
             return;
         }
 
-        this.sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".PLAYER-DIED")
+        this.sendMessage(
+                LanguageManager.getString(LANGUAGE_PATH + ".PLAYER-DIED")
                         .replace("%player%", player.getName())
                         .replace("%startPlayerCount%", String.valueOf(this.getStartPlayerCount()))
-                        .replace("%playerCount%", String.valueOf(players.size() - 1))
-                , true);
+                        .replace("%playerCount%", String.valueOf(players.size() - 1)),
+                true);
 
         this.players.remove(player);
         if (player.isOnline()) {
@@ -184,7 +189,10 @@ public abstract class FFAEvent extends FullRunnableInterface {
         EventUtil.setEventSpectatorInventory(spectator);
 
         if (message && !this.status.equals(EventStatus.END)) {
-            sendMessage(LanguageManager.getString(LANGUAGE_PATH + ".STARTED-SPECTATING").replace("%spectator%", spectator.getName()), true);
+            sendMessage(
+                    LanguageManager.getString(LANGUAGE_PATH + ".STARTED-SPECTATING")
+                            .replace("%spectator%", spectator.getName()),
+                    true);
         }
 
         for (Player eventPlayer : players) {
@@ -200,5 +208,4 @@ public abstract class FFAEvent extends FullRunnableInterface {
     }
 
     protected abstract void loadInventory(Player player);
-
 }

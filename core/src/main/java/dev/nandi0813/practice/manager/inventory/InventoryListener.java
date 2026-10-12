@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.inventory;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.inventories.StaffInventory;
@@ -15,6 +16,9 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.WorldEnum;
 import dev.nandi0813.practice.util.Common;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -38,29 +42,33 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.util.Vector;
 
 public class InventoryListener implements Listener {
 
     private static final String LOBBY_PROTECTION_PATH = "PLAYER.LOBBY-PROTECTION.";
 
+    private final Map<UUID, Integer> spearLungeTicks = new HashMap<>();
+
     @EventHandler
     public void onPlayerInteractWithInvItem(PlayerInteractEvent e) {
         if (e.getHand() == EquipmentSlot.OFF_HAND) {
             Action action = e.getAction();
-            if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
-                ItemStack offHand = e.getPlayer().getInventory().getItemInOffHand();
-                if (isTaggedCosmetic(offHand)
-                        && InventoryManager.getInstance().getLobbyCosmeticType(offHand) == CosmeticsData.LobbyItemType.WIND_CHARGE) {
-                    ItemStack mainHand = e.getPlayer().getInventory().getItemInMainHand();
-                    if (!mainHand.getType().isAir() && !isTaggedCosmetic(mainHand)) {
-                        e.setCancelled(true);
-                        e.setUseItemInHand(Event.Result.DENY);
-                    }
-                }
+            if ((action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)
+                    && isTaggedCosmetic(e.getPlayer().getInventory().getItemInOffHand())
+                    && !e.getPlayer()
+                            .getInventory()
+                            .getItemInMainHand()
+                            .getType()
+                            .isAir()) {
+                e.setCancelled(true);
+                e.setUseItemInHand(Event.Result.DENY);
             }
             return;
         }
@@ -89,16 +97,25 @@ public class InventoryListener implements Listener {
 
         Action action = e.getAction();
         if (!action.equals(Action.RIGHT_CLICK_AIR) && !action.equals(Action.RIGHT_CLICK_BLOCK)) return;
+        if (HotbarItemRegistryImpl.getInstance().handleUse(player, item)) {
+            e.setCancelled(true);
+            e.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
 
         if (ServerManager.getLobby() == null) {
-            Common.sendConsoleMMMessage("<red>Please set the lobby (/prac lobby set) and restart the server before doing anything.");
+            Common.sendConsoleMMMessage(
+                    "<red>Please set the lobby (/prac lobby set) and restart the server before doing anything.");
             return;
         }
 
         InvItem invItem;
         String itemDisplayName = Common.getItemDisplayName(item);
         if (isInLobbyWorld(player) && !player.hasPermission("zpp.admin")) {
-            invItem = inventory.getHoldItem(itemDisplayName, item.getType(), e.getPlayer().getInventory().getHeldItemSlot());
+            invItem = inventory.getHoldItem(
+                    itemDisplayName,
+                    item.getType(),
+                    e.getPlayer().getInventory().getHeldItemSlot());
         } else {
             int slot = -1;
             if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
@@ -122,8 +139,7 @@ public class InventoryListener implements Listener {
         ProfileStatus profileStatus = profile.getStatus();
 
         if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-lobby-interact")
-                    && !player.hasPermission("zpp.admin")) {
+            if (!isLobbyProtectionAllowed("allow-lobby-interact") && !player.hasPermission("zpp.admin")) {
 
                 Block clickedBlock = e.getClickedBlock();
                 if (clickedBlock == null) return;
@@ -224,8 +240,7 @@ public class InventoryListener implements Listener {
             if (itemInHand.getType() == Material.AIR || !itemInHand.hasItemMeta()) return;
 
             InvItem heldInvItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
-            if (!(heldInvItem instanceof UnrankedInvItem) && !(heldInvItem instanceof QueueInvItem))
-                return;
+            if (!(heldInvItem instanceof UnrankedInvItem) && !(heldInvItem instanceof QueueInvItem)) return;
 
             e.setCancelled(true);
             player.performCommand("duel " + target.getName());
@@ -289,7 +304,7 @@ public class InventoryListener implements Listener {
 
         ItemStack currentItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
-        if (isTaggedCosmetic(currentItem) || isTaggedCosmetic(cursorItem)) {
+        if (isProtectedItem(currentItem) || isProtectedItem(cursorItem)) {
             e.setCancelled(true);
             return;
         }
@@ -316,7 +331,8 @@ public class InventoryListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         ProfileStatus profileStatus = profile != null ? profile.getStatus() : null;
 
-        if (profileStatus != ProfileStatus.OFFLINE && isTaggedCosmetic(e.getItemDrop().getItemStack())) {
+        if (profileStatus != ProfileStatus.OFFLINE
+                && isProtectedItem(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
             return;
         }
@@ -347,7 +363,8 @@ public class InventoryListener implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         ProfileStatus profileStatus = profile.getStatus();
 
-        if (ServerManager.getInstance().getInWorld().containsKey(player) && ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.OTHER)) {
+        if (ServerManager.getInstance().getInWorld().containsKey(player)
+                && ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.OTHER)) {
             return;
         }
 
@@ -431,6 +448,12 @@ public class InventoryListener implements Listener {
 
         if (isTaggedCosmetic(e.getMainHandItem()) || isTaggedCosmetic(e.getOffHandItem())) {
             e.setCancelled(true);
+            swapLobbyCosmeticItem(player);
+            return;
+        }
+
+        if (isProtectedItem(e.getMainHandItem()) || isProtectedItem(e.getOffHandItem())) {
+            e.setCancelled(true);
             return;
         }
 
@@ -445,7 +468,6 @@ public class InventoryListener implements Listener {
         }
     }
 
-
     private boolean isLobbyStatus(ProfileStatus profileStatus) {
         return profileStatus == ProfileStatus.LOBBY;
     }
@@ -453,7 +475,7 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent e) {
         for (ItemStack itemStack : e.getNewItems().values()) {
-            if (isTaggedCosmetic(itemStack)) {
+            if (isProtectedItem(itemStack)) {
                 e.setCancelled(true);
                 return;
             }
@@ -463,7 +485,7 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onPrepareCraft(PrepareItemCraftEvent e) {
         for (ItemStack matrixItem : e.getInventory().getMatrix()) {
-            if (isTaggedCosmetic(matrixItem)) {
+            if (isProtectedItem(matrixItem)) {
                 e.getInventory().setResult(null);
                 return;
             }
@@ -485,7 +507,10 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
+        Bukkit.getScheduler()
+                .runTask(
+                        ZonePractice.getInstance(),
+                        () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -506,25 +531,16 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onLobbyTridentBoost(PlayerInteractEvent event) {
         Action action = event.getAction();
-        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
-            return;
-        }
-
-        if (event.getHand() != EquipmentSlot.HAND) {
+        if (action != Action.RIGHT_CLICK_AIR
+                && action != Action.RIGHT_CLICK_BLOCK
+                && action != Action.LEFT_CLICK_AIR
+                && action != Action.LEFT_CLICK_BLOCK) {
             return;
         }
 
         Player player = event.getPlayer();
-        ItemStack item = event.getItem();
-
-        // 1. Alap ellenőrzések
-        if (item == null || item.getType() != Material.TRIDENT || !isTaggedCosmetic(item)) {
-            return;
-        }
-
-        // 2. Típus ellenőrzése
-        CosmeticsData.LobbyItemType itemType = InventoryManager.getInstance().getLobbyCosmeticType(item);
-        if (itemType != CosmeticsData.LobbyItemType.TRIDENT) {
+        ItemStack item = findLobbyMovementItem(event, CosmeticsData.LobbyItemType.TRIDENT);
+        if (item == null) {
             return;
         }
 
@@ -547,14 +563,187 @@ public class InventoryListener implements Listener {
         Vector velocity = direction.multiply(2.5).setY(1.2);
 
         player.setVelocity(velocity);
-        //player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1.0f, 1.0f);
+        // player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1.0f, 1.0f);
 
         // Elindítjuk a Riptide animációt (20 tick = 1 másodperc)
         player.startRiptideAttack(20, 2.5f, item);
         player.setCooldown(Material.TRIDENT, 12);
 
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () ->
-            InventoryManager.getInstance().applyLobbyCosmetics(player));
+        Bukkit.getScheduler()
+                .runTask(
+                        ZonePractice.getInstance(),
+                        () -> InventoryManager.getInstance().applyLobbyCosmetics(player));
+    }
+
+    @EventHandler
+    public void onLobbySpearLunge(PlayerInteractEvent event) {
+        Action action = event.getAction();
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            if (isLobbyMovementItem(event.getItem(), CosmeticsData.LobbyItemType.SPEAR)) {
+                event.setCancelled(true);
+                event.setUseItemInHand(Event.Result.DENY);
+            }
+            return;
+        }
+
+        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) {
+            return;
+        }
+
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+
+        ItemStack item = findLobbyMovementItem(event, CosmeticsData.LobbyItemType.SPEAR);
+        if (item == null) {
+            return;
+        }
+
+        Player player = event.getPlayer();
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
+            return;
+        }
+
+        Material material = item.getType();
+        if (player.hasCooldown(material)) {
+            return;
+        }
+
+        UUID uuid = player.getUniqueId();
+        clearSpearLungeIfLanded(player);
+        if (spearLungeTicks.containsKey(uuid)) {
+            return;
+        }
+        spearLungeTicks.put(uuid, Bukkit.getCurrentTick());
+
+        Vector velocity = player.getLocation().getDirection().multiply(1.8);
+        velocity.setY(Math.max(velocity.getY(), 0.4));
+
+        player.setVelocity(velocity);
+        player.setCooldown(material, 15);
+    }
+
+    @EventHandler
+    public void onSpearLungeLand(PlayerMoveEvent e) {
+        if (!spearLungeTicks.isEmpty()) {
+            clearSpearLungeIfLanded(e.getPlayer());
+        }
+    }
+
+    private void clearSpearLungeIfLanded(Player player) {
+        Integer lungeTick = spearLungeTicks.get(player.getUniqueId());
+        if (lungeTick != null && Bukkit.getCurrentTick() - lungeTick >= 5 && player.isOnGround()) {
+            spearLungeTicks.remove(player.getUniqueId());
+        }
+    }
+
+    @EventHandler
+    public void onQuitClearSpearLunge(PlayerQuitEvent e) {
+        spearLungeTicks.remove(e.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onLobbyRocketUse(PlayerInteractEvent e) {
+        Action action = e.getAction();
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+
+        ItemStack item = e.getItem();
+        if (item == null || item.getType() != Material.FIREWORK_ROCKET || !isTaggedCosmetic(item)) {
+            return;
+        }
+
+        if (e.getHand() == EquipmentSlot.OFF_HAND
+                && !e.getPlayer().getInventory().getItemInMainHand().getType().isAir()) {
+            return;
+        }
+
+        Player player = e.getPlayer();
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
+            return;
+        }
+
+        if (!player.isGliding() || player.hasCooldown(Material.FIREWORK_ROCKET)) {
+            e.setCancelled(true);
+            e.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
+
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
+            player.setCooldown(Material.FIREWORK_ROCKET, 20);
+            refillLobbyRockets(player);
+        });
+    }
+
+    private ItemStack findLobbyMovementItem(PlayerInteractEvent event, CosmeticsData.LobbyItemType type) {
+        if (event.getHand() == EquipmentSlot.OFF_HAND
+                && !event.getPlayer()
+                        .getInventory()
+                        .getItemInMainHand()
+                        .getType()
+                        .isAir()) {
+            return null;
+        }
+
+        ItemStack item = event.getItem();
+        if (isLobbyMovementItem(item, type)) {
+            return item;
+        }
+
+        Action action = event.getAction();
+        if (event.getHand() == EquipmentSlot.HAND
+                && (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK)) {
+            ItemStack offHand = event.getPlayer().getInventory().getItemInOffHand();
+            if (isLobbyMovementItem(offHand, type)) {
+                return offHand;
+            }
+        }
+
+        return null;
+    }
+
+    private boolean isLobbyMovementItem(ItemStack item, CosmeticsData.LobbyItemType type) {
+        return item != null
+                && isTaggedCosmetic(item)
+                && InventoryManager.getInstance().getLobbyCosmeticType(item) == type;
+    }
+
+    private void swapLobbyCosmeticItem(Player player) {
+        if (!InventoryManager.getInstance().isPlayerSwapEnabled()) {
+            return;
+        }
+
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
+            return;
+        }
+
+        boolean inOffHand = isTaggedCosmetic(player.getInventory().getItemInOffHand());
+        profile.getCosmeticsData().setLobbyItemInOffHand(!inOffHand);
+        profile.save();
+        InventoryManager.getInstance().applyLobbyCosmetics(player);
+    }
+
+    private void refillLobbyRockets(Player player) {
+        PlayerInventory inventory = player.getInventory();
+        ItemStack offHand = inventory.getItemInOffHand();
+        if (offHand.getType() == Material.FIREWORK_ROCKET && isTaggedCosmetic(offHand)) {
+            offHand.setAmount(64);
+            inventory.setItemInOffHand(offHand);
+            return;
+        }
+
+        for (int i = 0; i < inventory.getStorageContents().length; i++) {
+            ItemStack item = inventory.getItem(i);
+            if (item != null && item.getType() == Material.FIREWORK_ROCKET && isTaggedCosmetic(item)) {
+                item.setAmount(64);
+                inventory.setItem(i, item);
+                return;
+            }
+        }
     }
 
     private boolean isNpcEntity(Entity entity) {
@@ -564,11 +753,15 @@ public class InventoryListener implements Listener {
             case Player targetPlayer -> ProfileManager.getInstance().getProfile(targetPlayer) == null;
             case null, default -> false;
         };
-
     }
 
     private boolean isTaggedCosmetic(ItemStack itemStack) {
         return InventoryManager.getInstance().isLobbyCosmeticItem(itemStack);
+    }
+
+    private boolean isProtectedItem(ItemStack itemStack) {
+        return isTaggedCosmetic(itemStack)
+                || HotbarItemRegistryImpl.getInstance().getItemId(itemStack) != null;
     }
 
     private boolean isLobbyProtectionAllowed(String setting) {
@@ -609,5 +802,4 @@ public class InventoryListener implements Listener {
             default -> false;
         };
     }
-
 }

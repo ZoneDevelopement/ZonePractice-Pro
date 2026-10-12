@@ -1,5 +1,7 @@
 # User-specific stuff
 .idea/
+.run/
+/api/
 target/
 
 *.iml
@@ -96,17 +98,17 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
+# Gradle
+.gradle/
+build/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
 
-release.properties
-dependency-reduced-pom.xml
-buildNumber.properties
-.mvn/timing.properties
-.mvn/wrapper/maven-wrapper.jar
-.flattened-pom.xml
+# Eclipse / VS Code Java (Buildship)
+.project
+.classpath
+.settings/
+bin/
 
 # Common working directory
 run/
@@ -115,9 +117,7 @@ test_servers/
 # Local scripts
 reset-dev.sh
 /md
+/md/FORK-SYNC.md
 
-# Agentic
-AGENTS.md
-.codex
+# Agentic (generated knowledge graph)
 graphify-out/
-.kiro

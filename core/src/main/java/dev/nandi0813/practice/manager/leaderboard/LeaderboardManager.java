@@ -18,13 +18,12 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.util.StartUpCallback;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-
-import java.util.*;
 
 @Getter
 public class LeaderboardManager implements Listener {
@@ -32,8 +31,7 @@ public class LeaderboardManager implements Listener {
     private static LeaderboardManager instance;
 
     public static LeaderboardManager getInstance() {
-        if (instance == null)
-            instance = new LeaderboardManager();
+        if (instance == null) instance = new LeaderboardManager();
         return instance;
     }
 
@@ -46,10 +44,8 @@ public class LeaderboardManager implements Listener {
     public Leaderboard searchLB(final LbMainType mainType, final LbSecondaryType secondaryType, final Ladder ladder) {
         for (Leaderboard lb : new ArrayList<>(leaderboards)) {
             if (lb.getMainType().equals(mainType) && lb.getSecondaryType().equals(secondaryType)) {
-                if (ladder == null && lb.getLadder() == null)
-                    return lb;
-                else if (ladder != null && lb.getLadder() != null && ladder == lb.getLadder())
-                    return lb;
+                if (ladder == null && lb.getLadder() == null) return lb;
+                else if (ladder != null && lb.getLadder() != null && ladder == lb.getLadder()) return lb;
             }
         }
         return null;
@@ -87,8 +83,7 @@ public class LeaderboardManager implements Listener {
             return;
         }
 
-        createLB(mainType, secondaryType, ladder, list ->
-        {
+        createLB(mainType, secondaryType, ladder, list -> {
             if (list == null) {
                 return;
             }
@@ -113,9 +108,12 @@ public class LeaderboardManager implements Listener {
         });
     }
 
-    public void createLB(final LbMainType mainType, final LbSecondaryType secondaryType, final NormalLadder ladder, final LeaderboardCallback callback) {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+    public void createLB(
+            final LbMainType mainType,
+            final LbSecondaryType secondaryType,
+            final NormalLadder ladder,
+            final LeaderboardCallback callback) {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             // Use UUID as key to prevent duplicate players
             HashMap<UUID, ProfileData> tempMap = new HashMap<>();
 
@@ -123,63 +121,104 @@ public class LeaderboardManager implements Listener {
                 case GLOBAL:
                     switch (secondaryType) {
                         case ELO:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getGlobalElo()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getGlobalElo()));
                             }
                             break;
                         case WIN:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getGlobalWins()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getGlobalWins()));
                             }
                             break;
                         case KILLS:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getKills()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getKills()));
                             }
                             break;
                         case DEATHS:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getDeaths()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getDeaths()));
                             }
                             break;
                         case WIN_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getWinStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getWinStreak()));
                             }
                             break;
                         case LOSE_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getLoseStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getLoseStreak()));
                             }
                             break;
                         case BEST_WIN_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getBestWinStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getBestWinStreak()));
                             }
                             break;
                         case BEST_LOSE_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), profile.getStats().getBestLoseStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                profile.getStats().getBestLoseStreak()));
                             }
                             break;
                     }
                     break;
                 case LADDER:
-                    if (ladder == null)
-                        break;
+                    if (ladder == null) break;
 
                     switch (secondaryType) {
                         case ELO:
                             if (ladder.isRanked()) {
-                                for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                                for (Profile profile : ProfileManager.getInstance()
+                                        .getProfiles()
+                                        .values()) {
                                     LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                     UUID uuid = profile.getPlayer().getUniqueId();
                                     tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getElo()));
@@ -187,52 +226,81 @@ public class LeaderboardManager implements Listener {
                             }
                             break;
                         case WIN:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getUnRankedWins() + ladderStat.getRankedWins()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                ladderStat.getUnRankedWins() + ladderStat.getRankedWins()));
                             }
                             break;
                         case KILLS:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
                                 tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getKills()));
                             }
                             break;
                         case DEATHS:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
                                 tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getDeaths()));
                             }
                             break;
                         case WIN_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getUnRankedWinStreak() + ladderStat.getRankedWinStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                ladderStat.getUnRankedWinStreak() + ladderStat.getRankedWinStreak()));
                             }
                             break;
                         case LOSE_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getUnRankedLoseStreak() + ladderStat.getRankedLoseStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                ladderStat.getUnRankedLoseStreak() + ladderStat.getRankedLoseStreak()));
                             }
                             break;
                         case BEST_WIN_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getUnRankedBestWinStreak() + ladderStat.getRankedBestWinStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                ladderStat.getUnRankedBestWinStreak()
+                                                        + ladderStat.getRankedBestWinStreak()));
                             }
                             break;
                         case BEST_LOSE_STREAK:
-                            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+                            for (Profile profile :
+                                    ProfileManager.getInstance().getProfiles().values()) {
                                 LadderStats ladderStat = profile.getStats().getLadderStat(ladder);
                                 UUID uuid = profile.getPlayer().getUniqueId();
-                                tempMap.put(uuid, new ProfileData(profile.getPlayer(), ladderStat.getUnRankedBestLoseStreak() + ladderStat.getRankedBestLoseStreak()));
+                                tempMap.put(
+                                        uuid,
+                                        new ProfileData(
+                                                profile.getPlayer(),
+                                                ladderStat.getUnRankedBestLoseStreak()
+                                                        + ladderStat.getRankedBestLoseStreak()));
                             }
                             break;
                     }
@@ -245,7 +313,8 @@ public class LeaderboardManager implements Listener {
                 unsorted.put(data.player, data.value);
             }
 
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> callback.onLeaderboardBuildDone(sortByValue(unsorted)));
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> callback.onLeaderboardBuildDone(sortByValue(unsorted)));
         });
     }
 
@@ -272,8 +341,7 @@ public class LeaderboardManager implements Listener {
 
         LinkedHashMap<OfflinePlayer, Integer> reverseSortedMap = new LinkedHashMap<>();
 
-        map.entrySet()
-                .stream()
+        map.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
                 .forEachOrdered(x -> reverseSortedMap.put(x.getKey(), x.getValue()));
 
@@ -304,10 +372,18 @@ public class LeaderboardManager implements Listener {
         }
 
         if (ZonePractice.getInstance().isEnabled()) {
-            Bukkit.getScheduler().runTaskLaterAsynchronously(ZonePractice.getInstance(), () -> {
-                GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update();
-                GUIManager.getInstance().searchGUI(GUIType.Queue_Ranked).update();
-            }, 20L);
+            Bukkit.getScheduler()
+                    .runTaskLaterAsynchronously(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                GUIManager.getInstance()
+                                        .searchGUI(GUIType.Queue_Unranked)
+                                        .update();
+                                GUIManager.getInstance()
+                                        .searchGUI(GUIType.Queue_Ranked)
+                                        .update();
+                            },
+                            20L);
         }
     }
 
@@ -322,5 +398,4 @@ public class LeaderboardManager implements Listener {
         updateLB(LbMainType.LADDER, LbSecondaryType.KILLS, ffa.getPlayers().get(e.getPlayer()));
         updateLB(LbMainType.LADDER, LbSecondaryType.DEATHS, ffa.getPlayers().get(e.getPlayer()));
     }
-
 }

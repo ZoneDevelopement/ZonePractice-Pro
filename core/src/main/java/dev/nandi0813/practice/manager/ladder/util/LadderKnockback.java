@@ -39,5 +39,4 @@ public class LadderKnockback {
     public boolean isDefault() {
         return knockbackType == KnockbackType.DEFAULT;
     }
-
 }

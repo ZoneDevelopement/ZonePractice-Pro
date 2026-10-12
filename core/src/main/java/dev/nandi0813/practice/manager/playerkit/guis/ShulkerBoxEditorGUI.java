@@ -9,11 +9,12 @@ import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.enchantments.Enchantment;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.Arrays;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.ShulkerBox;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -21,8 +22,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
-
-import java.util.Arrays;
 
 /**
  * Edits the contents of a shulker box already placed in a kit slot.
@@ -34,9 +33,9 @@ import java.util.Arrays;
  */
 public class ShulkerBoxEditorGUI extends GUI {
 
-    private static final int ROWS      = 5;
-    private static final int BACK_SLOT   = 36;
-    private static final int CLEAR_SLOT  = 40;
+    private static final int ROWS = 5;
+    private static final int BACK_SLOT = 36;
+    private static final int CLEAR_SLOT = 40;
     private static final int REMOVE_SLOT = 44;
 
     /** The kit slot item that contains the shulker box */
@@ -52,14 +51,19 @@ public class ShulkerBoxEditorGUI extends GUI {
      * Kept here (not in PlayerKitEditing) so backTo.update() calls can sync
      * the item without destroying the context.
      */
-    private int    activeSlot    = -1;
+    private int activeSlot = -1;
+
     private KitItem activeKitItem = null;
 
     private static final ItemStack FILLER;
+
     static {
         FILLER = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         var m = FILLER.getItemMeta();
-        if (m != null) { m.displayName(net.kyori.adventure.text.Component.text(" ")); FILLER.setItemMeta(m); }
+        if (m != null) {
+            m.displayName(net.kyori.adventure.text.Component.text(" "));
+            FILLER.setItemMeta(m);
+        }
     }
 
     public ShulkerBoxEditorGUI(GUI returnGui, KitItem shulkerKitItem) {
@@ -105,7 +109,10 @@ public class ShulkerBoxEditorGUI extends GUI {
         shulkerKitItem.setItemStack(shulkerItem);
     }
 
-    @Override public void build() { update(); }
+    @Override
+    public void build() {
+        update();
+    }
 
     @Override
     public void update() {
@@ -114,8 +121,7 @@ public class ShulkerBoxEditorGUI extends GUI {
         // during enchanting (once per click). We only clear on open().
         if (activeSlot >= 0 && activeSlot < 27 && activeKitItem != null) {
             ItemStack updated = activeKitItem.get();
-            contents[activeSlot] = (updated != null && updated.getType() != Material.AIR)
-                    ? updated.clone() : null;
+            contents[activeSlot] = (updated != null && updated.getType() != Material.AIR) ? updated.clone() : null;
             saveContents();
         }
 
@@ -200,24 +206,28 @@ public class ShulkerBoxEditorGUI extends GUI {
 
             if (click == ClickType.LEFT) {
                 // Open item category to pick what goes in this shulker slot
-                PlayerKitEditing editing = PlayerKitManager.getInstance().getEditing().get(player);
+                PlayerKitEditing editing =
+                        PlayerKitManager.getInstance().getEditing().get(player);
                 if (editing == null) return;
 
                 // Build a KitItem from current slot contents
                 KitItem tempKitItem = new KitItem(
                         contents[slot] != null && contents[slot].getType() != Material.AIR
-                                ? contents[slot] : new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE),
+                                ? contents[slot]
+                                : new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE),
                         contents[slot]);
 
                 // Store in ShulkerBoxEditorGUI (for EnchantGUI/AmountChangeGUI)
                 // AND in PlayerKitEditing (for CategoryGUI routing)
-                activeSlot    = slot;
+                activeSlot = slot;
                 activeKitItem = tempKitItem;
                 editing.setKitItem(tempKitItem);
                 editing.setShulkerEditor(this);
                 editing.setShulkerSlot(slot);
 
-                GUIManager.getInstance().searchGUI(GUIType.PlayerCustom_Category).open(player);
+                GUIManager.getInstance()
+                        .searchGUI(GUIType.PlayerCustom_Category)
+                        .open(player);
 
             } else if (click == ClickType.SHIFT_LEFT) {
                 // Remove item
@@ -231,7 +241,7 @@ public class ShulkerBoxEditorGUI extends GUI {
                 if (cur == null || cur.getType() == Material.AIR) return;
 
                 // Store in our own fields so update() can sync without destroying context
-                activeSlot    = slot;
+                activeSlot = slot;
                 activeKitItem = new KitItem(new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE), cur);
                 saveContents();
 
@@ -247,7 +257,7 @@ public class ShulkerBoxEditorGUI extends GUI {
                 if (cur == null || cur.getType() == Material.AIR) return;
                 if (!canBeEnchanted(cur)) return;
 
-                activeSlot    = slot;
+                activeSlot = slot;
                 activeKitItem = new KitItem(new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE), cur);
                 saveContents();
                 new EnchantGUI(activeKitItem, this).open(player);
@@ -258,7 +268,7 @@ public class ShulkerBoxEditorGUI extends GUI {
     @Override
     public void open(Player player) {
         // Clear any pending slot edit when player actually returns to this GUI
-        activeSlot    = -1;
+        activeSlot = -1;
         activeKitItem = null;
 
         // Also clear the PlayerKitEditing shulker context so CategoryGUI routes correctly
@@ -274,10 +284,13 @@ public class ShulkerBoxEditorGUI extends GUI {
     public void handleCloseEvent(InventoryCloseEvent e) {
         saveContents();
         Player player = (Player) e.getPlayer();
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (!GUIManager.getInstance().getOpenGUI().containsKey(player))
-                returnGui.open(player);
-        }, 5L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (!GUIManager.getInstance().getOpenGUI().containsKey(player)) returnGui.open(player);
+                        },
+                        5L);
     }
 
     /** Called when the item category returns an item to place into this shulker slot. */
@@ -292,9 +305,8 @@ public class ShulkerBoxEditorGUI extends GUI {
         if (meta == null) return display;
 
         // Build action hints as lore appended below existing lore
-        java.util.List<net.kyori.adventure.text.Component> lore = meta.lore() != null
-                ? new java.util.ArrayList<>(meta.lore())
-                : new java.util.ArrayList<>();
+        java.util.List<net.kyori.adventure.text.Component> lore =
+                meta.lore() != null ? new java.util.ArrayList<>(meta.lore()) : new java.util.ArrayList<>();
 
         lore.add(net.kyori.adventure.text.Component.empty());
         lore.add(Common.deserializeMiniMessage("<yellow>Left-click <gray>to replace item"));

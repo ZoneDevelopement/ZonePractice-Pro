@@ -4,6 +4,11 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -14,19 +19,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 public class EventWandSetupManager {
 
     private static EventWandSetupManager instance;
 
     public static EventWandSetupManager getInstance() {
-        if (instance == null)
-            instance = new EventWandSetupManager();
+        if (instance == null) instance = new EventWandSetupManager();
         return instance;
     }
 
@@ -80,7 +78,10 @@ public class EventWandSetupManager {
         // Show spawn position markers
         EventSpawnMarkerManager.getInstance().showMarkers(eventData);
 
-        Common.sendMMMessage(player, "<green>Setup mode started for event: <yellow>" + eventData.getType().getName() + "<green>.");
+        Common.sendMMMessage(
+                player,
+                "<green>Setup mode started for event: <yellow>"
+                        + eventData.getType().getName() + "<green>.");
     }
 
     public void stopSetup(Player player) {
@@ -101,7 +102,9 @@ public class EventWandSetupManager {
             EventSpawnMarkerManager.getInstance().clearMarkers(eventData);
         }
 
-        Common.sendMMMessage(player, "<red>Setup mode ended for event: <red>" + eventData.getType().getName() + ".");
+        Common.sendMMMessage(
+                player,
+                "<red>Setup mode ended for event: <red>" + eventData.getType().getName() + ".");
     }
 
     public SetupSession getSession(Player player) {
@@ -125,7 +128,10 @@ public class EventWandSetupManager {
     }
 
     public boolean isSetupWand(ItemStack item) {
-        return item != null && item.getType() == Material.BLAZE_ROD && item.hasItemMeta() && Common.getItemDisplayName(item).contains("Event Wand");
+        return item != null
+                && item.getType() == Material.BLAZE_ROD
+                && item.hasItemMeta()
+                && Common.getItemDisplayName(item).contains("Event Wand");
     }
 
     public EventSetupMode getNextMode(EventSetupMode current) {
@@ -153,7 +159,8 @@ public class EventWandSetupManager {
         ItemMeta meta = wand.getItemMeta();
         EventSetupMode mode = session.getCurrentMode();
 
-        meta.displayName(Common.legacyToComponent(Common.colorize("<gold>Event Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
+        meta.displayName(Common.legacyToComponent(
+                Common.colorize("<gold>Event Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
 
         List<String> lore = new ArrayList<>();
         lore.add(Common.colorize("<gray>Editing: <green>" + eventData.getType().getName()));

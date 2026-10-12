@@ -169,6 +169,10 @@ Grant `zpp.group.default` to regular players for access to basic features.
 | `zpp.cosmetics.lobby.wind_charge` | Wind charge cosmetic |
 | `zpp.cosmetics.lobby.trident` | Trident cosmetic |
 | `zpp.cosmetics.lobby.spear` | Spear cosmetic |
+| `zpp.cosmetics.lobby.elytra` | Elytra cosmetic: elytra and refilling rockets |
+| `zpp.cosmetics.preset.*` | All armor trim and shield presets |
+| `zpp.cosmetics.preset.trim.<id>` | Armor trim preset `<id>` from `cosmetic-presets.yml` (default: op) |
+| `zpp.cosmetics.preset.shield.<id>` | Shield preset `<id>` from `cosmetic-presets.yml` (default: op) |
 
 > Note: `zpp.cosmetics.armortrim.pattern.<id>` and `zpp.cosmetics.armortrim.material.<id>` are registered dynamically at runtime based on available trim patterns/materials. Death effect and shield cosmetic permissions are also registered dynamically from config-defined effects and layouts.
 

@@ -10,11 +10,10 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
 import dev.nandi0813.practice.util.interfaces.Runnable;
+import java.util.UUID;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-
-import java.util.UUID;
 
 public class CustomKitSearchRunnable extends Runnable {
 
@@ -23,9 +22,12 @@ public class CustomKitSearchRunnable extends Runnable {
 
     @Getter
     private final UUID playerUuid;
+
     @Getter
     private final SearchMode mode;
+
     private final String hostedKitName;
+
     @Getter
     private final long startedAtMs;
 
@@ -52,7 +54,8 @@ public class CustomKitSearchRunnable extends Runnable {
             return;
         }
 
-        if (mode == SearchMode.JOIN_OTHERS && CustomKitQueueManager.getInstance().tryJoinAnyHostedQueue(player)) {
+        if (mode == SearchMode.JOIN_OTHERS
+                && CustomKitQueueManager.getInstance().tryJoinAnyHostedQueue(player)) {
             return;
         }
 
@@ -66,8 +69,10 @@ public class CustomKitSearchRunnable extends Runnable {
             }
 
             CustomKitQueueManager.getInstance().cancelJoinSearch(player, false, true);
-            Common.sendMMMessage(player, LanguageManager.getString("QUEUES.NO-MATCH-IN-TIME")
-                    .replace("%maxTime%", String.valueOf(MAX_JOIN_SEARCH_TIME / 60)));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("QUEUES.NO-MATCH-IN-TIME")
+                            .replace("%maxTime%", String.valueOf(MAX_JOIN_SEARCH_TIME / 60)));
             return;
         }
 
@@ -81,12 +86,14 @@ public class CustomKitSearchRunnable extends Runnable {
                     : "<yellow>Searching hosted custom kits... <gray>%elapsed%";
         }
 
-        profile.getActionBar().setMessage(ACTION_BAR_ID,
-                searchingActionbar
-                        .replace("%elapsed%", StringUtil.formatMillisecondsToMinutes(seconds * 1000L))
-                        .replace("%kit%", hostedKitName == null ? "-" : hostedKitName),
-                -1,
-                ActionBarPriority.NORMAL);
+        profile.getActionBar()
+                .setMessage(
+                        ACTION_BAR_ID,
+                        searchingActionbar
+                                .replace("%elapsed%", StringUtil.formatMillisecondsToMinutes(seconds * 1000L))
+                                .replace("%kit%", hostedKitName == null ? "-" : hostedKitName),
+                        -1,
+                        ActionBarPriority.NORMAL);
 
         seconds++;
     }

@@ -2,11 +2,10 @@ package dev.nandi0813.practice.manager.matchhistory;
 
 import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.configuration.ConfigurationSection;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.bukkit.configuration.ConfigurationSection;
 
 /**
  * YAML-backed per-player match history stored at:
@@ -49,19 +48,21 @@ public class MatchHistoryFile extends ConfigFile {
     private void setMatch(MatchHistoryEntry entry, int matchId) {
         String match = ROOT + "." + matchId;
 
-        config.set(match + ".player_uuid",           entry.getPlayerUuid().toString());
-        config.set(match + ".opponent_uuid",          entry.getOpponentUuid().toString());
-        config.set(match + ".player_name",            entry.getPlayerName());
-        config.set(match + ".opponent_name",          entry.getOpponentName());
-        config.set(match + ".kit_name",               entry.getKitName());
-        config.set(match + ".arena_name",             entry.getArenaName());
-        config.set(match + ".player_score",           entry.getPlayerScore());
-        config.set(match + ".opponent_score",         entry.getOpponentScore());
-        config.set(match + ".player_final_health",    entry.getPlayerFinalHealth());
-        config.set(match + ".opponent_final_health",  entry.getOpponentFinalHealth());
-        config.set(match + ".winner_uuid",            entry.getWinnerUuid() != null ? entry.getWinnerUuid().toString() : "");
-        config.set(match + ".match_duration",         entry.getMatchDuration());
-        config.set(match + ".played_at",              entry.getPlayedAt());
+        config.set(match + ".player_uuid", entry.getPlayerUuid().toString());
+        config.set(match + ".opponent_uuid", entry.getOpponentUuid().toString());
+        config.set(match + ".player_name", entry.getPlayerName());
+        config.set(match + ".opponent_name", entry.getOpponentName());
+        config.set(match + ".kit_name", entry.getKitName());
+        config.set(match + ".arena_name", entry.getArenaName());
+        config.set(match + ".player_score", entry.getPlayerScore());
+        config.set(match + ".opponent_score", entry.getOpponentScore());
+        config.set(match + ".player_final_health", entry.getPlayerFinalHealth());
+        config.set(match + ".opponent_final_health", entry.getOpponentFinalHealth());
+        config.set(
+                match + ".winner_uuid",
+                entry.getWinnerUuid() != null ? entry.getWinnerUuid().toString() : "");
+        config.set(match + ".match_duration", entry.getMatchDuration());
+        config.set(match + ".played_at", entry.getPlayedAt());
     }
 
     @Override
@@ -91,23 +92,23 @@ public class MatchHistoryFile extends ConfigFile {
         try {
             return new MatchHistoryEntry(
                     Integer.parseInt(matchId),
-                    UUID.fromString(config.getString(match + ".player_uuid",   matchHistory.getUuid().toString())),
+                    UUID.fromString(config.getString(
+                            match + ".player_uuid", matchHistory.getUuid().toString())),
                     UUID.fromString(config.getString(match + ".opponent_uuid", "00000000-0000-0000-0000-000000000000")),
-                    config.getString(match + ".player_name",         "Unknown"),
-                    config.getString(match + ".opponent_name",       "Unknown"),
-                    config.getString(match + ".kit_name",            "Unknown"),
-                    config.getString(match + ".arena_name",          "Unknown"),
-                    config.getInt(match + ".player_score",           0),
-                    config.getInt(match + ".opponent_score",         0),
+                    config.getString(match + ".player_name", "Unknown"),
+                    config.getString(match + ".opponent_name", "Unknown"),
+                    config.getString(match + ".kit_name", "Unknown"),
+                    config.getString(match + ".arena_name", "Unknown"),
+                    config.getInt(match + ".player_score", 0),
+                    config.getInt(match + ".opponent_score", 0),
                     config.getDouble(match + ".player_final_health", 0.0),
                     config.getDouble(match + ".opponent_final_health", 0.0),
                     getWinnerUuid(match),
-                    config.getInt(match + ".match_duration",         0),
-                    config.getLong(match + ".played_at",             System.currentTimeMillis())
-            );
+                    config.getInt(match + ".match_duration", 0),
+                    config.getLong(match + ".played_at", System.currentTimeMillis()));
         } catch (Exception e) {
-            Common.sendConsoleMMMessage("<yellow>[MatchHistory] Skipping corrupt entry " + matchId
-                    + " for " + matchHistory.getUuid() + ": " + e.getMessage());
+            Common.sendConsoleMMMessage("<yellow>[MatchHistory] Skipping corrupt entry " + matchId + " for "
+                    + matchHistory.getUuid() + ": " + e.getMessage());
             return null;
         }
     }
@@ -122,8 +123,11 @@ public class MatchHistoryFile extends ConfigFile {
         if (root == null) return 1;
         int max = 0;
         for (String key : root.getKeys(false)) {
-            try { int id = Integer.parseInt(key); if (id > max) max = id; }
-            catch (NumberFormatException ignored) {}
+            try {
+                int id = Integer.parseInt(key);
+                if (id > max) max = id;
+            } catch (NumberFormatException ignored) {
+            }
         }
         return max + 1;
     }
@@ -134,7 +138,10 @@ public class MatchHistoryFile extends ConfigFile {
 
         List<Integer> ids = new ArrayList<>();
         for (String key : root.getKeys(false)) {
-            try { ids.add(Integer.parseInt(key)); } catch (NumberFormatException ignored) {}
+            try {
+                ids.add(Integer.parseInt(key));
+            } catch (NumberFormatException ignored) {
+            }
         }
 
         if (ids.size() <= MAX_HISTORY) return;

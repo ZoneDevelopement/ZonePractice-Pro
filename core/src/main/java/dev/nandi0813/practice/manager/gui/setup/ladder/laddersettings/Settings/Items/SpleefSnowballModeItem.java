@@ -19,7 +19,8 @@ public class SpleefSnowballModeItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (spleef.isSnowballMode()) {
-            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.SPLEEF-SNOWBALL-MODE.ENABLED").setGlowing(true);
+            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.SPLEEF-SNOWBALL-MODE.ENABLED")
+                    .setGlowing(true);
         } else {
             this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.SPLEEF-SNOWBALL-MODE.DISABLED");
         }
@@ -31,4 +32,3 @@ public class SpleefSnowballModeItem extends SettingItem {
         this.build(true);
     }
 }
-

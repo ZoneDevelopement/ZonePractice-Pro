@@ -7,15 +7,16 @@ import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.queue.Queue;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.scheduler.BukkitRunnable;
 
 public class UnrankedSearchRunnable extends SearchRunnable {
 
-    private static final int SEARCH_IN_OWN_DIVISION = ConfigManager.getInt("QUEUE.UNRANKED.DIVISION-SEARCH.SETTINGS.SEARCH-IN-OWN-DIVISIONS");
-    private static final int SEARCH_IN_NEXT_DIVISION = ConfigManager.getInt("QUEUE.UNRANKED.DIVISION-SEARCH.SETTINGS.EXTEND-DIVISION-SEARCH");
+    private static final int SEARCH_IN_OWN_DIVISION =
+            ConfigManager.getInt("QUEUE.UNRANKED.DIVISION-SEARCH.SETTINGS.SEARCH-IN-OWN-DIVISIONS");
+    private static final int SEARCH_IN_NEXT_DIVISION =
+            ConfigManager.getInt("QUEUE.UNRANKED.DIVISION-SEARCH.SETTINGS.EXTEND-DIVISION-SEARCH");
 
     private final List<Division> acceptableDivisions = new ArrayList<>();
     private final Division currentDivision;
@@ -33,19 +34,14 @@ public class UnrankedSearchRunnable extends SearchRunnable {
             @Override
             public void run() {
                 for (Queue q : queueManager.getQueues()) {
-                    if (q == queue)
-                        continue;
+                    if (q == queue) continue;
 
-                    if (q.getPlayer() == queue.getPlayer())
-                        continue;
+                    if (q.getPlayer() == queue.getPlayer()) continue;
 
-                    if (queue.getProfile().getIgnoredPlayers().contains(q.getProfile()))
-                        continue;
-                    else if (q.getProfile().getIgnoredPlayers().contains(queue.getProfile()))
-                        continue;
+                    if (queue.getProfile().getIgnoredPlayers().contains(q.getProfile())) continue;
+                    else if (q.getProfile().getIgnoredPlayers().contains(queue.getProfile())) continue;
 
-                    if (q.isRanked())
-                        continue;
+                    if (q.isRanked()) continue;
 
                     Division queueDivision = q.getProfile().getStats().getDivision();
                     if (acceptableDivisions.contains(queueDivision)) {
@@ -68,27 +64,22 @@ public class UnrankedSearchRunnable extends SearchRunnable {
     @Override
     public void run() {
         Division nextDivision2;
-        if (nextDivision == null)
-            nextDivision2 = DivisionManager.getInstance().getNextDivision(currentDivision);
-        else
-            nextDivision2 = DivisionManager.getInstance().getNextDivision(nextDivision);
+        if (nextDivision == null) nextDivision2 = DivisionManager.getInstance().getNextDivision(currentDivision);
+        else nextDivision2 = DivisionManager.getInstance().getNextDivision(nextDivision);
 
         if (nextDivision2 != null) {
             nextDivision = nextDivision2;
-            if (!acceptableDivisions.contains(nextDivision))
-                acceptableDivisions.add(nextDivision);
+            if (!acceptableDivisions.contains(nextDivision)) acceptableDivisions.add(nextDivision);
         }
 
         Division previousDivision2;
         if (previousDivision == null)
             previousDivision2 = DivisionManager.getInstance().getPreviousDivision(currentDivision);
-        else
-            previousDivision2 = DivisionManager.getInstance().getPreviousDivision(previousDivision);
+        else previousDivision2 = DivisionManager.getInstance().getPreviousDivision(previousDivision);
 
         if (previousDivision2 != null) {
             previousDivision = previousDivision2;
-            if (!acceptableDivisions.contains(previousDivision))
-                acceptableDivisions.add(previousDivision);
+            if (!acceptableDivisions.contains(previousDivision)) acceptableDivisions.add(previousDivision);
         }
 
         this.sendMSG();
@@ -119,5 +110,4 @@ public class UnrankedSearchRunnable extends SearchRunnable {
                     .replace("%to_shortName%", nextDivision.getShortName()));
         }
     }
-
 }

@@ -41,24 +41,19 @@ public class LobbyInventory extends Inventory {
 
         for (InvItem invItem : invItems) {
             int slot = invItem.getSlot();
-            if (slot == -1)
-                continue;
+            if (slot == -1) continue;
 
             switch (invItem) {
                 case SpectateModeInvItem spectateModeInvItem -> {
-                    if (!InventoryManager.SPECTATOR_MODE_ENABLED)
-                        continue;
+                    if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
                 }
                 case SetupInvItem setupInvItem -> {
-                    if (!player.hasPermission("zpp.setup"))
-                        continue;
+                    if (!player.hasPermission("zpp.setup")) continue;
                     setupItemSet = true;
                 }
                 case StaffMode staffMode -> {
-                    if (!player.hasPermission("zpp.staffmode"))
-                        continue;
-                    if (setupItemSet)
-                        continue;
+                    if (!player.hasPermission("zpp.staffmode")) continue;
+                    if (setupItemSet) continue;
                 }
                 case PartyJoinInvItem partyJoinInvItem -> {
                     if (!player.hasPermission("zpp.party.joinpublic")) {
@@ -73,8 +68,7 @@ public class LobbyInventory extends Inventory {
                         continue;
                     }
                 }
-                default -> {
-                }
+                default -> {}
             }
 
             playerInventory.setItem(slot, invItem.getItem());
@@ -108,5 +102,4 @@ public class LobbyInventory extends Inventory {
     private InvItem getRematchInvItem() {
         return this.getInvItem();
     }
-
 }

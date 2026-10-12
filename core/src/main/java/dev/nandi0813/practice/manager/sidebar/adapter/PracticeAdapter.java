@@ -43,15 +43,14 @@ import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.*;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 public class PracticeAdapter implements SidebarAdapter {
 
@@ -69,14 +68,20 @@ public class PracticeAdapter implements SidebarAdapter {
         String format = SidebarManager.getInstance().getConfig().getString("SIDEBAR-NAME-FORMAT", "PREFIX_NAME_SUFFIX");
         return switch (format.toUpperCase()) {
             case "NAME_ONLY" -> NameFormatUtil.resolveName(targetProfile, target.getName(), target, null);
-            case "PREFIX_NAME" -> NameFormatUtil.resolvePrefix(targetProfile, target)
-                    .append(NameFormatUtil.resolveName(targetProfile, target.getName(), target, NameFormatUtil.extractTrailingColor(NameFormatUtil.resolvePrefix(targetProfile, target))));
-            case "NAME_SUFFIX" -> NameFormatUtil.resolveName(targetProfile, target.getName(), target, null)
-                    .append(NameFormatUtil.resolveSuffix(targetProfile, target));
+            case "PREFIX_NAME" ->
+                NameFormatUtil.resolvePrefix(targetProfile, target)
+                        .append(NameFormatUtil.resolveName(
+                                targetProfile,
+                                target.getName(),
+                                target,
+                                NameFormatUtil.extractTrailingColor(
+                                        NameFormatUtil.resolvePrefix(targetProfile, target))));
+            case "NAME_SUFFIX" ->
+                NameFormatUtil.resolveName(targetProfile, target.getName(), target, null)
+                        .append(NameFormatUtil.resolveSuffix(targetProfile, target));
             default -> NameFormatUtil.resolveFullName(targetProfile, target, target.getName());
         };
     }
-
 
     private static Component parseColoredText(String text) {
         if (text == null || text.isEmpty()) {
@@ -88,7 +93,8 @@ public class PracticeAdapter implements SidebarAdapter {
 
     @Override
     public Component getTitle(Player player) {
-        return PAPIUtil.runThroughFormat(player, SidebarManager.getInstance().getConfig().getString("TITLE"));
+        return PAPIUtil.runThroughFormat(
+                player, SidebarManager.getInstance().getConfig().getString("TITLE"));
     }
 
     @Override
@@ -122,131 +128,387 @@ public class PracticeAdapter implements SidebarAdapter {
         if (party == null) {
             for (String line : config.getStringList("LOBBY.NORMAL")) {
                 Component component = PAPIUtil.runThroughFormat(player, line)
-                        .replaceText(TextReplacementConfig.builder().match("%onlinePlayers%").replacement(String.valueOf(Bukkit.getOnlinePlayers().size())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%inFightPlayers%").replacement(String.valueOf(MatchManager.getInstance().getPlayerInMatchSize())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%inQueuePlayer%").replacement(String.valueOf(QueueManager.getInstance().getQueues().size())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                        .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build());
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%onlinePlayers%")
+                                .replacement(
+                                        String.valueOf(Bukkit.getOnlinePlayers().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inFightPlayers%")
+                                .replacement(String.valueOf(
+                                        MatchManager.getInstance().getPlayerInMatchSize()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inQueuePlayer%")
+                                .replacement(String.valueOf(
+                                        QueueManager.getInstance().getQueues().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentFullName()
+                                                : Component.empty())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division_short%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentShortName()
+                                                : Component.empty())
+                                .build());
                 sidebar.add(component);
             }
         } else {
             for (String line : config.getStringList("LOBBY.PARTY")) {
                 Component component = PAPIUtil.runThroughFormat(player, line)
-                        .replaceText(TextReplacementConfig.builder().match("%onlinePlayers%").replacement(String.valueOf(Bukkit.getOnlinePlayers().size())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%inFightPlayers%").replacement(String.valueOf(MatchManager.getInstance().getPlayerInMatchSize())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%inQueuePlayer%").replacement(String.valueOf(QueueManager.getInstance().getQueues().size())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%partyLeader%").replacement(displayName(party.getLeader())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%partyLeaderNameOnly%").replacement(AdapterUtil.getSidebarNameOnly(party.getLeader())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%maxMember%").replacement(String.valueOf(party.getMaxPlayerLimit())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%members%").replacement(String.valueOf(party.getMembers().size())).build())
-                        .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                        .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build());
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%onlinePlayers%")
+                                .replacement(
+                                        String.valueOf(Bukkit.getOnlinePlayers().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inFightPlayers%")
+                                .replacement(String.valueOf(
+                                        MatchManager.getInstance().getPlayerInMatchSize()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inQueuePlayer%")
+                                .replacement(String.valueOf(
+                                        QueueManager.getInstance().getQueues().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%partyLeader%")
+                                .replacement(displayName(party.getLeader()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%partyLeaderNameOnly%")
+                                .replacement(AdapterUtil.getSidebarNameOnly(party.getLeader()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%maxMember%")
+                                .replacement(String.valueOf(party.getMaxPlayerLimit()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%members%")
+                                .replacement(String.valueOf(party.getMembers().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentFullName()
+                                                : Component.empty())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division_short%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentShortName()
+                                                : Component.empty())
+                                .build());
                 sidebar.add(component);
             }
         }
     }
 
     private boolean buildQueueLines(Player player, YamlConfiguration config, Profile profile, List<Component> sidebar) {
-            Queue queue = QueueManager.getInstance().getQueue(player);
-            Event event = EventManager.getInstance().getEventByPlayer(player);
-            CustomKitQueueManager.HostedCustomKitQueue hostedCustomKitQueue = CustomKitQueueManager.getInstance().getHostedQueue(player);
-            CustomKitSearchRunnable customKitJoinSearch = CustomKitQueueManager.getInstance().getJoinSearch(player);
+        Queue queue = QueueManager.getInstance().getQueue(player);
+        Event event = EventManager.getInstance().getEventByPlayer(player);
+        CustomKitQueueManager.HostedCustomKitQueue hostedCustomKitQueue =
+                CustomKitQueueManager.getInstance().getHostedQueue(player);
+        CustomKitSearchRunnable customKitJoinSearch =
+                CustomKitQueueManager.getInstance().getJoinSearch(player);
 
-            if (queue != null) {
-                boolean multiQueue = queue.getQueuedLadders().size() > 1;
-                String ladderDisplayName = queue.getLadder() != null ? queue.getLadder().getDisplayName() : "Unknown";
-                String multiQueueLabel = "";
-                String multiQueueCurrent = "";
+        if (queue != null) {
+            boolean multiQueue = queue.getQueuedLadders().size() > 1;
+            String ladderDisplayName =
+                    queue.getLadder() != null ? queue.getLadder().getDisplayName() : "Unknown";
+            String multiQueueLabel = "";
+            String multiQueueCurrent = "";
 
-                if (multiQueue) {
-                    multiQueueLabel = ConfigManager.getString("QUEUE.MULTI.SIDEBAR.MULTIPLE-LABEL");
-                    if (multiQueueLabel.isEmpty()) {
-                        multiQueueLabel = LanguageManager.getString("QUEUES.MULTI.SIDEBAR-MULTIPLE");
-                    }
-                    if (multiQueueLabel.isEmpty()) {
-                        multiQueueLabel = "Multiple Ladders";
-                    }
-
-                    String currentFormat = ConfigManager.getString("QUEUE.MULTI.SIDEBAR.CURRENT-LADDER-FORMAT");
-                    if (currentFormat.isEmpty()) {
-                        currentFormat = "<white>Current: <gold>%ladder%";
-                    }
-
-                    multiQueueCurrent = currentFormat.replace("%ladder%", queue.getCyclingSidebarLadder());
-                    ladderDisplayName = multiQueueLabel;
+            if (multiQueue) {
+                multiQueueLabel = ConfigManager.getString("QUEUE.MULTI.SIDEBAR.MULTIPLE-LABEL");
+                if (multiQueueLabel.isEmpty()) {
+                    multiQueueLabel = LanguageManager.getString("QUEUES.MULTI.SIDEBAR-MULTIPLE");
+                }
+                if (multiQueueLabel.isEmpty()) {
+                    multiQueueLabel = "Multiple Ladders";
                 }
 
-                String duelQueuePath = multiQueue && config.isList("LOBBY.DUEL-QUEUE-MULTI") ? "LOBBY.DUEL-QUEUE-MULTI" : "LOBBY.DUEL-QUEUE";
-                for (String line : config.getStringList(duelQueuePath)) {
+                String currentFormat = ConfigManager.getString("QUEUE.MULTI.SIDEBAR.CURRENT-LADDER-FORMAT");
+                if (currentFormat.isEmpty()) {
+                    currentFormat = "<white>Current: <gold>%ladder%";
+                }
+
+                multiQueueCurrent = currentFormat.replace("%ladder%", queue.getCyclingSidebarLadder());
+                ladderDisplayName = multiQueueLabel;
+            }
+
+            String duelQueuePath = multiQueue && config.isList("LOBBY.DUEL-QUEUE-MULTI")
+                    ? "LOBBY.DUEL-QUEUE-MULTI"
+                    : "LOBBY.DUEL-QUEUE";
+            for (String line : config.getStringList(duelQueuePath)) {
+                sidebar.add(PAPIUtil.runThroughFormat(player, line)
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%onlinePlayers%")
+                                .replacement(
+                                        String.valueOf(Bukkit.getOnlinePlayers().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inFightPlayers%")
+                                .replacement(String.valueOf(
+                                        MatchManager.getInstance().getPlayerInMatchSize()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inQueuePlayer%")
+                                .replacement(String.valueOf(
+                                        QueueManager.getInstance().getQueues().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%weightClass%")
+                                .replacement(
+                                        queue.isRanked()
+                                                ? WeightClass.RANKED.getName()
+                                                : WeightClass.UNRANKED.getName())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%ladderDisplayName%")
+                                .replacement(parseColoredText(ladderDisplayName))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%multiQueueLabel%")
+                                .replacement(parseColoredText(multiQueueLabel))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%multiQueueCurrentLadder%")
+                                .replacement(parseColoredText(multiQueueCurrent))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%elapsedTime%")
+                                .replacement(queue.getFormattedDuration())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentFullName()
+                                                : Component.empty())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division_short%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentShortName()
+                                                : Component.empty())
+                                .build()));
+            }
+            return true;
+        } else if (hostedCustomKitQueue != null) {
+            for (String line : config.getStringList("LOBBY.CUSTOM-KIT-QUEUE.HOSTING")) {
+                sidebar.add(PAPIUtil.runThroughFormat(player, line)
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%onlinePlayers%")
+                                .replacement(
+                                        String.valueOf(Bukkit.getOnlinePlayers().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inFightPlayers%")
+                                .replacement(String.valueOf(
+                                        MatchManager.getInstance().getPlayerInMatchSize()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inQueuePlayer%")
+                                .replacement(String.valueOf(
+                                        QueueManager.getInstance().getQueues().size()
+                                                + CustomKitQueueManager.getInstance()
+                                                        .getHostedQueues()
+                                                        .size()
+                                                + CustomKitQueueManager.getInstance()
+                                                        .getJoinSearches()
+                                                        .size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%weightClass%")
+                                .replacement(WeightClass.UNRANKED.getName())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%ladderDisplayName%")
+                                .replacement(hostedCustomKitQueue.customLadder().getDisplayName())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%elapsedTime%")
+                                .replacement(hostedCustomKitQueue.getElapsedSeconds() + "s")
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentFullName()
+                                                : Component.empty())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division_short%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentShortName()
+                                                : Component.empty())
+                                .build()));
+            }
+            return true;
+        } else if (customKitJoinSearch != null) {
+            for (String line : config.getStringList("LOBBY.CUSTOM-KIT-QUEUE.JOIN-SEARCH")) {
+                sidebar.add(PAPIUtil.runThroughFormat(player, line)
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%onlinePlayers%")
+                                .replacement(
+                                        String.valueOf(Bukkit.getOnlinePlayers().size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inFightPlayers%")
+                                .replacement(String.valueOf(
+                                        MatchManager.getInstance().getPlayerInMatchSize()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%inQueuePlayer%")
+                                .replacement(String.valueOf(
+                                        QueueManager.getInstance().getQueues().size()
+                                                + CustomKitQueueManager.getInstance()
+                                                        .getHostedQueues()
+                                                        .size()
+                                                + CustomKitQueueManager.getInstance()
+                                                        .getJoinSearches()
+                                                        .size()))
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%weightClass%")
+                                .replacement(WeightClass.UNRANKED.getName())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%ladderDisplayName%")
+                                .replacement("Any Hosted Kit")
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%elapsedTime%")
+                                .replacement(customKitJoinSearch.getElapsedSeconds() + "s")
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentFullName()
+                                                : Component.empty())
+                                .build())
+                        .replaceText(TextReplacementConfig.builder()
+                                .match("%division_short%")
+                                .replacement(
+                                        profile.getStats().getDivision() != null
+                                                ? profile.getStats()
+                                                        .getDivision()
+                                                        .getComponentShortName()
+                                                : Component.empty())
+                                .build()));
+            }
+            return true;
+        } else if (event != null) {
+            String eventQueueTimeLeft =
+                    event.getQueueRunnable() != null ? event.getQueueRunnable().getFormattedTime() : null;
+
+            if (eventQueueTimeLeft != null) {
+                for (String line : config.getStringList("LOBBY.EVENT-QUEUE.STARTING")) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().match("%onlinePlayers%").replacement(String.valueOf(Bukkit.getOnlinePlayers().size())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%inFightPlayers%").replacement(String.valueOf(MatchManager.getInstance().getPlayerInMatchSize())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%inQueuePlayer%").replacement(String.valueOf(QueueManager.getInstance().getQueues().size())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%weightClass%").replacement(queue.isRanked() ? WeightClass.RANKED.getName() : WeightClass.UNRANKED.getName()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%ladderDisplayName%").replacement(parseColoredText(ladderDisplayName)).build())
-                            .replaceText(TextReplacementConfig.builder().match("%multiQueueLabel%").replacement(parseColoredText(multiQueueLabel)).build())
-                            .replaceText(TextReplacementConfig.builder().match("%multiQueueCurrentLadder%").replacement(parseColoredText(multiQueueCurrent)).build())
-                            .replaceText(TextReplacementConfig.builder().match("%elapsedTime%").replacement(queue.getFormattedDuration()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build())
-                    );
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%eventName%")
+                                    .replacement(event.getType().getName())
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%maxPlayer%")
+                                    .replacement(String.valueOf(event.getType().getMaxPlayer()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%player%")
+                                    .replacement(
+                                            String.valueOf(event.getPlayers().size()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%timeLeft%")
+                                    .replacement(fallbackToZero(eventQueueTimeLeft))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%division%")
+                                    .replacement(
+                                            profile.getStats().getDivision() != null
+                                                    ? profile.getStats()
+                                                            .getDivision()
+                                                            .getComponentFullName()
+                                                    : Component.empty())
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%division_short%")
+                                    .replacement(
+                                            profile.getStats().getDivision() != null
+                                                    ? profile.getStats()
+                                                            .getDivision()
+                                                            .getComponentShortName()
+                                                    : Component.empty())
+                                    .build()));
                 }
-                return true;
-            } else if (hostedCustomKitQueue != null) {
-                for (String line : config.getStringList("LOBBY.CUSTOM-KIT-QUEUE.HOSTING")) {
+            } else {
+                for (String line : config.getStringList("LOBBY.EVENT-QUEUE.IDLE")) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().match("%onlinePlayers%").replacement(String.valueOf(Bukkit.getOnlinePlayers().size())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%inFightPlayers%").replacement(String.valueOf(MatchManager.getInstance().getPlayerInMatchSize())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%inQueuePlayer%").replacement(String.valueOf(QueueManager.getInstance().getQueues().size() + CustomKitQueueManager.getInstance().getHostedQueues().size() + CustomKitQueueManager.getInstance().getJoinSearches().size())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%weightClass%").replacement(WeightClass.UNRANKED.getName()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%ladderDisplayName%").replacement(hostedCustomKitQueue.customLadder().getDisplayName()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%elapsedTime%").replacement(hostedCustomKitQueue.getElapsedSeconds() + "s").build())
-                            .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build())
-                    );
-                }
-                return true;
-            } else if (customKitJoinSearch != null) {
-                for (String line : config.getStringList("LOBBY.CUSTOM-KIT-QUEUE.JOIN-SEARCH")) {
-                    sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().match("%onlinePlayers%").replacement(String.valueOf(Bukkit.getOnlinePlayers().size())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%inFightPlayers%").replacement(String.valueOf(MatchManager.getInstance().getPlayerInMatchSize())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%inQueuePlayer%").replacement(String.valueOf(QueueManager.getInstance().getQueues().size() + CustomKitQueueManager.getInstance().getHostedQueues().size() + CustomKitQueueManager.getInstance().getJoinSearches().size())).build())
-                            .replaceText(TextReplacementConfig.builder().match("%weightClass%").replacement(WeightClass.UNRANKED.getName()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%ladderDisplayName%").replacement("Any Hosted Kit").build())
-                            .replaceText(TextReplacementConfig.builder().match("%elapsedTime%").replacement(customKitJoinSearch.getElapsedSeconds() + "s").build())
-                            .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                            .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build())
-                    );
-                }
-                return true;
-            } else if (event != null) {
-                String eventQueueTimeLeft = event.getQueueRunnable() != null ? event.getQueueRunnable().getFormattedTime() : null;
-
-                if (eventQueueTimeLeft != null) {
-                    for (String line : config.getStringList("LOBBY.EVENT-QUEUE.STARTING")) {
-                        sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                                .replaceText(TextReplacementConfig.builder().match("%eventName%").replacement(event.getType().getName()).build())
-                                .replaceText(TextReplacementConfig.builder().match("%maxPlayer%").replacement(String.valueOf(event.getType().getMaxPlayer())).build())
-                                .replaceText(TextReplacementConfig.builder().match("%player%").replacement(String.valueOf(event.getPlayers().size())).build())
-                                .replaceText(TextReplacementConfig.builder().match("%timeLeft%").replacement(fallbackToZero(eventQueueTimeLeft)).build())
-                                .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                                .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build())
-                        );
-                    }
-                } else {
-                    for (String line : config.getStringList("LOBBY.EVENT-QUEUE.IDLE")) {
-                        sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                                .replaceText(TextReplacementConfig.builder().match("%eventName%").replacement(event.getType().getName()).build())
-                                .replaceText(TextReplacementConfig.builder().match("%maxPlayer%").replacement(String.valueOf(event.getType().getMaxPlayer())).build())
-                                .replaceText(TextReplacementConfig.builder().match("%player%").replacement(String.valueOf(event.getPlayers().size())).build())
-                                .replaceText(TextReplacementConfig.builder().match("%division%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentFullName() : Component.empty()).build())
-                                .replaceText(TextReplacementConfig.builder().match("%division_short%").replacement(profile.getStats().getDivision() != null ? profile.getStats().getDivision().getComponentShortName() : Component.empty()).build())
-                        );
-                    }
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%eventName%")
+                                    .replacement(event.getType().getName())
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%maxPlayer%")
+                                    .replacement(String.valueOf(event.getType().getMaxPlayer()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%player%")
+                                    .replacement(
+                                            String.valueOf(event.getPlayers().size()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%division%")
+                                    .replacement(
+                                            profile.getStats().getDivision() != null
+                                                    ? profile.getStats()
+                                                            .getDivision()
+                                                            .getComponentFullName()
+                                                    : Component.empty())
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .match("%division_short%")
+                                    .replacement(
+                                            profile.getStats().getDivision() != null
+                                                    ? profile.getStats()
+                                                            .getDivision()
+                                                            .getComponentShortName()
+                                                    : Component.empty())
+                                    .build()));
                 }
             }
-            return false;
+        }
+        return false;
     }
 
     private void buildMatchLines(Player player, YamlConfiguration config, List<Component> sidebar) {
@@ -256,7 +518,8 @@ public class PracticeAdapter implements SidebarAdapter {
         Ladder ladder = match.getLadder();
         LadderType ladderType = ladder.getType();
 
-        String path = "MATCH.LADDER." + ladder.getName().toUpperCase() + "." + match.getType().name();
+        String path = "MATCH.LADDER." + ladder.getName().toUpperCase() + "."
+                + match.getType().name();
         List<String> configLines = config.getStringList(path);
         boolean useLadderSpecificConfig = config.isList(path) && !configLines.isEmpty();
 
@@ -269,36 +532,74 @@ public class PracticeAdapter implements SidebarAdapter {
             }
         } else {
             for (String line : config.getStringList("MATCH." + match.getType().name())) {
-                sidebar.add(AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), match));
+                sidebar.add(
+                        AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), match));
             }
         }
     }
 
-    private void buildDuelMatchLines(Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+    private void buildDuelMatchLines(
+            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
         Duel duel = (Duel) match;
         Round round = duel.getCurrentRound();
         Player enemy = duel.getOppositePlayer(player);
 
-        for (String line : config.getStringList("MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "." + match.getType().name())) {
-            Component component = AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), duel);
+        for (String line : config.getStringList(
+                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
+                        + match.getType().name())) {
+            Component component =
+                    AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), duel);
 
             switch (ladderType) {
                 case BOXING:
-                    int playerHits = match.getCurrentStat(player) != null ? match.getCurrentStat(player).getHit() : 0;
-                    int enemyHits = match.getCurrentStat(enemy) != null ? match.getCurrentStat(enemy).getHit() : 0;
+                    int playerHits = match.getCurrentStat(player) != null
+                            ? match.getCurrentStat(player).getHit()
+                            : 0;
+                    int enemyHits = match.getCurrentStat(enemy) != null
+                            ? match.getCurrentStat(enemy).getHit()
+                            : 0;
                     int overAllHits = playerHits - enemyHits;
 
                     component = component
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%overAllHits%").replacement(ZonePractice.getMiniMessage().deserialize((overAllHits < 0 ? "<red>" : "<green>")).append(Component.text(overAllHits))).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%hits%").replacement(String.valueOf(playerHits)).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%enemyHits%").replacement(String.valueOf(enemyHits)).build());
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%overAllHits%")
+                                    .replacement(ZonePractice.getMiniMessage()
+                                            .deserialize((overAllHits < 0 ? "<red>" : "<green>"))
+                                            .append(Component.text(overAllHits)))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%hits%")
+                                    .replacement(String.valueOf(playerHits))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%enemyHits%")
+                                    .replacement(String.valueOf(enemyHits))
+                                    .build());
                     break;
                 case BEDWARS:
                 case FIREBALL_FIGHT:
                 case MLG_RUSH:
                     component = component
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%playerBedStatus%").replacement(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(round != null && round.getBedStatus().get(duel.getTeam(player)) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%enemyBedStatus%").replacement(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(round != null && round.getBedStatus().get(duel.getTeam(enemy)) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))).build());
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%playerBedStatus%")
+                                    .replacement(ZonePractice.getMiniMessage()
+                                            .deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(
+                                                    round != null
+                                                                    && round.getBedStatus()
+                                                                            .get(duel.getTeam(player))
+                                                            ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                            : config.getString("MATCH.BED-STATUS.DESTROYED")))))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%enemyBedStatus%")
+                                    .replacement(ZonePractice.getMiniMessage()
+                                            .deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(
+                                                    round != null
+                                                                    && round.getBedStatus()
+                                                                            .get(duel.getTeam(enemy))
+                                                            ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                            : config.getString("MATCH.BED-STATUS.DESTROYED")))))
+                                    .build());
                     break;
             }
 
@@ -306,11 +607,15 @@ public class PracticeAdapter implements SidebarAdapter {
         }
     }
 
-    private void buildPartyFFAMatchLines(Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+    private void buildPartyFFAMatchLines(
+            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
         PartyFFA partyFFA = (PartyFFA) match;
 
-        for (String line : config.getStringList("MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "." + match.getType().name())) {
-            Component component = AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partyFFA);
+        for (String line : config.getStringList(
+                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
+                        + match.getType().name())) {
+            Component component =
+                    AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partyFFA);
 
             if (ladderType == LadderType.BOXING) {
                 for (int i = 1; i <= 3; i++) {
@@ -318,11 +623,19 @@ public class PracticeAdapter implements SidebarAdapter {
                     Component playerName = topPlayer != null
                             ? displayName(topPlayer)
                             : ZonePractice.getMiniMessage().deserialize("<red>N/A");
-                    Component playerHits = topPlayer != null && match.getCurrentStat(topPlayer) != null ? Component.text(match.getCurrentStat(topPlayer).getHit()) : ZonePractice.getMiniMessage().deserialize("<red>N/A");
+                    Component playerHits = topPlayer != null && match.getCurrentStat(topPlayer) != null
+                            ? Component.text(match.getCurrentStat(topPlayer).getHit())
+                            : ZonePractice.getMiniMessage().deserialize("<red>N/A");
 
                     component = component
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%player" + i + "boxing%").replacement(playerName).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%player" + i + "boxingHits%").replacement(playerHits).build());
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%player" + i + "boxing%")
+                                    .replacement(playerName)
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%player" + i + "boxingHits%")
+                                    .replacement(playerHits)
+                                    .build());
                 }
             }
 
@@ -330,20 +643,52 @@ public class PracticeAdapter implements SidebarAdapter {
         }
     }
 
-    private void buildPartySplitMatchLines(Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+    private void buildPartySplitMatchLines(
+            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
         PartySplit partySplit = (PartySplit) match;
         Round round = partySplit.getCurrentRound();
 
-        for (String line : config.getStringList("MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "." + match.getType().name())) {
-            Component component = AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partySplit);
+        for (String line : config.getStringList(
+                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
+                        + match.getType().name())) {
+            Component component =
+                    AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partySplit);
 
             component = switch (ladderType) {
-                case BOXING -> component
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%team1boxingHits%").replacement(String.valueOf(Boxing.getTeamBoxingStrokes(match, partySplit.getTeamPlayers(TeamEnum.TEAM1)))).build())
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%team2boxingHits%").replacement(String.valueOf(Boxing.getTeamBoxingStrokes(match, partySplit.getTeamPlayers(TeamEnum.TEAM2)))).build());
-                case BEDWARS, FIREBALL_FIGHT, MLG_RUSH -> component
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%team1BedStatus%").replacement(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(round != null && round.getBedStatus().get(TeamEnum.TEAM1) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))).build())
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%team2BedStatus%").replacement(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(round != null && round.getBedStatus().get(TeamEnum.TEAM2) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))).build());
+                case BOXING ->
+                    component
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%team1boxingHits%")
+                                    .replacement(String.valueOf(Boxing.getTeamBoxingStrokes(
+                                            match, partySplit.getTeamPlayers(TeamEnum.TEAM1))))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%team2boxingHits%")
+                                    .replacement(String.valueOf(Boxing.getTeamBoxingStrokes(
+                                            match, partySplit.getTeamPlayers(TeamEnum.TEAM2))))
+                                    .build());
+                case BEDWARS, FIREBALL_FIGHT, MLG_RUSH ->
+                    component
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%team1BedStatus%")
+                                    .replacement(ZonePractice.getMiniMessage()
+                                            .deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(
+                                                    round != null
+                                                                    && round.getBedStatus()
+                                                                            .get(TeamEnum.TEAM1)
+                                                            ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                            : config.getString("MATCH.BED-STATUS.DESTROYED")))))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%team2BedStatus%")
+                                    .replacement(ZonePractice.getMiniMessage()
+                                            .deserialize(StringUtil.legacyToMiniMessage(Objects.requireNonNull(
+                                                    round != null
+                                                                    && round.getBedStatus()
+                                                                            .get(TeamEnum.TEAM2)
+                                                            ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                            : config.getString("MATCH.BED-STATUS.DESTROYED")))))
+                                    .build());
                 default -> component;
             };
 
@@ -351,22 +696,52 @@ public class PracticeAdapter implements SidebarAdapter {
         }
     }
 
-    private void buildPartyVsPartyMatchLines(Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+    private void buildPartyVsPartyMatchLines(
+            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
         PartyVsParty partyVsParty = (PartyVsParty) match;
         Round round = partyVsParty.getCurrentRound();
         TeamEnum team = partyVsParty.getTeam(player);
         TeamEnum enemyTeam = TeamUtil.getOppositeTeam(team);
 
-        for (String line : config.getStringList("MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "." + match.getType().name())) {
-            Component component = AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partyVsParty);
+        for (String line : config.getStringList(
+                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
+                        + match.getType().name())) {
+            Component component =
+                    AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partyVsParty);
 
             component = switch (ladderType) {
-                case BOXING -> component
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%partyTeamBoxingHits%").replacement(String.valueOf(Boxing.getTeamBoxingStrokes(match, partyVsParty.getTeamPlayers(team)))).build())
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%enemyTeamBoxingHits%").replacement(String.valueOf(Boxing.getTeamBoxingStrokes(match, partyVsParty.getTeamPlayers(enemyTeam)))).build());
-                case BEDWARS, FIREBALL_FIGHT, MLG_RUSH -> component
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%partyTeamBedStatus%").replacement(Objects.requireNonNull(round != null && round.getBedStatus().get(team) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))).build())
-                        .replaceText(TextReplacementConfig.builder().matchLiteral("%enemyTeamBedStatus%").replacement(Objects.requireNonNull(round != null && round.getBedStatus().get(enemyTeam) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))).build());
+                case BOXING ->
+                    component
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%partyTeamBoxingHits%")
+                                    .replacement(String.valueOf(
+                                            Boxing.getTeamBoxingStrokes(match, partyVsParty.getTeamPlayers(team))))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%enemyTeamBoxingHits%")
+                                    .replacement(String.valueOf(
+                                            Boxing.getTeamBoxingStrokes(match, partyVsParty.getTeamPlayers(enemyTeam))))
+                                    .build());
+                case BEDWARS, FIREBALL_FIGHT, MLG_RUSH ->
+                    component
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%partyTeamBedStatus%")
+                                    .replacement(Objects.requireNonNull(
+                                            round != null
+                                                            && round.getBedStatus()
+                                                                    .get(team)
+                                                    ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                    : config.getString("MATCH.BED-STATUS.DESTROYED")))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%enemyTeamBedStatus%")
+                                    .replacement(Objects.requireNonNull(
+                                            round != null
+                                                            && round.getBedStatus()
+                                                                    .get(enemyTeam)
+                                                    ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                    : config.getString("MATCH.BED-STATUS.DESTROYED")))
+                                    .build());
                 default -> component;
             };
 
@@ -399,33 +774,78 @@ public class PracticeAdapter implements SidebarAdapter {
                 LMS lms = (LMS) event;
                 for (String line : config.getStringList(path)) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%players%").replacement(String.valueOf(lms.getStartPlayerCount())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(lms.getPlayers().size())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%duration%").replacement(lms.getDurationRunnable().getFormattedTime()).build()));
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%players%")
+                                    .replacement(String.valueOf(lms.getStartPlayerCount()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%alivePlayers%")
+                                    .replacement(String.valueOf(lms.getPlayers().size()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%duration%")
+                                    .replacement(lms.getDurationRunnable().getFormattedTime())
+                                    .build()));
                 }
             }
             case OITC -> {
                 OITC oitc = (OITC) event;
                 Player highestPointPlayer = oitc.getHighestPointPlayer();
-                Component topPlayerName = highestPointPlayer != null ? displayName(highestPointPlayer) : ZonePractice.getMiniMessage().deserialize("<red>N/A");
-                String topPlayerScore = highestPointPlayer != null ? String.valueOf(oitc.getPlayerPoints().get(highestPointPlayer)) : "0";
+                Component topPlayerName = highestPointPlayer != null
+                        ? displayName(highestPointPlayer)
+                        : ZonePractice.getMiniMessage().deserialize("<red>N/A");
+                String topPlayerScore = highestPointPlayer != null
+                        ? String.valueOf(oitc.getPlayerPoints().get(highestPointPlayer))
+                        : "0";
 
                 for (String line : config.getStringList(path)) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%topPlayer%").replacement(topPlayerName).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%topScore%").replacement(topPlayerScore).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%players%").replacement(String.valueOf(oitc.getPlayerPoints().size())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%lives%").replacement(String.valueOf(oitc.getPlayerLives().get(player))).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(oitc.getPlayers().size())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%duration%").replacement(oitc.getDurationRunnable().getFormattedTime()).build()));
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%topPlayer%")
+                                    .replacement(topPlayerName)
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%topScore%")
+                                    .replacement(topPlayerScore)
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%players%")
+                                    .replacement(String.valueOf(
+                                            oitc.getPlayerPoints().size()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%lives%")
+                                    .replacement(
+                                            String.valueOf(oitc.getPlayerLives().get(player)))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%alivePlayers%")
+                                    .replacement(
+                                            String.valueOf(oitc.getPlayers().size()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%duration%")
+                                    .replacement(oitc.getDurationRunnable().getFormattedTime())
+                                    .build()));
                 }
             }
             case TNTTAG -> {
                 TNTTag tntTag = (TNTTag) event;
                 for (String line : config.getStringList(path)) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%explosionTime%").replacement(tntTag.getDurationRunnable() != null ? String.valueOf(tntTag.getDurationRunnable().getSeconds()) : "0").build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(tntTag.getPlayers().size())).build()));
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%explosionTime%")
+                                    .replacement(
+                                            tntTag.getDurationRunnable() != null
+                                                    ? String.valueOf(tntTag.getDurationRunnable()
+                                                            .getSeconds())
+                                                    : "0")
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%alivePlayers%")
+                                    .replacement(
+                                            String.valueOf(tntTag.getPlayers().size()))
+                                    .build()));
                 }
             }
             case BRACKETS, SUMO -> {
@@ -434,19 +854,58 @@ public class PracticeAdapter implements SidebarAdapter {
                 if (bracketFight != null) {
                     for (String line : config.getStringList(path)) {
                         sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%enemy%").replacement(displayName(bracketFight.getOtherPlayer(player))).build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%players%").replacement(String.valueOf(duelEvent.getStartPlayerCount())).build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(duelEvent.getPlayers().size())).build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%timeLeft%").replacement(duelEvent.getDurationRunnable() != null ? duelEvent.getDurationRunnable().getFormattedTime() : "0").build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%round%").replacement(String.valueOf(duelEvent.getRound())).build()));
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%enemy%")
+                                        .replacement(displayName(bracketFight.getOtherPlayer(player)))
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%players%")
+                                        .replacement(String.valueOf(duelEvent.getStartPlayerCount()))
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%alivePlayers%")
+                                        .replacement(String.valueOf(
+                                                duelEvent.getPlayers().size()))
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%timeLeft%")
+                                        .replacement(
+                                                duelEvent.getDurationRunnable() != null
+                                                        ? duelEvent
+                                                                .getDurationRunnable()
+                                                                .getFormattedTime()
+                                                        : "0")
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%round%")
+                                        .replacement(String.valueOf(duelEvent.getRound()))
+                                        .build()));
                     }
                 } else {
                     for (String line : config.getStringList("SPECTATE." + path)) {
                         sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%players%").replacement(String.valueOf(duelEvent.getStartPlayerCount())).build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(duelEvent.getPlayers().size())).build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%timeLeft%").replacement(duelEvent.getDurationRunnable() != null ? duelEvent.getDurationRunnable().getFormattedTime() : "0").build())
-                                .replaceText(TextReplacementConfig.builder().matchLiteral("%round%").replacement(String.valueOf(duelEvent.getRound())).build()));
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%players%")
+                                        .replacement(String.valueOf(duelEvent.getStartPlayerCount()))
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%alivePlayers%")
+                                        .replacement(String.valueOf(
+                                                duelEvent.getPlayers().size()))
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%timeLeft%")
+                                        .replacement(
+                                                duelEvent.getDurationRunnable() != null
+                                                        ? duelEvent
+                                                                .getDurationRunnable()
+                                                                .getFormattedTime()
+                                                        : "0")
+                                        .build())
+                                .replaceText(TextReplacementConfig.builder()
+                                        .matchLiteral("%round%")
+                                        .replacement(String.valueOf(duelEvent.getRound()))
+                                        .build()));
                     }
                 }
             }
@@ -454,20 +913,53 @@ public class PracticeAdapter implements SidebarAdapter {
                 Splegg splegg = (Splegg) event;
                 for (String line : config.getStringList(path)) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%players%").replacement(String.valueOf(splegg.getStartPlayerCount())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(splegg.getPlayers().size())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%timeLeft%").replacement(splegg.getDurationRunnable() != null ? splegg.getDurationRunnable().getFormattedTime() : "0").build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%firedEggs%").replacement(String.valueOf(splegg.getShotEggs().get(player))).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%brokenBlocks%").replacement(String.valueOf(splegg.getShotBlocks().get(player))).build()));
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%players%")
+                                    .replacement(String.valueOf(splegg.getStartPlayerCount()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%alivePlayers%")
+                                    .replacement(
+                                            String.valueOf(splegg.getPlayers().size()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%timeLeft%")
+                                    .replacement(
+                                            splegg.getDurationRunnable() != null
+                                                    ? splegg.getDurationRunnable()
+                                                            .getFormattedTime()
+                                                    : "0")
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%firedEggs%")
+                                    .replacement(
+                                            String.valueOf(splegg.getShotEggs().get(player)))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%brokenBlocks%")
+                                    .replacement(String.valueOf(
+                                            splegg.getShotBlocks().get(player)))
+                                    .build()));
                 }
             }
             case JUGGERNAUT -> {
                 Juggernaut juggernaut = (Juggernaut) event;
                 for (String line : config.getStringList(path)) {
                     sidebar.add(PAPIUtil.runThroughFormat(player, line)
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%players%").replacement(String.valueOf(juggernaut.getStartPlayerCount())).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%alivePlayers%").replacement(String.valueOf(juggernaut.getPlayers().size() - 1)).build())
-                            .replaceText(TextReplacementConfig.builder().matchLiteral("%duration%").replacement(juggernaut.getDurationRunnable().getFormattedTime()).build()));
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%players%")
+                                    .replacement(String.valueOf(juggernaut.getStartPlayerCount()))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%alivePlayers%")
+                                    .replacement(String.valueOf(
+                                            juggernaut.getPlayers().size() - 1))
+                                    .build())
+                            .replaceText(TextReplacementConfig.builder()
+                                    .matchLiteral("%duration%")
+                                    .replacement(
+                                            juggernaut.getDurationRunnable().getFormattedTime())
+                                    .build()));
                 }
             }
         }
@@ -494,9 +986,11 @@ public class PracticeAdapter implements SidebarAdapter {
         }
     }
 
-    private void buildSpectateMatchLines(Player player, YamlConfiguration config, List<Component> sidebar, Match match) {
+    private void buildSpectateMatchLines(
+            Player player, YamlConfiguration config, List<Component> sidebar, Match match) {
         Round round;
-        String path = "SPECTATE.MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "." + match.getType().name();
+        String path = "SPECTATE.MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
+                + match.getType().name();
         List<String> configLines = config.getStringList(path);
         boolean useLadderSpecificConfig = config.isList(path) && !configLines.isEmpty();
 
@@ -512,19 +1006,36 @@ public class PracticeAdapter implements SidebarAdapter {
                             case BOXING:
                                 Statistic player1stats = match.getCurrentStat(duel.getPlayer1());
                                 Statistic player2stats = match.getCurrentStat(duel.getPlayer2());
-                                line = line
-                                        .replace("%player1hits%", String.valueOf(player1stats != null ? player1stats.getHit() : 0))
-                                        .replace("%player2hits%", String.valueOf(player2stats != null ? player2stats.getHit() : 0));
+                                line = line.replace(
+                                                "%player1hits%",
+                                                String.valueOf(player1stats != null ? player1stats.getHit() : 0))
+                                        .replace(
+                                                "%player2hits%",
+                                                String.valueOf(player2stats != null ? player2stats.getHit() : 0));
                                 break;
                             case BEDWARS:
                             case FIREBALL_FIGHT:
                             case MLG_RUSH:
-                                line = line
-                                        .replace("%player1BedStatus%", (Objects.requireNonNull(round != null && round.getBedStatus().get(duel.getTeam(duel.getPlayer1())) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))
-                                        .replace("%player2BedStatus%", (Objects.requireNonNull(round != null && round.getBedStatus().get(duel.getTeam(duel.getPlayer2())) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))));
+                                line = line.replace(
+                                                "%player1BedStatus%",
+                                                (Objects.requireNonNull(
+                                                        round != null
+                                                                        && round.getBedStatus()
+                                                                                .get(duel.getTeam(duel.getPlayer1()))
+                                                                ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                                : config.getString("MATCH.BED-STATUS.DESTROYED"))))
+                                        .replace(
+                                                "%player2BedStatus%",
+                                                (Objects.requireNonNull(
+                                                        round != null
+                                                                        && round.getBedStatus()
+                                                                                .get(duel.getTeam(duel.getPlayer2()))
+                                                                ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                                : config.getString("MATCH.BED-STATUS.DESTROYED"))));
                                 break;
                         }
-                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(PAPIUtil.runThroughFormat(player, line), duel));
+                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
+                                PAPIUtil.runThroughFormat(player, line), duel));
                     }
                 }
                 case PARTY_FFA -> {
@@ -535,38 +1046,48 @@ public class PracticeAdapter implements SidebarAdapter {
                         if (ladderType == LadderType.BOXING) {
                             Player player1 = MatchUtil.getBoxingTopPlayer(partyFFA, 1);
                             if (player1 != null) {
-                                line = line
-                                        .replace("%player1boxing%", ZonePractice.getMiniMessage().serialize(displayName(player1)))
-                                        .replace("%player1boxingHits%", String.valueOf(match.getCurrentStat(player1).getHit()));
+                                line = line.replace(
+                                                "%player1boxing%",
+                                                ZonePractice.getMiniMessage().serialize(displayName(player1)))
+                                        .replace(
+                                                "%player1boxingHits%",
+                                                String.valueOf(match.getCurrentStat(player1)
+                                                        .getHit()));
                             } else {
-                                line = line
-                                        .replace("%player1boxing%", "<red>N/A")
+                                line = line.replace("%player1boxing%", "<red>N/A")
                                         .replace("%player1boxingHits%", "<red>N/A");
                             }
 
                             Player player2 = MatchUtil.getBoxingTopPlayer(partyFFA, 2);
                             if (player2 != null) {
-                                line = line
-                                        .replace("%player2boxing%", ZonePractice.getMiniMessage().serialize(displayName(player2)))
-                                        .replace("%player2boxingHits%", String.valueOf(match.getCurrentStat(player2).getHit()));
+                                line = line.replace(
+                                                "%player2boxing%",
+                                                ZonePractice.getMiniMessage().serialize(displayName(player2)))
+                                        .replace(
+                                                "%player2boxingHits%",
+                                                String.valueOf(match.getCurrentStat(player2)
+                                                        .getHit()));
                             } else {
-                                line = line
-                                        .replace("%player2boxing%", "<red>N/A")
+                                line = line.replace("%player2boxing%", "<red>N/A")
                                         .replace("%player2boxingHits%", "<red>N/A");
                             }
 
                             Player player3 = MatchUtil.getBoxingTopPlayer(partyFFA, 3);
                             if (player3 != null) {
-                                line = line
-                                        .replace("%player3boxing%", ZonePractice.getMiniMessage().serialize(displayName(player3)))
-                                        .replace("%player3boxingHits%", String.valueOf(match.getCurrentStat(player3).getHit()));
+                                line = line.replace(
+                                                "%player3boxing%",
+                                                ZonePractice.getMiniMessage().serialize(displayName(player3)))
+                                        .replace(
+                                                "%player3boxingHits%",
+                                                String.valueOf(match.getCurrentStat(player3)
+                                                        .getHit()));
                             } else {
-                                line = line
-                                        .replace("%player3boxing%", "<red>N/A")
+                                line = line.replace("%player3boxing%", "<red>N/A")
                                         .replace("%player3boxingHits%", "<red>N/A");
                             }
                         }
-                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(PAPIUtil.runThroughFormat(player, line), partyFFA));
+                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
+                                PAPIUtil.runThroughFormat(player, line), partyFFA));
                     }
                 }
                 case PARTY_SPLIT -> {
@@ -577,19 +1098,38 @@ public class PracticeAdapter implements SidebarAdapter {
                     for (String line : config.getStringList(path)) {
                         switch (ladderType) {
                             case BOXING:
-                                line = line
-                                        .replace("%team1boxingHits%", String.valueOf(Boxing.getTeamBoxingStrokes(match, partySplit.getTeamPlayers(TeamEnum.TEAM1))))
-                                        .replace("%team2boxingHits%", String.valueOf(Boxing.getTeamBoxingStrokes(match, partySplit.getTeamPlayers(TeamEnum.TEAM2))));
+                                line = line.replace(
+                                                "%team1boxingHits%",
+                                                String.valueOf(Boxing.getTeamBoxingStrokes(
+                                                        match, partySplit.getTeamPlayers(TeamEnum.TEAM1))))
+                                        .replace(
+                                                "%team2boxingHits%",
+                                                String.valueOf(Boxing.getTeamBoxingStrokes(
+                                                        match, partySplit.getTeamPlayers(TeamEnum.TEAM2))));
                                 break;
                             case BEDWARS:
                             case FIREBALL_FIGHT:
                             case MLG_RUSH:
-                                line = line
-                                        .replace("%team1BedStatus%", (Objects.requireNonNull(round != null && round.getBedStatus().get(TeamEnum.TEAM1) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))
-                                        .replace("%team2BedStatus%", (Objects.requireNonNull(round != null && round.getBedStatus().get(TeamEnum.TEAM2) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))));
+                                line = line.replace(
+                                                "%team1BedStatus%",
+                                                (Objects.requireNonNull(
+                                                        round != null
+                                                                        && round.getBedStatus()
+                                                                                .get(TeamEnum.TEAM1)
+                                                                ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                                : config.getString("MATCH.BED-STATUS.DESTROYED"))))
+                                        .replace(
+                                                "%team2BedStatus%",
+                                                (Objects.requireNonNull(
+                                                        round != null
+                                                                        && round.getBedStatus()
+                                                                                .get(TeamEnum.TEAM2)
+                                                                ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                                : config.getString("MATCH.BED-STATUS.DESTROYED"))));
                                 break;
                         }
-                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(PAPIUtil.runThroughFormat(player, line), partySplit));
+                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
+                                PAPIUtil.runThroughFormat(player, line), partySplit));
                     }
                 }
                 case PARTY_VS_PARTY -> {
@@ -600,38 +1140,57 @@ public class PracticeAdapter implements SidebarAdapter {
                     for (String line : config.getStringList(path)) {
                         switch (ladderType) {
                             case BOXING:
-                                line = line
-                                        .replace("%team1boxingHits%", String.valueOf(Boxing.getTeamBoxingStrokes(match, partyVsParty.getTeamPlayers(TeamEnum.TEAM1))))
-                                        .replace("%team2boxingHits%", String.valueOf(Boxing.getTeamBoxingStrokes(match, partyVsParty.getTeamPlayers(TeamEnum.TEAM2))));
+                                line = line.replace(
+                                                "%team1boxingHits%",
+                                                String.valueOf(Boxing.getTeamBoxingStrokes(
+                                                        match, partyVsParty.getTeamPlayers(TeamEnum.TEAM1))))
+                                        .replace(
+                                                "%team2boxingHits%",
+                                                String.valueOf(Boxing.getTeamBoxingStrokes(
+                                                        match, partyVsParty.getTeamPlayers(TeamEnum.TEAM2))));
                                 break;
                             case BEDWARS:
                             case FIREBALL_FIGHT:
                             case MLG_RUSH:
-                                line = line
-                                        .replace("%team1BedStatus%", (Objects.requireNonNull(round.getBedStatus().get(TeamEnum.TEAM1) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))))
-                                        .replace("%team2BedStatus%", (Objects.requireNonNull(round.getBedStatus().get(TeamEnum.TEAM2) ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED") : config.getString("MATCH.BED-STATUS.DESTROYED"))));
+                                line = line.replace(
+                                                "%team1BedStatus%",
+                                                (Objects.requireNonNull(
+                                                        round.getBedStatus().get(TeamEnum.TEAM1)
+                                                                ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                                : config.getString("MATCH.BED-STATUS.DESTROYED"))))
+                                        .replace(
+                                                "%team2BedStatus%",
+                                                (Objects.requireNonNull(
+                                                        round.getBedStatus().get(TeamEnum.TEAM2)
+                                                                ? config.getString("MATCH.BED-STATUS.NOT-DESTROYED")
+                                                                : config.getString("MATCH.BED-STATUS.DESTROYED"))));
                                 break;
                         }
-                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(PAPIUtil.runThroughFormat(player, line), partyVsParty));
+                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
+                                PAPIUtil.runThroughFormat(player, line), partyVsParty));
                     }
                 }
             }
         } else {
-            for (String line : config.getStringList("SPECTATE.MATCH." + match.getType().name())) {
-                sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(PAPIUtil.runThroughFormat(player, line), match));
+            for (String line :
+                    config.getStringList("SPECTATE.MATCH." + match.getType().name())) {
+                sidebar.add(
+                        AdapterUtil.replaceMatchSpectatePlaceholders(PAPIUtil.runThroughFormat(player, line), match));
             }
         }
     }
 
-    private void buildSpectateEventLines(Player player, YamlConfiguration config, List<Component> sidebar, Event event) {
+    private void buildSpectateEventLines(
+            Player player, YamlConfiguration config, List<Component> sidebar, Event event) {
         String path = "SPECTATE.EVENT." + event.getType().name().toUpperCase();
         switch (event.getType()) {
             case LMS -> {
                 LMS lms = (LMS) event;
                 for (String line : config.getStringList(path)) {
-                    line = line
-                            .replace("%players%", String.valueOf(lms.getStartPlayerCount()))
-                            .replace("%alivePlayers%", String.valueOf(lms.getPlayers().size()))
+                    line = line.replace("%players%", String.valueOf(lms.getStartPlayerCount()))
+                            .replace(
+                                    "%alivePlayers%",
+                                    String.valueOf(lms.getPlayers().size()))
                             .replace("%duration%", lms.getDurationRunnable().getFormattedTime());
                     sidebar.add(PAPIUtil.runThroughFormat(player, line));
                 }
@@ -647,11 +1206,14 @@ public class PracticeAdapter implements SidebarAdapter {
                         : "0";
 
                 for (String line : config.getStringList(path)) {
-                    line = line
-                            .replace("%topPlayer%", topPlayerName)
+                    line = line.replace("%topPlayer%", topPlayerName)
                             .replace("%topScore%", topPlayerScore)
-                            .replace("%players%", String.valueOf(oitc.getPlayerPoints().size()))
-                            .replace("%alivePlayers%", String.valueOf(oitc.getPlayers().size()))
+                            .replace(
+                                    "%players%",
+                                    String.valueOf(oitc.getPlayerPoints().size()))
+                            .replace(
+                                    "%alivePlayers%",
+                                    String.valueOf(oitc.getPlayers().size()))
                             .replace("%duration%", oitc.getDurationRunnable().getFormattedTime());
                     sidebar.add(PAPIUtil.runThroughFormat(player, line));
                 }
@@ -659,19 +1221,30 @@ public class PracticeAdapter implements SidebarAdapter {
             case TNTTAG -> {
                 TNTTag tntTag = (TNTTag) event;
                 for (String line : config.getStringList(path)) {
-                    line = line
-                            .replace("%explosionTime%", (tntTag.getDurationRunnable() != null ? String.valueOf(tntTag.getDurationRunnable().getSeconds()) : "0"))
-                            .replace("%alivePlayers%", String.valueOf(tntTag.getPlayers().size()));
+                    line = line.replace(
+                                    "%explosionTime%",
+                                    (tntTag.getDurationRunnable() != null
+                                            ? String.valueOf(
+                                                    tntTag.getDurationRunnable().getSeconds())
+                                            : "0"))
+                            .replace(
+                                    "%alivePlayers%",
+                                    String.valueOf(tntTag.getPlayers().size()));
                     sidebar.add(PAPIUtil.runThroughFormat(player, line));
                 }
             }
             case BRACKETS, SUMO -> {
                 DuelEvent duelEvent = (DuelEvent) event;
                 for (String line : config.getStringList(path)) {
-                    line = line
-                            .replace("%players%", String.valueOf(duelEvent.getStartPlayerCount()))
-                            .replace("%alivePlayers%", String.valueOf(duelEvent.getPlayers().size()))
-                            .replace("%timeLeft%", (duelEvent.getDurationRunnable() != null ? duelEvent.getDurationRunnable().getFormattedTime() : "0"))
+                    line = line.replace("%players%", String.valueOf(duelEvent.getStartPlayerCount()))
+                            .replace(
+                                    "%alivePlayers%",
+                                    String.valueOf(duelEvent.getPlayers().size()))
+                            .replace(
+                                    "%timeLeft%",
+                                    (duelEvent.getDurationRunnable() != null
+                                            ? duelEvent.getDurationRunnable().getFormattedTime()
+                                            : "0"))
                             .replace("%round%", String.valueOf(duelEvent.getRound()));
                     sidebar.add(PAPIUtil.runThroughFormat(player, line));
                 }
@@ -679,20 +1252,28 @@ public class PracticeAdapter implements SidebarAdapter {
             case SPLEGG -> {
                 Splegg splegg = (Splegg) event;
                 for (String line : config.getStringList(path)) {
-                    line = line
-                            .replace("%players%", String.valueOf(splegg.getStartPlayerCount()))
-                            .replace("%alivePlayers%", String.valueOf(splegg.getPlayers().size()))
-                            .replace("%timeLeft%", (splegg.getDurationRunnable() != null ? splegg.getDurationRunnable().getFormattedTime() : "0"));
+                    line = line.replace("%players%", String.valueOf(splegg.getStartPlayerCount()))
+                            .replace(
+                                    "%alivePlayers%",
+                                    String.valueOf(splegg.getPlayers().size()))
+                            .replace(
+                                    "%timeLeft%",
+                                    (splegg.getDurationRunnable() != null
+                                            ? splegg.getDurationRunnable().getFormattedTime()
+                                            : "0"));
                     sidebar.add(PAPIUtil.runThroughFormat(player, line));
                 }
             }
             case JUGGERNAUT -> {
                 Juggernaut juggernaut = (Juggernaut) event;
                 for (String line : config.getStringList(path)) {
-                    line = line
-                            .replace("%players%", String.valueOf(juggernaut.getStartPlayerCount()))
-                            .replace("%alivePlayers%", String.valueOf(juggernaut.getPlayers().size() - 1))
-                            .replace("%duration%", juggernaut.getDurationRunnable().getFormattedTime());
+                    line = line.replace("%players%", String.valueOf(juggernaut.getStartPlayerCount()))
+                            .replace(
+                                    "%alivePlayers%",
+                                    String.valueOf(juggernaut.getPlayers().size() - 1))
+                            .replace(
+                                    "%duration%",
+                                    juggernaut.getDurationRunnable().getFormattedTime());
                     sidebar.add(PAPIUtil.runThroughFormat(player, line));
                 }
             }
@@ -701,25 +1282,34 @@ public class PracticeAdapter implements SidebarAdapter {
 
     private void buildFooterLines(Player player, YamlConfiguration config, Profile profile, List<Component> sidebar) {
         Group group = profile.getGroup();
-        if (group != null && group.getSidebarExtensionRaw() != null && !group.getSidebarExtensionRaw().isEmpty()) {
+        if (group != null
+                && group.getSidebarExtensionRaw() != null
+                && !group.getSidebarExtensionRaw().isEmpty()) {
             for (String rawLine : group.getSidebarExtensionRaw()) {
                 Component extensionLine = PAPIUtil.runThroughFormat(player, rawLine);
-                sidebar.add(NameFormatUtil.applyPlayerPlaceholders(NameFormatUtil.applyDivisionPlaceholders(extensionLine, profile), player.getName()));
+                sidebar.add(NameFormatUtil.applyPlayerPlaceholders(
+                        NameFormatUtil.applyDivisionPlaceholders(extensionLine, profile), player.getName()));
             }
         }
 
         if (player.hasPermission("zpp.admin.scoreboard")) {
             for (String line : config.getStringList("ADMIN-EXTENSION")) {
-                line = line
-                        .replace("%tps%", String.valueOf(TPSUtil.get1MinTPS()))
-                        .replace("%arenas%", String.valueOf(ArenaManager.getInstance().getArenaList().size()))
-                        .replace("%enabledArenas%", String.valueOf(
-                                ArenaManager.getInstance().getEnabledArenas().size() +
-                                        ArenaManager.getInstance().getEnabledFFAArenas().size()
-                        ));
+                line = line.replace("%tps%", String.valueOf(TPSUtil.get1MinTPS()))
+                        .replace(
+                                "%arenas%",
+                                String.valueOf(ArenaManager.getInstance()
+                                        .getArenaList()
+                                        .size()))
+                        .replace(
+                                "%enabledArenas%",
+                                String.valueOf(ArenaManager.getInstance()
+                                                .getEnabledArenas()
+                                                .size()
+                                        + ArenaManager.getInstance()
+                                                .getEnabledFFAArenas()
+                                                .size()));
                 sidebar.add(PAPIUtil.runThroughFormat(player, line));
             }
         }
     }
-
 }

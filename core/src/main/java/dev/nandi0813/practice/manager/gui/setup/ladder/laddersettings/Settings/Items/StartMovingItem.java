@@ -16,9 +16,9 @@ public class StartMovingItem extends SettingItem {
     @Override
     public void updateItemStack() {
         if (ladder.isStartMove())
-            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.START-MOVING.ENABLED").setGlowing(true);
-        else
-            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.START-MOVING.DISABLED");
+            this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.START-MOVING.ENABLED")
+                    .setGlowing(true);
+        else this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.START-MOVING.DISABLED");
     }
 
     @Override

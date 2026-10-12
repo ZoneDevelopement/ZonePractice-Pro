@@ -4,10 +4,9 @@ import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
 
 public final class ListArg {
 
@@ -19,8 +18,9 @@ public final class ListArg {
             if (ffaArena.getFfa().isOpen()) {
                 ffas.add(LanguageManager.getString("FFA.COMMAND.LIST.FORMAT")
                         .replace("%arena%", ffaArena.getDisplayName())
-                        .replace("%players%", String.valueOf(ffaArena.getFfa().getPlayers().size()))
-                );
+                        .replace(
+                                "%players%",
+                                String.valueOf(ffaArena.getFfa().getPlayers().size())));
             }
         }
 
@@ -38,5 +38,4 @@ public final class ListArg {
             }
         }
     }
-
 }

@@ -28,17 +28,15 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public class LadderSelectorGui extends GUI {
 
@@ -48,8 +46,10 @@ public class LadderSelectorGui extends GUI {
     private final int spaces = 45;
     private final Map<Integer, Map<Integer, Ladder>> ladderSlots = new HashMap<>();
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.FILLER-ITEM").get();
-    private static final GUIItem CUSTOM_PLAYER_KIT_ITEM = GUIFile.getGuiItem("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.BASE-CUSTOM-PLAYER-KIT-ICON");
+    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.FILLER-ITEM")
+            .get();
+    private static final GUIItem CUSTOM_PLAYER_KIT_ITEM =
+            GUIFile.getGuiItem("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.BASE-CUSTOM-PLAYER-KIT-ICON");
     private static final int CUSTOM_KIT_SLOT = 53;
     private static final int PAGE_LEFT_SLOT = 45;
     private static final int PAGE_RIGHT_SLOT = 49;
@@ -71,7 +71,9 @@ public class LadderSelectorGui extends GUI {
     public void update() {
         List<NormalLadder> ladders = new ArrayList<>();
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
-            if (ladder.isEnabled() && ladder.isUnranked() && ladder.getMatchTypes().contains(matchType)) {
+            if (ladder.isEnabled()
+                    && ladder.isUnranked()
+                    && ladder.getMatchTypes().contains(matchType)) {
                 ladders.add(ladder);
             }
         }
@@ -82,7 +84,8 @@ public class LadderSelectorGui extends GUI {
 
         for (int page = 1; PageUtil.isPageValid(ladders.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.SELECTORS.LADDER-SELECTOR.TITLE").replace("%matchType%", this.matchType.getName(false));
+            String title = GUIFile.getString("GUIS.SELECTORS.LADDER-SELECTOR.TITLE")
+                    .replace("%matchType%", this.matchType.getName(false));
             if (inventory == null || inventory.getSize() != 6 * 9) {
                 inventory = InventoryUtil.createInventory(title, 6);
             } else {
@@ -108,7 +111,11 @@ public class LadderSelectorGui extends GUI {
                 for (String line : GUIFile.getStringList("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.LADDER.LORE"))
                     lore.add(line.replace("%ladder%", ladder.getDisplayName()));
 
-                ItemStack icon = ItemCreateUtil.createItem(ladder.getIcon(), GUIFile.getString("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.LADDER.NAME").replace("%ladder%", ladder.getDisplayName()), lore);
+                ItemStack icon = ItemCreateUtil.createItem(
+                        ladder.getIcon(),
+                        GUIFile.getString("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.LADDER.NAME")
+                                .replace("%ladder%", ladder.getDisplayName()),
+                        lore);
 
                 inventory.setItem(slot, icon);
                 pageSlots.put(slot, ladder);
@@ -138,36 +145,22 @@ public class LadderSelectorGui extends GUI {
             ItemStack left = page == 1
                     ? FILLER_ITEM
                     : GUIFile.getGuiItem("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.PAGE-LEFT")
-                    .replace("%page%", String.valueOf(page - 1))
-                    .get();
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(PAGE_LEFT_SLOT, left);
 
             ItemStack right = PageUtil.isPageValid(ladders.size(), page + 1, spaces)
                     ? GUIFile.getGuiItem("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.PAGE-RIGHT")
-                    .replace("%page%", String.valueOf(page + 1))
-                    .get()
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : FILLER_ITEM;
             inventory.setItem(PAGE_RIGHT_SLOT, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         ladderSlots.clear();
         ladderSlots.putAll(newLadderSlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -214,7 +207,8 @@ public class LadderSelectorGui extends GUI {
                     Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.CUSTOM-LADDER-NOT-READY"));
                     return;
                 } else if (!ladder.getMatchTypes().contains(matchType)) {
-                    Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.CUSTOM-LADDER-CANT-PLAY-MATCHTYPE"));
+                    Common.sendMMMessage(
+                            player, LanguageManager.getString("LADDER.SELECTOR.CUSTOM-LADDER-CANT-PLAY-MATCHTYPE"));
                     return;
                 }
             }
@@ -228,11 +222,11 @@ public class LadderSelectorGui extends GUI {
                 } else if (player.hasPermission("zpp.duel.selectrounds")) {
                     new DuelRoundSelectorGui(matchType, ladder, null, this, null).open(player);
                 } else {
-                    Player target = DuelManager.getInstance().getPendingRequestTarget().get(player);
+                    Player target =
+                            DuelManager.getInstance().getPendingRequestTarget().get(player);
                     DuelRequest request = new DuelRequest(player, target, ladder, null, ladder.getRounds());
 
-                    if (target.isOnline())
-                        DuelManager.getInstance().sendRequest(request);
+                    if (target.isOnline()) DuelManager.getInstance().sendRequest(request);
                     else {
                         Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.DUEL.TARGET-LEFT"));
                         player.closeInventory();
@@ -249,7 +243,8 @@ public class LadderSelectorGui extends GUI {
                 if (!this.matchType.equals(MatchType.PARTY_VS_PARTY)) {
                     if (party.getMembers().size() < 2) {
                         player.closeInventory();
-                        Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NOT-ENOUGH-PLAYERS"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NOT-ENOUGH-PLAYERS"));
                         return;
                     }
 
@@ -270,11 +265,17 @@ public class LadderSelectorGui extends GUI {
                  * Party vs party ladder selector
                  */
                 else {
-                    Party target = PartyManager.getInstance().getRequestManager().getPendingRequestTarget().get(party);
+                    Party target = PartyManager.getInstance()
+                            .getRequestManager()
+                            .getPendingRequestTarget()
+                            .get(party);
 
                     if (!PartyManager.getInstance().getParties().contains(target)) {
-                        Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.TARGET-PARTY-DISBANDED"));
-                        GUIManager.getInstance().searchGUI(GUIType.Party_OtherParties).open(player);
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("LADDER.SELECTOR.PARTY.TARGET-PARTY-DISBANDED"));
+                        GUIManager.getInstance()
+                                .searchGUI(GUIType.Party_OtherParties)
+                                .open(player);
                         return;
                     }
 
@@ -287,7 +288,8 @@ public class LadderSelectorGui extends GUI {
 
                         Arena arena = LadderUtil.getAvailableArena(ladder);
                         if (arena == null) {
-                            Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
+                            Common.sendMMMessage(
+                                    player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
                             return;
                         }
 
@@ -304,13 +306,10 @@ public class LadderSelectorGui extends GUI {
     private Match getMatch(Party party, Ladder ladder, Arena arena, int rounds) {
         Match match = null;
 
-        if (party.getMembers().size() == 2)
-            match = new Duel(ladder, arena, party.getMembers(), false, rounds);
+        if (party.getMembers().size() == 2) match = new Duel(ladder, arena, party.getMembers(), false, rounds);
         else {
-            if (matchType.equals(MatchType.PARTY_FFA))
-                match = new PartyFFA(ladder, arena, party, rounds);
-            else if (matchType.equals(MatchType.PARTY_SPLIT))
-                match = new PartySplit(ladder, arena, party, rounds);
+            if (matchType.equals(MatchType.PARTY_FFA)) match = new PartyFFA(ladder, arena, party, rounds);
+            else if (matchType.equals(MatchType.PARTY_SPLIT)) match = new PartySplit(ladder, arena, party, rounds);
         }
         return match;
     }
@@ -324,6 +323,11 @@ public class LadderSelectorGui extends GUI {
     }
 
     private void startPartyMatch(Player player, Party party, Ladder ladder, int rounds) {
+        if (!party.canStartMatch()) {
+            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            return;
+        }
+
         Arena arena = LadderUtil.getAvailableArena(ladder);
         if (arena == null) {
             Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
@@ -346,5 +350,4 @@ public class LadderSelectorGui extends GUI {
         party.setMatch(match);
         match.startMatch();
     }
-
 }

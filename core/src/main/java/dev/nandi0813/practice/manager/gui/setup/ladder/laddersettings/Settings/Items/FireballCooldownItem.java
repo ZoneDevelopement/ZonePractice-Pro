@@ -30,12 +30,10 @@ public class FireballCooldownItem extends SettingItem {
 
         double fireballCooldown = fireballFight.getFireballCooldown();
 
-        if (click.isLeftClick() && fireballCooldown > 0.5)
-            fireballFight.setFireballCooldown(fireballCooldown - 0.5);
+        if (click.isLeftClick() && fireballCooldown > 0.5) fireballFight.setFireballCooldown(fireballCooldown - 0.5);
         else if (click.isRightClick() && fireballCooldown < 15)
             fireballFight.setFireballCooldown(fireballCooldown + 0.5);
 
         build(true);
     }
-
 }

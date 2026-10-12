@@ -1,11 +1,10 @@
 package dev.nandi0813.practice.manager.party.matchrequest;
 
 import dev.nandi0813.practice.manager.party.Party;
-import lombok.Getter;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
 
 @Getter
 public class RequestManager {
@@ -16,9 +15,7 @@ public class RequestManager {
     public boolean isRequested(Party sender, Party target) {
         if (requests.containsKey(target))
             for (PartyRequest partyRequest : requests.get(target))
-                if (partyRequest.getSender().equals(sender))
-                    return true;
+                if (partyRequest.getSender().equals(sender)) return true;
         return false;
     }
-
 }

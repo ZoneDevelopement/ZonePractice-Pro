@@ -4,7 +4,6 @@ import lombok.Getter;
 
 @Getter
 public enum WeightClassType {
-
     UNRANKED("Unranked"),
     RANKED("Ranked"),
     UNRANKED_AND_RANKED("Unranked & Ranked");
@@ -14,5 +13,4 @@ public enum WeightClassType {
     WeightClassType(final String name) {
         this.name = name;
     }
-
 }

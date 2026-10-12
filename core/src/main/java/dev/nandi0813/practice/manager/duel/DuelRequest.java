@@ -7,11 +7,10 @@ import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.util.Common;
+import java.util.Arrays;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
-
-import java.util.Arrays;
 
 @Getter
 @Setter
@@ -39,29 +38,27 @@ public class DuelRequest {
 
     public void sendRequest() {
         String arenaName;
-        if (arena != null)
-            arenaName = arena.getDisplayName();
-        else
-            arenaName = LanguageManager.getString("COMMAND.DUEL.REQUEST-MESSAGE.RANDOM-ARENA-NAME");
+        if (arena != null) arenaName = arena.getDisplayName();
+        else arenaName = LanguageManager.getString("COMMAND.DUEL.REQUEST-MESSAGE.RANDOM-ARENA-NAME");
 
         for (String line : LanguageManager.getList("COMMAND.DUEL.REQUEST-MESSAGE.SENDER")) {
-            Common.sendMMMessage(sender, line
-                    .replace("%ladder%", ladder.getDisplayName())
-                    .replace("%arena%", arenaName)
-                    .replace("%rounds%", String.valueOf(rounds))
-                    .replace("%target%", target.getName())
-                    .replace("%targetPing%", String.valueOf(PlayerUtil.getPing(target)))
-            );
+            Common.sendMMMessage(
+                    sender,
+                    line.replace("%ladder%", ladder.getDisplayName())
+                            .replace("%arena%", arenaName)
+                            .replace("%rounds%", String.valueOf(rounds))
+                            .replace("%target%", target.getName())
+                            .replace("%targetPing%", String.valueOf(PlayerUtil.getPing(target))));
         }
 
         for (String line : LanguageManager.getList("COMMAND.DUEL.REQUEST-MESSAGE.TARGET")) {
-            Common.sendMMMessage(target, line
-                    .replace("%ladder%", ladder.getDisplayName())
-                    .replace("%arena%", arenaName)
-                    .replace("%rounds%", String.valueOf(rounds))
-                    .replace("%sender%", sender.getName())
-                    .replace("%senderPing%", String.valueOf(PlayerUtil.getPing(sender)))
-            );
+            Common.sendMMMessage(
+                    target,
+                    line.replace("%ladder%", ladder.getDisplayName())
+                            .replace("%arena%", arenaName)
+                            .replace("%rounds%", String.valueOf(rounds))
+                            .replace("%sender%", sender.getName())
+                            .replace("%senderPing%", String.valueOf(PlayerUtil.getPing(sender))));
         }
     }
 
@@ -74,12 +71,14 @@ public class DuelRequest {
             arena = this.getArena();
 
             if (arena.getAvailableArena() == null) {
-                Common.sendMMMessage(sender, LanguageManager.getString("COMMAND.DUEL.ARENA-BUSY").replace("%arena%", this.getArena().getDisplayName()));
+                Common.sendMMMessage(
+                        sender,
+                        LanguageManager.getString("COMMAND.DUEL.ARENA-BUSY")
+                                .replace("%arena%", this.getArena().getDisplayName()));
                 arena = LadderUtil.getAvailableArena(ladder);
                 playerSelected = false;
             }
-        } else
-            arena = LadderUtil.getAvailableArena(ladder);
+        } else arena = LadderUtil.getAvailableArena(ladder);
 
         if (arena != null) {
             Duel duel = new Duel(ladder, arena, Arrays.asList(sender, target), false, rounds);
@@ -96,5 +95,4 @@ public class DuelRequest {
             expireHandler.run();
         }
     }
-
 }

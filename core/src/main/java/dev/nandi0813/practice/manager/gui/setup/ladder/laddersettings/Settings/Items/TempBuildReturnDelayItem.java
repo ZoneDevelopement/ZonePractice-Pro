@@ -41,6 +41,4 @@ public class TempBuildReturnDelayItem extends SettingItem {
 
         build(true);
     }
-
 }
-

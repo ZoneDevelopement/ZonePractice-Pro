@@ -1,22 +1,54 @@
-MIT License
+ZonePractice Pro — Proprietary Software License
+Copyright (c) 2026 Nandor Dukat. All rights reserved.
 
-Copyright (c) 2026 ZonePractice contributors
+This software and its source code (the "Software") are the exclusive property
+of Nandor Dukat (the "Author"). The Software is licensed, not sold.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Grant of License
+   Subject to the terms below, and only for a person or entity that has
+   lawfully obtained the Software from the Author or an Author-authorized
+   channel (a "Licensee"), the Author grants a personal, non-exclusive,
+   non-transferable, revocable license to install and run the Software on the
+   Licensee's own game servers for its intended purpose.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Restrictions
+   Except with the Author's prior express written permission, you may not:
+   (a) copy, reproduce, or store the Software or its source code, except for a
+       single backup copy of a lawfully obtained build;
+   (b) distribute, redistribute, publish, sublicense, sell, rent, lease, lend,
+       or otherwise make the Software available to any third party, whether or
+       not for a fee;
+   (c) modify, adapt, translate, or create derivative works of the Software;
+   (d) decompile, disassemble, reverse engineer, or otherwise attempt to derive
+       the source code of any obfuscated or compiled build, except to the
+       extent this restriction is prohibited by applicable law;
+   (e) remove, alter, or obscure any copyright, trademark, or other proprietary
+       notice in the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Written Permission
+   Any right not expressly granted in Section 1 — including any copying,
+   redistribution, modification, or public release — requires the Author's
+   prior written permission. Requests may be directed to the Author through the
+   project's official channels. Permission, if given, applies only to the
+   specific act and scope stated in writing and may be revoked.
 
+4. Ownership
+   The Author retains all right, title, and interest in and to the Software,
+   including all intellectual property rights. No ownership is transferred by
+   this license.
+
+5. Termination
+   This license terminates automatically if you breach any of its terms. On
+   termination you must stop using the Software and destroy all copies in your
+   possession or control.
+
+6. No Warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+7. Limitation of Liability
+   IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+   FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.

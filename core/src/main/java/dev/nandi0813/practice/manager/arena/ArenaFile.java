@@ -13,11 +13,8 @@ public class ArenaFile extends ConfigFile {
     }
 
     @Override
-    public void setData() {
-    }
+    public void setData() {}
 
     @Override
-    public void getData() {
-    }
-
+    public void getData() {}
 }

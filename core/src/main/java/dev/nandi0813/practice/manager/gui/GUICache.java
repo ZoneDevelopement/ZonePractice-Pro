@@ -1,11 +1,10 @@
 package dev.nandi0813.practice.manager.gui;
 
-import lombok.Getter;
-import org.bukkit.inventory.Inventory;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import lombok.Getter;
+import org.bukkit.inventory.Inventory;
 
 /**
  * Caching system for public GUIs (leaderboards, etc.) to prevent performance issues
@@ -139,10 +138,7 @@ public class GUICache {
      */
     public static boolean shouldCache(GUIType type) {
         return switch (type) {
-            case Leaderboard_ELO,
-                 Leaderboard_WIN,
-                 Leaderboard_Selector,
-                 Leaderboard_Profile -> true;
+            case Leaderboard_ELO, Leaderboard_WIN, Leaderboard_Selector, Leaderboard_Profile -> true;
             default -> false;
         };
     }

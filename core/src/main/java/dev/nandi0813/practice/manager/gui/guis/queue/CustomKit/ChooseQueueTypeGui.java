@@ -12,16 +12,15 @@ import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 public class ChooseQueueTypeGui extends GUI {
 
@@ -83,12 +82,14 @@ public class ChooseQueueTypeGui extends GUI {
             inventory.setItem(i, filler);
         }
 
-        ItemStack hostItem = GUIFile.getGuiItem(GUI_PATH + ".ICONS.QUEUE-OWN-KIT").get();
+        ItemStack hostItem =
+                GUIFile.getGuiItem(GUI_PATH + ".ICONS.QUEUE-OWN-KIT").get();
         if (hostItem == null) {
             hostItem = ItemCreateUtil.createItem("<green>Queue Your Own Kit", Material.WRITABLE_BOOK);
         }
 
-        ItemStack joinOthersItem = GUIFile.getGuiItem(GUI_PATH + ".ICONS.QUEUE-OTHERS-KITS").get();
+        ItemStack joinOthersItem =
+                GUIFile.getGuiItem(GUI_PATH + ".ICONS.QUEUE-OTHERS-KITS").get();
         if (joinOthersItem == null) {
             joinOthersItem = ItemCreateUtil.createItem("<yellow>Queue Others Kits", Material.BOOK);
         }
@@ -167,4 +168,3 @@ public class ChooseQueueTypeGui extends GUI {
         }
     }
 }
-

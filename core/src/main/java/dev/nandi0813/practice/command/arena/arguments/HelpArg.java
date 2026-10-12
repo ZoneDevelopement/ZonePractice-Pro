@@ -15,16 +15,13 @@ public final class HelpArg {
         } else if (player.hasPermission("zpp.arena.freeze") || player.hasPermission("zpp.arena.stop")) {
             for (String line : LanguageManager.getList("COMMAND.ARENA.ARGUMENTS.HELP.STAFF"))
                 Common.sendMMMessage(player, line.replace("%label%", label));
-        } else
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
+        } else Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
     }
 
     public static void run_setCommand(Player player, String label) {
         if (player.hasPermission("zpp.setup")) {
             for (String line : LanguageManager.getList("COMMAND.ARENA.ARGUMENTS.HELP.SET-COMMAND"))
                 Common.sendMMMessage(player, line.replace("%label%", label));
-        } else
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
+        } else Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
     }
-
 }

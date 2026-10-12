@@ -76,8 +76,7 @@ public class Spleef extends NormalLadder implements LadderHandle, CustomConfig {
             // Give one snowball per block broken when snowball mode is active.
             // Uses the version-abstracted getSnowball() (SNOW_BALL on 1.8.8, SNOWBALL on modern).
             if (snowballMode) {
-                player.getInventory().addItem(
-                        new ItemStack(Material.SNOWBALL, 1));
+                player.getInventory().addItem(new ItemStack(Material.SNOWBALL, 1));
                 player.updateInventory();
             }
         }
@@ -155,10 +154,8 @@ public class Spleef extends NormalLadder implements LadderHandle, CustomConfig {
     // -------------------------------------------------------------------------
 
     private static void onPlayerDamage(final @NotNull EntityDamageEvent e) {
-        if (e.getCause().equals(EntityDamageEvent.DamageCause.PROJECTILE))
-            e.setDamage(0);
-        else
-            e.setCancelled(true);
+        if (e.getCause().equals(EntityDamageEvent.DamageCause.PROJECTILE)) e.setDamage(0);
+        else e.setCancelled(true);
     }
 
     // -------------------------------------------------------------------------

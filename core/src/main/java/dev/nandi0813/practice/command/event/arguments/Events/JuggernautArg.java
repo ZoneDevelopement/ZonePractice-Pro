@@ -7,11 +7,10 @@ import dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut.Jug
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class JuggernautArg {
 
@@ -24,7 +23,8 @@ public final class JuggernautArg {
         }
 
         String label2 = args[0];
-        JuggernautData juggernautData = (JuggernautData) EventManager.getInstance().getEventData().get(EventType.JUGGERNAUT);
+        JuggernautData juggernautData =
+                (JuggernautData) EventManager.getInstance().getEventData().get(EventType.JUGGERNAUT);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.JUGGERNAUT)) {
@@ -34,17 +34,17 @@ public final class JuggernautArg {
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
-            if (!juggernautData.isEnabled())
-                EventUtil.changeStatus(juggernautData, player);
+            if (!juggernautData.isEnabled()) EventUtil.changeStatus(juggernautData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-ENABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-ENABLED"));
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
-            if (juggernautData.isEnabled())
-                EventUtil.changeStatus(juggernautData, player);
+            if (juggernautData.isEnabled()) EventUtil.changeStatus(juggernautData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-DISABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-DISABLED"));
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
@@ -65,19 +65,24 @@ public final class JuggernautArg {
                 KitData kitData = juggernautData.getJuggernautKitData();
                 kitData.setKitData(player, true);
 
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-KIT-SET"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-KIT-SET"));
             } else if (args[2].equalsIgnoreCase("players")) {
                 KitData kitData = juggernautData.getPlayerKitData();
                 kitData.setKitData(player, true);
 
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.PLAYERS-KIT-SET"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.PLAYERS-KIT-SET"));
             } else {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.KIT-COMMAND-HELP").replace("%label%", label).replace("%label2%", label2));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.KIT-COMMAND-HELP")
+                                .replace("%label%", label)
+                                .replace("%label2%", label2));
             }
         } else {
             sendHelpMSG(player, label, label2);
         }
-
     }
 
     private static void sendHelpMSG(Player player, String label, String label2) {
@@ -107,5 +112,4 @@ public final class JuggernautArg {
 
         return arguments;
     }
-
 }

@@ -11,17 +11,16 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 
 public class CustomQueueCommand implements CommandExecutor, TabCompleter {
 
@@ -40,7 +39,10 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || profile.getStatus() != ProfileStatus.LOBBY || profile.isStaffMode() || profile.isParty()) {
+        if (profile == null
+                || profile.getStatus() != ProfileStatus.LOBBY
+                || profile.isStaffMode()
+                || profile.isParty()) {
             Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
             return true;
         }
@@ -87,8 +89,10 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
                 String kitName = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
                 CustomLadder customLadder = findHostableKit(profile, kitName);
                 if (customLadder == null) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.KIT-NOT-FOUND")
-                            .replace("%kit%", kitName));
+                    Common.sendMMMessage(
+                            player,
+                            LanguageManager.getString("COMMAND.QUEUES.CUSTOM.KIT-NOT-FOUND")
+                                    .replace("%kit%", kitName));
                     return true;
                 }
 
@@ -99,7 +103,8 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
                 boolean cancelledSearch = queueManager.cancelJoinSearch(player, true, true);
                 boolean cancelledHost = queueManager.cancelHostedQueue(player, true, true);
                 if (!cancelledSearch && !cancelledHost) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.NOT-IN-CUSTOM-QUEUE"));
+                    Common.sendMMMessage(
+                            player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.NOT-IN-CUSTOM-QUEUE"));
                 }
                 return true;
             }
@@ -172,4 +177,3 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
         return Collections.emptyList();
     }
 }
-

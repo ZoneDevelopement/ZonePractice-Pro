@@ -3,18 +3,18 @@ package dev.nandi0813.practice.manager.backend;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Common;
-import lombok.Getter;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import lombok.Getter;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 public enum GUIFile {
     ;
 
     private static File file;
+
     @Getter
     private static YamlConfiguration config;
 
@@ -55,5 +55,4 @@ public enum GUIFile {
     public static GUIItem getGuiItem(String loc) {
         return BackendUtil.getGuiItem(config, loc);
     }
-
 }

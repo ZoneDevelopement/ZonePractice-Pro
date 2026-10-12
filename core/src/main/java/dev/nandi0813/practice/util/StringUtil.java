@@ -1,15 +1,14 @@
 package dev.nandi0813.practice.util;
 
 import dev.nandi0813.practice.manager.backend.LanguageManager;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.apache.commons.lang3.StringUtils;
-
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.apache.commons.lang3.StringUtils;
 
 public final class StringUtil {
 
@@ -19,7 +18,8 @@ public final class StringUtil {
         if (string == null) {
             return "";
         }
-        return LegacyComponentSerializer.legacySection().serialize(LegacyComponentSerializer.legacyAmpersand().deserialize(string));
+        return LegacyComponentSerializer.legacySection()
+                .serialize(LegacyComponentSerializer.legacyAmpersand().deserialize(string));
     }
 
     public static List<String> CC(List<String> stringlist) {
@@ -52,8 +52,7 @@ public final class StringUtil {
             Map.entry('m', "strikethrough"),
             Map.entry('n', "underlined"),
             Map.entry('o', "italic"),
-            Map.entry('r', "reset")
-    );
+            Map.entry('r', "reset"));
 
     public static String legacyToMiniMessage(String text) {
         if (text == null || text.isEmpty()) return text;
@@ -96,13 +95,19 @@ public final class StringUtil {
 
     public static String replaceSecondString(String string, double seconds) {
         if ((seconds == Math.floor(seconds)) && !Double.isInfinite(seconds)) {
-            return string
-                    .replace("%seconds%", String.valueOf(NumberUtil.doubleToInt(seconds)))
-                    .replace("%secondName%", (seconds < 2 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC")));
+            return string.replace("%seconds%", String.valueOf(NumberUtil.doubleToInt(seconds)))
+                    .replace(
+                            "%secondName%",
+                            (seconds < 2
+                                    ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                    : LanguageManager.getString("SECOND-NAME.1<SEC")));
         } else {
-            return string
-                    .replace("%seconds%", String.valueOf(seconds))
-                    .replace("%secondName%", (seconds < 2 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC")));
+            return string.replace("%seconds%", String.valueOf(seconds))
+                    .replace(
+                            "%secondName%",
+                            (seconds < 2
+                                    ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                    : LanguageManager.getString("SECOND-NAME.1<SEC")));
         }
     }
 

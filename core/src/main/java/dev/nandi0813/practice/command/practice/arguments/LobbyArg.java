@@ -5,12 +5,11 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class LobbyArg {
 
@@ -27,17 +26,22 @@ public final class LobbyArg {
                 Location lobbyLocation = ServerManager.getLobby();
                 player.teleport(lobbyLocation);
             } else {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-NOT-SET").replace("%label%", label));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-NOT-SET")
+                                .replace("%label%", label));
             }
         } else if (args.length == 2 && args[1].equalsIgnoreCase("set")) {
             Location lobbyLocation = player.getLocation();
 
-            if (!lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld()) && !lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasCopyWorld())) {
+            if (!lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())
+                    && !lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasCopyWorld())) {
                 ServerManager.getInstance().setLobby(player, lobbyLocation);
 
                 Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-SET"));
             } else {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.NO-ARENAS-WORLD"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.NO-ARENAS-WORLD"));
             }
         } else if (args.length == 2 && args[1].equalsIgnoreCase("load")) {
             InventoryManager.getInstance().setLobbyInventory(player, ServerManager.getLobby() != null);
@@ -61,5 +65,4 @@ public final class LobbyArg {
 
         return arguments;
     }
-
 }

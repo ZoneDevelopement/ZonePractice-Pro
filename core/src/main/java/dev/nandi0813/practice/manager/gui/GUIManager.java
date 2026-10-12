@@ -13,6 +13,10 @@ import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -28,12 +32,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-
-
 public class GUIManager implements Listener {
 
     private static final PlainTextComponentSerializer PLAIN_TEXT_SERIALIZER = PlainTextComponentSerializer.plainText();
@@ -44,23 +42,26 @@ public class GUIManager implements Listener {
         BACK_OR_CLOSE
     }
 
-    private static final List<String> BACK_OR_CLOSE_KEYWORDS = List.of("back", "close", "cancel", "return", "exit", "previous");
+    private static final List<String> BACK_OR_CLOSE_KEYWORDS =
+            List.of("back", "close", "cancel", "return", "exit", "previous");
 
     private static GUIManager instance;
 
     public static GUIManager getInstance() {
-        if (instance == null)
-            instance = new GUIManager();
+        if (instance == null) instance = new GUIManager();
         return instance;
     }
 
     @Getter
     private final Map<GUIType, GUI> guis = new HashMap<>();
+
     @Getter
     private final Map<Player, GUI> openGUI = new HashMap<>();
 
     @Getter
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GENERAL-FILLER-ITEM").get();
+
     @Getter
     private static final ItemStack DUMMY_ITEM = ItemCreateUtil.createItem("DUMMY", Material.GLOWSTONE_DUST);
 
@@ -71,8 +72,7 @@ public class GUIManager implements Listener {
     }
 
     public GUI searchGUI(GUIType type) {
-        if (guis.containsKey(type))
-            return guis.get(type);
+        if (guis.containsKey(type)) return guis.get(type);
 
         return null;
     }
@@ -97,6 +97,13 @@ public class GUIManager implements Listener {
 
         if (shouldHardCancelClick(e, gui)) {
             e.setCancelled(true);
+            if (gui instanceof CustomLadderEditorGui
+                    && (e.getClick() == ClickType.NUMBER_KEY
+                            || e.getClick() == ClickType.SWAP_OFFHAND
+                            || e.getAction() == InventoryAction.HOTBAR_SWAP)) {
+                // Do not let equipment handlers undo a blocked hotbar swap.
+                return;
+            }
         }
 
         if (!allowsInventoryMutation(gui)) {
@@ -118,17 +125,31 @@ public class GUIManager implements Listener {
     private boolean shouldHardCancelClick(InventoryClickEvent e, GUI gui) {
         int topSize = e.getView().getTopInventory().getSize();
         int rawSlot = e.getRawSlot();
+        ClickType clickType = e.getClick();
+        InventoryAction action = e.getAction();
 
         if (rawSlot < 0) {
             return true;
         }
 
         boolean clickedBottomInventory = rawSlot >= topSize;
+        if (gui instanceof CustomLadderEditorGui
+                && clickType == ClickType.NUMBER_KEY
+                && action == InventoryAction.HOTBAR_SWAP
+                && clickedBottomInventory
+                && rawSlot < topSize + 36
+                && e.getClickedInventory() == e.getView().getBottomInventory()
+                && e.getHotbarButton() >= 0
+                && e.getHotbarButton() <= 8
+                && !gui.getInConfirmationGui().containsKey(e.getWhoClicked())) {
+            // Only kit storage swaps are safe; top slots include controls and equipment.
+            return false;
+        }
+
         if (clickedBottomInventory && !allowsInventoryMutation(gui)) {
             return true;
         }
 
-        ClickType clickType = e.getClick();
         if (clickType == ClickType.DOUBLE_CLICK
                 || clickType == ClickType.NUMBER_KEY
                 || clickType == ClickType.SWAP_OFFHAND
@@ -138,19 +159,17 @@ public class GUIManager implements Listener {
             return true;
         }
 
-        InventoryAction action = e.getAction();
         return action == InventoryAction.COLLECT_TO_CURSOR
                 || action == InventoryAction.MOVE_TO_OTHER_INVENTORY
                 || action == InventoryAction.HOTBAR_SWAP;
     }
 
     private boolean allowsInventoryMutation(GUI gui) {
-        return
-                gui instanceof CustomLadderEditorGui ||
-                gui instanceof DestroyableBlocksGui ||
-                gui instanceof InventoryGui ||
-                gui instanceof CustomKitGui ||
-                gui instanceof SkyWarsLootGui;
+        return gui instanceof CustomLadderEditorGui
+                || gui instanceof DestroyableBlocksGui
+                || gui instanceof InventoryGui
+                || gui instanceof CustomKitGui
+                || gui instanceof SkyWarsLootGui;
     }
 
     private GUIClickSoundIntent resolveClickSoundIntent(InventoryClickEvent e, GUI gui, Player player) {
@@ -213,9 +232,8 @@ public class GUIManager implements Listener {
             return;
         }
 
-        SoundType soundType = intent == GUIClickSoundIntent.BACK_OR_CLOSE
-                ? SoundType.GUI_CLICK_BACK
-                : SoundType.GUI_CLICK_ADVANCE;
+        SoundType soundType =
+                intent == GUIClickSoundIntent.BACK_OR_CLOSE ? SoundType.GUI_CLICK_BACK : SoundType.GUI_CLICK_ADVANCE;
 
         SoundEffect soundEffect = SoundManager.getInstance().getSound(soundType);
         if (soundEffect != null) {
@@ -270,5 +288,4 @@ public class GUIManager implements Listener {
             player.setItemOnCursor(null);
         }
     }
-
 }

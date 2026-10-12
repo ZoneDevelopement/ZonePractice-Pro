@@ -1,30 +1,60 @@
 package dev.nandi0813.practice.manager.profile.cosmetics.armortrim;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import java.util.Locale;
 import lombok.Getter;
 import org.bukkit.Material;
-
-import java.util.Locale;
 
 /**
  * Represents the armor base tier used for cosmetics preview and selection.
  */
 public enum ArmorTrimTier {
-    LEATHER("leather", "Leather", Material.LEATHER_HELMET, Material.LEATHER_CHESTPLATE, Material.LEATHER_LEGGINGS, Material.LEATHER_BOOTS),
-    GOLD("gold", "Gold", Material.GOLDEN_HELMET, Material.GOLDEN_CHESTPLATE, Material.GOLDEN_LEGGINGS, Material.GOLDEN_BOOTS),
+    LEATHER(
+            "leather",
+            "Leather",
+            Material.LEATHER_HELMET,
+            Material.LEATHER_CHESTPLATE,
+            Material.LEATHER_LEGGINGS,
+            Material.LEATHER_BOOTS),
+    GOLD(
+            "gold",
+            "Gold",
+            Material.GOLDEN_HELMET,
+            Material.GOLDEN_CHESTPLATE,
+            Material.GOLDEN_LEGGINGS,
+            Material.GOLDEN_BOOTS),
     IRON("iron", "Iron", Material.IRON_HELMET, Material.IRON_CHESTPLATE, Material.IRON_LEGGINGS, Material.IRON_BOOTS),
-    DIAMOND("diamond", "Diamond", Material.DIAMOND_HELMET, Material.DIAMOND_CHESTPLATE, Material.DIAMOND_LEGGINGS, Material.DIAMOND_BOOTS),
-    NETHERITE("netherite", "Netherite", Material.NETHERITE_HELMET, Material.NETHERITE_CHESTPLATE, Material.NETHERITE_LEGGINGS, Material.NETHERITE_BOOTS);
+    DIAMOND(
+            "diamond",
+            "Diamond",
+            Material.DIAMOND_HELMET,
+            Material.DIAMOND_CHESTPLATE,
+            Material.DIAMOND_LEGGINGS,
+            Material.DIAMOND_BOOTS),
+    NETHERITE(
+            "netherite",
+            "Netherite",
+            Material.NETHERITE_HELMET,
+            Material.NETHERITE_CHESTPLATE,
+            Material.NETHERITE_LEGGINGS,
+            Material.NETHERITE_BOOTS);
 
     @Getter
     private final String id;
+
     private final String defaultDisplayName;
     private final Material defaultHelmetMaterial;
     private final Material defaultChestplateMaterial;
     private final Material defaultLeggingsMaterial;
     private final Material defaultBootsMaterial;
 
-    ArmorTrimTier(String id, String defaultDisplayName, Material defaultHelmetMaterial, Material defaultChestplateMaterial, Material defaultLeggingsMaterial, Material defaultBootsMaterial) {
+    ArmorTrimTier(
+            String id,
+            String defaultDisplayName,
+            Material defaultHelmetMaterial,
+            Material defaultChestplateMaterial,
+            Material defaultLeggingsMaterial,
+            Material defaultBootsMaterial) {
         this.id = id;
         this.defaultDisplayName = defaultDisplayName;
         this.defaultHelmetMaterial = defaultHelmetMaterial;
@@ -50,7 +80,7 @@ public enum ArmorTrimTier {
 
         String configKey = "GUIS.COSMETICS.ARMOR-TIERS." + this.name() + "." + getConfigSlotKey(slot);
         String materialName = GUIFile.getString(configKey);
-        
+
         if (!materialName.isBlank()) {
             try {
                 return Material.valueOf(materialName.toUpperCase(Locale.ROOT));
@@ -98,4 +128,3 @@ public enum ArmorTrimTier {
         return LEATHER;
     }
 }
-

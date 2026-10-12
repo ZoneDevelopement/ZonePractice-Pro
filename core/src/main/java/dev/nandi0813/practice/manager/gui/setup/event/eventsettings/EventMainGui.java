@@ -29,7 +29,12 @@ public class EventMainGui extends GUI {
 
     public EventMainGui(EventData eventData) {
         super(GUIType.Event_Main);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.EVENT.EVENT-MAIN.TITLE").replace("%eventName%", eventData.getType().getName()), 4));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.EVENT.EVENT-MAIN.TITLE")
+                                .replace("%eventName%", eventData.getType().getName()),
+                        4));
         this.eventData = eventData;
 
         build();
@@ -39,12 +44,15 @@ public class EventMainGui extends GUI {
     public void build() {
         Inventory inventory = gui.get(1);
 
-        inventory.setItem(27, GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.BACK-TO").get());
+        inventory.setItem(
+                27,
+                GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.BACK-TO").get());
 
-        for (int i : new int[]{28, 29, 30, 31, 32, 33, 34, 35})
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {28, 29, 30, 31, 32, 33, 34, 35}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-        inventory.setItem(15, GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.SETTINGS").get());
+        inventory.setItem(
+                15,
+                GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.SETTINGS").get());
 
         update();
     }
@@ -53,21 +61,31 @@ public class EventMainGui extends GUI {
     public void update() {
         Inventory inventory = gui.get(1);
 
-        inventory.setItem(10, GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.EVENT-NAME")
-                .replace("%eventName%", eventData.getType().getName())
-                .setBaseItem(eventData.getIcon().get())
-                .get());
+        inventory.setItem(
+                10,
+                GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.EVENT-NAME")
+                        .replace("%eventName%", eventData.getType().getName())
+                        .setBaseItem(eventData.getIcon().get())
+                        .get());
 
-        inventory.setItem(11, eventData.isEnabled() ?
-                GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.STATUS.ENABLED").get()
-                : GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.STATUS.DISABLED").get());
+        inventory.setItem(
+                11,
+                eventData.isEnabled()
+                        ? GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.STATUS.ENABLED")
+                                .get()
+                        : GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.STATUS.DISABLED")
+                                .get());
 
-        inventory.setItem(16, GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.LOCATION")
-                .replace("%eventName%", eventData.getType().getName())
-                .replace("%corner1%", ArenaUtil.convertLocation(eventData.getCuboidLoc1()))
-                .replace("%corner2%", ArenaUtil.convertLocation(eventData.getCuboidLoc2()))
-                .replace("%spawnPositions%", String.valueOf(eventData.getSpawns().size()))
-                .get());
+        inventory.setItem(
+                16,
+                GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-MAIN.ICONS.LOCATION")
+                        .replace("%eventName%", eventData.getType().getName())
+                        .replace("%corner1%", ArenaUtil.convertLocation(eventData.getCuboidLoc1()))
+                        .replace("%corner2%", ArenaUtil.convertLocation(eventData.getCuboidLoc2()))
+                        .replace(
+                                "%spawnPositions%",
+                                String.valueOf(eventData.getSpawns().size()))
+                        .get());
 
         this.updatePlayers();
     }
@@ -87,12 +105,14 @@ public class EventMainGui extends GUI {
                 case 10:
                     if (click.isLeftClick()) {
                         if (eventData.isEnabled()) {
-                            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+                            Common.sendMMMessage(
+                                    player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
                             return;
                         }
                         ItemStack cursorItem = player.getItemOnCursor();
                         if (cursorItem == null || cursorItem.getType().equals(Material.AIR)) {
-                            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.NO-ITEM-ON-CURSOR"));
+                            Common.sendMMMessage(
+                                    player, LanguageManager.getString("COMMAND.SETUP.EVENT.NO-ITEM-ON-CURSOR"));
                             return;
                         }
 
@@ -104,7 +124,9 @@ public class EventMainGui extends GUI {
                         }
 
                         update();
-                        GUIManager.getInstance().searchGUI(GUIType.Event_Summary).update();
+                        GUIManager.getInstance()
+                                .searchGUI(GUIType.Event_Summary)
+                                .update();
                         GUIManager.getInstance().searchGUI(GUIType.Event_Host).update();
                     } else if (click.isRightClick()) {
                         Location location = eventData.getAvailableLocation();
@@ -123,11 +145,16 @@ public class EventMainGui extends GUI {
                     this.update();
                     break;
                 case 15:
-                    EventSetupManager.getInstance().getEventSetupGUIs().get(eventData).get(GUIType.Event_Settings).open(player);
+                    EventSetupManager.getInstance()
+                            .getEventSetupGUIs()
+                            .get(eventData)
+                            .get(GUIType.Event_Settings)
+                            .open(player);
                     break;
                 case 16:
                     if (eventData.isEnabled()) {
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
                         return;
                     }
 
@@ -143,5 +170,4 @@ public class EventMainGui extends GUI {
             }
         }
     }
-
 }

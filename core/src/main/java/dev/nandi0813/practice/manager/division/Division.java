@@ -48,7 +48,12 @@ public class Division {
     }
 
     public boolean isValid() {
-        return fullName != null && shortName != null && color != null && iconMaterial != null && experience >= 0 && win >= 0;
+        return fullName != null
+                && shortName != null
+                && color != null
+                && iconMaterial != null
+                && experience >= 0
+                && win >= 0;
     }
 
     public Component getComponentFullName() {
@@ -58,5 +63,4 @@ public class Division {
     public Component getComponentShortName() {
         return ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(shortName));
     }
-
 }

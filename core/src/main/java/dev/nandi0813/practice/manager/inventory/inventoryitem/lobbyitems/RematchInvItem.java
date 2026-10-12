@@ -15,8 +15,6 @@ public class RematchInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         RematchRequest rematchRequest = MatchManager.getInstance().getRematchRequest(player);
 
-        if (rematchRequest != null)
-            rematchRequest.sendRematchRequest(player);
+        if (rematchRequest != null) rematchRequest.sendRematchRequest(player);
     }
-
 }

@@ -10,15 +10,14 @@ import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class PlayerCustomKitSelector extends GUI {
 
@@ -27,13 +26,18 @@ public class PlayerCustomKitSelector extends GUI {
             2, List.of(12, 14),
             3, List.of(11, 13, 15),
             4, List.of(10, 12, 14, 16),
-            5, List.of(9, 11, 13, 15, 17)
-    );
+            5, List.of(9, 11, 13, 15, 17));
 
     private static final GUIItem KIT_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.KIT");
-    private static final ItemStack SELECTED_KIT_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.SELECTED").get();
-    private static final ItemStack UNSELECTED_KIT_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.UNSELECTED").get();
-    private static final ItemStack GUIDE_ITEM = GUIFile.getGuiItem("GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.GUIDE").get();
+    private static final ItemStack SELECTED_KIT_ITEM = GUIFile.getGuiItem(
+                    "GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.SELECTED")
+            .get();
+    private static final ItemStack UNSELECTED_KIT_ITEM = GUIFile.getGuiItem(
+                    "GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.UNSELECTED")
+            .get();
+    private static final ItemStack GUIDE_ITEM = GUIFile.getGuiItem(
+                    "GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.ICONS.GUIDE")
+            .get();
 
     private final Profile profile;
     private final int kitLimit;
@@ -45,7 +49,10 @@ public class PlayerCustomKitSelector extends GUI {
         this.profile = profile;
         this.kitLimit = profile.getGroup().getCustomKitLimit();
 
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.TITLE"), 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.KIT-EDITOR.PLAYER-CUSTOM-KIT-SELECTOR.TITLE"), 6));
 
         this.build();
     }
@@ -71,7 +78,8 @@ public class PlayerCustomKitSelector extends GUI {
             }
 
             GUIItem kitItem = KIT_ITEM.cloneItem();
-            kitItem.replace("%kit%", customLadder.getDisplayName() != null ? customLadder.getDisplayName() : "Kit " + i);
+            kitItem.replace(
+                    "%kit%", customLadder.getDisplayName() != null ? customLadder.getDisplayName() : "Kit " + i);
 
             int slot = slotsPerKitLimit.get(kitLimit).get(i);
             inventory.setItem(slot, kitItem.get());
@@ -101,16 +109,17 @@ public class PlayerCustomKitSelector extends GUI {
             if (PlayerKitManager.getInstance().getCopying().containsKey(player)) {
                 int index = profile.getCustomLadders().indexOf(customLadder);
                 if (index != -1) {
-                    CustomLadder copyCustomLadder = PlayerKitManager.getInstance().getCopying().get(player);
-                    CustomLadder newLadder = new CustomLadder(
-                            copyCustomLadder,
-                            this.profile,
-                            customLadder.getMapPath()
-                    );
+                    CustomLadder copyCustomLadder =
+                            PlayerKitManager.getInstance().getCopying().get(player);
+                    CustomLadder newLadder =
+                            new CustomLadder(copyCustomLadder, this.profile, customLadder.getMapPath());
 
                     this.profile.getCustomLadders().set(index, newLadder);
                     newLadder.getMainGUI().open(player);
-                    Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.COPYKIT.COPY-SUCCESS").replace("%name%", copyCustomLadder.getDisplayName()));
+                    Common.sendMMMessage(
+                            player,
+                            LanguageManager.getString("CUSTOM-PLAYER-KIT.COPYKIT.COPY-SUCCESS")
+                                    .replace("%name%", copyCustomLadder.getDisplayName()));
                 }
             } else {
                 customLadder.getMainGUI().open(player);
@@ -124,7 +133,8 @@ public class PlayerCustomKitSelector extends GUI {
                         this.update();
                     }
                 } else {
-                    Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.ONLY-SELECT-ENABLED-CUSTOMS"));
+                    Common.sendMMMessage(
+                            player, LanguageManager.getString("CUSTOM-PLAYER-KIT.ONLY-SELECT-ENABLED-CUSTOMS"));
                 }
             }
         }
@@ -142,5 +152,4 @@ public class PlayerCustomKitSelector extends GUI {
     public void handleCloseEvent(InventoryCloseEvent e) {
         PlayerKitManager.getInstance().getCopying().remove((Player) e.getPlayer());
     }
-
 }

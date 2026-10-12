@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.inventory.service;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
@@ -21,6 +22,8 @@ public final class InventoryTransitionService {
     }
 
     public void setLobbyInventory(Player player, boolean teleport) {
+        if (MatchManager.getInstance().getPlayerMatches().containsKey(player)) return;
+
         Profile profile = ProfileManager.getInstance().getProfile(player);
         profile.setStatus(ProfileStatus.LOBBY);
         dev.nandi0813.practice.manager.fight.util.PlayerUtil.resetAttackSpeed(player);
@@ -28,7 +31,8 @@ public final class InventoryTransitionService {
         PlayerUtil.clearPlayer(player, false, profile.isFlying(), true);
 
         if (ZonePractice.getInstance().isEnabled()) {
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
         } else {
             InventoryUtil.setLobbyNametag(player, profile);
         }
@@ -79,5 +83,3 @@ public final class InventoryTransitionService {
         inventoryManager.setInventory(player, Inventory.InventoryType.STAFF_MODE);
     }
 }
-
-

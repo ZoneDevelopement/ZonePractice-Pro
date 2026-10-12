@@ -30,10 +30,15 @@ public class AutoSaveRunnable extends BukkitRunnable {
     @Override
     public void run() {
         if (alert) {
-            ServerManager.getInstance().alertPlayers("zpp.autosave.alert", LanguageManager.getString("AUTO-SAVE.STARTED"));
+            ServerManager.getInstance()
+                    .alertPlayers("zpp.autosave.alert", LanguageManager.getString("AUTO-SAVE.STARTED"));
 
-            Bukkit.getScheduler().runTaskLaterAsynchronously(ZonePractice.getInstance(), () ->
-                    ServerManager.getInstance().alertPlayers("zpp.autosave.alert", LanguageManager.getString("AUTO-SAVE.ENDED")), NumberUtil.getRandomNumber(4, 10) * 20L);
+            Bukkit.getScheduler()
+                    .runTaskLaterAsynchronously(
+                            ZonePractice.getInstance(),
+                            () -> ServerManager.getInstance()
+                                    .alertPlayers("zpp.autosave.alert", LanguageManager.getString("AUTO-SAVE.ENDED")),
+                            NumberUtil.getRandomNumber(4, 10) * 20L);
         }
 
         save();
@@ -44,8 +49,10 @@ public class AutoSaveRunnable extends BukkitRunnable {
         ArenaManager.getInstance().saveArenas();
         LadderManager.getInstance().saveLadders();
         ProfileManager.getInstance().saveProfiles();
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> HologramManager.getInstance().saveHolograms());
+        Bukkit.getScheduler()
+                .runTask(
+                        ZonePractice.getInstance(),
+                        () -> HologramManager.getInstance().saveHolograms());
         BackendManager.save();
     }
-
 }

@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -20,11 +21,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.UUID;
-
 public class PlayerQuit implements Listener {
 
-    @EventHandler ( priority = EventPriority.LOWEST )
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerQuit(PlayerQuitEvent e) {
         e.quitMessage(Component.empty());
         final Player player = e.getPlayer();
@@ -42,8 +41,7 @@ public class PlayerQuit implements Listener {
         final Profile profile = ProfileManager.getInstance().getProfile(player);
         final Party party = PartyManager.getInstance().getParty(player);
 
-        if (party != null)
-            party.removeMember(player, false);
+        if (party != null) party.removeMember(player, false);
 
         MatchManager.getInstance().invalidateRematchByPlayer(player);
 
@@ -59,12 +57,15 @@ public class PlayerQuit implements Listener {
             profile.setPlayerCustomKitSelector(null);
 
             if (ZonePractice.getInstance().isEnabled()) {
-                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                        profile.setStatus(ProfileStatus.OFFLINE), 5L);
+                Bukkit.getScheduler()
+                        .runTaskLater(ZonePractice.getInstance(), () -> profile.setStatus(ProfileStatus.OFFLINE), 5L);
 
                 UUID uuid = player.getUniqueId();
-                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                        ProfileManager.getInstance().demoteOfflineProfile(uuid), 40L);
+                Bukkit.getScheduler()
+                        .runTaskLater(
+                                ZonePractice.getInstance(),
+                                () -> ProfileManager.getInstance().demoteOfflineProfile(uuid),
+                                40L);
             }
         }
 
@@ -94,14 +95,17 @@ public class PlayerQuit implements Listener {
 
             if (ZonePractice.getInstance().isEnabled()) {
                 UUID uuid = player.getUniqueId();
-                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-                    profile.setStatus(ProfileStatus.OFFLINE);
-                    ProfileManager.getInstance().demoteOfflineProfile(uuid);
-                }, 40L);
+                Bukkit.getScheduler()
+                        .runTaskLater(
+                                ZonePractice.getInstance(),
+                                () -> {
+                                    profile.setStatus(ProfileStatus.OFFLINE);
+                                    ProfileManager.getInstance().demoteOfflineProfile(uuid);
+                                },
+                                40L);
             }
         }
 
         ProfileManager.getInstance().clearPlayerReference(player);
     }
-
 }

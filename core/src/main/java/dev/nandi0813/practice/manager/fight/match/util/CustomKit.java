@@ -23,5 +23,4 @@ public class CustomKit {
         this.armor = armor;
         this.extra = extra;
     }
-
 }

@@ -18,9 +18,8 @@ public class Brackets extends DuelEvent {
         super(starter, eventData, "COMMAND.EVENT.ARGUMENTS.BRACKETS");
 
         // Snapshot the chosen kit so runtime edits do not mutate live event kits.
-        this.selectedKitData = selectedKitData != null
-                ? new KitData(selectedKitData)
-                : new KitData(eventData.getKitData());
+        this.selectedKitData =
+                selectedKitData != null ? new KitData(selectedKitData) : new KitData(eventData.getKitData());
     }
 
     @Override
@@ -35,5 +34,4 @@ public class Brackets extends DuelEvent {
 
         this.selectedKitData.loadKitData(player, true);
     }
-
 }

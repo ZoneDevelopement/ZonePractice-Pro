@@ -17,21 +17,23 @@ import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 public class PartySplitGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.FILLER-ITEM").get();
 
     private static final int BACK_SLOT = 45;
     private static final int RANDOM_SPLIT_SLOT = 49;
@@ -43,6 +45,7 @@ public class PartySplitGui extends GUI {
     private final int rounds;
     private final GUI backTo;
     private final Map<Player, TeamEnum> assignments = new LinkedHashMap<>();
+    private final Set<Player> spectators = new LinkedHashSet<>();
     private final Map<Integer, Player> headSlots = new LinkedHashMap<>();
 
     public PartySplitGui(Party party, Ladder ladder, Arena arena, int rounds, GUI backTo) {
@@ -70,14 +73,23 @@ public class PartySplitGui extends GUI {
     @Override
     public void update() {
         Inventory inventory = gui.get(1);
+        assignments.keySet().retainAll(party.getMembers());
+        spectators.retainAll(party.getMembers());
 
         for (int i = 0; i < 45; i++) {
             inventory.setItem(i, FILLER_ITEM);
         }
 
-        inventory.setItem(BACK_SLOT, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.BACK-TO-SELECTOR").get());
-        inventory.setItem(RANDOM_SPLIT_SLOT, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.RANDOM-SPLIT").get());
-        inventory.setItem(START_MATCH_SLOT, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.START-MATCH").get());
+        inventory.setItem(
+                BACK_SLOT,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.BACK-TO-SELECTOR")
+                        .get());
+        inventory.setItem(
+                RANDOM_SPLIT_SLOT,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.RANDOM-SPLIT").get());
+        inventory.setItem(
+                START_MATCH_SLOT,
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.START-MATCH").get());
 
         headSlots.clear();
         int slot = 0;
@@ -93,20 +105,22 @@ public class PartySplitGui extends GUI {
     }
 
     private ItemStack getPlayerItem(Player member) {
-        TeamEnum team = assignments.get(member);
-        GUIItem configItem;
-        if (team == null) {
-            configItem = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.PLAYER-ITEM.UNASSIGNED");
-        } else if (team == TeamEnum.TEAM1) {
-            configItem = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.PLAYER-ITEM.BLUE");
-        } else {
-            configItem = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.PLAYER-ITEM.RED");
-        }
+        GUIItem configItem =
+                GUIFile.getGuiItem("GUIS.PARTY.PARTY-SPLIT.ICONS.PLAYER-ITEM." + getPlayerItemIcon(member));
 
         GUIItem headItem = new GUIItem(ItemCreateUtil.getPlayerHead(member));
         headItem.setName(configItem.getName());
         headItem.setLore(configItem.getLore());
         return headItem.replace("%player%", member.getName()).get();
+    }
+
+    private String getPlayerItemIcon(Player member) {
+        if (spectators.contains(member)) return "SPECTATOR";
+
+        TeamEnum team = assignments.get(member);
+        if (team == null) return "UNASSIGNED";
+
+        return team == TeamEnum.TEAM1 ? "BLUE" : "RED";
     }
 
     @Override
@@ -116,7 +130,7 @@ public class PartySplitGui extends GUI {
         int slot = e.getRawSlot();
         e.setCancelled(true);
 
-        if (clickParty == null || !clickParty.getLeader().equals(player)) return;
+        if (clickParty != party || !clickParty.getLeader().equals(player)) return;
         if (slot >= gui.get(1).getSize()) return;
 
         if (slot == BACK_SLOT) {
@@ -128,56 +142,84 @@ public class PartySplitGui extends GUI {
             startMatch(player);
         } else if (headSlots.containsKey(slot)) {
             Player member = headSlots.get(slot);
-            if (e.isLeftClick())
-                assignments.put(member, TeamEnum.TEAM1);
-            else if (e.isRightClick())
-                assignments.put(member, TeamEnum.TEAM2);
+            if (!party.getMembers().contains(member)) return;
+
+            if (e.isShiftClick() && e.isLeftClick()) {
+                setSpectator(member);
+            } else if (e.isShiftClick() && e.isRightClick()) {
+                unassign(member);
+            } else if (e.isLeftClick()) {
+                setTeam(member, TeamEnum.TEAM1);
+            } else if (e.isRightClick()) {
+                setTeam(member, TeamEnum.TEAM2);
+            }
             update();
         }
+    }
+
+    private void setTeam(Player member, TeamEnum team) {
+        spectators.remove(member);
+        assignments.put(member, team);
+    }
+
+    private void setSpectator(Player member) {
+        assignments.remove(member);
+        spectators.add(member);
+    }
+
+    private void unassign(Player member) {
+        assignments.remove(member);
+        spectators.remove(member);
     }
 
     private void randomSplit() {
         assignments.clear();
 
-        List<Player> members = new ArrayList<>(party.getMembers());
-        Collections.shuffle(members);
+        List<Player> fighters = new ArrayList<>(party.getMembers());
+        fighters.removeIf(spectators::contains);
 
-        List<Player> team1 = members.subList(0, members.size() / 2);
-        List<Player> team2 = members.subList(members.size() / 2, members.size());
-        for (Player member : team1)
-            assignments.put(member, TeamEnum.TEAM1);
-        for (Player member : team2)
-            assignments.put(member, TeamEnum.TEAM2);
+        Collections.shuffle(fighters);
+
+        List<Player> team1 = fighters.subList(0, fighters.size() / 2);
+        List<Player> team2 = fighters.subList(fighters.size() / 2, fighters.size());
+        for (Player member : team1) assignments.put(member, TeamEnum.TEAM1);
+        for (Player member : team2) assignments.put(member, TeamEnum.TEAM2);
     }
 
     private void startMatch(Player player) {
+        if (!party.canStartMatch()) {
+            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            return;
+        }
+
+        assignments.keySet().retainAll(party.getMembers());
+        spectators.retainAll(party.getMembers());
+
         Map<TeamEnum, List<Player>> teamAssignments = null;
 
-        if (party.getMembers().size() > 2) {
-            assignUnassignedMembers();
+        assignUnassignedMembers();
 
-            teamAssignments = buildTeamAssignments();
-            if (teamAssignments.get(TeamEnum.TEAM1).isEmpty() || teamAssignments.get(TeamEnum.TEAM2).isEmpty()) {
-                Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-SPLIT.BOTH-TEAMS-NEEDED"));
-                return;
-            }
+        teamAssignments = buildTeamAssignments();
+        if (teamAssignments.get(TeamEnum.TEAM1).isEmpty()
+                || teamAssignments.get(TeamEnum.TEAM2).isEmpty()) {
+            Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-SPLIT.BOTH-TEAMS-NEEDED"));
+            return;
         }
 
         player.closeInventory();
 
         Arena selectedArena = arena;
-        if (selectedArena == null)
-            selectedArena = LadderUtil.getAvailableArena(ladder);
+        if (selectedArena == null) selectedArena = LadderUtil.getAvailableArena(ladder);
         if (selectedArena == null || selectedArena.getAvailableArena() == null) {
             Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-AVAILABLE-ARENA"));
             return;
         }
 
         Match match;
-        if (party.getMembers().size() == 2) {
+        if (party.getMembers().size() == 2 && spectators.isEmpty()) {
             match = new Duel(ladder, selectedArena, new ArrayList<>(party.getMembers()), false, rounds);
         } else {
-            match = new PartySplit(ladder, selectedArena, party, rounds, teamAssignments);
+            match = new PartySplit(ladder, selectedArena, party, rounds, teamAssignments, new ArrayList<>(spectators));
         }
 
         party.setMatch(match);
@@ -186,7 +228,7 @@ public class PartySplitGui extends GUI {
 
     private void assignUnassignedMembers() {
         for (Player member : party.getMembers()) {
-            if (assignments.containsKey(member)) continue;
+            if (spectators.contains(member) || assignments.containsKey(member)) continue;
 
             int team1Count = Collections.frequency(assignments.values(), TeamEnum.TEAM1);
             int team2Count = Collections.frequency(assignments.values(), TeamEnum.TEAM2);
@@ -205,5 +247,4 @@ public class PartySplitGui extends GUI {
 
         return teamAssignments;
     }
-
 }

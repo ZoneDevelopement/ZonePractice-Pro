@@ -23,13 +23,9 @@ public class RoundEndDelayItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         int delay = ladder.getRoundEndDelay();
 
-        if (e.getClick().isLeftClick() && delay > 0)
-            ladder.setRoundEndDelay(delay - 1);
-        else if (e.getClick().isRightClick() && delay < 30)
-            ladder.setRoundEndDelay(delay + 1);
+        if (e.getClick().isLeftClick() && delay > 0) ladder.setRoundEndDelay(delay - 1);
+        else if (e.getClick().isRightClick() && delay < 30) ladder.setRoundEndDelay(delay + 1);
 
         this.build(true);
     }
-
 }
-

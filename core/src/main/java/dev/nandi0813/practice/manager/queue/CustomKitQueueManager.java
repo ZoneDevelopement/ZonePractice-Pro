@@ -14,14 +14,13 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.runnables.CustomKitSearchRunnable;
 import dev.nandi0813.practice.util.Common;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
-
-import java.util.*;
 
 public class CustomKitQueueManager implements Listener {
 
@@ -42,6 +41,7 @@ public class CustomKitQueueManager implements Listener {
 
     @Getter
     private final Map<UUID, HostedCustomKitQueue> hostedQueues = new LinkedHashMap<>();
+
     @Getter
     private final Map<UUID, CustomKitSearchRunnable> joinSearches = new LinkedHashMap<>();
 
@@ -116,7 +116,9 @@ public class CustomKitQueueManager implements Listener {
             return false;
         }
 
-        hostedQueues.put(host.getUniqueId(), new HostedCustomKitQueue(host.getUniqueId(), customLadder, System.currentTimeMillis()));
+        hostedQueues.put(
+                host.getUniqueId(),
+                new HostedCustomKitQueue(host.getUniqueId(), customLadder, System.currentTimeMillis()));
 
         InventoryManager.getInstance().setMatchQueueInventory(host);
 
@@ -125,11 +127,14 @@ public class CustomKitQueueManager implements Listener {
             hostSearch.cancel();
         }
 
-        hostSearch = new CustomKitSearchRunnable(host.getUniqueId(), CustomKitSearchRunnable.SearchMode.HOST, customLadder.getDisplayName());
+        hostSearch = new CustomKitSearchRunnable(
+                host.getUniqueId(), CustomKitSearchRunnable.SearchMode.HOST, customLadder.getDisplayName());
         joinSearches.put(host.getUniqueId(), hostSearch);
         hostSearch.begin();
 
-        Common.sendMMMessage(host, LanguageManager.getString("QUEUES.CUSTOM.HOSTED").replace("%kit%", customLadder.getDisplayName()));
+        Common.sendMMMessage(
+                host,
+                LanguageManager.getString("QUEUES.CUSTOM.HOSTED").replace("%kit%", customLadder.getDisplayName()));
 
         tryMatchHostedQueue(host);
         return true;
@@ -157,7 +162,8 @@ public class CustomKitQueueManager implements Listener {
 
         InventoryManager.getInstance().setMatchQueueInventory(joiner);
 
-        CustomKitSearchRunnable search = new CustomKitSearchRunnable(joiner.getUniqueId(), CustomKitSearchRunnable.SearchMode.JOIN_OTHERS, null);
+        CustomKitSearchRunnable search =
+                new CustomKitSearchRunnable(joiner.getUniqueId(), CustomKitSearchRunnable.SearchMode.JOIN_OTHERS, null);
         joinSearches.put(joiner.getUniqueId(), search);
         search.begin();
 
@@ -288,8 +294,13 @@ public class CustomKitQueueManager implements Listener {
         host.closeInventory();
         joiner.closeInventory();
 
-        Common.sendMMMessage(host, LanguageManager.getString("QUEUES.CUSTOM.MATCH-FOUND").replace("%player%", joiner.getName()));
-        Common.sendMMMessage(joiner, LanguageManager.getString("QUEUES.CUSTOM.JOINED").replace("%player%", host.getName()).replace("%kit%", hostedKit.getDisplayName()));
+        Common.sendMMMessage(
+                host, LanguageManager.getString("QUEUES.CUSTOM.MATCH-FOUND").replace("%player%", joiner.getName()));
+        Common.sendMMMessage(
+                joiner,
+                LanguageManager.getString("QUEUES.CUSTOM.JOINED")
+                        .replace("%player%", host.getName())
+                        .replace("%kit%", hostedKit.getDisplayName()));
 
         Duel duel = new Duel(hostedKit, arena, List.of(host, joiner), false, hostedKit.getRounds());
         duel.startMatch();
@@ -358,10 +369,8 @@ public class CustomKitQueueManager implements Listener {
 
     public record HostedCustomKitQueue(UUID hostUuid, CustomLadder customLadder, long startedAtMs) {
 
-
         public long getElapsedSeconds() {
             return (System.currentTimeMillis() - startedAtMs) / 1000L;
         }
     }
 }
-

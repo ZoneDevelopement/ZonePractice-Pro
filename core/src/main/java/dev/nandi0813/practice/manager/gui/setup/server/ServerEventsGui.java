@@ -13,15 +13,14 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
+import java.util.HashMap;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class ServerEventsGui extends GUI {
 
@@ -41,17 +40,20 @@ public class ServerEventsGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
             inventory.clear();
             eventSlots.clear();
 
-            for (int i : new int[]{10, 11, 12, 13, 14, 15, 16})
-                inventory.setItem(i, GUIManager.getFILLER_ITEM());
+            for (int i : new int[] {10, 11, 12, 13, 14, 15, 16}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-            inventory.setItem(9, GUIFile.getGuiItem("GUIS.SETUP.SERVER.EVENTS.ICONS.BACK-TO").get());
-            inventory.setItem(17, GUIFile.getGuiItem("GUIS.SETUP.SERVER.EVENTS.ICONS.REFRESH-PAGE").get());
+            inventory.setItem(
+                    9,
+                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.EVENTS.ICONS.BACK-TO").get());
+            inventory.setItem(
+                    17,
+                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.EVENTS.ICONS.REFRESH-PAGE")
+                            .get());
 
             for (Event event : EventManager.getInstance().getEvents()) {
                 int slot = inventory.firstEmpty();
@@ -94,11 +96,13 @@ public class ServerEventsGui extends GUI {
                 if (eventSlots.containsKey(slot)) {
                     Event event = eventSlots.get(slot);
 
-                    if (click.isLeftClick())
-                        event.addSpectator(player, null, true, false);
+                    if (click.isLeftClick()) event.addSpectator(player, null, true, false);
                     else if (click.isRightClick()) {
                         event.forceEnd(player);
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.ENDED-EVENT").replace("%event%", event.getType().getName()));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("COMMAND.SETUP.SERVER.ENDED-EVENT")
+                                        .replace("%event%", event.getType().getName()));
                     }
                 }
                 break;
@@ -110,13 +114,11 @@ public class ServerEventsGui extends GUI {
         guiItem.setName(GUIFile.getString("GUIS.SETUP.SERVER.EVENTS.ICONS.EVENT-ITEM.NAME"));
         guiItem.setLore(GUIFile.getStringList("GUIS.SETUP.SERVER.EVENTS.ICONS.EVENT-ITEM.LORE"));
 
-        guiItem
-                .replace("%eventName%", event.getEventData().getType().getName())
+        guiItem.replace("%eventName%", event.getEventData().getType().getName())
                 .replace("%type%", event.getType().getName())
                 .replace("%players%", String.valueOf(event.getPlayers().size()))
                 .replace("%spectators%", String.valueOf(event.getSpectators().size()));
 
         return guiItem.get();
     }
-
 }

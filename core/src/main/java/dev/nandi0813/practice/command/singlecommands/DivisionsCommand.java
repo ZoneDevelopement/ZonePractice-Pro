@@ -40,5 +40,4 @@ public class DivisionsCommand implements CommandExecutor {
 
         return true;
     }
-
 }

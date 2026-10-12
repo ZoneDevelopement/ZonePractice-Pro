@@ -7,12 +7,10 @@ import dev.nandi0813.practice.manager.fight.ffa.game.FFAArenaSelectorGui;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import lombok.Getter;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
-
+import lombok.Getter;
+import org.bukkit.entity.Player;
 
 @Getter
 public class FFAManager {
@@ -20,8 +18,7 @@ public class FFAManager {
     private static FFAManager instance;
 
     public static FFAManager getInstance() {
-        if (instance == null)
-            instance = new FFAManager();
+        if (instance == null) instance = new FFAManager();
         return instance;
     }
 
@@ -35,8 +32,7 @@ public class FFAManager {
     public List<FFA> getOpenFFAs() {
         List<FFA> ffas = new ArrayList<>();
         for (FFAArena ffaArena : ArenaManager.getInstance().getFFAArenas())
-            if (ffaArena.getFfa().isOpen())
-                ffas.add(ffaArena.getFfa());
+            if (ffaArena.getFfa().isOpen()) ffas.add(ffaArena.getFfa());
         return ffas;
     }
 
@@ -64,10 +60,7 @@ public class FFAManager {
 
     public FFA getFFABySpectator(Player player) {
         Spectatable spectatable = SpectatorManager.getInstance().getSpectators().get(player);
-        if (spectatable instanceof FFA)
-            return (FFA) spectatable;
-        else
-            return null;
+        if (spectatable instanceof FFA) return (FFA) spectatable;
+        else return null;
     }
-
 }

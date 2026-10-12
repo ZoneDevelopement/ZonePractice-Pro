@@ -3,9 +3,8 @@ package dev.nandi0813.practice.manager.ladder.abstraction.interfaces;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
-import org.bukkit.entity.Player;
-
 import java.util.List;
+import org.bukkit.entity.Player;
 
 /**
  * Interface for ladders that support player respawning after death.
@@ -59,7 +58,8 @@ public interface RespawnableLadder {
      * @return true if respawning is supported for this match type
      */
     default boolean supportsRespawnForMatchType(MatchType matchType) {
-        return List.of(MatchType.DUEL, MatchType.PARTY_SPLIT, MatchType.PARTY_VS_PARTY).contains(matchType);
+        return List.of(MatchType.DUEL, MatchType.PARTY_SPLIT, MatchType.PARTY_VS_PARTY)
+                .contains(matchType);
     }
 
     /**

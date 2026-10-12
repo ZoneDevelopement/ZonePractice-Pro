@@ -25,9 +25,11 @@ public abstract class GameRunnable extends BukkitRunnable {
 
     @Getter
     protected boolean expBarUse = false;
+
     protected final boolean EXP_BAR;
 
-    public GameRunnable(Player player, FightPlayer fightPlayer, int seconds, CooldownObject cooldownObject, boolean EXP_BAR) {
+    public GameRunnable(
+            Player player, FightPlayer fightPlayer, int seconds, CooldownObject cooldownObject, boolean EXP_BAR) {
         this.player = player;
         this.profile = ProfileManager.getInstance().getProfile(player);
 
@@ -36,8 +38,7 @@ public abstract class GameRunnable extends BukkitRunnable {
         this.EXP_BAR = EXP_BAR;
 
         this.fightPlayer = fightPlayer;
-        if (!this.fightPlayer.isExpBarUsed())
-            this.expBarUse = true;
+        if (!this.fightPlayer.isExpBarUsed()) this.expBarUse = true;
     }
 
     public void begin() {
@@ -60,7 +61,10 @@ public abstract class GameRunnable extends BukkitRunnable {
             return;
         }
 
-        if (MatchManager.getInstance().getLiveMatchByPlayer(player).getCurrentStat(player).isSet()) {
+        if (MatchManager.getInstance()
+                .getLiveMatchByPlayer(player)
+                .getCurrentStat(player)
+                .isSet()) {
             this.cancel();
             return;
         }
@@ -93,10 +97,8 @@ public abstract class GameRunnable extends BukkitRunnable {
 
         PlayerCooldown.removeCooldown(this.player, this.cooldownObject);
 
-        if (!died)
-            abstractCancel();
+        if (!died) abstractCancel();
     }
 
     public abstract void abstractCancel();
-
 }

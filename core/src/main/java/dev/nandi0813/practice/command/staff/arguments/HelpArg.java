@@ -22,5 +22,4 @@ public final class HelpArg {
         for (String line : LanguageManager.getList("COMMAND.STAFF.ARGUMENTS.HELP"))
             Common.sendConsoleMMMessage(line.replace("%label%", label));
     }
-
 }

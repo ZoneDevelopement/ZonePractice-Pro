@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.fight.ffa;
 
+import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
+
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
@@ -15,7 +17,6 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -31,8 +32,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.*;
-
-import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
 /**
  * FFA-specific event listener.
@@ -56,7 +55,6 @@ public class FFAListener implements Listener {
 
         e.setCancelled(true);
     }
-
 
     @EventHandler
     public void onHunger(FoodLevelChangeEvent e) {
@@ -90,7 +88,8 @@ public class FFAListener implements Listener {
         Block clickedBlock = e.getClickedBlock();
         if (action.equals(Action.RIGHT_CLICK_BLOCK) && clickedBlock != null) {
             if (ffa.isBuild()) {
-                SpectatorCrystalPlacementUtil.clearSpectatorsBlockingCrystalPlacement(e, ffa.getArena().getCuboid());
+                SpectatorCrystalPlacementUtil.clearSpectatorsBlockingCrystalPlacement(
+                        e, ffa.getArena().getCuboid());
             }
 
             boolean isCrystalPlacement = e.getItem() != null && e.getItem().getType() == Material.END_CRYSTAL;
@@ -107,12 +106,13 @@ public class FFAListener implements Listener {
             }
 
             if (clickedBlock.getType().equals(Material.TNT)) {
-                if (!ffa.isBuild() || !ffa.isMapBlowable()) {
+                if (!ffa.isBuild()) {
                     e.setCancelled(true);
                     return;
                 }
             }
-            if (clickedBlock.getType().equals(Material.CHEST) || clickedBlock.getType().equals(Material.TRAPPED_CHEST)) {
+            if (clickedBlock.getType().equals(Material.CHEST)
+                    || clickedBlock.getType().equals(Material.TRAPPED_CHEST)) {
                 if (!ffa.isBuild()) return;
                 ffa.getFightChange().addBlockChange(new ChangedBlock(clickedBlock));
             }
@@ -123,8 +123,8 @@ public class FFAListener implements Listener {
     public void onPlayerInteractEntity(PlayerInteractEntityEvent e) {
         Player player = e.getPlayer();
 
-        if (!(e.getRightClicked() instanceof Minecart minecart)
-                || minecart.getMinecartMaterial() != Material.TNT) return;
+        if (!(e.getRightClicked() instanceof Minecart minecart) || minecart.getMinecartMaterial() != Material.TNT)
+            return;
 
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null || ffa.isPlayerWaitingForKitSelection(player)) return;
@@ -146,7 +146,9 @@ public class FFAListener implements Listener {
         e.setCancelled(true);
 
         // Check if the clicked item is an enchanted book (kit selection)
-        if (e.getCurrentItem() != null && (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK || e.getCurrentItem().getType() == Material.BOOK)) {
+        if (e.getCurrentItem() != null
+                && (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK
+                        || e.getCurrentItem().getType() == Material.BOOK)) {
             int slot = e.getSlot();
             ffa.playerSelectKit(player, slot);
         }
@@ -177,8 +179,10 @@ public class FFAListener implements Listener {
             BlockUtil.setMetadata(projectile, FIGHT_ENTITY, ffa);
 
             // Hide from every online player NOT in this FFA
-            for (org.bukkit.entity.Player online : ZonePractice.getInstance().getServer().getOnlinePlayers()) {
-                if (!ffa.getPlayers().containsKey(online) && !ffa.getSpectators().contains(online)) {
+            for (org.bukkit.entity.Player online :
+                    ZonePractice.getInstance().getServer().getOnlinePlayers()) {
+                if (!ffa.getPlayers().containsKey(online)
+                        && !ffa.getSpectators().contains(online)) {
                     ZonePractice.getEntityHider().hideEntity(online, projectile);
                 }
             }
@@ -190,11 +194,10 @@ public class FFAListener implements Listener {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(e.getPlayer());
         if (ffa == null) return;
 
-        if (!ffa.getArena().getCuboid().contains(e.getTo()))
-            e.setCancelled(true);
+        if (!ffa.getArena().getCuboid().contains(e.getTo())) e.setCancelled(true);
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
 
@@ -207,7 +210,8 @@ public class FFAListener implements Listener {
 
     private static final boolean DISPLAY_ARROW_HIT = ConfigManager.getBoolean("FFA.DISPLAY-ARROW-HIT-HEALTH");
 
-    protected static void arrowDisplayHearth(Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
+    protected static void arrowDisplayHearth(
+            Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
         if (!DISPLAY_ARROW_HIT) return;
         if (shooter == null || target == null) return;
         if (event.isCancelled()) return;
@@ -218,9 +222,11 @@ public class FFAListener implements Listener {
         double health = NumberUtil.roundDouble((target.getHealth() - finalDamage) / 2);
         if (health <= 0) return;
 
-        Common.sendMMMessage(shooter, LanguageManager.getString("FFA.GAME.ARROW-HIT-PLAYER")
-                .replace("%player%", target.getName())
-                .replace("%health%", String.valueOf(health)));
+        Common.sendMMMessage(
+                shooter,
+                LanguageManager.getString("FFA.GAME.ARROW-HIT-PLAYER")
+                        .replace("%player%", target.getName())
+                        .replace("%health%", String.valueOf(health)));
     }
 
     private static final boolean ALLOW_DESTROYABLE_BLOCK = ConfigManager.getBoolean("FFA.ALLOW-DESTROYABLE-BLOCK");
@@ -246,7 +252,8 @@ public class FFAListener implements Listener {
         if (ListenerUtil.handlePlacedInFightBlock(block, e)) return;
 
         // For natural arena blocks or destroyable blocks, check build limits
-        if (ffa.getArena().isBuildMax() && e.getBlock().getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(ffa.getArena())) {
+        if (ffa.getArena().isBuildMax()
+                && e.getBlock().getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(ffa.getArena())) {
             Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OVER-LIMIT"));
             e.setCancelled(true);
             return;
@@ -333,7 +340,9 @@ public class FFAListener implements Listener {
             return;
         }
 
-        if (ffa.getArena().isBuildMax() && block.getRelative(e.getBlockFace()).getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(ffa.getArena())) {
+        if (ffa.getArena().isBuildMax()
+                && block.getRelative(e.getBlockFace()).getLocation().getY()
+                        >= ListenerUtil.getCalculatedBuildLimit(ffa.getArena())) {
             Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OVER-LIMIT"));
             e.setCancelled(true);
         }
@@ -427,7 +436,8 @@ public class FFAListener implements Listener {
         if (cause == DeathCause.EXPLOSION && killer != null && !killer.equals(player)) {
             cause = DeathCause.EXPLOSION_BY_PLAYER;
         }
-        ffa.killPlayer(player, killer, cause.getMessage().replace("%killer%", killer != null ? killer.getName() : "Unknown"));
+        ffa.killPlayer(
+                player, killer, cause.getMessage().replace("%killer%", killer != null ? killer.getName() : "Unknown"));
 
         if (killer != null && !killer.equals(player)) {
             ffa.increaseFfaSessionKills(killer);
@@ -551,8 +561,7 @@ public class FFAListener implements Listener {
         if (e instanceof EntityDamageByEntityEvent entityDamage
                 && entityDamage.getDamager() instanceof EnderCrystal crystal) {
             attacker = BlockUtil.getMetadata(
-                    crystal.getLocation().getBlock().getRelative(BlockFace.DOWN),
-                    "FFA_COMBAT_OWNER", Player.class);
+                    crystal.getLocation().getBlock().getRelative(BlockFace.DOWN), "FFA_COMBAT_OWNER", Player.class);
         }
 
         // Attribute TNT-minecart blasts to whoever ignited them.
@@ -583,5 +592,4 @@ public class FFAListener implements Listener {
             ffa.recordAttack(target, attacker);
         }
     }
-
 }

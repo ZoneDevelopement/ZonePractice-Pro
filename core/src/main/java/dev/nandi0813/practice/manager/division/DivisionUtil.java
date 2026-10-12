@@ -12,8 +12,7 @@ public enum DivisionUtil {
      * 100% = the target division's EXP threshold is met.
      */
     public static double getExperienceProgress(final Profile profile, final Division division) {
-        if (division.getExperience() == 0)
-            return 100.0;
+        if (division.getExperience() == 0) return 100.0;
 
         Division previous = DivisionManager.getInstance().getPreviousDivision(division);
         int base = (previous != null) ? previous.getExperience() : 0;
@@ -33,8 +32,7 @@ public enum DivisionUtil {
      * 100% = the target division's win threshold is met.
      */
     public static double getWinProgress(final Profile profile, final Division division) {
-        if (!DivisionManager.getInstance().isCOUNT_BY_WINS() || division.getWin() == 0)
-            return 100.0;
+        if (!DivisionManager.getInstance().isCOUNT_BY_WINS() || division.getWin() == 0) return 100.0;
 
         Division previous = DivisionManager.getInstance().getPreviousDivision(division);
         int base = (previous != null) ? previous.getWin() : 0;
@@ -54,8 +52,7 @@ public enum DivisionUtil {
      * 100% = the target division's ELO threshold is met.
      */
     public static double getEloProgress(final Profile profile, final Division division) {
-        if (!DivisionManager.getInstance().isCOUNT_BY_ELO() || division.getElo() == 0)
-            return 100.0;
+        if (!DivisionManager.getInstance().isCOUNT_BY_ELO() || division.getElo() == 0) return 100.0;
 
         Division previous = DivisionManager.getInstance().getPreviousDivision(division);
         int base = (previous != null) ? previous.getElo() : 0;
@@ -90,5 +87,4 @@ public enum DivisionUtil {
 
         return NumberUtil.roundDouble(totalProgress / count);
     }
-
 }

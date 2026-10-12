@@ -6,6 +6,9 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -13,10 +16,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class StatisticsCommand implements CommandExecutor, TabCompleter {
 
@@ -52,9 +51,13 @@ public class StatisticsCommand implements CommandExecutor, TabCompleter {
                 return false;
             }
 
-            Profile target = ProfileManager.getInstance().getProfile(ServerManager.getInstance().resolvePlayer(args[0]));
+            Profile target = ProfileManager.getInstance()
+                    .getProfile(ServerManager.getInstance().resolvePlayer(args[0]));
             if (target == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STATISTICS.TARGET-NOT-EXISTS").replace("%target%", args[0]));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.STATISTICS.TARGET-NOT-EXISTS")
+                                .replace("%target%", args[0]));
                 return false;
             }
 
@@ -90,5 +93,4 @@ public class StatisticsCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

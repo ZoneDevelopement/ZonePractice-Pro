@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.*;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.enchantments.Enchantment;
@@ -18,8 +19,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
 
 public class EnchantGUI extends GUI {
 
@@ -50,8 +49,7 @@ public class EnchantGUI extends GUI {
         for (Enchantment enchantment : Common.getAllEnchantments()) {
             String name = kitItem.getMaterial().name().toLowerCase();
 
-            if (!enchantment.canEnchantItem(kitItem.get()))
-                continue;
+            if (!enchantment.canEnchantItem(kitItem.get())) continue;
 
             boolean disabled = false;
             for (Map.Entry<String, List<Enchantment>> entry : StaticItems.DISABLED_ENCHANTMENTS.entrySet()) {
@@ -64,19 +62,22 @@ public class EnchantGUI extends GUI {
 
             if (!disabled) {
                 icons.put(
-                        StaticItems.ENCHANT_GUI_ENCHANT_ICON.cloneItem().replace("%enchantment%", StringUtil.getNormalizedName(enchantment.getKey().getKey())).get(),
-                        enchantment
-                );
+                        StaticItems.ENCHANT_GUI_ENCHANT_ICON
+                                .cloneItem()
+                                .replace(
+                                        "%enchantment%",
+                                        StringUtil.getNormalizedName(
+                                                enchantment.getKey().getKey()))
+                                .get(),
+                        enchantment);
             }
         }
 
         Map<ItemStack, Enchantment> sorted = sortByValue(icons);
         for (ItemStack icon : sorted.keySet()) {
             int slot = inventory.firstEmpty();
-            if (slot < 4 * 9)
-                inventory.setItem(slot, icon);
-            else
-                break;
+            if (slot < 4 * 9) inventory.setItem(slot, icon);
+            else break;
         }
 
         this.update();
@@ -91,10 +92,8 @@ public class EnchantGUI extends GUI {
 
             inventory.setItem(40, kitItem.get());
 
-            if (kitItem.isUnbreakable())
-                inventory.setItem(52, StaticItems.ENCHANT_GUI_BREAKABLE_ICON);
-            else
-                inventory.setItem(52, StaticItems.ENCHANT_GUI_UNBREAKABLE_ICON);
+            if (kitItem.isUnbreakable()) inventory.setItem(52, StaticItems.ENCHANT_GUI_BREAKABLE_ICON);
+            else inventory.setItem(52, StaticItems.ENCHANT_GUI_UNBREAKABLE_ICON);
 
             this.updatePlayers();
         });
@@ -103,8 +102,7 @@ public class EnchantGUI extends GUI {
     private static Map<ItemStack, Enchantment> sortByValue(Map<ItemStack, Enchantment> map) {
         LinkedHashMap<ItemStack, Enchantment> sortedMap = new LinkedHashMap<>();
 
-        map.entrySet()
-                .stream()
+        map.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue(Comparator.comparing(Enchantment::getName)))
                 .forEachOrdered(x -> sortedMap.put(x.getKey(), x.getValue()));
 
@@ -130,9 +128,8 @@ public class EnchantGUI extends GUI {
             case 44:
                 new AnvilGUI.Builder()
                         .plugin(ZonePractice.getInstance())
-                        .onClose(stateSnapshot ->
-                                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                                        backTo.open(player), 2L))
+                        .onClose(stateSnapshot -> Bukkit.getScheduler()
+                                .runTaskLater(ZonePractice.getInstance(), () -> backTo.open(player), 2L))
                         .onClick((anvilSlot, stateSnapshot) -> {
                             if (anvilSlot != AnvilGUI.Slot.OUTPUT) {
                                 return Collections.emptyList();
@@ -140,8 +137,7 @@ public class EnchantGUI extends GUI {
 
                             try {
                                 String text = stateSnapshot.getText();
-                                if (text.startsWith("#"))
-                                    text = text.replaceFirst("#", "");
+                                if (text.startsWith("#")) text = text.replaceFirst("#", "");
 
                                 int number = Integer.parseInt(text);
                                 if (number < 1) {
@@ -196,13 +192,11 @@ public class EnchantGUI extends GUI {
                     }
                 }
                 break;
-
         }
     }
 
     private static void setEnchantmentLevelPlaceholderItems(Inventory inventory) {
-        for (int i = 47; i <= 51; i++)
-            inventory.setItem(i, StaticItems.ENCHANT_GUI_SET_LEVEL_PLACEHOLDER_ICON);
+        for (int i = 47; i <= 51; i++) inventory.setItem(i, StaticItems.ENCHANT_GUI_SET_LEVEL_PLACEHOLDER_ICON);
     }
 
     private static void setEnchantmentLevelItems(Inventory inventory, Enchantment enchantment) {
@@ -210,10 +204,15 @@ public class EnchantGUI extends GUI {
 
         for (int i = 47; i <= 51; i++) {
             int currentLevel = i - 46;
-            if (enchantment.getMaxLevel() < currentLevel)
-                break;
+            if (enchantment.getMaxLevel() < currentLevel) break;
 
-            inventory.setItem(i, StaticItems.ENCHANTMENT_LEVEL_MAP.get(i - 46).cloneItem().replace("%enchantment%", StringUtil.getNormalizedName(enchantment.getName())).get());
+            inventory.setItem(
+                    i,
+                    StaticItems.ENCHANTMENT_LEVEL_MAP
+                            .get(i - 46)
+                            .cloneItem()
+                            .replace("%enchantment%", StringUtil.getNormalizedName(enchantment.getName()))
+                            .get());
         }
     }
 
@@ -221,15 +220,19 @@ public class EnchantGUI extends GUI {
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (player.getOpenInventory() != null && player.getOpenInventory().getType().equals(InventoryType.ANVIL)) {
-                return;
-            } else if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                return;
-            }
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (player.getOpenInventory() != null
+                                    && player.getOpenInventory().getType().equals(InventoryType.ANVIL)) {
+                                return;
+                            } else if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
+                                return;
+                            }
 
-            backTo.open(player);
-        }, 5L);
+                            backTo.open(player);
+                        },
+                        5L);
     }
-
 }

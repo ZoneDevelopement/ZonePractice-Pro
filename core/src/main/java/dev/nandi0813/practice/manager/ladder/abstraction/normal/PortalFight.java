@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.ladder.abstraction.normal;
 
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.PortalLocation;
@@ -24,8 +26,6 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.jetbrains.annotations.NotNull;
 
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
-
 public abstract class PortalFight extends NormalLadder {
 
     protected PortalFight(String name, LadderType type) {
@@ -44,7 +44,8 @@ public abstract class PortalFight extends NormalLadder {
                     if (portalLocation.isIn(player)) {
                         TeamEnum team = ((Team) match).getTeam(player);
 
-                        if ((portalLocation == match.getArena().getPortalLoc1() && team == TeamEnum.TEAM1) || (portalLocation == match.getArena().getPortalLoc2() && team == TeamEnum.TEAM2)) {
+                        if ((portalLocation == match.getArena().getPortalLoc1() && team == TeamEnum.TEAM1)
+                                || (portalLocation == match.getArena().getPortalLoc2() && team == TeamEnum.TEAM2)) {
                             match.killPlayer(player, null, DeathCause.PORTAL_OWN_JUMP.getMessage());
                         } else {
                             if (round instanceof PlayerWinner playerWinner) {
@@ -70,7 +71,8 @@ public abstract class PortalFight extends NormalLadder {
 
     protected static void onBucketEmpty(final @NotNull PlayerBucketEmptyEvent e, final @NotNull Match match) {
         for (PortalLocation portalLocation : match.getArena().getPortalLocations()) {
-            if (portalLocation.isInsidePortalProtection(e.getBlockClicked(), match.getArena().getPortalProtectionValue())) {
+            if (portalLocation.isInsidePortalProtection(
+                    e.getBlockClicked(), match.getArena().getPortalProtectionValue())) {
                 e.setCancelled(true);
                 break;
             }
@@ -79,7 +81,8 @@ public abstract class PortalFight extends NormalLadder {
 
     protected static void onBlockPlace(final @NotNull BlockPlaceEvent e, final @NotNull Match match) {
         for (PortalLocation portalLocation : match.getArena().getPortalLocations()) {
-            if (portalLocation.isInsidePortalProtection(e.getBlockPlaced(), match.getArena().getPortalProtectionValue())) {
+            if (portalLocation.isInsidePortalProtection(
+                    e.getBlockPlaced(), match.getArena().getPortalProtectionValue())) {
                 e.setCancelled(true);
                 break;
             }
@@ -89,7 +92,8 @@ public abstract class PortalFight extends NormalLadder {
             BlockUtil.setMetadata(e.getBlockPlaced(), PLACED_IN_FIGHT, match);
             match.addBlockChange(new ChangedBlock(e));
 
-            Block underBlock = e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
+            Block underBlock =
+                    e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
             if (ArenaUtil.turnsToDirt(underBlock))
                 match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
         }
@@ -97,7 +101,8 @@ public abstract class PortalFight extends NormalLadder {
 
     protected static void onBlockBreak(final @NotNull BlockBreakEvent e, final @NotNull Match match) {
         for (PortalLocation portalLocation : match.getArena().getPortalLocations()) {
-            if (portalLocation.isInsidePortalProtection(e.getBlock(), match.getArena().getPortalProtectionValue())) {
+            if (portalLocation.isInsidePortalProtection(
+                    e.getBlock(), match.getArena().getPortalProtectionValue())) {
                 e.setCancelled(true);
                 break;
             }
@@ -134,5 +139,4 @@ public abstract class PortalFight extends NormalLadder {
             }
         }
     }
-
 }

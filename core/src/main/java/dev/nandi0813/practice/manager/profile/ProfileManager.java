@@ -7,36 +7,33 @@ import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.gui.guis.profile.ProfileSettingsGui;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StartUpCallback;
+import java.io.File;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-
 public class ProfileManager {
 
     private static ProfileManager instance;
 
     public static ProfileManager getInstance() {
-        if (instance == null)
-            instance = new ProfileManager();
+        if (instance == null) instance = new ProfileManager();
         return instance;
     }
 
-    private ProfileManager() {
-    }
+    private ProfileManager() {}
 
     @Getter
     private final Map<Player, UUID> uuids = new ConcurrentHashMap<>();
+
     @Getter
     private final Map<UUID, Profile> profiles = new ConcurrentHashMap<>();
 
     private final File folder = new File(ZonePractice.getInstance().getDataFolder() + "/profiles");
-
 
     public Profile getProfile(UUID uuid) {
         if (uuid == null) {
@@ -79,8 +76,7 @@ public class ProfileManager {
 
     public Profile getProfile(Entity entity) {
         if (entity == null) return null;
-        if (entity instanceof Player)
-            return getProfile((Player) entity);
+        if (entity instanceof Player) return getProfile((Player) entity);
         return null;
     }
 
@@ -93,15 +89,17 @@ public class ProfileManager {
         profiles.put(uuid, profile);
         loadProfileInfo(profile);
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                Bukkit.getPluginManager().callEvent(new NewPlayerJoin(player)), 20L * 2);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> Bukkit.getPluginManager().callEvent(new NewPlayerJoin(player)),
+                        20L * 2);
 
         return profile;
     }
 
     public void loadProfiles(final StartUpCallback callback) {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             // 1. Load YAML profiles: settings, kits, cosmetics, timestamps
             loadProfilesFromDisk();
 
@@ -146,7 +144,8 @@ public class ProfileManager {
         try {
             return UUID.fromString(uuidString);
         } catch (IllegalArgumentException ignored) {
-            Common.sendConsoleMMMessage("<yellow>Warning: Skipping corrupted profile file <white>" + filename + "<yellow> (invalid uuid in filename)");
+            Common.sendConsoleMMMessage("<yellow>Warning: Skipping corrupted profile file <white>" + filename
+                    + "<yellow> (invalid uuid in filename)");
             return null;
         }
     }

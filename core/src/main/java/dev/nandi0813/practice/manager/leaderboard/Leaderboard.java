@@ -3,11 +3,10 @@ package dev.nandi0813.practice.manager.leaderboard;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.OfflinePlayer;
-
-import java.util.Map;
 
 @Getter
 public class Leaderboard {
@@ -16,12 +15,15 @@ public class Leaderboard {
     private final LbSecondaryType secondaryType;
 
     private final NormalLadder ladder;
+
     @Setter
     private Map<OfflinePlayer, Integer> list;
+
     @Setter
     private boolean isUpdating;
 
-    public Leaderboard(LbMainType mainType, LbSecondaryType secondaryType, NormalLadder ladder, Map<OfflinePlayer, Integer> list) {
+    public Leaderboard(
+            LbMainType mainType, LbSecondaryType secondaryType, NormalLadder ladder, Map<OfflinePlayer, Integer> list) {
         this.mainType = mainType;
         this.secondaryType = secondaryType;
 
@@ -32,5 +34,4 @@ public class Leaderboard {
     public boolean isEmpty() {
         return list.isEmpty();
     }
-
 }

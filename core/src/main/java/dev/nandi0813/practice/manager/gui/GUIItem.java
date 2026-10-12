@@ -5,6 +5,8 @@ import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.*;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -14,34 +16,38 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.*;
-import java.util.stream.Collectors;
-
 public class GUIItem {
 
     @Getter
     @Setter
     private String name;
+
     @Getter
     private Material material;
+
     @Getter
     private Short damage = -1;
+
     @Getter
     private int amount = 1;
+
     @Getter
     private List<String> lore = new ArrayList<>();
+
     @Getter
     private boolean glowing = false;
+
     @Getter
     private boolean unbreakable = false;
+
     private final List<ItemFlag> itemFlags = new ArrayList<>();
     private final Map<Enchantment, Integer> enchantments = new HashMap<>();
     private int durability = -1;
+
     @Getter
     private ItemStack baseItemStack = null;
 
-    public GUIItem() {
-    }
+    public GUIItem() {}
 
     public GUIItem(Material material) {
         this.material = material;
@@ -121,7 +127,6 @@ public class GUIItem {
         return this;
     }
 
-
     /**
      * Parses a raw name/lore string into a {@link net.kyori.adventure.text.Component},
      * supporting all color formats: legacy {@code <red>}, hex {@code &#RRGGBB},
@@ -131,8 +136,10 @@ public class GUIItem {
         if (raw == null || raw.isEmpty()) return net.kyori.adventure.text.Component.empty();
         // Explicitly mark italic as false so Minecraft's default item-name italic doesn't apply.
         // Users can still opt back in by writing <italic> in their config.
-        return ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(raw))
-                .decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC,
+        return ZonePractice.getMiniMessage()
+                .deserialize(StringUtil.legacyToMiniMessage(raw))
+                .decorationIfAbsent(
+                        net.kyori.adventure.text.format.TextDecoration.ITALIC,
                         net.kyori.adventure.text.format.TextDecoration.State.FALSE);
     }
 
@@ -172,9 +179,7 @@ public class GUIItem {
             }
 
             if (lore != null) {
-                itemMeta.lore(lore.stream()
-                        .map(GUIItem::parseColor)
-                        .collect(Collectors.toList()));
+                itemMeta.lore(lore.stream().map(GUIItem::parseColor).collect(Collectors.toList()));
             }
 
             if (glowing && enchantments.isEmpty()) {
@@ -226,9 +231,7 @@ public class GUIItem {
             }
 
             if (lore != null) {
-                itemMeta.lore(lore.stream()
-                        .map(GUIItem::parseColor)
-                        .collect(Collectors.toList()));
+                itemMeta.lore(lore.stream().map(GUIItem::parseColor).collect(Collectors.toList()));
             }
 
             itemStack.setItemMeta(itemMeta);
@@ -332,5 +335,4 @@ public class GUIItem {
 
         return this;
     }
-
 }

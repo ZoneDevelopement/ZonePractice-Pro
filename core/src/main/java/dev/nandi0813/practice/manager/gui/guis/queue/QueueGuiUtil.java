@@ -8,12 +8,11 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
-import org.bukkit.OfflinePlayer;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.bukkit.OfflinePlayer;
 
 public enum QueueGuiUtil {
     ;
@@ -70,12 +69,10 @@ public enum QueueGuiUtil {
         Division division = profile.getStats().getDivision();
         int score = leaderboard.getList().get(player);
 
-        return format
-                .replace("%placement%", String.valueOf(placement))
+        return format.replace("%placement%", String.valueOf(placement))
                 .replace("%player%", player.getName())
                 .replace("%score%", String.valueOf(score))
                 .replace("%division%", division != null ? division.getFullName() : "<red>N/A")
                 .replace("%division_short%", division != null ? division.getShortName() : "<red>N/A");
     }
-
 }

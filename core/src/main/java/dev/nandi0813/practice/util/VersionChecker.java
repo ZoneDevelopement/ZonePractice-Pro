@@ -1,11 +1,10 @@
 package dev.nandi0813.practice.util;
 
 import dev.nandi0813.practice.ZonePractice;
-import lombok.Getter;
-import org.bukkit.Bukkit;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.Getter;
+import org.bukkit.Bukkit;
 
 /**
  * Utility for detecting the running Bukkit/MC version.
@@ -32,24 +31,22 @@ public final class VersionChecker {
                     final String mcVersion = extractMcVersion(versionString);
 
                     if (mcVersion == null) {
-                        ZonePractice.getInstance().getLogger().warning("Could not extract MC version from: " + versionString);
+                        ZonePractice.getInstance()
+                                .getLogger()
+                                .warning("Could not extract MC version from: " + versionString);
                         bukkitVersion = null;
                         return null;
                     }
 
                     if (mcVersion.startsWith("1.21")) {
                         bukkitVersion = BukkitVersion.v1_21_R3;
-                    }
-                    else if (mcVersion.startsWith("26.1")) {
+                    } else if (mcVersion.startsWith("26.1")) {
                         bukkitVersion = BukkitVersion.v_26_1_R1;
-                    }
-                    else if (mcVersion.startsWith("26.2")) {
+                    } else if (mcVersion.startsWith("26.2")) {
                         bukkitVersion = BukkitVersion.v_26_2_R1;
-                    }
-                    else if (mcVersion.startsWith("26.3")) {
+                    } else if (mcVersion.startsWith("26.3")) {
                         bukkitVersion = BukkitVersion.v_26_3_R1;
-                    }
-                    else {
+                    } else {
                         ZonePractice.getInstance().getLogger().warning("Unsupported MC version: " + mcVersion);
                         bukkitVersion = null;
                     }
@@ -57,6 +54,11 @@ public final class VersionChecker {
             }
         }
         return bukkitVersion;
+    }
+
+    public static boolean isAtLeast(BukkitVersion minimum) {
+        BukkitVersion current = getBukkitVersion();
+        return current != null && minimum != null && current.ordinal() >= minimum.ordinal();
     }
 
     private static String extractMcVersion(final String bukkitVersionString) {
@@ -73,5 +75,4 @@ public final class VersionChecker {
         v_26_2_R1, // 26.2
         v_26_3_R1, // 26.3
     }
-
 }

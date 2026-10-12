@@ -23,10 +23,8 @@ public class HeartsItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         int hearts = ladder.getHearts();
 
-        if (e.getClick().isLeftClick() && hearts > 1)
-            ladder.setHearts(hearts - 1);
-        else if (e.getClick().isRightClick() && hearts < 20)
-            ladder.setHearts(hearts + 1);
+        if (e.getClick().isLeftClick() && hearts > 1) ladder.setHearts(hearts - 1);
+        else if (e.getClick().isRightClick() && hearts < 20) ladder.setHearts(hearts + 1);
 
         settingsGui.build();
     }

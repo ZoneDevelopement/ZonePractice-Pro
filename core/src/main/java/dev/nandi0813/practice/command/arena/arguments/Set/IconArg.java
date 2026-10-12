@@ -9,13 +9,12 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public final class IconArg {
 
@@ -28,18 +27,27 @@ public final class IconArg {
         }
 
         if (args.length != 3) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[2]);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.ARENA-NOT-EXISTS").replace("%arena%", args[2]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.ARENA-NOT-EXISTS")
+                            .replace("%arena%", args[2]));
             return;
         }
 
         if (arena.isEnabled() && !ConfigManager.getBoolean("SETUP.ALLOW-ICON-EDIT-WHILE-ENABLED")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.CANT-EDIT").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.CANT-EDIT")
+                            .replace("%arena%", arena.getName()));
             return;
         }
 
@@ -50,16 +58,26 @@ public final class IconArg {
         }
 
         if (icon.getItemMeta() == null || !icon.getItemMeta().hasDisplayName()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.NO-DISPLAYNAME").replace("%arena%", arena.getDisplayName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.NO-DISPLAYNAME")
+                            .replace("%arena%", arena.getDisplayName()));
             return;
         }
 
         arena.setIcon(icon);
 
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-        ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Main).update();
+        ArenaGUISetupManager.getInstance()
+                .getArenaSetupGUIs()
+                .get(arena)
+                .get(GUIType.Arena_Main)
+                .update();
 
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.SAVED-ICON").replace("%arena%", arena.getName()));
+        Common.sendMMMessage(
+                player,
+                LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ICON.SAVED-ICON")
+                        .replace("%arena%", arena.getName()));
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
@@ -67,13 +85,11 @@ public final class IconArg {
         if (!player.hasPermission("zpp.setup")) return arguments;
 
         if (args.length == 3) {
-            for (DisplayArena arena : ArenaManager.getInstance().getArenaList())
-                arguments.add(arena.getName());
+            for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) arguments.add(arena.getName());
 
             return StringUtil.copyPartialMatches(args[2], arguments, new ArrayList<>());
         }
 
         return arguments;
     }
-
 }

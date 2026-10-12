@@ -16,6 +16,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `groups.yml`
 - `divisions.yml`
 - `playerkit.yml`
+- `cosmetic-presets.yml` (created once, never auto-updated)
 - `backend.yml`
 - `ladders/*.yml`
 - `match-history/` (per-player match history files)
@@ -30,6 +31,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `groups.yml`: Group metadata (prefix, suffix, name color, sort priority) and per-group match limits.
 - `divisions.yml`: Division progression — thresholds, names, colors, and ranked queue requirements.
 - `playerkit.yml`: Custom player kit slot limits, shared kit settings.
+- `cosmetic-presets.yml`: Armor trim and shield presets for `/cosmetics`. Written once on first start and never updated by the plugin, so edits are kept.
 - `backend.yml`: Runtime backend state — do not edit manually.
 - `ladders/*.yml`: Individual ladder definitions — type, icon, inventory, effects, settings, match types. Defaults: `archer`, `axe`, `battlerush`, `bedwars`, `boxing`, `bridges`, `builduhc`, `cart`, `crystal`, `diamondpotion`, `fireball`, `gapple`, `mace`, `mlgrush`, `netheritepotion`, `pearlfight`, `sg`, `skywars`, `soup`, `spearelytra`, `spearmace`, `spleef`, `sumo`, `sword`, `tntsumo`.
 - `match-history/<uuid>.yml`: Per-player recent match records (also stored in MySQL if enabled).
@@ -78,6 +80,7 @@ These placeholders are available in `sidebar.yml`:
 | `%playerNameOnly%` | Your name (always prefix/suffix-free) | ❌ |
 | `%enemyName%` | Enemy name | ✅ |
 | `%enemyNameOnly%` | Enemy name (always prefix/suffix-free) | ❌ |
+| `%your_player_head%` / `%enemy_player_head%` | Your / enemy player head (duel sidebar only) | ❌ |
 | `%partyLeader%` | Party leader name | ✅ |
 | `%partyLeaderNameOnly%` | Party leader name (always prefix/suffix-free) | ❌ |
 | `%player1%` | Player 1 name | ✅ |
@@ -105,3 +108,26 @@ These placeholders are available in `sidebar.yml`:
 | `%kills%` / `%deaths%` | Your kills/deaths (FFA) | ❌ |
 | `%players%` / `%alivePlayers%` / `%spectators%` | Player counts | ❌ |
 | `%hits%` / `%enemyHits%` / `%overAllHits%` | Boxing hit counts | ❌ |
+
+## Lobby cosmetics
+
+Players pick a lobby cosmetic in `/cosmetics` → Lobby Items: None, Elytra (elytra and 64 refilling rockets, usable only while gliding with a 1-second cooldown), Wind Charge (comes with an elytra), Trident or Spear (left-click lunge, once per jump; right-click does nothing). `PLAYER.LOBBY-COSMETICS.DEFAULT-LOBBY-COSMETIC` (default `ELYTRA`) sets the cosmetic for players who never picked one. The default cosmetic needs no permission; every other option needs `zpp.cosmetics.lobby.<type>` (default: op).
+
+`PLAYER.LOBBY-COSMETICS.SLOTS` sets where `ROCKETS`, `WIND_CHARGE`, `TRIDENT` and `SPEAR` go: `OFF_HAND` or a hotbar slot `0`-`8`. With `PLAYER.LOBBY-COSMETICS.PLAYER-SWAP: true`, players can press F to move their cosmetic item between the off hand and the hotbar; the choice is saved.
+
+## Duel start message placeholders
+
+`MATCH-START-UNRANKED` and `MATCH-START-RANKED` in `language.yml` also support `%your_player_head%` and `%enemy_player_head%`. Each player sees their own head and their opponent's.
+
+## Player settings custom buttons
+
+Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in `guis.yml`. Each entry takes `SLOT` (0-based, can replace a built-in button), `NAME`, `MATERIAL`, `LORE`, an optional `PERMISSION`, `EXECUTOR` (`PLAYER` or `CONSOLE`), `COMMAND` (no leading slash, `%player%` is the clicker's name) and `CLOSE-ON-CLICK`. Set the GUI size with `GUIS.PLAYER-SETTINGS.ROWS` (1-6) and move or hide (`-1`) the built-in buttons with `GUIS.PLAYER-SETTINGS.SLOTS`. Custom entries are kept when `guis.yml` auto-updates.
+
+## Cosmetic presets
+
+`cosmetic-presets.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.
+
+- `ARMOR-TRIMS.<id>`: `NAME`, `ICON`, `PATTERN` and `MATERIAL` (trim ids such as `eye` and `gold`) for every piece, with optional `HELMET`/`CHESTPLATE`/`LEGGINGS`/`BOOTS` overrides that take their own `PATTERN` and `MATERIAL`.
+- `SHIELDS.<id>`: `NAME`, `BASE-COLOR` and `LAYERS` as `COLOR:pattern` (bottom to top, max 6).
+
+Each preset needs `zpp.cosmetics.preset.trim.<id>` or `zpp.cosmetics.preset.shield.<id>`. The file is never overwritten by updates; delete it to get the bundled presets back. Changes apply after a restart.

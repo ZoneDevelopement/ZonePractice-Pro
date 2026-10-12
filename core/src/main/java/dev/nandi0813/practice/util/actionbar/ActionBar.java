@@ -4,6 +4,10 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -12,11 +16,6 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Getter
 public class ActionBar {
@@ -32,6 +31,7 @@ public class ActionBar {
      * Stores active messages using an ID (e.g., "golden_head", "queue").
      */
     private final Map<String, ActionMessage> activeMessages = new ConcurrentHashMap<>();
+
     private final AtomicLong sequence = new AtomicLong();
 
     private volatile String lastWinnerId = "-";
@@ -83,17 +83,11 @@ public class ActionBar {
             return;
         }
 
-        long expiresAtMillis = duration < 0
-                ? INFINITE_EXPIRY
-                : (System.currentTimeMillis() + (Math.max(1, duration) * 1000L));
+        long expiresAtMillis =
+                duration < 0 ? INFINITE_EXPIRY : (System.currentTimeMillis() + (Math.max(1, duration) * 1000L));
 
-        activeMessages.put(id, new ActionMessage(
-                component,
-                plainText,
-                expiresAtMillis,
-                priority,
-                sequence.incrementAndGet()
-        ));
+        activeMessages.put(
+                id, new ActionMessage(component, plainText, expiresAtMillis, priority, sequence.incrementAndGet()));
         fallbackUntilMillis = System.currentTimeMillis() + MESSAGE_FALLBACK_WINDOW_MILLIS;
 
         startRunnable();
@@ -153,8 +147,9 @@ public class ActionBar {
                 try {
                     tick();
                 } catch (Throwable throwable) {
-                    ZonePractice.getInstance().getLogger().warning("ActionBar tick failed for "
-                            + profile.getUuid() + ": " + throwable.getMessage());
+                    ZonePractice.getInstance()
+                            .getLogger()
+                            .warning("ActionBar tick failed for " + profile.getUuid() + ": " + throwable.getMessage());
                     stopRunnable();
                 }
             }
@@ -220,9 +215,9 @@ public class ActionBar {
                 continue;
             }
 
-            if (msg.priority.getWeight() > highest.priority.getWeight() ||
-                    (msg.priority.getWeight() == highest.priority.getWeight() &&
-                            msg.updatedAtSequence > highest.updatedAtSequence)) {
+            if (msg.priority.getWeight() > highest.priority.getWeight()
+                    || (msg.priority.getWeight() == highest.priority.getWeight()
+                            && msg.updatedAtSequence > highest.updatedAtSequence)) {
                 highest = msg;
                 highestId = entry.getKey();
             }
@@ -252,7 +247,9 @@ public class ActionBar {
                 lastSentWasEmpty = false;
                 lastSendAtMillis = now;
             } catch (Throwable throwable) {
-                ZonePractice.getInstance().getLogger().warning("ActionBar send failed for " + profile.getUuid() + ": " + throwable.getMessage());
+                ZonePractice.getInstance()
+                        .getLogger()
+                        .warning("ActionBar send failed for " + profile.getUuid() + ": " + throwable.getMessage());
             }
         }
     }
@@ -277,7 +274,8 @@ public class ActionBar {
         }
 
         try {
-            // Fallback transport for the first seconds after join where some clients/proxies can drop action-bar packets.
+            // Fallback transport for the first seconds after join where some clients/proxies can drop action-bar
+            // packets.
             String legacy = Common.serializeComponentToLegacyString(outbound).replace('&', '\u00A7');
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(legacy));
         } catch (Throwable ignored) {
@@ -303,7 +301,6 @@ public class ActionBar {
         fallbackUntilMillis = 0L;
     }
 
-
     private Component deserializeOrFallback(String text) {
         String safeText = text == null ? "" : text;
         try {
@@ -324,7 +321,12 @@ public class ActionBar {
         private final ActionBarPriority priority;
         private final long updatedAtSequence;
 
-        public ActionMessage(Component component, String plainText, long expiresAtMillis, ActionBarPriority priority, long updatedAtSequence) {
+        public ActionMessage(
+                Component component,
+                String plainText,
+                long expiresAtMillis,
+                ActionBarPriority priority,
+                long updatedAtSequence) {
             this.component = component;
             this.plainText = plainText;
             this.expiresAtMillis = expiresAtMillis;

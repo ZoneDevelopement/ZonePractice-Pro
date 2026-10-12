@@ -13,6 +13,8 @@ import dev.nandi0813.practice.manager.gui.setup.event.eventsettings.SettingsGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -23,21 +25,18 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class EventSetupManager implements Listener {
 
     private static EventSetupManager instance;
 
     public static EventSetupManager getInstance() {
-        if (instance == null)
-            instance = new EventSetupManager();
+        if (instance == null) instance = new EventSetupManager();
         return instance;
     }
 
     @Getter
     public static final Map<ItemStack, EventData> eventMarkerList = new HashMap<>();
+
     @Getter
     private final Map<EventData, Map<GUIType, GUI>> eventSetupGUIs = new HashMap<>();
 
@@ -57,8 +56,7 @@ public class EventSetupManager implements Listener {
     public void loadGUIs() {
         GUIManager.getInstance().addGUI(new EventSummaryGui());
 
-        for (EventData eventData : EventManager.getInstance().getEventData().values())
-            buildEventSetupGUIs(eventData);
+        for (EventData eventData : EventManager.getInstance().getEventData().values()) buildEventSetupGUIs(eventData);
     }
 
     @EventHandler
@@ -100,10 +98,16 @@ public class EventSetupManager implements Listener {
         try {
             if (action.equals(Action.LEFT_CLICK_BLOCK)) {
                 eventData.setCuboidLoc1(block.getLocation());
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.SET-FIRST-CORNER").replace("%event%", eventData.getType().getName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.SETUP.EVENT.SET-FIRST-CORNER")
+                                .replace("%event%", eventData.getType().getName()));
             } else {
                 eventData.setCuboidLoc2(block.getLocation());
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.SET-SECOND-CORNER").replace("%event%", eventData.getType().getName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("COMMAND.SETUP.EVENT.SET-SECOND-CORNER")
+                                .replace("%event%", eventData.getType().getName()));
             }
         } catch (Exception exception) {
             Common.sendMMMessage(player, "<red>" + exception.getMessage());
@@ -112,5 +116,4 @@ public class EventSetupManager implements Listener {
 
         eventSetupGUIs.get(eventData).get(GUIType.Event_Main).update();
     }
-
 }

@@ -41,5 +41,4 @@ public class HitDelaySettingHandler implements SettingHandler<Double> {
             PlayerUtil.resetAttackSpeed(player);
         }
     }
-
 }

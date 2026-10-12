@@ -2,22 +2,22 @@ package dev.nandi0813.practice.manager.backend;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.util.Common;
-import lombok.Getter;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.Getter;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 public enum LanguageManager {
     ;
 
     @Getter
     private static File file;
+
     @Getter
     private static FileConfiguration config;
 
@@ -61,11 +61,11 @@ public enum LanguageManager {
     }
 
     public static Set<String> getConfigSectionKeys(String loc) {
-        return Objects.requireNonNull(config.getConfigurationSection(loc.toUpperCase())).getKeys(false);
+        return Objects.requireNonNull(config.getConfigurationSection(loc.toUpperCase()))
+                .getKeys(false);
     }
 
     public static List<String> getList(String loc) {
         return config.getStringList(loc.toUpperCase());
     }
-
 }

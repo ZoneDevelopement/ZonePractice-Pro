@@ -30,12 +30,9 @@ public class TempRespawnTimeItem extends SettingItem {
 
         int respawnTime = respawnableLadder.getRespawnTime();
 
-        if (click.isLeftClick() && respawnTime > 0)
-            respawnableLadder.setRespawnTime(respawnTime - 1);
-        else if (click.isRightClick() && respawnTime < 10)
-            respawnableLadder.setRespawnTime(respawnTime + 1);
+        if (click.isLeftClick() && respawnTime > 0) respawnableLadder.setRespawnTime(respawnTime - 1);
+        else if (click.isRightClick() && respawnTime < 10) respawnableLadder.setRespawnTime(respawnTime + 1);
 
         build(true);
     }
-
 }

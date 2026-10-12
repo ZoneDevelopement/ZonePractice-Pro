@@ -23,12 +23,9 @@ public class EnderpearlItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         double epCooldown = ladder.getEnderPearlCooldown();
 
-        if (e.getClick().isLeftClick() && epCooldown > 0)
-            ladder.setEnderPearlCooldown(epCooldown - 0.5);
-        else if (e.getClick().isRightClick() && epCooldown < 60)
-            ladder.setEnderPearlCooldown(epCooldown + 0.5);
+        if (e.getClick().isLeftClick() && epCooldown > 0) ladder.setEnderPearlCooldown(epCooldown - 0.5);
+        else if (e.getClick().isRightClick() && epCooldown < 60) ladder.setEnderPearlCooldown(epCooldown + 0.5);
 
         build(true);
     }
-
 }

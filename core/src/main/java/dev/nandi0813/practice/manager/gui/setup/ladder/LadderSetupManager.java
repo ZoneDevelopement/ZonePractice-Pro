@@ -10,14 +10,13 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 public class LadderSetupManager implements Listener {
@@ -25,8 +24,7 @@ public class LadderSetupManager implements Listener {
     private static LadderSetupManager instance;
 
     public static LadderSetupManager getInstance() {
-        if (instance == null)
-            instance = new LadderSetupManager();
+        if (instance == null) instance = new LadderSetupManager();
         return instance;
     }
 
@@ -46,11 +44,9 @@ public class LadderSetupManager implements Listener {
         guis.put(GUIType.Ladder_Settings, new SettingsGui(ladder));
         guis.put(GUIType.Ladder_MatchType, new MatchTypeGui(ladder));
 
-        if (ladder.isBuild())
-            guis.put(GUIType.Ladder_DestroyableBlock, new DestroyableBlocksGui(ladder));
+        if (ladder.isBuild()) guis.put(GUIType.Ladder_DestroyableBlock, new DestroyableBlocksGui(ladder));
 
-        if (ladder instanceof SkyWars)
-            guis.put(GUIType.Ladder_SkyWarsLoot, new SkyWarsLootGui((SkyWars) ladder));
+        if (ladder instanceof SkyWars) guis.put(GUIType.Ladder_SkyWarsLoot, new SkyWarsLootGui((SkyWars) ladder));
 
         ladderSetupGUIs.put(ladder, guis);
     }
@@ -58,8 +54,7 @@ public class LadderSetupManager implements Listener {
     public void loadGUIs() {
         GUIManager.getInstance().addGUI(new LadderSummaryGui());
 
-        for (NormalLadder ladder : LadderManager.getInstance().getLadders())
-            buildLadderSetupGUIs(ladder);
+        for (NormalLadder ladder : LadderManager.getInstance().getLadders()) buildLadderSetupGUIs(ladder);
     }
 
     public void removeLadderGUIs(Ladder ladder) {
@@ -72,5 +67,4 @@ public class LadderSetupManager implements Listener {
         ladderSetupGUIs.remove(ladder);
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
     }
-
 }

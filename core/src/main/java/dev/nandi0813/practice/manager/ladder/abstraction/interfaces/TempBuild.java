@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.ladder.abstraction.interfaces;
 
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
@@ -17,13 +19,12 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
-
 public interface TempBuild {
 
     String TEMP_BUILD_BLOCK_ITEM = "ZONEPRACTICE_PRO_TEMP_BUILD_BLOCK_ITEM";
 
-    static void onBucketEmpty(final @NotNull PlayerBucketEmptyEvent e, final @NotNull Match match, final int buildDelay) {
+    static void onBucketEmpty(
+            final @NotNull PlayerBucketEmptyEvent e, final @NotNull Match match, final int buildDelay) {
         if (e.isCancelled()) return;
 
         Player player = e.getPlayer();
@@ -43,8 +44,7 @@ public interface TempBuild {
                 match.getFightChange().addBlockChange(new ChangedBlock(e.getBlock()), player, buildDelay, e.getHand());
 
                 Block b2 = block.getLocation().subtract(0, 1, 0).getBlock();
-                if (ArenaUtil.turnsToDirt(b2))
-                    match.getFightChange().addArenaBlockChange(new ChangedBlock(b2));
+                if (ArenaUtil.turnsToDirt(b2)) match.getFightChange().addArenaBlockChange(new ChangedBlock(b2));
             }
         }
     }
@@ -61,8 +61,7 @@ public interface TempBuild {
         match.getFightChange().addBlockChange(new ChangedBlock(e), player, buildDelay, e.getHand());
 
         Block block2 = e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
-        if (ArenaUtil.turnsToDirt(block2))
-            match.getFightChange().addArenaBlockChange(new ChangedBlock(block2));
+        if (ArenaUtil.turnsToDirt(block2)) match.getFightChange().addArenaBlockChange(new ChangedBlock(block2));
     }
 
     static void onBlockBreak(final @NotNull BlockBreakEvent e, final @NotNull Match match) {
@@ -86,7 +85,8 @@ public interface TempBuild {
             FightChangeOptimized.TempBlockData tempData = entry.getTempData();
             Player player = tempData.getPlayer();
 
-            if (match.getPlayers().contains(player) && !match.getCurrentStat(player).isSet()) {
+            if (match.getPlayers().contains(player)
+                    && !match.getCurrentStat(player).isSet()) {
                 e.setCancelled(true);
                 tempData.reset(fightChange, entry.getChangedBlock(), pos);
             }
@@ -103,5 +103,4 @@ public interface TempBuild {
         clone.setAmount(1);
         return clone;
     }
-
 }

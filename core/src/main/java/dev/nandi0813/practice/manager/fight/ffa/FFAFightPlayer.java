@@ -4,10 +4,11 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
+import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
 import dev.nandi0813.practice.manager.fight.util.FightPlayer;
 import dev.nandi0813.practice.manager.fight.util.KitSelectionHandler;
-import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.util.InventoryUtil;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -68,12 +69,16 @@ public class FFAFightPlayer extends FightPlayer {
      */
     private void scheduleDefaultKitFallback() {
         int seconds = ConfigManager.getInt("FFA.CUSTOM-KIT-SELECTION-TIME", 15);
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            // Only apply if the player is still in this FFA and hasn't chosen a kit.
-            if (ffa.getPlayers().containsKey(player) && isWaitingForKitSelection()) {
-                selectKit(8); // slot 8 = default ladder kit
-            }
-        }, seconds * 20L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            // Only apply if the player is still in this FFA and hasn't chosen a kit.
+                            if (ffa.getPlayers().containsKey(player) && isWaitingForKitSelection()) {
+                                selectKit(8); // slot 8 = default ladder kit
+                            }
+                        },
+                        seconds * 20L);
     }
 
     /**
@@ -93,15 +98,17 @@ public class FFAFightPlayer extends FightPlayer {
      * After selection, the player becomes a full combatant.
      */
     public void selectKit(int slot) {
-        if (this.kitSelectionHandler != null && this.kitSelectionHandler.getKits() != null
+        if (this.kitSelectionHandler != null
+                && this.kitSelectionHandler.getKits() != null
                 && this.kitSelectionHandler.getKits().containsKey(slot)) {
             this.kitSelectionHandler.selectKit(slot, TeamEnum.FFA);
             this.chosenKit = slot;
 
             KitSelectionHandler handler = this.kitSelectionHandler;
-            savedInventory = cloneItems(handler.getKits().get(slot).getInventory());
-            savedArmor = cloneItems(handler.getKits().get(slot).getArmor());
-            savedExtra = cloneItems(handler.getKits().get(slot).getExtra());
+            savedInventory =
+                    InventoryUtil.copyContents(handler.getKits().get(slot).getInventory());
+            savedArmor = InventoryUtil.copyContents(handler.getKits().get(slot).getArmor());
+            savedExtra = InventoryUtil.copyContents(handler.getKits().get(slot).getExtra());
         }
     }
 
@@ -131,14 +138,5 @@ public class FFAFightPlayer extends FightPlayer {
         this.savedArmor = null;
         this.savedExtra = null;
         this.kitSelectionHandler = new KitSelectionHandler(player, getProfile(), newLadder);
-    }
-
-    private static ItemStack[] cloneItems(ItemStack[] source) {
-        if (source == null) return null;
-        ItemStack[] copy = source.clone();
-        for (int i = 0; i < copy.length; i++) {
-            if (copy[i] != null) copy[i] = copy[i].clone();
-        }
-        return copy;
     }
 }

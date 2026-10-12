@@ -8,25 +8,30 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.playerkit.guis.MainGUI;
 import dev.nandi0813.practice.manager.profile.Profile;
-import lombok.Getter;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 @Getter
 public class CustomLadder extends Ladder {
 
     private static final String DEFAULT_NAME = PlayerKitManager.getInstance().getString("DEFAULT-SETTINGS.NAME");
-    private static final boolean DEFAULT_REGEN = PlayerKitManager.getInstance().getBoolean("DEFAULT-SETTINGS.REGENERATION");
+    private static final boolean DEFAULT_REGEN =
+            PlayerKitManager.getInstance().getBoolean("DEFAULT-SETTINGS.REGENERATION");
     private static final boolean DEFAULT_HUNGER = PlayerKitManager.getInstance().getBoolean("DEFAULT-SETTINGS.HUNGER");
     private static final boolean DEFAULT_BUILD = PlayerKitManager.getInstance().getBoolean("DEFAULT-SETTINGS.BUILD");
     private static final int DEFAULT_ROUNDS = PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.ROUNDS");
-    private static final double DEFAULT_HITDELAY = convertHitDelayToMultiplier(PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.HITDELAY"));
-    private static final double DEFAULT_EP_COOLDOWN = PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.EP_COOLDOWN");
-    private static final double DEFAULT_GA_COOLDOWN = PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.GA_COOLDOWN");
-    private static final double DEFAULT_WIND_CHARGE_COOLDOWN = PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.WIND_CHARGE_COOLDOWN");
-    private static final boolean DEFAULT_HEALTH_BELOW_NAME = PlayerKitManager.getInstance().getBoolean("DEFAULT-SETTINGS.HEALTH_BELOW_NAME");
+    private static final double DEFAULT_HITDELAY =
+            convertHitDelayToMultiplier(PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.HITDELAY"));
+    private static final double DEFAULT_EP_COOLDOWN =
+            PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.EP_COOLDOWN");
+    private static final double DEFAULT_GA_COOLDOWN =
+            PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.GA_COOLDOWN");
+    private static final double DEFAULT_WIND_CHARGE_COOLDOWN =
+            PlayerKitManager.getInstance().getInt("DEFAULT-SETTINGS.WIND_CHARGE_COOLDOWN");
+    private static final boolean DEFAULT_HEALTH_BELOW_NAME =
+            PlayerKitManager.getInstance().getBoolean("DEFAULT-SETTINGS.HEALTH_BELOW_NAME");
 
     private static final String NAME_PATH = ".settings.name";
     private static final String REGEN_PATH = ".settings.regen";
@@ -44,6 +49,7 @@ public class CustomLadder extends Ladder {
     private MainGUI mainGUI;
 
     private static final List<MatchType> MATCH_TYPES = new ArrayList<>();
+
     static {
         for (String matchType : PlayerKitManager.getInstance().getList("MATCH-TYPES"))
             MATCH_TYPES.add(MatchType.valueOf(matchType));
@@ -114,7 +120,8 @@ public class CustomLadder extends Ladder {
 
         Number windCooldown = getNumeric(mapPath + WIND_CHARGE_COOLDOWN_PATH);
         if (windCooldown != null) windChargeCooldown = Math.clamp(windCooldown.doubleValue(), 0.0, 30.0);
-        if (config.isBoolean(mapPath + HEALTH_BELOW_NAME_PATH)) healthBelowName = config.getBoolean(mapPath + HEALTH_BELOW_NAME_PATH);
+        if (config.isBoolean(mapPath + HEALTH_BELOW_NAME_PATH))
+            healthBelowName = config.getBoolean(mapPath + HEALTH_BELOW_NAME_PATH);
 
         kitData.getData(config, mapPath + KIT_DATA_PATH);
     }
@@ -150,10 +157,8 @@ public class CustomLadder extends Ladder {
 
     @Override
     public void setBuild(boolean build) {
-        if (build)
-            this.setType(LadderType.BUILD);
-        else
-            this.setType(LadderType.BASIC);
+        if (build) this.setType(LadderType.BUILD);
+        else this.setType(LadderType.BASIC);
 
         this.build = build;
     }
@@ -176,5 +181,4 @@ public class CustomLadder extends Ladder {
         Object value = config.get(path);
         return value instanceof Number ? (Number) value : null;
     }
-
 }

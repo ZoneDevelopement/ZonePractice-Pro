@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.playerkit.guis;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -9,15 +8,13 @@ import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
-import org.bukkit.Bukkit;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.List;
 
 public class PotionsGUI extends GUI {
 
@@ -40,7 +37,8 @@ public class PotionsGUI extends GUI {
         setIcons(splashInv, StaticItems.POTIONS_GUI_SWITCH_DRINKABLE_ICON, StaticItems.POTIONS_GUI_SPLASH_POTIONS);
     }
 
-    private static void setIcons(final Inventory inventory, final ItemStack switchItem, final List<ItemStack> potionItems) {
+    private static void setIcons(
+            final Inventory inventory, final ItemStack switchItem, final List<ItemStack> potionItems) {
         inventory.setItem(45, StaticItems.POTIONS_GUI_BACK_ICON);
         inventory.setItem(49, switchItem);
 
@@ -79,42 +77,21 @@ public class PotionsGUI extends GUI {
                 return;
             }
 
-            PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
+            PlayerKitEditing playerKitEditing =
+                    PlayerKitManager.getInstance().getEditing().get(player);
+            if (playerKitEditing == null) return;
             KitItem editing = playerKitEditing.getKitItem();
             editing.reset();
             editing.setItemStack(item.clone());
-
-            // Route back to shulker editor if we came from one
-            if (playerKitEditing.isEditingShulker()) {
-                dev.nandi0813.practice.manager.playerkit.guis.ShulkerBoxEditorGUI editor =
-                        playerKitEditing.getShulkerEditor();
-                int shulkerSlot = playerKitEditing.getShulkerSlot();
-                playerKitEditing.clearShulkerContext();
-                editor.onItemSelected(shulkerSlot, item.clone());
-                editor.update(true);
-                editor.open(player);
-                return;
-            }
-
-            GUI mainGUI = playerKitEditing.getCustomLadder().getMainGUI();
-            mainGUI.update();
-            mainGUI.open(player);
+            playerKitEditing.finishItemSelection(player);
         }
     }
 
     @Override
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
-        PlayerKitEditing playerKitEditing = PlayerKitManager.getInstance().getEditing().get(player);
-        GUI mainGUI = playerKitEditing.getCustomLadder().getMainGUI();
-
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                return;
-            }
-
-            mainGUI.open(player);
-        }, 5L);
+        PlayerKitEditing playerKitEditing =
+                PlayerKitManager.getInstance().getEditing().get(player);
+        if (playerKitEditing != null) playerKitEditing.reopenMainEditorLater(player);
     }
-
 }

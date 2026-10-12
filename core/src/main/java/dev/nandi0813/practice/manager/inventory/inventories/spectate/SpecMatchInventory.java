@@ -44,34 +44,25 @@ public class SpecMatchInventory extends Inventory {
 
         for (InvItem invItem : this.invItems) {
             int slot = invItem.getSlot();
-            if (slot == -1)
-                continue;
+            if (slot == -1) continue;
 
             if (invItem instanceof HideSpectatorsInvItem) {
-                if (!InventoryManager.SPECTATOR_MODE_ENABLED)
-                    continue;
+                if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
 
-                if (profile.isHideSpectators())
-                    continue;
+                if (profile.isHideSpectators()) continue;
             } else if (invItem instanceof ShowSpectatorsInvItem) {
-                if (!InventoryManager.SPECTATOR_MODE_ENABLED)
-                    continue;
+                if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
 
-                if (!profile.isHideSpectators())
-                    continue;
+                if (!profile.isHideSpectators()) continue;
             } else if (invItem instanceof RandomMatchInvItem) {
-                if (!InventoryManager.SPECTATOR_MODE_ENABLED)
-                    continue;
+                if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
             } else if (invItem instanceof SpecMenuInvItem) {
-                if (!InventoryManager.SPECTATOR_MODE_ENABLED)
-                    continue;
+                if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
 
-                if (!InventoryManager.SPECTATOR_MENU_ENABLED)
-                    continue;
+                if (!InventoryManager.SPECTATOR_MENU_ENABLED) continue;
             }
 
             playerInventory.setItem(slot, invItem.getItem());
         }
     }
-
 }

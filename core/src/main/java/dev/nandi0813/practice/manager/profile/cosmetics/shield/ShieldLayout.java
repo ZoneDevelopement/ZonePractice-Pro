@@ -2,16 +2,15 @@ package dev.nandi0813.practice.manager.profile.cosmetics.shield;
 
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.DyeColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.banner.PatternType;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
 
 /**
  * A named shield design saved by a player.
@@ -33,7 +32,7 @@ public class ShieldLayout {
     private final List<PatternLayer> layers;
 
     public ShieldLayout(String name, DyeColor baseColor) {
-        this.name   = name;
+        this.name = name;
         this.baseColor = baseColor;
         this.layers = new ArrayList<>();
     }
@@ -60,7 +59,10 @@ public class ShieldLayout {
         sb.append(escapePipe(name)).append("|");
         sb.append(baseColor != null ? baseColor.name() : "WHITE");
         for (PatternLayer l : layers) {
-            sb.append("|").append(l.color().name()).append(":").append(bannerPatternRegistry.getKeyOrThrow(l.pattern()));
+            sb.append("|")
+                    .append(l.color().name())
+                    .append(":")
+                    .append(bannerPatternRegistry.getKeyOrThrow(l.pattern()));
         }
         return sb.toString();
     }
@@ -71,7 +73,7 @@ public class ShieldLayout {
         String[] parts = raw.split("\\|", -1);
         if (parts.length < 2) return null;
         try {
-            String  layoutName = unescapePipe(parts[0]);
+            String layoutName = unescapePipe(parts[0]);
             DyeColor base = DyeColor.valueOf(parts[1]);
             ShieldLayout layout = new ShieldLayout(layoutName, base);
             for (int i = 2; i < parts.length; i++) {
@@ -108,8 +110,13 @@ public class ShieldLayout {
                 .get(key);
     }
 
-    private static String escapePipe(String s)   { return s.replace("|", "\\|"); }
-    private static String unescapePipe(String s) { return s.replace("\\|", "|"); }
+    private static String escapePipe(String s) {
+        return s.replace("|", "\\|");
+    }
+
+    private static String unescapePipe(String s) {
+        return s.replace("\\|", "|");
+    }
 
     // PatternLayer record
     public record PatternLayer(DyeColor color, PatternType pattern) {

@@ -1,9 +1,8 @@
 package dev.nandi0813.practice.util;
 
-import org.bukkit.inventory.ItemStack;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.inventory.ItemStack;
 
 public final class PageUtil {
 
@@ -53,5 +52,4 @@ public final class PageUtil {
         while (PageUtil.isPageValid(icons, maxPage, spaces));
         return maxPage - 1;
     }
-
 }

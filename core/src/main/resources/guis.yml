@@ -1,4 +1,4 @@
-VERSION: 45
+VERSION: 53
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -602,25 +602,32 @@ GUIS:
             LORE:
               - "<dark_gray><st>------------------------"
               - "<gray>Team: <white>Not selected"
-              - ""
-              - "<blue><bold>LEFT-CLICK <blue>to assign to the Blue team."
-              - "<red><bold>RIGHT-CLICK <red>to assign to the Red team."
+              - "<blue>L <gray>Blue     <red>R <gray>Red"
+              - "<dark_gray>Shift+L <gray>Spec     Shift+R <gray>None"
               - "<dark_gray><st>------------------------"
           BLUE:
             NAME: "<aqua>%player%"
             LORE:
               - "<dark_gray><st>------------------------"
               - "<gray>Team: <blue>Blue"
-              - ""
-              - "<red><bold>RIGHT-CLICK <red>to move to the Red team."
+              - "<blue>L <gray>Blue     <red>R <gray>Red"
+              - "<dark_gray>Shift+L <gray>Spec     Shift+R <gray>None"
               - "<dark_gray><st>------------------------"
           RED:
             NAME: "<red>%player%"
             LORE:
               - "<dark_gray><st>------------------------"
               - "<gray>Team: <red>Red"
-              - ""
-              - "<blue><bold>LEFT-CLICK <blue>to move to the Blue team."
+              - "<blue>L <gray>Blue     <red>R <gray>Red"
+              - "<dark_gray>Shift+L <gray>Spec     Shift+R <gray>None"
+              - "<dark_gray><st>------------------------"
+          SPECTATOR:
+            NAME: "<gray>%player%"
+            LORE:
+              - "<dark_gray><st>------------------------"
+              - "<gray>Team: <dark_gray>Spectator"
+              - "<blue>L <gray>Blue     <red>R <gray>Red"
+              - "<dark_gray>Shift+L <gray>Spec     Shift+R <gray>None"
               - "<dark_gray><st>------------------------"
         RANDOM-SPLIT:
           NAME: "<yellow>Random Split"
@@ -724,6 +731,34 @@ GUIS:
           - ""
   PLAYER-SETTINGS:
     TITLE: "<dark_gray>Player Settings" # %player%
+    ROWS: 4 # 1-6
+    SLOTS: # Slot of each built-in button (0-based); -1 hides it
+      DUEL-REQUEST: 10
+      SIDEBAR: 11
+      PARTY-INVITE: 12
+      PRIVATE-MESSAGE: 13
+      HIDE-PLAYERS: 14
+      ALLOW-SPECTATORS: 15
+      WORLD-TIME: 16
+      AUTO-QUEUE: 20
+      PREFIX-VISIBILITY: 21
+      FLYING: 23
+    # Extra buttons. SLOT is 0-based and may replace a built-in button.
+    # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
+    # PERMISSION is optional (empty = everyone). Add as many entries as you want under CUSTOM-ITEMS.
+    CUSTOM-ITEMS:
+      EXAMPLE:
+        ENABLED: false
+        SLOT: 31
+        NAME: "<green>Spawn"
+        MATERIAL: COMPASS
+        LORE:
+          - ""
+          - "<gray>Teleport to the spawn."
+        PERMISSION: ""
+        EXECUTOR: PLAYER
+        COMMAND: "spawn"
+        CLOSE-ON-CLICK: true
     ICONS:
       FILLER-ITEM:
         NAME: " "
@@ -1301,6 +1336,8 @@ GUIS:
     ICONS:
       FILLER-ITEM:
         MATERIAL: BLACK_STAINED_GLASS_PANE
+      EMPTY-SLOT: # Set MATERIAL to "" to disable.
+        MATERIAL: GRAY_STAINED_GLASS_PANE
       CATEGORY-SELECTOR:
         NAME: "<gray>%category%"
         MATERIAL: BOOK
@@ -1386,6 +1423,8 @@ GUIS:
     ICONS:
       FILLER-ITEM:
         MATERIAL: BLACK_STAINED_GLASS_PANE
+      EMPTY-SLOT: # Set MATERIAL to "" to disable.
+        MATERIAL: GRAY_STAINED_GLASS_PANE
       CATEGORY-SELECTOR:
         NAME: "<gray>%category%"
         MATERIAL: BOOK
@@ -2442,6 +2481,38 @@ GUIS:
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the time."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
+          TNT-AUTO-IGNITE:
+            ENABLED:
+              NAME: "<gray>TNT Auto Ignite: <green>Enabled"
+              MATERIAL: TNT
+              LORE:
+                - "<gray>TNT explodes after being placed."
+                - "<gray>The configured fuse time is used."
+            DISABLED:
+              NAME: "<gray>TNT Auto Ignite: <red>Disabled"
+              MATERIAL: TNT
+              LORE:
+                - "<gray>TNT must be ignited manually."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          PULL-PLAYERS-WITH-ROD:
+            ENABLED:
+              NAME: "<gray>Pull Players With Rod: <green>Enabled"
+              MATERIAL: FISHING_ROD
+              LORE:
+                - "<gray>Players can pull opponents with a fishing rod."
+            DISABLED:
+              NAME: "<gray>Pull Players With Rod: <red>Disabled"
+              MATERIAL: FISHING_ROD
+              LORE:
+                - "<gray>Fishing rods cannot pull opponents."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          CREEPER-EXPLOSION-DELAY:
+            NAME: "<gray>Creeper Explosion Delay: <gold>%creeperExplosionDelay% sec"
+            MATERIAL: CREEPER_HEAD
+            LORE:
+              - "<gray>How long a creeper stays primed before it explodes."
+              - "<green><bold>LEFT-CLICK <green>to reduce the delay."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the delay."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
@@ -3591,7 +3662,17 @@ GUIS:
           MATERIAL: BARRIER
           LORE:
             - ""
-            - "<gray>Disable lobby movement cosmetics."
+            - "<gray>No lobby cosmetic item."
+            - ""
+            - "<gray>Status: %status%"
+            - ""
+        ELYTRA:
+          NAME: "<light_purple>Elytra"
+          MATERIAL: ELYTRA
+          LORE:
+            - ""
+            - "<gray>Lobby elytra with refilling"
+            - "<gray>rockets. Rockets work while gliding."
             - ""
             - "<gray>Status: %status%"
             - ""
@@ -3601,7 +3682,7 @@ GUIS:
           LORE:
             - ""
             - "<gray>Infinite lobby wind charge"
-            - "<gray>while you are in lobby states."
+            - "<gray>and an elytra in the lobby."
             - ""
             - "<gray>Status: %status%"
             - ""
@@ -3610,8 +3691,8 @@ GUIS:
           MATERIAL: TRIDENT
           LORE:
             - ""
-            - "<gray>Right-click with Trident in main hand"
-            - "<gray>to trigger riptide boost in lobby."
+            - "<gray>Left-click to trigger a"
+            - "<gray>riptide boost in the lobby."
             - ""
             - "<gray>Status: %status%"
             - ""
@@ -3620,11 +3701,40 @@ GUIS:
           MATERIAL: NETHERITE_SPEAR
           LORE:
             - ""
-            - "<gray>Right-click with Spear in main hand"
-            - "<gray>to trigger lunge dash in lobby."
+            - "<gray>Left-click to trigger a"
+            - "<gray>lunge dash in the lobby."
             - ""
             - "<gray>Status: %status%"
             - ""
+    PRESETS:
+      TRIM-TITLE: "<dark_gray>✦ Armor Trim Presets"
+      SHIELD-TITLE: "<dark_gray>✦ Shield Presets"
+      NONE: "<red>None"
+      OPEN-BUTTON:
+        NAME: "<light_purple>✦ Presets"
+        MATERIAL: BOOKSHELF
+        LORE:
+          - ""
+          - "<gray>Pick a pre-made design."
+          - "<gray>Active: %active%"
+          - ""
+          - "<yellow>Click to open."
+      CUSTOM-BUTTON:
+        NAME: "<yellow>Use My Own Design"
+        MATERIAL: ANVIL
+        LORE:
+          - ""
+          - "<gray>Turn off the preset and use"
+          - "<gray>your own design again."
+      PRESET-LORE:
+        - ""
+        - "<gray>Status: %status%"
+      STATUS-SELECTED: "<green>Selected <gray>(click to turn off)"
+      STATUS-UNLOCKED: "<yellow>Click to select"
+      STATUS-LOCKED: "<red>Locked"
+      NO-PERMISSION-MESSAGE: "<red>You don't have permission for this preset!"
+      SELECTED-MESSAGE: "<green>Preset selected: %preset%"
+      CUSTOM-MESSAGE: "<gray>Using your own design again."
     DEATH-EFFECTS:
       TITLE: "<dark_gray>✦ Death Effects"
       NO-PERMISSION-MESSAGE: "<red>You don't have permission for this death effect!"

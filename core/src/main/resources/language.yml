@@ -1,4 +1,4 @@
-VERSION: 49
+VERSION: 50
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -662,7 +662,8 @@ COMMAND:
         NO-INVITE: "<red>You are not invited to this party."
         INVITE-EXPIRED: "<red>Your party invite has expired."
       CHAT:
-        COMMAND-HELP: "<red>/%label% chat <message>"
+        CHAT-ENABLED: "<yellow>Party chat <green>enabled<yellow>."
+        CHAT-DISABLED: "<yellow>Party chat <red>disabled<yellow>."
         DISABLED: "<red>Party chat is disabled on this server."
         NO-PARTY: "<red>You are not a member of a party."
       DISBAND:
@@ -688,8 +689,8 @@ COMMAND:
         - " <white>/%label% disband <dark_gray>- <gray>Disband party."
         - ""
         - " <aqua>Party Chat:"
-        - " <white>/%label% chat <message> <dark_gray>- <gray>Send a message to your party."
-        - " <gray>or type '<aqua>%shortcut%<gray>' in front of your message instead."
+        - " <white>/%label% chat <dark_gray>- <gray>Toggle party chat."
+        - " <gray>or type '<aqua>%shortcut%<gray>' in front of a message to send it once."
         - "<gray><st>------------------------------------------------"
       INFO:
         COMMAND-HELP: "<red>/%label% info / info <player>"
@@ -1247,6 +1248,15 @@ LADDER:
         - "<gray>Players can build and there is a respawn"
         - "<gray>cooldown."
         - "<dark_gray><st>----------------------------------"
+    CREEPER:
+      NAME: "Creeper"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>With this ladder, creepers ignite as soon as a"
+        - "<gray>player gets close to them, even when the player is"
+        - "<gray>out of sight. The delay before they explode can be"
+        - "<gray>changed in the ladder settings."
+        - "<dark_gray><st>----------------------------------"
   KIT-EDITOR:
     LADDER-SELECTOR:
       NOT-AVAILABLE: "<red>%ladder% ladder is no longer available to edit."
@@ -1316,12 +1326,14 @@ PARTY:
   MATCH-END: "<red>The fight was forced to end because the party has been disbanded!"
   BROADCAST-MSG: "<gold>%player%'s <gray>party is <green>public<gray>. <hover:show_text:'<yellow>Click here to <green>join <yellow>the party.'><click:run_command:/party join %player%><yellow><u>Click here</click></hover> <gray>to join."
   NOT-ENOUGH-PLAYER-FOR-GAME: "<red>The party needs at least two players to be able to start a game."
+  CANT-START-MATCH: "<red>Wait for the current party match to end and for all members to return to the lobby."
   NOT-LEADER: "<red>You are not the leader of the party."
   CANT-DECREASE-LIMIT: "<red>You can't decrease the limit further than the number of players in the party."
   PARTY-NOT-PUBLIC: "<red>You have to have a public party for that."
   NO-BROADCAST-LEFT: "<red>You have reached your daily party broadcast limit."
   CANT-DUEL-OWN-PARTY: "<red>You can't duel your own party."
   CANT-USE-PARTY-CHAT: "<red>You can't use party chat right now."
+  PARTY-CHAT-DISABLED-BY-LEADER: "<red>The party leader has disabled party chat."
   CANT-DUEL-PARTY: "<red>You can't duel this party."
   NO-JOINABLE-PARTY: "<red>There are no public parties right now."
   PARTY-SPLIT:
@@ -1503,6 +1515,7 @@ MATCH:
       BRIDGES:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
+    # Duel start messages also support %your_player_head% and %enemy_player_head% (shown per viewer).
     MATCH-START-UNRANKED:
       - "<gray><st>----------------------------------------"
       - "%matchTypeName% <gray>- %weightClassName%"

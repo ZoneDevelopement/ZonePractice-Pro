@@ -19,7 +19,8 @@ public final class GoldenHeadArg {
         }
 
         if (player.getInventory().firstEmpty() == -1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVENTORY-FULL"));
+            Common.sendMMMessage(
+                    player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVENTORY-FULL"));
             return;
         }
 
@@ -28,13 +29,15 @@ public final class GoldenHeadArg {
             player.getInventory().addItem(goldenHead.getItem().clone());
         } else if (args.length == 2) {
             if (StringUtil.isNotInteger(args[1])) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVALID-AMOUNT"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVALID-AMOUNT"));
                 return;
             }
 
             int amount = Integer.parseInt(args[1]);
             if (amount < 1 || amount > 64) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVALID-AMOUNT-2"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVALID-AMOUNT-2"));
                 return;
             }
 
@@ -43,7 +46,9 @@ public final class GoldenHeadArg {
 
             player.getInventory().addItem(itemStack);
         } else
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.COMMAND-HELP")
+                            .replace("%label%", label));
     }
-
 }

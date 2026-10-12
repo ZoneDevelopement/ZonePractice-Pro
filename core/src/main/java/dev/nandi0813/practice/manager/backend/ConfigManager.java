@@ -3,21 +3,21 @@ package dev.nandi0813.practice.manager.backend;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Common;
-import lombok.Getter;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.Getter;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 public enum ConfigManager {
     ;
 
     private static final ZonePractice practice = ZonePractice.getInstance();
     private static File file;
+
     @Getter
     private static YamlConfiguration config;
 
@@ -49,8 +49,7 @@ public enum ConfigManager {
 
     public static String getString(String loc) {
         String s = config.getString(loc);
-        if (s != null)
-            return s;
+        if (s != null) return s;
         return "";
     }
 
@@ -66,6 +65,10 @@ public enum ConfigManager {
         return getBoolean("CHAT.ISOLATE-MATCH-CHAT");
     }
 
+    public static boolean isShowMatchChatToSpectators() {
+        return getBoolean("CHAT.SHOW-MATCH-CHAT-TO-SPECTATORS", true);
+    }
+
     public static boolean isPartyChatEnabled() {
         return getBoolean("CHAT.PARTY-CHAT.ENABLED");
     }
@@ -76,6 +79,10 @@ public enum ConfigManager {
 
     public static boolean isShowPlayersInTab() {
         return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-TAB");
+    }
+
+    public static boolean isShowPlayersInLobbyTab() {
+        return getBoolean("MATCH-SETTINGS.SHOW-PLAYERS-IN-LOBBY-TAB");
     }
 
     public static boolean isShowSpectatorsInTab() {
@@ -98,6 +105,10 @@ public enum ConfigManager {
         return getConfig().getDouble(loc);
     }
 
+    public static double getDouble(String loc, double def) {
+        return getConfig().getDouble(loc, def);
+    }
+
     public static Set<String> getConfigSectionKeys(String loc) {
         return Objects.requireNonNull(getConfig().getConfigurationSection(loc)).getKeys(false);
     }
@@ -113,5 +124,4 @@ public enum ConfigManager {
     public static GUIItem getGuiItem(String loc) {
         return BackendUtil.getGuiItem(config, loc);
     }
-
 }

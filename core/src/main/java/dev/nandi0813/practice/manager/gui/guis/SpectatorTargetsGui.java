@@ -10,13 +10,12 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.HashMap;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class SpectatorTargetsGui extends GUI {
 
@@ -59,8 +58,7 @@ public class SpectatorTargetsGui extends GUI {
 
     // A new gui is built on every open, so there is nothing to update here.
     @Override
-    public void update() {
-    }
+    public void update() {}
 
     private ItemStack getTargetItem(Player target) {
         GUIItem configItem = GUIFile.getGuiItem(GUI_PATH + ".ICONS.TARGET-ITEM");
@@ -69,8 +67,7 @@ public class SpectatorTargetsGui extends GUI {
         headItem.setName(configItem.getName());
         headItem.setLore(configItem.getLore());
 
-        return headItem
-                .replace("%player%", target.getName())
+        return headItem.replace("%player%", target.getName())
                 .replace("%team%", getTeam(target).getNameMM())
                 .replace("%health%", String.format("%.1f", target.getHealth()))
                 .get();
@@ -95,5 +92,4 @@ public class SpectatorTargetsGui extends GUI {
         SpectatorManager.getInstance().teleportToTarget(spectator, match, target);
         spectator.closeInventory();
     }
-
 }

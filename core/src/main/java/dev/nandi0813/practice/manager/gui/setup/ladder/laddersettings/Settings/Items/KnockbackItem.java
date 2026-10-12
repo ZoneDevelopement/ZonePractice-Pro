@@ -7,11 +7,10 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.S
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingsGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
-import org.apache.commons.lang3.StringUtils;
-import org.bukkit.event.inventory.InventoryClickEvent;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class KnockbackItem extends SettingItem {
 
@@ -36,10 +35,8 @@ public class KnockbackItem extends SettingItem {
 
         List<String> lore = new ArrayList<>();
         for (String line : guiItem.getLore()) {
-            if (line.contains("%knockbackTypes%"))
-                lore.addAll(extension);
-            else
-                lore.add(line);
+            if (line.contains("%knockbackTypes%")) lore.addAll(extension);
+            else lore.add(line);
         }
 
         guiItem.setLore(lore);
@@ -62,5 +59,4 @@ public class KnockbackItem extends SettingItem {
 
         build(true);
     }
-
 }

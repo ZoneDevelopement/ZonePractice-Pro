@@ -8,6 +8,11 @@ import dev.nandi0813.practice.manager.leaderboard.hologram.Hologram;
 import dev.nandi0813.practice.manager.leaderboard.hologram.HologramManager;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -15,17 +20,11 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 public class HologramSummaryGui extends GUI {
 
     @Getter
     private final int spaces = 18;
+
     private final Map<Integer, Map<Integer, Hologram>> hologramSlots = new HashMap<>();
 
     public HologramSummaryGui() {
@@ -50,7 +49,8 @@ public class HologramSummaryGui extends GUI {
 
         for (int page = 1; PageUtil.isPageValid(holograms.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.TITLE").replace("%page%", String.valueOf(page));
+            String title = GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.TITLE")
+                    .replace("%page%", String.valueOf(page));
             if (inventory == null || inventory.getSize() != 3 * 9) {
                 inventory = InventoryUtil.createInventory(title, 3);
             } else {
@@ -81,38 +81,28 @@ public class HologramSummaryGui extends GUI {
             // Left navigation
             ItemStack left;
             if (page == 1)
-                left = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.BACK-TO").get();
+                left = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.BACK-TO")
+                        .get();
             else
-                left = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.PAGE-LEFT").replace("%page%", String.valueOf(page - 1)).get();
+                left = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.PAGE-LEFT")
+                        .replace("%page%", String.valueOf(page - 1))
+                        .get();
             inventory.setItem(18, left);
 
             // Right navigation
             ItemStack right;
             if (PageUtil.isPageValid(holograms.size(), page + 1, spaces))
-                right = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.PAGE-RIGHT").replace("%page%", String.valueOf(page + 1)).get();
-            else
-                right = GUIManager.getFILLER_ITEM();
+                right = GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.PAGE-RIGHT")
+                        .replace("%page%", String.valueOf(page + 1))
+                        .get();
+            else right = GUIManager.getFILLER_ITEM();
             inventory.setItem(26, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         hologramSlots.clear();
         hologramSlots.putAll(newHologramSlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -147,17 +137,31 @@ public class HologramSummaryGui extends GUI {
             if (click.isRightClick())
                 player.teleport(hologram.getBaseLocation().clone().subtract(0, -2, 0));
             else
-                HologramSetupManager.getInstance().getHologramSetupGUIs().get(hologram).get(GUIType.Hologram_Main).open(player);
+                HologramSetupManager.getInstance()
+                        .getHologramSetupGUIs()
+                        .get(hologram)
+                        .get(GUIType.Hologram_Main)
+                        .open(player);
         }
     }
 
     private ItemStack getSummaryHologramMainItem(Hologram hologram) {
         return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON")
                 .replace("%hologramName%", hologram.getName())
-                .replace("%state%", (hologram.isEnabled() ? GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON.STATUS-NAMES.ENABLED") : GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON.STATUS-NAMES.DISABLED")))
-                .replace("%type%", (hologram.getHologramType() != null ? hologram.getHologramType().getName() : GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON.STATUS-NAMES.TYPE-NULL")))
+                .replace(
+                        "%state%",
+                        (hologram.isEnabled()
+                                ? GUIFile.getString(
+                                        "GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON.STATUS-NAMES.ENABLED")
+                                : GUIFile.getString(
+                                        "GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON.STATUS-NAMES.DISABLED")))
+                .replace(
+                        "%type%",
+                        (hologram.getHologramType() != null
+                                ? hologram.getHologramType().getName()
+                                : GUIFile.getString(
+                                        "GUIS.SETUP.HOLOGRAM.HOLOGRAM-MANAGER.ICONS.HOLOGRAM-ICON.STATUS-NAMES.TYPE-NULL")))
                 .replace("%statsShow%", String.valueOf(hologram.getShowStat()))
                 .get();
     }
-
 }

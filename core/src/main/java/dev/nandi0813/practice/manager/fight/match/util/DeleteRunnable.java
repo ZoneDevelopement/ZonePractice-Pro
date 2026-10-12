@@ -10,9 +10,10 @@ public enum DeleteRunnable {
     ;
 
     public static void start(Match match) {
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                        MatchManager.getInstance().getMatches().remove(match.getId()),
-                20L * ConfigManager.getInt("MATCH-SETTINGS.MATCH-STATISTIC.REMOVE-AFTER"));
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> MatchManager.getInstance().getMatches().remove(match.getId()),
+                        20L * ConfigManager.getInt("MATCH-SETTINGS.MATCH-STATISTIC.REMOVE-AFTER"));
     }
-
 }

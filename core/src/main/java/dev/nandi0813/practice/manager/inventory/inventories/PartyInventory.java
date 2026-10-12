@@ -29,11 +29,9 @@ public class PartyInventory extends Inventory {
 
         for (InvItem invItem : invItems) {
             int slot = invItem.getSlot();
-            if (slot == -1)
-                continue;
+            if (slot == -1) continue;
 
             playerInventory.setItem(slot, invItem.getItem());
         }
     }
-
 }

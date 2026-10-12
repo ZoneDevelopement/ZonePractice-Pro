@@ -13,5 +13,4 @@ public class SetupInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         player.performCommand("setup");
     }
-
 }

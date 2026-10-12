@@ -18,8 +18,10 @@ public class ChangedBlock {
 
     @Getter
     public final Block block;
+
     @Getter
     public final Material material;
+
     @Getter
     public Location location;
 
@@ -106,7 +108,8 @@ public class ChangedBlock {
         Block block = loc.getBlock();
         if (block.getBlockData() instanceof Bed bed) {
             if (bed.getPart() == Bed.Part.HEAD) {
-                this.location = block.getRelative(bed.getFacing().getOppositeFace()).getLocation();
+                this.location =
+                        block.getRelative(bed.getFacing().getOppositeFace()).getLocation();
             }
             bedFace = bed.getFacing();
         }
@@ -143,5 +146,4 @@ public class ChangedBlock {
             }
         }
     }
-
 }

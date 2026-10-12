@@ -8,14 +8,13 @@ import org.bukkit.event.weather.WeatherChangeEvent;
 
 public class WeatherChange implements Listener {
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onWeatherChange(WeatherChangeEvent event) {
         if (event.toWeatherState()) event.setCancelled(true);
     }
 
-    @EventHandler ( priority = EventPriority.HIGHEST )
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onThunderChange(ThunderChangeEvent event) {
         if (event.toThunderState()) event.setCancelled(true);
     }
-
 }

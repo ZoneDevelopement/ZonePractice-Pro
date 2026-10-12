@@ -1,14 +1,13 @@
 package dev.nandi0813.practice.manager.leaderboard.hologram;
 
 import dev.nandi0813.practice.ZonePractice;
+import java.util.Arrays;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
-
-import java.util.Arrays;
 
 /**
  * Protects hologram text displays from external removal/damage.
@@ -44,8 +43,12 @@ public class HologramProtectionListener implements Listener {
      * Starts a frequent health check to ensure all hologram displays are alive.
      */
     private void startHealthCheck() {
-        Bukkit.getScheduler().runTaskTimer(ZonePractice.getInstance(), this::checkAndRepairHolograms,
-                HEALTH_CHECK_DELAY, HEALTH_CHECK_INTERVAL);
+        Bukkit.getScheduler()
+                .runTaskTimer(
+                        ZonePractice.getInstance(),
+                        this::checkAndRepairHolograms,
+                        HEALTH_CHECK_DELAY,
+                        HEALTH_CHECK_INTERVAL);
     }
 
     /**
@@ -82,8 +85,8 @@ public class HologramProtectionListener implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onChunkUnload(ChunkUnloadEvent event) {
-        boolean hasHologram = Arrays.stream(event.getChunk().getEntities())
-                .anyMatch(TextDisplayFactory::isHologramTextDisplay);
+        boolean hasHologram =
+                Arrays.stream(event.getChunk().getEntities()).anyMatch(TextDisplayFactory::isHologramTextDisplay);
 
         if (hasHologram) {
             Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {

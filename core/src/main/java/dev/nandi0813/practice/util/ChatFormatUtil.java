@@ -6,11 +6,10 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 public final class ChatFormatUtil {
 
@@ -28,30 +27,22 @@ public final class ChatFormatUtil {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         String playerName = profile != null
-                ? ZonePractice.getMiniMessage().serialize(
-                NameFormatUtil.resolveFullName(profile, player.getName())
-        )
+                ? ZonePractice.getMiniMessage().serialize(NameFormatUtil.resolveFullName(profile, player.getName()))
                 : player.getName();
 
         return normalizeStaticSpacing(
-                LanguageManager.getString("GENERAL-CHAT.PARTY-CHAT")
-                        .replace("%%player%%", playerName)
-        );
+                LanguageManager.getString("GENERAL-CHAT.PARTY-CHAT").replace("%%player%%", playerName));
     }
 
     public static String buildStaffChatMessage(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         String playerName = profile != null
-                ? ZonePractice.getMiniMessage().serialize(
-                NameFormatUtil.resolveFullName(profile, player.getName())
-        )
+                ? ZonePractice.getMiniMessage().serialize(NameFormatUtil.resolveFullName(profile, player.getName()))
                 : player.getName();
 
         return normalizeStaticSpacing(
-                LanguageManager.getString("GENERAL-CHAT.STAFF-CHAT")
-                        .replace("%%player%%", playerName)
-        );
+                LanguageManager.getString("GENERAL-CHAT.STAFF-CHAT").replace("%%player%%", playerName));
     }
 
     public static String buildServerChatMessage(Profile profile, Player player) {
@@ -69,12 +60,10 @@ public final class ChatFormatUtil {
             format = LanguageManager.getString("GENERAL-CHAT.SERVER-CHAT");
         }
 
-        String decoratedPlayer = ZonePractice.getMiniMessage()
-                .serialize(NameFormatUtil.resolveFullName(profile, player.getName()));
+        String decoratedPlayer =
+                ZonePractice.getMiniMessage().serialize(NameFormatUtil.resolveFullName(profile, player.getName()));
 
-        return normalizeStaticSpacing(
-                format.replace("%%player%%", decoratedPlayer)
-        );
+        return normalizeStaticSpacing(format.replace("%%player%%", decoratedPlayer));
     }
 
     public static List<Player> getStaffRecipients() {

@@ -29,22 +29,17 @@ public class StaffInventory extends Inventory {
 
         for (InvItem invItem : invItems) {
             int slot = invItem.getSlot();
-            if (slot == -1)
-                continue;
+            if (slot == -1) continue;
 
             if (invItem instanceof HideOffInvItem) {
-                if (profile.isHideFromPlayers())
-                    continue;
+                if (profile.isHideFromPlayers()) continue;
             } else if (invItem instanceof HideOnInvItem) {
-                if (!profile.isHideFromPlayers())
-                    continue;
+                if (!profile.isHideFromPlayers()) continue;
             } else if (invItem instanceof LeaveSpecInvItem) {
-                if (!profile.getStatus().equals(ProfileStatus.SPECTATE))
-                    continue;
+                if (!profile.getStatus().equals(ProfileStatus.SPECTATE)) continue;
             }
 
             playerInventory.setItem(slot, invItem.getItem());
         }
     }
-
 }

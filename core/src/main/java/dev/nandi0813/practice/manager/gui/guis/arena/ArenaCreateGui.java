@@ -16,6 +16,9 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -24,20 +27,20 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-
 public class ArenaCreateGui extends GUI {
 
     private final String arenaName;
+
     @Getter
     private final Map<Integer, ArenaType> typeSlots = new HashMap<>();
 
     public ArenaCreateGui(String arenaName) {
         super(GUIType.Arena_Create);
         this.arenaName = arenaName;
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.ARENA-CREATE.TITLE").replace("%arena%", arenaName), 3));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.ARENA-CREATE.TITLE").replace("%arena%", arenaName), 3));
 
         build();
     }
@@ -46,8 +49,7 @@ public class ArenaCreateGui extends GUI {
     public void build() {
         Inventory inventory = gui.get(1);
 
-        for (int i = 0; i < inventory.getSize(); i++)
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i = 0; i < inventory.getSize(); i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         update();
     }
@@ -63,7 +65,9 @@ public class ArenaCreateGui extends GUI {
         for (ArenaType type : ArenaType.values()) {
             ItemStack item = ItemCreateUtil.createItem("<yellow>" + type.getName(), type.getIcon());
             ItemMeta itemMeta = item.getItemMeta();
-            itemMeta.lore(type.getDescription().stream().map(Common::legacyToComponent).toList());
+            itemMeta.lore(type.getDescription().stream()
+                    .map(Common::legacyToComponent)
+                    .toList());
             item.setItemMeta(itemMeta);
 
             int slot = inventory.firstEmpty();
@@ -98,12 +102,20 @@ public class ArenaCreateGui extends GUI {
         ArenaGUISetupManager.getInstance().buildArenaSetupGUIs(arena);
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
-        Common.sendMMMessage(player, LanguageManager.getString("ARENA.CREATE.ARENA-CREATED").replace("%arena%", arenaName));
+        Common.sendMMMessage(
+                player, LanguageManager.getString("ARENA.CREATE.ARENA-CREATED").replace("%arena%", arenaName));
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Main).open(player);
-            ArenaSetupManager.getInstance().startSetup(player, arena);
-        }, 3L);
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            ArenaGUISetupManager.getInstance()
+                                    .getArenaSetupGUIs()
+                                    .get(arena)
+                                    .get(GUIType.Arena_Main)
+                                    .open(player);
+                            ArenaSetupManager.getInstance().startSetup(player, arena);
+                        },
+                        3L);
     }
-
 }

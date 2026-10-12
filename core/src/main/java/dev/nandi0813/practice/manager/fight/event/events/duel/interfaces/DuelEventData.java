@@ -17,5 +17,4 @@ public abstract class DuelEventData extends EventData {
     public Location getLocation2() {
         return spawns.get(1);
     }
-
 }

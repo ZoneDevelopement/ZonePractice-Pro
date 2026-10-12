@@ -15,18 +15,16 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public class CustomLadderSelectorGui extends GUI {
 
@@ -59,7 +57,8 @@ public class CustomLadderSelectorGui extends GUI {
 
         for (int page = 1; PageUtil.isPageValid(ladders.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.KIT-EDITOR.LADDER-SELECTOR.TITLE").replace("%page%", String.valueOf(page));
+            String title =
+                    GUIFile.getString("GUIS.KIT-EDITOR.LADDER-SELECTOR.TITLE").replace("%page%", String.valueOf(page));
             if (inventory == null || inventory.getSize() != 6 * 9) {
                 inventory = InventoryUtil.createInventory(title, 6);
             } else {
@@ -92,36 +91,22 @@ public class CustomLadderSelectorGui extends GUI {
             ItemStack left = page == 1
                     ? GUIManager.getFILLER_ITEM()
                     : GUIFile.getGuiItem("GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.PAGE-LEFT")
-                    .replace("%page%", String.valueOf(page - 1))
-                    .get();
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(45, left);
 
             ItemStack right = PageUtil.isPageValid(ladders.size(), page + 1, spaces)
                     ? GUIFile.getGuiItem("GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.PAGE-RIGHT")
-                    .replace("%page%", String.valueOf(page + 1))
-                    .get()
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : GUIManager.getFILLER_ITEM();
             inventory.setItem(53, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         ladderSlots.clear();
         ladderSlots.putAll(newLadderSlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -154,13 +139,19 @@ public class CustomLadderSelectorGui extends GUI {
             NormalLadder ladder = ladderSlots.get(page).get(slot);
 
             if (!ladder.isEnabled() || !ladder.isEditable()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.KIT-EDITOR.LADDER-SELECTOR.NOT-AVAILABLE").replace("%ladder%", ladder.getDisplayName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("LADDER.KIT-EDITOR.LADDER-SELECTOR.NOT-AVAILABLE")
+                                .replace("%ladder%", ladder.getDisplayName()));
                 update();
                 return;
             }
 
             if (ladder.isFrozen()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.KIT-EDITOR.LADDER-SELECTOR.LADDER-FROZEN").replace("%ladder%", ladder.getDisplayName()));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("LADDER.KIT-EDITOR.LADDER-SELECTOR.LADDER-FROZEN")
+                                .replace("%ladder%", ladder.getDisplayName()));
                 return;
             }
 
@@ -172,22 +163,20 @@ public class CustomLadderSelectorGui extends GUI {
         ItemStack icon = ladder.getIcon();
         ItemMeta iconMeta = icon.getItemMeta();
         if (iconMeta != null) {
-            iconMeta.displayName(Common.legacyToComponent(GUIFile.getString("GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.NAME")
-                    .replace("%ladder%", ladder.getDisplayName())
-                    .replace("%ladderOriginal%", ladder.getName())));
+            iconMeta.displayName(
+                    Common.legacyToComponent(GUIFile.getString("GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.NAME")
+                            .replace("%ladder%", ladder.getDisplayName())
+                            .replace("%ladderOriginal%", ladder.getName())));
             ItemCreateUtil.hideItemFlags(iconMeta);
 
             List<String> lore = new ArrayList<>();
             for (String line : GUIFile.getStringList("GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.LORE")) {
-                lore.add(line
-                        .replace("%ladder%", ladder.getDisplayName())
-                        .replace("%ladderOriginal%", ladder.getName()))
-                ;
+                lore.add(line.replace("%ladder%", ladder.getDisplayName())
+                        .replace("%ladderOriginal%", ladder.getName()));
             }
             iconMeta.lore(lore.stream().map(Common::legacyToComponent).toList());
             icon.setItemMeta(iconMeta);
         }
         return icon;
     }
-
 }

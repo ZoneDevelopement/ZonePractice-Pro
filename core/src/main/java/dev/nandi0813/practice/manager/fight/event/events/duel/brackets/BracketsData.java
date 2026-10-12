@@ -3,9 +3,8 @@ package dev.nandi0813.practice.manager.fight.event.events.duel.brackets;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.duel.interfaces.DuelEventData;
 import dev.nandi0813.practice.util.KitData;
-import lombok.Getter;
-
 import java.io.IOException;
+import lombok.Getter;
 
 @Getter
 public class BracketsData extends DuelEventData {
@@ -35,5 +34,4 @@ public class BracketsData extends DuelEventData {
             throw new IOException("Spawn positions are not set. Or not equal to 2. Current size: " + spawns.size());
         }
     }
-
 }

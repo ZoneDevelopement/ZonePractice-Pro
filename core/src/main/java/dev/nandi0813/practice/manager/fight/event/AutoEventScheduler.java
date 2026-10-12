@@ -4,8 +4,6 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.scheduler.BukkitRunnable;
-
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -13,6 +11,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import org.bukkit.scheduler.BukkitRunnable;
 
 /**
  * Reads AUTO-EVENTS time lists from config.yml (per event type) and fires
@@ -32,12 +31,12 @@ public class AutoEventScheduler {
     private static final Map<EventType, String> CONFIG_KEYS = new EnumMap<>(EventType.class);
 
     static {
-        CONFIG_KEYS.put(EventType.LMS,        "EVENT.LMS.AUTO-EVENTS");
-        CONFIG_KEYS.put(EventType.OITC,       "EVENT.OITC.AUTO-EVENTS");
-        CONFIG_KEYS.put(EventType.TNTTAG,     "EVENT.TNTTAG.AUTO-EVENTS");
-        CONFIG_KEYS.put(EventType.BRACKETS,   "EVENT.BRACKETS.AUTO-EVENTS");
-        CONFIG_KEYS.put(EventType.SUMO,       "EVENT.SUMO.AUTO-EVENTS");
-        CONFIG_KEYS.put(EventType.SPLEGG,     "EVENT.SPLEGG.AUTO-EVENTS");
+        CONFIG_KEYS.put(EventType.LMS, "EVENT.LMS.AUTO-EVENTS");
+        CONFIG_KEYS.put(EventType.OITC, "EVENT.OITC.AUTO-EVENTS");
+        CONFIG_KEYS.put(EventType.TNTTAG, "EVENT.TNTTAG.AUTO-EVENTS");
+        CONFIG_KEYS.put(EventType.BRACKETS, "EVENT.BRACKETS.AUTO-EVENTS");
+        CONFIG_KEYS.put(EventType.SUMO, "EVENT.SUMO.AUTO-EVENTS");
+        CONFIG_KEYS.put(EventType.SPLEGG, "EVENT.SPLEGG.AUTO-EVENTS");
         CONFIG_KEYS.put(EventType.JUGGERNAUT, "EVENT.JUGGERNAUT.AUTO-EVENTS");
     }
 
@@ -90,9 +89,8 @@ public class AutoEventScheduler {
                 try {
                     times.add(LocalTime.parse(clean, TIME_FORMAT));
                 } catch (DateTimeParseException ex) {
-                    Common.sendConsoleMMMessage(
-                            "<yellow>[AutoEvent] Invalid time \"" + clean
-                            + "\" for " + entry.getKey().name() + " — expected HH:mm");
+                    Common.sendConsoleMMMessage("<yellow>[AutoEvent] Invalid time \"" + clean + "\" for "
+                            + entry.getKey().name() + " — expected HH:mm");
                 }
             }
 

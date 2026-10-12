@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.ladder.type;
 
+import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
+
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -32,8 +34,6 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.jetbrains.annotations.NotNull;
-
-import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 public class MLGRush extends BedFight implements LadderHandle, BlockReturnDelay {
 
@@ -157,37 +157,44 @@ public class MLGRush extends BedFight implements LadderHandle, BlockReturnDelay 
             final @NotNull BlockPlaceEvent e,
             final @NotNull Match match,
             final @NotNull ItemStack returnItem,
-            final long delayTicks
-    ) {
+            final long delayTicks) {
         Player player = e.getPlayer();
         Material material = returnItem.getType();
         BukkitScheduler scheduler = ZonePractice.getInstance().getServer().getScheduler();
 
-        scheduler.runTaskLater(ZonePractice.getInstance(), () -> {
-            if (e.isCancelled()) {
-                return;
-            }
+        scheduler.runTaskLater(
+                ZonePractice.getInstance(),
+                () -> {
+                    if (e.isCancelled()) {
+                        return;
+                    }
 
-            scheduler.runTaskLater(ZonePractice.getInstance(), () -> {
-                if (MatchManager.getInstance().getLiveMatchByPlayer(player) != match) {
-                    return;
-                }
+                    scheduler.runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                if (MatchManager.getInstance().getLiveMatchByPlayer(player) != match) {
+                                    return;
+                                }
 
-                if (!match.getPlayers().contains(player) || match.getCurrentStat(player).isSet()) {
-                    return;
-                }
+                                if (!match.getPlayers().contains(player)
+                                        || match.getCurrentStat(player).isSet()) {
+                                    return;
+                                }
 
-                if (countMaterial(player, material) >= PLACE_BLOCK_LIMIT) {
-                    return;
-                }
+                                if (countMaterial(player, material) >= PLACE_BLOCK_LIMIT) {
+                                    return;
+                                }
 
-                PlayerUtil.returnItemToCurrentSlotOrInventory(player, returnItem.clone());
-                player.updateInventory();
-            }, delayTicks);
-        }, 2L);
+                                PlayerUtil.returnItemToCurrentSlotOrInventory(player, returnItem.clone());
+                                player.updateInventory();
+                            },
+                            delayTicks);
+                },
+                2L);
     }
 
-    private static @NotNull ItemStack createPlacedReturnItem(@NotNull BlockPlaceEvent e, @NotNull Material fallbackMaterial) {
+    private static @NotNull ItemStack createPlacedReturnItem(
+            @NotNull BlockPlaceEvent e, @NotNull Material fallbackMaterial) {
         ItemStack placedItem = e.getItemInHand();
         if (placedItem.getType().isAir()) {
             return new ItemStack(fallbackMaterial, 1);
@@ -197,7 +204,6 @@ public class MLGRush extends BedFight implements LadderHandle, BlockReturnDelay 
         clone.setAmount(1);
         return clone;
     }
-
 
     private static int countMaterial(@NotNull Player player, @NotNull Material material) {
         int amount = 0;
@@ -252,7 +258,4 @@ public class MLGRush extends BedFight implements LadderHandle, BlockReturnDelay 
         playersVsPlayersRound.setRoundWinner(scorerTeam);
         round.endRound();
     }
-
 }
-
-

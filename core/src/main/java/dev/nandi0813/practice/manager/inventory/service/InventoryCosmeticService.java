@@ -1,11 +1,13 @@
 package dev.nandi0813.practice.manager.inventory.service;
 
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -15,40 +17,38 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-
 public final class InventoryCosmeticService {
-
-    private final Map<UUID, ItemStack> storedOffhandItems = new HashMap<>();
 
     public void applyLobbyCosmetics(Player player) {
         if (player == null || !player.isOnline()) {
             return;
         }
 
-        Profile profile = dev.nandi0813.practice.manager.profile.ProfileManager.getInstance().getProfile(player);
+        Profile profile = dev.nandi0813.practice.manager.profile.ProfileManager.getInstance()
+                .getProfile(player);
         if (profile == null || profile.getCosmeticsData() == null) {
             clearLobbyCosmeticItems(player);
             return;
         }
 
         if (shouldRenderLobbyCosmetics(profile)) {
+            clearLobbyCosmeticItems(player);
+
             CosmeticsData.LobbyItemType type = profile.getCosmeticsData().getLobbyItemType();
-            if (type == null || type == CosmeticsData.LobbyItemType.NONE || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
-                clearLobbyCosmeticItems(player);
+            if (type == null
+                    || type == CosmeticsData.LobbyItemType.NONE
+                    || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
                 return;
             }
 
-            clearLobbyCosmeticItems(player);
-
-            if (type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
+            if (type == CosmeticsData.LobbyItemType.ELYTRA || type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
                 player.getInventory().setChestplate(createLobbyElytra());
-                player.getInventory().setItemInOffHand(createLobbyMovementItem(type));
+            }
+
+            if (type == CosmeticsData.LobbyItemType.ELYTRA) {
+                placeLobbyCosmeticItem(player, profile, createLobbyRockets(), "ROCKETS");
             } else {
-                setMovementItemDynamic(player, createLobbyMovementItem(type));
+                placeLobbyCosmeticItem(player, profile, createLobbyMovementItem(type), type.name());
             }
             return;
         }
@@ -71,7 +71,8 @@ public final class InventoryCosmeticService {
         }
 
         ItemMeta meta = itemStack.getItemMeta();
-        return meta.getPersistentDataContainer().has(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE);
+        return meta.getPersistentDataContainer()
+                .has(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE);
     }
 
     public CosmeticsData.LobbyItemType getLobbyCosmeticType(ItemStack itemStack) {
@@ -80,7 +81,8 @@ public final class InventoryCosmeticService {
         }
 
         ItemMeta meta = itemStack.getItemMeta();
-        String typeName = meta.getPersistentDataContainer().get(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING);
+        String typeName = meta.getPersistentDataContainer()
+                .get(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING);
         if (typeName == null || typeName.isBlank()) {
             return CosmeticsData.LobbyItemType.NONE;
         }
@@ -90,31 +92,6 @@ public final class InventoryCosmeticService {
         } catch (IllegalArgumentException ignored) {
             return CosmeticsData.LobbyItemType.NONE;
         }
-    }
-
-    private void setMovementItemDynamic(Player player, ItemStack movementItem) {
-        if (movementItem == null || movementItem.getType().isAir()) {
-            return;
-        }
-
-        PlayerInventory inv = player.getInventory();
-        int firstEmpty = inv.firstEmpty();
-
-        if (firstEmpty != -1) {
-            inv.setItem(firstEmpty, movementItem);
-            return;
-        }
-
-        int middleSlot = 4;
-        ItemStack itemInMiddle = inv.getItem(middleSlot);
-
-        ItemStack currentOffHand = inv.getItemInOffHand();
-        if (!currentOffHand.getType().isAir()) {
-            storedOffhandItems.put(player.getUniqueId(), currentOffHand);
-        }
-
-        inv.setItemInOffHand(itemInMiddle);
-        inv.setItem(middleSlot, movementItem);
     }
 
     private void clearLobbyCosmeticItems(Player player) {
@@ -134,32 +111,78 @@ public final class InventoryCosmeticService {
                 inventory.setItem(i, null);
             }
         }
-
-        restoreStoredItem(player);
     }
 
-    private void restoreStoredItem(Player player) {
-        if (player == null) {
-            return;
-        }
+    public boolean isPlayerSwapEnabled() {
+        return ConfigManager.getBoolean("PLAYER.LOBBY-COSMETICS.PLAYER-SWAP", false);
+    }
 
-        ItemStack stored = storedOffhandItems.remove(player.getUniqueId());
-        if (stored == null || stored.getType().isAir()) {
-            return;
-        }
+    private void placeLobbyCosmeticItem(Player player, Profile profile, ItemStack item, String slotKey) {
+        String configured = ConfigManager.getConfig().getString("PLAYER.LOBBY-COSMETICS.SLOTS." + slotKey, "OFF_HAND");
+        boolean configuredOffHand = configured.trim().equalsIgnoreCase("OFF_HAND");
+        Boolean override = isPlayerSwapEnabled() ? profile.getCosmeticsData().getLobbyItemInOffHand() : null;
+        boolean offHand = override != null ? override : configuredOffHand;
 
         PlayerInventory inv = player.getInventory();
-        ItemStack offHand = inv.getItemInOffHand();
-
-        if (offHand.getType().isAir() || isLobbyCosmeticItem(offHand)) {
-            inv.setItemInOffHand(stored);
+        if (offHand) {
+            ItemStack current = inv.getItemInOffHand();
+            if (!current.getType().isAir()) {
+                int firstEmpty = inv.firstEmpty();
+                if (firstEmpty == -1) {
+                    return;
+                }
+                inv.setItem(firstEmpty, current);
+            }
+            inv.setItemInOffHand(item);
             return;
         }
 
-        int firstEmpty = inv.firstEmpty();
-        if (firstEmpty != -1) {
-            inv.setItem(firstEmpty, stored);
+        int slot = configuredOffHand ? -1 : parseHotbarSlot(configured);
+        if (slot == -1 || !isEmpty(inv.getItem(slot))) {
+            slot = firstEmptyHotbarSlot(inv);
         }
+        if (slot == -1) {
+            slot = inv.firstEmpty();
+        }
+        if (slot == -1) {
+            return;
+        }
+
+        inv.setItem(slot, item);
+    }
+
+    private static int parseHotbarSlot(String raw) {
+        try {
+            int slot = Integer.parseInt(raw.trim());
+            return slot >= 0 && slot <= 8 ? slot : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static int firstEmptyHotbarSlot(PlayerInventory inv) {
+        for (int i = 0; i <= 8; i++) {
+            if (isEmpty(inv.getItem(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isEmpty(ItemStack item) {
+        return item == null || item.getType().isAir();
+    }
+
+    private ItemStack createLobbyRockets() {
+        ItemStack rockets = new ItemStack(Material.FIREWORK_ROCKET, 64);
+        ItemMeta meta = rockets.getItemMeta();
+        if (meta != null) {
+            meta.displayName(Common.legacyToComponent("<red>Lobby Rockets"));
+            tagAsLobbyCosmetic(meta, CosmeticsData.LobbyItemType.NONE);
+            rockets.setItemMeta(meta);
+        }
+
+        return rockets;
     }
 
     private ItemStack createLobbyElytra() {
@@ -181,10 +204,10 @@ public final class InventoryCosmeticService {
             case WIND_CHARGE -> new ItemStack(Material.WIND_CHARGE, 64);
             case TRIDENT -> new ItemStack(Material.TRIDENT, 1);
             case SPEAR -> new ItemStack(Material.NETHERITE_SPEAR, 1);
-            case NONE -> new ItemStack(Material.AIR);
+            case NONE, ELYTRA -> new ItemStack(Material.AIR);
         };
 
-        if (type.equals(CosmeticsData.LobbyItemType.NONE)) {
+        if (itemStack.getType().isAir()) {
             return itemStack;
         }
 
@@ -204,7 +227,7 @@ public final class InventoryCosmeticService {
             if (type == CosmeticsData.LobbyItemType.TRIDENT) {
                 meta.addEnchant(Enchantment.RIPTIDE, 3, true);
             } else if (type == CosmeticsData.LobbyItemType.SPEAR) {
-                meta.addEnchant(Enchantment.LUNGE, 6, true);
+                meta.setEnchantmentGlintOverride(true);
             }
 
             tagAsLobbyCosmetic(meta, type);
@@ -215,8 +238,9 @@ public final class InventoryCosmeticService {
     }
 
     private void tagAsLobbyCosmetic(ItemMeta meta, CosmeticsData.LobbyItemType type) {
-        meta.getPersistentDataContainer().set(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE, (byte) 1);
-        meta.getPersistentDataContainer().set(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING, type.name());
+        meta.getPersistentDataContainer()
+                .set(InventoryManager.getInstance().getLobbyCosmeticItemKey(), PersistentDataType.BYTE, (byte) 1);
+        meta.getPersistentDataContainer()
+                .set(InventoryManager.getInstance().getLobbyCosmeticTypeKey(), PersistentDataType.STRING, type.name());
     }
 }
-

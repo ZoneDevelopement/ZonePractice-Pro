@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.fight.match.util;
 
+import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.gui.guis.cosmetics.shield.ShieldCosmeticsUtil;
@@ -10,7 +11,14 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.TrimPreset;
+import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -18,11 +26,6 @@ import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
 
 public enum KitUtil {
     ;
@@ -32,12 +35,13 @@ public enum KitUtil {
         loadKit(player, team, kitData.getArmor(), kitData.getStorage(), kitData.getExtra());
     }
 
-    public static void loadKit(Player player, TeamEnum team, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {
+    public static void loadKit(
+            Player player, TeamEnum team, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {
         PlayerUtil.clearInventory(player);
 
-        ItemStack[] armorCopy = cloneItems(armor);
-        ItemStack[] inventoryCopy = cloneItems(inventory);
-        ItemStack[] extraCopy = cloneItems(extra);
+        ItemStack[] armorCopy = InventoryUtil.copyContents(armor);
+        ItemStack[] inventoryCopy = InventoryUtil.copyContents(inventory);
+        ItemStack[] extraCopy = InventoryUtil.copyContents(extra);
 
         if (team == null) {
             LadderUtil.loadInventory(player, armorCopy, inventoryCopy, extraCopy);
@@ -74,7 +78,8 @@ public enum KitUtil {
                 }
             }
 
-            LadderUtil.loadInventory(player,
+            LadderUtil.loadInventory(
+                    player,
                     armorList.toArray(new ItemStack[0]),
                     inventoryList.toArray(new ItemStack[0]),
                     extraCopy != null ? extraList.toArray(new ItemStack[0]) : null);
@@ -83,6 +88,7 @@ public enum KitUtil {
         applyArmorTrimCosmetics(player);
         applyShieldCosmetics(player);
         player.updateInventory();
+        ApiEventUtil.callKitApplied(player);
     }
 
     /**
@@ -131,8 +137,8 @@ public enum KitUtil {
     /**
      * Apply a trim pattern and material to an armor piece if both are set.
      */
-    private static void applyTrimToArmor(Player player, Profile profile, ItemStack[] armorContents,
-                                         ArmorSlot slot, int armorIndex) {
+    private static void applyTrimToArmor(
+            Player player, Profile profile, ItemStack[] armorContents, ArmorSlot slot, int armorIndex) {
         ItemStack item = armorContents[armorIndex];
         if (item == null) {
             return;
@@ -144,7 +150,10 @@ public enum KitUtil {
 
         ArmorTrim targetTrim = null;
         ArmorTrimTier armorTier = getArmorTier(item.getType());
-        if (armorTier != null && CosmeticsPermissionManager.hasBasePermission(player, armorTier)) {
+        TrimPreset trimPreset = CosmeticPresetManager.getActiveTrimPreset(player, profile.getCosmeticsData());
+        if (trimPreset != null) {
+            if (armorTier != null) targetTrim = trimPreset.trims().get(slot);
+        } else if (armorTier != null && CosmeticsPermissionManager.hasBasePermission(player, armorTier)) {
             TrimPattern pattern = profile.getCosmeticsData().getPattern(armorTier, slot);
             TrimMaterial material = profile.getCosmeticsData().getMaterial(armorTier, slot);
             if (pattern != null
@@ -177,19 +186,4 @@ public enum KitUtil {
             default -> null;
         };
     }
-
-    private static ItemStack[] cloneItems(ItemStack[] source) {
-        if (source == null) {
-            return null;
-        }
-
-        ItemStack[] copy = source.clone();
-        for (int i = 0; i < copy.length; i++) {
-            if (copy[i] != null) {
-                copy[i] = copy[i].clone();
-            }
-        }
-        return copy;
-    }
-
 }

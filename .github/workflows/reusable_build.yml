@@ -35,16 +35,20 @@ on:
         required: false
       MODRINTH_TOKEN:
         required: false
+      HANGAR_API_TOKEN:
+        required: false
 
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
     permissions:
       contents: write
+      pull-requests: read
 
     env:
       MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
@@ -58,14 +62,18 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: '25'
-          distribution: 'temurin'
-          cache: 'maven'
+          distribution: 'zulu'
 
-      - name: Set Dynamic Maven Version
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Set Dynamic Version
         id: set_version
         run: |
-          BASE_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
-          
+          BASE_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+
           if [[ "${{ inputs.is-release-build }}" == "true" ]]; then
             NEW_VERSION="${{ inputs.release-version }}"
           else
@@ -73,27 +81,33 @@ jobs:
             CLEAN_VERSION=${BASE_VERSION%-SNAPSHOT}
             NEW_VERSION="${CLEAN_VERSION}-dev-${{ github.run_number }}-${SHORT_SHA}"
           fi
-          
-          mvn versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false
-          
+
           echo "BUILD_VERSION=$NEW_VERSION" >> $GITHUB_ENV
           echo "Build version set to $NEW_VERSION"
 
-      - name: Build with Maven
-        run: mvn -B clean install --file pom.xml
+      - name: Build with Gradle
+        run: ./gradlew clean build -Pversion="${BUILD_VERSION}" -Pobfuscate=${{ inputs.publish-artifacts }} --no-daemon --no-configuration-cache
 
       - name: Rename Jar File
         run: |
-          cd distribution/target
-          JAR_FILE=$(find . -maxdepth 1 -name "*.jar" ! -name "original-*.jar" -print -quit)
-          mv "$JAR_FILE" "ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar"
+          cd distribution/build/libs
+          mv "ZonePracticePro-${{ env.BUILD_VERSION }}.jar" "ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZonePractice-Pro-${{ env.BUILD_VERSION }}
-          path: distribution/target/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          path: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
           if-no-files-found: error
+
+      - name: Upload Obfuscation Mapping
+        if: ${{ inputs.publish-artifacts == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZonePractice-Pro-${{ env.BUILD_VERSION }}-mapping
+          path: core/build/obfuscated/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Resolve Dev Changelog Args
         if: ${{ !inputs.is-release-build }}
@@ -170,7 +184,7 @@ jobs:
           name: ZonePractice Pro ${{ env.BUILD_VERSION }}
           body: ${{ steps.changelog.outputs.notes }}
           prerelease: false
-          files: distribution/target/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          files: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
 
       - name: Publish to Modrinth
         if: ${{ inputs.publish-artifacts == true && env.MODRINTH_ID != '' && env.MODRINTH_TOKEN != '' }}
@@ -179,7 +193,7 @@ jobs:
           modrinth-id: ${{ secrets.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: ${{ inputs.is-release-build }}
-          files: distribution/target/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          files: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
           name: ZonePractice Pro ${{ env.BUILD_VERSION }}
           version: ${{ inputs.is-release-build == true && env.BUILD_VERSION || format('{0}-build.{1}', env.BUILD_VERSION, github.run_number) }}
           version-type: ${{ inputs.release-version-type }}
@@ -193,3 +207,32 @@ jobs:
           game-version-filter: none
           retry-attempts: 3
           retry-delay: 15000
+
+      - name: Publish to Hangar
+        if: ${{ inputs.publish-artifacts == true && env.HANGAR_API_TOKEN != '' }}
+        env:
+          HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
+          HANGAR_CHANGELOG: ${{ steps.changelog.outputs.notes }}
+          HANGAR_GAME_VERSIONS_OVERRIDE: ${{ vars.HANGAR_GAME_VERSIONS }}
+        run: |
+          if [ -n "$HANGAR_GAME_VERSIONS_OVERRIDE" ]; then
+            VERSIONS="$HANGAR_GAME_VERSIONS_OVERRIDE"
+          else
+            VERSIONS=$(curl -sfL https://fill.papermc.io/v3/projects/paper | python3 -c '
+          import sys, json, re
+          d = json.load(sys.stdin)
+          v = d["versions"]
+          flat = [x for val in (v.values() if isinstance(v, dict) else [v]) for x in (val if isinstance(val, list) else [val])]
+          def key(s): return [int(p) for p in re.findall(r"\d+", str(s))]
+          stable = [x for x in flat if "-" not in str(x) and key(x) >= [1, 21, 11]]
+          print(",".join(sorted(set(stable), key=key)))
+          ')
+            VERSIONS="${VERSIONS:-1.21.11}"
+          fi
+          echo "Publishing to Hangar for Minecraft version(s): $VERSIONS"
+          ./gradlew :distribution:publishPluginPublicationToHangar \
+            --no-daemon --no-configuration-cache \
+            -Pversion="${BUILD_VERSION}" \
+            -Pobfuscate=${{ inputs.publish-artifacts }} \
+            -PhangarChannel=${{ inputs.is-release-build == true && 'Release' || 'Dev' }} \
+            -PhangarGameVersions="$VERSIONS"

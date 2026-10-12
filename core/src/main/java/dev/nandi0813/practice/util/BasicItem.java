@@ -13,5 +13,4 @@ public class BasicItem {
         this.material = material;
         this.damage = damage;
     }
-
 }

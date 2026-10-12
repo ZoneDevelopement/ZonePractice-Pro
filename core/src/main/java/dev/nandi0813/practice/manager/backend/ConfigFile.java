@@ -3,16 +3,15 @@ package dev.nandi0813.practice.manager.backend;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Common;
-import lombok.Getter;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.inventory.ItemStack;
-
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.Getter;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 
 @Getter
 public abstract class ConfigFile {
@@ -88,5 +87,4 @@ public abstract class ConfigFile {
     public GUIItem getGuiItem(String loc) {
         return BackendUtil.getGuiItem(config, loc);
     }
-
 }

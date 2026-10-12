@@ -56,6 +56,4 @@ public class PearlFight extends NormalLadder implements LadderHandle, TempBuild,
             dev.nandi0813.practice.util.playerutil.PlayerUtil.healToMaxHealth(player);
         }
     }
-
-
 }

@@ -1,11 +1,10 @@
 package dev.nandi0813.practice.manager.matchhistory;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * Per-player match history model. Analog to {@code Profile}, owning its own
@@ -41,6 +40,7 @@ public class MatchHistory {
      */
     public void add(MatchHistoryEntry match) {
         matches.addFirst(match);
-        if (matches.size() > MAX_HISTORY) matches.subList(MAX_HISTORY, matches.size()).clear();
+        if (matches.size() > MAX_HISTORY)
+            matches.subList(MAX_HISTORY, matches.size()).clear();
     }
 }

@@ -14,5 +14,4 @@ public class RandomMatchInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         SpectatorManager.spectateRandomMatchItemUse(player);
     }
-
 }

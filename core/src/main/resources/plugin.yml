@@ -40,7 +40,10 @@ commands:
     description: Opens the unranked queue GUI.
   ranked:
     description: Opens the ranked queue GUI.
+  queue:
+    description: Opens the unranked or ranked queue GUI.
   editor:
+    aliases: [kiteditor]
     description: Opens the ladder editor selector GUI.
   ffa:
     description: FFA command.
@@ -405,6 +408,7 @@ permissions:
       zpp.cosmetics.lobby.wind_charge: true
       zpp.cosmetics.lobby.trident: true
       zpp.cosmetics.lobby.spear: true
+      zpp.cosmetics.lobby.elytra: true
   zpp.cosmetics.lobby.none:
     description: Select no lobby movement cosmetic.
   zpp.cosmetics.lobby.wind_charge:
@@ -413,6 +417,8 @@ permissions:
     description: Select the lobby trident cosmetic.
   zpp.cosmetics.lobby.spear:
     description: Select the lobby spear cosmetic.
+  zpp.cosmetics.lobby.elytra:
+    description: Select the lobby elytra cosmetic (elytra and refilling rockets).
 
   # Note: zpp.cosmetics.pattern.* and zpp.cosmetics.material.* permissions are
   # dynamically registered at runtime by ArmorTrimPermissionManager based on

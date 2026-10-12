@@ -1,8 +1,9 @@
 package dev.nandi0813.practice;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import dev.faststats.bukkit.BukkitMetrics;
-import dev.faststats.core.ErrorTracker;
+import dev.faststats.ErrorTracker;
+import dev.faststats.bukkit.BukkitContext;
+import dev.nandi0813.api.Event.ZonePracticeReadyEvent;
 import dev.nandi0813.practice.command.arena.ArenaCommand;
 import dev.nandi0813.practice.command.event.EventCommand;
 import dev.nandi0813.practice.command.ffa.FFACommand;
@@ -14,6 +15,7 @@ import dev.nandi0813.practice.command.privatemessage.ReplyCommand;
 import dev.nandi0813.practice.command.singlecommands.*;
 import dev.nandi0813.practice.command.staff.StaffCommand;
 import dev.nandi0813.practice.listener.*;
+import dev.nandi0813.practice.manager.api.ApiRegistryListener;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.listener.ArenaCopyUtilListener;
 import dev.nandi0813.practice.manager.arena.listener.ArenaListener;
@@ -25,6 +27,7 @@ import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAListener;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.listener.BuildListener;
+import dev.nandi0813.practice.manager.fight.listener.CreeperListener;
 import dev.nandi0813.practice.manager.fight.listener.EPCountdownListener;
 import dev.nandi0813.practice.manager.fight.listener.FireworkRocketCooldownListener;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
@@ -42,11 +45,15 @@ import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
+import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.*;
 import dev.nandi0813.practice.util.placeholderapi.PlayerExpansion;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.Map;
 import lombok.Getter;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bstats.bukkit.Metrics;
@@ -58,10 +65,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.Map;
-
 public final class ZonePractice extends JavaPlugin {
 
     @Getter
@@ -69,10 +72,13 @@ public final class ZonePractice extends JavaPlugin {
 
     @Getter
     private static ZonePractice instance;
+
     @Getter
     private static MiniMessage miniMessage;
+
     @Getter
     private static EntityHider entityHider;
+
     @Getter
     private static ArenaCopyUtilListener arenaCopyUtilListener;
 
@@ -83,11 +89,7 @@ public final class ZonePractice extends JavaPlugin {
     private Metrics metrics;
 
     public static final ErrorTracker ERROR_TRACKER = ErrorTracker.contextAware();
-    private final BukkitMetrics faststats_metrics = BukkitMetrics.factory()
-        .token("98d57804a89964439b95ebbe50247bd4")
-        .errorTracker(ERROR_TRACKER)
-        .debug(false)
-        .create(this);
+    private BukkitContext faststats_context;
 
     @Override
     public void onLoad() {
@@ -101,13 +103,17 @@ public final class ZonePractice extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        miniMessage = MiniMessage.miniMessage();
+        miniMessage = MiniMessageTagResolver.createMiniMessage();
         entityHider = new EntityHider(this, EntityHider.Policy.BLACKLIST);
         arenaCopyUtilListener = new ArenaCopyUtilListener();
 
         PacketEvents.getAPI().init();
         metrics = new Metrics(this, 16055);
-        faststats_metrics.ready();
+        faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
+                .errorTrackerService(ERROR_TRACKER)
+                .metrics(dev.faststats.Metrics.Factory::create)
+                .create();
+        faststats_context.ready();
 
         if (VersionChecker.getBukkitVersion() == null) {
             Common.sendConsoleMMMessage("<red>Unsupported server version! Please use 1.21.11 or 26.1.2");
@@ -127,6 +133,7 @@ public final class ZonePractice extends JavaPlugin {
         DivisionManager.getInstance().getData();
         ArenaWorldUtil.createArenaWorld();
         CosmeticsPermissionManager.registerAllPermissions();
+        CosmeticPresetManager.load();
 
         ZonePracticeApiImpl.setup();
         StartUpUtil.loadStartUpProgressMap();
@@ -139,13 +146,11 @@ public final class ZonePractice extends JavaPlugin {
         PlayerKitManager.getInstance().load();
         NametagManager.getInstance().initialize(); // Initialize after all plugins loaded to detect TAB conflicts
 
-        LadderManager.getInstance().loadLadders(() ->
-        {
+        LadderManager.getInstance().loadLadders(() -> {
             LadderManager.getInstance().getLadders().sort(Comparator.comparing(Ladder::getName));
             startUpProgress.replace(StartUpTypes.LADDER_LOADING, true);
 
-            ArenaManager.getInstance().loadArenas(() ->
-            {
+            ArenaManager.getInstance().loadArenas(() -> {
                 ArenaGUISetupManager.getInstance().loadGUIs();
                 startUpProgress.replace(StartUpTypes.ARENA_LOADING, true);
 
@@ -156,13 +161,11 @@ public final class ZonePractice extends JavaPlugin {
                 }
             });
 
-            ProfileManager.getInstance().loadProfiles(() ->
-            {
+            ProfileManager.getInstance().loadProfiles(() -> {
                 ProfileManager.getInstance().loadAllProfileInformations();
                 startUpProgress.replace(StartUpTypes.PROFILE_LOADING, true);
 
-                LeaderboardManager.getInstance().createAllLB(() ->
-                {
+                LeaderboardManager.getInstance().createAllLB(() -> {
                     startUpProgress.replace(StartUpTypes.LEADERBOARD_LOADING, true);
                     LadderManager.getInstance().loadGUIs();
 
@@ -177,6 +180,7 @@ public final class ZonePractice extends JavaPlugin {
 
                     // Mark plugin as fully loaded
                     fullyLoaded = true;
+                    Bukkit.getPluginManager().callEvent(new ZonePracticeReadyEvent());
 
                     // Check for updates asynchronously and log to console
                     UpdateChecker.checkAsync(ZonePractice.this);
@@ -184,8 +188,7 @@ public final class ZonePractice extends JavaPlugin {
             });
         });
 
-        EventManager.getInstance().loadEventData(() ->
-        {
+        EventManager.getInstance().loadEventData(() -> {
             EventManager.getInstance().loadGUIs();
             startUpProgress.replace(StartUpTypes.EVENT_LOADING, true);
         });
@@ -205,21 +208,24 @@ public final class ZonePractice extends JavaPlugin {
         SpawnMarkerManager.getInstance().clearAllMarkers();
 
         // Clear all event spawn markers
-        dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance().clearAllMarkers();
+        dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance()
+                .clearAllMarkers();
 
         MatchManager.getInstance().endMatches();
         FFAManager.getInstance().endFFAs();
-        HologramManager.getInstance().saveAndDespawnHolograms(); // Use saveAndDespawn for shutdown to clean up armor stands
+        HologramManager.getInstance()
+                .saveAndDespawnHolograms(); // Use saveAndDespawn for shutdown to clean up armor stands
         EventManager.getInstance().endEvents();
         EventManager.getInstance().saveEventData();
         ArenaManager.getInstance().saveArenas();
         ProfileManager.getInstance().saveProfiles();
-        MysqlManager.saveProfilesBlocking(ProfileManager.getInstance().getProfiles().values());
+        MysqlManager.saveProfilesBlocking(
+                ProfileManager.getInstance().getProfiles().values());
         LadderManager.getInstance().saveLadders();
         SidebarManager.getInstance().close();
         InventoryManager.getInstance().setData();
         if (metrics != null) metrics.shutdown();
-        faststats_metrics.shutdown();
+        if (faststats_context != null) faststats_context.shutdown();
         MysqlManager.closeConnection();
         BackendManager.save();
     }
@@ -246,6 +252,7 @@ public final class ZonePractice extends JavaPlugin {
         registerCommand(server, "statistics", new StatisticsCommand());
         registerCommand(server, "unranked", new UnrankedCommand());
         registerCommand(server, "ranked", new RankedCommand());
+        registerCommand(server, "queue", new QueueCommand());
         registerCommand(server, "editor", new EditorCommand());
         registerCommand(server, "copykit", new CopyKitCommand());
         registerCommand(server, "ffa", new FFACommand());
@@ -299,10 +306,11 @@ public final class ZonePractice extends JavaPlugin {
         pm.registerEvents(new StatisticListener(), this);
         pm.registerEvents(arenaCopyUtilListener, this);
         pm.registerEvents(new BuildListener(), this);
+        pm.registerEvents(new CreeperListener(), this);
         pm.registerEvents(new FFAListener(), this);
         pm.registerEvents(new EPCountdownListener(), this);
         pm.registerEvents(new FireworkRocketCooldownListener(), this);
         pm.registerEvents(new PlayerChatListener(), this);
+        pm.registerEvents(new ApiRegistryListener(), this);
     }
-
 }

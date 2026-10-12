@@ -2,11 +2,10 @@ package dev.nandi0813.practice.manager.fight.event.events.ffa.splegg;
 
 import dev.nandi0813.practice.manager.fight.event.events.ffa.interfaces.FFAEvent;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
-import lombok.Getter;
-import org.bukkit.entity.Player;
-
 import java.util.HashMap;
 import java.util.Map;
+import lombok.Getter;
+import org.bukkit.entity.Player;
 
 @Getter
 public class Splegg extends FFAEvent {

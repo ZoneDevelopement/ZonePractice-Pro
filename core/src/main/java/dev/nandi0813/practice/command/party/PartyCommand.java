@@ -7,16 +7,15 @@ import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class PartyCommand implements CommandExecutor, TabCompleter {
 
@@ -40,7 +39,7 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                     PartyAcceptArg.AcceptCommand(player, label, args);
                     break;
                 case "chat":
-                    PartyChatArg.ChatCommand(player, label, args);
+                    PartyChatArg.ChatCommand(player, args);
                     break;
                 case "disband":
                     PartyDisbandArg.DisbandCommand(player, label, args);
@@ -72,8 +71,7 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                 default:
                     PartyHelpArg.HelpCommand(player, label);
             }
-        } else
-            PartyHelpArg.HelpCommand(player, label);
+        } else PartyHelpArg.HelpCommand(player, label);
 
         return true;
     }
@@ -93,8 +91,7 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                     arguments.add("kick");
                     arguments.add("leader");
                 }
-                if (party.getLeader().equals(player) || party.isAllInvite())
-                    arguments.add("invite");
+                if (party.getLeader().equals(player) || party.isAllInvite()) arguments.add("invite");
 
                 arguments.add("leave");
                 arguments.add("chat");
@@ -126,5 +123,4 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

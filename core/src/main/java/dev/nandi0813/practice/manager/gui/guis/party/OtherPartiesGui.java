@@ -14,6 +14,10 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -22,15 +26,11 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 @Getter
 public class OtherPartiesGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.PARTY.OTHER-PARTIES.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.PARTY.OTHER-PARTIES.ICONS.FILLER-ITEM").get();
     private final Map<Integer, Party> partySlots = new HashMap<>();
 
     public OtherPartiesGui() {
@@ -47,8 +47,7 @@ public class OtherPartiesGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
             inventory.clear();
             partySlots.clear();
@@ -101,11 +100,14 @@ public class OtherPartiesGui extends GUI {
             return;
         }
 
-        if (!PartyManager.getInstance().getRequestManager().isRequested(party, targetParty) || party.getLeader().hasPermission("zpp.party.infiniteinvite")) {
-            PartyManager.getInstance().getRequestManager().getPendingRequestTarget().put(party, targetParty);
+        if (!PartyManager.getInstance().getRequestManager().isRequested(party, targetParty)
+                || party.getLeader().hasPermission("zpp.party.infiniteinvite")) {
+            PartyManager.getInstance()
+                    .getRequestManager()
+                    .getPendingRequestTarget()
+                    .put(party, targetParty);
             new LadderSelectorGui(profile, MatchType.PARTY_VS_PARTY).open(player);
-        } else
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.MATCH-REQUEST-MESSAGE.ALREADY-REQUESTED"));
+        } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.MATCH-REQUEST-MESSAGE.ALREADY-REQUESTED"));
     }
 
     public ItemStack getPartyItem(Party party) {
@@ -119,21 +121,19 @@ public class OtherPartiesGui extends GUI {
             if (count < 6) {
                 if (!party.getLeader().equals(player)) {
                     memberStrings.add(GUIFile.getString("GUIS.PARTY.OTHER-PARTIES.ICONS.PARTY-ITEM.LORE.MEMBER-FORMAT")
-                            .replace("%player%", player.getName())
-                    );
+                            .replace("%player%", player.getName()));
                     count++;
                 }
             } else break;
         }
 
         for (String line : GUIFile.getStringList("GUIS.PARTY.OTHER-PARTIES.ICONS.PARTY-ITEM.LORE.LORE")) {
-            if (line.contains("%members%"))
-                lore.addAll(memberStrings);
-            else
-                lore.add(line);
+            if (line.contains("%members%")) lore.addAll(memberStrings);
+            else lore.add(line);
         }
 
-        itemMeta.displayName(Common.legacyToComponent(GUIFile.getString("GUIS.PARTY.OTHER-PARTIES.ICONS.PARTY-ITEM.NAME")
+        itemMeta.displayName(Common.legacyToComponent(GUIFile.getString(
+                        "GUIS.PARTY.OTHER-PARTIES.ICONS.PARTY-ITEM.NAME")
                 .replace("%leader%", party.getLeader().getName())
                 .replace("%partySize%", String.valueOf(party.getMembers().size()))));
         itemMeta.lore(lore.stream().map(Common::legacyToComponent).toList());
@@ -143,5 +143,4 @@ public class OtherPartiesGui extends GUI {
 
         return itemStack;
     }
-
 }

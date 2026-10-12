@@ -14,13 +14,12 @@ import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersV
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersVsPlayersRound;
 import dev.nandi0813.practice.manager.fight.match.util.TitleUtil;
 import dev.nandi0813.practice.util.Common;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class RoundEndRunnable extends BukkitRunnable {
 
@@ -29,6 +28,7 @@ public class RoundEndRunnable extends BukkitRunnable {
 
     @Getter
     private int seconds;
+
     @Getter
     private boolean running = false;
 
@@ -41,6 +41,7 @@ public class RoundEndRunnable extends BukkitRunnable {
      * responsible for starting the next round.
      */
     private final boolean suppressNextRound;
+
     private final boolean rollbackBeforeNextRound;
 
     /**
@@ -73,10 +74,10 @@ public class RoundEndRunnable extends BukkitRunnable {
         if (this.ended) match.setStatus(MatchStatus.END);
 
         running = true;
-        
+
         // Send titles and victory/defeat messages immediately (before delay)
         sendRoundEndTitles();
-        
+
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
 
         return this;
@@ -107,32 +108,23 @@ public class RoundEndRunnable extends BukkitRunnable {
                 // Show green "VICTORY!" to winner
                 TitleUtil.sendTitle(
                         winner,
-                        Common.deserializeMiniMessage(
-                                LanguageManager.getString("MATCH.END-TITLES.MATCH.VICTORY")
-                        ),
-                        Common.deserializeMiniMessage(
-                                getMatchSubtitle(winner, true)
-                        ),
+                        Common.deserializeMiniMessage(LanguageManager.getString("MATCH.END-TITLES.MATCH.VICTORY")),
+                        Common.deserializeMiniMessage(getMatchSubtitle(winner, true)),
                         200,
                         1500,
-                        300
-                );
-                
+                        300);
+
                 // Show red "DEFEAT" to losers
                 for (Player player : match.getPlayers()) {
                     if (player != winner) {
                         TitleUtil.sendTitle(
                                 player,
                                 Common.deserializeMiniMessage(
-                                        LanguageManager.getString("MATCH.END-TITLES.MATCH.DEFEAT")
-                                ),
-                                Common.deserializeMiniMessage(
-                                        getMatchSubtitle(winner, false)
-                                ),
+                                        LanguageManager.getString("MATCH.END-TITLES.MATCH.DEFEAT")),
+                                Common.deserializeMiniMessage(getMatchSubtitle(winner, false)),
                                 200,
                                 1500,
-                                300
-                        );
+                                300);
                     }
                 }
             }
@@ -144,30 +136,25 @@ public class RoundEndRunnable extends BukkitRunnable {
                     String subtitle = getRoundSubtitle(roundWinner, null);
 
                     // Show green "VICTORY!" to round winner
-                        TitleUtil.sendTitle(
-                                roundWinner,
-                                Common.deserializeMiniMessage(
-                                        LanguageManager.getString("MATCH.END-TITLES.ROUND.VICTORY")
-                                ),
-                                Common.deserializeMiniMessage(subtitle),
-                                200,
-                                1500,
-                                300
-                        );
-                    
+                    TitleUtil.sendTitle(
+                            roundWinner,
+                            Common.deserializeMiniMessage(LanguageManager.getString("MATCH.END-TITLES.ROUND.VICTORY")),
+                            Common.deserializeMiniMessage(subtitle),
+                            200,
+                            1500,
+                            300);
+
                     // Show red "DEFEAT" to losers
                     for (Player player : match.getPlayers()) {
                         if (player != roundWinner) {
                             TitleUtil.sendTitle(
                                     player,
                                     Common.deserializeMiniMessage(
-                                            LanguageManager.getString("MATCH.END-TITLES.ROUND.DEFEAT")
-                                    ),
+                                            LanguageManager.getString("MATCH.END-TITLES.ROUND.DEFEAT")),
                                     Common.deserializeMiniMessage(subtitle),
                                     200,
                                     1500,
-                                    300
-                            );
+                                    300);
                         }
                     }
                 }
@@ -188,8 +175,7 @@ public class RoundEndRunnable extends BukkitRunnable {
                             Common.deserializeMiniMessage(subtitle),
                             200,
                             1500,
-                            300
-                    );
+                            300);
                 }
             }
         }
@@ -200,14 +186,11 @@ public class RoundEndRunnable extends BukkitRunnable {
             return "";
         }
 
-        String subtitlePath = winnerTeam != null
-                ? "MATCH.END-TITLES.ROUND.SUBTITLE-TEAM"
-                : "MATCH.END-TITLES.ROUND.SUBTITLE-PLAYER";
+        String subtitlePath =
+                winnerTeam != null ? "MATCH.END-TITLES.ROUND.SUBTITLE-TEAM" : "MATCH.END-TITLES.ROUND.SUBTITLE-PLAYER";
 
         return applyPlaceholders(
-                LanguageManager.getString(subtitlePath),
-                getRoundScorePlaceholders(roundWinner, winnerTeam)
-        );
+                LanguageManager.getString(subtitlePath), getRoundScorePlaceholders(roundWinner, winnerTeam));
     }
 
     private Map<String, String> getRoundScorePlaceholders(Player roundWinner, TeamEnum winnerTeam) {
@@ -258,9 +241,7 @@ public class RoundEndRunnable extends BukkitRunnable {
             return "";
         }
 
-        String path = victory
-                ? "MATCH.END-TITLES.MATCH.SUBTITLE-VICTORY"
-                : "MATCH.END-TITLES.MATCH.SUBTITLE-DEFEAT";
+        String path = victory ? "MATCH.END-TITLES.MATCH.SUBTITLE-VICTORY" : "MATCH.END-TITLES.MATCH.SUBTITLE-DEFEAT";
 
         return applyPlaceholders(LanguageManager.getString(path), getMatchScorePlaceholders(winner));
     }
@@ -315,16 +296,9 @@ public class RoundEndRunnable extends BukkitRunnable {
         if (seconds == 0) {
             this.cancel();
 
-            if (ended)
-                match.endMatch();
-            else if (rollbackBeforeNextRound)
-                match.resetMap(match::startNextRound);
-            else if (!suppressNextRound)
-                match.startNextRound();
-        } else
-            seconds--;
+            if (ended) match.endMatch();
+            else if (rollbackBeforeNextRound) match.resetMap(match::startNextRound);
+            else if (!suppressNextRound) match.startNextRound();
+        } else seconds--;
     }
 }
-
-
-

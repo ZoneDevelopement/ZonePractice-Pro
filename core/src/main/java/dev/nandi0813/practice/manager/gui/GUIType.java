@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui;
 
 public enum GUIType {
-
     Setup_Hub,
 
     Ladder_Summary,
@@ -121,10 +120,11 @@ public enum GUIType {
     Cosmetics_Pattern_Selection,
     Cosmetics_Material_Selection,
     Cosmetics_LobbyItems,
+    Cosmetics_TrimPresets,
+    Cosmetics_ShieldPresets,
 
     Cosmetics_DeathEffects,
 
     // Match History
     MatchHistory_Gui,
-
 }

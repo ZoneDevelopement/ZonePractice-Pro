@@ -7,16 +7,14 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
+import java.util.Optional;
+import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-import java.util.Optional;
-import java.util.UUID;
-
 public final class Packet {
 
-    private Packet() {
-    }
+    private Packet() {}
 
     public static void sendSpawnTextDisplay(Player viewer, int entityId, UUID entityUuid, Location location) {
         Vector3d position = new Vector3d(location.getX(), location.getY(), location.getZ());
@@ -29,14 +27,14 @@ public final class Packet {
                 location.getYaw(),
                 location.getYaw(),
                 0,
-                Optional.empty()
-        );
+                Optional.empty());
 
         PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
     }
 
     public static void sendMetadataTextDisplay(Player viewer, ClientTextDisplay display) {
-        WrapperPlayServerEntityMetadata packet = new WrapperPlayServerEntityMetadata(display.getEntityId(), display.createMetadata());
+        WrapperPlayServerEntityMetadata packet =
+                new WrapperPlayServerEntityMetadata(display.getEntityId(), display.createMetadata());
         PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
     }
 
@@ -49,5 +47,4 @@ public final class Packet {
         WrapperPlayServerSetPassengers packet = new WrapperPlayServerSetPassengers(vehicleEntityId, passengerEntityIds);
         PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
     }
-
 }

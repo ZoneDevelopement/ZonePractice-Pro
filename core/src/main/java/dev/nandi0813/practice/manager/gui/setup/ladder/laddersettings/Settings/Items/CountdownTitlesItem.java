@@ -28,4 +28,3 @@ public class CountdownTitlesItem extends SettingItem {
         this.build(true);
     }
 }
-

@@ -32,8 +32,8 @@ public enum TeamUtil {
             return false;
         }
 
-        if ((match instanceof PartySplit && !PermanentConfig.PARTY_SPLIT_TEAM_DAMAGE) ||
-                (match instanceof PartyVsParty && !PermanentConfig.PARTY_VS_PARTY_TEAM_DAMAGE)) {
+        if ((match instanceof PartySplit && !PermanentConfig.PARTY_SPLIT_TEAM_DAMAGE)
+                || (match instanceof PartyVsParty && !PermanentConfig.PARTY_VS_PARTY_TEAM_DAMAGE)) {
             return isInSameTeam(player1, player2);
         }
         return false;
@@ -63,10 +63,8 @@ public enum TeamUtil {
     }
 
     public static String replaceTeamNames(String string, Player player, TeamEnum playerTeam) {
-        return string
-                .replace("%team%", playerTeam.getNameMM())
+        return string.replace("%team%", playerTeam.getNameMM())
                 .replace("%teamColor%", playerTeam.getColorMM())
                 .replace("%player%", playerTeam.getColorMM() + player.getName());
     }
-
 }

@@ -14,9 +14,9 @@ public enum ArmorSlot {
     SHIELD("shield", "Shield");
     private final String id;
     private final String displayName;
+
     ArmorSlot(String id, String displayName) {
         this.id = id;
         this.displayName = displayName;
     }
-
 }

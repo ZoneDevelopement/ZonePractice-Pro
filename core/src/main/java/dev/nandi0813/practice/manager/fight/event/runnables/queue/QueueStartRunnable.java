@@ -20,14 +20,18 @@ public class QueueStartRunnable extends Runnable {
 
     @Override
     public void run() {
-        if (this.seconds == this.event.getEventData().getWaitBeforeStart() ||
-                seconds == 10 ||
-                seconds <= 5 &&
-                        seconds != 0) {
-            event.sendMessage(LanguageManager.getString("EVENT.QUEUE-START-COUNTDOWN")
+        if (this.seconds == this.event.getEventData().getWaitBeforeStart()
+                || seconds == 10
+                || seconds <= 5 && seconds != 0) {
+            event.sendMessage(
+                    LanguageManager.getString("EVENT.QUEUE-START-COUNTDOWN")
                             .replace("%seconds%", String.valueOf(seconds))
-                            .replace("%secondName%", (seconds == 1 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC")))
-                    , false);
+                            .replace(
+                                    "%secondName%",
+                                    (seconds == 1
+                                            ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                            : LanguageManager.getString("SECOND-NAME.1<SEC"))),
+                    false);
 
             if (seconds <= 5) {
                 SoundEffect sound = SoundManager.getInstance().getSound(SoundType.EVENT_QUEUE_COUNTDOWN);
@@ -43,5 +47,4 @@ public class QueueStartRunnable extends Runnable {
 
         this.seconds--;
     }
-
 }

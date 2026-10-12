@@ -30,7 +30,7 @@ public enum InventoryUtil {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) return;
 
         Component prefix = nametag.getPrefix();
-        Component name   = nametag.getName();
+        Component name = nametag.getName();
         Component suffix = nametag.getSuffix();
 
         // Tab-list
@@ -41,7 +41,8 @@ public enum InventoryUtil {
         }
 
         // Above-head nametag
-        NametagManager.getInstance().setNametag(player, prefix, nametag.getScoreboardNameColor(), suffix, nametag.getSortPriority());
+        NametagManager.getInstance()
+                .setNametag(player, prefix, nametag.getScoreboardNameColor(), suffix, nametag.getSortPriority());
     }
 
     /**
@@ -60,13 +61,14 @@ public enum InventoryUtil {
      * The name component inherits the trailing prefix color when it carries no explicit color.
      */
     public static LobbyNametag getLobbyNametag(Profile profile, String playerName, Player player) {
-        Component prefix         = NameFormatUtil.resolvePrefix(profile, player);
+        Component prefix = NameFormatUtil.resolvePrefix(profile, player);
         TextColor prefixEndColor = NameFormatUtil.extractTrailingColor(prefix);
         // Pass player so PAPI placeholders in the name template are resolved:
-        Component name           = NameFormatUtil.resolveName(profile, playerName, player, prefixEndColor);
-        Component suffix         = NameFormatUtil.resolveSuffix(profile, player);
+        Component name = NameFormatUtil.resolveName(profile, playerName, player, prefixEndColor);
+        Component suffix = NameFormatUtil.resolveSuffix(profile, player);
 
-        NamedTextColor scoreboardNameColor = NameFormatUtil.resolveScoreboardColor(profile, playerName, NamedTextColor.GRAY);
+        NamedTextColor scoreboardNameColor =
+                NameFormatUtil.resolveScoreboardColor(profile, playerName, NamedTextColor.GRAY);
         int sortPriority = profile.getGroup() != null ? profile.getGroup().getSortPriority() : 10;
 
         return new LobbyNametag(prefix, name, scoreboardNameColor, suffix, sortPriority);
@@ -75,7 +77,8 @@ public enum InventoryUtil {
     public static PlayerNametag getLobbyNametag(Profile profile) {
         String playerName = profile.getPlayer() != null ? profile.getPlayer().getName() : "";
         LobbyNametag nametag = getLobbyNametag(profile, playerName);
-        return new PlayerNametag(nametag.getPrefix(), nametag.getScoreboardNameColor(), nametag.getSuffix(), nametag.getSortPriority());
+        return new PlayerNametag(
+                nametag.getPrefix(), nametag.getScoreboardNameColor(), nametag.getSuffix(), nametag.getSortPriority());
     }
 
     public static final class LobbyNametag {
@@ -85,7 +88,12 @@ public enum InventoryUtil {
         private final Component suffix;
         private final int sortPriority;
 
-        public LobbyNametag(Component prefix, Component name, NamedTextColor scoreboardNameColor, Component suffix, int sortPriority) {
+        public LobbyNametag(
+                Component prefix,
+                Component name,
+                NamedTextColor scoreboardNameColor,
+                Component suffix,
+                int sortPriority) {
             this.prefix = prefix;
             this.name = name;
             this.scoreboardNameColor = scoreboardNameColor;
@@ -93,10 +101,24 @@ public enum InventoryUtil {
             this.sortPriority = sortPriority;
         }
 
-        public Component getPrefix() { return prefix; }
-        public Component getName() { return name; }
-        public NamedTextColor getScoreboardNameColor() { return scoreboardNameColor; }
-        public Component getSuffix() { return suffix; }
-        public int getSortPriority() { return sortPriority; }
+        public Component getPrefix() {
+            return prefix;
+        }
+
+        public Component getName() {
+            return name;
+        }
+
+        public NamedTextColor getScoreboardNameColor() {
+            return scoreboardNameColor;
+        }
+
+        public Component getSuffix() {
+            return suffix;
+        }
+
+        public int getSortPriority() {
+            return sortPriority;
+        }
     }
 }

@@ -20,8 +20,8 @@ public class DynamicCategory {
     private final CategoryGUI gui;
 
     public DynamicCategory(String id, EditorIcon icon, CategoryGUI gui) {
-        this.id   = id;
+        this.id = id;
         this.icon = icon;
-        this.gui  = gui;
+        this.gui = gui;
     }
 }

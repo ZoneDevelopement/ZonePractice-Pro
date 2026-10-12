@@ -5,9 +5,8 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.guis.ladder.LadderCreateGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-
 import java.text.Normalizer;
+import org.bukkit.entity.Player;
 
 public final class CreateArg {
 
@@ -22,13 +21,18 @@ public final class CreateArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.CREATE.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.CREATE.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
         if (MAX_LADDERS > 0 && LadderManager.getInstance().getLadders().size() >= MAX_LADDERS) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.CREATE.REACHED-MAX")
-                    .replace("%max%", String.valueOf(MAX_LADDERS)));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.CREATE.REACHED-MAX")
+                            .replace("%max%", String.valueOf(MAX_LADDERS)));
             return;
         }
 
@@ -43,20 +47,14 @@ public final class CreateArg {
     }
 
     private static String checkName(String input) {
-        if (input.isEmpty())
-            return LanguageManager.getString("LADDER.CREATE.NO-NAME");
-        else if (input.contains(" "))
-            return LanguageManager.getString("LADDER.CREATE.ONLY-ALPHANUMERIC");
+        if (input.isEmpty()) return LanguageManager.getString("LADDER.CREATE.NO-NAME");
+        else if (input.contains(" ")) return LanguageManager.getString("LADDER.CREATE.ONLY-ALPHANUMERIC");
         else if (!Normalizer.isNormalized(input, Normalizer.Form.NFD))
             return LanguageManager.getString("LADDER.CREATE.NO-ACCENTS");
-        else if (input.length() < 2)
-            return LanguageManager.getString("LADDER.CREATE.FEW-CHAR");
-    else if (input.length() > 20)
-        return LanguageManager.getString("LADDER.CREATE.MANY-CHAR");
+        else if (input.length() < 2) return LanguageManager.getString("LADDER.CREATE.FEW-CHAR");
+        else if (input.length() > 20) return LanguageManager.getString("LADDER.CREATE.MANY-CHAR");
         else if (LadderManager.getInstance().getLadder(input) != null)
             return LanguageManager.getString("LADDER.CREATE.NAME-TAKEN");
-        else
-            return null;
+        else return null;
     }
-
 }

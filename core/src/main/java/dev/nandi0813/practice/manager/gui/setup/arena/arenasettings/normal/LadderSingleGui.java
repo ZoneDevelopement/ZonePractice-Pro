@@ -13,18 +13,16 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 public class LadderSingleGui extends GUI {
 
@@ -67,8 +65,7 @@ public class LadderSingleGui extends GUI {
             }
             newGui.put(page, inventory);
 
-            for (int i = 45; i < 54; i++)
-                inventory.setItem(i, GUIManager.getFILLER_ITEM());
+            for (int i = 45; i < 54; i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
             Map<Integer, String> pageSlots = new HashMap<>();
             int startIndex = (page - 1) * spaces;
@@ -81,12 +78,9 @@ public class LadderSingleGui extends GUI {
                     if (arena.getAssignedLadderTypes().contains(ladder.getType()) && ladder.isEnabled()) {
                         if (arena.getAssignedLadders().contains(ladder))
                             ladderItem = ArenaSetupUtil.getAssignedLadderItem(ladder);
-                        else
-                            ladderItem = ArenaSetupUtil.getNotAssignedLadderItem(ladder);
-                    } else
-                        ladderItem = ArenaSetupUtil.getDisabledLadderItem(ladder);
-                } else
-                    ladderItem = ArenaSetupUtil.getNonCompatibleLadderItem(ladder);
+                        else ladderItem = ArenaSetupUtil.getNotAssignedLadderItem(ladder);
+                    } else ladderItem = ArenaSetupUtil.getDisabledLadderItem(ladder);
+                } else ladderItem = ArenaSetupUtil.getNonCompatibleLadderItem(ladder);
 
                 int slot = inventory.firstEmpty();
                 if (slot == -1 || slot >= 45) {
@@ -99,34 +93,25 @@ public class LadderSingleGui extends GUI {
             newLadderSlots.put(page, pageSlots);
 
             ItemStack left = page == 1
-                    ? GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-LADDERS-SINGLE.ICONS.BACK-TO").get()
-                    : GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-LADDERS-SINGLE.ICONS.PAGE-LEFT").replace("%page%", String.valueOf(page - 1)).get();
+                    ? GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-LADDERS-SINGLE.ICONS.BACK-TO")
+                            .get()
+                    : GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-LADDERS-SINGLE.ICONS.PAGE-LEFT")
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(45, left);
 
             ItemStack right = PageUtil.isPageValid(ladders.size(), page + 1, spaces)
-                    ? GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-LADDERS-SINGLE.ICONS.PAGE-RIGHT").replace("%page%", String.valueOf(page + 1)).get()
+                    ? GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-LADDERS-SINGLE.ICONS.PAGE-RIGHT")
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : GUIManager.getFILLER_ITEM();
             inventory.setItem(53, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         ladderSlots.clear();
         ladderSlots.putAll(newLadderSlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -145,7 +130,11 @@ public class LadderSingleGui extends GUI {
 
         if (slot == 45) {
             if (page == 1) {
-                ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Ladders_Type).open(player);
+                ArenaGUISetupManager.getInstance()
+                        .getArenaSetupGUIs()
+                        .get(arena)
+                        .get(GUIType.Arena_Ladders_Type)
+                        .open(player);
             } else if (gui.containsKey(page - 1)) {
                 open(player, page - 1);
             }
@@ -154,26 +143,31 @@ public class LadderSingleGui extends GUI {
                 open(player, page + 1);
             }
         } else if (ladderSlots.containsKey(page) && ladderSlots.get(page).containsKey(slot)) {
-            NormalLadder ladder = LadderManager.getInstance().getLadder(ladderSlots.get(page).get(slot));
+            NormalLadder ladder =
+                    LadderManager.getInstance().getLadder(ladderSlots.get(page).get(slot));
             if (ladder != null) {
                 if (arena.getAssignedLadders().contains(ladder)) {
                     if (!arena.isEnabled()) {
                         arena.getAssignedLadders().remove(ladder);
 
                         update();
-                        GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
+                        GUIManager.getInstance()
+                                .searchGUI(GUIType.Arena_Summary)
+                                .update();
                     } else
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER"));
                 } else {
                     if (arena.getAssignedLadderTypes().contains(ladder.getType()) && ladder.isEnabled()) {
                         arena.getAssignedLadders().add(ladder);
 
                         update();
-                        GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
+                        GUIManager.getInstance()
+                                .searchGUI(GUIType.Arena_Summary)
+                                .update();
                     }
                 }
-            } else
-                update();
+            } else update();
         }
     }
 }

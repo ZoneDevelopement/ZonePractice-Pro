@@ -4,7 +4,6 @@ import lombok.Getter;
 
 @Getter
 public enum ConfirmGuiType {
-
     ARENA_DELETE(""),
     LADDER_DELETE(""),
     LADDER_DISABLE(""),
@@ -20,5 +19,4 @@ public enum ConfirmGuiType {
     ConfirmGuiType(String description) {
         this.description = description;
     }
-
 }

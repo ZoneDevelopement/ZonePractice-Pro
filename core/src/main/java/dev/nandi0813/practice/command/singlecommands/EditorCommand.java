@@ -33,5 +33,4 @@ public class EditorCommand implements CommandExecutor {
 
         return true;
     }
-
 }

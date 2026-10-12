@@ -25,6 +25,7 @@ public class RoundStartRunnable extends BukkitRunnable {
 
     @Getter
     private int seconds;
+
     @Getter
     private boolean running = false;
 
@@ -36,8 +37,7 @@ public class RoundStartRunnable extends BukkitRunnable {
 
         if (this.round.getRoundNumber() == 1 || ladder.isMultiRoundStartCountdown())
             this.seconds = ladder.getStartCountdown();
-        else
-            this.seconds = 0;
+        else this.seconds = 0;
     }
 
     @Override
@@ -55,41 +55,42 @@ public class RoundStartRunnable extends BukkitRunnable {
             if (match.getLadder().isCountdownTitles()) {
                 TitleUtil.sendTitleToAll(
                         match.getPeople(),
-                        Common.deserializeMiniMessage(
-                                LanguageManager.getString("MATCH.START-TITLES.FIGHT")
-                        ),
+                        Common.deserializeMiniMessage(LanguageManager.getString("MATCH.START-TITLES.FIGHT")),
                         100,
                         1000,
-                        200
-                );
+                        200);
             }
 
             if (this.round.getRoundNumber() == 1) {
-                message = StringUtil.replaceSecondString(LanguageManager.getString(path + ".START.MATCH-STARTED"), seconds);
+                message = StringUtil.replaceSecondString(
+                        LanguageManager.getString(path + ".START.MATCH-STARTED"), seconds);
                 this.match.setStatus(MatchStatus.LIVE);
                 SpectatorManager.getInstance().getSpectatorMenuGui().update();
             } else
-                message = StringUtil.replaceSecondString(LanguageManager.getString(path + ".START.ROUND-STARTED"), seconds);
+                message = StringUtil.replaceSecondString(
+                        LanguageManager.getString(path + ".START.ROUND-STARTED"), seconds);
 
             SoundManager.getInstance().getSound(SoundType.MATCH_STARTED).play(match.getPeople());
         } else {
             // Show countdown number as title
-            if (match.getLadder().isCountdownTitles() && this.seconds <= ConfigManager.getInt("MATCH-SETTINGS.TITLE.START-COUNTDOWN-FROM", 3) && this.seconds > 0) {
+            if (match.getLadder().isCountdownTitles()
+                    && this.seconds <= ConfigManager.getInt("MATCH-SETTINGS.TITLE.START-COUNTDOWN-FROM", 3)
+                    && this.seconds > 0) {
                 TitleUtil.sendTitleToAll(
                         match.getPeople(),
-                        Common.deserializeMiniMessage(
-                                LanguageManager.getString("MATCH.START-TITLES.COUNTDOWN").replace("%remaining%", String.valueOf(seconds))
-                        ),
+                        Common.deserializeMiniMessage(LanguageManager.getString("MATCH.START-TITLES.COUNTDOWN")
+                                .replace("%remaining%", String.valueOf(seconds))),
                         100,
                         800,
-                        100
-                );
+                        100);
             }
 
             if (round.getRoundNumber() == 1)
-                message = StringUtil.replaceSecondString(LanguageManager.getString(path + ".START.MATCH-STARTING"), seconds);
+                message = StringUtil.replaceSecondString(
+                        LanguageManager.getString(path + ".START.MATCH-STARTING"), seconds);
             else
-                message = StringUtil.replaceSecondString(LanguageManager.getString(path + ".START.ROUND-STARTING"), seconds);
+                message = StringUtil.replaceSecondString(
+                        LanguageManager.getString(path + ".START.ROUND-STARTING"), seconds);
 
             this.seconds--;
 
@@ -119,5 +120,3 @@ public class RoundStartRunnable extends BukkitRunnable {
         running = false;
     }
 }
-
-

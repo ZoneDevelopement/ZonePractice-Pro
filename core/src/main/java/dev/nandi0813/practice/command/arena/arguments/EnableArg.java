@@ -5,11 +5,10 @@ import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class EnableArg {
 
@@ -22,23 +21,35 @@ public final class EnableArg {
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.COMMAND-HELP").replace("%label%", label));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.COMMAND-HELP")
+                            .replace("%label%", label));
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.NOT-EXISTS").replace("%arena%", args[1]));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.NOT-EXISTS")
+                            .replace("%arena%", args[1]));
             return;
         }
 
         if (arena.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.ALREADY-ENABLED").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.ALREADY-ENABLED")
+                            .replace("%arena%", arena.getName()));
             return;
         }
 
         if (ArenaUtil.changeStatus(player, arena)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.ARENA-ENABLED").replace("%arena%", arena.getName()));
+            Common.sendMMMessage(
+                    player,
+                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.ARENA-ENABLED")
+                            .replace("%arena%", arena.getName()));
         }
     }
 
@@ -48,8 +59,7 @@ public final class EnableArg {
 
         if (args.length == 2) {
             for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) {
-                if (!arena.isEnabled())
-                    arguments.add(arena.getName());
+                if (!arena.isEnabled()) arguments.add(arena.getName());
             }
 
             return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
@@ -57,5 +67,4 @@ public final class EnableArg {
 
         return arguments;
     }
-
 }

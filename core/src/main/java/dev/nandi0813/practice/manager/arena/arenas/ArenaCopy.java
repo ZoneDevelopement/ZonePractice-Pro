@@ -43,5 +43,4 @@ public class ArenaCopy extends NormalArena {
         }
         return -1;
     }
-
 }

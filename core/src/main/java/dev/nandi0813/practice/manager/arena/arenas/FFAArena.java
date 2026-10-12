@@ -12,12 +12,11 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
-import lombok.Getter;
-import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
+import lombok.Getter;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 @Getter
 public class FFAArena extends DisplayArena {
@@ -60,8 +59,7 @@ public class FFAArena extends DisplayArena {
         config.set("type", this.type.toString());
         config.set("enabled", this.enabled);
 
-        if (this.getIcon() != null)
-            config.set("icon", this.getIcon());
+        if (this.getIcon() != null) config.set("icon", this.getIcon());
 
         config.set("build", this.build);
         config.set("reKitAfterKill", this.reKitAfterKill);
@@ -82,46 +80,35 @@ public class FFAArena extends DisplayArena {
     public void getData() {
         YamlConfiguration config = arenaFile.getConfig();
 
-        if (config.isItemStack("icon"))
-            this.setIcon(config.getItemStack("icon"));
+        if (config.isItemStack("icon")) this.setIcon(config.getItemStack("icon"));
 
-        if (config.isBoolean("build"))
-            this.setBuild(config.getBoolean("build"));
+        if (config.isBoolean("build")) this.setBuild(config.getBoolean("build"));
 
-        if (config.isBoolean("reKitAfterKill"))
-            this.setReKitAfterKill(config.getBoolean("reKitAfterKill"));
+        if (config.isBoolean("reKitAfterKill")) this.setReKitAfterKill(config.getBoolean("reKitAfterKill"));
 
-        if (config.isBoolean("lobbyAfterDeath"))
-            this.setLobbyAfterDeath(config.getBoolean("lobbyAfterDeath"));
+        if (config.isBoolean("lobbyAfterDeath")) this.setLobbyAfterDeath(config.getBoolean("lobbyAfterDeath"));
 
-        if (config.isBoolean("healthResetOnKill"))
-            this.setHealthResetOnKill(config.getBoolean("healthResetOnKill"));
+        if (config.isBoolean("healthResetOnKill")) this.setHealthResetOnKill(config.getBoolean("healthResetOnKill"));
 
-        if (config.isBoolean("healthBelowName"))
-            this.setHealthBelowName(config.getBoolean("healthBelowName"));
+        if (config.isBoolean("healthBelowName")) this.setHealthBelowName(config.getBoolean("healthBelowName"));
 
-        if (config.isBoolean("mapBlowable"))
-            this.setMapBlowable(config.getBoolean("mapBlowable"));
+        if (config.isBoolean("mapBlowable")) this.setMapBlowable(config.getBoolean("mapBlowable"));
 
-        if (config.isBoolean("allowDropItems"))
-            this.setAllowDropItems(config.getBoolean("allowDropItems"));
+        if (config.isBoolean("allowDropItems")) this.setAllowDropItems(config.getBoolean("allowDropItems"));
 
         if (config.isList("ladders")) {
             for (String ladderName : config.getStringList("ladders")) {
                 NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
 
-                if (ladder != null && ladder.isEnabled())
-                    assignedLadders.add(ladder);
+                if (ladder != null && ladder.isEnabled()) assignedLadders.add(ladder);
             }
         }
 
         super.getBasicData(config, "");
 
-        if (config.isBoolean("enabled"))
-            this.setEnabled(config.getBoolean("enabled"));
+        if (config.isBoolean("enabled")) this.setEnabled(config.getBoolean("enabled"));
 
-        if (this.isEnabled() && !this.isReadyToEnable())
-            this.setEnabled(false);
+        if (this.isEnabled() && !this.isReadyToEnable()) this.setEnabled(false);
     }
 
     @Override
@@ -134,10 +121,12 @@ public class FFAArena extends DisplayArena {
         Set<NormalLadder> list = new HashSet<>();
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
-            if (this.build && ladder.getType().equals(LadderType.BUILD) && ladder.getLadderKnockback().isDefault())
-                list.add(ladder);
-            else if (!this.build && ladder.getType().equals(LadderType.BASIC) && ladder.getLadderKnockback().isDefault())
-                list.add(ladder);
+            if (this.build
+                    && ladder.getType().equals(LadderType.BUILD)
+                    && ladder.getLadderKnockback().isDefault()) list.add(ladder);
+            else if (!this.build
+                    && ladder.getType().equals(LadderType.BASIC)
+                    && ladder.getLadderKnockback().isDefault()) list.add(ladder);
         }
 
         return list;
@@ -207,10 +196,12 @@ public class FFAArena extends DisplayArena {
         Set<NormalLadder> assignableLadders = this.getAssignableLadders();
         this.assignedLadders.removeIf(ladder -> !assignableLadders.contains(ladder));
 
-        GUI ladderGUI = ArenaGUISetupManager.getInstance().getArenaSetupGUIs().getOrDefault(this, new HashMap<>()).get(GUIType.Arena_Ladders_Single);
+        GUI ladderGUI = ArenaGUISetupManager.getInstance()
+                .getArenaSetupGUIs()
+                .getOrDefault(this, new HashMap<>())
+                .get(GUIType.Arena_Ladders_Single);
         if (ladderGUI != null) {
             ladderGUI.update();
         }
     }
-
 }

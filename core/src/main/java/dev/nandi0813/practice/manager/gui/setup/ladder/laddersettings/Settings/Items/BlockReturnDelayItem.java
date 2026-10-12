@@ -42,6 +42,4 @@ public class BlockReturnDelayItem extends SettingItem {
 
         build(true);
     }
-
 }
-

@@ -1,13 +1,12 @@
 package dev.nandi0813.practice.command.practice;
 
 import dev.nandi0813.practice.command.practice.arguments.*;
-import org.bukkit.command.*;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.bukkit.command.*;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public class PracticeCommand implements CommandExecutor, TabCompleter {
 
@@ -78,8 +77,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                         HelpArg.run(player, label);
                         break;
                 }
-            } else
-                HelpArg.run(player, label);
+            } else HelpArg.run(player, label);
         } else if (sender instanceof ConsoleCommandSender) {
             if (args.length > 0) {
                 switch (args[0]) {
@@ -108,8 +106,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                         HelpArg.run(label);
                         break;
                 }
-            } else
-                HelpArg.run(label);
+            } else HelpArg.run(label);
         }
 
         return true;
@@ -122,34 +119,24 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player player)) return arguments;
 
         if (args.length == 1) {
-            if (player.hasPermission("zpp.practice.arenas"))
-                arguments.add("arenas");
-            if (player.hasPermission("zpp.practice.lobby"))
-                arguments.add("lobby");
-            if (player.hasPermission("zpp.practice.rename"))
-                arguments.add("rename");
-            if (player.hasPermission("zpp.practice.info"))
-                arguments.add("info");
-            if (player.hasPermission("zpp.setup"))
-                arguments.add("goldenhead");
+            if (player.hasPermission("zpp.practice.arenas")) arguments.add("arenas");
+            if (player.hasPermission("zpp.practice.lobby")) arguments.add("lobby");
+            if (player.hasPermission("zpp.practice.rename")) arguments.add("rename");
+            if (player.hasPermission("zpp.practice.info")) arguments.add("info");
+            if (player.hasPermission("zpp.setup")) arguments.add("goldenhead");
             if (player.hasPermission("zpp.practice.elo.default") || player.hasPermission("zpp.practice.elo.specific"))
                 arguments.add("elo");
             if (player.hasPermission("zpp.practice.ranked.default") || player.hasPermission("zpp.practice.ranked.add"))
                 arguments.add("ranked");
-            if (player.hasPermission("zpp.practice.unranked.default") || player.hasPermission("zpp.practice.unranked.add"))
-                arguments.add("unranked");
-            if (player.hasPermission("zpp.practice.exp"))
-                arguments.add("exp");
-            if (player.hasPermission("zpp.practice.reset"))
-                arguments.add("reset");
+            if (player.hasPermission("zpp.practice.unranked.default")
+                    || player.hasPermission("zpp.practice.unranked.add")) arguments.add("unranked");
+            if (player.hasPermission("zpp.practice.exp")) arguments.add("exp");
+            if (player.hasPermission("zpp.practice.reset")) arguments.add("reset");
             if (player.hasPermission("zpp.practice.nametag.set") || player.hasPermission("zpp.practice.nametag.reset"))
                 arguments.add("nametag");
-            if (player.hasPermission("zpp.setup"))
-                arguments.add("teleport");
-            if (player.hasPermission("zpp.setup"))
-                arguments.add("hologram");
-            if (player.hasPermission("zpp.practice.reload"))
-                arguments.add("reload");
+            if (player.hasPermission("zpp.setup")) arguments.add("teleport");
+            if (player.hasPermission("zpp.setup")) arguments.add("hologram");
+            if (player.hasPermission("zpp.practice.reload")) arguments.add("reload");
 
             StringUtil.copyPartialMatches(args[0], arguments, completion);
         } else {
@@ -171,5 +158,4 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

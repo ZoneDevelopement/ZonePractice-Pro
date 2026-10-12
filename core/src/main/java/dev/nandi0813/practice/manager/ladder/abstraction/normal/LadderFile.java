@@ -6,14 +6,14 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.util.LadderFileUtil;
 import dev.nandi0813.practice.util.BasicItem;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemSerializationUtil;
-import org.bukkit.Material;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.Material;
 
 public class LadderFile extends ConfigFile {
 
@@ -52,9 +52,15 @@ public class LadderFile extends ConfigFile {
         config.set("settings.matchtypes", LadderFileUtil.getMatchTypeNames(ladder.getMatchTypes()));
         config.set("settings.knockback", ladder.getLadderKnockback().get());
         config.set("settings.tntfusetime", ladder.getTntFuseTime());
+        config.set("settings.tntautoignite", ladder.isTntAutoIgnite());
+        config.set("settings.pullplayerswithrod", ladder.isPullPlayersWithRod());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
+
+        if (ladder instanceof Creeper creeper) {
+            config.set("settings.creeper-explosion-delay", creeper.getCreeperExplosionDelay());
+        }
         config.set("settings.roundenddelay", ladder.getRoundEndDelay());
         config.set("settings.roundstatustitles", ladder.isRoundStatusTitles());
         config.set("settings.countdowntitles", ladder.isCountdownTitles());
@@ -71,41 +77,38 @@ public class LadderFile extends ConfigFile {
             config.set("settings.temp-build-return-delay", tempBuildReturnDelay.getTempBuildReturnDelaySeconds());
         }
 
-        if (ladder.getIcon() != null)
-            config.set("icon", ladder.getIcon());
-        else
-            config.set("icon", null);
+        if (ladder.getIcon() != null) config.set("icon", ladder.getIcon());
+        else config.set("icon", null);
 
-        if (ladder.getKitData() != null)
-            ladder.getKitData().saveData(config, null);
+        if (ladder.getKitData() != null) ladder.getKitData().saveData(config, null);
 
         if (ladder.isBuild()) {
             List<String> destroyableBlocks = new ArrayList<>();
             for (BasicItem destroyableBlock : ladder.getDestroyableBlocks()) {
                 if (destroyableBlock.getDamage() == 0)
                     destroyableBlocks.add(destroyableBlock.getMaterial().name());
-                else
-                    destroyableBlocks.add(destroyableBlock.getMaterial().name() + "::" + destroyableBlock.getDamage());
+                else destroyableBlocks.add(destroyableBlock.getMaterial().name() + "::" + destroyableBlock.getDamage());
             }
 
-            if (destroyableBlocks.isEmpty())
-                config.set("destroyable-blocks", null);
-            else
-                config.set("destroyable-blocks", destroyableBlocks);
+            if (destroyableBlocks.isEmpty()) config.set("destroyable-blocks", null);
+            else config.set("destroyable-blocks", destroyableBlocks);
         }
 
         if (ladder.getCustomKitExtraItems().get(false) != null)
-            config.set("custom-kit-extra-items.unranked", ItemSerializationUtil.itemStackArrayToBase64(ladder.getCustomKitExtraItems().get(false)));
-        else
-            config.set("custom-kit-extra-items.unranked", null);
+            config.set(
+                    "custom-kit-extra-items.unranked",
+                    ItemSerializationUtil.itemStackArrayToBase64(
+                            ladder.getCustomKitExtraItems().get(false)));
+        else config.set("custom-kit-extra-items.unranked", null);
 
         if (ladder.getCustomKitExtraItems().get(true) != null)
-            config.set("custom-kit-extra-items.ranked", ItemSerializationUtil.itemStackArrayToBase64(ladder.getCustomKitExtraItems().get(true)));
-        else
-            config.set("custom-kit-extra-items.ranked", null);
+            config.set(
+                    "custom-kit-extra-items.ranked",
+                    ItemSerializationUtil.itemStackArrayToBase64(
+                            ladder.getCustomKitExtraItems().get(true)));
+        else config.set("custom-kit-extra-items.ranked", null);
 
-        if (ladder instanceof CustomConfig)
-            ((CustomConfig) ladder).setCustomConfig(config);
+        if (ladder instanceof CustomConfig) ((CustomConfig) ladder).setCustomConfig(config);
 
         saveFile();
     }
@@ -125,7 +128,10 @@ public class LadderFile extends ConfigFile {
         }
 
         if (config.isBoolean("settings.ranked")) {
-            ladder.setWeightClass(config.getBoolean("settings.ranked") ? WeightClassType.UNRANKED_AND_RANKED : WeightClassType.UNRANKED);
+            ladder.setWeightClass(
+                    config.getBoolean("settings.ranked")
+                            ? WeightClassType.UNRANKED_AND_RANKED
+                            : WeightClassType.UNRANKED);
         }
 
         if (config.isString("settings.weightClass")) {
@@ -164,18 +170,15 @@ public class LadderFile extends ConfigFile {
             int roundEndDelay = config.getInt("settings.roundenddelay");
             if (roundEndDelay < 0 || roundEndDelay > 30) roundEndDelay = 3;
             ladder.setRoundEndDelay(roundEndDelay);
-        } else
-            ladder.setRoundEndDelay(3);
+        } else ladder.setRoundEndDelay(3);
 
         if (config.isBoolean("settings.roundstatustitles")) {
             ladder.setRoundStatusTitles(config.getBoolean("settings.roundstatustitles"));
-        } else
-            ladder.setRoundStatusTitles(true);
+        } else ladder.setRoundStatusTitles(true);
 
         if (config.isBoolean("settings.countdowntitles")) {
             ladder.setCountdownTitles(config.getBoolean("settings.countdowntitles"));
-        } else
-            ladder.setCountdownTitles(true);
+        } else ladder.setCountdownTitles(true);
 
         if (config.isInt("settings.hitdelay")) {
             int hitDelay = config.getInt("settings.hitdelay");
@@ -186,15 +189,13 @@ public class LadderFile extends ConfigFile {
             double hitDelay = config.getDouble("settings.hitdelay");
             if (hitDelay < 0 || hitDelay > 3.0) hitDelay = 1.0;
             ladder.setAttackCooldownModifier(hitDelay);
-        } else
-            ladder.setAttackCooldownModifier(1.0);
+        } else ladder.setAttackCooldownModifier(1.0);
 
         if (config.isInt("settings.rounds")) {
             int rounds = config.getInt("settings.rounds");
             if (rounds < 1 || rounds > 5) rounds = 1;
             ladder.setRounds(rounds);
-        } else
-            ladder.setRounds(1);
+        } else ladder.setRounds(1);
 
         if (config.isInt("settings.hearts")) {
             ladder.setHearts(config.getInt("settings.hearts"));
@@ -204,8 +205,7 @@ public class LadderFile extends ConfigFile {
 
         if (config.isInt("settings.maxduration")) {
             ladder.setMaxDuration(config.getInt("settings.maxduration"));
-        } else
-            ladder.setMaxDuration(600);
+        } else ladder.setMaxDuration(600);
 
         Number epCooldown = getNumeric("settings.epcooldown");
         if (epCooldown != null) {
@@ -234,23 +234,28 @@ public class LadderFile extends ConfigFile {
             int startCountdown = config.getInt("settings.startcountdown");
             if (startCountdown < 2 || startCountdown > 5) startCountdown = 3;
             ladder.setStartCountdown(startCountdown);
-        } else
-            ladder.setStartCountdown(3);
+        } else ladder.setStartCountdown(3);
 
         if (config.isInt("settings.tntfusetime")) {
             int tntFuseTime = config.getInt("settings.tntfusetime");
             if (tntFuseTime < 1 || tntFuseTime > 10) tntFuseTime = 4;
             ladder.setTntFuseTime(tntFuseTime);
-        } else
-            ladder.setTntFuseTime(4);
+        } else ladder.setTntFuseTime(4);
+
+        ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", false));
+        ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
+
+        if (ladder instanceof Creeper creeper) {
+            double delay = config.getDouble("settings.creeper-explosion-delay", 2.0);
+            creeper.setCreeperExplosionDelay(Math.clamp(delay, 0.5, 10.0));
+        }
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
             if (config.isInt("settings.respawntime")) {
                 int respawnTime = config.getInt("settings.respawntime");
                 if (respawnTime < 0 || respawnTime > 10) respawnTime = 3;
                 respawnableLadder.setRespawnTime(respawnTime);
-            } else
-                respawnableLadder.setRespawnTime(3);
+            } else respawnableLadder.setRespawnTime(3);
         }
 
         if (ladder instanceof BlockReturnDelay blockReturnDelay) {
@@ -306,7 +311,8 @@ public class LadderFile extends ConfigFile {
                 try {
                     if (destroyableBlock.contains("::")) {
                         String[] s2 = destroyableBlock.split("::");
-                        ladder.getDestroyableBlocks().add(new BasicItem(Material.valueOf(s2[0]), Short.parseShort(s2[1])));
+                        ladder.getDestroyableBlocks()
+                                .add(new BasicItem(Material.valueOf(s2[0]), Short.parseShort(s2[1])));
                     } else {
                         ladder.getDestroyableBlocks().add(new BasicItem(Material.valueOf(destroyableBlock), (short) 0));
                     }
@@ -316,23 +322,27 @@ public class LadderFile extends ConfigFile {
             }
         }
 
-        if (config.isItemStack("icon"))
-            ladder.setIcon(config.getItemStack("icon"));
+        if (config.isItemStack("icon")) ladder.setIcon(config.getItemStack("icon"));
         if (config.isString("custom-kit-extra-items.unranked"))
-            ladder.getCustomKitExtraItems().put(false, ItemSerializationUtil.itemStackArrayFromBase64(config.getString("custom-kit-extra-items.unranked")));
+            ladder.getCustomKitExtraItems()
+                    .put(
+                            false,
+                            ItemSerializationUtil.itemStackArrayFromBase64(
+                                    config.getString("custom-kit-extra-items.unranked")));
         if (config.isString("custom-kit-extra-items.ranked"))
-            ladder.getCustomKitExtraItems().put(true, ItemSerializationUtil.itemStackArrayFromBase64(config.getString("custom-kit-extra-items.ranked")));
+            ladder.getCustomKitExtraItems()
+                    .put(
+                            true,
+                            ItemSerializationUtil.itemStackArrayFromBase64(
+                                    config.getString("custom-kit-extra-items.ranked")));
 
-        if (ladder instanceof CustomConfig)
-            ((CustomConfig) ladder).getCustomConfig(config);
+        if (ladder instanceof CustomConfig) ((CustomConfig) ladder).getCustomConfig(config);
 
-        if (ladder.isEnabled() && !ladder.isReadyToEnable())
-            ladder.setEnabled(false);
+        if (ladder.isEnabled() && !ladder.isReadyToEnable()) ladder.setEnabled(false);
     }
 
     private Number getNumeric(String path) {
         Object value = config.get(path);
         return value instanceof Number ? (Number) value : null;
     }
-
 }

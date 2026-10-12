@@ -21,6 +21,7 @@ import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
+import java.util.*;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.apache.commons.lang3.StringUtils;
@@ -36,21 +37,24 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-
 public class CustomLadderEditorGui extends GUI {
 
     @Getter
-    private static final ItemStack fillerItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.FILLER-ITEM").get();
+    private static final ItemStack fillerItem =
+            GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.FILLER-ITEM").get();
 
     @Getter
     private final Profile profile;
+
     @Getter
     private final NormalLadder ladder;
+
     @Getter
     private final int kit;
+
     @Getter
     private final boolean ranked;
+
     @Getter
     private final GUI backTo;
 
@@ -66,25 +70,38 @@ public class CustomLadderEditorGui extends GUI {
         this.ranked = ranked;
         this.backTo = backTo;
 
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.KIT-EDITOR.TITLE")
-                        .replace("%kit%", String.valueOf(kit))
-                        .replace("%weightClass%", (ranked ? WeightClass.RANKED.getName() : WeightClass.UNRANKED.getName()))
-                        .replace("%ladder%", ladder.getDisplayName())
-                        .replace("%ladderOriginal%", ladder.getName())
-                , 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.KIT-EDITOR.KIT-EDITOR.TITLE")
+                                .replace("%kit%", String.valueOf(kit))
+                                .replace(
+                                        "%weightClass%",
+                                        (ranked ? WeightClass.RANKED.getName() : WeightClass.UNRANKED.getName()))
+                                .replace("%ladder%", ladder.getDisplayName())
+                                .replace("%ladderOriginal%", ladder.getName()),
+                        6));
 
         if (ranked) {
-            customKit = profile.getRankedCustomKits().get(ladder).computeIfAbsent(kit, k -> new CustomKit(
-                    null,
-                    ladder.getKitData().getStorage(),
-                    ladder.getKitData().getArmor(),
-                    ladder.getKitData().getExtra()));
+            customKit = profile.getRankedCustomKits()
+                    .get(ladder)
+                    .computeIfAbsent(
+                            kit,
+                            k -> new CustomKit(
+                                    null,
+                                    ladder.getKitData().getStorage(),
+                                    ladder.getKitData().getArmor(),
+                                    ladder.getKitData().getExtra()));
         } else {
-            customKit = profile.getUnrankedCustomKits().get(ladder).computeIfAbsent(kit, k -> new CustomKit(
-                    null,
-                    ladder.getKitData().getStorage(),
-                    ladder.getKitData().getArmor(),
-                    ladder.getKitData().getExtra()));
+            customKit = profile.getUnrankedCustomKits()
+                    .get(ladder)
+                    .computeIfAbsent(
+                            kit,
+                            k -> new CustomKit(
+                                    null,
+                                    ladder.getKitData().getStorage(),
+                                    ladder.getKitData().getArmor(),
+                                    ladder.getKitData().getExtra()));
         }
 
         this.build();
@@ -108,12 +125,17 @@ public class CustomLadderEditorGui extends GUI {
                 .get();
         inventory.setItem(0, infoItem);
 
-        inventory.setItem(6, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.SAVE").get());
-        inventory.setItem(7, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.LOAD-DEFAULT").get());
-        inventory.setItem(8, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.CANCEL").get());
+        inventory.setItem(
+                6, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.SAVE").get());
+        inventory.setItem(
+                7,
+                GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.LOAD-DEFAULT")
+                        .get());
+        inventory.setItem(
+                8, GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.CANCEL").get());
 
         // Frame
-        for (int i : new int[]{1, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 28, 37, 46}) {
+        for (int i : new int[] {1, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 28, 37, 46}) {
             inventory.setItem(i, GUIManager.getFILLER_ITEM());
         }
 
@@ -128,7 +150,8 @@ public class CustomLadderEditorGui extends GUI {
 
         if (ladder.getCustomKitExtraItems().get(ranked) != null) {
             for (ItemStack item : ladder.getCustomKitExtraItems().get(ranked)) {
-                inventory.setItem(inventory.firstEmpty(), Objects.requireNonNullElseGet(item, GUIManager::getDUMMY_ITEM));
+                inventory.setItem(
+                        inventory.firstEmpty(), Objects.requireNonNullElseGet(item, GUIManager::getDUMMY_ITEM));
             }
         }
 
@@ -142,16 +165,24 @@ public class CustomLadderEditorGui extends GUI {
         }
 
         if (customKitArmor != null) {
-            if (customKitArmor.length > 0 && customKitArmor[0] != null && !customKitArmor[0].getType().equals(Material.AIR)) inventory.setItem(45, customKitArmor[0]);
+            if (customKitArmor.length > 0
+                    && customKitArmor[0] != null
+                    && !customKitArmor[0].getType().equals(Material.AIR)) inventory.setItem(45, customKitArmor[0]);
             else inventory.setItem(45, null);
 
-            if (customKitArmor.length > 1 && customKitArmor[1] != null && !customKitArmor[1].getType().equals(Material.AIR)) inventory.setItem(36, customKitArmor[1]);
+            if (customKitArmor.length > 1
+                    && customKitArmor[1] != null
+                    && !customKitArmor[1].getType().equals(Material.AIR)) inventory.setItem(36, customKitArmor[1]);
             else inventory.setItem(36, null);
 
-            if (customKitArmor.length > 2 && customKitArmor[2] != null && !customKitArmor[2].getType().equals(Material.AIR)) inventory.setItem(27, customKitArmor[2]);
+            if (customKitArmor.length > 2
+                    && customKitArmor[2] != null
+                    && !customKitArmor[2].getType().equals(Material.AIR)) inventory.setItem(27, customKitArmor[2]);
             else inventory.setItem(27, null);
 
-            if (customKitArmor.length > 3 && customKitArmor[3] != null && !customKitArmor[3].getType().equals(Material.AIR)) inventory.setItem(18, customKitArmor[3]);
+            if (customKitArmor.length > 3
+                    && customKitArmor[3] != null
+                    && !customKitArmor[3].getType().equals(Material.AIR)) inventory.setItem(18, customKitArmor[3]);
             else inventory.setItem(18, null);
         }
 
@@ -185,7 +216,9 @@ public class CustomLadderEditorGui extends GUI {
             return;
         }
 
-        if (inventory.getSize() > slot && !action.equals(InventoryAction.DROP_ONE_CURSOR) && !action.equals(InventoryAction.DROP_ALL_CURSOR)) {
+        if (inventory.getSize() > slot
+                && !action.equals(InventoryAction.DROP_ONE_CURSOR)
+                && !action.equals(InventoryAction.DROP_ALL_CURSOR)) {
             e.setCancelled(true);
         }
 
@@ -227,20 +260,32 @@ public class CustomLadderEditorGui extends GUI {
             inventory.setItem(18, getDefaultArmorItem(defaultArmor, 3));
 
             ItemStack[] defaultExtra = ladder.getKitData().getExtra();
-            inventory.setItem(14, (defaultExtra != null && defaultExtra.length > 0 && defaultExtra[0] != null) ? defaultExtra[0].clone() : null);
+            inventory.setItem(
+                    14,
+                    (defaultExtra != null && defaultExtra.length > 0 && defaultExtra[0] != null)
+                            ? defaultExtra[0].clone()
+                            : null);
             player.updateInventory();
         } else if (slot == 2) {
             if (!ladder.getWeightClass().equals(WeightClassType.UNRANKED_AND_RANKED)) return;
 
             if (PlayerCooldown.isActive(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE)) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.KIT-EDITOR.KIT-EDITOR.WEIGHT-CLASS-CHANGE-COOLDOWN")
-                        .replace("%timeLeft%", String.valueOf(PlayerCooldown.getLeftInDouble(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE))));
+                Common.sendMMMessage(
+                        player,
+                        LanguageManager.getString("LADDER.KIT-EDITOR.KIT-EDITOR.WEIGHT-CLASS-CHANGE-COOLDOWN")
+                                .replace(
+                                        "%timeLeft%",
+                                        String.valueOf(PlayerCooldown.getLeftInDouble(
+                                                player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE))));
                 return;
             }
 
             new CustomLadderEditorGui(profile, ladder, kit, !ranked, backTo).open(player);
             PlayerCooldown.addCooldown(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE, 5);
-        } else if ((20 <= slot && slot <= 26) || (29 <= slot && slot <= 35) || (38 <= slot && slot <= 44) || (47 <= slot && slot <= 53)) {
+        } else if ((20 <= slot && slot <= 26)
+                || (29 <= slot && slot <= 35)
+                || (38 <= slot && slot <= 44)
+                || (47 <= slot && slot <= 53)) {
             if (item != null && !item.getType().equals(Material.AIR) && !item.equals(fillerItem))
                 player.setItemOnCursor(item);
         }
@@ -249,7 +294,8 @@ public class CustomLadderEditorGui extends GUI {
     @Override
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
-        CustomLadderEditorGui customLadderEditorGui = (CustomLadderEditorGui) GUIManager.getInstance().getOpenGUI().get(player);
+        CustomLadderEditorGui customLadderEditorGui =
+                (CustomLadderEditorGui) GUIManager.getInstance().getOpenGUI().get(player);
         Profile targetProfile = customLadderEditorGui.getProfile();
         NormalLadder ladder = customLadderEditorGui.getLadder();
 
@@ -265,32 +311,57 @@ public class CustomLadderEditorGui extends GUI {
             ItemStack chestplate = guiInventory.getItem(27);
             ItemStack helmet = guiInventory.getItem(18);
 
-            if (boots != null && (boots.getType().equals(Material.AIR) || boots.equals(GUIManager.getDUMMY_ITEM()) || boots.equals(fillerItem))) boots = null;
-            if (leggings != null && (leggings.getType().equals(Material.AIR) || leggings.equals(GUIManager.getDUMMY_ITEM()) || leggings.equals(fillerItem))) leggings = null;
-            if (chestplate != null && (chestplate.getType().equals(Material.AIR) || chestplate.equals(GUIManager.getDUMMY_ITEM()) || chestplate.equals(fillerItem))) chestplate = null;
-            if (helmet != null && (helmet.getType().equals(Material.AIR) || helmet.equals(GUIManager.getDUMMY_ITEM()) || helmet.equals(fillerItem))) helmet = null;
+            if (boots != null
+                    && (boots.getType().equals(Material.AIR)
+                            || boots.equals(GUIManager.getDUMMY_ITEM())
+                            || boots.equals(fillerItem))) boots = null;
+            if (leggings != null
+                    && (leggings.getType().equals(Material.AIR)
+                            || leggings.equals(GUIManager.getDUMMY_ITEM())
+                            || leggings.equals(fillerItem))) leggings = null;
+            if (chestplate != null
+                    && (chestplate.getType().equals(Material.AIR)
+                            || chestplate.equals(GUIManager.getDUMMY_ITEM())
+                            || chestplate.equals(fillerItem))) chestplate = null;
+            if (helmet != null
+                    && (helmet.getType().equals(Material.AIR)
+                            || helmet.equals(GUIManager.getDUMMY_ITEM())
+                            || helmet.equals(fillerItem))) helmet = null;
 
-            customKit.setArmor(new ItemStack[]{boots, leggings, chestplate, helmet});
+            customKit.setArmor(new ItemStack[] {boots, leggings, chestplate, helmet});
 
             // Save offhand/extra item from GUI slot 14
             ItemStack extraItem = guiInventory.getItem(14);
-            if (extraItem != null && (extraItem.getType().equals(Material.AIR) || extraItem.equals(GUIManager.getDUMMY_ITEM()) || extraItem.equals(fillerItem))) {
+            if (extraItem != null
+                    && (extraItem.getType().equals(Material.AIR)
+                            || extraItem.equals(GUIManager.getDUMMY_ITEM())
+                            || extraItem.equals(fillerItem))) {
                 extraItem = null;
             }
-            customKit.setExtra(new ItemStack[]{extraItem});
+            customKit.setExtra(new ItemStack[] {extraItem});
         }
 
         PlayerUtil.clearInventory(player);
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-        {
-            if (targetProfile.getStatus().equals(ProfileStatus.EDITOR)) {
-                if (GUIManager.getInstance().getOpenGUI().containsKey(player) && ((GUIManager.getInstance().getOpenGUI().get(player) instanceof CustomLadderEditorGui) || (GUIManager.getInstance().getOpenGUI().get(player) instanceof CustomLadderSumGui)))
-                    return;
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (targetProfile.getStatus().equals(ProfileStatus.EDITOR)) {
+                                if (GUIManager.getInstance().getOpenGUI().containsKey(player)
+                                        && ((GUIManager.getInstance()
+                                                                .getOpenGUI()
+                                                                .get(player)
+                                                        instanceof CustomLadderEditorGui)
+                                                || (GUIManager.getInstance()
+                                                                .getOpenGUI()
+                                                                .get(player)
+                                                        instanceof CustomLadderSumGui))) return;
 
-                InventoryManager.getInstance().setLobbyInventory(player, false);
-            }
-        }, 3L);
+                                InventoryManager.getInstance().setLobbyInventory(player, false);
+                            }
+                        },
+                        3L);
     }
 
     @Override
@@ -308,8 +379,7 @@ public class CustomLadderEditorGui extends GUI {
 
         if (kits.containsKey(kit))
             player.getInventory().setContents(kits.get(kit).getInventory());
-        else
-            player.getInventory().setContents(ladder.getKitData().getStorage());
+        else player.getInventory().setContents(ladder.getKitData().getStorage());
     }
 
     private @Nullable ItemStack getRankedItem() {
@@ -318,9 +388,13 @@ public class CustomLadderEditorGui extends GUI {
                 return GUIManager.getFILLER_ITEM();
             case UNRANKED_AND_RANKED:
                 if (this.ranked)
-                    return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.SWITCH-TO-UNRANKED").replace("%weightClass%", WeightClass.UNRANKED.getName()).get();
+                    return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.SWITCH-TO-UNRANKED")
+                            .replace("%weightClass%", WeightClass.UNRANKED.getName())
+                            .get();
                 else
-                    return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.SWITCH-TO-RANKED").replace("%weightClass%", WeightClass.RANKED.getName()).get();
+                    return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.SWITCH-TO-RANKED")
+                            .replace("%weightClass%", WeightClass.RANKED.getName())
+                            .get();
         }
         return GUIManager.getFILLER_ITEM();
     }
@@ -330,18 +404,28 @@ public class CustomLadderEditorGui extends GUI {
             List<String> effects = new ArrayList<>();
             for (PotionEffect potionEffect : ladder.getKitData().getEffects()) {
                 effects.add(GUIFile.getString("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.HAS-EFFECT.FORMAT")
-                        .replace("%name%", StringUtils.capitalize(potionEffect.getType().getKey().getKey().replace("_", " ").toLowerCase()))
+                        .replace(
+                                "%name%",
+                                StringUtils.capitalize(potionEffect
+                                        .getType()
+                                        .getKey()
+                                        .getKey()
+                                        .replace("_", " ")
+                                        .toLowerCase()))
                         .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace("%time%", StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L))
-                );
+                        .replace(
+                                "%time%",
+                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
             }
 
-            ItemStack effectItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.HAS-EFFECT.ICON").get();
+            ItemStack effectItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.HAS-EFFECT.ICON")
+                    .get();
             ItemMeta effectItemMeta = effectItem.getItemMeta();
             ItemCreateUtil.hideItemFlags(effectItemMeta);
 
             List<String> lore = new ArrayList<>();
-            for (Component lineComponent : Objects.requireNonNull(effectItem.getItemMeta().lore())) {
+            for (Component lineComponent :
+                    Objects.requireNonNull(effectItem.getItemMeta().lore())) {
                 String line = Common.serializeComponentToLegacyString(lineComponent);
                 if (line.contains("%effects%")) lore.addAll(effects);
                 else lore.add(line);
@@ -350,7 +434,8 @@ public class CustomLadderEditorGui extends GUI {
             effectItem.setItemMeta(effectItemMeta);
             return effectItem;
         } else {
-            return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.NO-EFFECT").get();
+            return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.NO-EFFECT")
+                    .get();
         }
     }
 
@@ -366,5 +451,4 @@ public class CustomLadderEditorGui extends GUI {
 
         return item.clone();
     }
-
 }

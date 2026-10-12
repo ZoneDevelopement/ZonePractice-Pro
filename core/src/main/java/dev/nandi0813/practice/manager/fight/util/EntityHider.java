@@ -8,6 +8,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.nandi0813.practice.ZonePractice;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -18,8 +19,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
-
-import java.util.Map;
 
 public class EntityHider implements Listener {
 
@@ -82,10 +81,8 @@ public class EntityHider implements Listener {
      */
     // Helper method
     protected boolean setMembership(Player observer, int entityID, boolean member) {
-        if (member)
-            return observerEntityMap.put(observer.getEntityId(), entityID, true) != null;
-        else
-            return observerEntityMap.remove(observer.getEntityId(), entityID) != null;
+        if (member) return observerEntityMap.put(observer.getEntityId(), entityID, true) != null;
+        else return observerEntityMap.remove(observer.getEntityId(), entityID) != null;
     }
 
     /**
@@ -153,13 +150,17 @@ public class EntityHider implements Listener {
             public void onPlayerQuit(PlayerQuitEvent e) {
                 Player player = e.getPlayer();
 
-                Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-                    if (Bukkit.getPlayer(player.getUniqueId()) != null) {
-                        return;
-                    }
+                Bukkit.getScheduler()
+                        .runTaskLater(
+                                ZonePractice.getInstance(),
+                                () -> {
+                                    if (Bukkit.getPlayer(player.getUniqueId()) != null) {
+                                        return;
+                                    }
 
-                    removePlayer(player);
-                }, 1L);
+                                    removePlayer(player);
+                                },
+                                1L);
             }
         };
     }
@@ -202,8 +203,7 @@ public class EntityHider implements Listener {
         boolean hiddenBefore = !setVisibility(observer, entity.getEntityId(), true);
 
         // Resend packets
-        if (hiddenBefore)
-            observer.showEntity(plugin, entity);
+        if (hiddenBefore) observer.showEntity(plugin, entity);
     }
 
     /**
@@ -216,8 +216,7 @@ public class EntityHider implements Listener {
         validate(observer, entity);
         boolean visibleBefore = setVisibility(observer, entity.getEntityId(), false);
 
-        if (visibleBefore)
-            observer.hideEntity(plugin, entity);
+        if (visibleBefore) observer.hideEntity(plugin, entity);
     }
 
     /**
@@ -243,5 +242,4 @@ public class EntityHider implements Listener {
         Preconditions.checkNotNull(observer, "observer cannot be NULL.");
         Preconditions.checkNotNull(entity, "entity cannot be NULL.");
     }
-
 }

@@ -9,7 +9,9 @@ import org.bukkit.entity.Player;
 public class MatchQueueLeaveInvItem extends InvItem {
 
     public MatchQueueLeaveInvItem() {
-        super(getItemStack("QUEUE.MATCH.NORMAL.LEAVE-MATCH-QUEUE.ITEM"), getInt("QUEUE.MATCH.NORMAL.LEAVE-MATCH-QUEUE.SLOT"));
+        super(
+                getItemStack("QUEUE.MATCH.NORMAL.LEAVE-MATCH-QUEUE.ITEM"),
+                getInt("QUEUE.MATCH.NORMAL.LEAVE-MATCH-QUEUE.SLOT"));
     }
 
     @Override
@@ -26,5 +28,4 @@ public class MatchQueueLeaveInvItem extends InvItem {
 
         CustomKitQueueManager.getInstance().cancelHostedQueue(player, true, true);
     }
-
 }

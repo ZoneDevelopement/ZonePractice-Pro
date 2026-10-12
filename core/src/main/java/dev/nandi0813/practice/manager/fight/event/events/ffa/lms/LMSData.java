@@ -3,9 +3,8 @@ package dev.nandi0813.practice.manager.fight.event.events.ffa.lms;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.util.KitData;
-import lombok.Getter;
-
 import java.io.IOException;
+import lombok.Getter;
 
 @Getter
 public class LMSData extends EventData {

@@ -3,16 +3,15 @@ package dev.nandi0813.practice.command.arena;
 import dev.nandi0813.practice.command.arena.arguments.*;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class ArenaCommand implements CommandExecutor, TabCompleter {
 
@@ -59,8 +58,7 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
                     HelpArg.run(player, label);
                     break;
             }
-        } else
-            HelpArg.run(player, label);
+        } else HelpArg.run(player, label);
 
         return true;
     }
@@ -105,5 +103,4 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

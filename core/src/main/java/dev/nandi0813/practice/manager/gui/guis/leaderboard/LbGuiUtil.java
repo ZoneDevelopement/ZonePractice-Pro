@@ -14,6 +14,11 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
@@ -22,18 +27,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-
 public enum LbGuiUtil {
     ;
 
     private static Component parseColor(String raw) {
         if (raw == null || raw.isEmpty()) return Component.empty();
-        return ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(raw))
+        return ZonePractice.getMiniMessage()
+                .deserialize(StringUtil.legacyToMiniMessage(raw))
                 .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
@@ -76,30 +76,44 @@ public enum LbGuiUtil {
             case UNRANKED -> GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.UNRANKED-LADDER-STATS");
             case RANKED -> GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.RANKED-LADDER-STATS");
             case UNRANKED_AND_RANKED ->
-                    GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.UNRANKED-RANKED-STATS");
+                GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.UNRANKED-RANKED-STATS");
         };
 
         switch (ladder.getWeightClass()) {
             case RANKED:
             case UNRANKED_AND_RANKED:
-                guiItem.replace("%elo%", String.valueOf(profile.getStats().getLadderStat(ladder).getElo()));
+                guiItem.replace(
+                        "%elo%",
+                        String.valueOf(profile.getStats().getLadderStat(ladder).getElo()));
                 break;
         }
 
         String divisionName = profile.getStats().getDivision() != null
-                ? Common.mmToNormal(profile.getStats().getDivision().getFullName()) : "<red>N/A";
+                ? Common.mmToNormal(profile.getStats().getDivision().getFullName())
+                : "<red>N/A";
         String divisionShort = profile.getStats().getDivision() != null
-                ? Common.mmToNormal(profile.getStats().getDivision().getShortName()) : "<red>N/A";
+                ? Common.mmToNormal(profile.getStats().getDivision().getShortName())
+                : "<red>N/A";
 
-        guiItem
-                .replace("%ladder%", ladder.getDisplayName())
-                .replace("%unranked_wins%", String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedWins()))
-                .replace("%unranked_losses%", String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedLosses()))
-                .replace("%unranked_w/l_ratio%", String.valueOf(profile.getStats().getLadderRatio(ladder, false)))
-                .replace("%ranked_wins%", String.valueOf(profile.getStats().getLadderStat(ladder).getRankedWins()))
-                .replace("%ranked_losses%", String.valueOf(profile.getStats().getLadderStat(ladder).getRankedLosses()))
+        guiItem.replace("%ladder%", ladder.getDisplayName())
+                .replace(
+                        "%unranked_wins%",
+                        String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedWins()))
+                .replace(
+                        "%unranked_losses%",
+                        String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedLosses()))
+                .replace(
+                        "%unranked_w/l_ratio%",
+                        String.valueOf(profile.getStats().getLadderRatio(ladder, false)))
+                .replace(
+                        "%ranked_wins%",
+                        String.valueOf(profile.getStats().getLadderStat(ladder).getRankedWins()))
+                .replace(
+                        "%ranked_losses%",
+                        String.valueOf(profile.getStats().getLadderStat(ladder).getRankedLosses()))
                 .replace("%ranked_w/l_ratio%", String.valueOf(profile.getStats().getLadderRatio(ladder, true)))
-                .replace("%overall_w/l_ratio%", String.valueOf(profile.getStats().getOverallRatio(ladder)))
+                .replace(
+                        "%overall_w/l_ratio%", String.valueOf(profile.getStats().getOverallRatio(ladder)))
                 .replace("%division%", divisionName)
                 .replace("%division_short%", divisionShort);
 
@@ -113,25 +127,34 @@ public enum LbGuiUtil {
         List<String> lore = new ArrayList<>();
 
         String divisionName = profile.getStats().getDivision() != null
-                ? Common.mmToNormal(profile.getStats().getDivision().getFullName()) : "<red>N/A";
+                ? Common.mmToNormal(profile.getStats().getDivision().getFullName())
+                : "<red>N/A";
         String divisionShort = profile.getStats().getDivision() != null
-                ? Common.mmToNormal(profile.getStats().getDivision().getShortName()) : "<red>N/A";
+                ? Common.mmToNormal(profile.getStats().getDivision().getShortName())
+                : "<red>N/A";
 
         for (String line : GUIFile.getStringList("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.ALL-STAT.LORE")) {
-            lore.add(line
-                    .replace("%unranked_wins%", String.valueOf(profile.getStats().getWins(false)))
-                    .replace("%unranked_losses%", String.valueOf(profile.getStats().getLosses(false)))
-                    .replace("%unranked_w/l_ratio%", String.valueOf(profile.getStats().getRatio(false)))
+            lore.add(line.replace(
+                            "%unranked_wins%", String.valueOf(profile.getStats().getWins(false)))
+                    .replace(
+                            "%unranked_losses%",
+                            String.valueOf(profile.getStats().getLosses(false)))
+                    .replace(
+                            "%unranked_w/l_ratio%",
+                            String.valueOf(profile.getStats().getRatio(false)))
                     .replace("%ranked_wins%", String.valueOf(profile.getStats().getWins(true)))
-                    .replace("%ranked_losses%", String.valueOf(profile.getStats().getLosses(true)))
-                    .replace("%ranked_w/l_ratio%", String.valueOf(profile.getStats().getRatio(true)))
+                    .replace(
+                            "%ranked_losses%", String.valueOf(profile.getStats().getLosses(true)))
+                    .replace(
+                            "%ranked_w/l_ratio%",
+                            String.valueOf(profile.getStats().getRatio(true)))
                     .replace("%global_wins%", String.valueOf(profile.getStats().getGlobalWins()))
-                    .replace("%global_losses%", String.valueOf(profile.getStats().getGlobalLosses()))
+                    .replace(
+                            "%global_losses%", String.valueOf(profile.getStats().getGlobalLosses()))
                     .replace("%w/l_ratio%", String.valueOf(profile.getStats().getGlobalRatio()))
                     .replace("%global_elo%", String.valueOf(profile.getStats().getGlobalElo()))
                     .replace("%division%", divisionName)
-                    .replace("%division_short%", divisionShort)
-            );
+                    .replace("%division_short%", divisionShort));
         }
 
         String name = GUIFile.getString("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.ALL-STAT.NAME")
@@ -144,16 +167,19 @@ public enum LbGuiUtil {
 
     public static ItemStack createEloLbItem(NormalLadder ladder) {
         List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard = LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder);
+        Leaderboard leaderboard =
+                LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder);
         int showPlayers = 10;
 
         if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.NO-LEADERBOARD"));
+            lore.addAll(GUIFile.getStringList(
+                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.NO-LEADERBOARD"));
         } else {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null
+                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -163,22 +189,29 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile =
+                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division =
+                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
                             .replace("%player%", target.getName())
                             .replace("%ladder_elo%", String.valueOf(stat))
                             .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace("%division_short%", division != null ? Common.mmToNormal(division.getShortName()) : ""));
+                            .replace(
+                                    "%division_short%",
+                                    division != null ? Common.mmToNormal(division.getShortName()) : ""));
                 } else {
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT-NULL")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT-NULL")
                             .replace("%number%", String.valueOf(i)));
                 }
             }
 
-            for (String line : GUIFile.getStringList("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.LEADERBOARD")) {
+            for (String line : GUIFile.getStringList(
+                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.LEADERBOARD")) {
                 if (line.contains("%top%")) lore.addAll(topStrings);
                 else lore.add(line);
             }
@@ -192,16 +225,19 @@ public enum LbGuiUtil {
 
     public static ItemStack createGlobalEloLb() {
         List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard = LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null);
+        Leaderboard leaderboard =
+                LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null);
         int showPlayers = 10;
 
         if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.NO-LEADERBOARD"));
+            lore.addAll(GUIFile.getStringList(
+                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.NO-LEADERBOARD"));
         } else {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null
+                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -211,22 +247,29 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile =
+                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division =
+                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
                             .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace("%division_short%", division != null ? Common.mmToNormal(division.getShortName()) : "")
+                            .replace(
+                                    "%division_short%",
+                                    division != null ? Common.mmToNormal(division.getShortName()) : "")
                             .replace("%player%", target.getName())
                             .replace("%global_elo%", String.valueOf(stat)));
                 } else {
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT-NULL")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT-NULL")
                             .replace("%number%", String.valueOf(i)));
                 }
             }
 
-            for (String line : GUIFile.getStringList("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.LEADERBOARD")) {
+            for (String line : GUIFile.getStringList(
+                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.LEADERBOARD")) {
                 if (line.contains("%top%")) lore.addAll(topStrings);
                 else lore.add(line);
             }
@@ -234,22 +277,26 @@ public enum LbGuiUtil {
 
         String name = GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.NAME")
                 .replace("%number%", String.valueOf(showPlayers));
-        Material mat = Material.valueOf(GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.MATERIAL"));
+        Material mat = Material.valueOf(
+                GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.MATERIAL"));
         return buildItem(mat, name, lore);
     }
 
     public static ItemStack createWinLbItem(NormalLadder ladder) {
         List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard = LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder);
+        Leaderboard leaderboard =
+                LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder);
         int showPlayers = 10;
 
         if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.NO-LEADERBOARD"));
+            lore.addAll(GUIFile.getStringList(
+                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.NO-LEADERBOARD"));
         } else {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null
+                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -259,22 +306,29 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile =
+                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division =
+                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
                             .replace("%player%", Objects.requireNonNull(target.getName()))
                             .replace("%ladder_win%", String.valueOf(stat))
                             .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace("%division_short%", division != null ? Common.mmToNormal(division.getShortName()) : ""));
+                            .replace(
+                                    "%division_short%",
+                                    division != null ? Common.mmToNormal(division.getShortName()) : ""));
                 } else {
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT-NULL")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT-NULL")
                             .replace("%number%", String.valueOf(i)));
                 }
             }
 
-            for (String line : GUIFile.getStringList("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.LEADERBOARD")) {
+            for (String line : GUIFile.getStringList(
+                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.LEADERBOARD")) {
                 if (line.contains("%top%")) lore.addAll(topStrings);
                 else lore.add(line);
             }
@@ -288,16 +342,19 @@ public enum LbGuiUtil {
 
     public static ItemStack createGlobalWinLb() {
         List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard = LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null);
+        Leaderboard leaderboard =
+                LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null);
         int showPlayers = 10;
 
         if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.NO-LEADERBOARD"));
+            lore.addAll(GUIFile.getStringList(
+                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.NO-LEADERBOARD"));
         } else {
             List<OfflinePlayer> topPlayers = new ArrayList<>();
             Map<OfflinePlayer, Integer> list = leaderboard.getList();
             for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null && ProfileManager.getInstance().getProfile(player) != null) {
+                if (player.getName() != null
+                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
                     topPlayers.add(player);
                 }
                 if (topPlayers.size() >= showPlayers) break;
@@ -307,22 +364,29 @@ public enum LbGuiUtil {
             for (int i = 1; i <= showPlayers; i++) {
                 if (topPlayers.size() > i - 1) {
                     OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-                    Division division = targetProfile.getStats().getDivision();
+                    Profile targetProfile =
+                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
+                    Division division =
+                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
                     int stat = list.get(target);
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
                             .replace("%number%", String.valueOf(i))
                             .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace("%division_short%", division != null ? Common.mmToNormal(division.getShortName()) : "")
+                            .replace(
+                                    "%division_short%",
+                                    division != null ? Common.mmToNormal(division.getShortName()) : "")
                             .replace("%player%", target.getName())
                             .replace("%global_win%", String.valueOf(stat)));
                 } else {
-                    topStrings.add(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT-NULL")
+                    topStrings.add(GUIFile.getString(
+                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT-NULL")
                             .replace("%number%", String.valueOf(i)));
                 }
             }
 
-            for (String line : GUIFile.getStringList("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.LEADERBOARD")) {
+            for (String line : GUIFile.getStringList(
+                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.LEADERBOARD")) {
                 if (line.contains("%top%")) lore.addAll(topStrings);
                 else lore.add(line);
             }
@@ -330,7 +394,8 @@ public enum LbGuiUtil {
 
         String name = GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.NAME")
                 .replace("%number%", String.valueOf(showPlayers));
-        Material mat = Material.valueOf(GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.MATERIAL"));
+        Material mat = Material.valueOf(
+                GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.MATERIAL"));
         return buildItem(mat, name, lore);
     }
 

@@ -6,13 +6,12 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.leaderboard.hologram.Hologram;
 import dev.nandi0813.practice.manager.leaderboard.hologram.HologramManager;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 public class HologramSetupManager implements Listener {
@@ -20,8 +19,7 @@ public class HologramSetupManager implements Listener {
     private static HologramSetupManager instance;
 
     public static HologramSetupManager getInstance() {
-        if (instance == null)
-            instance = new HologramSetupManager();
+        if (instance == null) instance = new HologramSetupManager();
         return instance;
     }
 
@@ -43,8 +41,7 @@ public class HologramSetupManager implements Listener {
     public void loadGUIs() {
         GUIManager.getInstance().addGUI(new HologramSummaryGui());
 
-        for (Hologram hologram : HologramManager.getInstance().getHolograms())
-            buildHologramSetupGUIs(hologram);
+        for (Hologram hologram : HologramManager.getInstance().getHolograms()) buildHologramSetupGUIs(hologram);
     }
 
     public void removeHologramGUIs(Hologram hologram) {
@@ -57,5 +54,4 @@ public class HologramSetupManager implements Listener {
         hologramSetupGUIs.remove(hologram);
         GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
     }
-
 }

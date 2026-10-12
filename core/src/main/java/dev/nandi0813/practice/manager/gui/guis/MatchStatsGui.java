@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import java.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -20,8 +21,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
-
-import java.util.*;
 
 public class MatchStatsGui extends GUI {
 
@@ -38,8 +37,7 @@ public class MatchStatsGui extends GUI {
 
         for (Round round : match.getRounds().values()) {
             Statistic statistic = round.getStatistics().get(uuid);
-            if (statistic != null)
-                stats.put(round.getRoundNumber(), statistic);
+            if (statistic != null) stats.put(round.getRoundNumber(), statistic);
         }
 
         build();
@@ -54,15 +52,17 @@ public class MatchStatsGui extends GUI {
     public void update() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             int round = 1;
             while (stats.containsKey(round)) {
                 String title;
                 if (match.getLadder().getRounds() == 1)
-                    title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.SINGLE-ROUND").replace("%player%", Objects.requireNonNull(player.getName()));
+                    title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.SINGLE-ROUND")
+                            .replace("%player%", Objects.requireNonNull(player.getName()));
                 else
-                    title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.MULTIPLE-ROUND").replace("%player%", Objects.requireNonNull(player.getName())).replace("%round%", String.valueOf(round));
+                    title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.MULTIPLE-ROUND")
+                            .replace("%player%", Objects.requireNonNull(player.getName()))
+                            .replace("%round%", String.valueOf(round));
                 gui.put(round, InventoryUtil.createInventory(title, 6));
 
                 Statistic roundStatistic = stats.get(round);
@@ -74,21 +74,20 @@ public class MatchStatsGui extends GUI {
                 List<ItemStack> firstLine = new ArrayList<>();
                 int healthPotionsLeft = 0;
                 for (int i = 0; i < 36 && i < inventoryContent.size(); i++) {
-                    if (i < 9)
-                        firstLine.add(inventoryContent.get(i));
+                    if (i < 9) firstLine.add(inventoryContent.get(i));
 
                     if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
                     else inventory.setItem(i, firstLine.get(i - 27));
 
-                    if (inventoryContent.get(i) != null && inventoryContent.get(i).getType().equals(Material.POTION) && Common.getItemDamage(inventoryContent.get(i)) == 16421)
-                        healthPotionsLeft++;
+                    if (inventoryContent.get(i) != null
+                            && inventoryContent.get(i).getType().equals(Material.POTION)
+                            && Common.getItemDamage(inventoryContent.get(i)) == 16421) healthPotionsLeft++;
                 }
 
                 // Armor Content
                 ItemStack[] endArmorArray = roundStatistic.getEndArmor();
                 List<ItemStack> armor = endArmorArray != null ? Arrays.asList(endArmorArray) : Collections.emptyList();
-                for (int i = 36; i <= 39 && (i - 36) < armor.size(); i++)
-                    inventory.setItem(i, armor.get(i - 36));
+                for (int i = 36; i <= 39 && (i - 36) < armor.size(); i++) inventory.setItem(i, armor.get(i - 36));
 
                 if (roundStatistic.getPotionThrown() != 0)
                     inventory.setItem(47, getPotionItem(roundStatistic, healthPotionsLeft));
@@ -115,9 +114,9 @@ public class MatchStatsGui extends GUI {
         e.setCancelled(true);
 
         if (e.getRawSlot() == 53 && e.getCurrentItem() != null)
-            player.performCommand("matchinv " + match.getId() + " " + uuid + " " + (stats.containsKey(round + 1) ? round + 1 : 1));
+            player.performCommand(
+                    "matchinv " + match.getId() + " " + uuid + " " + (stats.containsKey(round + 1) ? round + 1 : 1));
     }
-
 
     private ItemStack getPotionItem(Statistic roundStatistic, int healthPotionsLeft) {
         return GUIFile.getGuiItem("GUIS.MATCH-STATISTICS.ICONS.POTION")
@@ -146,29 +145,38 @@ public class MatchStatsGui extends GUI {
             List<String> effects = new ArrayList<>();
             for (PotionEffect potionEffect : roundStatistic.getEndPotionEffects()) {
                 effects.add(GUIFile.getString("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.FORMAT")
-                        .replace("%name%", StringUtils.capitalize(potionEffect.getType().getKey().getKey().replace("_", " ").toLowerCase()))
+                        .replace(
+                                "%name%",
+                                StringUtils.capitalize(potionEffect
+                                        .getType()
+                                        .getKey()
+                                        .getKey()
+                                        .replace("_", " ")
+                                        .toLowerCase()))
                         .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace("%time%", StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L))
-                );
+                        .replace(
+                                "%time%",
+                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
             }
 
             List<String> lore = new ArrayList<>();
             for (String line : GUIFile.getStringList("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.ICON.LORE")) {
-                if (line.contains("%effects%"))
-                    lore.addAll(effects);
-                else
-                    lore.add(line);
+                if (line.contains("%effects%")) lore.addAll(effects);
+                else lore.add(line);
             }
 
-            ItemStack item = GUIFile.getGuiItem("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.ICON").get();
+            ItemStack item = GUIFile.getGuiItem("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.ICON")
+                    .get();
             ItemMeta itemMeta = item.getItemMeta();
 
-            itemMeta.lore(StringUtil.CC(lore).stream().map(Common::legacyToComponent).toList());
+            itemMeta.lore(
+                    StringUtil.CC(lore).stream().map(Common::legacyToComponent).toList());
             item.setItemMeta(itemMeta);
 
             return item;
         } else
-            return GUIFile.getGuiItem("GUIS.MATCH-STATISTICS.ICONS.EFFECT.NO-EFFECT").get();
+            return GUIFile.getGuiItem("GUIS.MATCH-STATISTICS.ICONS.EFFECT.NO-EFFECT")
+                    .get();
     }
 
     private ItemStack getStatsItem(Statistic roundStatistic) {
@@ -185,5 +193,4 @@ public class MatchStatsGui extends GUI {
                 .replace("%round%", String.valueOf(nextRound))
                 .get();
     }
-
 }

@@ -24,16 +24,13 @@ public class MatchQueueInventory extends Inventory {
 
         for (InvItem invItem : invItems) {
             int slot = invItem.getSlot();
-            if (slot == -1)
-                continue;
+            if (slot == -1) continue;
 
             if (invItem instanceof MatchQueueLeaveInvItem) {
-                if (!profile.getStatus().equals(ProfileStatus.QUEUE))
-                    continue;
+                if (!profile.getStatus().equals(ProfileStatus.QUEUE)) continue;
 
                 playerInventory.setItem(slot, invItem.getItem());
             }
         }
     }
-
 }

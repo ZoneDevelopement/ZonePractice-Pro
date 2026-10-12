@@ -13,7 +13,6 @@ public class StatisticsInvItem extends InvItem {
 
     @Override
     public void handleClickEvent(Player player) {
-        new LbSelectorGui(player, ProfileManager.getInstance().getProfile(player))
-                .open(player);
+        new LbSelectorGui(player, ProfileManager.getInstance().getProfile(player)).open(player);
     }
 }

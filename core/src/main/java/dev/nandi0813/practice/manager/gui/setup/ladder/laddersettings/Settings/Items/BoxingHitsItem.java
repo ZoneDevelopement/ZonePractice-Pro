@@ -29,12 +29,9 @@ public class BoxingHitsItem extends SettingItem {
 
         int boxingWinHit = boxing.getBoxingWinHit();
 
-        if (click.isLeftClick() && boxingWinHit > 40)
-            boxing.setBoxingWinHit(boxingWinHit - 20);
-        else if (click.isRightClick() && boxingWinHit < 600)
-            boxing.setBoxingWinHit(boxingWinHit + 20);
+        if (click.isLeftClick() && boxingWinHit > 40) boxing.setBoxingWinHit(boxingWinHit - 20);
+        else if (click.isRightClick() && boxingWinHit < 600) boxing.setBoxingWinHit(boxingWinHit + 20);
 
         build(true);
     }
-
 }

@@ -15,17 +15,15 @@ import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.Pair;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.*;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
 import org.jetbrains.annotations.Nullable;
-import java.util.*;
 
 public final class MatchUtil {
-    private MatchUtil() {
-    }
+    private MatchUtil() {}
 
     public static String getMatchID() {
         return "match-" + System.currentTimeMillis() + NumberUtil.getRandomNumber(100, 999);
@@ -34,8 +32,7 @@ public final class MatchUtil {
     @Nullable
     public static Match getMatchIfInMatch(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || profile.getStatus() != ProfileStatus.MATCH)
-            return null;
+        if (profile == null || profile.getStatus() != ProfileStatus.MATCH) return null;
         return MatchManager.getInstance().getLiveMatchByPlayer(player);
     }
 
@@ -56,13 +53,13 @@ public final class MatchUtil {
     public static List<ItemStack> getRandomSkyWarsLoot(SkyWars ladder) {
         if (ladder.getSkyWarsLoot() == null) return Collections.emptyList();
 
-        List<ItemStack> allLoot = new ArrayList<>(Arrays.asList(ladder.getSkyWarsLoot().clone()));
+        List<ItemStack> allLoot =
+                new ArrayList<>(Arrays.asList(ladder.getSkyWarsLoot().clone()));
         Collections.shuffle(allLoot);
         int random = (int) ((Math.random() * (10 - 4)) + 4);
 
         List<ItemStack> actualLoot = new ArrayList<>();
-        for (int i = 0; i < random; i++)
-            if (allLoot.get(i) != null) actualLoot.add(allLoot.get(i));
+        for (int i = 0; i < random; i++) if (allLoot.get(i) != null) actualLoot.add(allLoot.get(i));
 
         return actualLoot;
     }
@@ -118,7 +115,8 @@ public final class MatchUtil {
      * Random Elo change from the configured {@code QUEUE.RANKED.ELO-CHANGE} interval.
      */
     private static int getRandomElo() {
-        String[] changeInterval = ConfigManager.getString("QUEUE.RANKED.ELO-CHANGE").split("-");
+        String[] changeInterval =
+                ConfigManager.getString("QUEUE.RANKED.ELO-CHANGE").split("-");
         int min = Integer.parseInt(changeInterval[0]);
         int max = Integer.parseInt(changeInterval[1]);
 
@@ -128,8 +126,7 @@ public final class MatchUtil {
     public static void safePlayerTeleportBlock(Block block) {
         if (block == null) return;
         if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) return;
-        if (block.getType().equals(Material.AIR))
-            block.setBlockData(Material.BEDROCK.createBlockData());
+        if (block.getType().equals(Material.AIR)) block.setBlockData(Material.BEDROCK.createBlockData());
     }
 
     public static Player getBoxingTopPlayer(PartyFFA partyFFA, int rank) {
@@ -138,13 +135,11 @@ public final class MatchUtil {
         Map<Player, Integer> boxingHits = new HashMap<>();
         for (Player player : partyFFA.getPlayers()) {
             Statistic roundStatistic = partyFFA.getCurrentStat(player);
-            if (roundStatistic != null)
-                boxingHits.put(player, roundStatistic.getHit());
+            if (roundStatistic != null) boxingHits.put(player, roundStatistic.getHit());
         }
 
         if (boxingHits.size() < rank) return null;
 
         return new ArrayList<>(PlayerUtil.sortByValue(boxingHits).keySet()).get(rank - 1);
     }
-
 }

@@ -4,6 +4,9 @@ import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.manager.profile.cosmetics.deatheffect.DeathEffect;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
@@ -11,10 +14,6 @@ import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.plugin.PluginManager;
-
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public enum CosmeticsPermissionManager {
     ;
@@ -34,18 +33,23 @@ public enum CosmeticsPermissionManager {
         registerPermission(pluginManager, "zpp.cosmetics.shield.use", "Use shield cosmetics.");
         registerPermission(pluginManager, "zpp.cosmetics.lobby.*", "Use all lobby item cosmetics.");
         for (CosmeticsData.LobbyItemType lobbyItemType : CosmeticsData.LobbyItemType.values()) {
-            registerPermission(pluginManager, lobbyItemType.getPermissionNode(), "Use lobby item cosmetic " + lobbyItemType.name().toLowerCase(Locale.ROOT) + ".");
+            registerPermission(
+                    pluginManager,
+                    lobbyItemType.getPermissionNode(),
+                    "Use lobby item cosmetic " + lobbyItemType.name().toLowerCase(Locale.ROOT) + ".");
         }
         registerPermission(pluginManager, "zpp.cosmetics.shield.layouts.*", "Use all shield layout slots.");
         registerPermission(pluginManager, "zpp.cosmetics.shield.layouts.unlimited", "Use unlimited shield layouts.");
         for (int layouts = 1; layouts <= MAX_SHIELD_LAYOUTS; layouts++) {
-            registerPermission(pluginManager,
+            registerPermission(
+                    pluginManager,
                     "zpp.cosmetics.shield.layouts." + layouts,
                     "Use up to " + layouts + " shield layouts.");
         }
 
         for (ArmorTrimTier tier : ArmorTrimTier.values()) {
-            registerPermission(pluginManager, tier.getPermissionNode(), "Use " + tier.getDisplayName() + " armor tier cosmetics.");
+            registerPermission(
+                    pluginManager, tier.getPermissionNode(), "Use " + tier.getDisplayName() + " armor tier cosmetics.");
         }
 
         REGISTERED_PATTERNS.clear();
@@ -60,9 +64,8 @@ public enum CosmeticsPermissionManager {
             String id = sanitizeId(key.getKey());
             REGISTERED_PATTERNS.add(pattern);
             PATTERN_IDS.put(pattern, id);
-            registerPermission(pluginManager,
-                    "zpp.cosmetics.armortrim.pattern." + id,
-                    "Use armor trim pattern " + id + ".");
+            registerPermission(
+                    pluginManager, "zpp.cosmetics.armortrim.pattern." + id, "Use armor trim pattern " + id + ".");
         });
 
         REGISTERED_MATERIALS.clear();
@@ -77,9 +80,8 @@ public enum CosmeticsPermissionManager {
             String id = sanitizeId(key.getKey());
             REGISTERED_MATERIALS.add(material);
             MATERIAL_IDS.put(material, id);
-            registerPermission(pluginManager,
-                    "zpp.cosmetics.armortrim.material." + id,
-                    "Use armor trim material " + id + ".");
+            registerPermission(
+                    pluginManager, "zpp.cosmetics.armortrim.material." + id, "Use armor trim material " + id + ".");
         });
 
         REGISTERED_PATTERNS.sort(Comparator.comparing(CosmeticsPermissionManager::getTrimId));
@@ -128,9 +130,7 @@ public enum CosmeticsPermissionManager {
             return false;
         }
 
-        return player.isOp()
-                || player.hasPermission("zpp.cosmetics.armortrim.pattern.*")
-                || player.hasPermission(node);
+        return player.isOp() || player.hasPermission("zpp.cosmetics.armortrim.pattern.*") || player.hasPermission(node);
     }
 
     public static boolean hasMaterialPermission(Player player, TrimMaterial material) {
@@ -185,7 +185,8 @@ public enum CosmeticsPermissionManager {
             return false;
         }
 
-        if (lobbyItemType == CosmeticsData.LobbyItemType.NONE) {
+        if (lobbyItemType == CosmeticsData.LobbyItemType.NONE
+                || lobbyItemType == CosmeticsData.LobbyItemType.getDefault()) {
             return true;
         }
 
@@ -278,7 +279,3 @@ public enum CosmeticsPermissionManager {
         pluginManager.addPermission(new Permission(node, description, PermissionDefault.OP));
     }
 }
-
-
-
-

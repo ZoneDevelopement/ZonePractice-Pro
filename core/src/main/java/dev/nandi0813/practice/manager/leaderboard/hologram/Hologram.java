@@ -15,14 +15,6 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
-import lombok.Getter;
-import lombok.Setter;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.OfflinePlayer;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,6 +22,13 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Abstract base class for leaderboard holograms.
@@ -55,10 +54,17 @@ public abstract class Hologram {
     protected Location baseLocation;
     protected boolean enabled;
 
-    @Setter protected HologramType hologramType;
-    @Setter protected LbSecondaryType leaderboardType;
-    @Setter protected HologramRunnable hologramRunnable;
-    @Setter protected int showStat;
+    @Setter
+    protected HologramType hologramType;
+
+    @Setter
+    protected LbSecondaryType leaderboardType;
+
+    @Setter
+    protected HologramRunnable hologramRunnable;
+
+    @Setter
+    protected int showStat;
 
     // State tracking
     protected Leaderboard currentLB;
@@ -66,7 +72,6 @@ public abstract class Hologram {
     protected final List<HologramLine> lines = new ArrayList<>();
     private final AtomicBoolean isUpdating = new AtomicBoolean(false);
     private HologramState currentState = HologramState.UNINITIALIZED;
-
 
     protected Hologram(String name, Location baseLocation, HologramType hologramType) {
         this.name = name;
@@ -90,8 +95,11 @@ public abstract class Hologram {
     }
 
     public abstract void getAbstractData(YamlConfiguration config);
+
     public abstract void setAbstractData(YamlConfiguration config);
+
     public abstract boolean isReadyToEnable();
+
     public abstract Leaderboard getNextLeaderboard();
 
     public void getData() {
@@ -310,13 +318,13 @@ public abstract class Hologram {
         List<String> lines = switch (leaderboard.getMainType()) {
             case GLOBAL -> new ArrayList<>(leaderboard.getSecondaryType().getGlobalLines());
             case LADDER -> {
-                List<String> ladderLines = new ArrayList<>(leaderboard.getSecondaryType().getLadderLines());
+                List<String> ladderLines =
+                        new ArrayList<>(leaderboard.getSecondaryType().getLadderLines());
                 if (leaderboard.getLadder() != null) {
                     String ladderName = leaderboard.getLadder().getName();
                     String displayName = leaderboard.getLadder().getDisplayName();
-                    ladderLines.replaceAll(line -> line
-                            .replace("%ladder_name%", ladderName)
-                            .replace("%ladder_displayName%", displayName));
+                    ladderLines.replaceAll(line ->
+                            line.replace("%ladder_name%", ladderName).replace("%ladder_displayName%", displayName));
                 }
                 yield ladderLines;
             }
@@ -366,7 +374,8 @@ public abstract class Hologram {
         Group group = profile.getGroup();
         Division division = profile.getStats().getDivision();
 
-        return StringUtil.CC(leaderboardType.getFormat()
+        return StringUtil.CC(leaderboardType
+                .getFormat()
                 .replace("%placement%", String.valueOf(rank))
                 .replace("%score%", String.valueOf(stats.get(player)))
                 .replace("%player%", player.getName())
@@ -395,8 +404,7 @@ public abstract class Hologram {
                 yield List.of(
                         ConfigManager.getString("LEADERBOARD.HOLOGRAM.FORMAT.SETUP-HOLO.TITLE"),
                         StringUtil.CC(ConfigManager.getString("LEADERBOARD.HOLOGRAM.FORMAT.SETUP-HOLO.LINE")
-                                .replace("%name%", name))
-                );
+                                .replace("%name%", name)));
             }
             case NO_DISPLAY -> {
                 currentState = HologramState.NO_DISPLAY;

@@ -7,11 +7,10 @@ import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.BracketsD
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class BracketsArg {
 
@@ -29,20 +28,21 @@ public final class BracketsArg {
             return;
         }
 
-        BracketsData bracketsData = (BracketsData) EventManager.getInstance().getEventData().get(EventType.BRACKETS);
+        BracketsData bracketsData =
+                (BracketsData) EventManager.getInstance().getEventData().get(EventType.BRACKETS);
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
-            if (!bracketsData.isEnabled())
-                EventUtil.changeStatus(bracketsData, player);
+            if (!bracketsData.isEnabled()) EventUtil.changeStatus(bracketsData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-ENABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-ENABLED"));
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
-            if (bracketsData.isEnabled())
-                EventUtil.changeStatus(bracketsData, player);
+            if (bracketsData.isEnabled()) EventUtil.changeStatus(bracketsData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-DISABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-DISABLED"));
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
@@ -88,5 +88,4 @@ public final class BracketsArg {
 
         return arguments;
     }
-
 }

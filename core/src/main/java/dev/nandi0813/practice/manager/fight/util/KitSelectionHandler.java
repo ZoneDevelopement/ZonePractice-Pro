@@ -8,12 +8,11 @@ import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Handles custom kit selection for both Match and FFA players.
@@ -29,7 +28,7 @@ public class KitSelectionHandler {
     private final Player player;
     private final Profile profile;
     private final Ladder ladder;
-    
+
     private Map<Integer, CustomKit> kits;
     private boolean hasChosenKit;
     private int chosenKit;
@@ -46,32 +45,7 @@ public class KitSelectionHandler {
      * Loads available custom kits for this player from their profile.
      */
     public void loadKits() {
-        if (profile.getAllowedCustomKits() < 1 || !(ladder instanceof NormalLadder normalLadder)) {
-            return;
-        }
-
-        Map<Integer, CustomKit> customKits = profile.getUnrankedCustomKits().get(normalLadder);
-        
-        if (customKits != null && !customKits.isEmpty()) {
-            this.kits = new HashMap<>();
-            
-            for (Map.Entry<Integer, CustomKit> customKit : customKits.entrySet()) {
-                this.kits.put(customKit.getKey() - 1, new CustomKit(
-                        createKitBook(customKit.getKey()),
-                        customKit.getValue().getInventory(),
-                        customKit.getValue().getArmor(),
-                        customKit.getValue().getExtra()));
-            }
-
-            // Add default kit option at slot 8
-            this.kits.put(8, new CustomKit(
-                    createDefaultKitBook(),
-                    ladder.getKitData().getStorage(),
-                    ladder.getKitData().getArmor(),
-                    ladder.getKitData().getExtra()));
-
-            this.hasChosenKit = false;
-        }
+        loadKitsForRanked(false);
     }
 
     /**
@@ -82,27 +56,31 @@ public class KitSelectionHandler {
             return;
         }
 
-        Map<Integer, CustomKit> customKits = isRanked 
-            ? profile.getRankedCustomKits().get(normalLadder)
-            : profile.getUnrankedCustomKits().get(normalLadder);
-        
+        Map<Integer, CustomKit> customKits = isRanked
+                ? profile.getRankedCustomKits().get(normalLadder)
+                : profile.getUnrankedCustomKits().get(normalLadder);
+
         if (customKits != null && !customKits.isEmpty()) {
             this.kits = new HashMap<>();
-            
+
             for (Map.Entry<Integer, CustomKit> customKit : customKits.entrySet()) {
-                this.kits.put(customKit.getKey() - 1, new CustomKit(
-                        createKitBook(customKit.getKey()),
-                        customKit.getValue().getInventory(),
-                        customKit.getValue().getArmor(),
-                        customKit.getValue().getExtra()));
+                this.kits.put(
+                        customKit.getKey() - 1,
+                        new CustomKit(
+                                createKitBook(customKit.getKey()),
+                                customKit.getValue().getInventory(),
+                                customKit.getValue().getArmor(),
+                                customKit.getValue().getExtra()));
             }
 
             // Add default kit option at slot 8
-            this.kits.put(8, new CustomKit(
-                    createDefaultKitBook(),
-                    ladder.getKitData().getStorage(),
-                    ladder.getKitData().getArmor(),
-                    ladder.getKitData().getExtra()));
+            this.kits.put(
+                    8,
+                    new CustomKit(
+                            createDefaultKitBook(),
+                            ladder.getKitData().getStorage(),
+                            ladder.getKitData().getArmor(),
+                            ladder.getKitData().getExtra()));
 
             this.hasChosenKit = false;
         }
@@ -177,4 +155,3 @@ public class KitSelectionHandler {
         return DEFAULT_KIT_ITEM.cloneItem().get();
     }
 }
-

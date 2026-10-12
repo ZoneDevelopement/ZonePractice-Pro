@@ -9,6 +9,7 @@ public enum ArenaWorldUtil {
 
     @Getter
     public static World arenasWorld = Bukkit.getWorld("arenas");
+
     @Getter
     public static World arenasCopyWorld = Bukkit.getWorld("arenas_copy");
 
@@ -23,5 +24,4 @@ public enum ArenaWorldUtil {
             ArenaUtil.setGamerules(arenasCopyWorld);
         }
     }
-
 }

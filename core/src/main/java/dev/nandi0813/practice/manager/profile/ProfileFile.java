@@ -21,12 +21,11 @@ import dev.nandi0813.practice.util.ItemSerializationUtil;
 import dev.nandi0813.practice.util.NameFormatUtil;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.util.*;
 import net.kyori.adventure.key.Key;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
-
-import java.util.*;
 
 public class ProfileFile extends ConfigFile {
 
@@ -59,31 +58,30 @@ public class ProfileFile extends ConfigFile {
     }
 
     private void setGroup() {
-        if (profile.getGroup() != null)
-            config.set("group", profile.getGroup().getName());
-        else
-            config.set("group", null);
+        if (profile.getGroup() != null) config.set("group", profile.getGroup().getName());
+        else config.set("group", null);
     }
 
     private void setPrefix() {
         if (profile.getPrefix() != null)
-            config.set("prefix", dev.nandi0813.practice.ZonePractice.getMiniMessage().serialize(profile.getPrefix()));
-        else
-            config.set("prefix", null);
+            config.set(
+                    "prefix",
+                    dev.nandi0813.practice.ZonePractice.getMiniMessage().serialize(profile.getPrefix()));
+        else config.set("prefix", null);
     }
 
     private void setSuffix() {
         if (profile.getSuffix() != null)
-            config.set("suffix", dev.nandi0813.practice.ZonePractice.getMiniMessage().serialize(profile.getSuffix()));
-        else
-            config.set("suffix", null);
+            config.set(
+                    "suffix",
+                    dev.nandi0813.practice.ZonePractice.getMiniMessage().serialize(profile.getSuffix()));
+        else config.set("suffix", null);
     }
 
     private void setNameTemplate() {
         if (profile.getNameTemplate() != null && !profile.getNameTemplate().isEmpty())
             config.set("name-template", profile.getNameTemplate());
-        else
-            config.set("name-template", null);
+        else config.set("name-template", null);
     }
 
     private void setCustomKitPerm() {
@@ -112,10 +110,21 @@ public class ProfileFile extends ConfigFile {
     private void saveCosmetics() {
         if (profile.getCosmeticsData() == null) return;
 
-        config.set("cosmetics.active-tier", profile.getCosmeticsData().getActiveTier().getId());
-        config.set("cosmetics.death-effect", profile.getCosmeticsData().getDeathEffect().getId());
-        config.set("cosmetics.lobby-item", profile.getCosmeticsData().getLobbyItemType().name());
-        config.set("cosmetics.shield.active-layout-index", profile.getCosmeticsData().getActiveShieldLayoutIndex());
+        config.set(
+                "cosmetics.active-tier",
+                profile.getCosmeticsData().getActiveTier().getId());
+        config.set(
+                "cosmetics.death-effect",
+                profile.getCosmeticsData().getDeathEffect().getId());
+        config.set(
+                "cosmetics.lobby-item",
+                profile.getCosmeticsData().getLobbyItemType().name());
+        config.set("cosmetics.lobby-item-offhand", profile.getCosmeticsData().getLobbyItemInOffHand());
+        config.set("cosmetics.trim-preset", profile.getCosmeticsData().getTrimPresetId());
+        config.set("cosmetics.shield-preset", profile.getCosmeticsData().getShieldPresetId());
+        config.set(
+                "cosmetics.shield.active-layout-index",
+                profile.getCosmeticsData().getActiveShieldLayoutIndex());
 
         List<String> serializedShieldLayouts = profile.getCosmeticsData().getShieldLayouts().stream()
                 .map(ShieldLayout::serialise)
@@ -148,12 +157,12 @@ public class ProfileFile extends ConfigFile {
             String name = ladder.getName().toLowerCase();
 
             saveCustomKitSet(profile.getUnrankedCustomKits(), ladder, name, "unranked");
-            if (ladder.isRanked())
-                saveCustomKitSet(profile.getRankedCustomKits(), ladder, name, "ranked");
+            if (ladder.isRanked()) saveCustomKitSet(profile.getRankedCustomKits(), ladder, name, "ranked");
         }
     }
 
-    private void saveCustomKitSet(Map<NormalLadder, Map<Integer, CustomKit>> kits, NormalLadder ladder, String name, String type) {
+    private void saveCustomKitSet(
+            Map<NormalLadder, Map<Integer, CustomKit>> kits, NormalLadder ladder, String name, String type) {
         if (kits.isEmpty()) return;
 
         Map<Integer, CustomKit> ladderKits = kits.get(ladder);
@@ -186,14 +195,20 @@ public class ProfileFile extends ConfigFile {
         config.set("settings.messages", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.PRIVATEMESSAGE"));
         String defaultWorldTime = ConfigManager.getString("PLAYER.DEFAULT-SETTINGS.WORLD-TIME");
         try {
-            config.set("settings.worldtime", ProfileWorldTime.valueOf(defaultWorldTime.toUpperCase(Locale.ROOT)).toString());
+            config.set(
+                    "settings.worldtime",
+                    ProfileWorldTime.valueOf(defaultWorldTime.toUpperCase(Locale.ROOT))
+                            .toString());
         } catch (Exception ignored) {
             config.set("settings.worldtime", ProfileWorldTime.DAY.toString());
         }
 
         String defaultPrefixVisibility = ConfigManager.getString("PLAYER.DEFAULT-SETTINGS.PREFIX-VISIBILITY");
         try {
-            config.set("settings.prefix-visibility", ProfilePrefixVisibility.valueOf(defaultPrefixVisibility.toUpperCase(Locale.ROOT)).toString());
+            config.set(
+                    "settings.prefix-visibility",
+                    ProfilePrefixVisibility.valueOf(defaultPrefixVisibility.toUpperCase(Locale.ROOT))
+                            .toString());
         } catch (Exception ignored) {
             config.set("settings.prefix-visibility", ProfilePrefixVisibility.PREFIX_AND_SUFFIX.toString());
         }
@@ -223,11 +238,9 @@ public class ProfileFile extends ConfigFile {
     }
 
     private void loadJoinTimestamps() {
-        if (config.isLong("join.first"))
-            profile.setFirstJoin(config.getLong("join.first"));
+        if (config.isLong("join.first")) profile.setFirstJoin(config.getLong("join.first"));
 
-        if (config.isLong("join.latest"))
-            profile.setLastJoin(config.getLong("join.latest"));
+        if (config.isLong("join.latest")) profile.setLastJoin(config.getLong("join.latest"));
     }
 
     private void loadGroup() {
@@ -238,7 +251,8 @@ public class ProfileFile extends ConfigFile {
             try {
                 profile.setGroup(group);
             } catch (Exception e) {
-                Common.sendConsoleMMMessage("<red>Failed to set group for " + profile.getPlayer().getName() + "! Error: " + e.getMessage());
+                Common.sendConsoleMMMessage(
+                        "<red>Failed to set group for " + profile.getPlayer().getName() + "! Error: " + e.getMessage());
             }
             profile.setUnrankedLeft(group.getUnrankedLimit());
             profile.setRankedLeft(group.getRankedLimit());
@@ -248,22 +262,22 @@ public class ProfileFile extends ConfigFile {
 
     private void loadPrefix() {
         if (config.isString("prefix"))
-            profile.setPrefix(NameFormatUtil.parseConfiguredComponent(Objects.requireNonNull(config.getString("prefix"))));
+            profile.setPrefix(
+                    NameFormatUtil.parseConfiguredComponent(Objects.requireNonNull(config.getString("prefix"))));
     }
 
     private void loadSuffix() {
         if (config.isString("suffix"))
-            profile.setSuffix(NameFormatUtil.parseConfiguredComponent(Objects.requireNonNull(config.getString("suffix"))));
+            profile.setSuffix(
+                    NameFormatUtil.parseConfiguredComponent(Objects.requireNonNull(config.getString("suffix"))));
     }
 
     private void loadNameTemplate() {
-        if (config.isString("name-template"))
-            profile.setNameTemplate(config.getString("name-template"));
+        if (config.isString("name-template")) profile.setNameTemplate(config.getString("name-template"));
     }
 
     private void loadCustomKitPerm() {
-        if (config.isInt("allowed-custom-kits"))
-            profile.setAllowedCustomKits(config.getInt("allowed-custom-kits"));
+        if (config.isInt("allowed-custom-kits")) profile.setAllowedCustomKits(config.getInt("allowed-custom-kits"));
     }
 
     private void loadSettings() {
@@ -283,7 +297,8 @@ public class ProfileFile extends ConfigFile {
             profile.setWorldTime(ProfileWorldTime.DAY);
         }
 
-        String rawPrefixVisibility = config.getString("settings.prefix-visibility", ProfilePrefixVisibility.PREFIX_AND_SUFFIX.toString());
+        String rawPrefixVisibility =
+                config.getString("settings.prefix-visibility", ProfilePrefixVisibility.PREFIX_AND_SUFFIX.toString());
         try {
             profile.setPrefixVisibility(ProfilePrefixVisibility.valueOf(rawPrefixVisibility.toUpperCase(Locale.ROOT)));
         } catch (IllegalArgumentException ignored) {
@@ -295,10 +310,19 @@ public class ProfileFile extends ConfigFile {
         try {
             ArmorTrimTier activeTier = ArmorTrimTier.fromId(config.getString("cosmetics.active-tier", "leather"));
             profile.getCosmeticsData().setActiveTier(activeTier);
-            profile.getCosmeticsData().setDeathEffect(DeathEffect.fromId(config.getString("cosmetics.death-effect", "none")));
-            profile.getCosmeticsData().setLobbyItemType(CosmeticsData.LobbyItemType.valueOf(
-                    config.getString("cosmetics.lobby-item", CosmeticsData.LobbyItemType.NONE.name()).toUpperCase(Locale.ROOT)
-            ));
+            profile.getCosmeticsData()
+                    .setDeathEffect(DeathEffect.fromId(config.getString("cosmetics.death-effect", "none")));
+            profile.getCosmeticsData()
+                    .setLobbyItemType(CosmeticsData.LobbyItemType.fromName(
+                            config.getString("cosmetics.lobby-item"),
+                            profile.getCosmeticsData().getLobbyItemType()));
+            profile.getCosmeticsData()
+                    .setLobbyItemInOffHand(
+                            config.isBoolean("cosmetics.lobby-item-offhand")
+                                    ? config.getBoolean("cosmetics.lobby-item-offhand")
+                                    : null);
+            profile.getCosmeticsData().setTrimPresetId(config.getString("cosmetics.trim-preset"));
+            profile.getCosmeticsData().setShieldPresetId(config.getString("cosmetics.shield-preset"));
 
             List<ShieldLayout> shieldLayouts = new ArrayList<>();
             for (String serializedLayout : config.getStringList("cosmetics.shield.layouts")) {
@@ -365,8 +389,7 @@ public class ProfileFile extends ConfigFile {
             String name = ladder.getName().toLowerCase();
 
             profile.getUnrankedCustomKits().put(ladder, loadCustomKitSet(name, "unranked"));
-            if (ladder.isRanked())
-                profile.getRankedCustomKits().put(ladder, loadCustomKitSet(name, "ranked"));
+            if (ladder.isRanked()) profile.getRankedCustomKits().put(ladder, loadCustomKitSet(name, "ranked"));
         }
     }
 
@@ -377,7 +400,8 @@ public class ProfileFile extends ConfigFile {
             String base = "customkit." + name + ".kit" + i + "." + type;
             if (!config.isString(base + ".inventory")) continue;
 
-            ItemStack[] inventory = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".inventory"));
+            ItemStack[] inventory =
+                    ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".inventory"));
             ItemStack[] armor = config.isString(base + ".armor")
                     ? ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".armor"))
                     : null;
@@ -401,12 +425,16 @@ public class ProfileFile extends ConfigFile {
 
     private TrimPattern getTrimPatternByName(String name) {
         if (name == null || name.isBlank()) return null;
-        return RegistryAccess.registryAccess().getRegistry(RegistryKey.TRIM_PATTERN).get(Key.key(normalizeKey(name)));
+        return RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.TRIM_PATTERN)
+                .get(Key.key(normalizeKey(name)));
     }
 
     private TrimMaterial getTrimMaterialByName(String name) {
         if (name == null || name.isBlank()) return null;
-        return RegistryAccess.registryAccess().getRegistry(RegistryKey.TRIM_MATERIAL).get(Key.key(normalizeKey(name)));
+        return RegistryAccess.registryAccess()
+                .getRegistry(RegistryKey.TRIM_MATERIAL)
+                .get(Key.key(normalizeKey(name)));
     }
 
     private String normalizeKey(String key) {

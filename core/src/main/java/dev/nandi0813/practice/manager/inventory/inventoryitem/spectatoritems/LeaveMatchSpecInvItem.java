@@ -14,7 +14,6 @@ public class LeaveMatchSpecInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         Match match = MatchManager.getInstance().getLiveMatchBySpectator(player);
-        if (match != null)
-            match.removeSpectator(player);
+        if (match != null) match.removeSpectator(player);
     }
 }

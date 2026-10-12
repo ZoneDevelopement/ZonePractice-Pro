@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.util.ItemSerializationUtil;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -22,8 +23,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 @Getter
 @Setter
@@ -62,7 +61,8 @@ public class SkyWars extends NormalLadder implements CustomConfig, LadderHandle 
         return false;
     }
 
-    private static void onSkyWarsChestLoot(final @NotNull PlayerInteractEvent e, final @NotNull Match match, final @NotNull SkyWars ladder) {
+    private static void onSkyWarsChestLoot(
+            final @NotNull PlayerInteractEvent e, final @NotNull Match match, final @NotNull SkyWars ladder) {
         if (!e.getAction().equals(Action.RIGHT_CLICK_BLOCK)) return;
 
         Player player = e.getPlayer();
@@ -85,8 +85,7 @@ public class SkyWars extends NormalLadder implements CustomConfig, LadderHandle 
 
         match.addBlockChange(new ChangedBlock(chest));
 
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () ->
-                chest.setBlockData(Material.AIR.createBlockData()), 2L);
+        Bukkit.getScheduler()
+                .runTaskLater(ZonePractice.getInstance(), () -> chest.setBlockData(Material.AIR.createBlockData()), 2L);
     }
-
 }

@@ -18,6 +18,9 @@ import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -30,10 +33,6 @@ import org.bukkit.entity.TNTPrimed;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
 
 @Getter
 public class TNTTag extends Event {
@@ -68,7 +67,10 @@ public class TNTTag extends Event {
         }
 
         this.sendExplosion(player.getLocation());
-        this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.BLOWN-UP").replace("%player%", player.getName()), true);
+        this.sendMessage(
+                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.BLOWN-UP")
+                        .replace("%player%", player.getName()),
+                true);
 
         this.taggedPlayers.remove(player);
         this.players.remove(player);
@@ -101,7 +103,6 @@ public class TNTTag extends Event {
         player.setGameMode(GameMode.ADVENTURE);
         setSpeedPotion(player, 1);
         setResistancePotion(player);
-
     }
 
     @Override
@@ -113,10 +114,15 @@ public class TNTTag extends Event {
             this.status = EventStatus.LIVE;
             this.nextRound(round != 1);
         } else if (seconds <= 5) {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.ROUND-STARTING")
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.ROUND-STARTING")
                             .replace("%seconds%", String.valueOf(seconds))
-                            .replace("%secondName%", (seconds == 1 ? LanguageManager.getString("SECOND-NAME.1SEC") : LanguageManager.getString("SECOND-NAME.1<SEC")))
-                    , true);
+                            .replace(
+                                    "%secondName%",
+                                    (seconds == 1
+                                            ? LanguageManager.getString("SECOND-NAME.1SEC")
+                                            : LanguageManager.getString("SECOND-NAME.1<SEC"))),
+                    true);
 
             SoundEffect sound = SoundManager.getInstance().getSound(SoundType.EVENT_START_COUNTDOWN);
             if (sound != null) sound.play(this.getPlayers());
@@ -184,7 +190,10 @@ public class TNTTag extends Event {
         }
 
         if (winner != null) {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.WON-EVENT").replace("%winner%", winner.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.WON-EVENT")
+                            .replace("%winner%", winner.getName()),
+                    true);
 
             for (String cmd : eventData.getType().getWinnerCMD())
                 ServerManager.runConsoleCommand(cmd.replace("%player%", winner.getName()));
@@ -236,7 +245,10 @@ public class TNTTag extends Event {
         EventUtil.setEventSpectatorInventory(spectator);
 
         if (message && !this.status.equals(EventStatus.END)) {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.STARTED-SPECTATING").replace("%spectator%", spectator.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.STARTED-SPECTATING")
+                            .replace("%spectator%", spectator.getName()),
+                    true);
         }
 
         for (Player eventPlayer : players) {
@@ -265,16 +277,20 @@ public class TNTTag extends Event {
             this.taggedPlayers.remove(tagger);
             this.loadInv(tagger);
 
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.PLAYER-TAGGED-PLAYER")
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.PLAYER-TAGGED-PLAYER")
                             .replace("%player%", tagger.getName())
-                            .replace("%target%", tagged.getName())
-                    , true
-            );
+                            .replace("%target%", tagged.getName()),
+                    true);
         } else {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.START-TAGGER").replace("%player%", tagged.getName()), true);
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.START-TAGGER")
+                            .replace("%player%", tagged.getName()),
+                    true);
         }
 
-        tagged.getInventory().setItem(0, ConfigManager.getGuiItem("EVENT.TNTTAG.TAGGED-ITEM").get());
+        tagged.getInventory()
+                .setItem(0, ConfigManager.getGuiItem("EVENT.TNTTAG.TAGGED-ITEM").get());
         tagged.getInventory().setItem(1, EventManager.PLAYER_TRACKER);
         tagged.getInventory().setHelmet(new ItemStack(Material.TNT));
 
@@ -286,32 +302,24 @@ public class TNTTag extends Event {
         int taggerCount;
         List<Player> taggers = new ArrayList<>();
 
-        if (players.size() >= 50)
-            taggerCount = 6;
-        else if (players.size() >= 20)
-            taggerCount = 4;
-        else if (players.size() >= 11)
-            taggerCount = 3;
-        else if (players.size() >= 6)
-            taggerCount = 2;
-        else
-            taggerCount = 1;
+        if (players.size() >= 50) taggerCount = 6;
+        else if (players.size() >= 20) taggerCount = 4;
+        else if (players.size() >= 11) taggerCount = 3;
+        else if (players.size() >= 6) taggerCount = 2;
+        else taggerCount = 1;
 
         for (int i = 0; i < 100; i++) {
             int randomPlayerNumber = random.nextInt(players.size());
 
-            if (taggers.size() == taggerCount)
-                break;
+            if (taggers.size() == taggerCount) break;
             else {
                 Player tagger = players.get(randomPlayerNumber);
 
-                if (!taggers.contains(tagger))
-                    taggers.add(tagger);
+                if (!taggers.contains(tagger)) taggers.add(tagger);
             }
         }
         return taggers;
     }
-
 
     private static void setSpeedPotion(Player player, int amplifier) {
         player.removePotionEffect(PotionEffectType.SPEED);
@@ -330,5 +338,4 @@ public class TNTTag extends Event {
         BlockUtil.setMetadata(tnt, TNT_TAG_TNT_METADATA, this);
         tnt.setFuseTicks(1);
     }
-
 }

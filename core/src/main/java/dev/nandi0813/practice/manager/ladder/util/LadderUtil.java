@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.ladder.util;
 
+import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
+
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
@@ -26,6 +28,7 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
+import java.util.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
@@ -43,10 +46,6 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.*;
-
-import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
 public enum LadderUtil {
     ;
@@ -88,7 +87,11 @@ public enum LadderUtil {
         /*
          * Update GUIs
          */
-        LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Main).update();
+        LadderSetupManager.getInstance()
+                .getLadderSetupGUIs()
+                .get(ladder)
+                .get(GUIType.Ladder_Main)
+                .update();
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
@@ -97,9 +100,9 @@ public enum LadderUtil {
         GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).update();
 
         if (!ConfigManager.getBoolean("SETUP.PRESERVE-CUSTOM-KITS-ON-LADDER-DISABLE")) {
-            Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-            {
-                for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+            Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+                for (Profile profile :
+                        ProfileManager.getInstance().getProfiles().values()) {
                     profile.getFile().deleteCustomKit(ladder);
                     profile.getUnrankedCustomKits().remove(ladder);
                     profile.getRankedCustomKits().remove(ladder);
@@ -121,9 +124,8 @@ public enum LadderUtil {
                 // Try normal arena first
                 Arena arena = ArenaManager.getInstance().getNormalArena(arenaName);
                 if (arena != null) {
-                    if (ladder.getPreviouslyAssignedArenas().contains(arena.getName()) &&
-                        arena.getAssignedLadderTypes().contains(ladder.getType())
-                    ) {
+                    if (ladder.getPreviouslyAssignedArenas().contains(arena.getName())
+                            && arena.getAssignedLadderTypes().contains(ladder.getType())) {
                         arena.getAssignedLadders().add(ladder);
                     }
                 } else {
@@ -145,8 +147,7 @@ public enum LadderUtil {
         GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update(true);
         GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).update();
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             /*
             for (Arena arena : ArenaManager.getInstance().getNormalArenas()) {
                 if (arena.getAssignedLadderTypes().contains(ladder.getType()))
@@ -155,16 +156,22 @@ public enum LadderUtil {
              */
 
             // Update ladder setup GUIs
-            for (Map<GUIType, GUI> map : HologramSetupManager.getInstance().getHologramSetupGUIs().values())
+            for (Map<GUIType, GUI> map :
+                    HologramSetupManager.getInstance().getHologramSetupGUIs().values())
                 map.get(GUIType.Hologram_Ladder).update();
-            for (Map<GUIType, GUI> map : ArenaGUISetupManager.getInstance().getArenaSetupGUIs().values()) {
+            for (Map<GUIType, GUI> map :
+                    ArenaGUISetupManager.getInstance().getArenaSetupGUIs().values()) {
                 if (map.containsKey(GUIType.Arena_Ladders_Type))
                     map.get(GUIType.Arena_Ladders_Type).update();
 
                 map.get(GUIType.Arena_Ladders_Single).update();
             }
 
-            LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Main).update();
+            LadderSetupManager.getInstance()
+                    .getLadderSetupGUIs()
+                    .get(ladder)
+                    .get(GUIType.Ladder_Main)
+                    .update();
             GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
 
             for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
@@ -194,10 +201,8 @@ public enum LadderUtil {
     public static Arena getAvailableArena(Ladder ladder) {
         List<Arena> availableArenas = ladder.getAvailableArenas();
 
-        if (!availableArenas.isEmpty())
-            return availableArenas.get(new Random().nextInt(availableArenas.size()));
-        else
-            return null;
+        if (!availableArenas.isEmpty()) return availableArenas.get(new Random().nextInt(availableArenas.size()));
+        else return null;
     }
 
     public static void loadInventory(Player player, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {
@@ -207,8 +212,17 @@ public enum LadderUtil {
     }
 
     private static final String[] MATERIAL_TYPES = {
-            "_WOOL", "_STAINED_CLAY", "_STAINED_GLASS", "_STAINED_GLASS_PANE", "_CARPET",
-            "_CONCRETE", "_CONCRETE_POWDER", "_TERRACOTTA", "_GLAZED_TERRACOTTA", "_CANDLE", "_BANNER"
+        "_WOOL",
+        "_STAINED_CLAY",
+        "_STAINED_GLASS",
+        "_STAINED_GLASS_PANE",
+        "_CARPET",
+        "_CONCRETE",
+        "_CONCRETE_POWDER",
+        "_TERRACOTTA",
+        "_GLAZED_TERRACOTTA",
+        "_CANDLE",
+        "_BANNER"
     };
 
     public static ItemStack changeItemColor(@NotNull ItemStack item, Component teamColor) {
@@ -219,8 +233,7 @@ public enum LadderUtil {
             color = Color.fromRGB(
                     Objects.requireNonNull(teamColor.color()).red(),
                     Objects.requireNonNull(teamColor.color()).green(),
-                    Objects.requireNonNull(teamColor.color()).blue()
-            );
+                    Objects.requireNonNull(teamColor.color()).blue());
         }
 
         if (item.getType().name().startsWith("LEATHER_")) {
@@ -235,7 +248,8 @@ public enum LadderUtil {
         for (String type : MATERIAL_TYPES) {
             if (itemType.contains(type) && textColor != null) {
                 try {
-                    Material material = Material.getMaterial(textColor.toString().toUpperCase() + type);
+                    Material material =
+                            Material.getMaterial(textColor.toString().toUpperCase() + type);
 
                     if (material != null) {
                         return item.withType(material);
@@ -256,8 +270,7 @@ public enum LadderUtil {
                 ItemStack itemStack = new ItemStack(Material.valueOf(split[0]));
 
                 PotionMeta potionMeta = (PotionMeta) itemStack.getItemMeta();
-                if (potionMeta != null)
-                    potionMeta.setBasePotionType(PotionType.valueOf(split[1]));
+                if (potionMeta != null) potionMeta.setBasePotionType(PotionType.valueOf(split[1]));
 
                 itemStack.setItemMeta(potionMeta);
                 return itemStack;
@@ -300,24 +313,28 @@ public enum LadderUtil {
     }
 
     public static void placeTnt(BlockPlaceEvent e, Match match) {
-        Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-            if (e.isCancelled()) {
-                return;
-            }
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (e.isCancelled()) {
+                                return;
+                            }
 
-            Block block = e.getBlock();
-            block.setBlockData(Material.AIR.createBlockData());
-            block.getState().update();
+                            Block block = e.getBlock();
+                            block.setBlockData(Material.AIR.createBlockData());
+                            block.getState().update();
 
-            TNTPrimed tnt = (TNTPrimed) block.getWorld().spawnEntity(block.getLocation().subtract(-0.5, 0, -0.5), EntityType.TNT);
-            BlockUtil.setMetadata(tnt, FIGHT_ENTITY, match);
-            tnt.setIsIncendiary(false);
+                            TNTPrimed tnt = (TNTPrimed) block.getWorld()
+                                    .spawnEntity(block.getLocation().subtract(-0.5, 0, -0.5), EntityType.TNT);
+                            BlockUtil.setMetadata(tnt, FIGHT_ENTITY, match);
+                            tnt.setIsIncendiary(false);
 
-            if (match.getLadder() instanceof FireballFight) {
-                BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT, match);
-                BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT_SHOOTER, e.getPlayer());
-            }
-        }, 2L);
+                            if (match.getLadder() instanceof FireballFight) {
+                                BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT, match);
+                                BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT_SHOOTER, e.getPlayer());
+                            }
+                        },
+                        2L);
     }
-
 }

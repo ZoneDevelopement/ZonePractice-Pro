@@ -15,11 +15,7 @@ public final class PartyHelpArg {
         for (String line : LanguageManager.getList("COMMAND.PARTY.ARGUMENTS.HELP")) {
             if (line.contains("%shortcut%") && shortcut.isEmpty()) continue;
 
-            Common.sendMMMessage(player, line
-                    .replace("%label%", label)
-                    .replace("%shortcut%", shortcut)
-            );
+            Common.sendMMMessage(player, line.replace("%label%", label).replace("%shortcut%", shortcut));
         }
     }
-
 }

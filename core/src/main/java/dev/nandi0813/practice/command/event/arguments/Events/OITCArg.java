@@ -1,17 +1,15 @@
 package dev.nandi0813.practice.command.event.arguments.Events;
 
-import dev.nandi0813.practice.command.event.arguments.SpawnPointArg;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.oitc.OITCData;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.util.Common;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public final class OITCArg {
 
@@ -33,17 +31,16 @@ public final class OITCArg {
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
-            if (!oitcData.isEnabled())
-                EventUtil.changeStatus(oitcData, player);
+            if (!oitcData.isEnabled()) EventUtil.changeStatus(oitcData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-ENABLED"));
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-ENABLED"));
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
-            if (oitcData.isEnabled())
-                EventUtil.changeStatus(oitcData, player);
+            if (oitcData.isEnabled()) EventUtil.changeStatus(oitcData, player);
             else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-DISABLED"));
-        } else
-            sendHelpMSG(player, label);
+                Common.sendMMMessage(
+                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-DISABLED"));
+        } else sendHelpMSG(player, label);
     }
 
     private static void sendHelpMSG(Player player, String label) {
@@ -65,5 +62,4 @@ public final class OITCArg {
 
         return arguments;
     }
-
 }

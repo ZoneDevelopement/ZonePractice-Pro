@@ -20,22 +20,24 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 public class ArenaSelectorGui extends MatchStarterGui {
 
-    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.BACK-TO-SELECTOR").get();
-    private static final ItemStack RANDOM_ARENA_ITEM = GUIFile.getGuiItem("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.RANDOM-ARENA").get();
+    private static final ItemStack BACK_TO_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SELECTORS.ARENA-SELECTOR.ICONS.BACK-TO-SELECTOR")
+            .get();
+    private static final ItemStack RANDOM_ARENA_ITEM = GUIFile.getGuiItem(
+                    "GUIS.SELECTORS.ARENA-SELECTOR.ICONS.RANDOM-ARENA")
+            .get();
 
     private final int spaces = 45;
     private final Map<Integer, Map<Integer, Arena>> arenaIcons = new HashMap<>();
@@ -62,7 +64,9 @@ public class ArenaSelectorGui extends MatchStarterGui {
 
         for (int page = 1; PageUtil.isPageValid(arenas.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.SELECTORS.ARENA-SELECTOR.TITLE").replace("%matchType%", this.matchType.getName(false)).replace("%page%", String.valueOf(page));
+            String title = GUIFile.getString("GUIS.SELECTORS.ARENA-SELECTOR.TITLE")
+                    .replace("%matchType%", this.matchType.getName(false))
+                    .replace("%page%", String.valueOf(page));
             if (inventory == null || inventory.getSize() != 6 * 9) {
                 inventory = InventoryUtil.createInventory(title, 6);
             } else {
@@ -71,7 +75,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
             newGui.put(page, inventory);
 
             // Frame
-            for (int i : new int[]{45, 46, 47, 48, 49, 50, 51, 52, 53})
+            for (int i : new int[] {45, 46, 47, 48, 49, 50, 51, 52, 53})
                 inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
             Map<Integer, Arena> pageSlots = new HashMap<>();
@@ -88,7 +92,11 @@ public class ArenaSelectorGui extends MatchStarterGui {
                 for (String line : GUIFile.getStringList("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.LORE"))
                     lore.add(line.replace("%arena%", arena.getDisplayName()));
 
-                ItemStack icon = ItemCreateUtil.createItem(arena.getIcon(), GUIFile.getString("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.NAME").replace("%arena%", arena.getDisplayName()), lore);
+                ItemStack icon = ItemCreateUtil.createItem(
+                        arena.getIcon(),
+                        GUIFile.getString("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.NAME")
+                                .replace("%arena%", arena.getDisplayName()),
+                        lore);
 
                 inventory.setItem(slot, icon);
                 pageSlots.put(slot, arena);
@@ -98,38 +106,24 @@ public class ArenaSelectorGui extends MatchStarterGui {
             ItemStack left = page == 1
                     ? BACK_TO_ITEM
                     : GUIFile.getGuiItem("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.PAGE-LEFT")
-                    .replace("%page%", String.valueOf(page - 1))
-                    .get();
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(45, left);
 
             inventory.setItem(49, RANDOM_ARENA_ITEM);
 
             ItemStack right = PageUtil.isPageValid(arenas.size(), page + 1, spaces)
                     ? GUIFile.getGuiItem("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.PAGE-RIGHT")
-                    .replace("%page%", String.valueOf(page + 1))
-                    .get()
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : GUIManager.getFILLER_ITEM();
             inventory.setItem(53, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         arenaIcons.clear();
         arenaIcons.putAll(newArenaIcons);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -194,7 +188,8 @@ public class ArenaSelectorGui extends MatchStarterGui {
                     new DuelRoundSelectorGui(matchType, ladder, null, this, null).open(player);
                 } else {
                     // Send the duel request
-                    DuelManager.getInstance().sendRequest(new DuelRequest(player, target, ladder, null, ladder.getRounds()));
+                    DuelManager.getInstance()
+                            .sendRequest(new DuelRequest(player, target, ladder, null, ladder.getRounds()));
                     player.closeInventory();
                 }
             } else {
@@ -211,7 +206,8 @@ public class ArenaSelectorGui extends MatchStarterGui {
                     new DuelRoundSelectorGui(matchType, ladder, arena, this, null).open(player);
                 } else {
                     // Send the duel request
-                    DuelManager.getInstance().sendRequest(new DuelRequest(player, target, ladder, arena, ladder.getRounds()));
+                    DuelManager.getInstance()
+                            .sendRequest(new DuelRequest(player, target, ladder, arena, ladder.getRounds()));
                 }
             }
         }
@@ -223,6 +219,11 @@ public class ArenaSelectorGui extends MatchStarterGui {
              * Own party game arena selector
              */
             if (!this.matchType.equals(MatchType.PARTY_VS_PARTY)) {
+                if (!party.canStartMatch()) {
+                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+                    return;
+                }
+
                 if (party.getMembers().size() < 2) {
                     player.closeInventory();
                     Common.sendMMMessage(player, LanguageManager.getString("ARENA.SELECTOR.PARTY.NOT-ENOUGH-PLAYERS"));
@@ -234,13 +235,13 @@ public class ArenaSelectorGui extends MatchStarterGui {
                     arena = LadderUtil.getAvailableArena(ladder);
 
                     if (arena == null) {
-                        Common.sendMMMessage(player, LanguageManager.getString("ARENA.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("ARENA.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
                         return;
                     }
                 } else if (arenaIcons.containsKey(page) && arenaIcons.get(page).containsKey(slot)) {
                     arena = arenaIcons.get(page).get(slot);
-                } else
-                    return;
+                } else return;
 
                 if (arena.getAvailableArena() == null) {
                     Common.sendMMMessage(player, LanguageManager.getString("ARENA.SELECTOR.PARTY.ARENA-NOT-AVAILABLE"));
@@ -267,11 +268,17 @@ public class ArenaSelectorGui extends MatchStarterGui {
              * Party vs party game arena selector
              */
             else {
-                Party target = PartyManager.getInstance().getRequestManager().getPendingRequestTarget().get(party);
+                Party target = PartyManager.getInstance()
+                        .getRequestManager()
+                        .getPendingRequestTarget()
+                        .get(party);
 
                 if (!PartyManager.getInstance().getParties().contains(target)) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.SELECTOR.PARTY.TARGET-PARTY-DISBANDED"));
-                    GUIManager.getInstance().searchGUI(GUIType.Party_OtherParties).open(player);
+                    Common.sendMMMessage(
+                            player, LanguageManager.getString("ARENA.SELECTOR.PARTY.TARGET-PARTY-DISBANDED"));
+                    GUIManager.getInstance()
+                            .searchGUI(GUIType.Party_OtherParties)
+                            .open(player);
                     return;
                 }
 
@@ -290,7 +297,9 @@ public class ArenaSelectorGui extends MatchStarterGui {
                     Arena arena = arenaIcons.get(page).get(slot);
 
                     if (arena.getAvailableArena() == null) {
-                        Common.sendMMMessage(player, LanguageManager.getString("ARENA.SELECTOR.PARTY.ARENA-CURRENTLY-NOT-AVAILABLE"));
+                        Common.sendMMMessage(
+                                player,
+                                LanguageManager.getString("ARENA.SELECTOR.PARTY.ARENA-CURRENTLY-NOT-AVAILABLE"));
                         update();
                         return;
                     }
@@ -305,5 +314,4 @@ public class ArenaSelectorGui extends MatchStarterGui {
             }
         }
     }
-
 }

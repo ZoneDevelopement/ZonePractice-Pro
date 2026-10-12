@@ -65,8 +65,7 @@ public class OITCListener extends FFAListener {
                         oitc.givePoints(attacker, 10);
                         oitc.killPlayer(target, false);
                     }
-                } else
-                    e.setCancelled(true);
+                } else e.setCancelled(true);
             } else {
                 if (e.getDamager() instanceof Arrow arrow) {
 
@@ -78,17 +77,18 @@ public class OITCListener extends FFAListener {
 
                         Profile attackerProfile = ProfileManager.getInstance().getProfile(attacker);
 
-                        if (attackerProfile.getStatus().equals(ProfileStatus.EVENT) && EventManager.getInstance().getEventByPlayer(attacker).equals(event)) {
+                        if (attackerProfile.getStatus().equals(ProfileStatus.EVENT)
+                                && EventManager.getInstance()
+                                        .getEventByPlayer(attacker)
+                                        .equals(event)) {
                             attacker.getInventory().addItem(new ItemStack(Material.ARROW));
                             attacker.updateInventory();
 
                             e.setDamage(0);
                             oitc.givePoints(attacker, 10);
                             oitc.killPlayer(target, false);
-                        } else
-                            e.setCancelled(true);
-                    } else
-                        e.setCancelled(true);
+                        } else e.setCancelled(true);
+                    } else e.setCancelled(true);
                 } else {
                     if (target.getHealth() - e.getFinalDamage() <= 0) {
                         e.setDamage(0);
@@ -100,9 +100,7 @@ public class OITCListener extends FFAListener {
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {
-
-    }
+    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {
@@ -137,11 +135,8 @@ public class OITCListener extends FFAListener {
     }
 
     @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {
-    }
+    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 
     @Override
-    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {
-    }
-
+    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {}
 }

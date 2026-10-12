@@ -1,14 +1,12 @@
 package dev.nandi0813.practice.manager.profile.enums;
 
 import dev.nandi0813.practice.manager.backend.LanguageManager;
-import lombok.Getter;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import lombok.Getter;
 
 public enum ProfilePrefixVisibility {
-
     NONE(LanguageManager.getString("PROFILE.PREFIX-VISIBILITY-NAMES.NONE"), false, false),
     PREFIX(LanguageManager.getString("PROFILE.PREFIX-VISIBILITY-NAMES.PREFIX"), true, false),
     SUFFIX(LanguageManager.getString("PROFILE.PREFIX-VISIBILITY-NAMES.SUFFIX"), false, true),
@@ -16,8 +14,10 @@ public enum ProfilePrefixVisibility {
 
     @Getter
     private final String name;
+
     @Getter
     private final boolean showPrefix;
+
     @Getter
     private final boolean showSuffix;
 
@@ -41,4 +41,3 @@ public enum ProfilePrefixVisibility {
         return list.getFirst();
     }
 }
-

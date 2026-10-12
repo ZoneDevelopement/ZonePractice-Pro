@@ -2,13 +2,12 @@ package dev.nandi0813.practice.command.staff;
 
 import dev.nandi0813.practice.command.staff.arguments.*;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import org.bukkit.command.*;
-import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.bukkit.command.*;
+import org.bukkit.entity.Player;
+import org.bukkit.util.StringUtil;
 
 public class StaffCommand implements CommandExecutor, TabCompleter {
 
@@ -39,8 +38,7 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
                     default:
                         HelpArg.run(player, label);
                 }
-            } else
-                HelpArg.run(player, label);
+            } else HelpArg.run(player, label);
         } else if (sender instanceof ConsoleCommandSender) {
             if (args.length > 0) {
                 switch (args[0]) {
@@ -53,8 +51,7 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
                     default:
                         HelpArg.run(label);
                 }
-            } else
-                HelpArg.run(label);
+            } else HelpArg.run(label);
         }
         return true;
     }
@@ -90,5 +87,4 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
         Collections.sort(completion);
         return completion;
     }
-
 }

@@ -152,7 +152,11 @@ public class EventListener implements Listener {
             } else {
                 e.setCancelled(true);
 
-                Common.sendMMMessage(player, StringUtil.replaceSecondString(LanguageManager.getString("EVENT.ENDERPEARL-COOLDOWN"), PlayerCooldown.getLeftInDouble(player, CooldownObject.ENDER_PEARL)));
+                Common.sendMMMessage(
+                        player,
+                        StringUtil.replaceSecondString(
+                                LanguageManager.getString("EVENT.ENDERPEARL-COOLDOWN"),
+                                PlayerCooldown.getLeftInDouble(player, CooldownObject.ENDER_PEARL)));
                 player.updateInventory();
             }
         }
@@ -167,11 +171,9 @@ public class EventListener implements Listener {
         }
     }
 
-
     /**
      * Event listeners interface
      */
-
     @EventHandler
     public void onDamage(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player player)) {

@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.util;
 
 public enum StartUpTypes {
-
     ARENA_LOADING,
     LADDER_LOADING,
     EVENT_LOADING,
@@ -9,5 +8,4 @@ public enum StartUpTypes {
     LEADERBOARD_LOADING,
     HOLOGRAM_LOADING,
     SIDEBAR_LOADING,
-
 }

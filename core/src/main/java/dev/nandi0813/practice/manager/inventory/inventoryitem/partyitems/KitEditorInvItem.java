@@ -13,5 +13,4 @@ public class KitEditorInvItem extends InvItem {
     public void handleClickEvent(Player player) {
         player.performCommand("editor");
     }
-
 }

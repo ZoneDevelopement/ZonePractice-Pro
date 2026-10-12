@@ -32,5 +32,4 @@ public class PartyGameInvItem extends InvItem {
 
         GUIManager.getInstance().searchGUI(GUIType.Party_Events).open(player);
     }
-
 }

@@ -15,18 +15,16 @@ import dev.nandi0813.practice.manager.leaderboard.hologram.holograms.LadderStati
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 @Getter
 public class LadderGui extends GUI {
@@ -70,7 +68,9 @@ public class LadderGui extends GUI {
 
         for (int page = 1; PageUtil.isPageValid(ladders.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.TITLE").replace("%hologram%", hologram.getName()).replace("%page%", String.valueOf(page));
+            String title = GUIFile.getString("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.TITLE")
+                    .replace("%hologram%", hologram.getName())
+                    .replace("%page%", String.valueOf(page));
             if (inventory == null || inventory.getSize() != 6 * 9) {
                 inventory = InventoryUtil.createInventory(title, 6);
             } else {
@@ -105,34 +105,25 @@ public class LadderGui extends GUI {
             newLadderSlots.put(page, pageSlots);
 
             ItemStack left = page == 1
-                    ? GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.GO-BACK").get()
-                    : GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.PAGE-LEFT").replace("%page%", String.valueOf(page - 1)).get();
+                    ? GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.GO-BACK")
+                            .get()
+                    : GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.PAGE-LEFT")
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
             inventory.setItem(45, left);
 
             ItemStack right = PageUtil.isPageValid(ladders.size(), page + 1, spaces)
-                    ? GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.PAGE-RIGHT").replace("%page%", String.valueOf(page + 1)).get()
+                    ? GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.PAGE-RIGHT")
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get()
                     : GUIManager.getFILLER_ITEM();
             inventory.setItem(53, right);
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         ladderSlots.clear();
         ladderSlots.putAll(newLadderSlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -152,7 +143,11 @@ public class LadderGui extends GUI {
         int page = inGuiPlayers.getOrDefault(player, 1);
         if (slot == 45) {
             if (page == 1) {
-                HologramSetupManager.getInstance().getHologramSetupGUIs().get(hologram).get(GUIType.Hologram_Main).open(player);
+                HologramSetupManager.getInstance()
+                        .getHologramSetupGUIs()
+                        .get(hologram)
+                        .get(GUIType.Hologram_Main)
+                        .open(player);
             } else if (gui.containsKey(page - 1)) {
                 open(player, page - 1);
             }
@@ -162,7 +157,8 @@ public class LadderGui extends GUI {
             }
         } else if (ladderSlots.containsKey(page) && ladderSlots.get(page).containsKey(slot)) {
             if (!hologram.isEnabled()) {
-                NormalLadder ladder = LadderManager.getInstance().getLadder(ladderSlots.get(page).get(slot));
+                NormalLadder ladder = LadderManager.getInstance()
+                        .getLadder(ladderSlots.get(page).get(slot));
                 if (ladder == null) return;
 
                 if (hologram instanceof LadderStaticHologram staticHologram) {
@@ -171,14 +167,12 @@ public class LadderGui extends GUI {
                 } else if (hologram instanceof LadderDynamicHologram dynamicHologram) {
                     if (dynamicHologram.getLadders().contains(ladder))
                         dynamicHologram.getLadders().remove(ladder);
-                    else
-                        dynamicHologram.getLadders().add(ladder);
+                    else dynamicHologram.getLadders().add(ladder);
                     dynamicHologram.setData();
                 }
 
                 this.update();
-            } else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED"));
+            } else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED"));
         }
     }
 
@@ -195,5 +189,4 @@ public class LadderGui extends GUI {
                     .get();
         }
     }
-
 }

@@ -16,13 +16,11 @@ public class LMS extends FFAEvent {
     }
 
     @Override
-    protected void customCustomStart() {
-    }
+    protected void customCustomStart() {}
 
     @Override
     protected void loadInventory(Player player) {
         KitData kitData = this.getEventData().getKitData();
         kitData.loadKitData(player, true);
     }
-
 }

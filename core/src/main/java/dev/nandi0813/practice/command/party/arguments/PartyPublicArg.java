@@ -24,5 +24,4 @@ public final class PartyPublicArg {
 
         GUIManager.getInstance().searchGUI(GUIType.Party_PublicParties).open(player);
     }
-
 }

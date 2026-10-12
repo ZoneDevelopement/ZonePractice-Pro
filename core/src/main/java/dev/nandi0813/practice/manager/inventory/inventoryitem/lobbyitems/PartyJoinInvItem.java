@@ -23,5 +23,4 @@ public class PartyJoinInvItem extends InvItem {
 
         GUIManager.getInstance().searchGUI(GUIType.Party_PublicParties).open(player);
     }
-
 }

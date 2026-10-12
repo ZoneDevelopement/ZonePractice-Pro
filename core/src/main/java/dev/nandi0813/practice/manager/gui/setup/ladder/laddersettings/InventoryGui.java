@@ -11,6 +11,10 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
@@ -24,20 +28,20 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-
 public class InventoryGui extends GUI {
 
     @Getter
     private final NormalLadder ladder;
+
     private final KitData kitData;
 
     public InventoryGui(NormalLadder ladder) {
         super(GUIType.Ladder_Inventory);
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.LADDER.INVENTORY.TITLE").replace("%ladder%", ladder.getName()), 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        GUIFile.getString("GUIS.SETUP.LADDER.INVENTORY.TITLE").replace("%ladder%", ladder.getName()),
+                        6));
 
         this.ladder = ladder;
         this.kitData = ladder.getKitData();
@@ -52,15 +56,17 @@ public class InventoryGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
             inventory.clear();
 
-            for (int i : new int[]{36, 37, 38, 39, 40, 41, 42, 43, 44, 46})
+            for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46})
                 inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-            inventory.setItem(45, GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.BACK-TO").get());
+            inventory.setItem(
+                    45,
+                    GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.BACK-TO")
+                            .get());
             inventory.setItem(47, getCustomKitEditorItem(ladder));
             inventory.setItem(48, getEffectItem(kitData.getEffects()));
 
@@ -69,13 +75,10 @@ public class InventoryGui extends GUI {
                 List<ItemStack> inventoryContent = Arrays.asList(kitData.getStorage());
                 List<ItemStack> firstLine = new ArrayList<>();
                 for (int i = 0; i < 36; i++) {
-                    if (i < 9)
-                        firstLine.add(inventoryContent.get(i));
+                    if (i < 9) firstLine.add(inventoryContent.get(i));
 
-                    if (i < 27)
-                        inventory.setItem(i, inventoryContent.get(i + 9));
-                    else
-                        inventory.setItem(i, firstLine.get(i - 27));
+                    if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
+                    else inventory.setItem(i, firstLine.get(i - 27));
                 }
 
                 // Armor content
@@ -84,8 +87,7 @@ public class InventoryGui extends GUI {
                     inventory.setItem(i, armorContent.get(i - 50));
                 }
 
-                if (kitData.getExtra() != null)
-                    inventory.setItem(49, kitData.getExtra()[0]);
+                if (kitData.getExtra() != null) inventory.setItem(49, kitData.getExtra()[0]);
             }
 
             updatePlayers();
@@ -100,13 +102,25 @@ public class InventoryGui extends GUI {
         int slot = e.getRawSlot();
 
         if (inventory.getSize() > slot) {
-            if (slot == 45 || slot == 46 || slot == 47 || slot == 48 || Objects.equals(e.getCurrentItem(), GUIManager.getFILLER_ITEM())) {
+            if (slot == 45
+                    || slot == 46
+                    || slot == 47
+                    || slot == 48
+                    || Objects.equals(e.getCurrentItem(), GUIManager.getFILLER_ITEM())) {
                 e.setCancelled(true);
 
                 if (slot == 45)
-                    LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_Main).open(player);
+                    LadderSetupManager.getInstance()
+                            .getLadderSetupGUIs()
+                            .get(ladder)
+                            .get(GUIType.Ladder_Main)
+                            .open(player);
                 if (slot == 47 && ladder.isEditable())
-                    LadderSetupManager.getInstance().getLadderSetupGUIs().get(ladder).get(GUIType.Ladder_CustomKitExtra_unRanked).open(player);
+                    LadderSetupManager.getInstance()
+                            .getLadderSetupGUIs()
+                            .get(ladder)
+                            .get(GUIType.Ladder_CustomKitExtra_unRanked)
+                            .open(player);
             } else {
                 if (!ladder.isEnabled()) {
                     if (click.equals(ClickType.LEFT) || click.equals(ClickType.RIGHT)) {
@@ -126,8 +140,7 @@ public class InventoryGui extends GUI {
     }
 
     public void handleCloseEvent(InventoryCloseEvent e) {
-        if (LadderManager.getInstance().getLadders().contains(ladder) && !ladder.isEnabled())
-            this.save();
+        if (LadderManager.getInstance().getLadders().contains(ladder) && !ladder.isEnabled()) this.save();
     }
 
     @Override
@@ -152,38 +165,47 @@ public class InventoryGui extends GUI {
         kitData.setArmor(armorContent.toArray(new ItemStack[0]));
     }
 
-
     private static ItemStack getCustomKitEditorItem(NormalLadder ladder) {
         if (ladder.isEditable())
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.CUSTOM-KIT-EDITOR.EDITABLE").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.CUSTOM-KIT-EDITOR.EDITABLE")
+                    .get();
         else
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.CUSTOM-KIT-EDITOR.NOT-EDITABLE").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.CUSTOM-KIT-EDITOR.NOT-EDITABLE")
+                    .get();
     }
 
     private ItemStack getEffectItem(List<PotionEffect> effects) {
         if (!effects.isEmpty()) {
-            GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT").replace("%ladder%", ladder.getName());
+            GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT")
+                    .replace("%ladder%", ladder.getName());
 
             List<String> effectStrings = new ArrayList<>();
             for (PotionEffect potionEffect : effects)
-                effectStrings.add(GUIFile.getString("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT")
-                        .replace("%name%", StringUtils.capitalize(potionEffect.getType().getKey().getKey().replace("_", " ").toLowerCase()))
+                effectStrings.add(GUIFile.getString(
+                                "GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT")
+                        .replace(
+                                "%name%",
+                                StringUtils.capitalize(potionEffect
+                                        .getType()
+                                        .getKey()
+                                        .getKey()
+                                        .replace("_", " ")
+                                        .toLowerCase()))
                         .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace("%time%", StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L))
-                );
+                        .replace(
+                                "%time%",
+                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
 
             List<String> lore = new ArrayList<>();
             for (String line : guiItem.getLore()) {
-                if (line.contains("%effects%"))
-                    lore.addAll(effectStrings);
-                else
-                    lore.add(line);
+                if (line.contains("%effects%")) lore.addAll(effectStrings);
+                else lore.add(line);
             }
 
             guiItem.setLore(lore);
             return guiItem.get();
         } else
-            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.NO-EFFECT").get();
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.NO-EFFECT")
+                    .get();
     }
-
 }

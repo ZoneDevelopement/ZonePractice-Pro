@@ -22,7 +22,8 @@ import org.bukkit.inventory.ItemStack;
 
 public class PartySettingsGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM = GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.FILLER-ITEM").get();
+    private static final ItemStack FILLER_ITEM =
+            GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.FILLER-ITEM").get();
     private final Party party;
 
     public PartySettingsGui(Party party) {
@@ -48,31 +49,61 @@ public class PartySettingsGui extends GUI {
         Inventory inventory = gui.get(1);
 
         if (party.isDuelRequests()) {
-            inventory.setItem(10, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.DUEL-REQUESTS.ENABLED").get());
+            inventory.setItem(
+                    10,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.DUEL-REQUESTS.ENABLED")
+                            .get());
         } else
-            inventory.setItem(10, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.DUEL-REQUESTS.DISABLED").get());
+            inventory.setItem(
+                    10,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.DUEL-REQUESTS.DISABLED")
+                            .get());
 
         inventory.setItem(11, getPlayerLimitItem(party.getMaxPlayerLimit()));
 
         if (party.isPartyChat())
-            inventory.setItem(12, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.PARTY-CHAT.ENABLED").get());
+            inventory.setItem(
+                    12,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.PARTY-CHAT.ENABLED")
+                            .get());
         else
-            inventory.setItem(12, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.PARTY-CHAT.DISABLED").get());
+            inventory.setItem(
+                    12,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.PARTY-CHAT.DISABLED")
+                            .get());
 
         if (party.isAllInvite())
-            inventory.setItem(14, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ALL-INVITE.ENABLED").get());
+            inventory.setItem(
+                    14,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ALL-INVITE.ENABLED")
+                            .get());
         else
-            inventory.setItem(14, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ALL-INVITE.DISABLED").get());
+            inventory.setItem(
+                    14,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ALL-INVITE.DISABLED")
+                            .get());
 
         if (party.isPublicParty())
-            inventory.setItem(15, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ACCESS-MODIFIERS.PUBLIC").get());
+            inventory.setItem(
+                    15,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ACCESS-MODIFIERS.PUBLIC")
+                            .get());
         else
-            inventory.setItem(15, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ACCESS-MODIFIERS.PRIVATE").get());
+            inventory.setItem(
+                    15,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ACCESS-MODIFIERS.PRIVATE")
+                            .get());
 
         if (party.isBroadcastParty())
-            inventory.setItem(16, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.BROADCAST.ENABLED").get());
+            inventory.setItem(
+                    16,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.BROADCAST.ENABLED")
+                            .get());
         else
-            inventory.setItem(16, GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.BROADCAST.DISABLED").get());
+            inventory.setItem(
+                    16,
+                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.BROADCAST.DISABLED")
+                            .get());
 
         this.updatePlayers();
     }
@@ -88,6 +119,7 @@ public class PartySettingsGui extends GUI {
         e.setCancelled(true);
 
         if (party == null) return;
+        if (party != this.party || !player.equals(party.getLeader())) return;
         if (currentItem == null) return;
 
         switch (slot) {
@@ -95,8 +127,7 @@ public class PartySettingsGui extends GUI {
                 if (player.hasPermission("zpp.party.duelrequest")) {
                     party.setDuelRequests(!party.isDuelRequests());
                     update();
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+                } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
                 break;
             case 11:
                 if (player.hasPermission("zpp.party.changelimit")) {
@@ -105,34 +136,50 @@ public class PartySettingsGui extends GUI {
                         if (party.getMembers().size() < party.getMaxPlayerLimit()) {
                             party.setMaxPlayerLimit(party.getMaxPlayerLimit() - 1);
                             update();
-                        } else
-                            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-DECREASE-LIMIT"));
+                        } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-DECREASE-LIMIT"));
                     } else if (clickType.isRightClick() && party.getMaxPlayerLimit() < groupPartyLimit) {
                         party.setMaxPlayerLimit(party.getMaxPlayerLimit() + 1);
-                        GUIManager.getInstance().searchGUI(GUIType.Party_PublicParties).update();
+                        GUIManager.getInstance()
+                                .searchGUI(GUIType.Party_PublicParties)
+                                .update();
                         update();
                     }
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+                } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
                 break;
             case 12:
                 if (player.hasPermission("zpp.party.partychat")) {
-                    party.setPartyChat(!party.isPartyChat());
+                    boolean partyChat = !party.isPartyChat();
+                    party.setPartyChat(partyChat);
+                    if (!partyChat) {
+                        for (Player member : party.getMembers()) {
+                            Profile memberProfile = ProfileManager.getInstance().getProfile(member);
+                            if (memberProfile == null || !memberProfile.isPartyChat()) continue;
+
+                            memberProfile.setPartyChat(false);
+                            if (!member.equals(party.getLeader()) && member.isOnline()) {
+                                Common.sendMMMessage(
+                                        member, LanguageManager.getString("PARTY.PARTY-CHAT-DISABLED-BY-LEADER"));
+                            }
+                        }
+                    }
                     update();
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+                } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
                 break;
             case 14:
                 if (player.hasPermission("zpp.party.allinvite")) {
                     party.setAllInvite(!party.isAllInvite());
                     update();
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+                } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
                 break;
             case 15:
                 if (player.hasPermission("zpp.party.public")) {
                     if (PlayerCooldown.isActive(player, CooldownObject.PUBLIC_PARTY_CHANGE)) {
-                        Common.sendMMMessage(player, StringUtil.replaceSecondString(LanguageManager.getString("WAIT-FOR-COOLDOWN"), PlayerCooldown.getLeftInDouble(player, CooldownObject.LEADERBOARD_GUI_REFRESH)));
+                        Common.sendMMMessage(
+                                player,
+                                StringUtil.replaceSecondString(
+                                        LanguageManager.getString("WAIT-FOR-COOLDOWN"),
+                                        PlayerCooldown.getLeftInDouble(
+                                                player, CooldownObject.LEADERBOARD_GUI_REFRESH)));
                         return;
                     }
 
@@ -142,16 +189,22 @@ public class PartySettingsGui extends GUI {
                         party.getBroadcastTask().cancel();
 
                     party.setPublicParty(!party.isPublicParty());
-                    GUIManager.getInstance().searchGUI(GUIType.Party_PublicParties).update();
+                    GUIManager.getInstance()
+                            .searchGUI(GUIType.Party_PublicParties)
+                            .update();
                     update();
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+                } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
                 break;
             case 16:
                 if (player.hasPermission("zpp.party.broadcast")) {
                     if (party.isBroadcastParty()) {
                         if (PlayerCooldown.isActive(player, CooldownObject.BROADCAST_PARTY_CHANGE)) {
-                            Common.sendMMMessage(player, StringUtil.replaceSecondString(LanguageManager.getString("WAIT-FOR-COOLDOWN"), PlayerCooldown.getLeftInDouble(player, CooldownObject.BROADCAST_PARTY_CHANGE)));
+                            Common.sendMMMessage(
+                                    player,
+                                    StringUtil.replaceSecondString(
+                                            LanguageManager.getString("WAIT-FOR-COOLDOWN"),
+                                            PlayerCooldown.getLeftInDouble(
+                                                    player, CooldownObject.BROADCAST_PARTY_CHANGE)));
                             return;
                         }
 
@@ -161,7 +214,8 @@ public class PartySettingsGui extends GUI {
                     } else {
                         if (party.isPublicParty()) {
                             Profile leaderProfile = ProfileManager.getInstance().getProfile(player);
-                            if (!player.hasPermission("zpp.bypass.party.broadcast.limit") && leaderProfile.getPartyBroadcastLeft() <= 0) {
+                            if (!player.hasPermission("zpp.bypass.party.broadcast.limit")
+                                    && leaderProfile.getPartyBroadcastLeft() <= 0) {
                                 Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-BROADCAST-LEFT"));
                                 return;
                             }
@@ -170,18 +224,21 @@ public class PartySettingsGui extends GUI {
                             }
 
                             if (PlayerCooldown.isActive(player, CooldownObject.BROADCAST_PARTY_CHANGE)) {
-                                Common.sendMMMessage(player, StringUtil.replaceSecondString(LanguageManager.getString("WAIT-FOR-COOLDOWN"), PlayerCooldown.getLeftInDouble(player, CooldownObject.BROADCAST_PARTY_CHANGE)));
+                                Common.sendMMMessage(
+                                        player,
+                                        StringUtil.replaceSecondString(
+                                                LanguageManager.getString("WAIT-FOR-COOLDOWN"),
+                                                PlayerCooldown.getLeftInDouble(
+                                                        player, CooldownObject.BROADCAST_PARTY_CHANGE)));
                                 return;
                             }
 
                             PlayerCooldown.addCooldown(player, CooldownObject.BROADCAST_PARTY_CHANGE, 5);
                             party.getBroadcastTask().begin();
                             update();
-                        } else
-                            Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-NOT-PUBLIC"));
+                        } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-NOT-PUBLIC"));
                     }
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+                } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
                 break;
         }
     }
@@ -191,5 +248,4 @@ public class PartySettingsGui extends GUI {
                 .replace("%limit%", String.valueOf(limit))
                 .get();
     }
-
 }

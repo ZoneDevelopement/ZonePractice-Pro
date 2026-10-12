@@ -13,13 +13,12 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.*;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
 
 public class ProfileLadderStats extends GUI {
 
@@ -52,7 +51,11 @@ public class ProfileLadderStats extends GUI {
 
         for (int page = 1; PageUtil.isPageValid(ladders.size(), page, spaces) || page == 1; page++) {
             Inventory inventory = existingInventories.get(page);
-            String title = GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.TITLE").replace("%player%", Objects.requireNonNull(profile.getPlayer().getName())).replace("%page%", String.valueOf(page));
+            String title = GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.TITLE")
+                    .replace(
+                            "%player%",
+                            Objects.requireNonNull(profile.getPlayer().getName()))
+                    .replace("%page%", String.valueOf(page));
             if (inventory == null || inventory.getSize() != 6 * 9) {
                 inventory = InventoryUtil.createInventory(title, 6);
             } else {
@@ -79,37 +82,40 @@ public class ProfileLadderStats extends GUI {
             }
             newLadderSlots.put(page, pageSlots);
 
-            inventory.setItem(45, GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.BACK-TO-HUB").get());
+            inventory.setItem(
+                    45,
+                    GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.BACK-TO-HUB")
+                            .get());
 
-            inventory.setItem(46, page > 1
-                    ? GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.PAGE-LEFT").replace("%page%", String.valueOf(page - 1)).get()
-                    : GUIManager.getFILLER_ITEM());
-            inventory.setItem(47, PageUtil.isPageValid(ladders.size(), page + 1, spaces)
-                    ? GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.PAGE-RIGHT").replace("%page%", String.valueOf(page + 1)).get()
-                    : GUIManager.getFILLER_ITEM());
+            inventory.setItem(
+                    46,
+                    page > 1
+                            ? GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.PAGE-LEFT")
+                                    .replace("%page%", String.valueOf(page - 1))
+                                    .get()
+                            : GUIManager.getFILLER_ITEM());
+            inventory.setItem(
+                    47,
+                    PageUtil.isPageValid(ladders.size(), page + 1, spaces)
+                            ? GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.PAGE-RIGHT")
+                                    .replace("%page%", String.valueOf(page + 1))
+                                    .get()
+                            : GUIManager.getFILLER_ITEM());
 
-            inventory.setItem(49, GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.REFRESH").get());
-            inventory.setItem(53, GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.RESET-ALL-STATS").get());
+            inventory.setItem(
+                    49,
+                    GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.REFRESH")
+                            .get());
+            inventory.setItem(
+                    53,
+                    GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.RESET-ALL-STATS")
+                            .get());
         }
 
-        for (Map.Entry<Integer, Inventory> entry : new LinkedHashMap<>(gui).entrySet()) {
-            if (newGui.containsKey(entry.getKey())) {
-                continue;
-            }
-
-            gui.remove(entry.getKey());
-            for (Player player : inGuiPlayers.keySet()) {
-                if (inGuiPlayers.get(player).equals(entry.getKey())) {
-                    open(player, entry.getKey() - 1);
-                }
-            }
-        }
-
-        gui.putAll(newGui);
         ladderSlots.clear();
         ladderSlots.putAll(newLadderSlots);
 
-        updatePlayers();
+        replacePages(newGui);
     }
 
     @Override
@@ -172,50 +178,83 @@ public class ProfileLadderStats extends GUI {
         String nullString = GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.NULL-STAT");
 
         if (!ladder.isRanked()) {
-            for (String line : GUIFile.getStringList("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.LORE")) {
-                lore.add(line
-                        .replace("%ladder%", ladder.getDisplayName())
-                        .replace("%wins%", String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedWins()))
-                        .replace("%losses%", String.valueOf(profile.getStats().getLadderStat(ladder).getUnRankedLosses()))
-                        .replace("%custom_kits%", profile.getUnrankedCustomKits().containsKey(ladder) ? String.valueOf(profile.getUnrankedCustomKits().get(ladder).size()) : nullString)
-                );
+            for (String line : GUIFile.getStringList(
+                    "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.LORE")) {
+                lore.add(line.replace("%ladder%", ladder.getDisplayName())
+                        .replace(
+                                "%wins%",
+                                String.valueOf(
+                                        profile.getStats().getLadderStat(ladder).getUnRankedWins()))
+                        .replace(
+                                "%losses%",
+                                String.valueOf(
+                                        profile.getStats().getLadderStat(ladder).getUnRankedLosses()))
+                        .replace(
+                                "%custom_kits%",
+                                profile.getUnrankedCustomKits().containsKey(ladder)
+                                        ? String.valueOf(profile.getUnrankedCustomKits()
+                                                .get(ladder)
+                                                .size())
+                                        : nullString));
             }
 
             if (ladder.getIcon() != null)
                 return ItemCreateUtil.createItem(
                         ladder.getIcon(),
-                        GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.NAME").replace("%ladder%", ladder.getDisplayName()),
+                        GUIFile.getString(
+                                        "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.NAME")
+                                .replace("%ladder%", ladder.getDisplayName()),
                         lore);
             else
                 return ItemCreateUtil.createItem(
-                        GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.NAME").replace("%ladder%", ladder.getDisplayName()),
-                        Material.valueOf(GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.DEFAULT-MATERIAL")),
+                        GUIFile.getString(
+                                        "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.NAME")
+                                .replace("%ladder%", ladder.getDisplayName()),
+                        Material.valueOf(
+                                GUIFile.getString(
+                                        "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.DEFAULT-MATERIAL")),
                         lore);
         } else {
             LadderStats ladderStats = profile.getStats().getLadderStat(ladder);
-            for (String line : GUIFile.getStringList("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.LORE")) {
-                lore.add(line
-                        .replace("%unranked_wins%", String.valueOf(ladderStats.getUnRankedWins()))
+            for (String line : GUIFile.getStringList(
+                    "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.LORE")) {
+                lore.add(line.replace("%unranked_wins%", String.valueOf(ladderStats.getUnRankedWins()))
                         .replace("%unranked_losses%", String.valueOf(ladderStats.getUnRankedLosses()))
-                        .replace("%unranked_custom_kits%", String.valueOf(profile.getUnrankedCustomKits().containsKey(ladder) ? profile.getUnrankedCustomKits().get(ladder).size() : nullString))
+                        .replace(
+                                "%unranked_custom_kits%",
+                                String.valueOf(
+                                        profile.getUnrankedCustomKits().containsKey(ladder)
+                                                ? profile.getUnrankedCustomKits()
+                                                        .get(ladder)
+                                                        .size()
+                                                : nullString))
                         .replace("%ranked_wins%", String.valueOf(ladderStats.getRankedWins()))
                         .replace("%ranked_losses%", String.valueOf(ladderStats.getRankedLosses()))
-                        .replace("%ranked_custom_kits%", String.valueOf(profile.getRankedCustomKits().containsKey(ladder) ? profile.getRankedCustomKits().get(ladder).size() : nullString))
-                        .replace("%elo%", String.valueOf(ladderStats.getElo()))
-                );
+                        .replace(
+                                "%ranked_custom_kits%",
+                                String.valueOf(
+                                        profile.getRankedCustomKits().containsKey(ladder)
+                                                ? profile.getRankedCustomKits()
+                                                        .get(ladder)
+                                                        .size()
+                                                : nullString))
+                        .replace("%elo%", String.valueOf(ladderStats.getElo())));
             }
 
             if (ladder.getIcon() != null)
                 return ItemCreateUtil.createItem(
                         ladder.getIcon(),
-                        GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.NAME").replace("%ladder%", ladder.getDisplayName()),
+                        GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.NAME")
+                                .replace("%ladder%", ladder.getDisplayName()),
                         lore);
             else
                 return ItemCreateUtil.createItem(
-                        GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.NAME").replace("%ladder%", ladder.getDisplayName()),
-                        Material.valueOf(GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.DEFAULT-MATERIAL")),
+                        GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.NAME")
+                                .replace("%ladder%", ladder.getDisplayName()),
+                        Material.valueOf(
+                                GUIFile.getString(
+                                        "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.DEFAULT-MATERIAL")),
                         lore);
         }
     }
-
 }

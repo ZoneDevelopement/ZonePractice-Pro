@@ -16,17 +16,16 @@ import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class ServerMatchesGui extends GUI {
 
@@ -48,26 +47,28 @@ public class ServerMatchesGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
             matchIcons.clear();
 
-            for (Match match : MatchManager.getInstance().getLiveMatches())
-                matchIcons.put(getMatchItem(match), match);
+            for (Match match : MatchManager.getInstance().getLiveMatches()) matchIcons.put(getMatchItem(match), match);
 
             List<ItemStack> iconsList = new ArrayList<>(matchIcons.keySet());
 
             int page = 1;
             while (PageUtil.isPageValid(iconsList, page, spaces) || page == 1) {
                 if (!gui.containsKey(page))
-                    gui.put(page, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.SERVER.MATCHES.TITLE").replace("%page%", String.valueOf(page)), 6));
+                    gui.put(
+                            page,
+                            InventoryUtil.createInventory(
+                                    GUIFile.getString("GUIS.SETUP.SERVER.MATCHES.TITLE")
+                                            .replace("%page%", String.valueOf(page)),
+                                    6));
 
                 Inventory inventory = gui.get(page);
                 inventory.clear();
 
                 // Frame
-                for (int i : new int[]{46, 47, 48, 49, 50, 51, 52})
-                    inventory.setItem(i, GUIManager.getFILLER_ITEM());
+                for (int i : new int[] {46, 47, 48, 49, 50, 51, 52}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
                 // Match icons
                 for (ItemStack icon : PageUtil.getPageItems(iconsList, page, spaces)) {
@@ -78,33 +79,38 @@ public class ServerMatchesGui extends GUI {
                 // Left navigation
                 ItemStack left;
                 if (PageUtil.isPageValid(iconsList, page - 1, spaces))
-                    left = GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.GO-PAGE-LEFT").replace("%page%", String.valueOf(page - 1)).get();
+                    left = GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.GO-PAGE-LEFT")
+                            .replace("%page%", String.valueOf(page - 1))
+                            .get();
                 else
-                    left = GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.BACK-TO").get();
+                    left = GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.BACK-TO")
+                            .get();
                 inventory.setItem(45, left);
 
                 // Right navigation
                 ItemStack right;
                 if (PageUtil.isPageValid(iconsList, page + 1, spaces))
-                    right = GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.GO-PAGE-RIGHT").replace("%page%", String.valueOf(page + 1)).get();
-                else
-                    right = GUIManager.getFILLER_ITEM();
+                    right = GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.GO-PAGE-RIGHT")
+                            .replace("%page%", String.valueOf(page + 1))
+                            .get();
+                else right = GUIManager.getFILLER_ITEM();
                 inventory.setItem(53, right);
 
-                inventory.setItem(49, GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.REFRESH").get());
+                inventory.setItem(
+                        49,
+                        GUIFile.getGuiItem("GUIS.SETUP.SERVER.MATCHES.ICONS.REFRESH")
+                                .get());
 
                 page++;
             }
 
             if (gui.containsKey(page)) {
                 final int finalPage = page;
-                Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () ->
-                {
+                Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
                     gui.remove(finalPage);
 
                     for (Player player : inGuiPlayers.keySet()) {
-                        if (inGuiPlayers.get(player) == finalPage)
-                            open(player, finalPage - 1);
+                        if (inGuiPlayers.get(player) == finalPage) open(player, finalPage - 1);
                     }
                 });
             }
@@ -129,14 +135,11 @@ public class ServerMatchesGui extends GUI {
 
         switch (slot) {
             case 45:
-                if (page == 1)
-                    backTo.open(player);
-                else
-                    open(player, page - 1);
+                if (page == 1) backTo.open(player);
+                else open(player, page - 1);
                 break;
             case 53:
-                if (gui.containsKey(page + 1))
-                    open(player, page + 1);
+                if (gui.containsKey(page + 1)) open(player, page + 1);
                 break;
             case 49:
                 if (PlayerCooldown.isActive(player, CooldownObject.SERVER_SETUP_MATCH_REFRESH)) {
@@ -155,14 +158,21 @@ public class ServerMatchesGui extends GUI {
                         if (click.isLeftClick()) {
                             match.addSpectator(player, null, true, false);
                         } else if (click.isRightClick()) {
-                            match.sendMessage(LanguageManager.getString("COMMAND.SETUP.SERVER.MATCH-ENDED").replace("%player%", player.getName()), true);
+                            match.sendMessage(
+                                    LanguageManager.getString("COMMAND.SETUP.SERVER.MATCH-ENDED")
+                                            .replace("%player%", player.getName()),
+                                    true);
                             match.endMatch();
 
-                            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.PLAYER-ENDED-MATCH").replace("%matchId%", match.getId()));
+                            Common.sendMMMessage(
+                                    player,
+                                    LanguageManager.getString("COMMAND.SETUP.SERVER.PLAYER-ENDED-MATCH")
+                                            .replace("%matchId%", match.getId()));
                             update();
                         }
                     } else {
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.MATCH-ALREADY-ENDED"));
+                        Common.sendMMMessage(
+                                player, LanguageManager.getString("COMMAND.SETUP.SERVER.MATCH-ALREADY-ENDED"));
                         update();
                     }
                 }
@@ -175,12 +185,14 @@ public class ServerMatchesGui extends GUI {
                 GUIFile.getString("GUIS.SETUP.SERVER.MATCHES.ICONS.MATCH-ICON.NAME"),
                 match.getLadder().getIcon().getType(),
                 Common.getItemDamage(match.getLadder().getIcon()),
-                GUIFile.getStringList("GUIS.SETUP.SERVER.MATCHES.ICONS.MATCH-ICON.LORE")
-        );
-        guiItem
-                .replace("%matchType%", match.getType().getName(false))
+                GUIFile.getStringList("GUIS.SETUP.SERVER.MATCHES.ICONS.MATCH-ICON.LORE"));
+        guiItem.replace("%matchType%", match.getType().getName(false))
                 .replace("%matchId%", match.getId())
-                .replace("%weightClass%", (match instanceof Duel && ((Duel) match).isRanked()) ? WeightClass.RANKED.getName() : WeightClass.UNRANKED.getName())
+                .replace(
+                        "%weightClass%",
+                        (match instanceof Duel && ((Duel) match).isRanked())
+                                ? WeightClass.RANKED.getName()
+                                : WeightClass.UNRANKED.getName())
                 .replace("%matchType%", match.getType().getName(false))
                 .replace("%ladder%", match.getLadder().getDisplayName())
                 .replace("%arena%", match.getArena().getDisplayName())
@@ -191,5 +203,4 @@ public class ServerMatchesGui extends GUI {
 
         return guiItem.get();
     }
-
 }

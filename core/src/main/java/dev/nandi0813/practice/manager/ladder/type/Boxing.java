@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.ScoringLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -21,8 +22,6 @@ import org.bukkit.event.Event;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 @Setter
 @Getter
@@ -76,13 +75,12 @@ public class Boxing extends NormalLadder implements CustomConfig, LadderHandle, 
     public void getCustomConfig(YamlConfiguration config) {
         if (config.isInt(BOXING_WINHIT_PATH)) {
             this.boxingWinHit = config.getInt(BOXING_WINHIT_PATH);
-            if (this.boxingWinHit < 40 || this.boxingWinHit > 600)
-                this.boxingWinHit = 100;
-        } else
-            this.boxingWinHit = 100;
+            if (this.boxingWinHit < 40 || this.boxingWinHit > 600) this.boxingWinHit = 100;
+        } else this.boxingWinHit = 100;
     }
 
-    private static void onPlayerDamagePlayer(final @NotNull EntityDamageByEntityEvent e, final @NotNull Match match, final @NotNull Boxing ladder) {
+    private static void onPlayerDamagePlayer(
+            final @NotNull EntityDamageByEntityEvent e, final @NotNull Match match, final @NotNull Boxing ladder) {
         if (!(e.getDamager() instanceof Player attacker)) {
             return;
         }
@@ -147,5 +145,4 @@ public class Boxing extends NormalLadder implements CustomConfig, LadderHandle, 
         }
         return strokes;
     }
-
 }

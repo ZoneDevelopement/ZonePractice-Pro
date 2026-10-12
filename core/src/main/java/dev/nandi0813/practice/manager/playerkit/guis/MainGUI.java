@@ -17,8 +17,10 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
-import dev.nandi0813.practice.manager.playerkit.guis.ShulkerBoxEditorGUI;
-import dev.nandi0813.practice.manager.playerkit.guis.ShulkerCategoryGUI;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -28,11 +30,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class MainGUI extends GUI {
 
@@ -44,7 +41,10 @@ public class MainGUI extends GUI {
     public MainGUI(final CustomLadder customLadder) {
         super(GUIType.PlayerCustom_MainMenu);
 
-        this.gui.put(1, InventoryUtil.createInventory(StaticItems.MAIN_GUI_TITLE.replace("%name%", customLadder.getDisplayName()), 6));
+        this.gui.put(
+                1,
+                InventoryUtil.createInventory(
+                        StaticItems.MAIN_GUI_TITLE.replace("%name%", customLadder.getDisplayName()), 6));
         this.customLadder = customLadder;
         this.kitItems = new KitItems(customLadder.getKitData());
         this.customSettingGui = new CustomSettingGUI(customLadder, this);
@@ -134,7 +134,9 @@ public class MainGUI extends GUI {
                 case SHIFT_RIGHT:
                     if (!kitItem.isNull()) {
                         copying.put(player, kitItem);
-                    } else if (kitItem.isNull() && copying.containsKey(player) && !copying.get(player).isNull()) {
+                    } else if (kitItem.isNull()
+                            && copying.containsKey(player)
+                            && !copying.get(player).isNull()) {
                         kitItem.setItemStack(copying.get(player).get());
                         this.update();
                     }
@@ -160,7 +162,8 @@ public class MainGUI extends GUI {
 
                     String code = null;
                     if (PlayerKitManager.getInstance().getCopy().containsValue(customLadder)) {
-                        for (Map.Entry<String, CustomLadder> entry : PlayerKitManager.getInstance().getCopy().entrySet()) {
+                        for (Map.Entry<String, CustomLadder> entry :
+                                PlayerKitManager.getInstance().getCopy().entrySet()) {
                             if (entry.getValue() == customLadder) {
                                 code = entry.getKey();
                                 break;
@@ -178,11 +181,14 @@ public class MainGUI extends GUI {
                 case 17:
                     new AnvilGUI.Builder()
                             .plugin(ZonePractice.getInstance())
-                            .onClose(stateSnapshot ->
-                                    Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> {
-                                        this.update();
-                                        this.open(player);
-                                    }, 2L))
+                            .onClose(stateSnapshot -> Bukkit.getScheduler()
+                                    .runTaskLater(
+                                            ZonePractice.getInstance(),
+                                            () -> {
+                                                this.update();
+                                                this.open(player);
+                                            },
+                                            2L))
                             .onClick((anvilSlot, stateSnapshot) -> {
                                 if (anvilSlot != AnvilGUI.Slot.OUTPUT) {
                                     return Collections.emptyList();
@@ -231,9 +237,7 @@ public class MainGUI extends GUI {
         super.open(player);
 
         PlayerUtil.setActiveInventoryTitle(
-                player,
-                StaticItems.MAIN_GUI_TITLE.replace("%name%", customLadder.getDisplayName())
-        );
+                player, StaticItems.MAIN_GUI_TITLE.replace("%name%", customLadder.getDisplayName()));
 
         PlayerKitManager.getInstance().getEditing().remove(player);
         PlayerKitManager.getInstance().getEditing().put(player, new PlayerKitEditing(customLadder));
@@ -252,5 +256,4 @@ public class MainGUI extends GUI {
 
         return false;
     }
-
 }

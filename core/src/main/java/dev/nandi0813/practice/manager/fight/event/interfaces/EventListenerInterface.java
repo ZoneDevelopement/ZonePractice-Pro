@@ -25,5 +25,4 @@ public abstract class EventListenerInterface {
     public abstract void onPlayerDropItem(final Event event, final PlayerDropItemEvent e);
 
     public abstract void onInventoryClick(final Event event, final InventoryClickEvent e);
-
 }

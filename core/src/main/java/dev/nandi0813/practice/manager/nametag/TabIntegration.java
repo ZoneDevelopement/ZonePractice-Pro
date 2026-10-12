@@ -127,7 +127,8 @@ public class TabIntegration {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile != null) {
             // This reuses the normal lobby formatting path so TAB and vanilla fallback stay consistent.
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
         }
     }
 

@@ -5,12 +5,11 @@ import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import lombok.Getter;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.Getter;
+import org.bukkit.entity.Player;
 
 @Getter
 public abstract class FightPlayer {
@@ -30,15 +29,12 @@ public abstract class FightPlayer {
     }
 
     public boolean isExpBarUsed() {
-        for (GameRunnable gameRunnable : this.gameRunnables)
-            if (gameRunnable.isExpBarUse())
-                return true;
+        for (GameRunnable gameRunnable : this.gameRunnables) if (gameRunnable.isExpBarUse()) return true;
         return false;
     }
 
     public void die(String deathMessage, Statistic statistic) {
-        for (GameRunnable gameRunnable : new ArrayList<>(this.gameRunnables))
-            gameRunnable.cancel(true);
+        for (GameRunnable gameRunnable : new ArrayList<>(this.gameRunnables)) gameRunnable.cancel(true);
 
         if (deathMessage != null && !deathMessage.equalsIgnoreCase("")) {
             spectatable.sendMessage(deathMessage.replace("%player%", this.player.getName()), true);
@@ -46,5 +42,4 @@ public abstract class FightPlayer {
 
         statistic.setDeaths(statistic.getDeaths() + 1);
     }
-
 }

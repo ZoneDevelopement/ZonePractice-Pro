@@ -1,21 +1,18 @@
 package dev.nandi0813.practice.util;
 
+import java.io.ByteArrayInputStream;
+import java.util.Base64;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.ByteArrayInputStream;
-import java.util.Base64;
-
 public final class ItemSerializationUtil {
 
-    private ItemSerializationUtil() {
-    }
+    private ItemSerializationUtil() {}
 
     @Nullable
     public static String itemStackArrayToBase64(ItemStack[] items) {
-        if (items == null)
-            return null;
+        if (items == null) return null;
 
         try {
             return Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(items));
@@ -43,7 +40,8 @@ public final class ItemSerializationUtil {
      */
     @SuppressWarnings("deprecation")
     private static ItemStack[] readLegacy(String data) {
-        try (BukkitObjectInputStream dataInput = new BukkitObjectInputStream(new ByteArrayInputStream(Base64.getMimeDecoder().decode(data)))) {
+        try (BukkitObjectInputStream dataInput = new BukkitObjectInputStream(
+                new ByteArrayInputStream(Base64.getMimeDecoder().decode(data)))) {
             ItemStack[] items = new ItemStack[dataInput.readInt()];
 
             for (int i = 0; i < items.length; i++) {

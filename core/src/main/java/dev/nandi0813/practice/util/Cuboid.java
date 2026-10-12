@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.util;
 
+import java.util.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -8,8 +9,6 @@ import org.bukkit.block.Block;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-
-import java.util.*;
 
 /**
  * This class is a region/cuboid from one location to another. It can be used for blocks protection and things like WorldEdit.
@@ -154,8 +153,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     public List<Block> getBlocks() {
         Iterator<Block> blockI = this.iterator();
         List<Block> copy = new ArrayList<>();
-        while (blockI.hasNext())
-            copy.add(blockI.next());
+        while (blockI.hasNext()) copy.add(blockI.next());
         return copy;
     }
 
@@ -168,7 +166,11 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         int x1 = this.getUpperX() + 1;
         int y1 = this.getUpperY() + 1;
         int z1 = this.getUpperZ() + 1;
-        return new Location(this.getWorld(), this.getLowerX() + (x1 - this.getLowerX()) / 2.0, this.getLowerY() + (y1 - this.getLowerY()) / 2.0, this.getLowerZ() + (z1 - this.getLowerZ()) / 2.0);
+        return new Location(
+                this.getWorld(),
+                this.getLowerX() + (x1 - this.getLowerX()) / 2.0,
+                this.getLowerY() + (y1 - this.getLowerY()) / 2.0,
+                this.getLowerZ() + (z1 - this.getLowerZ()) / 2.0);
     }
 
     /**
@@ -323,7 +325,10 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     public Cuboid outset(CuboidDirection dir, int amount) {
         Cuboid c = switch (dir) {
             case Horizontal ->
-                    expand(CuboidDirection.North, amount).expand(CuboidDirection.South, amount).expand(CuboidDirection.East, amount).expand(CuboidDirection.West, amount);
+                expand(CuboidDirection.North, amount)
+                        .expand(CuboidDirection.South, amount)
+                        .expand(CuboidDirection.East, amount)
+                        .expand(CuboidDirection.West, amount);
             case Vertical -> expand(CuboidDirection.Down, amount).expand(CuboidDirection.Up, amount);
             case Both -> outset(CuboidDirection.Horizontal, amount).outset(CuboidDirection.Vertical, amount);
             default -> throw new IllegalArgumentException("Invalid direction " + dir);
@@ -484,8 +489,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     public List<Entity> getEntities() {
         List<Entity> entities = new ArrayList<>();
 
-        for (Chunk chunk : getChunks())
-            entities.addAll(Arrays.asList(chunk.getEntities()));
+        for (Chunk chunk : getChunks()) entities.addAll(Arrays.asList(chunk.getEntities()));
 
         return entities;
     }
@@ -499,8 +503,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         List<Player> players = new ArrayList<>();
 
         for (Entity entity : getEntities()) {
-            if (entity instanceof Player)
-                players.add((Player) entity);
+            if (entity instanceof Player) players.add((Player) entity);
         }
 
         return players;
@@ -521,7 +524,8 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
 
     @Override
     public String toString() {
-        return "Cuboid: " + this.worldName + "," + this.x1 + "," + this.y1 + "," + this.z1 + "=>" + this.x2 + "," + this.y2 + "," + this.z2;
+        return "Cuboid: " + this.worldName + "," + this.x1 + "," + this.y1 + "," + this.z1 + "=>" + this.x2 + ","
+                + this.y2 + "," + this.z2;
     }
 
     public static class CuboidIterator implements Iterator<Block> {
@@ -559,12 +563,20 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
             return b;
         }
 
-        public void remove() {
-        }
+        public void remove() {}
     }
 
     public enum CuboidDirection {
-        North, East, South, West, Up, Down, Horizontal, Vertical, Both, Unknown;
+        North,
+        East,
+        South,
+        West,
+        Up,
+        Down,
+        Horizontal,
+        Vertical,
+        Both,
+        Unknown;
 
         public CuboidDirection opposite() {
             switch (this) {
@@ -590,7 +602,5 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
                     return Unknown;
             }
         }
-
     }
-
 }

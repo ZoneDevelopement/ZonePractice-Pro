@@ -8,8 +8,6 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.util.Common;
-import lombok.Getter;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,6 +18,7 @@ import java.util.concurrent.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import lombok.Getter;
 
 public enum MysqlManager {
     ;
@@ -34,28 +33,29 @@ public enum MysqlManager {
 
     @Getter
     private static HikariDataSource dataSource;
+
     private static ExecutorService executor;
 
-    private static final String GLOBAL_STATS_UPSERT = "INSERT INTO global_stats(" +
-            "username, uuid, firstJoin, lastJoin, unrankedWins, unrankedLosses, rankedWins, rankedLosses, globalElo, globalRank, experience, winStreak, bestWinStreak, loseStreak, bestLoseStreak" +
-            ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-            "ON DUPLICATE KEY UPDATE " +
-            "username=VALUES(username), firstJoin=VALUES(firstJoin), lastJoin=VALUES(lastJoin), " +
-            "unrankedWins=VALUES(unrankedWins), unrankedLosses=VALUES(unrankedLosses), rankedWins=VALUES(rankedWins), rankedLosses=VALUES(rankedLosses), " +
-            "globalElo=VALUES(globalElo), globalRank=VALUES(globalRank), experience=VALUES(experience), " +
-            "winStreak=VALUES(winStreak), bestWinStreak=VALUES(bestWinStreak), loseStreak=VALUES(loseStreak), bestLoseStreak=VALUES(bestLoseStreak);";
+    private static final String GLOBAL_STATS_UPSERT = "INSERT INTO global_stats("
+            + "username, uuid, firstJoin, lastJoin, unrankedWins, unrankedLosses, rankedWins, rankedLosses, globalElo, globalRank, experience, winStreak, bestWinStreak, loseStreak, bestLoseStreak"
+            + ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE "
+            + "username=VALUES(username), firstJoin=VALUES(firstJoin), lastJoin=VALUES(lastJoin), "
+            + "unrankedWins=VALUES(unrankedWins), unrankedLosses=VALUES(unrankedLosses), rankedWins=VALUES(rankedWins), rankedLosses=VALUES(rankedLosses), "
+            + "globalElo=VALUES(globalElo), globalRank=VALUES(globalRank), experience=VALUES(experience), "
+            + "winStreak=VALUES(winStreak), bestWinStreak=VALUES(bestWinStreak), loseStreak=VALUES(loseStreak), bestLoseStreak=VALUES(bestLoseStreak);";
 
-    private static final String LADDER_STATS_UPSERT = "INSERT INTO ladder_stats(" +
-            "username, uuid, ladder, unrankedWins, unrankedLosses, unrankedWinStreak, unrankedBestWinStreak, unrankedLoseStreak, unrankedBestLoseStreak, " +
-            "rankedWins, rankedLosses, rankedWinStreak, rankedBestWinStreak, rankedLoseStreak, rankedBestLoseStreak, elo, `rank`, kills, deaths" +
-            ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-            "ON DUPLICATE KEY UPDATE " +
-            "username=VALUES(username), unrankedWins=VALUES(unrankedWins), unrankedLosses=VALUES(unrankedLosses), " +
-            "unrankedWinStreak=VALUES(unrankedWinStreak), unrankedBestWinStreak=VALUES(unrankedBestWinStreak), " +
-            "unrankedLoseStreak=VALUES(unrankedLoseStreak), unrankedBestLoseStreak=VALUES(unrankedBestLoseStreak), " +
-            "rankedWins=VALUES(rankedWins), rankedLosses=VALUES(rankedLosses), rankedWinStreak=VALUES(rankedWinStreak), " +
-            "rankedBestWinStreak=VALUES(rankedBestWinStreak), rankedLoseStreak=VALUES(rankedLoseStreak), " +
-            "rankedBestLoseStreak=VALUES(rankedBestLoseStreak), elo=VALUES(elo), `rank`=VALUES(`rank`), kills=VALUES(kills), deaths=VALUES(deaths);";
+    private static final String LADDER_STATS_UPSERT = "INSERT INTO ladder_stats("
+            + "username, uuid, ladder, unrankedWins, unrankedLosses, unrankedWinStreak, unrankedBestWinStreak, unrankedLoseStreak, unrankedBestLoseStreak, "
+            + "rankedWins, rankedLosses, rankedWinStreak, rankedBestWinStreak, rankedLoseStreak, rankedBestLoseStreak, elo, `rank`, kills, deaths"
+            + ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE "
+            + "username=VALUES(username), unrankedWins=VALUES(unrankedWins), unrankedLosses=VALUES(unrankedLosses), "
+            + "unrankedWinStreak=VALUES(unrankedWinStreak), unrankedBestWinStreak=VALUES(unrankedBestWinStreak), "
+            + "unrankedLoseStreak=VALUES(unrankedLoseStreak), unrankedBestLoseStreak=VALUES(unrankedBestLoseStreak), "
+            + "rankedWins=VALUES(rankedWins), rankedLosses=VALUES(rankedLosses), rankedWinStreak=VALUES(rankedWinStreak), "
+            + "rankedBestWinStreak=VALUES(rankedBestWinStreak), rankedLoseStreak=VALUES(rankedLoseStreak), "
+            + "rankedBestLoseStreak=VALUES(rankedBestLoseStreak), elo=VALUES(elo), `rank`=VALUES(`rank`), kills=VALUES(kills), deaths=VALUES(deaths);";
     private static final int RETRYABLE_WRITE_MAX_ATTEMPTS = 3;
     private static final long RETRYABLE_WRITE_BASE_DELAY_MS = 40L;
     private static final Object[] PROFILE_WRITE_LOCKS = createLockStripes(64);
@@ -70,7 +70,8 @@ public enum MysqlManager {
         final String username = ConfigManager.getString("MYSQL-DATABASE.CONNECTION.USER");
         final String password = ConfigManager.getString("MYSQL-DATABASE.CONNECTION.PASSWORD");
 
-        final String url = "jdbc:mariadb://" + host + ":" + port + "/" + database + "?useSsl=false&characterEncoding=utf8";
+        final String url =
+                "jdbc:mariadb://" + host + ":" + port + "/" + database + "?useSsl=false&characterEncoding=utf8";
 
         try {
             // Explicitly load the MariaDB driver to ensure it's available for JDBC DriverManager
@@ -88,20 +89,21 @@ public enum MysqlManager {
             config.setLeakDetectionThreshold(0L);
 
             dataSource = new HikariDataSource(config);
-            executor = Executors.newFixedThreadPool(Math.max(2, config.getMaximumPoolSize() / 2), createThreadFactory());
+            executor =
+                    Executors.newFixedThreadPool(Math.max(2, config.getMaximumPoolSize() / 2), createThreadFactory());
         } catch (Exception e) {
             Common.sendConsoleMMMessage("<red>Error: Failed to connect to MySQL database");
             Common.sendConsoleMMMessage("<red>Details: " + e.getMessage());
             if (e.getCause() != null) {
                 Common.sendConsoleMMMessage("<red>Caused by: " + e.getCause().getMessage());
             }
-            Common.sendConsoleMMMessage("<yellow>Make sure MariaDB JDBC driver is available and MySQL server is running.");
+            Common.sendConsoleMMMessage(
+                    "<yellow>Make sure MariaDB JDBC driver is available and MySQL server is running.");
             return;
         }
 
         try {
-            if (isConnected(false))
-                initDB();
+            if (isConnected(false)) initDB();
         } catch (SQLException | IOException e) {
             Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
         }
@@ -109,8 +111,7 @@ public enum MysqlManager {
 
     public static void closeConnection() {
         try {
-            if (dataSource != null && !dataSource.isClosed())
-                dataSource.close();
+            if (dataSource != null && !dataSource.isClosed()) dataSource.close();
 
             if (executor != null && !executor.isShutdown()) {
                 executor.shutdown();
@@ -157,11 +158,12 @@ public enum MysqlManager {
             return CompletableFuture.completedFuture(null);
         }
 
-        return CompletableFuture.runAsync(() ->
-                executeProfileWriteWithRetry(profile.getUuid(), "[MySQL] save profile", connection -> {
-                saveGlobalStats(connection, profile);
-                saveLadderStats(connection, profile);
-                }), getExecutor());
+        return CompletableFuture.runAsync(
+                () -> executeProfileWriteWithRetry(profile.getUuid(), "[MySQL] save profile", connection -> {
+                    saveGlobalStats(connection, profile);
+                    saveLadderStats(connection, profile);
+                }),
+                getExecutor());
     }
 
     public static CompletableFuture<Void> saveProfilesAsync(Collection<Profile> profiles) {
@@ -203,14 +205,16 @@ public enum MysqlManager {
             return CompletableFuture.completedFuture(null);
         }
 
-        return CompletableFuture.runAsync(() -> {
-            try (Connection connection = getConnection()) {
-                loadGlobalStats(connection, profile);
-                loadLadderStats(connection, profile);
-            } catch (SQLException e) {
-                Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
-            }
-        }, getExecutor());
+        return CompletableFuture.runAsync(
+                () -> {
+                    try (Connection connection = getConnection()) {
+                        loadGlobalStats(connection, profile);
+                        loadLadderStats(connection, profile);
+                    } catch (SQLException e) {
+                        Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
+                    }
+                },
+                getExecutor());
     }
 
     public static CompletableFuture<Void> loadProfilesAsync(Collection<Profile> profiles) {
@@ -218,9 +222,8 @@ public enum MysqlManager {
             return CompletableFuture.completedFuture(null);
         }
 
-        CompletableFuture<?>[] futures = profiles.stream()
-                .map(MysqlManager::loadProfileAsync)
-                .toArray(CompletableFuture[]::new);
+        CompletableFuture<?>[] futures =
+                profiles.stream().map(MysqlManager::loadProfileAsync).toArray(CompletableFuture[]::new);
         return CompletableFuture.allOf(futures);
     }
 
@@ -229,18 +232,21 @@ public enum MysqlManager {
             return CompletableFuture.completedFuture(null);
         }
 
-        return CompletableFuture.runAsync(() ->
-                executeProfileWriteWithRetry(uuid, "[MySQL] delete profile stats", connection -> {
-                try (PreparedStatement stmt = connection.prepareStatement("DELETE FROM global_stats WHERE uuid=?;")) {
-                    stmt.setString(1, uuid.toString());
-                    stmt.executeUpdate();
-                }
+        return CompletableFuture.runAsync(
+                () -> executeProfileWriteWithRetry(uuid, "[MySQL] delete profile stats", connection -> {
+                    try (PreparedStatement stmt =
+                            connection.prepareStatement("DELETE FROM global_stats WHERE uuid=?;")) {
+                        stmt.setString(1, uuid.toString());
+                        stmt.executeUpdate();
+                    }
 
-                try (PreparedStatement stmt = connection.prepareStatement("DELETE FROM ladder_stats WHERE uuid=?;")) {
-                    stmt.setString(1, uuid.toString());
-                    stmt.executeUpdate();
-                }
-                }), getExecutor());
+                    try (PreparedStatement stmt =
+                            connection.prepareStatement("DELETE FROM ladder_stats WHERE uuid=?;")) {
+                        stmt.setString(1, uuid.toString());
+                        stmt.executeUpdate();
+                    }
+                }),
+                getExecutor());
     }
 
     public static CompletableFuture<Void> deleteLadderStatsAsync(String ladderName) {
@@ -248,19 +254,22 @@ public enum MysqlManager {
             return CompletableFuture.completedFuture(null);
         }
 
-        return CompletableFuture.runAsync(() ->
-                executeWriteWithRetry("[MySQL] delete ladder stats", connection -> {
-                    try (PreparedStatement stmt = connection.prepareStatement("DELETE FROM ladder_stats WHERE ladder=?;")) {
+        return CompletableFuture.runAsync(
+                () -> executeWriteWithRetry("[MySQL] delete ladder stats", connection -> {
+                    try (PreparedStatement stmt =
+                            connection.prepareStatement("DELETE FROM ladder_stats WHERE ladder=?;")) {
                         stmt.setString(1, ladderName);
                         stmt.executeUpdate();
                     }
-                }), getExecutor());
+                }),
+                getExecutor());
     }
 
     private static void initDB() throws IOException, SQLException {
         String setup = null;
 
-        try (InputStream in = ZonePractice.getInstance().getClass().getClassLoader().getResourceAsStream("dbsetup.sql")) {
+        try (InputStream in =
+                ZonePractice.getInstance().getClass().getClassLoader().getResourceAsStream("dbsetup.sql")) {
             if (in != null)
                 setup = new BufferedReader(new InputStreamReader(in)).lines().collect(Collectors.joining("\n"));
         } catch (IOException e) {
@@ -301,8 +310,8 @@ public enum MysqlManager {
                 }
             }
 
-            Common.sendConsoleMMMessage("<gray>Database schema migration: <green>applied=" + applied +
-                    " <yellow>skipped=" + skipped + " <red>failed=" + failed);
+            Common.sendConsoleMMMessage("<gray>Database schema migration: <green>applied=" + applied
+                    + " <yellow>skipped=" + skipped + " <red>failed=" + failed);
         }
     }
 
@@ -342,7 +351,8 @@ public enum MysqlManager {
         return false;
     }
 
-    private static boolean columnExists(Connection connection, String tableName, String columnName) throws SQLException {
+    private static boolean columnExists(Connection connection, String tableName, String columnName)
+            throws SQLException {
         DatabaseMetaData metaData = connection.getMetaData();
         String catalog = connection.getCatalog();
 
@@ -369,7 +379,9 @@ public enum MysqlManager {
 
     private static void saveGlobalStats(Connection connection, Profile profile) throws SQLException {
         try (PreparedStatement stmt = connection.prepareStatement(GLOBAL_STATS_UPSERT)) {
-            String username = profile.getPlayer().getName() != null ? profile.getPlayer().getName() : profile.getUuid().toString();
+            String username = profile.getPlayer().getName() != null
+                    ? profile.getPlayer().getName()
+                    : profile.getUuid().toString();
             stmt.setString(1, username);
             stmt.setString(2, profile.getUuid().toString());
             stmt.setLong(3, profile.getFirstJoin());
@@ -380,7 +392,9 @@ public enum MysqlManager {
             stmt.setInt(8, profile.getStats().getLosses(true));
             stmt.setInt(9, profile.getStats().getGlobalElo());
 
-            String division = profile.getStats().getDivision() == null ? "" : profile.getStats().getDivision().getFullName();
+            String division = profile.getStats().getDivision() == null
+                    ? ""
+                    : profile.getStats().getDivision().getFullName();
             stmt.setString(10, Common.stripLegacyColor(division));
 
             stmt.setInt(11, profile.getStats().getExperience());
@@ -402,7 +416,9 @@ public enum MysqlManager {
         orderedLadderStats.sort(Comparator.comparing(entry -> entry.getKey().getName(), String.CASE_INSENSITIVE_ORDER));
 
         try (PreparedStatement stmt = connection.prepareStatement(LADDER_STATS_UPSERT)) {
-            String username = profile.getPlayer().getName() != null ? profile.getPlayer().getName() : profile.getUuid().toString();
+            String username = profile.getPlayer().getName() != null
+                    ? profile.getPlayer().getName()
+                    : profile.getUuid().toString();
 
             for (Map.Entry<NormalLadder, LadderStats> entry : orderedLadderStats) {
                 NormalLadder ladder = entry.getKey();
@@ -539,15 +555,20 @@ public enum MysqlManager {
                     ladderStats.setUnRankedWins(resultSet.getInt("unrankedWins"));
                     ladderStats.setUnRankedLosses(resultSet.getInt("unrankedLosses"));
                     ladderStats.setUnRankedWinStreak(getIntColumnOrDefault(resultSet, columns, "unrankedWinStreak", 0));
-                    ladderStats.setUnRankedBestWinStreak(getIntColumnOrDefault(resultSet, columns, "unrankedBestWinStreak", 0));
-                    ladderStats.setUnRankedLoseStreak(getIntColumnOrDefault(resultSet, columns, "unrankedLoseStreak", 0));
-                    ladderStats.setUnRankedBestLoseStreak(getIntColumnOrDefault(resultSet, columns, "unrankedBestLoseStreak", 0));
+                    ladderStats.setUnRankedBestWinStreak(
+                            getIntColumnOrDefault(resultSet, columns, "unrankedBestWinStreak", 0));
+                    ladderStats.setUnRankedLoseStreak(
+                            getIntColumnOrDefault(resultSet, columns, "unrankedLoseStreak", 0));
+                    ladderStats.setUnRankedBestLoseStreak(
+                            getIntColumnOrDefault(resultSet, columns, "unrankedBestLoseStreak", 0));
                     ladderStats.setRankedWins(resultSet.getInt("rankedWins"));
                     ladderStats.setRankedLosses(resultSet.getInt("rankedLosses"));
                     ladderStats.setRankedWinStreak(getIntColumnOrDefault(resultSet, columns, "rankedWinStreak", 0));
-                    ladderStats.setRankedBestWinStreak(getIntColumnOrDefault(resultSet, columns, "rankedBestWinStreak", 0));
+                    ladderStats.setRankedBestWinStreak(
+                            getIntColumnOrDefault(resultSet, columns, "rankedBestWinStreak", 0));
                     ladderStats.setRankedLoseStreak(getIntColumnOrDefault(resultSet, columns, "rankedLoseStreak", 0));
-                    ladderStats.setRankedBestLoseStreak(getIntColumnOrDefault(resultSet, columns, "rankedBestLoseStreak", 0));
+                    ladderStats.setRankedBestLoseStreak(
+                            getIntColumnOrDefault(resultSet, columns, "rankedBestLoseStreak", 0));
                     ladderStats.setElo(resultSet.getInt("elo"));
                     ladderStats.setKills(resultSet.getInt("kills"));
                     ladderStats.setDeaths(resultSet.getInt("deaths"));
@@ -567,7 +588,8 @@ public enum MysqlManager {
         return columns;
     }
 
-    private static int getIntColumnOrDefault(ResultSet resultSet, Set<String> columns, String column, int defaultValue) throws SQLException {
+    private static int getIntColumnOrDefault(ResultSet resultSet, Set<String> columns, String column, int defaultValue)
+            throws SQLException {
         return columns.contains(column.toLowerCase()) ? resultSet.getInt(column) : defaultValue;
     }
 
@@ -576,33 +598,53 @@ public enum MysqlManager {
     // All match-history DB logic lives here, following the existing pattern.
     // -------------------------------------------------------------------------
 
-    private static final String MATCH_HISTORY_INSERT =
-            "INSERT INTO match_history " +
-            "(player_uuid, opponent_uuid, player_name, opponent_name, kit_name, arena_name, " +
-            " player_score, opponent_score, player_final_health, opponent_final_health, " +
-            " winner_uuid, match_duration, played_at) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    private static final String MATCH_HISTORY_INSERT = "INSERT INTO match_history "
+            + "(player_uuid, opponent_uuid, player_name, opponent_name, kit_name, arena_name, "
+            + " player_score, opponent_score, player_final_health, opponent_final_health, "
+            + " winner_uuid, match_duration, played_at) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     /**
      * Saves a match history row to MySQL, then prunes old rows for both players.
      * Fire-and-forget — errors are logged but never propagated.
      */
-    public static void saveMatchHistoryAsync(UUID playerUuid, UUID opponentUuid,
-                                             String playerName, String opponentName,
-                                             String kitName, String arenaName,
-                                             int playerScore, int opponentScore,
-                                             double playerFinalHealth, double opponentFinalHealth,
-                                             UUID winnerUuid, int matchDuration, long playedAt) {
+    public static void saveMatchHistoryAsync(
+            UUID playerUuid,
+            UUID opponentUuid,
+            String playerName,
+            String opponentName,
+            String kitName,
+            String arenaName,
+            int playerScore,
+            int opponentScore,
+            double playerFinalHealth,
+            double opponentFinalHealth,
+            UUID winnerUuid,
+            int matchDuration,
+            long playedAt) {
         if (!isConnected(false)) return;
 
-        CompletableFuture.runAsync(() ->
-                executeWriteWithRetry("[MatchHistory] MySQL save", conn -> {
-                    insertMatchHistoryRow(conn, playerUuid, opponentUuid, playerName, opponentName,
-                            kitName, arenaName, playerScore, opponentScore,
-                            playerFinalHealth, opponentFinalHealth, winnerUuid, matchDuration, playedAt);
+        CompletableFuture.runAsync(
+                () -> executeWriteWithRetry("[MatchHistory] MySQL save", conn -> {
+                    insertMatchHistoryRow(
+                            conn,
+                            playerUuid,
+                            opponentUuid,
+                            playerName,
+                            opponentName,
+                            kitName,
+                            arenaName,
+                            playerScore,
+                            opponentScore,
+                            playerFinalHealth,
+                            opponentFinalHealth,
+                            winnerUuid,
+                            matchDuration,
+                            playedAt);
                     pruneMatchHistory(conn, playerUuid);
                     pruneMatchHistory(conn, opponentUuid);
-                }), getExecutor());
+                }),
+                getExecutor());
     }
 
     /**
@@ -614,12 +656,11 @@ public enum MysqlManager {
         List<dev.nandi0813.practice.manager.matchhistory.MatchHistoryEntry> result = new java.util.ArrayList<>();
         if (!isConnected(false)) return result;
 
-        String sql = "SELECT * FROM match_history " +
-                "WHERE player_uuid = ? OR opponent_uuid = ? " +
-                "ORDER BY match_id DESC LIMIT ?";
+        String sql = "SELECT * FROM match_history " + "WHERE player_uuid = ? OR opponent_uuid = ? "
+                + "ORDER BY match_id DESC LIMIT ?";
 
         try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+                PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, playerUuid.toString());
             stmt.setString(2, playerUuid.toString());
             stmt.setInt(3, limit);
@@ -627,8 +668,8 @@ public enum MysqlManager {
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     String winStr = rs.getString("winner_uuid");
-                    java.util.UUID winnerUuid = (winStr != null && !winStr.isEmpty())
-                            ? java.util.UUID.fromString(winStr) : null;
+                    java.util.UUID winnerUuid =
+                            (winStr != null && !winStr.isEmpty()) ? java.util.UUID.fromString(winStr) : null;
 
                     result.add(new dev.nandi0813.practice.manager.matchhistory.MatchHistoryEntry(
                             rs.getInt("match_id"),
@@ -644,8 +685,7 @@ public enum MysqlManager {
                             rs.getDouble("opponent_final_health"),
                             winnerUuid,
                             rs.getInt("match_duration"),
-                            rs.getLong("played_at")
-                    ));
+                            rs.getLong("played_at")));
                 }
             }
         } catch (SQLException e) {
@@ -654,13 +694,21 @@ public enum MysqlManager {
         return result;
     }
 
-    private static void insertMatchHistoryRow(Connection conn,
-                                              UUID playerUuid, UUID opponentUuid,
-                                              String playerName, String opponentName,
-                                              String kitName, String arenaName,
-                                              int playerScore, int opponentScore,
-                                              double playerFinalHealth, double opponentFinalHealth,
-                                              UUID winnerUuid, int matchDuration, long playedAt)
+    private static void insertMatchHistoryRow(
+            Connection conn,
+            UUID playerUuid,
+            UUID opponentUuid,
+            String playerName,
+            String opponentName,
+            String kitName,
+            String arenaName,
+            int playerScore,
+            int opponentScore,
+            double playerFinalHealth,
+            double opponentFinalHealth,
+            UUID winnerUuid,
+            int matchDuration,
+            long playedAt)
             throws SQLException {
         try (PreparedStatement stmt = conn.prepareStatement(MATCH_HISTORY_INSERT)) {
             stmt.setString(1, playerUuid.toString());
@@ -684,8 +732,8 @@ public enum MysqlManager {
      * Deletes match_history rows for {@code uuid} beyond the last 5.
      */
     private static void pruneMatchHistory(Connection conn, UUID uuid) throws SQLException {
-        String selectSql = "SELECT match_id FROM match_history " +
-                "WHERE player_uuid = ? OR opponent_uuid = ? ORDER BY match_id DESC";
+        String selectSql = "SELECT match_id FROM match_history "
+                + "WHERE player_uuid = ? OR opponent_uuid = ? ORDER BY match_id DESC";
         List<Integer> ids = new java.util.ArrayList<>();
         try (PreparedStatement stmt = conn.prepareStatement(selectSql)) {
             stmt.setString(1, uuid.toString());
@@ -722,5 +770,4 @@ public enum MysqlManager {
             return thread;
         };
     }
-
 }

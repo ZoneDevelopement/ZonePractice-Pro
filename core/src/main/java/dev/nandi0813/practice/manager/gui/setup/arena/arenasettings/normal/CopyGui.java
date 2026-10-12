@@ -17,6 +17,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.PageUtil;
+import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -25,8 +26,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.*;
 
 @Getter
 public class CopyGui extends GUI {
@@ -49,8 +48,7 @@ public class CopyGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () ->
-        {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
             icons.clear();
             List<ArenaCopy> copies = arena.getCopies();
 
@@ -65,37 +63,57 @@ public class CopyGui extends GUI {
             for (int page = 1; page <= 4; page++) {
                 if (PageUtil.isPageValid(iconsList, page, spaces) || page == 1) {
                     if (!gui.containsKey(page))
-                        gui.put(page, InventoryUtil.createInventory(GUIFile.getString("GUIS.SETUP.ARENA.ARENA-COPY.TITLE")
-                                        .replace("%arenaName%", arena.getName())
-                                        .replace("%arenaDisplayName%", arena.getDisplayName())
-                                        .replace("%page%", String.valueOf(page))
-                                , 3));
+                        gui.put(
+                                page,
+                                InventoryUtil.createInventory(
+                                        GUIFile.getString("GUIS.SETUP.ARENA.ARENA-COPY.TITLE")
+                                                .replace("%arenaName%", arena.getName())
+                                                .replace("%arenaDisplayName%", arena.getDisplayName())
+                                                .replace("%page%", String.valueOf(page)),
+                                        3));
 
                     Inventory inventory = gui.get(page);
                     inventory.clear();
 
                     // Frame
-                    for (int i : new int[]{18, 19, 20, 21, 23, 24, 25, 26})
+                    for (int i : new int[] {18, 19, 20, 21, 23, 24, 25, 26})
                         inventory.setItem(i, GUIManager.getFILLER_ITEM());
                     inventory.setItem(22, ArenaSetupUtil.getCopyGuiNavMainItem(arena, copies.size()));
 
                     // Left navigation
                     if (PageUtil.isPageValid(iconsList, page - 1, spaces))
-                        inventory.setItem(18, GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.PAGE-LEFT").replace("%page%", String.valueOf(page - 1)).get());
+                        inventory.setItem(
+                                18,
+                                GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.PAGE-LEFT")
+                                        .replace("%page%", String.valueOf(page - 1))
+                                        .get());
                     else
-                        inventory.setItem(18, GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.BACK-TO").get());
+                        inventory.setItem(
+                                18,
+                                GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.BACK-TO")
+                                        .get());
 
                     // Right navigation
                     if (PageUtil.isPageValid(iconsList, page + 1, spaces))
-                        inventory.setItem(26, GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.PAGE-RIGHT").replace("%page%", String.valueOf(page + 1)).get());
+                        inventory.setItem(
+                                26,
+                                GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.PAGE-RIGHT")
+                                        .replace("%page%", String.valueOf(page + 1))
+                                        .get());
 
                     // Decrease copies
                     if (!copies.isEmpty())
-                        inventory.setItem(21, GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.DELETE").get());
+                        inventory.setItem(
+                                21,
+                                GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.DELETE")
+                                        .get());
 
                     // Increase copies
                     if (copies.size() < 64)
-                        inventory.setItem(23, GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.GENERATE").get());
+                        inventory.setItem(
+                                23,
+                                GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.GENERATE")
+                                        .get());
 
                     // Arena icons
                     for (ItemStack icons : PageUtil.getPageItems(iconsList, page, spaces))
@@ -103,12 +121,10 @@ public class CopyGui extends GUI {
                 } else {
                     if (gui.containsKey(page)) {
                         int finalPage = page;
-                        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () ->
-                        {
+                        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
                             gui.remove(finalPage);
                             for (Player player : inGuiPlayers.keySet()) {
-                                if (inGuiPlayers.get(player) == finalPage)
-                                    open(player, finalPage - 1);
+                                if (inGuiPlayers.get(player) == finalPage) open(player, finalPage - 1);
                             }
                         });
                     }
@@ -137,12 +153,14 @@ public class CopyGui extends GUI {
 
             if (slot == 18) {
                 if (page == 1)
-                    ArenaGUISetupManager.getInstance().getArenaSetupGUIs().get(arena).get(GUIType.Arena_Main).open(player, 1);
-                else
-                    open(player, page - 1);
+                    ArenaGUISetupManager.getInstance()
+                            .getArenaSetupGUIs()
+                            .get(arena)
+                            .get(GUIType.Arena_Main)
+                            .open(player, 1);
+                else open(player, page - 1);
             } else {
-                if (PageUtil.isPageValid(new ArrayList<>(icons.keySet()), page + 1, spaces))
-                    open(player, page + 1);
+                if (PageUtil.isPageValid(new ArrayList<>(icons.keySet()), page + 1, spaces)) open(player, page + 1);
             }
         } else if (currentItem.getType().equals(Material.ARROW)) {
             if (slot == 21) {
@@ -182,5 +200,4 @@ public class CopyGui extends GUI {
             arena.deleteLastCopy(true);
         }
     }
-
 }

@@ -19,13 +19,12 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.DeathResult;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
-import lombok.Getter;
-import org.bukkit.entity.Player;
-
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
+import org.bukkit.entity.Player;
 
 @Getter
 public abstract class PlayersVsPlayers extends Match implements Team {
@@ -51,10 +50,8 @@ public abstract class PlayersVsPlayers extends Match implements Team {
 
     @Override
     public void teleportPlayer(Player player) {
-        if (this.getTeam(player) == TeamEnum.TEAM1)
-            player.teleport(arena.getPosition1());
-        else
-            player.teleport(arena.getPosition2());
+        if (this.getTeam(player) == TeamEnum.TEAM1) player.teleport(arena.getPosition1());
+        else player.teleport(arena.getPosition2());
     }
 
     @Override
@@ -71,7 +68,9 @@ public abstract class PlayersVsPlayers extends Match implements Team {
                 // Ladder supports respawning - create temp kill
                 asRespawnableLadder().ifPresent(respawnableLadder -> {
                     new TempKillPlayer(round, player, respawnableLadder.getRespawnTime());
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_TEMP_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_TEMP_DEATH)
+                            .play(this.getPeople());
                 });
                 dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                 PlayerUtil.healToMaxHealth(player);
@@ -81,13 +80,13 @@ public abstract class PlayersVsPlayers extends Match implements Team {
                 if (isRespawnableLadder()) {
                     // Respawnable ladder but player is eliminated (e.g., bed destroyed)
                     this.getCurrentStat(player).end(true);
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_DEATH)
+                            .play(this.getPeople());
 
                     winnerTeam = this.getWinnerTeam();
-                    if (winnerTeam != null)
-                        endRound = true;
-                    else
-                        MatchPlayerUtil.hidePlayerPartyGames(player, this.players);
+                    if (winnerTeam != null) endRound = true;
+                    else MatchPlayerUtil.hidePlayerPartyGames(player, this.players);
 
                     dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                     PlayerUtil.healToMaxHealth(player);
@@ -97,31 +96,35 @@ public abstract class PlayersVsPlayers extends Match implements Team {
                 } else {
                     // Default death behavior for standard ladders
                     this.getCurrentStat(player).end(true);
-                    SoundManager.getInstance().getSound(SoundType.MATCH_PLAYER_DEATH).play(this.getPeople());
+                    SoundManager.getInstance()
+                            .getSound(SoundType.MATCH_PLAYER_DEATH)
+                            .play(this.getPeople());
 
                     PlayerUtil.setFightPlayer(player, ladder);
 
                     if (ladder.isDropInventory())
-                        addEntityChange(dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
-                    else
-                        dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+                        addEntityChange(
+                                dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
+                    else dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
 
                     if (this.getLanguagePath() != null) {
                         String teamDeathMSG = LanguageManager.getString(this.getLanguagePath() + ".PLAYER-DIE");
                         if (teamDeathMSG != null) {
-                            this.sendMessage(TeamUtil.replaceTeamNames(
-                                    teamDeathMSG.replace("%playerTeamLeft%", String.valueOf(this.getTeamAlivePlayers(this.getTeam(player)).size())),
-                                    player,
-                                    this.getTeam(player)
-                            ), true);
+                            this.sendMessage(
+                                    TeamUtil.replaceTeamNames(
+                                            teamDeathMSG.replace(
+                                                    "%playerTeamLeft%",
+                                                    String.valueOf(this.getTeamAlivePlayers(this.getTeam(player))
+                                                            .size())),
+                                            player,
+                                            this.getTeam(player)),
+                                    true);
                         }
                     }
 
                     winnerTeam = this.getWinnerTeam();
-                    if (winnerTeam != null)
-                        endRound = true;
-                    else
-                        MatchPlayerUtil.hidePlayerPartyGames(player, this.players);
+                    if (winnerTeam != null) endRound = true;
+                    else MatchPlayerUtil.hidePlayerPartyGames(player, this.players);
 
                     dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                     PlayerUtil.healToMaxHealth(player);
@@ -145,7 +148,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
 
         this.players.remove(player);
         this.getTeamPlayers(getTeam(player)).remove(player);
-        MatchManager.getInstance().getPlayerMatches().remove(player);
+        MatchManager.getInstance().getPlayerMatches().remove(player, this);
 
         // Only process quit logic if the match hasn't ended yet
         // When match status is END or OVER, players are being removed as part of cleanup
@@ -153,7 +156,8 @@ public abstract class PlayersVsPlayers extends Match implements Team {
             this.getCurrentStat(player).end(true);
 
             if (this.getLanguagePath() != null) {
-                this.sendMessage(TeamUtil.replaceTeamNames(
+                this.sendMessage(
+                        TeamUtil.replaceTeamNames(
                                 LanguageManager.getString(this.getLanguagePath() + ".PLAYER-LEFT"),
                                 player,
                                 this.getTeam(player)),
@@ -178,8 +182,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
 
     @Override
     public boolean isEndMatch() {
-        if (this.getStatus().equals(MatchStatus.END))
-            return true;
+        if (this.getStatus().equals(MatchStatus.END)) return true;
 
         final List<Player> team1 = this.getTeamPlayers(TeamEnum.TEAM1);
         final List<Player> team2 = this.getTeamPlayers(TeamEnum.TEAM2);
@@ -188,10 +191,8 @@ public abstract class PlayersVsPlayers extends Match implements Team {
             if (status.equals(MatchStatus.START)) {
                 this.matchWinner = null;
             } else {
-                if (team1.isEmpty())
-                    this.matchWinner = TeamEnum.TEAM2;
-                else
-                    this.matchWinner = TeamEnum.TEAM1;
+                if (team1.isEmpty()) this.matchWinner = TeamEnum.TEAM2;
+                else this.matchWinner = TeamEnum.TEAM1;
             }
 
             return true;
@@ -212,8 +213,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
 
         int wonRounds = 0;
         for (Round round : this.rounds.values()) {
-            if (((PlayersVsPlayersRound) round).getRoundWinner() == playerTeam)
-                wonRounds++;
+            if (((PlayersVsPlayersRound) round).getRoundWinner() == playerTeam) wonRounds++;
         }
 
         return wonRounds;
@@ -222,8 +222,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
     public int getWonRounds(TeamEnum team) {
         int wonRounds = 0;
         for (Round round : this.rounds.values()) {
-            if (((PlayersVsPlayersRound) round).getRoundWinner() == team)
-                wonRounds++;
+            if (((PlayersVsPlayersRound) round).getRoundWinner() == team) wonRounds++;
         }
         return wonRounds;
     }
@@ -263,10 +262,8 @@ public abstract class PlayersVsPlayers extends Match implements Team {
     }
 
     public TeamEnum getWinnerTeam() {
-        if (this.getTeamAlivePlayers(TeamEnum.TEAM1).isEmpty())
-            return TeamEnum.TEAM2;
-        else if (this.getTeamAlivePlayers(TeamEnum.TEAM2).isEmpty())
-            return TeamEnum.TEAM1;
+        if (this.getTeamAlivePlayers(TeamEnum.TEAM1).isEmpty()) return TeamEnum.TEAM2;
+        else if (this.getTeamAlivePlayers(TeamEnum.TEAM2).isEmpty()) return TeamEnum.TEAM1;
         return null;
     }
 
@@ -277,5 +274,4 @@ public abstract class PlayersVsPlayers extends Match implements Team {
             default -> null;
         };
     }
-
 }

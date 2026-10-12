@@ -29,12 +29,10 @@ public final class ChatArg {
 
             if (profile.isStaffChat())
                 Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-ENABLED"));
-            else
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-DISABLED"));
+            else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-DISABLED"));
         } else {
             StringBuilder message = new StringBuilder();
-            for (int i = 1; i < args.length; i++)
-                message.append(args[i]).append(" ");
+            for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
 
             PlayerUtil.sendStaffMessage(player, message.toString());
         }
@@ -46,15 +44,12 @@ public final class ChatArg {
             return;
         }
 
-        if (args.length == 1)
-            Common.sendConsoleMMMessage("<red>Use: /staff chat <message>");
+        if (args.length == 1) Common.sendConsoleMMMessage("<red>Use: /staff chat <message>");
         else {
             StringBuilder message = new StringBuilder();
-            for (int i = 1; i < args.length; i++)
-                message.append(args[i]).append(" ");
+            for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
 
             PlayerUtil.sendStaffMessage(null, message.toString());
         }
     }
-
 }

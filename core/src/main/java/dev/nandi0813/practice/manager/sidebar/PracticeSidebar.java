@@ -11,8 +11,10 @@ import org.bukkit.entity.Player;
 public class PracticeSidebar {
 
     private final SidebarManager sidebarManager;
+
     @Getter
     private final Sidebar sidebar;
+
     private final Player player;
 
     public PracticeSidebar(SidebarManager sidebarManager, Sidebar sidebar, Player player) {
@@ -47,5 +49,4 @@ public class PracticeSidebar {
             // Sidebar was closed during update, ignore
         }
     }
-
 }

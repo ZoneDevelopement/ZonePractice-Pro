@@ -40,8 +40,7 @@ public class SumoListener extends DuelListener {
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {
-    }
+    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {
@@ -55,8 +54,7 @@ public class SumoListener extends DuelListener {
                     Location from = e.getFrom();
                     Location to2 = e.getTo();
 
-                    if ((to2.getX() != from.getX() || to2.getZ() != from.getZ()))
-                        player.teleport(from);
+                    if ((to2.getX() != from.getX() || to2.getZ() != from.getZ())) player.teleport(from);
                 }
             } else if (event.getStatus().equals(EventStatus.LIVE)) {
                 DuelFight duelFight = sumo.getFight(player);
@@ -65,16 +63,15 @@ public class SumoListener extends DuelListener {
                 // Check both the block at player's location and the block below (feet)
                 Location playerLoc = player.getLocation();
                 Material blockAtPlayer = playerLoc.getBlock().getType();
-                Material blockBelow = playerLoc.clone().subtract(0, 1, 0).getBlock().getType();
+                Material blockBelow =
+                        playerLoc.clone().subtract(0, 1, 0).getBlock().getType();
 
                 // Check if player is in/touching water
-                if (blockAtPlayer.equals(Material.WATER) ||
-                    blockBelow.equals(Material.WATER)) {
+                if (blockAtPlayer.equals(Material.WATER) || blockBelow.equals(Material.WATER)) {
                     duelFight.endFight(player);
                 }
                 // Check if player is in/touching lava
-                else if (blockAtPlayer.equals(Material.LAVA) ||
-                         blockBelow.equals(Material.LAVA)) {
+                else if (blockAtPlayer.equals(Material.LAVA) || blockBelow.equals(Material.LAVA)) {
                     duelFight.endFight(player);
                 }
             }
@@ -82,11 +79,8 @@ public class SumoListener extends DuelListener {
     }
 
     @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {
-    }
+    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 
     @Override
-    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {
-    }
-
+    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {}
 }

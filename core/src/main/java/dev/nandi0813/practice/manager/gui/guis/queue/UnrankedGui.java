@@ -69,7 +69,8 @@ public class UnrankedGui extends QueueSelectorGui {
         placeSwitchItem(inventory);
 
         if (!CustomKitQueueManager.getInstance().isCustomKitQueueEnabled()) {
-            ItemStack filler = GUIFile.getGuiItem("GUIS.UNRANKED-GUI.ICONS.FILLER-ITEM").get();
+            ItemStack filler =
+                    GUIFile.getGuiItem("GUIS.UNRANKED-GUI.ICONS.FILLER-ITEM").get();
             if (filler != null) {
                 inventory.setItem(slot, filler);
             }
@@ -85,7 +86,8 @@ public class UnrankedGui extends QueueSelectorGui {
     }
 
     @Override
-    protected boolean handleCustomTopInventoryClick(Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
+    protected boolean handleCustomTopInventoryClick(
+            Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
         int switchSlot = getSwitchModeSlot();
         if (isQueueGuiSwitchEnabled()
                 && switchSlot >= 0
