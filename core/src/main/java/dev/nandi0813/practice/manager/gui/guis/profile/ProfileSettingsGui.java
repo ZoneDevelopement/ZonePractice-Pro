@@ -34,13 +34,35 @@ public class ProfileSettingsGui extends GUI {
 
     private final Profile profile;
     private final Map<Integer, CustomItem> customItems = new HashMap<>();
+    private final Map<Integer, Setting> settingSlots = new HashMap<>();
 
     private record CustomItem(
             ItemStack item, String permission, boolean console, String command, boolean closeOnClick) {}
 
+    private enum Setting {
+        DUEL_REQUEST("DUEL-REQUEST", 10),
+        SIDEBAR("SIDEBAR", 11),
+        PARTY_INVITE("PARTY-INVITE", 12),
+        PRIVATE_MESSAGE("PRIVATE-MESSAGE", 13),
+        HIDE_PLAYERS("HIDE-PLAYERS", 14),
+        ALLOW_SPECTATORS("ALLOW-SPECTATORS", 15),
+        WORLD_TIME("WORLD-TIME", 16),
+        AUTO_QUEUE("AUTO-QUEUE", 20),
+        PREFIX_VISIBILITY("PREFIX-VISIBILITY", 21),
+        FLYING("FLYING", 23);
+
+        private final String key;
+        private final int defaultSlot;
+
+        Setting(String key, int defaultSlot) {
+            this.key = key;
+            this.defaultSlot = defaultSlot;
+        }
+    }
+
     public ProfileSettingsGui(final Profile profile) {
         super(GUIType.Profile_Settings);
-        int rows = Math.clamp(GUIFile.getConfig().getInt("GUIS.PLAYER-SETTINGS.ROWS", 4), 3, 6);
+        int rows = Math.clamp(GUIFile.getConfig().getInt("GUIS.PLAYER-SETTINGS.ROWS", 4), 1, 6);
         this.gui.put(
                 1,
                 InventoryUtil.createInventory(
@@ -48,9 +70,41 @@ public class ProfileSettingsGui extends GUI {
                                 .replace("%player%", profile.getPlayer().getName()),
                         rows));
         this.profile = profile;
+        loadSettingSlots(rows * 9);
         loadCustomItems(rows * 9);
 
         this.build();
+    }
+
+    private void loadSettingSlots(int size) {
+        for (Setting setting : Setting.values()) {
+            int slot = GUIFile.getConfig().getInt("GUIS.PLAYER-SETTINGS.SLOTS." + setting.key, setting.defaultSlot);
+            if (slot < 0) continue;
+            if (slot >= size) {
+                Common.sendConsoleMMMessage("<red>Player settings slot out of range: " + setting.key);
+                continue;
+            }
+
+            settingSlots.put(slot, setting);
+        }
+    }
+
+    private ItemStack getSettingItem(Setting setting) {
+        return switch (setting) {
+            case DUEL_REQUEST -> getDuelRequestItem(profile.isDuelRequest());
+            case SIDEBAR -> getSidebarItem(profile.isSidebar());
+            case PARTY_INVITE -> getPartyInviteItem(profile.isPartyInvites());
+            case PRIVATE_MESSAGE -> getPrivateMessageItem(profile.isPrivateMessages());
+            case HIDE_PLAYERS -> getHidePlayersItem(profile.isHidePlayers());
+            case ALLOW_SPECTATORS -> getAllowSpectatorsItem(profile.isAllowSpectate());
+            case WORLD_TIME ->
+                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.WORLD-TIME")
+                        .replace("%worldTime%", profile.getWorldTime().getName())
+                        .get();
+            case AUTO_QUEUE -> getAutoQueueItem(profile.isAutoQueue());
+            case PREFIX_VISIBILITY -> getPrefixVisibilityItem(profile.getPrefixVisibility());
+            case FLYING -> getFlyingItem(profile.isFlying());
+        };
     }
 
     private void loadCustomItems(int size) {
@@ -104,20 +158,7 @@ public class ProfileSettingsGui extends GUI {
     public void update() {
         Inventory inventory = gui.get(1);
 
-        inventory.setItem(10, getDuelRequestItem(profile.isDuelRequest()));
-        inventory.setItem(20, getAutoQueueItem(profile.isAutoQueue()));
-        inventory.setItem(11, getSidebarItem(profile.isSidebar()));
-        inventory.setItem(12, getPartyInviteItem(profile.isPartyInvites()));
-        inventory.setItem(13, getPrivateMessageItem(profile.isPrivateMessages()));
-        inventory.setItem(14, getHidePlayersItem(profile.isHidePlayers()));
-        inventory.setItem(15, getAllowSpectatorsItem(profile.isAllowSpectate()));
-        inventory.setItem(
-                16,
-                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.WORLD-TIME")
-                        .replace("%worldTime%", profile.getWorldTime().getName())
-                        .get());
-        inventory.setItem(23, getFlyingItem(profile.isFlying()));
-        inventory.setItem(21, getPrefixVisibilityItem(profile.getPrefixVisibility()));
+        settingSlots.forEach((slot, setting) -> inventory.setItem(slot, getSettingItem(setting)));
 
         customItems.forEach((slot, customItem) -> inventory.setItem(slot, customItem.item()));
 
@@ -163,8 +204,11 @@ public class ProfileSettingsGui extends GUI {
                 return;
             }
 
-            switch (slot) {
-                case 10:
+            Setting setting = settingSlots.get(slot);
+            if (setting == null) return;
+
+            switch (setting) {
+                case DUEL_REQUEST:
                     if (player.hasPermission("zpp.settings.duelrequest")) {
                         profile.setDuelRequest(!profile.isDuelRequest());
 
@@ -177,7 +221,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 20:
+                case AUTO_QUEUE:
                     if (player.hasPermission("zpp.settings.autoqueue")) {
                         profile.setAutoQueue(!profile.isAutoQueue());
 
@@ -190,7 +234,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 11:
+                case SIDEBAR:
                     if (player.hasPermission("zpp.settings.scoreboard")) {
                         if (!SidebarManager.getInstance().isSidebarGloballyEnabled()) {
                             Common.sendMMMessage(
@@ -213,7 +257,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 12:
+                case PARTY_INVITE:
                     if (player.hasPermission("zpp.settings.partyinvite")) {
                         profile.setPartyInvites(!profile.isPartyInvites());
 
@@ -226,7 +270,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 13:
+                case PRIVATE_MESSAGE:
                     if (player.hasPermission("zpp.settings.privatemessage")) {
                         if (player.hasPermission("zpp.settings.privatemessage")) {
                             profile.setPrivateMessages(!profile.isPrivateMessages());
@@ -241,7 +285,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.PRIVATE-MSG-OFF"));
 
                     break;
-                case 14:
+                case HIDE_PLAYERS:
                     if (player.hasPermission("zpp.settings.playerhide")) {
                         profile.setHidePlayers(!profile.isHidePlayers());
                         PlayerHider.getInstance().toggleLobbyVisibility(player);
@@ -255,7 +299,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 15:
+                case ALLOW_SPECTATORS:
                     if (player.hasPermission("zpp.settings.allowspectate")) {
                         profile.setAllowSpectate(!profile.isAllowSpectate());
 
@@ -268,7 +312,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 16:
+                case WORLD_TIME:
                     if (player.hasPermission("zpp.settings.worldtime")) {
                         ProfileWorldTime newTime = ProfileWorldTime.getNextWorldTime(profile.getWorldTime());
                         profile.setWorldTime(newTime);
@@ -283,7 +327,7 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
 
                     break;
-                case 23:
+                case FLYING:
                     if (player.hasPermission("zpp.settings.fly")) {
                         profile.setFlying(!profile.isFlying());
 
@@ -303,7 +347,7 @@ public class ProfileSettingsGui extends GUI {
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
                     } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
                     break;
-                case 21:
+                case PREFIX_VISIBILITY:
                     if (player.hasPermission("zpp.settings.prefixvisibility")) {
                         ProfilePrefixVisibility newVisibility =
                                 ProfilePrefixVisibility.getNext(profile.getPrefixVisibility());

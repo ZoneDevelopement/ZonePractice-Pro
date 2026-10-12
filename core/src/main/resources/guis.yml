@@ -1,4 +1,4 @@
-VERSION: 52
+VERSION: 53
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -731,7 +731,18 @@ GUIS:
           - ""
   PLAYER-SETTINGS:
     TITLE: "<dark_gray>Player Settings" # %player%
-    ROWS: 4 # 3-6
+    ROWS: 4 # 1-6
+    SLOTS: # Slot of each built-in button (0-based); -1 hides it
+      DUEL-REQUEST: 10
+      SIDEBAR: 11
+      PARTY-INVITE: 12
+      PRIVATE-MESSAGE: 13
+      HIDE-PLAYERS: 14
+      ALLOW-SPECTATORS: 15
+      WORLD-TIME: 16
+      AUTO-QUEUE: 20
+      PREFIX-VISIBILITY: 21
+      FLYING: 23
     # Extra buttons. SLOT is 0-based and may replace a built-in button.
     # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
     # PERMISSION is optional (empty = everyone). Add as many entries as you want under CUSTOM-ITEMS.
