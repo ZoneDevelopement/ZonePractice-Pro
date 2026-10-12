@@ -52,9 +52,10 @@ tasks.register<Copy>("deployToTestServers") {
     description = "Copies the plugin jar into the local test servers."
     doNotTrackState("Copies into live server directories")
 
-    destinationDir = rootProject.layout.projectDirectory.dir("test_servers").asFile
-    listOf("1.21.11", "1.21.11_base", "26.1").forEach { server ->
-        into("$server/plugins") {
+    val serversDir = rootProject.layout.projectDirectory.dir("test_servers").asFile
+    destinationDir = serversDir
+    serversDir.listFiles { file -> file.resolve("plugins").isDirectory }.orEmpty().forEach { server ->
+        into("${server.name}/plugins") {
             from(tasks.shadowJar)
             rename { "ZonePracticePro.jar" }
         }
