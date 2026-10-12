@@ -636,8 +636,10 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        player.setCooldown(Material.FIREWORK_ROCKET, 20);
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> refillLobbyRockets(player));
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
+            player.setCooldown(Material.FIREWORK_ROCKET, 20);
+            refillLobbyRockets(player);
+        });
     }
 
     private void refillLobbyRockets(Player player) {
