@@ -29,7 +29,6 @@ public class LobbyItemsGui extends GUI {
 
     private static final int ROWS = 3;
     private static final int BACK_SLOT = 18;
-    private static final int OFF_HAND_TOGGLE_SLOT = 22;
     private static final int[] OPTION_SLOTS = {10, 12, 14, 16};
 
     private final Profile profile;
@@ -69,13 +68,6 @@ public class LobbyItemsGui extends GUI {
         }
 
         inv.setItem(BACK_SLOT, BACK_ITEM == null ? new ItemStack(Material.ARROW) : BACK_ITEM);
-        if (online != null && InventoryManager.getInstance().hasLobbyElytra(online)) {
-            String state = profile.getCosmeticsData().isRocketsInOffHand() ? "ROCKETS" : "MOVEMENT-ITEM";
-            inv.setItem(
-                    OFF_HAND_TOGGLE_SLOT,
-                    GUIFile.getGuiItem("GUIS.COSMETICS.LOBBY-ITEMS.OFF-HAND-TOGGLE." + state)
-                            .get());
-        }
         updatePlayers();
     }
 
@@ -89,19 +81,6 @@ public class LobbyItemsGui extends GUI {
         if (slot == BACK_SLOT) {
             backToGui.update(true);
             backToGui.open(player);
-            return;
-        }
-
-        if (slot == OFF_HAND_TOGGLE_SLOT) {
-            if (!InventoryManager.getInstance().hasLobbyElytra(player)) {
-                return;
-            }
-
-            profile.getCosmeticsData()
-                    .setRocketsInOffHand(!profile.getCosmeticsData().isRocketsInOffHand());
-            profile.save();
-            InventoryManager.getInstance().applyLobbyCosmetics(player);
-            update(true);
             return;
         }
 

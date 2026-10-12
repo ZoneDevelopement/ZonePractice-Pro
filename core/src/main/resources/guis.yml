@@ -1,4 +1,4 @@
-VERSION: 49
+VERSION: 50
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3645,32 +3645,14 @@ GUIS:
     LOBBY-ITEMS:
       TITLE: "<dark_gray>✦ Lobby Items"
       NO-PERMISSION-MESSAGE: "<red>You don't have permission for this lobby cosmetic item!"
-      OFF-HAND-TOGGLE: # Shown only when PLAYER.LOBBY-ELYTRA.ENABLED is true
-        ROCKETS:
-          NAME: "<red>Off Hand: Rockets"
-          MATERIAL: FIREWORK_ROCKET
-          LORE:
-            - ""
-            - "<gray>Rockets are in your off hand,"
-            - "<gray>your movement item is in the hotbar."
-            - ""
-            - "<yellow>Click to swap."
-        MOVEMENT-ITEM:
-          NAME: "<aqua>Off Hand: Movement Item"
-          MATERIAL: WIND_CHARGE
-          LORE:
-            - ""
-            - "<gray>Your movement item is in your off hand,"
-            - "<gray>rockets are in the hotbar."
-            - ""
-            - "<yellow>Click to swap."
       ENTRIES:
         NONE:
           NAME: "<gray>None"
           MATERIAL: BARRIER
           LORE:
             - ""
-            - "<gray>Disable lobby movement cosmetics."
+            - "<gray>No movement item. You get the"
+            - "<gray>lobby elytra if it is enabled."
             - ""
             - "<gray>Status: %status%"
             - ""

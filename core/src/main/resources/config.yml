@@ -1,4 +1,4 @@
-VERSION: 77
+VERSION: 78
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -719,8 +719,14 @@ PLAYER:
     allow-block-break: false
     allow-block-place: false
     allow-lobby-interact: false
-  LOBBY-ELYTRA:
-    ENABLED: false # Gives lobby players an unbreakable elytra and refilling rockets in the off hand. Requires zpp.cosmetics.lobby.elytra (default: everyone).
+  LOBBY-COSMETICS:
+    ELYTRA: true # Gives lobby players with no movement cosmetic an unbreakable elytra and refilling rockets. Requires zpp.cosmetics.lobby.elytra (default: everyone).
+    SLOTS: # Where each lobby cosmetic item goes: OFF_HAND or a hotbar slot 0-8 (first free slot if taken)
+      ROCKETS: OFF_HAND
+      WIND_CHARGE: OFF_HAND
+      TRIDENT: OFF_HAND
+      SPEAR: OFF_HAND
+    PLAYER-SWAP: false # Let players press F (swap hands) to move their lobby cosmetic item between the off hand and the hotbar
   NICKNAME:
     VALIDATION-PATTERN: "^[a-zA-Z0-9_]{3,16}$"
   LOBBY-NAMETAG:

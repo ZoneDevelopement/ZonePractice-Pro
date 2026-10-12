@@ -7,10 +7,7 @@ import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -21,8 +18,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 public final class InventoryCosmeticService {
-
-    private final Map<UUID, ItemStack> storedOffhandItems = new HashMap<>();
 
     public void applyLobbyCosmetics(Player player) {
         if (player == null || !player.isOnline()) {
@@ -43,30 +38,12 @@ public final class InventoryCosmeticService {
             boolean hasMovementItem = type != null
                     && type != CosmeticsData.LobbyItemType.NONE
                     && CosmeticsPermissionManager.hasLobbyItemPermission(player, type);
-            boolean lobbyElytra = hasLobbyElytra(player);
-            boolean rocketsInOffHand =
-                    !hasMovementItem || profile.getCosmeticsData().isRocketsInOffHand();
 
-            if (lobbyElytra) {
+            if (hasMovementItem) {
+                placeLobbyCosmeticItem(player, profile, createLobbyMovementItem(type), type.name());
+            } else if (hasLobbyElytra(player)) {
                 player.getInventory().setChestplate(createLobbyElytra());
-                if (rocketsInOffHand) {
-                    giveLobbyRockets(player);
-                } else {
-                    setMovementItemDynamic(player, createLobbyRockets(), true);
-                }
-            }
-
-            if (!hasMovementItem) {
-                return;
-            }
-
-            if (lobbyElytra && rocketsInOffHand) {
-                setMovementItemDynamic(player, createLobbyMovementItem(type), true);
-            } else {
-                if (type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
-                    player.getInventory().setChestplate(createLobbyElytra());
-                }
-                player.getInventory().setItemInOffHand(createLobbyMovementItem(type));
+                placeLobbyCosmeticItem(player, profile, createLobbyRockets(), "ROCKETS");
             }
             return;
         }
@@ -112,35 +89,6 @@ public final class InventoryCosmeticService {
         }
     }
 
-    private void setMovementItemDynamic(Player player, ItemStack movementItem, boolean offHandReserved) {
-        if (movementItem == null || movementItem.getType().isAir()) {
-            return;
-        }
-
-        PlayerInventory inv = player.getInventory();
-        int firstEmpty = inv.firstEmpty();
-
-        if (firstEmpty != -1) {
-            inv.setItem(firstEmpty, movementItem);
-            return;
-        }
-
-        if (offHandReserved) {
-            return;
-        }
-
-        int middleSlot = 4;
-        ItemStack itemInMiddle = inv.getItem(middleSlot);
-
-        ItemStack currentOffHand = inv.getItemInOffHand();
-        if (!currentOffHand.getType().isAir()) {
-            storedOffhandItems.put(player.getUniqueId(), currentOffHand);
-        }
-
-        inv.setItemInOffHand(itemInMiddle);
-        inv.setItem(middleSlot, movementItem);
-    }
-
     private void clearLobbyCosmeticItems(Player player) {
         PlayerInventory inventory = player.getInventory();
 
@@ -158,52 +106,71 @@ public final class InventoryCosmeticService {
                 inventory.setItem(i, null);
             }
         }
-
-        restoreStoredItem(player);
     }
 
-    private void restoreStoredItem(Player player) {
-        if (player == null) {
-            return;
-        }
-
-        ItemStack stored = storedOffhandItems.remove(player.getUniqueId());
-        if (stored == null || stored.getType().isAir()) {
-            return;
-        }
-
-        PlayerInventory inv = player.getInventory();
-        ItemStack offHand = inv.getItemInOffHand();
-
-        if (offHand.getType().isAir() || isLobbyCosmeticItem(offHand)) {
-            inv.setItemInOffHand(stored);
-            return;
-        }
-
-        int firstEmpty = inv.firstEmpty();
-        if (firstEmpty != -1) {
-            inv.setItem(firstEmpty, stored);
-        }
-    }
-
-    public boolean hasLobbyElytra(Player player) {
-        return ConfigManager.getBoolean("PLAYER.LOBBY-ELYTRA.ENABLED", false)
+    private boolean hasLobbyElytra(Player player) {
+        return ConfigManager.getBoolean("PLAYER.LOBBY-COSMETICS.ELYTRA", true)
                 && player.hasPermission("zpp.cosmetics.lobby.elytra");
     }
 
-    private void giveLobbyRockets(Player player) {
-        PlayerInventory inv = player.getInventory();
-        ItemStack offHand = inv.getItemInOffHand();
+    public boolean isPlayerSwapEnabled() {
+        return ConfigManager.getBoolean("PLAYER.LOBBY-COSMETICS.PLAYER-SWAP", false);
+    }
 
-        if (!offHand.getType().isAir() && !isLobbyCosmeticItem(offHand)) {
-            int firstEmpty = inv.firstEmpty();
-            if (firstEmpty == -1) {
-                return;
+    private void placeLobbyCosmeticItem(Player player, Profile profile, ItemStack item, String slotKey) {
+        String configured = ConfigManager.getConfig().getString("PLAYER.LOBBY-COSMETICS.SLOTS." + slotKey, "OFF_HAND");
+        boolean configuredOffHand = configured.trim().equalsIgnoreCase("OFF_HAND");
+        Boolean override = isPlayerSwapEnabled() ? profile.getCosmeticsData().getLobbyItemInOffHand() : null;
+        boolean offHand = override != null ? override : configuredOffHand;
+
+        PlayerInventory inv = player.getInventory();
+        if (offHand) {
+            ItemStack current = inv.getItemInOffHand();
+            if (!current.getType().isAir()) {
+                int firstEmpty = inv.firstEmpty();
+                if (firstEmpty == -1) {
+                    return;
+                }
+                inv.setItem(firstEmpty, current);
             }
-            inv.setItem(firstEmpty, offHand);
+            inv.setItemInOffHand(item);
+            return;
         }
 
-        inv.setItemInOffHand(createLobbyRockets());
+        int slot = configuredOffHand ? -1 : parseHotbarSlot(configured);
+        if (slot == -1 || !isEmpty(inv.getItem(slot))) {
+            slot = firstEmptyHotbarSlot(inv);
+        }
+        if (slot == -1) {
+            slot = inv.firstEmpty();
+        }
+        if (slot == -1) {
+            return;
+        }
+
+        inv.setItem(slot, item);
+    }
+
+    private static int parseHotbarSlot(String raw) {
+        try {
+            int slot = Integer.parseInt(raw.trim());
+            return slot >= 0 && slot <= 8 ? slot : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static int firstEmptyHotbarSlot(PlayerInventory inv) {
+        for (int i = 0; i <= 8; i++) {
+            if (isEmpty(inv.getItem(i))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isEmpty(ItemStack item) {
+        return item == null || item.getType().isAir();
     }
 
     private ItemStack createLobbyRockets() {

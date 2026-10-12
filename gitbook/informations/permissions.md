@@ -169,7 +169,7 @@ Grant `zpp.group.default` to regular players for access to basic features.
 | `zpp.cosmetics.lobby.wind_charge` | Wind charge cosmetic |
 | `zpp.cosmetics.lobby.trident` | Trident cosmetic |
 | `zpp.cosmetics.lobby.spear` | Spear cosmetic |
-| `zpp.cosmetics.lobby.elytra` | Lobby elytra and refilling rockets when `PLAYER.LOBBY-ELYTRA.ENABLED` is true (default: everyone) |
+| `zpp.cosmetics.lobby.elytra` | Lobby elytra and refilling rockets when `PLAYER.LOBBY-COSMETICS.ELYTRA` is true (default: everyone) |
 
 > Note: `zpp.cosmetics.armortrim.pattern.<id>` and `zpp.cosmetics.armortrim.material.<id>` are registered dynamically at runtime based on available trim patterns/materials. Death effect and shield cosmetic permissions are also registered dynamically from config-defined effects and layouts.
 

@@ -106,8 +106,8 @@ public class InventoryManager extends ConfigFile {
         return cosmeticService.shouldRenderLobbyCosmetics(profile);
     }
 
-    public boolean hasLobbyElytra(Player player) {
-        return cosmeticService.hasLobbyElytra(player);
+    public boolean isPlayerSwapEnabled() {
+        return cosmeticService.isPlayerSwapEnabled();
     }
 
     public boolean isLobbyCosmeticItem(org.bukkit.inventory.ItemStack itemStack) {

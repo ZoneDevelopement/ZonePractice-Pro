@@ -441,6 +441,12 @@ public class InventoryListener implements Listener {
     public void onItemSwitchHand(PlayerSwapHandItemsEvent e) {
         Player player = e.getPlayer();
 
+        if (isTaggedCosmetic(e.getMainHandItem()) || isTaggedCosmetic(e.getOffHandItem())) {
+            e.setCancelled(true);
+            swapLobbyCosmeticItem(player);
+            return;
+        }
+
         if (isProtectedItem(e.getMainHandItem()) || isProtectedItem(e.getOffHandItem())) {
             e.setCancelled(true);
             return;
@@ -650,6 +656,22 @@ public class InventoryListener implements Listener {
         return item != null
                 && isTaggedCosmetic(item)
                 && InventoryManager.getInstance().getLobbyCosmeticType(item) == type;
+    }
+
+    private void swapLobbyCosmeticItem(Player player) {
+        if (!InventoryManager.getInstance().isPlayerSwapEnabled()) {
+            return;
+        }
+
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
+            return;
+        }
+
+        boolean inOffHand = isTaggedCosmetic(player.getInventory().getItemInOffHand());
+        profile.getCosmeticsData().setLobbyItemInOffHand(!inOffHand);
+        profile.save();
+        InventoryManager.getInstance().applyLobbyCosmetics(player);
     }
 
     private void refillLobbyRockets(Player player) {
