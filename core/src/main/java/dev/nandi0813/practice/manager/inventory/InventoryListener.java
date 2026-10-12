@@ -16,8 +16,8 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.WorldEnum;
 import dev.nandi0813.practice.util.Common;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -42,6 +42,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -53,7 +54,7 @@ public class InventoryListener implements Listener {
 
     private static final String LOBBY_PROTECTION_PATH = "PLAYER.LOBBY-PROTECTION.";
 
-    private final Set<UUID> airborneSpearLunges = new HashSet<>();
+    private final Map<UUID, Integer> spearLungeTicks = new HashMap<>();
 
     @EventHandler
     public void onPlayerInteractWithInvItem(PlayerInteractEvent e) {
@@ -610,12 +611,11 @@ public class InventoryListener implements Listener {
         }
 
         UUID uuid = player.getUniqueId();
-        if (player.isOnGround()) {
-            airborneSpearLunges.remove(uuid);
-        }
-        if (!airborneSpearLunges.add(uuid)) {
+        clearSpearLungeIfLanded(player);
+        if (spearLungeTicks.containsKey(uuid)) {
             return;
         }
+        spearLungeTicks.put(uuid, Bukkit.getCurrentTick());
 
         Vector velocity = player.getLocation().getDirection().multiply(1.8);
         velocity.setY(Math.max(velocity.getY(), 0.4));
@@ -625,8 +625,22 @@ public class InventoryListener implements Listener {
     }
 
     @EventHandler
+    public void onSpearLungeLand(PlayerMoveEvent e) {
+        if (!spearLungeTicks.isEmpty()) {
+            clearSpearLungeIfLanded(e.getPlayer());
+        }
+    }
+
+    private void clearSpearLungeIfLanded(Player player) {
+        Integer lungeTick = spearLungeTicks.get(player.getUniqueId());
+        if (lungeTick != null && Bukkit.getCurrentTick() - lungeTick >= 5 && player.isOnGround()) {
+            spearLungeTicks.remove(player.getUniqueId());
+        }
+    }
+
+    @EventHandler
     public void onQuitClearSpearLunge(PlayerQuitEvent e) {
-        airborneSpearLunges.remove(e.getPlayer().getUniqueId());
+        spearLungeTicks.remove(e.getPlayer().getUniqueId());
     }
 
     @EventHandler
