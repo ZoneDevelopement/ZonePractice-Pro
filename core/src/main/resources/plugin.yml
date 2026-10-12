@@ -40,7 +40,10 @@ commands:
     description: Opens the unranked queue GUI.
   ranked:
     description: Opens the ranked queue GUI.
+  queue:
+    description: Opens the unranked or ranked queue GUI.
   editor:
+    aliases: [kiteditor]
     description: Opens the ladder editor selector GUI.
   ffa:
     description: FFA command.

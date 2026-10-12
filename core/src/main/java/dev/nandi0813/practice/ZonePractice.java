@@ -250,6 +250,7 @@ public final class ZonePractice extends JavaPlugin {
         registerCommand(server, "statistics", new StatisticsCommand());
         registerCommand(server, "unranked", new UnrankedCommand());
         registerCommand(server, "ranked", new RankedCommand());
+        registerCommand(server, "queue", new QueueCommand());
         registerCommand(server, "editor", new EditorCommand());
         registerCommand(server, "copykit", new CopyKitCommand());
         registerCommand(server, "ffa", new FFACommand());

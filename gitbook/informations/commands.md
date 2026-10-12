@@ -20,6 +20,7 @@ This page documents all current commands, aliases, and major subcommands.
 | --- | --- | --- | --- |
 | `/unranked` | | Open unranked queue GUI | default |
 | `/ranked` | | Open ranked queue GUI | default |
+| `/queue [unranked\|ranked] [ladder]` | | Open the unranked (default) or ranked queue GUI, or join a ladder's queue | default |
 | `/duel <player>` | | Send duel request | `zpp.duel` |
 | `/accept` | | Accept duel/party requests | default |
 | `/party` | `p` | Party management (create, invite, kick, disband, etc.) | mixed |
@@ -34,7 +35,7 @@ This page documents all current commands, aliases, and major subcommands.
 | --- | --- | --- | --- |
 | `/statistics [player]` | `stat`, `stats` | View player statistics | `zpp.statistics` |
 | `/divisions` | | Open division progression GUI | `zpp.divisions.view` |
-| `/editor` | | Open kit editor selector | default |
+| `/editor` | `kiteditor` | Open kit editor selector | default |
 | `/copykit <code>` | | Copy a shared custom kit | `zpp.playerkit.copy` |
 | `/matchhistory [player]` | `mh`, `matchhist` | View recent match history | `zpp.matchhistory` |
 | `/matchinv <id> <uuid> <round>` | | View match inventory snapshot | default |
