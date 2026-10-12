@@ -81,7 +81,7 @@ Rules:
   - `manager/` — domain systems: `arena`, `ladder`, `fight` (match/ffa/event), `queue`, `duel`, `party`, `profile`, `division`, `leaderboard`, `sidebar`, `nametag`, `gui`, `inventory`, `playerkit`, `spectator`, `matchhistory`, `backend` (config/DB), `server`.
   - `command/`, `listener/`, `event/` — commands, Bukkit listeners, custom events.
   - `util/` — shared helpers. Check here before writing a new helper.
-- `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
+- `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `cosmetic-presets.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
 - `distribution/` — shaded release jar. `gitbook/` — user docs.
 
 ## Conventions

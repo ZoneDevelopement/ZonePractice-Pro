@@ -1,12 +1,13 @@
 package dev.nandi0813.practice.manager.profile.cosmetics.preset;
 
-import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -18,6 +19,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
@@ -29,8 +31,8 @@ import org.bukkit.plugin.PluginManager;
 public enum CosmeticPresetManager {
     ;
 
-    private static final String TRIM_PATH = "COSMETICS-PRESETS.ARMOR-TRIMS";
-    private static final String SHIELD_PATH = "COSMETICS-PRESETS.SHIELDS";
+    private static final String TRIM_PATH = "ARMOR-TRIMS";
+    private static final String SHIELD_PATH = "SHIELDS";
     private static final ArmorSlot[] ARMOR_SLOTS = {
         ArmorSlot.HELMET, ArmorSlot.CHESTPLATE, ArmorSlot.LEGGINGS, ArmorSlot.BOOTS
     };
@@ -42,7 +44,10 @@ public enum CosmeticPresetManager {
         TRIM_PRESETS.clear();
         SHIELD_PRESETS.clear();
 
-        ConfigurationSection trims = ConfigManager.getConfig().getConfigurationSection(TRIM_PATH);
+        File file = new File(ZonePractice.getInstance().getDataFolder(), "cosmetic-presets.yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+
+        ConfigurationSection trims = config.getConfigurationSection(TRIM_PATH);
         if (trims != null) {
             for (String key : trims.getKeys(false)) {
                 ConfigurationSection section = trims.getConfigurationSection(key);
@@ -73,7 +78,7 @@ public enum CosmeticPresetManager {
             }
         }
 
-        ConfigurationSection shields = ConfigManager.getConfig().getConfigurationSection(SHIELD_PATH);
+        ConfigurationSection shields = config.getConfigurationSection(SHIELD_PATH);
         if (shields != null) {
             for (String key : shields.getKeys(false)) {
                 ConfigurationSection section = shields.getConfigurationSection(key);

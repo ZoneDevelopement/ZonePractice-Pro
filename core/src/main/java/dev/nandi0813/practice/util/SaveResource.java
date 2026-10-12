@@ -74,6 +74,10 @@ public class SaveResource {
         restoreCustomKeys(practice, "config.yml", configBackup);
         restoreCustomKeys(practice, "guis.yml", guisBackup);
 
+        if (!new File(practice.getDataFolder(), "cosmetic-presets.yml").exists()) {
+            practice.saveResource("cosmetic-presets.yml", false);
+        }
+
         File ladderFolder = new File(practice.getDataFolder(), "ladders");
         if (VersionChecker.isAtLeast(VersionChecker.BukkitVersion.v_26_2_R1) && !ladderFolder.exists()) {
             for (String fileName : LADDER_FILES) {

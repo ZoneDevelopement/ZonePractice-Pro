@@ -16,6 +16,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `groups.yml`
 - `divisions.yml`
 - `playerkit.yml`
+- `cosmetic-presets.yml` (created once, never auto-updated)
 - `backend.yml`
 - `ladders/*.yml`
 - `match-history/` (per-player match history files)
@@ -30,6 +31,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `groups.yml`: Group metadata (prefix, suffix, name color, sort priority) and per-group match limits.
 - `divisions.yml`: Division progression — thresholds, names, colors, and ranked queue requirements.
 - `playerkit.yml`: Custom player kit slot limits, shared kit settings.
+- `cosmetic-presets.yml`: Armor trim and shield presets for `/cosmetics`. Written once on first start and never updated by the plugin, so edits are kept.
 - `backend.yml`: Runtime backend state — do not edit manually.
 - `ladders/*.yml`: Individual ladder definitions — type, icon, inventory, effects, settings, match types. Defaults: `archer`, `axe`, `battlerush`, `bedwars`, `boxing`, `bridges`, `builduhc`, `cart`, `crystal`, `diamondpotion`, `fireball`, `gapple`, `mace`, `mlgrush`, `netheritepotion`, `pearlfight`, `sg`, `skywars`, `soup`, `spearelytra`, `spearmace`, `spleef`, `sumo`, `sword`, `tntsumo`.
 - `match-history/<uuid>.yml`: Per-player recent match records (also stored in MySQL if enabled).
@@ -123,9 +125,9 @@ Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in 
 
 ## Cosmetic presets
 
-`COSMETICS-PRESETS` in `config.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.
+`cosmetic-presets.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.
 
 - `ARMOR-TRIMS.<id>`: `NAME`, `ICON`, `PATTERN` and `MATERIAL` (trim ids such as `eye` and `gold`) for every piece, with optional `HELMET`/`CHESTPLATE`/`LEGGINGS`/`BOOTS` overrides that take their own `PATTERN` and `MATERIAL`.
 - `SHIELDS.<id>`: `NAME`, `BASE-COLOR` and `LAYERS` as `COLOR:pattern` (bottom to top, max 6).
 
-Each preset needs `zpp.cosmetics.preset.trim.<id>` or `zpp.cosmetics.preset.shield.<id>`. Set `ENABLED: false` to hide a bundled preset. Changes apply after a restart.
+Each preset needs `zpp.cosmetics.preset.trim.<id>` or `zpp.cosmetics.preset.shield.<id>`. The file is never overwritten by updates; delete it to get the bundled presets back. Changes apply after a restart.
