@@ -29,7 +29,7 @@ public class LobbyItemsGui extends GUI {
 
     private static final int ROWS = 3;
     private static final int BACK_SLOT = 18;
-    private static final int[] OPTION_SLOTS = {10, 12, 14, 16};
+    private static final int[] OPTION_SLOTS = {11, 12, 13, 14, 15};
 
     private final Profile profile;
     private final GUI backToGui;
@@ -155,6 +155,7 @@ public class LobbyItemsGui extends GUI {
     private Material defaultMaterial(CosmeticsData.LobbyItemType type) {
         return switch (type) {
             case NONE -> Material.BARRIER;
+            case ELYTRA -> Material.ELYTRA;
             case WIND_CHARGE -> safeMaterial("WIND_CHARGE", Material.FIRE_CHARGE);
             case TRIDENT -> safeMaterial("TRIDENT", Material.IRON_SWORD);
             case SPEAR -> safeMaterial("SPEAR", safeMaterial("TRIDENT", Material.IRON_SWORD));

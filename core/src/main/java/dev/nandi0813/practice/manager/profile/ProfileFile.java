@@ -313,9 +313,9 @@ public class ProfileFile extends ConfigFile {
             profile.getCosmeticsData()
                     .setDeathEffect(DeathEffect.fromId(config.getString("cosmetics.death-effect", "none")));
             profile.getCosmeticsData()
-                    .setLobbyItemType(CosmeticsData.LobbyItemType.valueOf(
-                            config.getString("cosmetics.lobby-item", CosmeticsData.LobbyItemType.NONE.name())
-                                    .toUpperCase(Locale.ROOT)));
+                    .setLobbyItemType(CosmeticsData.LobbyItemType.fromName(
+                            config.getString("cosmetics.lobby-item"),
+                            profile.getCosmeticsData().getLobbyItemType()));
             profile.getCosmeticsData()
                     .setLobbyItemInOffHand(
                             config.isBoolean("cosmetics.lobby-item-offhand")

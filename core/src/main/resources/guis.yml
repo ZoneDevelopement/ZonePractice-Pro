@@ -1,4 +1,4 @@
-VERSION: 51
+VERSION: 52
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3651,8 +3651,17 @@ GUIS:
           MATERIAL: BARRIER
           LORE:
             - ""
-            - "<gray>No movement item. You get the"
-            - "<gray>lobby elytra if it is enabled."
+            - "<gray>No lobby cosmetic item."
+            - ""
+            - "<gray>Status: %status%"
+            - ""
+        ELYTRA:
+          NAME: "<light_purple>Elytra"
+          MATERIAL: ELYTRA
+          LORE:
+            - ""
+            - "<gray>Lobby elytra with refilling"
+            - "<gray>rockets. Rockets work while gliding."
             - ""
             - "<gray>Status: %status%"
             - ""
@@ -3662,7 +3671,7 @@ GUIS:
           LORE:
             - ""
             - "<gray>Infinite lobby wind charge"
-            - "<gray>while you are in lobby states."
+            - "<gray>and an elytra in the lobby."
             - ""
             - "<gray>Status: %status%"
             - ""

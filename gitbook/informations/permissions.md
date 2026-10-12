@@ -169,7 +169,7 @@ Grant `zpp.group.default` to regular players for access to basic features.
 | `zpp.cosmetics.lobby.wind_charge` | Wind charge cosmetic |
 | `zpp.cosmetics.lobby.trident` | Trident cosmetic |
 | `zpp.cosmetics.lobby.spear` | Spear cosmetic |
-| `zpp.cosmetics.lobby.elytra` | Lobby elytra and refilling rockets when `PLAYER.LOBBY-COSMETICS.ELYTRA` is true (default: everyone) |
+| `zpp.cosmetics.lobby.elytra` | Elytra cosmetic: elytra and refilling rockets |
 | `zpp.cosmetics.preset.*` | All armor trim and shield presets |
 | `zpp.cosmetics.preset.trim.<id>` | Armor trim preset `<id>` from `COSMETICS-PRESETS.ARMOR-TRIMS` (default: op) |
 | `zpp.cosmetics.preset.shield.<id>` | Shield preset `<id>` from `COSMETICS-PRESETS.SHIELDS` (default: op) |

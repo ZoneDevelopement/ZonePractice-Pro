@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.profile.cosmetics;
 
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorTrimTier;
 import dev.nandi0813.practice.manager.profile.cosmetics.deatheffect.DeathEffect;
@@ -7,6 +8,7 @@ import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,6 +21,7 @@ public class CosmeticsData {
 
     public enum LobbyItemType {
         NONE,
+        ELYTRA,
         WIND_CHARGE,
         TRIDENT,
         SPEAR;
@@ -26,11 +29,27 @@ public class CosmeticsData {
         public String getPermissionNode() {
             return "zpp.cosmetics.lobby." + name().toLowerCase();
         }
+
+        public static LobbyItemType fromName(String name, LobbyItemType fallback) {
+            if (name == null) {
+                return fallback;
+            }
+
+            try {
+                return valueOf(name.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                return fallback;
+            }
+        }
+
+        public static LobbyItemType getDefault() {
+            return fromName(ConfigManager.getString("PLAYER.LOBBY-COSMETICS.DEFAULT-LOBBY-COSMETIC"), NONE);
+        }
     }
 
     private ArmorTrimTier activeTier = ArmorTrimTier.LEATHER;
     private DeathEffect deathEffect = DeathEffect.NONE;
-    private LobbyItemType lobbyItemType = LobbyItemType.NONE;
+    private LobbyItemType lobbyItemType = LobbyItemType.getDefault();
     private Boolean lobbyItemInOffHand;
     private String trimPresetId;
     private String shieldPresetId;

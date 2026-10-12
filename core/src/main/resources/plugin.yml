@@ -418,8 +418,7 @@ permissions:
   zpp.cosmetics.lobby.spear:
     description: Select the lobby spear cosmetic.
   zpp.cosmetics.lobby.elytra:
-    description: Receive the lobby elytra and rockets when PLAYER.LOBBY-COSMETICS.ELYTRA is enabled.
-    default: true
+    description: Select the lobby elytra cosmetic (elytra and refilling rockets).
 
   # Note: zpp.cosmetics.pattern.* and zpp.cosmetics.material.* permissions are
   # dynamically registered at runtime by ArmorTrimPermissionManager based on

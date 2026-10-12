@@ -1,4 +1,4 @@
-VERSION: 78
+VERSION: 79
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -720,7 +720,7 @@ PLAYER:
     allow-block-place: false
     allow-lobby-interact: false
   LOBBY-COSMETICS:
-    ELYTRA: true # Gives lobby players with no movement cosmetic an unbreakable elytra and refilling rockets. Requires zpp.cosmetics.lobby.elytra (default: everyone).
+    DEFAULT-LOBBY-COSMETIC: ELYTRA # Lobby cosmetic for players who never picked one: NONE, ELYTRA, WIND_CHARGE, TRIDENT or SPEAR
     SLOTS: # Where each lobby cosmetic item goes: OFF_HAND or a hotbar slot 0-8 (first free slot if taken)
       ROCKETS: OFF_HAND
       WIND_CHARGE: OFF_HAND

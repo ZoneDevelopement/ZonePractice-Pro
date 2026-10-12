@@ -35,15 +35,20 @@ public final class InventoryCosmeticService {
             clearLobbyCosmeticItems(player);
 
             CosmeticsData.LobbyItemType type = profile.getCosmeticsData().getLobbyItemType();
-            boolean hasMovementItem = type != null
-                    && type != CosmeticsData.LobbyItemType.NONE
-                    && CosmeticsPermissionManager.hasLobbyItemPermission(player, type);
+            if (type == null
+                    || type == CosmeticsData.LobbyItemType.NONE
+                    || !CosmeticsPermissionManager.hasLobbyItemPermission(player, type)) {
+                return;
+            }
 
-            if (hasMovementItem) {
-                placeLobbyCosmeticItem(player, profile, createLobbyMovementItem(type), type.name());
-            } else if (hasLobbyElytra(player)) {
+            if (type == CosmeticsData.LobbyItemType.ELYTRA || type == CosmeticsData.LobbyItemType.WIND_CHARGE) {
                 player.getInventory().setChestplate(createLobbyElytra());
+            }
+
+            if (type == CosmeticsData.LobbyItemType.ELYTRA) {
                 placeLobbyCosmeticItem(player, profile, createLobbyRockets(), "ROCKETS");
+            } else {
+                placeLobbyCosmeticItem(player, profile, createLobbyMovementItem(type), type.name());
             }
             return;
         }
@@ -106,11 +111,6 @@ public final class InventoryCosmeticService {
                 inventory.setItem(i, null);
             }
         }
-    }
-
-    private boolean hasLobbyElytra(Player player) {
-        return ConfigManager.getBoolean("PLAYER.LOBBY-COSMETICS.ELYTRA", true)
-                && player.hasPermission("zpp.cosmetics.lobby.elytra");
     }
 
     public boolean isPlayerSwapEnabled() {
@@ -204,10 +204,10 @@ public final class InventoryCosmeticService {
             case WIND_CHARGE -> new ItemStack(Material.WIND_CHARGE, 64);
             case TRIDENT -> new ItemStack(Material.TRIDENT, 1);
             case SPEAR -> new ItemStack(Material.NETHERITE_SPEAR, 1);
-            case NONE -> new ItemStack(Material.AIR);
+            case NONE, ELYTRA -> new ItemStack(Material.AIR);
         };
 
-        if (type.equals(CosmeticsData.LobbyItemType.NONE)) {
+        if (itemStack.getType().isAir()) {
             return itemStack;
         }
 

@@ -185,7 +185,8 @@ public enum CosmeticsPermissionManager {
             return false;
         }
 
-        if (lobbyItemType == CosmeticsData.LobbyItemType.NONE) {
+        if (lobbyItemType == CosmeticsData.LobbyItemType.NONE
+                || lobbyItemType == CosmeticsData.LobbyItemType.getDefault()) {
             return true;
         }
 

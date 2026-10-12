@@ -53,17 +53,15 @@ public class InventoryListener implements Listener {
     public void onPlayerInteractWithInvItem(PlayerInteractEvent e) {
         if (e.getHand() == EquipmentSlot.OFF_HAND) {
             Action action = e.getAction();
-            if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
-                ItemStack offHand = e.getPlayer().getInventory().getItemInOffHand();
-                if (isTaggedCosmetic(offHand)
-                        && InventoryManager.getInstance().getLobbyCosmeticType(offHand)
-                                == CosmeticsData.LobbyItemType.WIND_CHARGE) {
-                    ItemStack mainHand = e.getPlayer().getInventory().getItemInMainHand();
-                    if (!mainHand.getType().isAir() && !isTaggedCosmetic(mainHand)) {
-                        e.setCancelled(true);
-                        e.setUseItemInHand(Event.Result.DENY);
-                    }
-                }
+            if ((action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)
+                    && isTaggedCosmetic(e.getPlayer().getInventory().getItemInOffHand())
+                    && !e.getPlayer()
+                            .getInventory()
+                            .getItemInMainHand()
+                            .getType()
+                            .isAir()) {
+                e.setCancelled(true);
+                e.setUseItemInHand(Event.Result.DENY);
             }
             return;
         }
@@ -616,6 +614,11 @@ public class InventoryListener implements Listener {
             return;
         }
 
+        if (e.getHand() == EquipmentSlot.OFF_HAND
+                && !e.getPlayer().getInventory().getItemInMainHand().getType().isAir()) {
+            return;
+        }
+
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null || !InventoryManager.getInstance().shouldRenderLobbyCosmetics(profile)) {
@@ -635,6 +638,15 @@ public class InventoryListener implements Listener {
     }
 
     private ItemStack findLobbyMovementItem(PlayerInteractEvent event, CosmeticsData.LobbyItemType type) {
+        if (event.getHand() == EquipmentSlot.OFF_HAND
+                && !event.getPlayer()
+                        .getInventory()
+                        .getItemInMainHand()
+                        .getType()
+                        .isAir()) {
+            return null;
+        }
+
         ItemStack item = event.getItem();
         if (isLobbyMovementItem(item, type)) {
             return item;
