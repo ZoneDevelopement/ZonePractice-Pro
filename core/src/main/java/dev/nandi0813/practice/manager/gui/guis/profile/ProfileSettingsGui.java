@@ -19,8 +19,11 @@ import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -30,18 +33,58 @@ import org.bukkit.inventory.ItemStack;
 public class ProfileSettingsGui extends GUI {
 
     private final Profile profile;
+    private final Map<Integer, CustomItem> customItems = new HashMap<>();
+
+    private record CustomItem(
+            ItemStack item, String permission, boolean console, String command, boolean closeOnClick) {}
 
     public ProfileSettingsGui(final Profile profile) {
         super(GUIType.Profile_Settings);
+        int rows = Math.clamp(GUIFile.getConfig().getInt("GUIS.PLAYER-SETTINGS.ROWS", 4), 3, 6);
         this.gui.put(
                 1,
                 InventoryUtil.createInventory(
                         GUIFile.getString("GUIS.PLAYER-SETTINGS.TITLE")
                                 .replace("%player%", profile.getPlayer().getName()),
-                        4));
+                        rows));
         this.profile = profile;
+        loadCustomItems(rows * 9);
 
         this.build();
+    }
+
+    private void loadCustomItems(int size) {
+        ConfigurationSection section = GUIFile.getConfig().getConfigurationSection("GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS");
+        if (section == null) return;
+
+        for (String key : section.getKeys(false)) {
+            if (!section.getBoolean(key + ".ENABLED", true)) continue;
+
+            int slot = section.getInt(key + ".SLOT", -1);
+            String command = section.getString(key + ".COMMAND", "");
+            if (slot < 0 || slot >= size || command.isBlank()) {
+                Common.sendConsoleMMMessage("<red>Invalid player settings custom item: " + key);
+                continue;
+            }
+
+            ItemStack item;
+            try {
+                item = GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS." + key)
+                        .get();
+            } catch (IllegalArgumentException e) {
+                Common.sendConsoleMMMessage("<red>Invalid material in player settings custom item: " + key);
+                continue;
+            }
+
+            customItems.put(
+                    slot,
+                    new CustomItem(
+                            item,
+                            section.getString(key + ".PERMISSION", ""),
+                            "CONSOLE".equalsIgnoreCase(section.getString(key + ".EXECUTOR", "PLAYER")),
+                            command.startsWith("/") ? command.substring(1) : command,
+                            section.getBoolean(key + ".CLOSE-ON-CLICK", true)));
+        }
     }
 
     @Override
@@ -76,6 +119,8 @@ public class ProfileSettingsGui extends GUI {
         inventory.setItem(23, getFlyingItem(profile.isFlying()));
         inventory.setItem(21, getPrefixVisibilityItem(profile.getPrefixVisibility()));
 
+        customItems.forEach((slot, customItem) -> inventory.setItem(slot, customItem.item()));
+
         updatePlayers();
     }
 
@@ -100,6 +145,12 @@ public class ProfileSettingsGui extends GUI {
                                 .replace(
                                         "%target%",
                                         this.getProfile().getPlayer().getName()));
+                return;
+            }
+
+            CustomItem customItem = customItems.get(slot);
+            if (customItem != null) {
+                runCustomItem(player, customItem);
                 return;
             }
 
@@ -269,6 +320,21 @@ public class ProfileSettingsGui extends GUI {
                     break;
             }
         }
+    }
+
+    private static void runCustomItem(Player player, CustomItem customItem) {
+        if (!customItem.permission().isBlank() && !player.hasPermission(customItem.permission())) {
+            Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+            return;
+        }
+
+        String command = customItem.command().replace("%player%", player.getName());
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
+            if (customItem.closeOnClick()) player.closeInventory();
+
+            if (customItem.console()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            else player.performCommand(command);
+        });
     }
 
     private static ItemStack getDuelRequestItem(boolean duelRequest) {

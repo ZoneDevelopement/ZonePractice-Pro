@@ -59,7 +59,8 @@ public class SaveResource {
     };
 
     public void saveResources(ZonePractice practice) {
-        Map<String, Object> backup = backupCustomKeys(practice);
+        Map<String, Object> configBackup = backupCustomKeys(practice, "config.yml", null);
+        Map<String, Object> guisBackup = backupCustomKeys(practice, "guis.yml", "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS.");
 
         for (String fileName : ROOT_FILES) {
             InputStream resource = practice.getResource(fileName);
@@ -70,7 +71,8 @@ public class SaveResource {
             saveResource(new File(practice.getDataFolder(), fileName), resource);
         }
 
-        restoreCustomKeys(practice, backup);
+        restoreCustomKeys(practice, "config.yml", configBackup);
+        restoreCustomKeys(practice, "guis.yml", guisBackup);
 
         File ladderFolder = new File(practice.getDataFolder(), "ladders");
         if (VersionChecker.isAtLeast(VersionChecker.BukkitVersion.v_26_2_R1) && !ladderFolder.exists()) {
@@ -80,8 +82,8 @@ public class SaveResource {
         }
     }
 
-    private Map<String, Object> backupCustomKeys(ZonePractice practice) {
-        File file = new File(practice.getDataFolder(), "config.yml");
+    private Map<String, Object> backupCustomKeys(ZonePractice practice, String fileName, String prefix) {
+        File file = new File(practice.getDataFolder(), fileName);
         if (!file.exists()) return Collections.emptyMap();
 
         YamlConfiguration disk;
@@ -93,7 +95,7 @@ public class SaveResource {
         }
 
         YamlConfiguration bundled;
-        try (InputStream in = practice.getResource("config.yml")) {
+        try (InputStream in = practice.getResource(fileName)) {
             if (in == null) return Collections.emptyMap();
             bundled = new YamlConfiguration();
             bundled.load(new InputStreamReader(in));
@@ -103,6 +105,7 @@ public class SaveResource {
 
         Map<String, Object> backup = new HashMap<>();
         for (String key : disk.getKeys(true)) {
+            if (prefix != null && !key.startsWith(prefix)) continue;
             if (!bundled.isSet(key)) {
                 backup.put(key, disk.get(key));
             }
@@ -110,10 +113,10 @@ public class SaveResource {
         return backup;
     }
 
-    private void restoreCustomKeys(ZonePractice practice, Map<String, Object> backup) {
+    private void restoreCustomKeys(ZonePractice practice, String fileName, Map<String, Object> backup) {
         if (backup.isEmpty()) return;
 
-        File file = new File(practice.getDataFolder(), "config.yml");
+        File file = new File(practice.getDataFolder(), fileName);
         if (!file.exists()) return;
 
         YamlConfiguration config = new YamlConfiguration();
@@ -135,7 +138,7 @@ public class SaveResource {
         try {
             config.save(file);
         } catch (IOException e) {
-            Common.sendConsoleMMMessage("<red>Couldn't restore custom config keys.");
+            Common.sendConsoleMMMessage("<red>Couldn't restore custom keys in " + fileName + ".");
         }
     }
 

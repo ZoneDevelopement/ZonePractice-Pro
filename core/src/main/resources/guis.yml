@@ -1,4 +1,4 @@
-VERSION: 48
+VERSION: 49
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -731,6 +731,23 @@ GUIS:
           - ""
   PLAYER-SETTINGS:
     TITLE: "<dark_gray>Player Settings" # %player%
+    ROWS: 4 # 3-6
+    # Extra buttons. SLOT is 0-based and may replace a built-in button.
+    # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
+    # PERMISSION is optional (empty = everyone). Add as many entries as you want under CUSTOM-ITEMS.
+    CUSTOM-ITEMS:
+      EXAMPLE:
+        ENABLED: false
+        SLOT: 31
+        NAME: "<green>Spawn"
+        MATERIAL: COMPASS
+        LORE:
+          - ""
+          - "<gray>Teleport to the spawn."
+        PERMISSION: ""
+        EXECUTOR: PLAYER
+        COMMAND: "spawn"
+        CLOSE-ON-CLICK: true
     ICONS:
       FILLER-ITEM:
         NAME: " "
