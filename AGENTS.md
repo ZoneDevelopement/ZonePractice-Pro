@@ -83,6 +83,7 @@ Rules:
   - `util/` — shared helpers. Check here before writing a new helper.
 - `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `cosmetic-presets.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
 - `distribution/` — shaded release jar. `gitbook/` — user docs.
+- `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `Nandi0813/ZonePracticePro-Api`, branch `master`), ignored by this repo and not part of the Gradle build. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`), so API changes need a tag/release before bumping that version.
 
 ## Conventions
 
