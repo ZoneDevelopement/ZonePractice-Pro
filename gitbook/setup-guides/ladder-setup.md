@@ -95,7 +95,7 @@ In ladder settings GUI:
 - **Build limit** — override default arena build limit
 - **Shrinking border** — Settings → Shrinking Border: toggle it and set start delay, shrink time, final size, damage and damage interval (see [Configuration Files](../informations/configuration-files.md#shrinking-border))
 
-The shrinking border is available for BASIC, BUILD, SKYWARS, BEDWARS, FIREBALL_FIGHT, BRIDGES, BATTLE_RUSH and CREEPER ladders.
+The shrinking border is available for BASIC, BUILD, SKYWARS, BRIDGES, BATTLE_RUSH and CREEPER ladders. It is not available for bed ladders (BedWars, Fireball Fight, MLG Rush), where a bed could end up outside the border.
 
 Ladder type-specific options:
 

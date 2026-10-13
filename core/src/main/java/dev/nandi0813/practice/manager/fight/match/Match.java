@@ -750,7 +750,7 @@ public abstract class Match extends BukkitRunnable
 
     @Override
     public Collection<Player> getBorderViewers() {
-        return getPeople();
+        return getBorderTargets();
     }
 
     @Override

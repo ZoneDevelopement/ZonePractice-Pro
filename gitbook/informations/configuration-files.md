@@ -134,7 +134,7 @@ Each preset needs `zpp.cosmetics.preset.trim.<id>` or `zpp.cosmetics.preset.shie
 
 ## Shrinking border
 
-In duel and party matches (Party FFA, Party Split, Party vs Party), each match gets its own world border around its arena when the round starts. Only that match's players and spectators see it, so matches sharing a non-build arena each have their own border. The border starts at the arena size, waits for the start delay, then shrinks to the final size. Players outside it take damage that ignores armor. A death from the border credits the last player who hit them, like a void kill. The border resets every round.
+In duel and party matches (Party FFA, Party Split, Party vs Party), each match can get its own world border around its arena. It stays hidden until it starts shrinking (after the start delay), then shrinks from the arena's size to the final size. Only the match's living fighters see it; spectators and eliminated players don't see it, can move freely and never take border damage, so matches sharing a non-build arena each have their own border. Fighters outside it take damage that ignores armor. A border death credits the last player who hit them, like a void kill. The border resets every round.
 
 ```yaml
 SHRINKING-BORDER:

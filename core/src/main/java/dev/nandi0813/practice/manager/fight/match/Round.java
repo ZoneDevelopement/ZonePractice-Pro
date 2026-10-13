@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
 import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.StringUtil;
@@ -165,7 +166,9 @@ public abstract class Round extends BukkitRunnable {
     public void beginRunnable() {
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
         this.running = true;
-        this.border = ShrinkingBorder.create(this.match, this.match.getLadder().getBorderSettings());
+        if (this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)) {
+            this.border = ShrinkingBorder.create(this.match, this.match.getLadder().getBorderSettings());
+        }
     }
 
     public void stopBorder() {

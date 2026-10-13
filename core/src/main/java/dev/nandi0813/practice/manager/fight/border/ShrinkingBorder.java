@@ -72,7 +72,7 @@ public class ShrinkingBorder {
 
         if (shrinkStartedAt < 0 && elapsed >= startDelay) {
             shrinkStartedAt = elapsed;
-            worldBorder.changeSize(finalSize, settings.getShrinkDuration() * 20L);
+            syncViewers(); // Shows the border to every viewer and starts the shrink.
             sendToViewers(LanguageManager.getString("FIGHT.SHRINKING-BORDER.STARTED"));
         }
 
@@ -106,6 +106,8 @@ public class ShrinkingBorder {
     }
 
     private void syncViewers() {
+        if (shrinkStartedAt < 0) return; // The border stays hidden until it starts shrinking.
+
         Set<UUID> current = new HashSet<>();
         boolean added = false;
         for (Player player : host.getBorderViewers()) {
@@ -135,9 +137,8 @@ public class ShrinkingBorder {
     }
 
     private void sendToViewers(String message) {
-        for (UUID uuid : viewers) {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player != null) Common.sendMMMessage(player, message);
+        for (Player player : host.getBorderViewers()) {
+            if (player != null && player.isOnline()) Common.sendMMMessage(player, message);
         }
     }
 

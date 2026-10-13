@@ -131,8 +131,7 @@ public enum LadderType {
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withBuildSettings()
-            .withSetting(SettingType.SHRINKING_BORDER)),
+            .withBuildSettings()),
 
     FIREBALL_FIGHT(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.FIREBALL-FIGHT.NAME",
@@ -149,8 +148,7 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.FIREBALL_COOLDOWN)
-            .withSetting(SettingType.FIREBALL_BLOCK_DESTROY)
-            .withSetting(SettingType.SHRINKING_BORDER)),
+            .withSetting(SettingType.FIREBALL_BLOCK_DESTROY)),
 
     MLG_RUSH(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.MLG-RUSH.NAME",

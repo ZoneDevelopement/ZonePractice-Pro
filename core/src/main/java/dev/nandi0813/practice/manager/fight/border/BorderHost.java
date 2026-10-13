@@ -13,6 +13,6 @@ public interface BorderHost {
     /** Players damaged while outside the border. */
     Collection<Player> getBorderTargets();
 
-    /** Players who see the border (fighters and spectators). */
+    /** Players who see the border. It blocks their movement client-side, so hosts should leave spectators out. */
     Collection<Player> getBorderViewers();
 }
