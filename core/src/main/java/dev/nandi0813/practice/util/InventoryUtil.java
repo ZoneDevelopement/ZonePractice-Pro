@@ -28,4 +28,10 @@ public final class InventoryUtil {
         }
         return copy;
     }
+
+    public static void fillEmptySlots(Inventory inventory, ItemStack filler) {
+        for (int i = 0; i < inventory.getSize(); i++) {
+            if (inventory.getItem(i) == null) inventory.setItem(i, filler);
+        }
+    }
 }

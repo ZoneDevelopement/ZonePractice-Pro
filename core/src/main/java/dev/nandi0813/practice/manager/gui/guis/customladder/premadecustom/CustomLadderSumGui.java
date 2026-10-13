@@ -95,9 +95,7 @@ public class CustomLadderSumGui extends GUI {
         }
 
         // Set filler items between kits
-        for (int i = 0; i < inventory.getSize(); i++) {
-            if (inventory.getItem(i) == null) inventory.setItem(i, GUIManager.getFILLER_ITEM());
-        }
+        InventoryUtil.fillEmptySlots(inventory, GUIManager.getFILLER_ITEM());
 
         updatePlayers();
     }

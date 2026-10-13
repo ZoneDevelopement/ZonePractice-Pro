@@ -82,11 +82,7 @@ public class FFAArenaSelectorGui extends GUI {
             arenaSlots.put(slot, arena);
         }
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            if (inventory.getItem(i) == null) {
-                inventory.setItem(i, FILLER_ITEM);
-            }
-        }
+        InventoryUtil.fillEmptySlots(inventory, FILLER_ITEM);
 
         this.updatePlayers();
     }

@@ -4,7 +4,6 @@ import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
-import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -76,8 +75,7 @@ public class ShrinkingBorderGui extends GUI {
                 replaceValues(GUIFile.getGuiItem(path + "DAMAGE-INTERVAL"), border)
                         .get());
 
-        for (int i = 0; i < inventory.getSize(); i++)
-            if (inventory.getItem(i) == null) inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        InventoryUtil.fillEmptySlots(inventory, GUIManager.getFILLER_ITEM());
 
         updatePlayers();
     }

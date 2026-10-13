@@ -35,12 +35,7 @@ public class SetupHubGui extends GUI {
         inventory.setItem(
                 23, GUIFile.getGuiItem("GUIS.SETUP.HUB.ICONS.SERVER-MANAGER").get());
 
-        for (int i = 0; i < inventory.getSize(); i++)
-            if (inventory.getItem(i) == null)
-                inventory.setItem(
-                        i,
-                        GUIFile.getGuiItem("GUIS.SETUP.HUB.ICONS.GENERAL-FILLER-ITEM")
-                                .get());
+        InventoryUtil.fillEmptySlots(inventory, GUIFile.getGuiItem("GUIS.SETUP.HUB.ICONS.GENERAL-FILLER-ITEM").get());
     }
 
     @Override

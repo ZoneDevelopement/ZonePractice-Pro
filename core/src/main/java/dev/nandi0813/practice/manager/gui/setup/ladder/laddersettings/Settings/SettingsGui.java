@@ -139,8 +139,7 @@ public class SettingsGui extends GUI {
         }
 
         // Filler items
-        for (int i = 0; i < inventory.getSize(); i++)
-            if (inventory.getItem(i) == null) inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        InventoryUtil.fillEmptySlots(inventory, GUIManager.getFILLER_ITEM());
 
         update();
     }

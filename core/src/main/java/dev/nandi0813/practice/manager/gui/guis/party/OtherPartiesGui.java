@@ -62,11 +62,7 @@ public class OtherPartiesGui extends GUI {
                 }
             }
 
-            for (int i = 0; i < inventory.getSize(); i++) {
-                if (inventory.getItem(i) == null) {
-                    inventory.setItem(i, FILLER_ITEM);
-                }
-            }
+            InventoryUtil.fillEmptySlots(inventory, FILLER_ITEM);
 
             updatePlayers();
         });
