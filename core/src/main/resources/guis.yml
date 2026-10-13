@@ -2584,14 +2584,20 @@ GUIS:
               NAME: "<gray>TNT Auto Ignite: <green>Enabled"
               MATERIAL: TNT
               LORE:
-                - "<gray>TNT explodes after being placed."
-                - "<gray>The configured fuse time is used."
+                - ""
+                - "<gray>Placed TNT is lit instantly and"
+                - "<gray>explodes after the TNT Fuse Time."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
             DISABLED:
               NAME: "<gray>TNT Auto Ignite: <red>Disabled"
               MATERIAL: TNT
               LORE:
-                - "<gray>TNT must be ignited manually."
-                - "<green><bold>LEFT-CLICK <green>to toggle."
+                - ""
+                - "<gray>Placed TNT stays a block until"
+                - "<gray>a player lights it manually."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           PULL-PLAYERS-WITH-ROD:
             ENABLED:
               NAME: "<gray>Pull Players With Rod: <green>Enabled"
