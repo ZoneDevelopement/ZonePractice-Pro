@@ -131,3 +131,33 @@ Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in 
 - `SHIELDS.<id>`: `NAME`, `BASE-COLOR` and `LAYERS` as `COLOR:pattern` (bottom to top, max 6).
 
 Each preset needs `zpp.cosmetics.preset.trim.<id>` or `zpp.cosmetics.preset.shield.<id>`. The file is never overwritten by updates; delete it to get the bundled presets back. Changes apply after a restart.
+
+## Shrinking border
+
+In duel and party matches (Party FFA, Party Split, Party vs Party), each match gets its own world border around its arena when the round starts. Only that match's players and spectators see it, so matches sharing a non-build arena each have their own border. The border starts at the arena size, waits for the start delay, then shrinks to the final size. Players outside it take damage that ignores armor. A death from the border credits the last player who hit them, like a void kill. The border resets every round.
+
+```yaml
+SHRINKING-BORDER:
+  ENABLED: true
+  WARNING-DISTANCE: 5
+  ANNOUNCE-BEFORE: 10
+  DEFAULTS:
+    START-DELAY: 120
+    SHRINK-DURATION: 120
+    FINAL-SIZE: 10
+    DAMAGE: 1.0
+    DAMAGE-INTERVAL: 1
+```
+
+- `ENABLED`: master switch. `false` turns the shrinking border off everywhere.
+- `WARNING-DISTANCE`: distance in blocks from the border at which the screen turns red.
+- `ANNOUNCE-BEFORE`: seconds before the border starts moving that the warning is sent. `0` disables the warning.
+- `DEFAULTS.START-DELAY`: seconds to wait before the border starts shrinking.
+- `DEFAULTS.SHRINK-DURATION`: seconds the border takes to shrink to the final size.
+- `DEFAULTS.FINAL-SIZE`: size of the border in blocks once it has finished shrinking.
+- `DEFAULTS.DAMAGE`: damage dealt to players outside the border each interval, ignoring armor (`2.0` is one heart).
+- `DEFAULTS.DAMAGE-INTERVAL`: seconds between damage ticks for players outside the border.
+
+`DEFAULTS` only seed ladders that have no border settings yet. Per-ladder values are edited in the ladder Settings GUI and stored under `settings.border` in the ladder file.
+
+Messages are in `language.yml`: `FIGHT.SHRINKING-BORDER.STARTING-SOON` (`%seconds%`), `FIGHT.SHRINKING-BORDER.STARTED`, `FIGHT.DEATH-MESSAGES.BORDER` and `FIGHT.DEATH-MESSAGES.BORDER-BY-PLAYER` (`%killer%`).

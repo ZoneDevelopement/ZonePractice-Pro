@@ -1,4 +1,4 @@
-VERSION: 80
+VERSION: 81
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -641,6 +641,18 @@ ARENA:
       NAME: "<gold>%arena%"
       MATERIAL: FIREWORK_STAR
       # DAMAGE: 4 # You can set the damage to the material as well.
+#
+# Shrinking border settings
+SHRINKING-BORDER:
+  ENABLED: true # Master switch. If false, no shrinking border is created in any match, whatever the ladder settings say.
+  WARNING-DISTANCE: 5 # Distance in blocks from the border at which players' screens start to turn red.
+  ANNOUNCE-BEFORE: 10 # Seconds before the border starts shrinking to warn the players. 0 to disable.
+  DEFAULTS: # Starting values for ladders without their own border settings. Change them per ladder in the ladder Settings GUI.
+    START-DELAY: 120 # Seconds after the round starts before the border begins to shrink.
+    SHRINK-DURATION: 120 # Seconds the border takes to shrink from the arena's size to FINAL-SIZE.
+    FINAL-SIZE: 10 # Side length of the border in blocks once it stops shrinking.
+    DAMAGE: 1.0 # Damage dealt to a player outside the border (2.0 = one heart). Ignores armor.
+    DAMAGE-INTERVAL: 1 # Seconds between two damage ticks while a player is outside the border.
 #
 # Event settings
 EVENT:

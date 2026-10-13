@@ -666,14 +666,24 @@ public class LadderTypeListener implements Listener {
         e.setCancelled(true);
 
         DamageSource damageSource = e.getDamageSource();
-        Player killer;
+        Player sourceKiller;
         if (damageSource.getCausingEntity() instanceof Entity damageEntity) {
-            killer = FightUtil.getKiller(damageEntity);
+            sourceKiller = FightUtil.getKiller(damageEntity);
         } else {
-            killer = null;
+            sourceKiller = null;
         }
 
-        DeathCause cause = FightUtil.convert(damageSource.getDamageType());
+        DeathCause convertedCause = FightUtil.convert(damageSource.getDamageType());
+        if (convertedCause == DeathCause.BORDER && sourceKiller == null) {
+            Player lastAttacker = match.getLastAttacker(player);
+            if (lastAttacker != null && !lastAttacker.equals(player)) {
+                sourceKiller = lastAttacker;
+                convertedCause = DeathCause.BORDER_BY_PLAYER;
+            }
+        }
+
+        final Player killer = sourceKiller;
+        final DeathCause cause = convertedCause;
         Bukkit.getScheduler()
                 .runTaskLater(
                         ZonePractice.getInstance(),

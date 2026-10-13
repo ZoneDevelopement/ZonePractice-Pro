@@ -1,4 +1,4 @@
-VERSION: 50
+VERSION: 51
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1786,6 +1786,8 @@ FIGHT:
   DEATH-MESSAGES:
     VOID: "<red>%player% <yellow>fell into the void."
     VOID-BY-PLAYER: "<red>%player% <yellow>was knocked into the void by <gold>%killer%<yellow>."
+    BORDER: "<red>%player% <yellow>was caught outside the border."
+    BORDER-BY-PLAYER: "<red>%player% <yellow>was caught outside the border while fighting <gold>%killer%<yellow>."
     WATER: "<red>%player% <yellow>drowned."
     LAVA: "<red>%player% <yellow>burned in lava."
     FIRE: "<red>%player% <yellow>burned to death."
@@ -1799,3 +1801,6 @@ FIGHT:
     SPLEEF-FALL: "<red>%player% <yellow>fell out of the spleef arena."
     OWN-PORTAL-JUMP: "<red>%player% <yellow>jumped into their own portal and died."
     DEFAULT: "<red>%player% <yellow>died."
+  SHRINKING-BORDER:
+    STARTING-SOON: "<yellow>The border starts shrinking in <red>%seconds% <yellow>seconds!"
+    STARTED: "<red>The border is shrinking! <yellow>Players outside it take damage."

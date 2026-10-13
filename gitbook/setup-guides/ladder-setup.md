@@ -93,6 +93,9 @@ In ladder settings GUI:
 - **Firework rocket cooldown** — override per ladder
 - **Ranked/unranked** — enable or disable per weight class
 - **Build limit** — override default arena build limit
+- **Shrinking border** — Settings → Shrinking Border: toggle it and set start delay, shrink time, final size, damage and damage interval (see [Configuration Files](../informations/configuration-files.md#shrinking-border))
+
+The shrinking border is available for BASIC, BUILD, SKYWARS, BEDWARS, FIREBALL_FIGHT, BRIDGES, BATTLE_RUSH and CREEPER ladders.
 
 Ladder type-specific options:
 

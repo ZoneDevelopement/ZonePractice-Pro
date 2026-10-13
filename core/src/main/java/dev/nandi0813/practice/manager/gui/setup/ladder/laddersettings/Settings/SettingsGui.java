@@ -245,5 +245,8 @@ public class SettingsGui extends GUI {
 
         if (settingTypes.contains(SettingType.WIND_CHARGE_COOLDOWN))
             settingItems.add(new WindChargeCooldownItem(this, ladder));
+
+        if (settingTypes.contains(SettingType.SHRINKING_BORDER))
+            settingItems.add(new ShrinkingBorderItem(this, ladder));
     }
 }

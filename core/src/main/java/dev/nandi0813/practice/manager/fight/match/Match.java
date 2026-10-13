@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.border.BorderHost;
 import dev.nandi0813.practice.manager.fight.match.enums.*;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
@@ -57,7 +58,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @Getter
-public abstract class Match extends BukkitRunnable implements Spectatable, dev.nandi0813.api.Interface.Match {
+public abstract class Match extends BukkitRunnable
+        implements Spectatable, dev.nandi0813.api.Interface.Match, BorderHost {
 
     // Match ID
     protected final String id;
@@ -318,6 +320,9 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
                 this.getCurrentRound().endRound();
             }
         }
+
+        Round lastRound = this.getCurrentRound();
+        if (lastRound != null) lastRound.stopBorder();
 
         Bukkit.getPluginManager().callEvent(new MatchEndEvent(this));
 
@@ -721,6 +726,31 @@ public abstract class Match extends BukkitRunnable implements Spectatable, dev.n
     @Override
     public boolean canDisplay() {
         return status.equals(MatchStatus.LIVE) && ladder instanceof NormalLadder;
+    }
+
+    @Override
+    public @Nullable Cuboid getBorderArea() {
+        return getCuboid();
+    }
+
+    @Override
+    public Collection<Player> getBorderTargets() {
+        List<Player> targets = new ArrayList<>();
+        Round round = getCurrentRound();
+        if (round == null) return targets;
+
+        for (Player player : players) {
+            Statistic statistic = getCurrentStat(player);
+            if (statistic != null && statistic.isSet()) continue;
+            if (round.getTempKill(player) != null) continue;
+            targets.add(player);
+        }
+        return targets;
+    }
+
+    @Override
+    public Collection<Player> getBorderViewers() {
+        return getPeople();
     }
 
     @Override

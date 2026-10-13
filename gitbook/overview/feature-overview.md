@@ -5,6 +5,7 @@
 - **13 ladder types**: BASIC, BUILD, SUMO, TNT_SUMO, BOXING, PEARL_FIGHT, SPLEEF, SKYWARS, BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH
 - Ladders with ranked/unranked support and per-ladder settings (hearts, cooldowns, effects, match types)
 - Arenas with build/non-build logic and async arena copy handling (FAWE supported)
+- Optional shrinking border in duel and party matches, configurable per ladder (start delay, shrink time, final size, damage); each match gets its own border, even in shared non-build arenas
 - **7 event modes**: LMS, OITC, TNTTag, Brackets, Sumo, Splegg, Juggernaut
 - **3 party modes**: Party FFA, Party Split, Party vs Party
 - FFA arenas with join/leave/kit/spectate flows

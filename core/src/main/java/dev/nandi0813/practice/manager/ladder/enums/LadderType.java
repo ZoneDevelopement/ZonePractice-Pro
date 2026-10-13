@@ -22,7 +22,8 @@ public enum LadderType {
             .withTeamSettings()
             .withRegenSettings()
             .withCommonSettings()
-            .withPearlSettings()),
+            .withPearlSettings()
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     BUILD(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BUILD.NAME",
@@ -35,7 +36,8 @@ public enum LadderType {
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withBuildSettings()),
+            .withBuildSettings()
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     SUMO(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.SUMO.NAME", Material.STICK, "LADDER.LADDER-TYPES.SUMO.DESCRIPTION", Sumo.class)
@@ -114,7 +116,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.SKYWARS_LOOT)),
+            .withSetting(SettingType.SKYWARS_LOOT)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     BEDWARS(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BEDWARS.NAME",
@@ -128,7 +131,8 @@ public enum LadderType {
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withBuildSettings()),
+            .withBuildSettings()
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     FIREBALL_FIGHT(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.FIREBALL-FIGHT.NAME",
@@ -145,7 +149,8 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.FIREBALL_COOLDOWN)
-            .withSetting(SettingType.FIREBALL_BLOCK_DESTROY)),
+            .withSetting(SettingType.FIREBALL_BLOCK_DESTROY)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     MLG_RUSH(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.MLG-RUSH.NAME",
@@ -172,7 +177,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.RESET_BUILD_AFTER_ROUND)),
+            .withSetting(SettingType.RESET_BUILD_AFTER_ROUND)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     BATTLE_RUSH(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BATTLE-RUSH.NAME",
@@ -186,7 +192,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)),
+            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     CREEPER(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.CREEPER.NAME",
@@ -198,7 +205,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.CREEPER_EXPLOSION_DELAY));
+            .withSetting(SettingType.CREEPER_EXPLOSION_DELAY)
+            .withSetting(SettingType.SHRINKING_BORDER));
 
     private final String name;
     private final List<String> description;

@@ -1,4 +1,4 @@
-VERSION: 53
+VERSION: 54
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2825,6 +2825,30 @@ GUIS:
                 - "<gray>during the round start countdown."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          SHRINKING-BORDER:
+            ENABLED:
+              NAME: "<gray>Shrinking Border: <green>Enabled"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>The border shrinks during the round and"
+                - "<gray>damages players who stay outside it."
+                - ""
+                - "<gray>Start delay: <gold>%startDelay% sec"
+                - "<gray>Shrink time: <gold>%shrinkDuration% sec"
+                - "<gray>Final size: <gold>%finalSize% blocks"
+                - "<gray>Damage: <gold>%damage% <gray>every <gold>%damageInterval% sec"
+                - ""
+                - "<yellow><bold>Click here <gray>to edit the border settings."
+            DISABLED:
+              NAME: "<gray>Shrinking Border: <red>Disabled"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>The border shrinks during the round and"
+                - "<gray>damages players who stay outside it."
+                - ""
+                - "<yellow><bold>Click here <gray>to edit the border settings."
           BOXING:
             NAME: "<gray>Boxing Strokes to Win: <gold>%boxingWinHits%"
             MATERIAL: LEVER
@@ -2978,6 +3002,76 @@ GUIS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+      SHRINKING-BORDER:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Shrinking Border"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          TOGGLE:
+            ENABLED:
+              NAME: "<gray>Shrinking Border: <green>Enabled"
+              MATERIAL: LIME_DYE
+              LORE:
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Shrinking Border: <red>Disabled"
+              MATERIAL: GRAY_DYE
+              LORE:
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          START-DELAY:
+            NAME: "<gray>Start Delay: <gold>%startDelay% sec"
+            MATERIAL: CLOCK
+            LORE:
+              - ""
+              - "<gray>Seconds after the round starts"
+              - "<gray>before the border begins to shrink."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-10 sec <dark_gray>| <green><bold>SHIFT <green>-60 sec"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+10 sec <dark_gray>| <aqua><bold>SHIFT <aqua>+60 sec"
+          SHRINK-DURATION:
+            NAME: "<gray>Shrink Time: <gold>%shrinkDuration% sec"
+            MATERIAL: COMPASS
+            LORE:
+              - ""
+              - "<gray>Seconds the border takes to shrink"
+              - "<gray>from the arena's size to the final size."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-10 sec <dark_gray>| <green><bold>SHIFT <green>-60 sec"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+10 sec <dark_gray>| <aqua><bold>SHIFT <aqua>+60 sec"
+          FINAL-SIZE:
+            NAME: "<gray>Final Size: <gold>%finalSize% blocks"
+            MATERIAL: IRON_BARS
+            LORE:
+              - ""
+              - "<gray>Side length of the border"
+              - "<gray>once it stops shrinking."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-1 <dark_gray>| <green><bold>SHIFT <green>-10"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+1 <dark_gray>| <aqua><bold>SHIFT <aqua>+10"
+          DAMAGE:
+            NAME: "<gray>Damage: <gold>%damage%"
+            MATERIAL: IRON_SWORD
+            LORE:
+              - ""
+              - "<gray>Damage dealt to players outside"
+              - "<gray>the border (2.0 = one heart)."
+              - "<gray>Ignores armor."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-0.5 <dark_gray>| <green><bold>SHIFT <green>-2.0"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+0.5 <dark_gray>| <aqua><bold>SHIFT <aqua>+2.0"
+          DAMAGE-INTERVAL:
+            NAME: "<gray>Damage Interval: <gold>%damageInterval% sec"
+            MATERIAL: REPEATER
+            LORE:
+              - ""
+              - "<gray>Seconds between two damage ticks"
+              - "<gray>while a player is outside the border."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to reduce the interval."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the interval."
     EVENT:
       EVENT-MANAGER:
         TITLE: "<dark_gray>Event Manager"

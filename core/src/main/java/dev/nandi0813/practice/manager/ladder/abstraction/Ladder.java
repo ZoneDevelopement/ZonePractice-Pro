@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.ladder.abstraction;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.util.LadderKnockback;
@@ -112,6 +113,8 @@ public abstract class Ladder {
     @Setter
     protected boolean countdownTitles = true;
 
+    protected BorderSettings borderSettings = new BorderSettings();
+
     protected Ladder(String name, LadderType type) {
         this.name = name;
         this.displayName = name;
@@ -155,6 +158,7 @@ public abstract class Ladder {
         this.roundEndDelay = ladder.getRoundEndDelay();
         this.roundStatusTitles = ladder.isRoundStatusTitles();
         this.countdownTitles = ladder.isCountdownTitles();
+        this.borderSettings = new BorderSettings(ladder.getBorderSettings());
     }
 
     public abstract List<Arena> getArenas();

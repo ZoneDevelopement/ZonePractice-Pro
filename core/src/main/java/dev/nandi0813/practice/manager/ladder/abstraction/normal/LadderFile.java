@@ -64,6 +64,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.roundenddelay", ladder.getRoundEndDelay());
         config.set("settings.roundstatustitles", ladder.isRoundStatusTitles());
         config.set("settings.countdowntitles", ladder.isCountdownTitles());
+        ladder.getBorderSettings().save(config, "settings.border");
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
             config.set("settings.respawntime", respawnableLadder.getRespawnTime());
@@ -179,6 +180,8 @@ public class LadderFile extends ConfigFile {
         if (config.isBoolean("settings.countdowntitles")) {
             ladder.setCountdownTitles(config.getBoolean("settings.countdowntitles"));
         } else ladder.setCountdownTitles(true);
+
+        ladder.getBorderSettings().load(config, "settings.border");
 
         if (config.isInt("settings.hitdelay")) {
             int hitDelay = config.getInt("settings.hitdelay");

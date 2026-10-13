@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.*;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingsGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
@@ -43,6 +44,9 @@ public class LadderSetupManager implements Listener {
         guis.put(GUIType.Ladder_CustomKitExtra_Ranked, new CustomKitGui(ladder, true));
         guis.put(GUIType.Ladder_Settings, new SettingsGui(ladder));
         guis.put(GUIType.Ladder_MatchType, new MatchTypeGui(ladder));
+
+        if (ladder.getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER))
+            guis.put(GUIType.Ladder_ShrinkingBorder, new ShrinkingBorderGui(ladder));
 
         if (ladder.isBuild()) guis.put(GUIType.Ladder_DestroyableBlock, new DestroyableBlocksGui(ladder));
 

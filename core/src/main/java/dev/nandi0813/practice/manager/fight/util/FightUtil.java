@@ -99,6 +99,8 @@ public final class FightUtil {
                 || damageType.equals(DamageType.TRIDENT)
                 || damageType.equals(DamageType.MOB_PROJECTILE)) {
             return DeathCause.PLAYER_PROJECTILE;
+        } else if (damageType.equals(DamageType.OUTSIDE_BORDER)) {
+            return DeathCause.BORDER;
         } else if (damageType.equals(DamageType.OUT_OF_WORLD)) {
             return DeathCause.VOID;
         } else {

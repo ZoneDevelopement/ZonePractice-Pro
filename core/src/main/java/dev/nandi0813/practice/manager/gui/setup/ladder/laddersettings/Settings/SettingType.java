@@ -36,4 +36,5 @@ public enum SettingType {
     TNT_AUTO_IGNITE,
     PULL_PLAYERS_WITH_ROD,
     CREEPER_EXPLOSION_DELAY,
+    SHRINKING_BORDER,
 }
