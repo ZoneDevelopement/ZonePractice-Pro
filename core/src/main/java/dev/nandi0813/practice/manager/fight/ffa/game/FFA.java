@@ -16,6 +16,7 @@ import dev.nandi0813.practice.manager.fight.ffa.FFAFightPlayer;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
+import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.inventory.Inventory;
@@ -40,6 +41,7 @@ import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.EnderPearl;
@@ -51,6 +53,7 @@ import org.jetbrains.annotations.Nullable;
 public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
     private static final Random random = new Random();
+    private final SpawnRotation spawnRotation = new SpawnRotation();
 
     private final Map<Player, NormalLadder> players = new HashMap<>();
     private final Map<Player, FFAFightPlayer> fightPlayers = new HashMap<>();
@@ -441,8 +444,8 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     }
 
     public void teleportPlayer(Player player) {
-        player.teleport(arena.getFfaPositions()
-                .get(random.nextInt(arena.getFfaPositions().size())));
+        Location spawn = spawnRotation.next(arena.getFfaPositions());
+        if (spawn != null) player.teleport(spawn);
     }
 
     public void sendMessage(String message, boolean spectator) {
@@ -485,9 +488,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             if (!activePlayers.isEmpty()) {
                 spectator.teleport(activePlayers.get(random.nextInt(activePlayers.size())));
             } else if (!this.arena.getFfaPositions().isEmpty()) {
-                spectator.teleport(this.arena
-                        .getFfaPositions()
-                        .get(random.nextInt(this.arena.getFfaPositions().size())));
+                spectator.teleport(spawnRotation.next(this.arena.getFfaPositions()));
             } else {
                 spectator.teleport(this.arena.getCuboid().getCenter().add(0, 1, 0));
             }

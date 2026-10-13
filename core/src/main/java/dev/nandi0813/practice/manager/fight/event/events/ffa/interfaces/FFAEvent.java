@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.fight.event.interfaces.FullRunnableInterfa
 import dev.nandi0813.practice.manager.fight.event.runnables.DurationRunnable;
 import dev.nandi0813.practice.manager.fight.event.runnables.StartRunnable;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
+import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.sound.SoundEffect;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
@@ -24,6 +25,7 @@ import org.bukkit.entity.Player;
 public abstract class FFAEvent extends FullRunnableInterface {
 
     protected static final Random random = new Random();
+    private final SpawnRotation spawnRotation = new SpawnRotation();
     private final String LANGUAGE_PATH;
 
     public FFAEvent(Object starter, EventData eventData, String languagePath) {
@@ -43,8 +45,7 @@ public abstract class FFAEvent extends FullRunnableInterface {
             return;
         }
 
-        int i = random.nextInt(eventData.getSpawns().size());
-        Location spawnLocation = eventData.getSpawns().get(i);
+        Location spawnLocation = spawnRotation.next(eventData.getSpawns());
 
         // Safety check: ensure spawn location is valid
         if (spawnLocation == null || spawnLocation.getWorld() == null) {

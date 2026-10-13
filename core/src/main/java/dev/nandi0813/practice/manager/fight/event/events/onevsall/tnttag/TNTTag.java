@@ -12,6 +12,7 @@ import dev.nandi0813.practice.manager.fight.event.runnables.DurationRunnable;
 import dev.nandi0813.practice.manager.fight.event.runnables.StartRunnable;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
+import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.sound.SoundEffect;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
@@ -38,6 +39,7 @@ import org.bukkit.potion.PotionEffectType;
 public class TNTTag extends Event {
 
     private static final Random random = new Random();
+    private final SpawnRotation spawnRotation = new SpawnRotation();
 
     private int round;
 
@@ -266,7 +268,7 @@ public class TNTTag extends Event {
     public void teleportPlayer(Player player) {
         List<Location> spawns = eventData.getSpawns();
         if (!spawns.isEmpty()) {
-            player.teleport(spawns.get(random.nextInt(spawns.size())));
+            player.teleport(spawnRotation.next(spawns));
         } else if (eventData.getCuboid() != null) {
             player.teleport(eventData.getCuboid().getCenter());
         }
