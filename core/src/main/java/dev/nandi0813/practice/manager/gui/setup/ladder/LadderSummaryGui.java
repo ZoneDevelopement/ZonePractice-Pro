@@ -1,27 +1,20 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.gui.PagedLadderGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
-import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
-import dev.nandi0813.practice.util.InventoryUtil;
-import dev.nandi0813.practice.util.PageUtil;
 import java.util.*;
 import lombok.Getter;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 @Getter
-public class LadderSummaryGui extends GUI {
+public class LadderSummaryGui extends PagedLadderGui {
 
-    private final int spaces = 45;
-    private final Map<Integer, Map<Integer, NormalLadder>> ladderSlots = new HashMap<>();
     private final Map<Player, Integer> backToPage = new HashMap<>();
 
     public LadderSummaryGui() {
@@ -30,112 +23,38 @@ public class LadderSummaryGui extends GUI {
     }
 
     @Override
-    public void build() {
-        update();
+    protected Collection<NormalLadder> getListedLadders() {
+        return LadderManager.getInstance().getLadders();
     }
 
     @Override
-    public void update() {
-        List<NormalLadder> ladders = new ArrayList<>(LadderManager.getInstance().getLadders());
-        ladders.sort(Comparator.comparing(Ladder::getName, String::compareToIgnoreCase));
-
-        Map<Integer, Inventory> existingInventories = new HashMap<>(gui);
-        Map<Integer, Inventory> newGui = new HashMap<>();
-        Map<Integer, Map<Integer, NormalLadder>> newLadderSlots = new HashMap<>();
-
-        for (int page = 1; PageUtil.isPageValid(ladders.size(), page, spaces) || page == 1; page++) {
-            Inventory inventory = existingInventories.get(page);
-            String title =
-                    GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.TITLE").replace("%page%", String.valueOf(page));
-            if (inventory == null || inventory.getSize() != 6 * 9) {
-                inventory = InventoryUtil.createInventory(title, 6);
-            } else {
-                inventory.clear();
-            }
-            newGui.put(page, inventory);
-
-            for (int i = 45; i < 54; i++) {
-                inventory.setItem(i, GUIManager.getFILLER_ITEM());
-            }
-            for (int i = 0; i < 45; i++) {
-                inventory.setItem(i, null);
-            }
-
-            Map<Integer, NormalLadder> pageSlots = new HashMap<>();
-            int startIndex = (page - 1) * spaces;
-            int endIndex = Math.min(startIndex + spaces, ladders.size());
-            for (int i = startIndex; i < endIndex; i++) {
-                int slot = inventory.firstEmpty();
-                if (slot == -1 || slot >= 45) {
-                    break;
-                }
-
-                NormalLadder ladder = ladders.get(i);
-                inventory.setItem(slot, getLadderItem(ladder));
-                pageSlots.put(slot, ladder);
-            }
-            newLadderSlots.put(page, pageSlots);
-
-            ItemStack left = page == 1
-                    ? GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.BACK-TO")
-                            .get()
-                    : GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.PAGE-LEFT")
-                            .replace("%page%", String.valueOf(page - 1))
-                            .get();
-            inventory.setItem(45, left);
-
-            ItemStack right = PageUtil.isPageValid(ladders.size(), page + 1, spaces)
-                    ? GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.PAGE-RIGHT")
-                            .replace("%page%", String.valueOf(page + 1))
-                            .get()
-                    : GUIManager.getFILLER_ITEM();
-            inventory.setItem(53, right);
-        }
-
-        ladderSlots.clear();
-        ladderSlots.putAll(newLadderSlots);
-
-        replacePages(newGui);
+    protected String getTitle(int page) {
+        return GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.TITLE").replace("%page%", String.valueOf(page));
     }
 
     @Override
-    public void handleClickEvent(InventoryClickEvent e) {
-        Player player = (Player) e.getWhoClicked();
-        Inventory inventory = e.getView().getTopInventory();
-
-        int slot = e.getRawSlot();
-        ItemStack currentItem = e.getCurrentItem();
-
-        e.setCancelled(true);
-
-        if (inventory.getSize() <= slot) return;
-        if (currentItem == null) return;
-        if (currentItem.equals(GUIManager.getFILLER_ITEM())) return;
-
-        int page = inGuiPlayers.getOrDefault(player, 1);
-        if (slot == 45) {
-            if (page == 1) {
-                GUIManager.getInstance().searchGUI(GUIType.Setup_Hub).open(player);
-            } else {
-                open(player, page - 1);
-            }
-        } else if (slot == 53) {
-            if (gui.containsKey(page + 1)) {
-                open(player, page + 1);
-            }
-        } else if (ladderSlots.containsKey(page) && ladderSlots.get(page).containsKey(slot)) {
-            Ladder ladder = ladderSlots.get(page).get(slot);
-            if (ladder == null) {
-                this.update();
-                return;
-            }
-
-            backToPage.put(player, page);
-            LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
-        }
+    protected String getConfigPath() {
+        return "GUIS.SETUP.LADDER.LADDER-MANAGER";
     }
 
-    private ItemStack getLadderItem(NormalLadder ladder) {
+    @Override
+    protected ItemStack getFirstPageLeftItem() {
+        return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.BACK-TO").get();
+    }
+
+    @Override
+    protected void onFirstPageBack(Player player) {
+        GUIManager.getInstance().searchGUI(GUIType.Setup_Hub).open(player);
+    }
+
+    @Override
+    protected void onLadderClick(Player player, NormalLadder ladder, int page) {
+        backToPage.put(player, page);
+        LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
+    }
+
+    @Override
+    protected ItemStack getLadderItem(NormalLadder ladder) {
         String enabledStatus =
                 GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON.STATUS-NAMES.ENABLED");
         String disabledStatus =
