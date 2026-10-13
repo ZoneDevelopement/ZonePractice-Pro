@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.server;
 
 import dev.nandi0813.practice.ZonePractice;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -40,10 +39,12 @@ public class ProfileLimitRunnable extends BukkitRunnable {
         }
 
         for (Player player : Bukkit.getOnlinePlayers())
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("GAMES-RESET")
-                            .replace("%unranked%", WeightClass.UNRANKED.getMMName())
-                            .replace("%ranked%", WeightClass.RANKED.getMMName()));
+                    "GAMES-RESET",
+                    "%unranked%",
+                    WeightClass.UNRANKED.getMMName(),
+                    "%ranked%",
+                    WeightClass.RANKED.getMMName());
     }
 }

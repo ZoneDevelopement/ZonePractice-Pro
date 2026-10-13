@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.gui.guis.selectors;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.duel.DuelRequest;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -136,7 +135,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             }
         } else if (slot == 8) {
             if (!ladder.isEnabled() || !ladder.getMatchTypes().contains(matchType)) {
-                Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.LADDER-NOT-AVAILABLE"));
+                Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-NOT-AVAILABLE");
 
                 LadderSelectorGui ladderSelectorGui = getLadderBackToGui();
                 if (ladderSelectorGui != null) {
@@ -149,7 +148,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             }
 
             if (ladder instanceof NormalLadder && ((NormalLadder) ladder).isFrozen()) {
-                Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.LADDER-FROZEN"));
+                Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-FROZEN");
 
                 LadderSelectorGui ladderSelectorGui = getLadderBackToGui();
                 if (ladderSelectorGui != null) {
@@ -162,7 +161,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             }
 
             if (arena != null && (!arena.isEnabled() || arena.isFrozen())) {
-                Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.ARENA-NOT-AVAILABLE"));
+                Common.sendLang(player, "DUEL-ROUND-SELECTOR.ARENA-NOT-AVAILABLE");
                 arena = null;
             }
 
@@ -178,7 +177,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                         DuelManager.getInstance().getPendingRequestTarget().get(player);
 
                 if (!target.isOnline()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("DUEL-ROUND-SELECTOR.ENEMY-OFFLINE"));
+                    Common.sendLang(player, "DUEL-ROUND-SELECTOR.ENEMY-OFFLINE");
                     player.closeInventory();
                     return;
                 }
@@ -195,14 +194,13 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                  */
                 if (!this.matchType.equals(MatchType.PARTY_VS_PARTY)) {
                     if (!party.canStartMatch()) {
-                        Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+                        Common.sendLang(player, "PARTY.CANT-START-MATCH");
                         return;
                     }
 
                     if (party.getMembers().size() < 2) {
                         player.closeInventory();
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("DUEL-ROUND-SELECTOR.PARTY-NOT-ENOUGH-PLAYERS"));
+                        Common.sendLang(player, "DUEL-ROUND-SELECTOR.PARTY-NOT-ENOUGH-PLAYERS");
                         return;
                     }
 
@@ -210,7 +208,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
                     Match match = getMatch(party, arena, rounds);
                     if (match == null) {
-                        Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-AVAILABLE-ARENA"));
+                        Common.sendLang(player, "PARTY.NO-AVAILABLE-ARENA");
                         return;
                     }
 
@@ -227,8 +225,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                             .get(party);
 
                     if (!PartyManager.getInstance().getParties().contains(target)) {
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("DUEL-ROUND-SELECTOR.ENEMY-PARTY-OFFLINE"));
+                        Common.sendLang(player, "DUEL-ROUND-SELECTOR.ENEMY-PARTY-OFFLINE");
                         GUIManager.getInstance()
                                 .searchGUI(GUIType.Party_OtherParties)
                                 .open(player);

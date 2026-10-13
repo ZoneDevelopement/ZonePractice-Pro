@@ -72,18 +72,12 @@ public class QueueManager implements Listener {
 
     public void createUnrankedQueue(Player player, NormalLadder ladder, boolean keepInventoryOpen) {
         if (ladder.isFrozen()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.UNRANKED.LADDER-FROZEN")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(player, "QUEUES.UNRANKED.LADDER-FROZEN", "%ladder%", ladder.getDisplayName());
             return;
         }
 
         if (!ladder.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.UNRANKED.LADDER-DISABLED")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(player, "QUEUES.UNRANKED.LADDER-DISABLED", "%ladder%", ladder.getDisplayName());
             return;
         }
 
@@ -96,23 +90,17 @@ public class QueueManager implements Listener {
 
     public void createRankedQueue(Player player, NormalLadder ladder, boolean keepInventoryOpen) {
         if (ladder.isFrozen()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.RANKED.LADDER-FROZEN")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(player, "QUEUES.RANKED.LADDER-FROZEN", "%ladder%", ladder.getDisplayName());
             return;
         }
 
         if (!ladder.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.RANKED.LADDER-DISABLED")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(player, "QUEUES.RANKED.LADDER-DISABLED", "%ladder%", ladder.getDisplayName());
             return;
         }
 
         if (PlayerUtil.getPing(player) > ConfigManager.getInt("QUEUE.RANKED.MAX-PING")) {
-            Common.sendMMMessage(player, LanguageManager.getString("QUEUES.RANKED.HIGH-PING"));
+            Common.sendLang(player, "QUEUES.RANKED.HIGH-PING");
             if (!keepInventoryOpen) {
                 player.closeInventory();
             }
@@ -134,7 +122,7 @@ public class QueueManager implements Listener {
         }
 
         if (profile.getRankedLeft() <= 0 && !player.hasPermission("zpp.bypass.ranked.limit")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.RANKED.NO-RANKED-LEFT"));
+            Common.sendLang(player, "COMMAND.QUEUES.RANKED.NO-RANKED-LEFT");
             if (!keepInventoryOpen) {
                 player.closeInventory();
             }
@@ -148,15 +136,15 @@ public class QueueManager implements Listener {
                 bannerName = profile.getRankedBan().getBanner().getPlayer().getName();
             }
 
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("QUEUES.RANKED.BANNED")
-                            .replace("%banner%", bannerName != null ? bannerName : "")
-                            .replace(
-                                    "%reason%",
-                                    profile.getRankedBan().getReason() == null
-                                            ? LanguageManager.getString("QUEUES.RANKED.NO-REASON")
-                                            : profile.getRankedBan().getReason()));
+                    "QUEUES.RANKED.BANNED",
+                    "%banner%",
+                    bannerName != null ? bannerName : "",
+                    "%reason%",
+                    profile.getRankedBan().getReason() == null
+                            ? LanguageManager.getString("QUEUES.RANKED.NO-REASON")
+                            : profile.getRankedBan().getReason());
 
             if (!keepInventoryOpen) {
                 player.closeInventory();
@@ -199,7 +187,7 @@ public class QueueManager implements Listener {
         boolean preserveOpenInventory = keepInventoryOpen && allowMultiQueue;
 
         if (existingQueue != null && existingQueue.isRanked() != ranked) {
-            Common.sendMMMessage(player, LanguageManager.getString("QUEUES.MULTI.CANT-MIX-TYPES"));
+            Common.sendLang(player, "QUEUES.MULTI.CANT-MIX-TYPES");
             return;
         }
 
@@ -248,33 +236,31 @@ public class QueueManager implements Listener {
                                         ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName())
                                 .replace("%ladder%", ladder.getDisplayName()));
             } else {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("QUEUES.QUEUE-STOPPED")
-                                .replace(
-                                        "%weightClass%",
-                                        ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName())
-                                .replace("%ladder%", ladder.getDisplayName()));
+                        "QUEUES.QUEUE-STOPPED",
+                        "%weightClass%",
+                        ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName(),
+                        "%ladder%",
+                        ladder.getDisplayName());
             }
             return;
         }
 
         int limit = getMultiQueueLimit();
         if (limit > 0 && existingQueue.getQueuedLadders().size() >= limit) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.MULTI.MAX-LADDERS").replace("%max%", String.valueOf(limit)));
+            Common.sendLang(player, "QUEUES.MULTI.MAX-LADDERS", "%max%", String.valueOf(limit));
             return;
         }
 
         existingQueue.addLadder(ladder);
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("QUEUES.QUEUE-START")
-                        .replace(
-                                "%weightClass%",
-                                ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName())
-                        .replace("%ladder%", ladder.getDisplayName()));
+                "QUEUES.QUEUE-START",
+                "%weightClass%",
+                ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName(),
+                "%ladder%",
+                ladder.getDisplayName());
     }
 
     @EventHandler

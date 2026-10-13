@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.fight.ffa.game;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -112,10 +111,7 @@ public class FFAArenaSelectorGui extends GUI {
 
         FFA ffa = arena.getFfa();
         if (ffa == null || !ffa.isOpen()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("FFA.COMMAND.JOIN.ARENA-CLOSED")
-                            .replace("%arena%", arena.getDisplayName()));
+            Common.sendLang(player, "FFA.COMMAND.JOIN.ARENA-CLOSED", "%arena%", arena.getDisplayName());
             player.closeInventory();
             return;
         }

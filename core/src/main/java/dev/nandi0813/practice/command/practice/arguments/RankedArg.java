@@ -20,24 +20,21 @@ public final class RankedArg {
     public static void run(Player player, String label, String[] args) {
         if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
             if (!player.hasPermission("zpp.practice.ranked.default")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND", "%target%", args[2]);
                 return;
             }
 
             if (player != target.getPlayer()
                     && target.getPlayer().isOp()
                     && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-RANKED-CHANGE")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-OP"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-OP");
                 return;
             }
 
@@ -45,75 +42,75 @@ public final class RankedArg {
             if (group != null) {
                 target.setRankedLeft(group.getRankedLimit());
 
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.RESET-DAILY-LIMIT")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace("%dailyRankedLimit%", String.valueOf(group.getRankedLimit())));
+                        "COMMAND.PRACTICE.ARGUMENTS.RANKED.RESET-DAILY-LIMIT",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%dailyRankedLimit%",
+                        String.valueOf(group.getRankedLimit()));
             } else
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.NO-GROUP")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.RANKED.NO-GROUP",
+                        "%target%",
+                        target.getPlayer().getName());
         } else if (args.length == 4 && args[1].equalsIgnoreCase("add")) {
             if (!player.hasPermission("zpp.practice.ranked.add")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND", "%target%", args[2]);
                 return;
             }
 
             if (player != target.getPlayer()
                     && target.getPlayer().isOp()
                     && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-RANKED-CHANGE")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-OP"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-OP");
                 return;
             }
 
             final int extraRanked = Integer.parseInt(args[3]);
             if (extraRanked <= 0) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.INVALID-NUMBER");
                 return;
             }
 
             target.setRankedLeft(target.getRankedLeft() + extraRanked);
 
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.ADD-EXTRA-RANKED")
-                            .replace("%extraRanked%", String.valueOf(extraRanked))
-                            .replace("%target%", target.getPlayer().getName())
-                            .replace("%newRanked%", String.valueOf(target.getRankedLeft())));
+                    "COMMAND.PRACTICE.ARGUMENTS.RANKED.ADD-EXTRA-RANKED",
+                    "%extraRanked%",
+                    String.valueOf(extraRanked),
+                    "%target%",
+                    target.getPlayer().getName(),
+                    "%newRanked%",
+                    String.valueOf(target.getRankedLeft()));
         } else if (args.length >= 3 && args[1].equalsIgnoreCase("ban")) {
             if (!player.hasPermission("zpp.practice.ranked.ban")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND", "%target%", args[2]);
                 return;
             }
 
             if (target.getPlayer().isOp()) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.CANT-BAN-PLAYER")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.RANKED.CANT-BAN-PLAYER",
+                        "%target%",
+                        target.getPlayer().getName());
                 return;
             }
 
@@ -128,65 +125,65 @@ public final class RankedArg {
             }
 
             if (target.getRankedBan().ban(ProfileManager.getInstance().getProfile(player), reason)) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.BAN.BANNED-FROM-RANKED")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace(
-                                        "%reason%",
-                                        reason == null
-                                                ? LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.BAN.NO-REASON")
-                                                : reason));
+                        "COMMAND.PRACTICE.ARGUMENTS.BAN.BANNED-FROM-RANKED",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%reason%",
+                        reason == null
+                                ? LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.BAN.NO-REASON")
+                                : reason);
 
                 if (target.getPlayer().isOnline()) {
-                    Common.sendMMMessage(
+                    Common.sendLang(
                             target.getPlayer().getPlayer(),
-                            LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.BAN.BANNED-FROM-RANKED-PLAYER")
-                                    .replace("%banner%", player.getName())
-                                    .replace(
-                                            "%reason%",
-                                            reason == null
-                                                    ? LanguageManager.getString(
-                                                            "COMMAND.PRACTICE.ARGUMENTS.BAN.NO-REASON")
-                                                    : reason));
+                            "COMMAND.PRACTICE.ARGUMENTS.BAN.BANNED-FROM-RANKED-PLAYER",
+                            "%banner%",
+                            player.getName(),
+                            "%reason%",
+                            reason == null
+                                    ? LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.BAN.NO-REASON")
+                                    : reason);
                 }
             } else
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.BAN.PLAYER-ALREADY-BANNED")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.BAN.PLAYER-ALREADY-BANNED",
+                        "%target%",
+                        target.getPlayer().getName());
         } else if (args.length == 3 && args[1].equalsIgnoreCase("unban")) {
             if (!player.hasPermission("zpp.practice.ranked.unban")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.TARGET-NOT-FOUND", "%target%", args[2]);
                 return;
             }
 
             if (target.getRankedBan().unban()) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNBAN.UNBANNED-FROM-RANKED")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.UNBAN.UNBANNED-FROM-RANKED",
+                        "%target%",
+                        target.getPlayer().getName());
                 if (target.getPlayer().isOnline()) {
-                    Common.sendMMMessage(
+                    Common.sendLang(
                             target.getPlayer().getPlayer(),
-                            LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNBAN.UNBANNED-FROM-RANKED-PLAYER")
-                                    .replace("%unbanner%", player.getName()));
+                            "COMMAND.PRACTICE.ARGUMENTS.UNBAN.UNBANNED-FROM-RANKED-PLAYER",
+                            "%unbanner%",
+                            player.getName());
                 }
             } else
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNBAN.PLAYER-NOT-BANNED")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.UNBAN.PLAYER-NOT-BANNED",
+                        "%target%",
+                        target.getPlayer().getName());
         } else {
             if (player.hasPermission("zpp.practice.ranked.default")
                     || player.hasPermission("zpp.practice.ranked.add")) {

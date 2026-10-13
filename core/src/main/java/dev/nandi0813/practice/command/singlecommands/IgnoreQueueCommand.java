@@ -25,41 +25,34 @@ public class IgnoreQueueCommand implements CommandExecutor, TabExecutor {
         }
 
         if (!player.hasPermission("zpp.ignorequeue")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.IGNORE-QUEUE.NO-PERM"));
+            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.NO-PERM");
             return false;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.IGNORE-QUEUE.USE"));
+            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.USE");
             return false;
         }
 
         Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[0]));
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.IGNORE-QUEUE.PLAYER-OFFLINE")
-                            .replace("%target%", args[0]));
+            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.PLAYER-OFFLINE", "%target%", args[0]);
             return false;
         }
 
         if (profile == target) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.IGNORE-QUEUE.CANT-YOURSELF"));
+            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.CANT-YOURSELF");
             return false;
         }
 
         if (!profile.getIgnoredPlayers().contains(target)) {
             profile.getIgnoredPlayers().add(target);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.IGNORE-QUEUE.IGNORE-ON").replace("%target%", args[0]));
+            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.IGNORE-ON", "%target%", args[0]);
         } else {
             profile.getIgnoredPlayers().remove(target);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.IGNORE-QUEUE.IGNORE-OFF").replace("%target%", args[0]));
+            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.IGNORE-OFF", "%target%", args[0]);
         }
 
         return true;

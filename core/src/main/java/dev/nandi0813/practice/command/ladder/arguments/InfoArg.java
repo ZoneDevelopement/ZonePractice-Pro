@@ -14,24 +14,18 @@ public final class InfoArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.INFO.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.INFO.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Ladder ladder = LadderManager.getInstance().getLadder(args[1]);
         if (ladder == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.INFO.NOT-EXISTS")
-                            .replace("%ladder%", args[1]));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.INFO.NOT-EXISTS", "%ladder%", args[1]);
             return;
         }
 

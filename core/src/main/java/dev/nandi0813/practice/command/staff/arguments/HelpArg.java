@@ -10,7 +10,7 @@ public final class HelpArg {
 
     public static void run(Player player, String label) {
         if (!player.hasPermission("zpp.staffmode")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.STAFF.NO-PERMISSION");
             return;
         }
 

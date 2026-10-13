@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.ffa;
 
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -164,9 +163,7 @@ public class LadderSingleGui extends GUI {
                         GUIManager.getInstance()
                                 .searchGUI(GUIType.Arena_Summary)
                                 .update();
-                    } else
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER"));
+                    } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER");
                 } else {
                     if (ladder.isEnabled()) {
                         ffaArena.getAssignedLadders().add(ladder);

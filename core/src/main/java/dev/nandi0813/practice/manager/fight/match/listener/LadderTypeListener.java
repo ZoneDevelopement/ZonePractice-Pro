@@ -7,7 +7,6 @@ import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.Brackets;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
@@ -90,13 +89,13 @@ public class LadderTypeListener implements Listener {
         // Since blocks occupy Y to Y+1, we check if the block's position (bottom) is >= limit
         if (match.getArena().isBuildMax()
                 && block.getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(match.getArena())) {
-            Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BUILD-OVER-LIMIT"));
+            Common.sendLang(player, "MATCH.CANT-BUILD-OVER-LIMIT");
             return false;
         }
 
         // Check side build limit
         if (match.getSideBuildLimit() != null && !match.getSideBuildLimit().contains(block)) {
-            Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BUILD-OVER-LIMIT"));
+            Common.sendLang(player, "MATCH.CANT-BUILD-OVER-LIMIT");
             return false;
         }
 
@@ -171,11 +170,8 @@ public class LadderTypeListener implements Listener {
         double health = NumberUtil.roundDouble((target.getHealth() - finalDamage) / 2);
         if (health <= 0) return;
 
-        Common.sendMMMessage(
-                shooter,
-                LanguageManager.getString("MATCH.ARROW-HIT-PLAYER")
-                        .replace("%player%", target.getName())
-                        .replace("%health%", String.valueOf(health)));
+        Common.sendLang(
+                shooter, "MATCH.ARROW-HIT-PLAYER", "%player%", target.getName(), "%health%", String.valueOf(health));
     }
 
     private static boolean isShieldBlockedHit(EntityDamageByEntityEvent e, Player target) {
@@ -202,7 +198,7 @@ public class LadderTypeListener implements Listener {
                     Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
                     if (match != null) {
                         if (!match.getLadder().isBuild()) {
-                            Common.sendMMMessage(player, LanguageManager.getString("MATCH.ONLY-THROW-EXP-BOTTLES"));
+                            Common.sendLang(player, "MATCH.ONLY-THROW-EXP-BOTTLES");
                             e.setCancelled(true);
                         }
                     }
@@ -343,7 +339,7 @@ public class LadderTypeListener implements Listener {
 
         Block block = e.getBlockPlaced();
         if (!match.getArena().getCuboid().contains(block.getLocation())) {
-            Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BUILD-OUTSIDE-ARENA"));
+            Common.sendLang(player, "MATCH.CANT-BUILD-OUTSIDE-ARENA");
             e.setCancelled(true);
             return;
         }
@@ -382,7 +378,7 @@ public class LadderTypeListener implements Listener {
         }
 
         if (!match.getArena().getCuboid().contains(block.getLocation())) {
-            Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BUILD-OUTSIDE-ARENA"));
+            Common.sendLang(player, "MATCH.CANT-BUILD-OUTSIDE-ARENA");
             e.setCancelled(true);
             return;
         }
@@ -468,7 +464,7 @@ public class LadderTypeListener implements Listener {
                 || match.getLadder().getType() == LadderType.SKYWARS;
         if (!canCraftInLadder || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
             e.setCancelled(true);
-            Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-CRAFT"));
+            Common.sendLang(player, "MATCH.CANT-CRAFT");
             return;
         }
 
@@ -875,14 +871,14 @@ public class LadderTypeListener implements Listener {
             case MATCH -> {
                 Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
                 if (match != null && !match.getLadder().isBuild()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("MATCH.ONLY-CHARGE-WIND"));
+                    Common.sendLang(player, "MATCH.ONLY-CHARGE-WIND");
                     e.setCancelled(true);
                 }
             }
             case EVENT -> {
                 Event event = EventManager.getInstance().getEventByPlayer(player);
                 if (event instanceof Brackets) {
-                    Common.sendMMMessage(player, LanguageManager.getString("MATCH.ONLY-CHARGE-WIND"));
+                    Common.sendLang(player, "MATCH.ONLY-CHARGE-WIND");
                     e.setCancelled(true);
                 }
             }

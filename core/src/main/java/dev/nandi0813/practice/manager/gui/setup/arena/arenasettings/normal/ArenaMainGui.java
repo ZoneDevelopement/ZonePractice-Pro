@@ -5,7 +5,6 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -126,7 +125,7 @@ public class ArenaMainGui extends GUI {
                 break;
             case 35:
                 if (arena.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED");
                     return;
                 }
                 openConfirmGUI(

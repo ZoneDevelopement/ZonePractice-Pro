@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.party;
 import dev.nandi0813.api.Event.PartyCreateEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -90,17 +89,17 @@ public class PartyManager implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (!player.hasPermission("zpp.party.create")) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+            Common.sendLang(player, "PARTY.NO-PERMISSION");
             return;
         }
 
         if (PartyManager.getInstance().getParty(player) != null) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.ALREADY-PARTY"));
+            Common.sendLang(player, "PARTY.ALREADY-PARTY");
             return;
         }
 
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-CREATE-PARTY"));
+            Common.sendLang(player, "PARTY.CANT-CREATE-PARTY");
             return;
         }
 
@@ -116,7 +115,7 @@ public class PartyManager implements Listener {
             GUIManager.getInstance().searchGUI(GUIType.Party_OtherParties).update();
             GUIManager.getInstance().searchGUI(GUIType.Party_PublicParties).update();
 
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-CREATED"));
+            Common.sendLang(player, "PARTY.PARTY-CREATED");
         }
     }
 

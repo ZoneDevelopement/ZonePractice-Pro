@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.party.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.util.Common;
@@ -16,43 +15,34 @@ public final class PartyKickArg {
 
     public static void KickCommand(Player player, String label, String[] args) {
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.KICK.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.KICK.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Party party = PartyManager.getInstance().getParty(player);
         if (party == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.KICK.NO-PARTY"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.KICK.NO-PARTY");
             return;
         }
 
         if (!party.getLeader().equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.KICK.NOT-LEADER"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.KICK.NOT-LEADER");
             return;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.KICK.TARGET-OFFLINE")
-                            .replace("%target%", args[1]));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.KICK.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
         if (target.equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.KICK.CANT-KICK-YOURSELF"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.KICK.CANT-KICK-YOURSELF");
             return;
         }
 
         if (!party.getMembers().contains(target)) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.KICK.NOT-MEMBER")
-                            .replace("%target%", target.getName()));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.KICK.NOT-MEMBER", "%target%", target.getName());
             return;
         }
 

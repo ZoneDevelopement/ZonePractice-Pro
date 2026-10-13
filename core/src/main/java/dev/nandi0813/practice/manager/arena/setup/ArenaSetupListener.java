@@ -8,7 +8,6 @@ import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.arena.util.BedLocation;
 import dev.nandi0813.practice.manager.arena.util.PortalLocation;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
@@ -140,10 +139,7 @@ public class ArenaSetupListener implements Listener {
         // DeadZone check
         if (arena.isDeadZone() && (loc.getY() - 1) <= arena.getDeadZoneValue()) {
             arena.setDeadZone(false);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.DEADZONE-TO-HIGH")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.POSITION.DEADZONE-TO-HIGH", "%arena%", arena.getName());
         }
 
         if (action == Action.LEFT_CLICK_BLOCK) {
@@ -153,11 +149,13 @@ public class ArenaSetupListener implements Listener {
                 return;
             }
             arena.setPosition1(loc);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.SAVED-POSITION")
-                            .replace("%arena%", arena.getName())
-                            .replace("%position%", "1."));
+                    "COMMAND.ARENA.ARGUMENTS.POSITION.SAVED-POSITION",
+                    "%arena%",
+                    arena.getName(),
+                    "%position%",
+                    "1.");
         } else {
             // Check minimum distance from position 1
             if (arena.getPosition1() != null && arena.getPosition1().distance(loc) < 1.0) {
@@ -165,11 +163,13 @@ public class ArenaSetupListener implements Listener {
                 return;
             }
             arena.setPosition2(loc);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.SAVED-POSITION")
-                            .replace("%arena%", arena.getName())
-                            .replace("%position%", "2."));
+                    "COMMAND.ARENA.ARGUMENTS.POSITION.SAVED-POSITION",
+                    "%arena%",
+                    arena.getName(),
+                    "%position%",
+                    "2.");
         }
         SpawnMarkerManager.getInstance().updateMarkers(arena);
         updateGui(arena);
@@ -186,10 +186,7 @@ public class ArenaSetupListener implements Listener {
             if (isOutsideRegion(player, ffaArena, loc)) return;
 
             if (ffaArena.getFfaPositions().size() >= 18) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.MAX-18")
-                                .replace("%arena%", ffaArena.getName()));
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.MAX-18", "%arena%", ffaArena.getName());
                 return;
             }
 
@@ -206,13 +203,13 @@ public class ArenaSetupListener implements Listener {
             ffaArena.getFfaPositions().add(loc);
             SpawnMarkerManager.getInstance().updateMarkers(ffaArena);
             updateGui(ffaArena);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.SET-FFAPOS")
-                            .replace("%arena%", ffaArena.getName())
-                            .replace(
-                                    "%posCount%",
-                                    String.valueOf(ffaArena.getFfaPositions().size())));
+                    "COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.SET-FFAPOS",
+                    "%arena%",
+                    ffaArena.getName(),
+                    "%posCount%",
+                    String.valueOf(ffaArena.getFfaPositions().size()));
 
         } else if (action == Action.LEFT_CLICK_BLOCK || action == Action.LEFT_CLICK_AIR) {
             // Left-click anywhere: Remove last spawn
@@ -233,13 +230,13 @@ public class ArenaSetupListener implements Listener {
 
         Block targetBlock = event.getClickedBlock();
         if (targetBlock == null || targetBlock.getType().equals(Material.AIR)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.NO-BLOCK"));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.NO-BLOCK");
             return;
         }
 
         Location cornerLocation = targetBlock.getLocation();
         if (!cornerLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.CORNER-WORLD"));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.CORNER-WORLD");
             return;
         }
 
@@ -251,11 +248,13 @@ public class ArenaSetupListener implements Listener {
         }
 
         arena.createCuboid();
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.SAVED-CORNER")
-                        .replace("%arena%", arena.getName())
-                        .replace("%corner%", cornerId + "."));
+                "COMMAND.ARENA.ARGUMENTS.CORNER.SAVED-CORNER",
+                "%arena%",
+                arena.getName(),
+                "%corner%",
+                cornerId + ".");
 
         cleanupAfterRegionChange(player, arena);
     }
@@ -269,10 +268,7 @@ public class ArenaSetupListener implements Listener {
 
         String type = block.getType().toString();
         if (!type.contains("_BED") && !type.contains("BED_")) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.BED.NO-BED")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.BED.NO-BED", "%arena%", arena.getName());
             return;
         }
 
@@ -282,16 +278,10 @@ public class ArenaSetupListener implements Listener {
 
         if (action == Action.LEFT_CLICK_BLOCK) {
             arena.setBedLoc1(bedLocation);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.BED.SET-BED1")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.BED.SET-BED1", "%arena%", arena.getName());
         } else {
             arena.setBedLoc2(bedLocation);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.BED.SET-BED2")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.BED.SET-BED2", "%arena%", arena.getName());
         }
         updateGui(arena);
     }
@@ -299,20 +289,14 @@ public class ArenaSetupListener implements Listener {
     private void handlePortals(Player player, Arena arena, Action action, PlayerInteractEvent event) {
         if (isEditBlocked(player, arena)) return;
         if (!arena.isBuild()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.NOT-BUILD")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PORTAL.NOT-BUILD", "%arena%", arena.getName());
             return;
         }
         if (isRegionMissing(player, arena)) return;
 
         Block block = event.getClickedBlock();
         if (block == null || block.getType().equals(Material.AIR)) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.NO-BLOCK")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PORTAL.NO-BLOCK", "%arena%", arena.getName());
             return;
         }
 
@@ -332,11 +316,13 @@ public class ArenaSetupListener implements Listener {
 
         // Portal center must be more than 1 block above the floor
         if (portalLoc.getBlockY() <= floorY + 1) {
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR")
-                            .replace("%floor_type%", floorType)
-                            .replace("%floor_y%", String.valueOf(floorY)));
+                    "COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR",
+                    "%floor_type%",
+                    floorType,
+                    "%floor_y%",
+                    String.valueOf(floorY));
             return;
         }
 
@@ -344,30 +330,18 @@ public class ArenaSetupListener implements Listener {
 
         if (action == Action.LEFT_CLICK_BLOCK) {
             if (arena.getPortalLoc2() != null && arena.getPortalLoc2().isOverlap(portalLocation)) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.PORTAL-OVERLAP")
-                                .replace("%arena%", arena.getName()));
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PORTAL.PORTAL-OVERLAP", "%arena%", arena.getName());
                 return;
             }
             arena.setPortalLoc1(portalLocation);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.SET-PORTAL1")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PORTAL.SET-PORTAL1", "%arena%", arena.getName());
         } else {
             if (arena.getPortalLoc1() != null && arena.getPortalLoc1().isOverlap(portalLocation)) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.PORTAL-OVERLAP")
-                                .replace("%arena%", arena.getName()));
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PORTAL.PORTAL-OVERLAP", "%arena%", arena.getName());
                 return;
             }
             arena.setPortalLoc2(portalLocation);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.SET-PORTAL2")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PORTAL.SET-PORTAL2", "%arena%", arena.getName());
         }
         portalLocation.setPortal();
         updateGui(arena);
@@ -397,11 +371,13 @@ public class ArenaSetupListener implements Listener {
         arena.setBuildMax(true);
         arena.setData();
 
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SETBUILDMAX.SET-BUILDMAX")
-                        .replace("%arena%", arena.getName())
-                        .replace("%y-level%", String.valueOf(pos.getBlockY())));
+                "COMMAND.ARENA.ARGUMENTS.SETBUILDMAX.SET-BUILDMAX",
+                "%arena%",
+                arena.getName(),
+                "%y-level%",
+                String.valueOf(pos.getBlockY()));
     }
 
     private void handleDeadZone(Player player, DisplayArena arena, Action action) {
@@ -431,8 +407,7 @@ public class ArenaSetupListener implements Listener {
 
         for (Location spawnPosition : spawnPositions) {
             if ((spawnPosition.getY() - 1) <= deadZoneY) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SETDEADZONE.LOWER-THAN-SPAWN"));
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SETDEADZONE.LOWER-THAN-SPAWN");
                 return;
             }
         }
@@ -444,44 +419,44 @@ public class ArenaSetupListener implements Listener {
         if (arena instanceof Arena a) {
             if (a.getPortalLoc1() != null && a.getPortalLoc1().getCenter().getBlockY() <= deadZoneY + 1) {
                 a.setPortalLoc1(null);
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR")
-                                .replace("%floor_type%", "dead zone (portal 1 removed)")
-                                .replace("%floor_y%", String.valueOf(deadZoneY)));
+                        "COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR",
+                        "%floor_type%",
+                        "dead zone (portal 1 removed)",
+                        "%floor_y%",
+                        String.valueOf(deadZoneY));
             }
             if (a.getPortalLoc2() != null && a.getPortalLoc2().getCenter().getBlockY() <= deadZoneY + 1) {
                 a.setPortalLoc2(null);
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR")
-                                .replace("%floor_type%", "dead zone (portal 2 removed)")
-                                .replace("%floor_y%", String.valueOf(deadZoneY)));
+                        "COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR",
+                        "%floor_type%",
+                        "dead zone (portal 2 removed)",
+                        "%floor_y%",
+                        String.valueOf(deadZoneY));
             }
         }
 
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SETDEADZONE.SET-DEADZONE")
-                        .replace("%arena%", arena.getName())
-                        .replace("%y-level%", String.valueOf(deadZoneY)));
+                "COMMAND.ARENA.ARGUMENTS.SETDEADZONE.SET-DEADZONE",
+                "%arena%",
+                arena.getName(),
+                "%y-level%",
+                String.valueOf(deadZoneY));
     }
 
     private void handleToggleStatus(Player player, DisplayArena arena, Action action) {
         if (action.name().contains("RIGHT")) {
             if (arena.isEnabled()) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.ALREADY-ENABLED")
-                                .replace("%arena%", arena.getName()));
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.ENABLE.ALREADY-ENABLED", "%arena%", arena.getName());
                 return;
             }
 
             if (ArenaUtil.changeStatus(player, arena)) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.ENABLE.ARENA-ENABLED")
-                                .replace("%arena%", arena.getName()));
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.ENABLE.ARENA-ENABLED", "%arena%", arena.getName());
                 updateGui(arena);
             }
         }
@@ -489,17 +464,11 @@ public class ArenaSetupListener implements Listener {
 
     private static boolean isEditBlocked(Player player, DisplayArena arena) {
         if (arena.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.CANT-EDIT2")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.POSITION.CANT-EDIT2", "%arena%", arena.getName());
             return true;
         }
         if (arena instanceof Arena && ((Arena) arena).hasCopies()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.CANT-EDIT")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.POSITION.CANT-EDIT", "%arena%", arena.getName());
             return true;
         }
         return false;
@@ -507,10 +476,7 @@ public class ArenaSetupListener implements Listener {
 
     private static boolean isRegionMissing(Player player, DisplayArena arena) {
         if (arena.getCuboid() == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.NO-REGION")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.POSITION.NO-REGION", "%arena%", arena.getName());
             return true;
         }
         return false;
@@ -518,10 +484,7 @@ public class ArenaSetupListener implements Listener {
 
     private static boolean isOutsideRegion(Player player, DisplayArena arena, Location loc) {
         if (!arena.getCuboid().contains(loc)) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.POSITION.POS-OUTSIDE-REGION")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.POSITION.POS-OUTSIDE-REGION", "%arena%", arena.getName());
             return true;
         }
         return false;
@@ -555,21 +518,25 @@ public class ArenaSetupListener implements Listener {
         if (arena.getPosition1() != null && !cuboid.contains(arena.getPosition1())) {
             arena.setPosition1(null);
             arena.setEnabled(false);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.POSITION-REMOVED")
-                            .replace("%arena%", arena.getName())
-                            .replace("%position%", "1"));
+                    "COMMAND.ARENA.ARGUMENTS.CORNER.POSITION-REMOVED",
+                    "%arena%",
+                    arena.getName(),
+                    "%position%",
+                    "1");
         }
         // Clean Position 2
         if (arena.getPosition2() != null && !cuboid.contains(arena.getPosition2())) {
             arena.setPosition2(null);
             arena.setEnabled(false);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.POSITION-REMOVED")
-                            .replace("%arena%", arena.getName())
-                            .replace("%position%", "2"));
+                    "COMMAND.ARENA.ARGUMENTS.CORNER.POSITION-REMOVED",
+                    "%arena%",
+                    arena.getName(),
+                    "%position%",
+                    "2");
         }
         // Clean FFA Positions
         if (!arena.getFfaPositions().isEmpty()) {
@@ -583,41 +550,45 @@ public class ArenaSetupListener implements Listener {
                 int clampedValue = Math.max(cuboid.getLowerY(), Math.min(buildMaxValue, cuboid.getUpperY()));
                 arena.setBuildMaxValue(clampedValue);
                 // Keep it in absolute mode (buildMax stays true)
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.BUILD-MAX-ADJUSTED")
-                                .replace("%arena%", arena.getName())
-                                .replace("%old%", String.valueOf(buildMaxValue))
-                                .replace("%new%", String.valueOf(clampedValue)));
+                        "COMMAND.ARENA.ARGUMENTS.CORNER.BUILD-MAX-ADJUSTED",
+                        "%arena%",
+                        arena.getName(),
+                        "%old%",
+                        String.valueOf(buildMaxValue),
+                        "%new%",
+                        String.valueOf(clampedValue));
             }
         }
         // Clean DeadZone
         if (arena.isDeadZone()
                 && (cuboid.getLowerY() > arena.getDeadZoneValue() || arena.getDeadZoneValue() > cuboid.getUpperY())) {
             arena.setDeadZone(false);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.DEAD-ZONE-REMOVED")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.DEAD-ZONE-REMOVED", "%arena%", arena.getName());
         }
         // Clean Portals — must remain at least 1 block above the effective floor Y
         if (arena instanceof Arena a) {
             int floorY = a.isDeadZone() ? a.getDeadZoneValue() : cuboid.getLowerY();
             if (a.getPortalLoc1() != null && a.getPortalLoc1().getCenter().getBlockY() <= floorY + 1) {
                 a.setPortalLoc1(null);
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR")
-                                .replace("%floor_type%", "new arena floor (portal 1 removed)")
-                                .replace("%floor_y%", String.valueOf(floorY)));
+                        "COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR",
+                        "%floor_type%",
+                        "new arena floor (portal 1 removed)",
+                        "%floor_y%",
+                        String.valueOf(floorY));
             }
             if (a.getPortalLoc2() != null && a.getPortalLoc2().getCenter().getBlockY() <= floorY + 1) {
                 a.setPortalLoc2(null);
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR")
-                                .replace("%floor_type%", "new arena floor (portal 2 removed)")
-                                .replace("%floor_y%", String.valueOf(floorY)));
+                        "COMMAND.ARENA.ARGUMENTS.PORTAL.TOO-LOW-FOR-FLOOR",
+                        "%floor_type%",
+                        "new arena floor (portal 2 removed)",
+                        "%floor_y%",
+                        String.valueOf(floorY));
             }
         }
         // Clean Beds
@@ -625,20 +596,14 @@ public class ArenaSetupListener implements Listener {
             if (a.getBedLoc1() != null && !cuboid.contains(a.getBedLoc1().getLocation())) {
                 a.setBedLoc1(null);
                 a.setEnabled(false);
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.BED-REMOVED")
-                                .replace("%arena%", arena.getName())
-                                .replace("%bed%", "1"));
+                Common.sendLang(
+                        player, "COMMAND.ARENA.ARGUMENTS.CORNER.BED-REMOVED", "%arena%", arena.getName(), "%bed%", "1");
             }
             if (a.getBedLoc2() != null && !cuboid.contains(a.getBedLoc2().getLocation())) {
                 a.setBedLoc2(null);
                 a.setEnabled(false);
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CORNER.BED-REMOVED")
-                                .replace("%arena%", arena.getName())
-                                .replace("%bed%", "2"));
+                Common.sendLang(
+                        player, "COMMAND.ARENA.ARGUMENTS.CORNER.BED-REMOVED", "%arena%", arena.getName(), "%bed%", "2");
             }
         }
 

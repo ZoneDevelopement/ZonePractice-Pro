@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.fight.match.util.CustomKit;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
@@ -211,7 +210,7 @@ public class CustomLadderEditorGui extends GUI {
 
         if (!ladder.isEnabled() || !ladder.isEditable() || ladder.isFrozen()) {
             e.setCancelled(true);
-            Common.sendMMMessage(player, LanguageManager.getString("LADDER.KIT-EDITOR.KIT-EDITOR.NOT-AVAILABLE"));
+            Common.sendLang(player, "LADDER.KIT-EDITOR.KIT-EDITOR.NOT-AVAILABLE");
             GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).open(player);
             return;
         }
@@ -270,13 +269,12 @@ public class CustomLadderEditorGui extends GUI {
             if (!ladder.getWeightClass().equals(WeightClassType.UNRANKED_AND_RANKED)) return;
 
             if (PlayerCooldown.isActive(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE)) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("LADDER.KIT-EDITOR.KIT-EDITOR.WEIGHT-CLASS-CHANGE-COOLDOWN")
-                                .replace(
-                                        "%timeLeft%",
-                                        String.valueOf(PlayerCooldown.getLeftInDouble(
-                                                player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE))));
+                        "LADDER.KIT-EDITOR.KIT-EDITOR.WEIGHT-CLASS-CHANGE-COOLDOWN",
+                        "%timeLeft%",
+                        String.valueOf(
+                                PlayerCooldown.getLeftInDouble(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE)));
                 return;
             }
 

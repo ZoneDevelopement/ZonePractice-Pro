@@ -31,59 +31,53 @@ public class MessageCommand extends PrivateMessageCommand {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (args.length < 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.COMMAND-HELP", "%label%", label);
             return;
         }
 
         if (!profile.isPrivateMessages()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.CANT-SEND"));
+            Common.sendLang(player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.CANT-SEND");
             return;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.TARGET-OFFLINE")
-                            .replace("%target%", args[0]));
+            Common.sendLang(player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.TARGET-OFFLINE", "%target%", args[0]);
             return;
         }
 
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
         if (player != target && targetProfile.isHideFromPlayers() && !player.hasPermission("zpp.staffmode.see")) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.TARGET-HIDE")
-                            .replace("%target%", target.getName()));
+            Common.sendLang(player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.TARGET-HIDE", "%target%", target.getName());
             return;
         }
 
         if (!targetProfile.isPrivateMessages() && !player.hasPermission("zpp.bypass.privatemessage")) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.CANT-SEND2")
-                            .replace("%target%", target.getName()));
+            Common.sendLang(player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.CANT-SEND2", "%target%", target.getName());
             return;
         }
 
         StringBuilder message = new StringBuilder();
         for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
 
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.SENDER-MESSAGE")
-                        .replace("%sender%", player.getName())
-                        .replace("%receiver%", target.getName())
-                        .replace("%message%", message.toString()));
-        Common.sendMMMessage(
+                "COMMAND.PRIVATE-MESSAGE.MESSAGE.SENDER-MESSAGE",
+                "%sender%",
+                player.getName(),
+                "%receiver%",
+                target.getName(),
+                "%message%",
+                message.toString());
+        Common.sendLang(
                 target,
-                LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.RECEIVER-MESSAGE")
-                        .replace("%sender%", player.getName())
-                        .replace("%receiver%", target.getName())
-                        .replace("%message%", message.toString()));
+                "COMMAND.PRIVATE-MESSAGE.MESSAGE.RECEIVER-MESSAGE",
+                "%sender%",
+                player.getName(),
+                "%receiver%",
+                target.getName(),
+                "%message%",
+                message.toString());
 
         latestMessage.put(target, player);
         latestMessage.put(player, target);

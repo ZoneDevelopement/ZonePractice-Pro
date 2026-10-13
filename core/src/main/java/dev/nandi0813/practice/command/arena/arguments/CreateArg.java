@@ -13,20 +13,17 @@ public final class CreateArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.ARENA.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CREATE.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CREATE.COMMAND-HELP", "%label%", label);
             return;
         }
 
         if (ArenaManager.getInstance().getArenaList().size() == 243) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.CREATE.REACHED-MAX"));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CREATE.REACHED-MAX");
             return;
         }
 

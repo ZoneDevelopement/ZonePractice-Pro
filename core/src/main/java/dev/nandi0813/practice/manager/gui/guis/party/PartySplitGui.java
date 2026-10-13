@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.party;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
@@ -188,7 +187,7 @@ public class PartySplitGui extends GUI {
 
     private void startMatch(Player player) {
         if (!party.canStartMatch()) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            Common.sendLang(player, "PARTY.CANT-START-MATCH");
             return;
         }
 
@@ -202,7 +201,7 @@ public class PartySplitGui extends GUI {
         teamAssignments = buildTeamAssignments();
         if (teamAssignments.get(TeamEnum.TEAM1).isEmpty()
                 || teamAssignments.get(TeamEnum.TEAM2).isEmpty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-SPLIT.BOTH-TEAMS-NEEDED"));
+            Common.sendLang(player, "PARTY.PARTY-SPLIT.BOTH-TEAMS-NEEDED");
             return;
         }
 
@@ -211,7 +210,7 @@ public class PartySplitGui extends GUI {
         Arena selectedArena = arena;
         if (selectedArena == null) selectedArena = LadderUtil.getAvailableArena(ladder);
         if (selectedArena == null || selectedArena.getAvailableArena() == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-AVAILABLE-ARENA"));
+            Common.sendLang(player, "PARTY.NO-AVAILABLE-ARENA");
             return;
         }
 

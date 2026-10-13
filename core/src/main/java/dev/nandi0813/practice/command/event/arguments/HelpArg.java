@@ -15,6 +15,6 @@ public final class HelpArg {
         } else if (player.hasPermission("zpp.event.join") || player.hasPermission("zpp.event.host")) {
             for (String line : LanguageManager.getList("COMMAND.EVENT.ARGUMENTS.HELP.USER"))
                 Common.sendMMMessage(player, line.replace("%label%", label));
-        } else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
+        } else Common.sendLang(player, "COMMAND.EVENT.NO-PERMISSION");
     }
 }

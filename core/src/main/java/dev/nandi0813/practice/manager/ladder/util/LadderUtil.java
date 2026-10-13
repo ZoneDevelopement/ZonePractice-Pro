@@ -7,7 +7,6 @@ import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
@@ -53,22 +52,22 @@ public enum LadderUtil {
     public static void changeStatus(Player player, NormalLadder ladder) {
         if (!ladder.isEnabled()) {
             if (ladder.getIcon() == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.NO-ICON"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-ICON");
                 return;
             }
             if (!ladder.getKitData().isSet()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.NO-CONTENT"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-CONTENT");
                 return;
             }
             if (ladder instanceof SkyWars && ((SkyWars) ladder).getSkyWarsLoot() == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.SKYWARS.NO-LOOT"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.SKYWARS.NO-LOOT");
                 return;
             }
 
             enableLadder(ladder);
         } else {
             if (!MatchManager.getInstance().getLiveMatchesByLadder(ladder).isEmpty()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.CANT-DISABLE"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.CANT-DISABLE");
                 return;
             }
 

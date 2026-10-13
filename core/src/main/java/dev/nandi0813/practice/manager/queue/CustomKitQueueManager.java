@@ -4,7 +4,6 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.event.ProfileStatusChangeEvent;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadder;
@@ -96,23 +95,23 @@ public class CustomKitQueueManager implements Listener {
         }
 
         if (!isCustomKitQueueEnabled()) {
-            Common.sendMMMessage(host, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(host, "CANT-USE-COMMAND");
             return false;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(host);
         if (profile == null || profile.getStatus() != ProfileStatus.LOBBY) {
-            Common.sendMMMessage(host, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(host, "CANT-USE-COMMAND");
             return false;
         }
 
         if (!customLadder.isEnabled()) {
-            Common.sendMMMessage(host, LanguageManager.getString("QUEUES.CUSTOM.KIT-NOT-READY"));
+            Common.sendLang(host, "QUEUES.CUSTOM.KIT-NOT-READY");
             return false;
         }
 
         if (customLadder.getAvailableArenas().isEmpty()) {
-            Common.sendMMMessage(host, LanguageManager.getString("QUEUES.NO-AVAILABLE-ARENA"));
+            Common.sendLang(host, "QUEUES.NO-AVAILABLE-ARENA");
             return false;
         }
 
@@ -132,9 +131,7 @@ public class CustomKitQueueManager implements Listener {
         joinSearches.put(host.getUniqueId(), hostSearch);
         hostSearch.begin();
 
-        Common.sendMMMessage(
-                host,
-                LanguageManager.getString("QUEUES.CUSTOM.HOSTED").replace("%kit%", customLadder.getDisplayName()));
+        Common.sendLang(host, "QUEUES.CUSTOM.HOSTED", "%kit%", customLadder.getDisplayName());
 
         tryMatchHostedQueue(host);
         return true;
@@ -146,13 +143,13 @@ public class CustomKitQueueManager implements Listener {
         }
 
         if (!isCustomKitQueueEnabled()) {
-            Common.sendMMMessage(joiner, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(joiner, "CANT-USE-COMMAND");
             return false;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(joiner);
         if (profile == null || profile.getStatus() != ProfileStatus.LOBBY) {
-            Common.sendMMMessage(joiner, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(joiner, "CANT-USE-COMMAND");
             return false;
         }
 
@@ -167,7 +164,7 @@ public class CustomKitQueueManager implements Listener {
         joinSearches.put(joiner.getUniqueId(), search);
         search.begin();
 
-        Common.sendMMMessage(joiner, LanguageManager.getString("QUEUES.CUSTOM.WAITING-FOR-HOST"));
+        Common.sendLang(joiner, "QUEUES.CUSTOM.WAITING-FOR-HOST");
         return true;
     }
 
@@ -191,7 +188,7 @@ public class CustomKitQueueManager implements Listener {
             clearQueueActionBar(host);
 
             if (sendMessage) {
-                Common.sendMMMessage(host, LanguageManager.getString("QUEUES.CUSTOM.CANCELLED"));
+                Common.sendLang(host, "QUEUES.CUSTOM.CANCELLED");
             }
         }
 
@@ -218,7 +215,7 @@ public class CustomKitQueueManager implements Listener {
             clearQueueActionBar(joiner);
 
             if (sendMessage) {
-                Common.sendMMMessage(joiner, LanguageManager.getString("QUEUES.CUSTOM.SEARCH-CANCELLED"));
+                Common.sendLang(joiner, "QUEUES.CUSTOM.SEARCH-CANCELLED");
             }
         }
 
@@ -279,7 +276,7 @@ public class CustomKitQueueManager implements Listener {
         Arena arena = LadderUtil.getAvailableArena(hostedKit);
         if (arena == null) {
             hostedQueues.remove(host.getUniqueId());
-            Common.sendMMMessage(host, LanguageManager.getString("QUEUES.NO-AVAILABLE-ARENA"));
+            Common.sendLang(host, "QUEUES.NO-AVAILABLE-ARENA");
             InventoryManager.getInstance().setLobbyInventory(host, false);
             return false;
         }
@@ -294,13 +291,9 @@ public class CustomKitQueueManager implements Listener {
         host.closeInventory();
         joiner.closeInventory();
 
-        Common.sendMMMessage(
-                host, LanguageManager.getString("QUEUES.CUSTOM.MATCH-FOUND").replace("%player%", joiner.getName()));
-        Common.sendMMMessage(
-                joiner,
-                LanguageManager.getString("QUEUES.CUSTOM.JOINED")
-                        .replace("%player%", host.getName())
-                        .replace("%kit%", hostedKit.getDisplayName()));
+        Common.sendLang(host, "QUEUES.CUSTOM.MATCH-FOUND", "%player%", joiner.getName());
+        Common.sendLang(
+                joiner, "QUEUES.CUSTOM.JOINED", "%player%", host.getName(), "%kit%", hostedKit.getDisplayName());
 
         Duel duel = new Duel(hostedKit, arena, List.of(host, joiner), false, hostedKit.getRounds());
         duel.startMatch();
@@ -328,7 +321,7 @@ public class CustomKitQueueManager implements Listener {
         if (hostedQueue.customLadder() == null || !hostedQueue.customLadder().isEnabled()) {
             hostedQueues.remove(hostedQueue.hostUuid());
             InventoryManager.getInstance().setLobbyInventory(host, false);
-            Common.sendMMMessage(host, LanguageManager.getString("QUEUES.CUSTOM.KIT-NOT-READY"));
+            Common.sendLang(host, "QUEUES.CUSTOM.KIT-NOT-READY");
             return false;
         }
 

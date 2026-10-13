@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -56,14 +55,26 @@ public class ShrinkingBorderGui extends GUI {
         inventory.setItem(BACK_SLOT, GUIFile.getGuiItem(path + "GO-BACK").get());
         String toggleState = border.isEnabled() ? "ENABLED" : "DISABLED";
         inventory.setItem(
-                TOGGLE_SLOT, replaceValues(GUIFile.getGuiItem(path + "TOGGLE." + toggleState), border).get());
-        inventory.setItem(START_DELAY_SLOT, replaceValues(GUIFile.getGuiItem(path + "START-DELAY"), border).get());
+                TOGGLE_SLOT,
+                replaceValues(GUIFile.getGuiItem(path + "TOGGLE." + toggleState), border)
+                        .get());
         inventory.setItem(
-                SHRINK_DURATION_SLOT, replaceValues(GUIFile.getGuiItem(path + "SHRINK-DURATION"), border).get());
-        inventory.setItem(FINAL_SIZE_SLOT, replaceValues(GUIFile.getGuiItem(path + "FINAL-SIZE"), border).get());
-        inventory.setItem(DAMAGE_SLOT, replaceValues(GUIFile.getGuiItem(path + "DAMAGE"), border).get());
+                START_DELAY_SLOT,
+                replaceValues(GUIFile.getGuiItem(path + "START-DELAY"), border).get());
         inventory.setItem(
-                DAMAGE_INTERVAL_SLOT, replaceValues(GUIFile.getGuiItem(path + "DAMAGE-INTERVAL"), border).get());
+                SHRINK_DURATION_SLOT,
+                replaceValues(GUIFile.getGuiItem(path + "SHRINK-DURATION"), border)
+                        .get());
+        inventory.setItem(
+                FINAL_SIZE_SLOT,
+                replaceValues(GUIFile.getGuiItem(path + "FINAL-SIZE"), border).get());
+        inventory.setItem(
+                DAMAGE_SLOT,
+                replaceValues(GUIFile.getGuiItem(path + "DAMAGE"), border).get());
+        inventory.setItem(
+                DAMAGE_INTERVAL_SLOT,
+                replaceValues(GUIFile.getGuiItem(path + "DAMAGE-INTERVAL"), border)
+                        .get());
 
         for (int i = 0; i < inventory.getSize(); i++)
             if (inventory.getItem(i) == null) inventory.setItem(i, GUIManager.getFILLER_ITEM());
@@ -92,7 +103,7 @@ public class ShrinkingBorderGui extends GUI {
         }
 
         if (ladder.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
             return;
         }
 

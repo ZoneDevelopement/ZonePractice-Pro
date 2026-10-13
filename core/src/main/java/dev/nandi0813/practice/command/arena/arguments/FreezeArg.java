@@ -2,7 +2,6 @@ package dev.nandi0813.practice.command.arena.arguments;
 
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
@@ -18,45 +17,29 @@ public final class FreezeArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.arena.freeze")) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
+            Common.sendLang(player, "command.arena.no-permission");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.freeze.command-help")
-                            .replace("%label%", label));
+            Common.sendLang(player, "command.arena.arguments.freeze.command-help", "%label%", label);
             return;
         }
 
         Arena arena = ArenaManager.getInstance().getNormalArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.freeze.not-exists")
-                            .replace("%arena%", args[1]));
+            Common.sendLang(player, "command.arena.arguments.freeze.not-exists", "%arena%", args[1]);
             return;
         }
 
         if (!arena.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.freeze.arena-frozen")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "command.arena.arguments.freeze.arena-frozen", "%arena%", arena.getName());
             return;
         }
 
         if (!arena.isFrozen())
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.freeze.freeze-success")
-                            .replace("%arena%", arena.getName()));
-        else
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.freeze.unfreeze-success")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "command.arena.arguments.freeze.freeze-success", "%arena%", arena.getName());
+        else Common.sendLang(player, "command.arena.arguments.freeze.unfreeze-success", "%arena%", arena.getName());
 
         arena.setFrozen(!arena.isFrozen());
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();

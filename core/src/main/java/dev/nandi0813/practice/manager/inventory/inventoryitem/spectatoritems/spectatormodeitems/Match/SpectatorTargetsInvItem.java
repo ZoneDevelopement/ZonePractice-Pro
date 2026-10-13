@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.gui.guis.SpectatorTargetsGui;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
@@ -17,7 +16,7 @@ public class SpectatorTargetsInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         if (!player.hasPermission("zpp.spectate.targets")) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.NO-PERMISSIONS"));
+            Common.sendLang(player, "SPECTATE.NO-PERMISSIONS");
             return;
         }
 

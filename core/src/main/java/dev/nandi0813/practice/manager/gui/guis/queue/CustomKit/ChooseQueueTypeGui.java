@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.queue.CustomKit;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -125,19 +124,19 @@ public class ChooseQueueTypeGui extends GUI {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null || profile.getStatus() != ProfileStatus.LOBBY) {
-            Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(player, "CANT-USE-COMMAND");
             player.closeInventory();
             return;
         }
 
         if (slot == hostOwnSlot()) {
             if (CustomKitQueueManager.getInstance().getHostableKits(profile).isEmpty()) {
-                Common.sendMMMessage(player, LanguageManager.getString("QUEUES.CUSTOM.NO-SAVED-KITS"));
+                Common.sendLang(player, "QUEUES.CUSTOM.NO-SAVED-KITS");
                 return;
             }
 
             if (!player.hasPermission("zpp.playerkit.queue.host")) {
-                Common.sendMMMessage(player, LanguageManager.getString("QUEUES.CUSTOM.NO-PERMISSION"));
+                Common.sendLang(player, "QUEUES.CUSTOM.NO-PERMISSION");
                 return;
             }
 

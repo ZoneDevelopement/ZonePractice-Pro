@@ -58,7 +58,7 @@ public class FFACommand implements CommandExecutor, TabCompleter {
     private static void openArenaSelectorGui(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.JOIN.CANT-JOIN-FFA"));
+            Common.sendLang(player, "FFA.COMMAND.JOIN.CANT-JOIN-FFA");
             return;
         }
 

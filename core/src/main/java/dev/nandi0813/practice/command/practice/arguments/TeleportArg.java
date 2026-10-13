@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.practice.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,32 +14,23 @@ public final class TeleportArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.TELEPORT.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.TELEPORT.COMMAND-HELP", "%label%", label);
             return;
         }
 
         World world = Bukkit.getWorld(args[1]);
         if (world == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.TELEPORT.WORLD-DONT-EXISTS")
-                            .replace("%world%", args[1]));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.TELEPORT.WORLD-DONT-EXISTS", "%world%", args[1]);
             return;
         }
 
         player.teleport(world.getSpawnLocation());
-        Common.sendMMMessage(
-                player,
-                LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.TELEPORT.TELEPORTED")
-                        .replace("%world%", world.getName()));
+        Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.TELEPORT.TELEPORTED", "%world%", world.getName());
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

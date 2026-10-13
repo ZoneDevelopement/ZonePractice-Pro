@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.selectors;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.duel.DuelRequest;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -189,26 +188,25 @@ public class LadderSelectorGui extends GUI {
                 open(player, page + 1);
             }
         } else if (customKitButtonClick && profile.getSelectedCustomLadder() == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NO-CUSTOM-KIT-SELECTED"));
+            Common.sendLang(player, "LADDER.SELECTOR.PARTY.NO-CUSTOM-KIT-SELECTED");
         } else if (ladderSlots.containsKey(page) && ladderSlots.get(page).containsKey(slot)) {
             Ladder ladder = ladderSlots.get(page).get(slot);
 
             if (ladder instanceof NormalLadder) {
                 if (!ladder.isEnabled() || !ladder.getMatchTypes().contains(matchType)) {
-                    Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.LADDER-NOT-AVAILABLE"));
+                    Common.sendLang(player, "LADDER.SELECTOR.LADDER-NOT-AVAILABLE");
                     update();
                     return;
                 } else if (((NormalLadder) ladder).isFrozen()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.LADDER-FROZEN"));
+                    Common.sendLang(player, "LADDER.SELECTOR.LADDER-FROZEN");
                     return;
                 }
             } else if (ladder instanceof CustomLadder) {
                 if (!ladder.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.CUSTOM-LADDER-NOT-READY"));
+                    Common.sendLang(player, "LADDER.SELECTOR.CUSTOM-LADDER-NOT-READY");
                     return;
                 } else if (!ladder.getMatchTypes().contains(matchType)) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("LADDER.SELECTOR.CUSTOM-LADDER-CANT-PLAY-MATCHTYPE"));
+                    Common.sendLang(player, "LADDER.SELECTOR.CUSTOM-LADDER-CANT-PLAY-MATCHTYPE");
                     return;
                 }
             }
@@ -228,7 +226,7 @@ public class LadderSelectorGui extends GUI {
 
                     if (target.isOnline()) DuelManager.getInstance().sendRequest(request);
                     else {
-                        Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.DUEL.TARGET-LEFT"));
+                        Common.sendLang(player, "LADDER.SELECTOR.DUEL.TARGET-LEFT");
                         player.closeInventory();
                     }
                 }
@@ -243,8 +241,7 @@ public class LadderSelectorGui extends GUI {
                 if (!this.matchType.equals(MatchType.PARTY_VS_PARTY)) {
                     if (party.getMembers().size() < 2) {
                         player.closeInventory();
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NOT-ENOUGH-PLAYERS"));
+                        Common.sendLang(player, "LADDER.SELECTOR.PARTY.NOT-ENOUGH-PLAYERS");
                         return;
                     }
 
@@ -271,8 +268,7 @@ public class LadderSelectorGui extends GUI {
                             .get(party);
 
                     if (!PartyManager.getInstance().getParties().contains(target)) {
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("LADDER.SELECTOR.PARTY.TARGET-PARTY-DISBANDED"));
+                        Common.sendLang(player, "LADDER.SELECTOR.PARTY.TARGET-PARTY-DISBANDED");
                         GUIManager.getInstance()
                                 .searchGUI(GUIType.Party_OtherParties)
                                 .open(player);
@@ -288,8 +284,7 @@ public class LadderSelectorGui extends GUI {
 
                         Arena arena = LadderUtil.getAvailableArena(ladder);
                         if (arena == null) {
-                            Common.sendMMMessage(
-                                    player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
+                            Common.sendLang(player, "LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA");
                             return;
                         }
 
@@ -324,13 +319,13 @@ public class LadderSelectorGui extends GUI {
 
     private void startPartyMatch(Player player, Party party, Ladder ladder, int rounds) {
         if (!party.canStartMatch()) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            Common.sendLang(player, "PARTY.CANT-START-MATCH");
             return;
         }
 
         Arena arena = LadderUtil.getAvailableArena(ladder);
         if (arena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA"));
+            Common.sendLang(player, "LADDER.SELECTOR.PARTY.NO-AVAILABLE-ARENA");
             return;
         }
 
@@ -343,7 +338,7 @@ public class LadderSelectorGui extends GUI {
 
         Match match = getMatch(party, ladder, arena, rounds);
         if (match == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("LADDER.SELECTOR.PARTY.ERROR"));
+            Common.sendLang(player, "LADDER.SELECTOR.PARTY.ERROR");
             return;
         }
 

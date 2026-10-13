@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -153,7 +152,7 @@ public class CustomKitGui extends GUI {
         } else {
             if (ladder.isEnabled()) {
                 e.setCancelled(true);
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+                Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
             }
         }
     }

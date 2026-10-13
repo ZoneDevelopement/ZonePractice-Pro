@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.profile;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -150,7 +149,7 @@ public class ProfileLadderStats extends GUI {
                 break;
             case 53:
                 if (!player.hasPermission("zpp.practice.info.resetstats")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
                     return;
                 }
 
@@ -162,7 +161,7 @@ public class ProfileLadderStats extends GUI {
                 if (!ladderSlots.containsKey(page) || !ladderSlots.get(page).containsKey(slot)) return;
 
                 if (!player.hasPermission("zpp.practice.info.resetstats")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
                     return;
                 }
 

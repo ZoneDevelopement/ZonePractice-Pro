@@ -8,7 +8,6 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -102,8 +101,7 @@ public class ArenaCreateGui extends GUI {
         ArenaGUISetupManager.getInstance().buildArenaSetupGUIs(arena);
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
-        Common.sendMMMessage(
-                player, LanguageManager.getString("ARENA.CREATE.ARENA-CREATED").replace("%arena%", arenaName));
+        Common.sendLang(player, "ARENA.CREATE.ARENA-CREATED", "%arena%", arenaName);
 
         Bukkit.getScheduler()
                 .runTaskLater(

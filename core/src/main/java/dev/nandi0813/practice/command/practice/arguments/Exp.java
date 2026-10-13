@@ -30,7 +30,7 @@ public final class Exp {
             }
 
             if (!player.hasPermission("zpp.practice.exp.reset")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
@@ -41,10 +41,11 @@ public final class Exp {
             target.getStats().setExperience(0);
             target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
 
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-RESET")
-                            .replace("%target%", target.getPlayer().getName()));
+                    "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-RESET",
+                    "%target%",
+                    target.getPlayer().getName());
         } else if (args[1].equalsIgnoreCase("add")) // /prac exp add <player> <number>
         {
             if (args.length != 4) {
@@ -53,7 +54,7 @@ public final class Exp {
             }
 
             if (!player.hasPermission("zpp.practice.exp.add")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
@@ -65,27 +66,27 @@ public final class Exp {
             try {
                 extraExp = Integer.parseInt(args[3]);
             } catch (NumberFormatException exception) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
                 return;
             }
 
             if (extraExp <= 0) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
                 return;
             }
 
             target.getStats().setExperience(target.getStats().getExperience() + extraExp);
             target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
 
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.ADD-EXTRA-EXP")
-                            .replace("%extraExp%", String.valueOf(extraExp))
-                            .replace("%target%", target.getPlayer().getName())
-                            .replace(
-                                    "%newExp%", String.valueOf(target.getStats().getExperience())));
+                    "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.ADD-EXTRA-EXP",
+                    "%extraExp%",
+                    String.valueOf(extraExp),
+                    "%target%",
+                    target.getPlayer().getName(),
+                    "%newExp%",
+                    String.valueOf(target.getStats().getExperience()));
         } else if (args[1].equalsIgnoreCase("set")) // /prac exp set <player> <number>
         {
             if (args.length != 4) {
@@ -94,7 +95,7 @@ public final class Exp {
             }
 
             if (!player.hasPermission("zpp.practice.exp.set")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
@@ -106,25 +107,25 @@ public final class Exp {
             try {
                 setExp = Integer.parseInt(args[3]);
             } catch (NumberFormatException exception) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
                 return;
             }
 
             if (setExp <= 0) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
                 return;
             }
 
             target.getStats().setExperience(setExp);
             target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
 
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.SET-EXP")
-                            .replace("%newExp%", String.valueOf(setExp))
-                            .replace("%target%", target.getPlayer().getName()));
+                    "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.SET-EXP",
+                    "%newExp%",
+                    String.valueOf(setExp),
+                    "%target%",
+                    target.getPlayer().getName());
         } else {
             sendHelp(player, label);
         }
@@ -132,10 +133,7 @@ public final class Exp {
 
     private static boolean get(Player player, String[] args, Profile target) {
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-NOT-FOUND")
-                            .replace("%target%", args[2]));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-NOT-FOUND", "%target%", args[2]);
             return true;
         }
 
@@ -143,10 +141,7 @@ public final class Exp {
         if (profile != target
                 && target.getPlayer().isOp()
                 && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-EXP-CHANGE")) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-OP")
-                            .replace("%target%", args[2]));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-OP", "%target%", args[2]);
             return true;
         }
         return false;

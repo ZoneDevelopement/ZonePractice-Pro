@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.command.singlecommands;
 
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -46,7 +45,7 @@ public class LeaveCommand extends BukkitCommand {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa != null) {
             if (ffa.isFfaLeaveBlocked() && ffa.isFfaInCombat(player)) {
-                Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.LEAVE.IN-COMBAT"));
+                Common.sendLang(player, "FFA.COMMAND.LEAVE.IN-COMBAT");
                 return true;
             }
 
@@ -70,7 +69,7 @@ public class LeaveCommand extends BukkitCommand {
 
         // Otherwise, check if player is in a match as a participant
         if (!profile.getStatus().equals(ProfileStatus.MATCH)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LEAVE.NOT-IN-MATCH"));
+            Common.sendLang(player, "COMMAND.LEAVE.NOT-IN-MATCH");
             return false;
         }
 
@@ -80,12 +79,12 @@ public class LeaveCommand extends BukkitCommand {
         if (match instanceof Duel duel) {
             if (!duel.isRanked()) {
                 if (!ConfigManager.getBoolean("MATCH-SETTINGS.LEAVE-COMMAND.WEIGHT-CLASS.UNRANKED")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LEAVE.CANT-LEAVE-DUEL-UNRANKED"));
+                    Common.sendLang(player, "COMMAND.LEAVE.CANT-LEAVE-DUEL-UNRANKED");
                     return false;
                 }
             } else {
                 if (!ConfigManager.getBoolean("MATCH-SETTINGS.LEAVE-COMMAND.WEIGHT-CLASS.RANKED")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LEAVE.CANT-LEAVE-DUEL-RANKED"));
+                    Common.sendLang(player, "COMMAND.LEAVE.CANT-LEAVE-DUEL-RANKED");
                     return false;
                 }
             }

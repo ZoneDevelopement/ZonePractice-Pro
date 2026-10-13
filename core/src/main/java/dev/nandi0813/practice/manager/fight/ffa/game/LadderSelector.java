@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.fight.ffa.game;
 
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -99,25 +98,21 @@ public class LadderSelector extends GUI {
         }
 
         if (!ffa.isOpen()) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("FFA.FFA-CLOSED").replace("%arena%", ffaArena.getDisplayName()));
+            Common.sendLang(player, "FFA.FFA-CLOSED", "%arena%", ffaArena.getDisplayName());
             player.closeInventory();
             return;
         }
 
         if (ffa.getPlayers().containsKey(player)) {
             if (ffa.isFfaKitBlocked() && ffa.isFfaInCombat(player)) {
-                Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.KIT.IN-COMBAT"));
+                Common.sendLang(player, "FFA.COMMAND.KIT.IN-COMBAT");
                 player.closeInventory();
                 return;
             }
 
             Ladder oldLadder = ffa.getPlayers().get(player);
             if (oldLadder == ladder) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("FFA.COMMAND.KIT.ALREADY-IN-KIT")
-                                .replace("%ladder%", ladder.getDisplayName()));
+                Common.sendLang(player, "FFA.COMMAND.KIT.ALREADY-IN-KIT", "%ladder%", ladder.getDisplayName());
                 return;
             }
 

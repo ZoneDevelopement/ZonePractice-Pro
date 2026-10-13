@@ -3,7 +3,6 @@ package dev.nandi0813.practice.command.arena.arguments;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,29 +15,23 @@ public final class SetupArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.ARENA.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SETUP.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SETUP.COMMAND-HELP", "%label%", label);
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SETUP.ARENA-NOT-EXISTS")
-                            .replace("%arena%", args[1]));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SETUP.ARENA-NOT-EXISTS", "%arena%", args[1]);
             return;
         }
 
         if (arena.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.SETUP.CANT-EDIT"));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SETUP.CANT-EDIT");
             return;
         }
 

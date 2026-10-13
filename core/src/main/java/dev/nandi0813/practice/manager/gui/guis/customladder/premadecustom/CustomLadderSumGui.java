@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -115,10 +114,8 @@ public class CustomLadderSumGui extends GUI {
 
         if (inventory.getSize() > slot && item != null) {
             if (!ladder.isEnabled() || !ladder.isEditable() || ladder.isFrozen()) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("LADDER.KIT-EDITOR.KIT-SELECTOR.NOT-AVAILABLE")
-                                .replace("%ladder%", ladder.getDisplayName()));
+                Common.sendLang(
+                        player, "LADDER.KIT-EDITOR.KIT-SELECTOR.NOT-AVAILABLE", "%ladder%", ladder.getDisplayName());
                 GUIManager.getInstance()
                         .searchGUI(GUIType.CustomLadder_Selector)
                         .open(player);

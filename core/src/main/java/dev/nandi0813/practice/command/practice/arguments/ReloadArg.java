@@ -16,7 +16,7 @@ public final class ReloadArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.practice.reload")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
             return;
         }
 

@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.party.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -16,44 +15,39 @@ public final class PartyAcceptArg {
 
     public static void AcceptCommand(Player player, String label, String[] args) {
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.CANT-JOIN-NOW"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.CANT-JOIN-NOW");
             return;
         }
 
         if (profile.isParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.ALREADY-MEMBER"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.ALREADY-MEMBER");
             return;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.TARGET-OFFLINE")
-                            .replace("%target%", args[1]));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
         Party party = PartyManager.getInstance().getParty(target);
         if (party == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-NOT-EXISTS"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-NOT-EXISTS");
             return;
         }
 
         if (party.getMembers().size() >= party.getMaxPlayerLimit()) {
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-FULL")
-                            .replace("%leader%", party.getLeader().getName()));
+                    "COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-FULL",
+                    "%leader%",
+                    party.getLeader().getName());
             return;
         }
 
@@ -61,10 +55,11 @@ public final class PartyAcceptArg {
             party.addMember(player);
         } else {
             if (!party.getInvites().containsKey(player)) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.NO-INVITE")
-                                .replace("%leader%", party.getLeader().getName()));
+                        "COMMAND.PARTY.ARGUMENTS.ACCEPT.NO-INVITE",
+                        "%leader%",
+                        party.getLeader().getName());
                 return;
             }
 
@@ -72,10 +67,11 @@ public final class PartyAcceptArg {
                 profile.setSpectatorMode(false);
                 party.addMember(player);
             } else
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.INVITE-EXPIRED")
-                                .replace("%leader%", party.getLeader().getName()));
+                        "COMMAND.PARTY.ARGUMENTS.ACCEPT.INVITE-EXPIRED",
+                        "%leader%",
+                        party.getLeader().getName());
 
             party.getInvites().remove(player);
         }

@@ -415,17 +415,17 @@ public abstract class Match extends BukkitRunnable
 
     public void addSpectator(Player player, Player target, boolean teleport, boolean message) {
         if (this.spectators.contains(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.MATCH.ALREADY-SPECTATING"));
+            Common.sendLang(player, "SPECTATE.MATCH.ALREADY-SPECTATING");
             return;
         }
 
         if (this.status.equals(MatchStatus.OVER) || this.players.isEmpty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.MATCH.MATCH-ENDED"));
+            Common.sendLang(player, "SPECTATE.MATCH.MATCH-ENDED");
             return;
         }
 
         if (!isAllowSpectators() && !player.hasPermission("zpp.bypass.spectate")) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.MATCH.CANT-SPECTATE"));
+            Common.sendLang(player, "SPECTATE.MATCH.CANT-SPECTATE");
             return;
         }
 

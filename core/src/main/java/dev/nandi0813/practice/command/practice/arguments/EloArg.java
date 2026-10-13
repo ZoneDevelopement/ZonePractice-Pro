@@ -34,27 +34,25 @@ public final class EloArg {
             }
 
             if (!player.hasPermission("zpp.practice.elo.default")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OFFLINE")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OFFLINE", "%target%", args[2]);
                 return;
             }
 
             if (player != target.getPlayer().getPlayer()
                     && target.getPlayer().isOp()
                     && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-ELO-CHANGE")) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OP")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OP",
+                        "%target%",
+                        target.getPlayer().getName());
                 return;
             }
 
@@ -62,29 +60,31 @@ public final class EloArg {
             if (!args[3].equalsIgnoreCase("*")) {
                 NormalLadder ladder = LadderManager.getInstance().getLadder(args[3]);
                 if (ladder == null) {
-                    Common.sendMMMessage(
-                            player,
-                            LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.LADDER-NOT-EXISTS")
-                                    .replace("%ladder%", args[3]));
+                    Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.ELO.LADDER-NOT-EXISTS", "%ladder%", args[3]);
                     return;
                 }
 
                 setElo(target, ladder, defaultElo);
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-RESET")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace("%ladder%", ladder.getDisplayName())
-                                .replace("%defaultElo%", String.valueOf(defaultElo)));
+                        "COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-RESET",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%ladder%",
+                        ladder.getDisplayName(),
+                        "%defaultElo%",
+                        String.valueOf(defaultElo));
             } else {
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
                     if (ladder.isRanked()) setElo(target, ladder, defaultElo);
 
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.ALL-LADDER-ELO-RESET")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace("%defaultElo%", String.valueOf(defaultElo)));
+                        "COMMAND.PRACTICE.ARGUMENTS.ELO.ALL-LADDER-ELO-RESET",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%defaultElo%",
+                        String.valueOf(defaultElo));
             }
         } else if (args[1].equalsIgnoreCase("set")) {
             if (args.length != 5) {
@@ -93,27 +93,25 @@ public final class EloArg {
             }
 
             if (!player.hasPermission("zpp.practice.elo.specific")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OFFLINE")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OFFLINE", "%target%", args[2]);
                 return;
             }
 
             if (player != target.getPlayer().getPlayer()
                     && target.getPlayer().isOp()
                     && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-ELO-CHANGE")) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OP")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.ELO.TARGET-OP",
+                        "%target%",
+                        target.getPlayer().getName());
                 return;
             }
 
@@ -121,43 +119,43 @@ public final class EloArg {
             try {
                 newElo = Integer.parseInt(args[4]);
             } catch (NumberFormatException exception) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.ELO.INVALID-NUMBER");
                 return;
             }
 
             if (newElo < 0) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.ELO.INVALID-NUMBER");
                 return;
             }
 
             if (!args[3].equalsIgnoreCase("*")) {
                 NormalLadder ladder = LadderManager.getInstance().getLadder(args[3]);
                 if (ladder == null) {
-                    Common.sendMMMessage(
-                            player,
-                            LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.LADDER-NOT-EXISTS")
-                                    .replace("%ladder%", args[3]));
+                    Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.ELO.LADDER-NOT-EXISTS", "%ladder%", args[3]);
                     return;
                 }
 
                 setElo(target, ladder, newElo);
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-SET")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace("%ladder%", ladder.getDisplayName())
-                                .replace("%newElo%", String.valueOf(newElo)));
+                        "COMMAND.PRACTICE.ARGUMENTS.ELO.SPECIFIC-LADDER-ELO-SET",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%ladder%",
+                        ladder.getDisplayName(),
+                        "%newElo%",
+                        String.valueOf(newElo));
             } else {
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
                     if (ladder.isRanked()) setElo(target, ladder, newElo);
 
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.ELO.ALL-LADDER-ELO-SET")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace("%newElo%", String.valueOf(newElo)));
+                        "COMMAND.PRACTICE.ARGUMENTS.ELO.ALL-LADDER-ELO-SET",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%newElo%",
+                        String.valueOf(newElo));
             }
         } else {
             sendHelp(player, label);

@@ -6,7 +6,6 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.util.*;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -222,11 +221,8 @@ public class FFAListener implements Listener {
         double health = NumberUtil.roundDouble((target.getHealth() - finalDamage) / 2);
         if (health <= 0) return;
 
-        Common.sendMMMessage(
-                shooter,
-                LanguageManager.getString("FFA.GAME.ARROW-HIT-PLAYER")
-                        .replace("%player%", target.getName())
-                        .replace("%health%", String.valueOf(health)));
+        Common.sendLang(
+                shooter, "FFA.GAME.ARROW-HIT-PLAYER", "%player%", target.getName(), "%health%", String.valueOf(health));
     }
 
     private static final boolean ALLOW_DESTROYABLE_BLOCK = ConfigManager.getBoolean("FFA.ALLOW-DESTROYABLE-BLOCK");
@@ -254,7 +250,7 @@ public class FFAListener implements Listener {
         // For natural arena blocks or destroyable blocks, check build limits
         if (ffa.getArena().isBuildMax()
                 && e.getBlock().getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(ffa.getArena())) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OVER-LIMIT"));
+            Common.sendLang(player, "FFA.GAME.CANT-BUILD-OVER-LIMIT");
             e.setCancelled(true);
             return;
         }
@@ -300,13 +296,13 @@ public class FFAListener implements Listener {
         FFAArena arena = ffa.getArena();
 
         if (!arena.getCuboid().contains(block.getLocation())) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OUTSIDE-ARENA"));
+            Common.sendLang(player, "FFA.GAME.CANT-BUILD-OUTSIDE-ARENA");
             e.setCancelled(true);
             return;
         }
 
         if (arena.isBuildMax() && block.getLocation().getY() >= ListenerUtil.getCalculatedBuildLimit(arena)) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OVER-LIMIT"));
+            Common.sendLang(player, "FFA.GAME.CANT-BUILD-OVER-LIMIT");
             e.setCancelled(true);
             return;
         }
@@ -335,7 +331,7 @@ public class FFAListener implements Listener {
 
         Block block = e.getBlockClicked();
         if (!ffa.getArena().getCuboid().contains(block.getLocation())) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OUTSIDE-ARENA"));
+            Common.sendLang(player, "FFA.GAME.CANT-BUILD-OUTSIDE-ARENA");
             e.setCancelled(true);
             return;
         }
@@ -343,7 +339,7 @@ public class FFAListener implements Listener {
         if (ffa.getArena().isBuildMax()
                 && block.getRelative(e.getBlockFace()).getLocation().getY()
                         >= ListenerUtil.getCalculatedBuildLimit(ffa.getArena())) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-BUILD-OVER-LIMIT"));
+            Common.sendLang(player, "FFA.GAME.CANT-BUILD-OVER-LIMIT");
             e.setCancelled(true);
         }
         // Liquid source block captured for rollback at MONITOR priority by AbstractBuildListener.onBucketEmpty
@@ -371,7 +367,7 @@ public class FFAListener implements Listener {
 
         if (!ffa.isBuild()) {
             e.setCancelled(true);
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.GAME.CANT-CRAFT"));
+            Common.sendLang(player, "FFA.GAME.CANT-CRAFT");
         }
     }
 

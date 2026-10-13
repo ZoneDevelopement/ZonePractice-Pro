@@ -159,15 +159,13 @@ public class EventManager {
                     || (!starter.hasPermission(
                                     "zpp.event.host." + eventType.name().toLowerCase())
                             && !starter.hasPermission("zpp.event.host.all"))) {
-                Common.sendMMMessage(
-                        starter,
-                        LanguageManager.getString("EVENT.CANT-HOST-EVENT").replace("%event%", eventType.getName()));
+                Common.sendLang(starter, "EVENT.CANT-HOST-EVENT", "%event%", eventType.getName());
                 return;
             }
 
             Profile starterProfile = ProfileManager.getInstance().getProfile(starter);
             if (starterProfile == null || starterProfile.getEventStartLeft() <= 0) {
-                Common.sendMMMessage(starter, LanguageManager.getString("EVENT.CANT-HOST-EVENT-TODAY"));
+                Common.sendLang(starter, "EVENT.CANT-HOST-EVENT-TODAY");
                 return;
             }
         }
@@ -178,24 +176,20 @@ public class EventManager {
                         .getStatus()
                         .equals(dev.nandi0813.practice.manager.fight.event.enums.EventStatus.COLLECTING)) {
                     if (starter != null) {
-                        Common.sendMMMessage(
-                                starter, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.HOST.CANT-HOST-NOW"));
+                        Common.sendLang(starter, "COMMAND.EVENT.ARGUMENTS.HOST.CANT-HOST-NOW");
                     }
                     return;
                 }
             }
         } else if (!this.events.isEmpty() && !ConfigManager.getBoolean("EVENT.MULTIPLE")) {
             if (starter != null) {
-                Common.sendMMMessage(starter, LanguageManager.getString("EVENT.ONLY-ONE-EVENT"));
+                Common.sendLang(starter, "EVENT.ONLY-ONE-EVENT");
             }
             return;
         }
 
         if (this.isEventLive(eventType)) {
-            if (starter != null)
-                Common.sendMMMessage(
-                        starter,
-                        LanguageManager.getString("EVENT.CANT-START-EVENT").replace("%event%", eventType.getName()));
+            if (starter != null) Common.sendLang(starter, "EVENT.CANT-START-EVENT", "%event%", eventType.getName());
             else
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("EVENT.CANT-START-EVENT").replace("%event%", eventType.getName()));

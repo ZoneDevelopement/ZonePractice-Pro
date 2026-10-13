@@ -16,24 +16,18 @@ public final class InfoArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
+            Common.sendLang(player, "command.arena.no-permission");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.info.command-help")
-                            .replace("%label%", label));
+            Common.sendLang(player, "command.arena.arguments.info.command-help", "%label%", label);
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.info.not-exists")
-                            .replace("%arena%", args[1]));
+            Common.sendLang(player, "command.arena.arguments.info.not-exists", "%arena%", args[1]);
             return;
         }
 

@@ -22,7 +22,7 @@ public class DivisionsCommand implements CommandExecutor {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (!player.hasPermission("zpp.divisions.view")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.DIVISIONS.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.DIVISIONS.NO-PERMISSION");
             return false;
         }
 
@@ -31,7 +31,7 @@ public class DivisionsCommand implements CommandExecutor {
                 case MATCH:
                 case FFA:
                 case EVENT:
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.DIVISIONS.CANT-USE"));
+                    Common.sendLang(player, "COMMAND.DIVISIONS.CANT-USE");
                     return false;
             }
         }

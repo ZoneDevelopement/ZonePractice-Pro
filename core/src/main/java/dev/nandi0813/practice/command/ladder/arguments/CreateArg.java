@@ -16,23 +16,18 @@ public final class CreateArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.CREATE.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.CREATE.COMMAND-HELP", "%label%", label);
             return;
         }
 
         if (MAX_LADDERS > 0 && LadderManager.getInstance().getLadders().size() >= MAX_LADDERS) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.CREATE.REACHED-MAX")
-                            .replace("%max%", String.valueOf(MAX_LADDERS)));
+            Common.sendLang(
+                    player, "COMMAND.LADDER.ARGUMENTS.CREATE.REACHED-MAX", "%max%", String.valueOf(MAX_LADDERS));
             return;
         }
 

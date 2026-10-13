@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.singlecommands;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -19,24 +18,24 @@ public class CopyKitCommand implements CommandExecutor {
         }
 
         if (!player.hasPermission("zpp.playerkit.copy")) {
-            Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.NO-PERMISSION"));
+            Common.sendLang(player, "CUSTOM-PLAYER-KIT.NO-PERMISSION");
             return false;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile.getGroup() == null || profile.getGroup().getCustomKitLimit() <= 0) {
-            Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.COPYKIT.NO-CUSTOM-KIT"));
+            Common.sendLang(player, "CUSTOM-PLAYER-KIT.COPYKIT.NO-CUSTOM-KIT");
             return false;
         }
 
         if (args.length != 1) {
-            Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.COPYKIT.HELP"));
+            Common.sendLang(player, "CUSTOM-PLAYER-KIT.COPYKIT.HELP");
             return false;
         }
 
         String code = args[0];
         if (!PlayerKitManager.getInstance().getCopy().containsKey(code)) {
-            Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.COPYKIT.NO-CODE"));
+            Common.sendLang(player, "CUSTOM-PLAYER-KIT.COPYKIT.NO-CODE");
             return false;
         }
 

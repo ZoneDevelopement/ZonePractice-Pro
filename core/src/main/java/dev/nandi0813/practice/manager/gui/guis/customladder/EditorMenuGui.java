@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.customladder;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -66,7 +65,7 @@ public class EditorMenuGui extends GUI {
                 break;
             case 15:
                 if (profile.getGroup() == null || profile.getGroup().getCustomKitLimit() == 0) {
-                    Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.NO-CUSTOM-KIT"));
+                    Common.sendLang(player, "CUSTOM-PLAYER-KIT.NO-CUSTOM-KIT");
                     return;
                 }
 

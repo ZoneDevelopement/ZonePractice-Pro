@@ -17,41 +17,30 @@ public final class StopArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.ladder.stop")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Ladder ladder = LadderManager.getInstance().getLadder(args[1]);
         if (ladder == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.NOT-EXISTS")
-                            .replace("%ladder%", args[1]));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.STOP.NOT-EXISTS", "%ladder%", args[1]);
             return;
         }
 
         if (!ladder.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.LADDER-DISABLED")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(
+                    player, "COMMAND.LADDER.ARGUMENTS.STOP.LADDER-DISABLED", "%ladder%", ladder.getDisplayName());
             return;
         }
 
         List<Match> matches = MatchManager.getInstance().getLiveMatchesByLadder(ladder);
         if (matches.isEmpty()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.NO-MATCHES")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.STOP.NO-MATCHES", "%ladder%", ladder.getDisplayName());
             return;
         }
 
@@ -62,10 +51,7 @@ public final class StopArg {
                     true);
             match.endMatch();
         }
-        Common.sendMMMessage(
-                player,
-                LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.STOP.PLAYER-ENDED")
-                        .replace("%ladder%", ladder.getDisplayName()));
+        Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.STOP.PLAYER-ENDED", "%ladder%", ladder.getDisplayName());
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

@@ -33,31 +33,28 @@ public class StatisticsCommand implements CommandExecutor, TabCompleter {
                 case MATCH:
                 case FFA:
                 case EVENT:
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STATISTICS.CANT-USE"));
+                    Common.sendLang(player, "COMMAND.STATISTICS.CANT-USE");
                     return false;
             }
         }
 
         if (args.length == 0) {
             if (!player.hasPermission("zpp.statistics")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STATISTICS.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.STATISTICS.NO-PERMISSION");
                 return false;
             }
 
             new LbSelectorGui(player, profile).open(player);
         } else if (args.length == 1) {
             if (!player.hasPermission("zpp.statistics.other")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STATISTICS.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.STATISTICS.NO-PERMISSION");
                 return false;
             }
 
             Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[0]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.STATISTICS.TARGET-NOT-EXISTS")
-                                .replace("%target%", args[0]));
+                Common.sendLang(player, "COMMAND.STATISTICS.TARGET-NOT-EXISTS", "%target%", args[0]);
                 return false;
             }
 

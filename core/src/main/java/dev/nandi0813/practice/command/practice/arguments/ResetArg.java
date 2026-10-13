@@ -20,35 +20,30 @@ public final class ResetArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.practice.reset")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Profile target = ProfileManager.getInstance()
                 .getProfile(ServerManager.getInstance().resolvePlayer(args[1]));
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OFFLINE")
-                            .replace("%target%", args[1]));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
         if (player != target.getPlayer()
                 && target.getPlayer().isOp()
                 && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-FULL-RESET")) {
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OP")
-                            .replace("%target%", target.getPlayer().getName()));
+                    "COMMAND.PRACTICE.ARGUMENTS.RESET.TARGET-OP",
+                    "%target%",
+                    target.getPlayer().getName());
             return;
         }
 
@@ -63,10 +58,11 @@ public final class ResetArg {
         }
         target.getStats().setExperience(0);
 
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER")
-                        .replace("%target%", target.getPlayer().getName()));
+                "COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER",
+                "%target%",
+                target.getPlayer().getName());
     }
 
     public static void run(String label, String[] args) {

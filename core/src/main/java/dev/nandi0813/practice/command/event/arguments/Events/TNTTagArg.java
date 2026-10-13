@@ -17,7 +17,7 @@ public final class TNTTagArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.EVENT.NO-PERMISSION");
             return;
         }
 
@@ -26,21 +26,17 @@ public final class TNTTagArg {
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.TNTTAG)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-LIVE");
             return;
         }
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!tntTagData.isEnabled()) EventUtil.changeStatus(tntTagData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-ENABLED");
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (tntTagData.isEnabled()) EventUtil.changeStatus(tntTagData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.TNTTAG.EVENT-ALREADY-DISABLED");
         } else sendHelpMSG(player, label);
     }
 

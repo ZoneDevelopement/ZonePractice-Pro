@@ -17,7 +17,7 @@ public final class LobbyArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.practice.lobby")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
             return;
         }
 
@@ -26,10 +26,7 @@ public final class LobbyArg {
                 Location lobbyLocation = ServerManager.getLobby();
                 player.teleport(lobbyLocation);
             } else {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-NOT-SET")
-                                .replace("%label%", label));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-NOT-SET", "%label%", label);
             }
         } else if (args.length == 2 && args[1].equalsIgnoreCase("set")) {
             Location lobbyLocation = player.getLocation();
@@ -38,10 +35,9 @@ public final class LobbyArg {
                     && !lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasCopyWorld())) {
                 ServerManager.getInstance().setLobby(player, lobbyLocation);
 
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-SET"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-SET");
             } else {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.LOBBY.NO-ARENAS-WORLD"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.LOBBY.NO-ARENAS-WORLD");
             }
         } else if (args.length == 2 && args[1].equalsIgnoreCase("load")) {
             InventoryManager.getInstance().setLobbyInventory(player, ServerManager.getLobby() != null);

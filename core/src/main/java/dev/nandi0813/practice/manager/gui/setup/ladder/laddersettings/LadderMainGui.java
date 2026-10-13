@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -145,7 +144,7 @@ public class LadderMainGui extends GUI {
                 break;
             case 35:
                 if (ladder.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-DELETE-ENABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-DELETE-ENABLED");
                     return;
                 }
 

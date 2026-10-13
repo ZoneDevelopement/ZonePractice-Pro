@@ -20,25 +20,21 @@ public final class UnrankedArg {
     public static void run(Player player, String label, String[] args) {
         if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
             if (!player.hasPermission("zpp.practice.unranked.default")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OFFLINE")
-                                .replace("%target%", args[2]));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OFFLINE", "%target%", args[2]);
                 return;
             }
 
             if (player != target.getPlayer()
                     && target.getPlayer().isOp()
                     && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-UNRANKED-CHANGE")) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OP"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OP");
                 return;
             }
 
@@ -46,53 +42,56 @@ public final class UnrankedArg {
             if (group != null) {
                 target.setUnrankedLeft(group.getUnrankedLimit());
 
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.RESET-DAILY-LIMIT")
-                                .replace("%target%", target.getPlayer().getName())
-                                .replace("%dailyUnrankedLimit%", String.valueOf(group.getUnrankedLimit())));
+                        "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.RESET-DAILY-LIMIT",
+                        "%target%",
+                        target.getPlayer().getName(),
+                        "%dailyUnrankedLimit%",
+                        String.valueOf(group.getUnrankedLimit()));
             } else
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.NO-GROUP")
-                                .replace("%target%", target.getPlayer().getName()));
+                        "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.NO-GROUP",
+                        "%target%",
+                        target.getPlayer().getName());
         } else if (args.length == 4 && args[1].equalsIgnoreCase("add")) {
             if (!player.hasPermission("zpp.practice.unranked.add")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return;
             }
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
             if (target == null) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OFFLINE"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OFFLINE");
                 return;
             }
 
             if (player != target.getPlayer()
                     && target.getPlayer().isOp()
                     && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-UNRANKED-CHANGE")) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OP"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.TARGET-OP");
                 return;
             }
 
             final int extraUnranked = Integer.parseInt(args[3]);
             if (extraUnranked <= 0) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.INVALID-NUMBER"));
+                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.INVALID-NUMBER");
                 return;
             }
 
             target.setUnrankedLeft(target.getUnrankedLeft() + extraUnranked);
 
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.ADD-EXTRA-UNRANKED")
-                            .replace("%extraUnranked%", String.valueOf(extraUnranked))
-                            .replace("%target%", target.getPlayer().getName())
-                            .replace("%newUnranked%", String.valueOf(target.getUnrankedLeft())));
+                    "COMMAND.PRACTICE.ARGUMENTS.UNRANKED.ADD-EXTRA-UNRANKED",
+                    "%extraUnranked%",
+                    String.valueOf(extraUnranked),
+                    "%target%",
+                    target.getPlayer().getName(),
+                    "%newUnranked%",
+                    String.valueOf(target.getUnrankedLeft()));
         } else {
             if (player.hasPermission("zpp.practice.unranked.default")
                     || player.hasPermission("zpp.practice.unranked.add")) {

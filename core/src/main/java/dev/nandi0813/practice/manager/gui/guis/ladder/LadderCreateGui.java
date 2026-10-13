@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.ladder;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -112,9 +111,7 @@ public class LadderCreateGui extends GUI {
             GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
             GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("LADDER.CREATE.LADDER-CREATED").replace("%ladder%", ladderName));
+            Common.sendLang(player, "LADDER.CREATE.LADDER-CREATED", "%ladder%", ladderName);
 
             Bukkit.getScheduler()
                     .runTaskLater(

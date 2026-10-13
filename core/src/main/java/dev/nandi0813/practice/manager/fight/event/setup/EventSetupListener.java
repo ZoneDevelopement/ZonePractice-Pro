@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.fight.event.setup;
 import dev.nandi0813.api.Event.Event.EventEndEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -279,7 +278,7 @@ public class EventSetupListener implements Listener {
 
     private void handleCornerSelection(Player player, EventData eventData, Action action, PlayerInteractEvent event) {
         if (eventData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED");
             return;
         }
 
@@ -291,23 +290,25 @@ public class EventSetupListener implements Listener {
 
         Location cornerLocation = targetBlock.getLocation();
         if (!cornerLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.ARENAS-WORLD"));
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.ARENAS-WORLD");
             return;
         }
 
         int cornerId = (action == Action.LEFT_CLICK_BLOCK) ? 1 : 2;
         if (cornerId == 1) {
             eventData.setCuboidLoc1(cornerLocation);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.SETUP.EVENT.SET-FIRST-CORNER")
-                            .replace("%event%", eventData.getType().getName()));
+                    "COMMAND.SETUP.EVENT.SET-FIRST-CORNER",
+                    "%event%",
+                    eventData.getType().getName());
         } else {
             eventData.setCuboidLoc2(cornerLocation);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.SETUP.EVENT.SET-SECOND-CORNER")
-                            .replace("%event%", eventData.getType().getName()));
+                    "COMMAND.SETUP.EVENT.SET-SECOND-CORNER",
+                    "%event%",
+                    eventData.getType().getName());
         }
 
         updateGui(eventData);
@@ -316,7 +317,7 @@ public class EventSetupListener implements Listener {
 
     private void handleSpawnPoints(Player player, EventData eventData, Action action, PlayerInteractEvent event) {
         if (eventData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED");
             return;
         }
 

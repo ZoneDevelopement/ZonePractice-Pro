@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.party;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.party.Party;
@@ -144,33 +143,35 @@ public class PublicPartiesGui extends GUI {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (!player.hasPermission("zpp.party.joinpublic")) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+            Common.sendLang(player, "PARTY.NO-PERMISSION");
             return false;
         }
 
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.CANT-JOIN-NOW"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.CANT-JOIN-NOW");
             return false;
         }
 
         if (PartyManager.getInstance().getParty(player) != null) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.ALREADY-PARTY"));
+            Common.sendLang(player, "PARTY.ALREADY-PARTY");
             return false;
         }
 
         if (!party.isPublicParty()) {
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.NO-INVITE")
-                            .replace("%leader%", party.getLeader().getName()));
+                    "COMMAND.PARTY.ARGUMENTS.ACCEPT.NO-INVITE",
+                    "%leader%",
+                    party.getLeader().getName());
             return false;
         }
 
         if (party.getMembers().size() >= party.getMaxPlayerLimit()) {
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-FULL")
-                            .replace("%leader%", party.getLeader().getName()));
+                    "COMMAND.PARTY.ARGUMENTS.ACCEPT.PARTY-FULL",
+                    "%leader%",
+                    party.getLeader().getName());
             return false;
         }
 

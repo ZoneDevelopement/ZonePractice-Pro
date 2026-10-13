@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -139,19 +138,15 @@ public class CustomLadderSelectorGui extends GUI {
             NormalLadder ladder = ladderSlots.get(page).get(slot);
 
             if (!ladder.isEnabled() || !ladder.isEditable()) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("LADDER.KIT-EDITOR.LADDER-SELECTOR.NOT-AVAILABLE")
-                                .replace("%ladder%", ladder.getDisplayName()));
+                Common.sendLang(
+                        player, "LADDER.KIT-EDITOR.LADDER-SELECTOR.NOT-AVAILABLE", "%ladder%", ladder.getDisplayName());
                 update();
                 return;
             }
 
             if (ladder.isFrozen()) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("LADDER.KIT-EDITOR.LADDER-SELECTOR.LADDER-FROZEN")
-                                .replace("%ladder%", ladder.getDisplayName()));
+                Common.sendLang(
+                        player, "LADDER.KIT-EDITOR.LADDER-SELECTOR.LADDER-FROZEN", "%ladder%", ladder.getDisplayName());
                 return;
             }
 

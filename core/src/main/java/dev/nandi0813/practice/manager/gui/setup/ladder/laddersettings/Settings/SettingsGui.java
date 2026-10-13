@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -100,7 +99,8 @@ public class SettingsGui extends GUI {
         String backKey = category == null ? "GO-BACK" : "BACK-TO-SETTINGS";
         inventory.setItem(
                 guiSlot.getBackSlot(),
-                GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS." + backKey).get());
+                GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS." + backKey)
+                        .get());
 
         addItems();
         settingItems.removeIf(settingItem -> !visibleSettings.contains(settingItem.getSettingType()));
@@ -179,7 +179,7 @@ public class SettingsGui extends GUI {
         }
 
         if (ladder.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
             return;
         }
 
@@ -187,8 +187,8 @@ public class SettingsGui extends GUI {
     }
 
     private GUIItem getCategoryIcon(SettingCategory settingCategory) {
-        GUIItem guiItem = GUIFile.getGuiItem(
-                "GUIS.SETUP.LADDER.SETTINGS.ICONS.CATEGORY." + settingCategory.getConfigKey());
+        GUIItem guiItem =
+                GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.CATEGORY." + settingCategory.getConfigKey());
         String entry = GUIFile.getString("GUIS.SETUP.LADDER.SETTINGS.CATEGORY-ENTRY");
 
         List<String> lore = new ArrayList<>();

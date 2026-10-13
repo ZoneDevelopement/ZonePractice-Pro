@@ -80,7 +80,7 @@ public class BedUtil {
                     bedStatus.replace(TeamEnum.TEAM1, false);
                     sendBedDestroyMessage(match, TeamEnum.TEAM1);
                 }
-            } else Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BREAK-OWN-BED"));
+            } else Common.sendLang(player, "MATCH.CANT-BREAK-OWN-BED");
         } else if (match.getArena().getBedLoc2().getLocation().equals(bedLoc)
                 || match.getArena()
                         .getBedLoc2()
@@ -98,7 +98,7 @@ public class BedUtil {
                     bedStatus.replace(TeamEnum.TEAM2, false);
                     sendBedDestroyMessage(match, TeamEnum.TEAM2);
                 }
-            } else Common.sendMMMessage(player, LanguageManager.getString("MATCH.CANT-BREAK-OWN-BED"));
+            } else Common.sendLang(player, "MATCH.CANT-BREAK-OWN-BED");
         }
 
         if (destroy) {

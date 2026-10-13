@@ -29,7 +29,7 @@ public final class HologramArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
             return;
         }
 
@@ -39,37 +39,31 @@ public final class HologramArg {
             case FFA:
             case EVENT:
             case SPECTATE:
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.CANT-USE"));
+                Common.sendLang(player, "COMMAND.HOLOGRAM.CANT-USE");
                 return;
         }
 
         if (ServerManager.getLobby() == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("SET-SERVER-LOBBY"));
+            Common.sendLang(player, "SET-SERVER-LOBBY");
             return;
         }
 
         if (!ServerManager.getInstance().getInWorld().containsKey(player)
                 || !ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.LOBBY)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.ONLY-IN-LOBBY"));
+            Common.sendLang(player, "COMMAND.HOLOGRAM.ONLY-IN-LOBBY");
             return;
         }
 
         if (args.length >= 2 && args[1].equalsIgnoreCase("teleport")) {
             if (args.length != 3) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.COMMAND-HELP")
-                                .replace("%label%", label + " hologram"));
+                Common.sendLang(player, "COMMAND.HOLOGRAM.TELEPORT.COMMAND-HELP", "%label%", label + " hologram");
                 return;
             }
 
             Hologram hologram =
                     HologramManager.getInstance().findHologram(args[2]).orElse(null);
             if (hologram == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.HOLOGRAM-NOT-EXISTS")
-                                .replace("%hologram%", args[2]));
+                Common.sendLang(player, "COMMAND.HOLOGRAM.TELEPORT.HOLOGRAM-NOT-EXISTS", "%hologram%", args[2]);
                 return;
             }
 
@@ -85,10 +79,7 @@ public final class HologramArg {
             }
 
             GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.HOLOGRAM.TELEPORT.TELEPORTED")
-                            .replace("%hologram%", hologram.getName()));
+            Common.sendLang(player, "COMMAND.HOLOGRAM.TELEPORT.TELEPORTED", "%hologram%", hologram.getName());
             return;
         }
 
@@ -111,23 +102,23 @@ public final class HologramArg {
                 hologramType = HologramType.LADDER_DYNAMIC;
                 break;
             default:
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.INVALID-TYPE"));
+                Common.sendLang(player, "COMMAND.HOLOGRAM.INVALID-TYPE");
                 return;
         }
 
         if (HologramManager.getInstance().getHolograms().size() >= 18) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.REACHED-MAX"));
+            Common.sendLang(player, "COMMAND.HOLOGRAM.REACHED-MAX");
             return;
         }
 
         String name = args[2];
         if (HologramManager.getInstance().getHologram(name) != null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.HOLO-EXISTS"));
+            Common.sendLang(player, "COMMAND.HOLOGRAM.HOLO-EXISTS");
             return;
         }
 
         if (name.length() > 9) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.HOLOGRAM.CREATE-ERROR"));
+            Common.sendLang(player, "COMMAND.HOLOGRAM.CREATE-ERROR");
             return;
         }
 
@@ -149,9 +140,7 @@ public final class HologramArg {
                                 .open(player),
                         3L);
 
-        Common.sendMMMessage(
-                player,
-                LanguageManager.getString("COMMAND.HOLOGRAM.CREATE-SUCCESS").replace("%hologram%", hologram.getName()));
+        Common.sendLang(player, "COMMAND.HOLOGRAM.CREATE-SUCCESS", "%hologram%", hologram.getName());
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

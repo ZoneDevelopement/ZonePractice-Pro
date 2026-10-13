@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.event.eventsettings;
 
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.manager.fight.event.setup.EventWandSetupManager;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
@@ -105,14 +104,12 @@ public class EventMainGui extends GUI {
                 case 10:
                     if (click.isLeftClick()) {
                         if (eventData.isEnabled()) {
-                            Common.sendMMMessage(
-                                    player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+                            Common.sendLang(player, "COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED");
                             return;
                         }
                         ItemStack cursorItem = player.getItemOnCursor();
                         if (cursorItem == null || cursorItem.getType().equals(Material.AIR)) {
-                            Common.sendMMMessage(
-                                    player, LanguageManager.getString("COMMAND.SETUP.EVENT.NO-ITEM-ON-CURSOR"));
+                            Common.sendLang(player, "COMMAND.SETUP.EVENT.NO-ITEM-ON-CURSOR");
                             return;
                         }
 
@@ -131,7 +128,7 @@ public class EventMainGui extends GUI {
                     } else if (click.isRightClick()) {
                         Location location = eventData.getAvailableLocation();
                         if (location == null) {
-                            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.NO-LOCATION"));
+                            Common.sendLang(player, "COMMAND.SETUP.EVENT.NO-LOCATION");
                             return;
                         }
 
@@ -153,8 +150,7 @@ public class EventMainGui extends GUI {
                     break;
                 case 16:
                     if (eventData.isEnabled()) {
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+                        Common.sendLang(player, "COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED");
                         return;
                     }
 

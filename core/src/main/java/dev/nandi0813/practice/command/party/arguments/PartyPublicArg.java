@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.party.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.party.PartyManager;
@@ -13,12 +12,12 @@ public final class PartyPublicArg {
 
     public static void PublicCommand(Player player) {
         if (!player.hasPermission("zpp.party.view")) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-PERMISSION"));
+            Common.sendLang(player, "PARTY.NO-PERMISSION");
             return;
         }
 
         if (!PartyManager.getInstance().hasJoinablePublicParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-JOINABLE-PARTY"));
+            Common.sendLang(player, "PARTY.NO-JOINABLE-PARTY");
             return;
         }
 

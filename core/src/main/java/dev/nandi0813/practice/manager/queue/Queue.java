@@ -143,13 +143,13 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         String ladderDisplay = this.ladder != null ? this.ladder.getDisplayName() : "Unknown";
 
         // Send the player a message that they have started queueing
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("QUEUES.QUEUE-START")
-                        .replace(
-                                "%weightClass%",
-                                (ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName()))
-                        .replace("%ladder%", ladderDisplay));
+                "QUEUES.QUEUE-START",
+                "%weightClass%",
+                (ranked ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName()),
+                "%ladder%",
+                ladderDisplay);
 
         // Start the queue based on the queue type
         if (this.ranked) startRankedQueue();
@@ -308,10 +308,7 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
             }
 
             this.removeLadder(normalLadder);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.LADDER-FROZEN")
-                            .replace("%ladder%", normalLadder.getDisplayName()));
+            Common.sendLang(player, "QUEUES.LADDER-FROZEN", "%ladder%", normalLadder.getDisplayName());
         }
 
         if (queuedLadders.isEmpty()) {

@@ -32,7 +32,7 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!player.hasPermission("zpp.spectate")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.NO-SPECTATE"));
+            Common.sendLang(player, "COMMAND.SPECTATE.NO-SPECTATE");
             return false;
         }
 
@@ -41,27 +41,23 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
                         && !profile.getStatus().equals(ProfileStatus.SPECTATE))
                 || profile.isParty()
                 || profile.isStaffMode()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.CANT-SPECTATE"));
+            Common.sendLang(player, "COMMAND.SPECTATE.CANT-SPECTATE");
             return false;
         }
 
         if (args.length != 1) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.SPECTATE.COMMAND-HELP").replace("%label%", label));
+            Common.sendLang(player, "COMMAND.SPECTATE.COMMAND-HELP", "%label%", label);
             return false;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.SPECTATE.TARGET-OFFLINE").replace("%target%", args[0]));
+            Common.sendLang(player, "COMMAND.SPECTATE.TARGET-OFFLINE", "%target%", args[0]);
             return false;
         }
 
         if (target == player) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.CANT-SPECTATE2"));
+            Common.sendLang(player, "COMMAND.SPECTATE.CANT-SPECTATE2");
             return false;
         }
 
@@ -78,7 +74,7 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
             FFA ffa = FFAManager.getInstance().getFFAByPlayer(target);
 
             if (ffa != null) ffa.addSpectator(player, target, true, true);
-        } else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SPECTATE.PLAYER-INACTIVE"));
+        } else Common.sendLang(player, "COMMAND.SPECTATE.PLAYER-INACTIVE");
 
         return true;
     }

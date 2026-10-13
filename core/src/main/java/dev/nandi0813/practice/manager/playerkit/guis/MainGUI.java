@@ -156,7 +156,7 @@ public class MainGUI extends GUI {
                     break;
                 case 7:
                     if (!player.hasPermission("zpp.playerkit.share")) {
-                        Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.NO-PERMISSION"));
+                        Common.sendLang(player, "CUSTOM-PLAYER-KIT.NO-PERMISSION");
                         return;
                     }
 

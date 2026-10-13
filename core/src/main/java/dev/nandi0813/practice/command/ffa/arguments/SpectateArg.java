@@ -2,7 +2,6 @@ package dev.nandi0813.practice.command.ffa.arguments;
 
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -19,31 +18,26 @@ public final class SpectateArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("FFA.COMMAND.SPECTATE.HELP").replace("%label%", label));
+            Common.sendLang(player, "FFA.COMMAND.SPECTATE.HELP", "%label%", label);
             return;
         }
 
         FFAArena ffaArena = ArenaManager.getInstance().getFFAArena(args[1]);
         if (ffaArena == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.SPECTATE.ARENA-NOT-FOUND"));
+            Common.sendLang(player, "FFA.COMMAND.SPECTATE.ARENA-NOT-FOUND");
             return;
         }
 
         FFA ffa = ffaArena.getFfa();
         if (ffa == null || !ffa.isOpen()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("FFA.COMMAND.SPECTATE.ARENA-CLOSED")
-                            .replace("%arena%", ffaArena.getDisplayName()));
+            Common.sendLang(player, "FFA.COMMAND.SPECTATE.ARENA-CLOSED", "%arena%", ffaArena.getDisplayName());
             return;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)
                 && !profile.getStatus().equals(ProfileStatus.SPECTATE)) {
-            Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.SPECTATE.CANT-JOIN-FFA"));
+            Common.sendLang(player, "FFA.COMMAND.SPECTATE.CANT-JOIN-FFA");
             return;
         }
 

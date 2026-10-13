@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.singlecommands;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -26,7 +25,7 @@ public class UnrankedCommand implements CommandExecutor {
         boolean lobbyOrQueue = profile.getStatus().equals(ProfileStatus.LOBBY)
                 || profile.getStatus().equals(ProfileStatus.QUEUE);
         if (!lobbyOrQueue || profile.isStaffMode() || profile.isParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(player, "CANT-USE-COMMAND");
             return false;
         }
 
@@ -36,17 +35,14 @@ public class UnrankedCommand implements CommandExecutor {
         }
 
         if (!player.hasPermission("zpp.bypass.unranked.limit") && profile.getUnrankedLeft() <= 0) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.UNRANKED.NO-UNRANKED-LEFT"));
+            Common.sendLang(player, "COMMAND.QUEUES.UNRANKED.NO-UNRANKED-LEFT");
             return false;
         }
 
         if (args.length == 1) {
             NormalLadder ladder = LadderManager.getInstance().getLadder(args[0]);
             if (ladder == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.QUEUES.UNRANKED.LADDER-NOT-FOUND")
-                                .replace("%ladder%", args[0]));
+                Common.sendLang(player, "COMMAND.QUEUES.UNRANKED.LADDER-NOT-FOUND", "%ladder%", args[0]);
                 return false;
             }
 

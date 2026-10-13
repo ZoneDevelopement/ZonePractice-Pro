@@ -21,31 +21,24 @@ public final class ForceEndArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.staffmode.forceend")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.STAFF.NO-PERMISSION");
             return;
         }
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (!profile.isStaffMode()) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.ONLY-IN-STAFFMODE"));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.ONLY-IN-STAFFMODE");
             return;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.TARGET-OFFLINE")
-                            .replace("%target%", args[1]));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
@@ -55,15 +48,13 @@ public final class ForceEndArg {
             RoundEndRunnable roundEndRunnable = match.getCurrentRound().getRoundEndRunnable();
 
             if (roundEndRunnable != null && roundEndRunnable.isRunning() && roundEndRunnable.isEnded()) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.ENDED"));
+                Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.ENDED");
                 return;
             }
 
             for (Player matchPlayer : match.getPlayers()) {
                 if (player != matchPlayer && matchPlayer.hasPermission("zpp.bypass.forceend")) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.CANT-END"));
+                    Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.CANT-END");
                     return;
                 }
             }
@@ -73,31 +64,25 @@ public final class ForceEndArg {
                     LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.MATCH-END-MSG")
                             .replace("%player%", player.getName()),
                     false);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.PLAYER-END-MSG")
-                            .replace("%target%", target.getName()));
+            Common.sendLang(
+                    player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.MATCH.PLAYER-END-MSG", "%target%", target.getName());
         } else if (targetProfile.getStatus().equals(ProfileStatus.EVENT)) {
             Event event = EventManager.getInstance().getEventByPlayer(target);
 
             if (event.getEndRunnable() != null && event.getEndRunnable().isRunning()) {
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.ENDED"));
+                Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.ENDED");
                 return;
             }
 
             for (Player matchPlayer : event.getPlayers()) {
                 if (player != matchPlayer && matchPlayer.hasPermission("zpp.bypass.forceend")) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.CANT-END"));
+                    Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.CANT-END");
                     return;
                 }
             }
 
             event.forceEnd(player);
-        } else
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.PLAYER-INACTIVE"));
+        } else Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.PLAYER-INACTIVE");
     }
 
     public static void run(String label, String[] args) {

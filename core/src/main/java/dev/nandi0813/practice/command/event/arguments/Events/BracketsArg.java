@@ -18,13 +18,13 @@ public final class BracketsArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.EVENT.NO-PERMISSION");
             return;
         }
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.BRACKETS)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-LIVE");
             return;
         }
 
@@ -33,16 +33,12 @@ public final class BracketsArg {
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!bracketsData.isEnabled()) EventUtil.changeStatus(bracketsData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-ENABLED");
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (bracketsData.isEnabled()) EventUtil.changeStatus(bracketsData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.BRACKETS.EVENT-ALREADY-DISABLED");
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
@@ -53,7 +49,7 @@ public final class BracketsArg {
 
         // Checking if the arena is enabled, if it is, it will send a message to the player and return.
         if (bracketsData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.CANT-EDIT"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.BRACKETS.CANT-EDIT");
             return;
         }
 
@@ -62,7 +58,7 @@ public final class BracketsArg {
             KitData kitData = bracketsData.getKitData();
             kitData.setKitData(player, true);
 
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.BRACKETS.KIT-SET"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.BRACKETS.KIT-SET");
         } else {
             sendHelpMSG(player, label);
         }

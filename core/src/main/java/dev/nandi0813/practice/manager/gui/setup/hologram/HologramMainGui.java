@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup.hologram;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -114,8 +113,7 @@ public class HologramMainGui extends GUI {
                     if (ladderGUI != null) {
                         ladderGUI.update();
                     }
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED"));
+                } else Common.sendLang(player, "COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED");
                 break;
             case 12:
                 if (hologram.getHologramType() != null
@@ -135,16 +133,14 @@ public class HologramMainGui extends GUI {
 
                     update();
                     GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
-                } else
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED"));
+                } else Common.sendLang(player, "COMMAND.SETUP.HOLOGRAM.CANT-EDIT-ENABLED");
                 break;
             case 16:
                 if (hologram.isEnabled()) {
                     hologram.setEnabled(false);
                 } else {
                     if (!hologram.isReadyToEnable()) {
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.NO-REQUIREMENTS"));
+                        Common.sendLang(player, "COMMAND.SETUP.HOLOGRAM.NO-REQUIREMENTS");
                         break;
                     } else {
                         hologram.setEnabled(true);
@@ -214,10 +210,7 @@ public class HologramMainGui extends GUI {
             update();
             GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary).update();
 
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.SETUP.HOLOGRAM.HOLOGRAM-DELETED")
-                            .replace("%hologram%", hologram.getName()));
+            Common.sendLang(player, "COMMAND.SETUP.HOLOGRAM.HOLOGRAM-DELETED", "%hologram%", hologram.getName());
         }
     }
 }

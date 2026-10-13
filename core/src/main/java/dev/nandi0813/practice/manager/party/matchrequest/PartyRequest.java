@@ -117,7 +117,7 @@ public class PartyRequest {
 
     public void acceptRequest() {
         if (!sender.canStartMatch() || !target.canStartMatch()) {
-            Common.sendMMMessage(target.getLeader(), LanguageManager.getString("PARTY.CANT-START-MATCH"));
+            Common.sendLang(target.getLeader(), "PARTY.CANT-START-MATCH");
             return;
         }
 
@@ -128,7 +128,7 @@ public class PartyRequest {
             if (this.getArena().getAvailableArena() != null) {
                 arena = this.getArena();
             } else {
-                Common.sendMMMessage(sender.getLeader(), LanguageManager.getString("PARTY.ARENA-BUSY"));
+                Common.sendLang(sender.getLeader(), "PARTY.ARENA-BUSY");
                 arena = LadderUtil.getAvailableArena(ladder);
             }
         } else arena = LadderUtil.getAvailableArena(ladder);

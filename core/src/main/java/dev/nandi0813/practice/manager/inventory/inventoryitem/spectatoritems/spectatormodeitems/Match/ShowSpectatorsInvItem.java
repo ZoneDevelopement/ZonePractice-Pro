@@ -25,7 +25,7 @@ public class ShowSpectatorsInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         if (!player.hasPermission("zpp.spectate.vanish")) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.NO-PERMISSIONS"));
+            Common.sendLang(player, "SPECTATE.NO-PERMISSIONS");
             return;
         }
 

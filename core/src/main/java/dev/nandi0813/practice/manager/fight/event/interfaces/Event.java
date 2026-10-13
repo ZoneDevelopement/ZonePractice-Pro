@@ -158,17 +158,21 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             if (starter instanceof Player starterPlayer)
-                Common.sendMMMessage(
+                Common.sendLang(
                         online,
-                        LanguageManager.getString("EVENT.EVENT-QUEUE-STARTED-PLAYER")
-                                .replace("%player%", starterPlayer.getName())
-                                .replace("%event%", type.getName()));
+                        "EVENT.EVENT-QUEUE-STARTED-PLAYER",
+                        "%player%",
+                        starterPlayer.getName(),
+                        "%event%",
+                        type.getName());
             else
-                Common.sendMMMessage(
+                Common.sendLang(
                         online,
-                        LanguageManager.getString("EVENT.EVENT-QUEUE-STARTED-CONSOLE")
-                                .replace("%consoleName%", LanguageManager.getString("CONSOLE-NAME"))
-                                .replace("%event%", type.getName()));
+                        "EVENT.EVENT-QUEUE-STARTED-CONSOLE",
+                        "%consoleName%",
+                        LanguageManager.getString("CONSOLE-NAME"),
+                        "%event%",
+                        type.getName());
         }
 
         if (starter instanceof Player) {
@@ -233,8 +237,7 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
 
     public void forceEnd(final Player player) {
         if (player != null) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.PLAYER-END-MSG"));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.PLAYER-END-MSG");
             sendMessage(
                     LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.FORCE-END.EVENT.MATCH-END-MSG")
                             .replace("%player%", player.getName()),

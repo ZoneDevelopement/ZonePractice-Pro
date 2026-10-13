@@ -29,65 +29,53 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!player.hasPermission("zpp.duel")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.DUEL.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.DUEL.NO-PERMISSION");
             return false;
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (args.length != 1) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.duel.command-help").replace("%label%", label));
+            Common.sendLang(player, "command.duel.command-help", "%label%", label);
             return false;
         }
 
         if (!profile.getStatus().equals(ProfileStatus.LOBBY) || profile.isParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.duel.cant-duel"));
+            Common.sendLang(player, "command.duel.cant-duel");
             return false;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
         if (target == null || targetProfile == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.duel.player-offline").replace("%target%", args[0]));
+            Common.sendLang(player, "command.duel.player-offline", "%target%", args[0]);
             return false;
         }
 
         if (target.equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.duel.self-duel"));
+            Common.sendLang(player, "command.duel.self-duel");
             return false;
         }
 
         if (DuelManager.getInstance().isRequested(player, target) && !player.hasPermission("zpp.duel.infiniteinvite")) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.duel.already-invited").replace("%target%", target.getName()));
+            Common.sendLang(player, "command.duel.already-invited", "%target%", target.getName());
             return false;
         }
 
         if (targetProfile.isParty()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.duel.player-cant-duel").replace("%target%", target.getName()));
+            Common.sendLang(player, "command.duel.player-cant-duel", "%target%", target.getName());
             return false;
         }
 
         if (!targetProfile.getStatus().equals(ProfileStatus.LOBBY)
                 && !targetProfile.getStatus().equals(ProfileStatus.EDITOR)
                 && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.duel.player-cant-duel").replace("%target%", target.getName()));
+            Common.sendLang(player, "command.duel.player-cant-duel", "%target%", target.getName());
             return false;
         }
 
         if (!targetProfile.isDuelRequest()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.duel.player-not-receive").replace("%target%", target.getName()));
+            Common.sendLang(player, "command.duel.player-not-receive", "%target%", target.getName());
             return false;
         }
 

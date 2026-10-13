@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -145,9 +144,7 @@ public class LadderTypeGui extends GUI {
                             .get(GUIType.Arena_Ladders_Single)
                             .update();
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-                } else
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER-TYPE"));
+                } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER-TYPE");
             } else {
                 if (arena.isBuild() == ladderType.isBuild()) {
                     if (arena.isEnabled()) {
@@ -179,9 +176,7 @@ public class LadderTypeGui extends GUI {
                             .get(GUIType.Arena_Ladders_Single)
                             .update();
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-                } else
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-ASSIGN-BUILD-DIFF"));
+                } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-ASSIGN-BUILD-DIFF");
             }
         } else if (slot == customKitSlot) {
             if (arena.isAllowCustomKitOnMap()) {

@@ -180,12 +180,11 @@ public class ProfileSettingsGui extends GUI {
 
         if (e.getView().getTopInventory().getSize() > slot) {
             if (profile != this.profile) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("PROFILE.CANT-CHANGE-TARGET-SETTINGS")
-                                .replace(
-                                        "%target%",
-                                        this.getProfile().getPlayer().getName()));
+                        "PROFILE.CANT-CHANGE-TARGET-SETTINGS",
+                        "%target%",
+                        this.getProfile().getPlayer().getName());
                 return;
             }
 
@@ -218,7 +217,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case AUTO_QUEUE:
@@ -231,14 +230,13 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case SIDEBAR:
                     if (player.hasPermission("zpp.settings.scoreboard")) {
                         if (!SidebarManager.getInstance().isSidebarGloballyEnabled()) {
-                            Common.sendMMMessage(
-                                    player, LanguageManager.getString("PROFILE.SIDEBAR-GLOBALLY-DISABLED"));
+                            Common.sendLang(player, "PROFILE.SIDEBAR-GLOBALLY-DISABLED");
                             return;
                         }
 
@@ -254,7 +252,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case PARTY_INVITE:
@@ -267,7 +265,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case PRIVATE_MESSAGE:
@@ -281,8 +279,8 @@ public class ProfileSettingsGui extends GUI {
                                         player,
                                         CooldownObject.PLAYER_SETTINGS,
                                         ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                        } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.PRIVATE-MSG-OFF"));
+                        } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
+                    } else Common.sendLang(player, "PROFILE.PRIVATE-MSG-OFF");
 
                     break;
                 case HIDE_PLAYERS:
@@ -296,7 +294,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case ALLOW_SPECTATORS:
@@ -309,7 +307,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case WORLD_TIME:
@@ -324,7 +322,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
                 case FLYING:
@@ -345,7 +343,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
                     break;
                 case PREFIX_VISIBILITY:
                     if (player.hasPermission("zpp.settings.prefixvisibility")) {
@@ -360,7 +358,7 @@ public class ProfileSettingsGui extends GUI {
                                     player,
                                     CooldownObject.PLAYER_SETTINGS,
                                     ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
                     break;
             }
         }
@@ -368,7 +366,7 @@ public class ProfileSettingsGui extends GUI {
 
     private static void runCustomItem(Player player, CustomItem customItem) {
         if (!customItem.permission().isBlank() && !player.hasPermission(customItem.permission())) {
-            Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
+            Common.sendLang(player, "PROFILE.NO-PERMISSION");
             return;
         }
 

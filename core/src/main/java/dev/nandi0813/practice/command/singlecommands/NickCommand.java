@@ -82,19 +82,17 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!ConfigManager.getBoolean("PLAYER.LOBBY-NAMETAG.ENABLED")) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.NAMETAG.NAMETAG-DISABLED"));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.NAMETAG.NAMETAG-DISABLED");
             return false;
         }
 
         if (!player.hasPermission("zpp.nick.use")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
             return false;
         }
 
         if (args.length == 0) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.NICK.HELP").replace("%label%", label));
+            Common.sendLang(player, "COMMAND.NICK.HELP", "%label%", label);
             return false;
         }
 
@@ -103,20 +101,18 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                 Profile profile = ProfileManager.getInstance().getProfile(player);
                 profile.setNameTemplate(null);
                 InventoryUtil.setLobbyNametag(player, profile);
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.RESET-SELF"));
+                Common.sendLang(player, "COMMAND.NICK.RESET-SELF");
                 return true;
             }
 
             if (!player.hasPermission("zpp.nick.reset.others")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
                 return false;
             }
 
             Player target = Bukkit.getPlayer(args[1]);
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.NICK.TARGET-OFFLINE").replace("%target%", args[1]));
+                Common.sendLang(player, "COMMAND.NICK.TARGET-OFFLINE", "%target%", args[1]);
                 return false;
             }
 
@@ -124,13 +120,9 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             targetProfile.setNameTemplate(null);
             InventoryUtil.setLobbyNametag(target, targetProfile);
 
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.NICK.RESET-OTHER").replace("%target%", target.getName()));
+            Common.sendLang(player, "COMMAND.NICK.RESET-OTHER", "%target%", target.getName());
             if (!target.equals(player)) {
-                Common.sendMMMessage(
-                        target,
-                        LanguageManager.getString("COMMAND.NICK.RESETED-BY").replace("%player%", player.getName()));
+                Common.sendLang(target, "COMMAND.NICK.RESETED-BY", "%player%", player.getName());
             }
             return true;
         }
@@ -148,18 +140,17 @@ public class NickCommand implements CommandExecutor, TabCompleter {
 
         String nameTemplate = joinArgs(args, templateStartIndex).trim();
         if (nameTemplate.isEmpty()) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.NICK.HELP").replace("%label%", label));
+            Common.sendLang(player, "COMMAND.NICK.HELP", "%label%", label);
             return false;
         }
 
         if (!player.hasPermission(DIFFERENT_NAME_PERMISSION) && !isTemplateKeepingRealName(target, nameTemplate)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.DIFFERENT-NAME-NO-PERM"));
+            Common.sendLang(player, "COMMAND.NICK.DIFFERENT-NAME-NO-PERM");
             return false;
         }
 
         if (!isValidNickname(nameTemplate, target.getName())) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.NICK.INVALID-NAME"));
+            Common.sendLang(player, "COMMAND.NICK.INVALID-NAME");
             return false;
         }
 
@@ -167,19 +158,12 @@ public class NickCommand implements CommandExecutor, TabCompleter {
         String formattedNamePreview = renderNamePreview(target, nameTemplate);
 
         if (target.equals(player)) {
-            Common.sendMMMessage(
-                    player, LanguageManager.getString("COMMAND.NICK.SET-SELF").replace("%name%", formattedNamePreview));
+            Common.sendLang(player, "COMMAND.NICK.SET-SELF", "%name%", formattedNamePreview);
         } else {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.NICK.SET-OTHER")
-                            .replace("%target%", target.getName())
-                            .replace("%name%", formattedNamePreview));
-            Common.sendMMMessage(
-                    target,
-                    LanguageManager.getString("COMMAND.NICK.SET-BY")
-                            .replace("%player%", player.getName())
-                            .replace("%name%", formattedNamePreview));
+            Common.sendLang(
+                    player, "COMMAND.NICK.SET-OTHER", "%target%", target.getName(), "%name%", formattedNamePreview);
+            Common.sendLang(
+                    target, "COMMAND.NICK.SET-BY", "%player%", player.getName(), "%name%", formattedNamePreview);
         }
 
         return true;

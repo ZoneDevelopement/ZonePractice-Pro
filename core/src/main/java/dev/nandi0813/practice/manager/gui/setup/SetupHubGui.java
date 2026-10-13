@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -69,7 +68,7 @@ public class SetupHubGui extends GUI {
             case 15:
                 GUI hologramSummaryGUI = GUIManager.getInstance().searchGUI(GUIType.Hologram_Summary);
                 if (hologramSummaryGUI != null) hologramSummaryGUI.open(player);
-                else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.GUI-LOADING"));
+                else Common.sendLang(player, "COMMAND.SETUP.GUI-LOADING");
                 break;
             case 21:
                 GUIManager.getInstance().searchGUI(GUIType.Event_Summary).open(player);

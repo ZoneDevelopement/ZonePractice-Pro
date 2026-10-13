@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.event;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.manager.gui.GUI;
@@ -86,28 +85,30 @@ public class EventSetupManager implements Listener {
 
         e.setCancelled(true);
         if (eventData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED");
             return;
         }
 
         if (!player.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.ARENAS-WORLD"));
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.ARENAS-WORLD");
             return;
         }
 
         try {
             if (action.equals(Action.LEFT_CLICK_BLOCK)) {
                 eventData.setCuboidLoc1(block.getLocation());
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.SETUP.EVENT.SET-FIRST-CORNER")
-                                .replace("%event%", eventData.getType().getName()));
+                        "COMMAND.SETUP.EVENT.SET-FIRST-CORNER",
+                        "%event%",
+                        eventData.getType().getName());
             } else {
                 eventData.setCuboidLoc2(block.getLocation());
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.SETUP.EVENT.SET-SECOND-CORNER")
-                                .replace("%event%", eventData.getType().getName()));
+                        "COMMAND.SETUP.EVENT.SET-SECOND-CORNER",
+                        "%event%",
+                        eventData.getType().getName());
             }
         } catch (Exception exception) {
             Common.sendMMMessage(player, "<red>" + exception.getMessage());
