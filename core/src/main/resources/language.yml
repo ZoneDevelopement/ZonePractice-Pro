@@ -1756,7 +1756,7 @@ FFA:
       - "<gray><st>----------------------------------------"
       - "<dark_aqua><bold>FFA Commands"
       - ""
-      - " <yellow>» <white>/%label% join <gray>- <white>Join a FFA."
+      - " <yellow>» <white>/%label% join [arena] <gray>- <white>Join a FFA arena, or open the arena selector."
       - " <yellow>» <white>/%label% leave <gray>- <white>Leave a FFA."
       - " <yellow>» <white>/%label% kit <gray>- <white>Open FFA kit selector."
       - " <yellow>» <white>/%label% spectate <arena> <gray>- <white>Spectate FFA."

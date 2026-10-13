@@ -105,8 +105,12 @@ public class FFAArenaSelectorGui extends GUI {
             return;
         }
 
+        joinArena(player, arena);
+    }
+
+    public static void joinArena(Player player, FFAArena arena) {
         FFA ffa = arena.getFfa();
-        if (ffa == null || !ffa.isOpen()) {
+        if (!arena.isEnabled() || ffa == null || !ffa.isOpen()) {
             Common.sendLang(player, "FFA.COMMAND.JOIN.ARENA-CLOSED", "%arena%", arena.getDisplayName());
             player.closeInventory();
             return;

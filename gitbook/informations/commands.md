@@ -133,7 +133,7 @@ These are registered only when enabled in `config.yml`:
 
 | Subcommand | Description |
 | --- | --- |
-| `join` | Open FFA arena selector |
+| `join [arena]` | Join the given FFA arena (opens its kit selector if it has more than one kit); without an arena, open the FFA arena selector |
 | `leave` | Leave current FFA arena |
 | `kit` | Reapply FFA kit |
 | `spectate <arena>` | Spectate an FFA arena |
