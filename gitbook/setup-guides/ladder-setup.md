@@ -83,6 +83,19 @@ In ladder settings GUI:
 - Configure ranked/unranked behavior
 - Configure type-specific options (for example SkyWars loot, Boxing hit goal)
 
+### Settings menu layout
+
+The ladder Settings menu groups related options into sub-menus, and each group icon lists the settings it contains.
+
+| Group | What it contains |
+| --- | --- |
+| Cooldowns | Ender pearl, golden apple, wind charge, fireball and firework rocket cooldowns |
+| Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
+| Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod |
+| Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
+
+A group only appears when the ladder type has at least two of its settings; otherwise the setting is shown on the main Settings page, together with kit editing, drop inventory, weight class, Shrinking Border and type-specific options such as Boxing hits or SkyWars loot.
+
 ### Per-ladder configurable settings
 
 - **Hearts / Max Health** — custom health per ladder (`ladder max health`)
@@ -90,7 +103,7 @@ In ladder settings GUI:
 - **Ender pearl cooldown** — override the global cooldown per ladder
 - **Wind charge cooldown** — override per ladder
 - **Golden apple cooldown** — override per ladder
-- **Firework rocket cooldown** — override per ladder
+- **Firework rocket cooldown** — override per ladder (Settings → Cooldowns)
 - **Ranked/unranked** — enable or disable per weight class
 - **Build limit** — override default arena build limit
 - **Shrinking border** — Settings → Shrinking Border: toggle it and set start delay, shrink time, final size, damage and damage interval (see [Configuration Files](../informations/configuration-files.md#shrinking-border))

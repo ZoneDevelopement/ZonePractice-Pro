@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
@@ -15,7 +16,9 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -33,28 +36,58 @@ public class SettingsGui extends GUI {
     @Getter
     private final LadderType ladderType;
 
+    @Getter
+    private final @Nullable SettingCategory category;
+
     private final GuiSlot guiSlot;
 
     private final List<SettingItem> settingItems = new ArrayList<>();
 
+    private final List<SettingType> visibleSettings;
+    private final List<SettingCategory> visibleCategories;
+    private final Map<Integer, SettingCategory> categorySlots = new HashMap<>();
+
     public SettingsGui(@NotNull NormalLadder ladder) {
-        super(GUIType.Ladder_Settings);
+        this(ladder, null);
+    }
+
+    public SettingsGui(@NotNull NormalLadder ladder, @Nullable SettingCategory category) {
+        super(category == null ? GUIType.Ladder_Settings : category.getGuiType());
 
         this.ladder = ladder;
         this.ladderType = ladder.getType();
+        this.category = category;
+        this.visibleSettings = getVisibleSettings(ladderType, category);
+        this.visibleCategories = new ArrayList<>();
+        if (category == null) {
+            for (SettingCategory settingCategory : SettingCategory.values())
+                if (settingCategory.isShown(ladderType)) visibleCategories.add(settingCategory);
+        }
 
-        if (ladderType.getSettingTypes().size() <= 7) guiSlot = GuiSlot.SIZE_1;
-        else if (ladderType.getSettingTypes().size() <= 14) guiSlot = GuiSlot.SIZE_2;
-        else if (ladderType.getSettingTypes().size() <= 21) guiSlot = GuiSlot.SIZE_3;
+        int entries = visibleSettings.size() + visibleCategories.size();
+        if (entries <= 7) guiSlot = GuiSlot.SIZE_1;
+        else if (entries <= 14) guiSlot = GuiSlot.SIZE_2;
+        else if (entries <= 21) guiSlot = GuiSlot.SIZE_3;
         else guiSlot = GuiSlot.SIZE_4;
 
-        gui.put(
-                1,
-                InventoryUtil.createInventory(
-                        GUIFile.getString("GUIS.SETUP.LADDER.SETTINGS.TITLE").replace("%ladder%", ladder.getName()),
-                        (guiSlot.getRows() + 1)));
+        String title = category == null
+                ? GUIFile.getString("GUIS.SETUP.LADDER.SETTINGS.TITLE")
+                : GUIFile.getString("GUIS.SETUP.LADDER.SETTINGS.CATEGORY-TITLES." + category.getConfigKey());
+        gui.put(1, InventoryUtil.createInventory(title.replace("%ladder%", ladder.getName()), (guiSlot.getRows() + 1)));
 
         build();
+    }
+
+    private static List<SettingType> getVisibleSettings(LadderType ladderType, @Nullable SettingCategory category) {
+        if (category != null) return category.getPresentSettings(ladderType);
+
+        List<SettingType> settings = new ArrayList<>();
+        for (SettingType settingType : ladderType.getSettingTypes()) {
+            if (settings.contains(settingType)) continue;
+            SettingCategory settingCategory = SettingCategory.of(settingType);
+            if (settingCategory == null || !settingCategory.isShown(ladderType)) settings.add(settingType);
+        }
+        return settings;
     }
 
     @Override
@@ -62,15 +95,26 @@ public class SettingsGui extends GUI {
         Inventory inventory = gui.get(1);
         inventory.clear();
         settingItems.clear();
+        categorySlots.clear();
 
+        String backKey = category == null ? "GO-BACK" : "BACK-TO-SETTINGS";
         inventory.setItem(
                 guiSlot.getBackSlot(),
-                GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.GO-BACK").get());
+                GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS." + backKey).get());
 
         addItems();
+        settingItems.removeIf(settingItem -> !visibleSettings.contains(settingItem.getSettingType()));
+
+        int currentItemSlot = 0;
+        for (SettingCategory settingCategory : visibleCategories) {
+            if (currentItemSlot >= guiSlot.getSlots().size()) break;
+            int slot = guiSlot.getSlots().get(currentItemSlot);
+            currentItemSlot++;
+            categorySlots.put(slot, settingCategory);
+            inventory.setItem(slot, getCategoryIcon(settingCategory).get());
+        }
 
         // Set the setting items
-        int currentItemSlot = 0;
         for (SettingItem settingItem : settingItems) {
             if (currentItemSlot >= guiSlot.getSlots().size()) {
                 Common.sendConsoleMMMessage(
@@ -109,7 +153,7 @@ public class SettingsGui extends GUI {
             LadderSetupManager.getInstance()
                     .getLadderSetupGUIs()
                     .get(ladder)
-                    .get(GUIType.Ladder_Main)
+                    .get(category == null ? GUIType.Ladder_Main : GUIType.Ladder_Settings)
                     .open(player);
             return;
         }
@@ -118,6 +162,16 @@ public class SettingsGui extends GUI {
         if (item == null) return;
         if (item.equals(GUIManager.getFILLER_ITEM())) return;
 
+        SettingCategory clickedCategory = categorySlots.get(slot);
+        if (clickedCategory != null) {
+            GUI categoryGui = LadderSetupManager.getInstance()
+                    .getLadderSetupGUIs()
+                    .get(ladder)
+                    .get(clickedCategory.getGuiType());
+            if (categoryGui != null) categoryGui.open(player);
+            return;
+        }
+
         if (ladder.isEnabled()) {
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
             return;
@@ -125,6 +179,27 @@ public class SettingsGui extends GUI {
 
         SettingItem settingItem = searchBySlot(slot);
         if (settingItem != null) settingItem.clickEvent(e);
+    }
+
+    private GUIItem getCategoryIcon(SettingCategory settingCategory) {
+        GUIItem guiItem = GUIFile.getGuiItem(
+                "GUIS.SETUP.LADDER.SETTINGS.ICONS.CATEGORY." + settingCategory.getConfigKey());
+        String entry = GUIFile.getString("GUIS.SETUP.LADDER.SETTINGS.CATEGORY-ENTRY");
+
+        List<String> lore = new ArrayList<>();
+        for (String line : guiItem.getLore()) {
+            if (!line.contains("%settings%")) {
+                lore.add(line);
+                continue;
+            }
+            for (SettingType settingType : settingCategory.getPresentSettings(ladderType)) {
+                String name = GUIFile.getString("GUIS.SETUP.LADDER.SETTINGS.SETTING-NAMES." + settingType.name());
+                lore.add(entry.replace("%setting%", name != null ? name : settingType.name()));
+            }
+        }
+
+        guiItem.setLore(lore);
+        return guiItem;
     }
 
     @Contract(pure = true)

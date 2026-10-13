@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.*;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingCategory;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingsGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -43,6 +44,8 @@ public class LadderSetupManager implements Listener {
         guis.put(GUIType.Ladder_CustomKitExtra_unRanked, new CustomKitGui(ladder, false));
         guis.put(GUIType.Ladder_CustomKitExtra_Ranked, new CustomKitGui(ladder, true));
         guis.put(GUIType.Ladder_Settings, new SettingsGui(ladder));
+        for (SettingCategory category : SettingCategory.values())
+            if (category.isShown(ladder.getType())) guis.put(category.getGuiType(), new SettingsGui(ladder, category));
         guis.put(GUIType.Ladder_MatchType, new MatchTypeGui(ladder));
 
         if (ladder.getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER))

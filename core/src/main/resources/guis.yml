@@ -2362,13 +2362,14 @@ GUIS:
             MATERIAL: REDSTONE
             LORE:
               - ""
-              - "<yellow><bold>Click here <gray>to adjust the ladders"
-              - "<gray>other settings, such as:"
-              - " <dark_gray>» <red>Rounds"
-              - " <dark_gray>» <red>Ranked"
-              - " <dark_gray>» <red>Player Regeneration"
-              - " <dark_gray>» <red>Player Hunger"
-              - "   <red>etc..."
+              - "<yellow><bold>Click here <gray>to adjust the ladder's"
+              - "<gray>gameplay settings. They are grouped into:"
+              - " <dark_gray>» <gold>Cooldowns"
+              - " <dark_gray>» <aqua>Rounds & Timing"
+              - " <dark_gray>» <red>Health & Combat"
+              - " <dark_gray>» <green>Building & Explosives"
+              - "<gray>Kit, ranked and border options are"
+              - "<gray>on the main settings page."
           MATCH-TYPE:
             NAME: "<gold>Match Types"
             MATERIAL: BOOK
@@ -2382,10 +2383,107 @@ GUIS:
             MATERIAL: RED_DYE
       SETTINGS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Settings"
+        CATEGORY-TITLES:
+          COOLDOWNS: "<dark_blue>%ladder% <dark_gray>- Cooldowns"
+          ROUNDS-TIMING: "<dark_blue>%ladder% <dark_gray>- Rounds & Timing"
+          HEALTH-COMBAT: "<dark_blue>%ladder% <dark_gray>- Health & Combat"
+          BUILDING: "<dark_blue>%ladder% <dark_gray>- Building & Explosives"
+        CATEGORY-ENTRY: " <dark_gray>» <gray>%setting%"
+        SETTING-NAMES:
+          ENDER_PEARL_COOLDOWN: "Ender Pearl Cooldown"
+          GOLDEN_APPLE_COOLDOWN: "Golden Apple Cooldown"
+          WIND_CHARGE_COOLDOWN: "Wind Charge Cooldown"
+          FIREBALL_COOLDOWN: "Fireball Cooldown"
+          FIREWORK_ROCKET_COOLDOWN: "Firework Rocket Cooldown"
+          ROUNDS: "Rounds"
+          START_COUNTDOWN: "Start Countdown"
+          MULTI_ROUND_START_COUNTDOWN: "Multi Round Start Countdown"
+          START_MOVING: "Start Moving"
+          ROUND_END_DELAY: "Round End Delay"
+          MAX_DURATION: "Max Duration"
+          COUNTDOWN_TITLES: "Countdown Titles"
+          ROUND_STATUS_TITLES: "Round Status Titles"
+          HEARTS: "Hearts"
+          REGENERATION: "Regeneration"
+          HUNGER: "Hunger"
+          HIT_DELAY: "Attack Cooldown"
+          KNOCKBACK: "Knockback Modifier"
+          HEALTH_BELOW_NAME: "Health Below Name"
+          PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
+          TNT_FUSE_TIME: "TNT Fuse Time"
+          TNT_AUTO_IGNITE: "TNT Auto Ignite"
+          BREAK_ALL_BLOCKS: "Break All Blocks"
+          BLOCK_RETURN_DELAY: "Block Return Delay"
+          TEMP_BUILD_RETURN_DELAY: "Temporary Block Return Delay"
+          RESET_BUILD_AFTER_ROUND: "Reset Build After Round"
+          FIREBALL_BLOCK_DESTROY: "Fireball Block Destroy"
+          CREEPER_EXPLOSION_DELAY: "Creeper Explosion Delay"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+          BACK-TO-SETTINGS:
+            NAME: "<red>Back to Settings"
+            MATERIAL: ARROW
+            LORE:
+              - ""
+              - "<gray>Return to the main settings"
+              - "<gray>menu of this ladder."
+          CATEGORY:
+            COOLDOWNS:
+              NAME: "<gold><bold>Cooldowns"
+              MATERIAL: ENDER_PEARL
+              LORE:
+                - ""
+                - "<gray>How long players must wait before"
+                - "<gray>using an item again, like ender"
+                - "<gray>pearls, golden apples, wind charges,"
+                - "<gray>fireballs and firework rockets."
+                - ""
+                - "<gold>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            ROUNDS-TIMING:
+              NAME: "<aqua><bold>Rounds & Timing"
+              MATERIAL: CLOCK
+              LORE:
+                - ""
+                - "<gray>How many rounds are played, the"
+                - "<gray>countdowns before a round, the delay"
+                - "<gray>after it, the time limit of a match"
+                - "<gray>and the titles shown to players."
+                - ""
+                - "<aqua>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            HEALTH-COMBAT:
+              NAME: "<red><bold>Health & Combat"
+              MATERIAL: DIAMOND_SWORD
+              LORE:
+                - ""
+                - "<gray>Player health, regeneration and"
+                - "<gray>hunger, plus combat rules like"
+                - "<gray>attack speed and knockback."
+                - ""
+                - "<red>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            BUILDING:
+              NAME: "<green><bold>Building & Explosives"
+              MATERIAL: BRICKS
+              LORE:
+                - ""
+                - "<gray>Placing and breaking blocks, TNT,"
+                - "<gray>fireball and creeper explosions,"
+                - "<gray>and how placed blocks are restored."
+                - ""
+                - "<green>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
           REGENERATION:
             ENABLED:
               NAME: "<gray>Regeneration: <green>Enabled"

@@ -10,6 +10,7 @@ public abstract class SettingItem {
 
     protected final SettingsGui settingsGui;
 
+    @Getter
     protected final SettingType settingType;
 
     @Getter
