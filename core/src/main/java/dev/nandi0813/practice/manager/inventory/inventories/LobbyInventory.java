@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.inventory.inventories;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.CommandInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.*;
 import org.bukkit.Material;
@@ -15,13 +16,13 @@ public class LobbyInventory extends Inventory {
     public LobbyInventory() {
         super(InventoryType.LOBBY);
 
-        this.invItems.add(new KitEditorInvItem());
+        this.invItems.add(new CommandInvItem("LOBBY-BASIC.NORMAL.KIT-EDITOR", "editor"));
         this.invItems.add(new PartyCreateInvItem());
         this.invItems.add(new PartyJoinInvItem());
         if (ConfigManager.getBoolean("QUEUE.COMBINED.ENABLED")) {
             this.invItems.add(new QueueInvItem());
         } else {
-            this.invItems.add(new RankedInvItem());
+            this.invItems.add(new CommandInvItem("LOBBY-BASIC.NORMAL.RANKED", "ranked"));
             this.invItems.add(new UnrankedInvItem());
         }
         this.invItems.add(new RematchInvItem());
