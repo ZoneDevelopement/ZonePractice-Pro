@@ -732,7 +732,7 @@ PLAYER:
     allow-block-place: false
     allow-lobby-interact: false
   LOBBY-COSMETICS:
-    DEFAULT-LOBBY-COSMETIC: ELYTRA # Lobby cosmetic for players who never picked one: NONE, ELYTRA, WIND_CHARGE, TRIDENT or SPEAR
+    DEFAULT-LOBBY-COSMETIC: NONE # Lobby cosmetic for players who never picked one: NONE, ELYTRA, WIND_CHARGE, TRIDENT or SPEAR
     SLOTS: # Where each lobby cosmetic item goes: OFF_HAND or a hotbar slot 0-8 (first free slot if taken)
       ROCKETS: OFF_HAND
       WIND_CHARGE: OFF_HAND
