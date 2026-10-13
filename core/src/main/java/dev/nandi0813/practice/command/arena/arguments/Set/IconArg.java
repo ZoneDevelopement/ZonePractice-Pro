@@ -55,11 +55,7 @@ public final class IconArg {
         arena.setIcon(icon);
 
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arena)
-                .get(GUIType.Arena_Main)
-                .update();
+        ArenaGUISetupManager.update(arena, GUIType.Arena_Main);
 
         Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.ICON.SAVED-ICON", "%arena%", arena.getName());
     }

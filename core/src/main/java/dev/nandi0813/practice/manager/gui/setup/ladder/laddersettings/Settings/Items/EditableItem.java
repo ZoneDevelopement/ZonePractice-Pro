@@ -27,11 +27,7 @@ public class EditableItem extends SettingItem {
     public void clickEvent(InventoryClickEvent e) {
         ladder.setEditable(!ladder.isEditable());
 
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_Inventory)
-                .update();
+        LadderSetupManager.update(ladder, GUIType.Ladder_Inventory);
 
         build(true);
     }

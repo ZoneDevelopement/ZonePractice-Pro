@@ -73,12 +73,7 @@ public class SkyWarsLootGui extends GUI {
         if (inventory.getSize() > slot) {
             if (Objects.equals(e.getCurrentItem(), GUIManager.getFILLER_ITEM()) || slot == 45) {
                 e.setCancelled(true);
-                if (slot == 45)
-                    LadderSetupManager.getInstance()
-                            .getLadderSetupGUIs()
-                            .get(ladder)
-                            .get(GUIType.Ladder_Settings)
-                            .open(player);
+                if (slot == 45) LadderSetupManager.open(ladder, GUIType.Ladder_Settings, player);
             } else {
                 if (ladder.isEnabled()) {
                     e.setCancelled(true);

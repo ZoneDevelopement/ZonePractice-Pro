@@ -129,11 +129,7 @@ public class LadderSingleGui extends GUI {
 
         if (slot == 45) {
             if (page == 1) {
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(arena)
-                        .get(GUIType.Arena_Ladders_Type)
-                        .open(player);
+                ArenaGUISetupManager.open(arena, GUIType.Arena_Ladders_Type, player);
             } else if (gui.containsKey(page - 1)) {
                 open(player, page - 1);
             }

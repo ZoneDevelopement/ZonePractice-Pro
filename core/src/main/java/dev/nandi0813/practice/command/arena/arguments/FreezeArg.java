@@ -43,11 +43,7 @@ public final class FreezeArg {
 
         arena.setFrozen(!arena.isFrozen());
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arena)
-                .get(GUIType.Arena_Main)
-                .update();
+        ArenaGUISetupManager.update(arena, GUIType.Arena_Main);
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

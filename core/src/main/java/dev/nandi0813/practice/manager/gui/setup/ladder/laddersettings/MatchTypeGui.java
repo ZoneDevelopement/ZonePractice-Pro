@@ -85,11 +85,7 @@ public class MatchTypeGui extends GUI {
         if (e.getCurrentItem() == null) return;
 
         if (slot == 0) {
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Main)
-                    .open(player);
+            LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
             return;
         }
 

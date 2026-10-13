@@ -100,11 +100,7 @@ public class DestroyableBlocksGui extends GUI {
         ClickType click = e.getClick();
 
         if (slot == BACK_SLOT) {
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Main)
-                    .open(player);
+            LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
             e.setCancelled(true);
             return;
         }

@@ -107,11 +107,7 @@ public class ArenaCreateGui extends GUI {
                 .runTaskLater(
                         ZonePractice.getInstance(),
                         () -> {
-                            ArenaGUISetupManager.getInstance()
-                                    .getArenaSetupGUIs()
-                                    .get(arena)
-                                    .get(GUIType.Arena_Main)
-                                    .open(player);
+                            ArenaGUISetupManager.open(arena, GUIType.Arena_Main, player);
                             ArenaSetupManager.getInstance().startSetup(player, arena);
                         },
                         3L);

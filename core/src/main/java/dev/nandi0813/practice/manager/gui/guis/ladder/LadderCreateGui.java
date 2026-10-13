@@ -116,10 +116,7 @@ public class LadderCreateGui extends GUI {
             Bukkit.getScheduler()
                     .runTaskLater(
                             ZonePractice.getInstance(),
-                            () -> LadderSetupManager.getInstance()
-                                    .getLadderSetupGUIs()
-                                    .get(ladder)
-                                    .get(GUIType.Ladder_Main)
+                            () -> LadderSetupManager.getGUI(ladder, GUIType.Ladder_Main)
                                     .open(player),
                             3L);
         } catch (Exception e) {

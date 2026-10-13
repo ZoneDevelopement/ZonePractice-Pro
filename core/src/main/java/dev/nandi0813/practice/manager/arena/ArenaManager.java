@@ -127,11 +127,7 @@ public class ArenaManager implements Listener {
 
                 arena.getAssignedLadders().remove(ladder);
 
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(arena)
-                        .get(GUIType.Arena_Ladders_Single)
-                        .update();
+                ArenaGUISetupManager.update(arena, GUIType.Arena_Ladders_Single);
             }
 
             if (arena instanceof FFAArena) {

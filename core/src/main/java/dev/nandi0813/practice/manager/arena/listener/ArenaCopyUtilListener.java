@@ -454,16 +454,8 @@ public class ArenaCopyUtilListener implements Listener {
 
     private void completeCopy(ArenaCopy arenaCopy) {
         arenaCopy.getMainArena().getCopies().add(arenaCopy);
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arenaCopy.getMainArena())
-                .get(GUIType.Arena_Copy)
-                .update();
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arenaCopy.getMainArena())
-                .get(GUIType.Arena_Main)
-                .update();
+        ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Copy);
+        ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Main);
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
     }
 

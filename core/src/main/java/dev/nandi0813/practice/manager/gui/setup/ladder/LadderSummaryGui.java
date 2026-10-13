@@ -131,11 +131,7 @@ public class LadderSummaryGui extends GUI {
             }
 
             backToPage.put(player, page);
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Main)
-                    .open(player);
+            LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
         }
     }
 

@@ -94,11 +94,7 @@ public class ShrinkingBorderGui extends GUI {
         if (e.getCurrentItem() == null) return;
 
         if (slot == BACK_SLOT) {
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Settings)
-                    .open(player);
+            LadderSetupManager.open(ladder, GUIType.Ladder_Settings, player);
             return;
         }
 
@@ -125,11 +121,7 @@ public class ShrinkingBorderGui extends GUI {
         }
 
         update();
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_Settings)
-                .build();
+        LadderSetupManager.getGUI(ladder, GUIType.Ladder_Settings).build();
     }
 
     public static GUIItem replaceValues(GUIItem item, BorderSettings border) {

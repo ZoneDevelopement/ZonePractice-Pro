@@ -111,33 +111,16 @@ public class LadderMainGui extends GUI {
                 }
                 break;
             case 13:
-                if (ladder.isBuild())
-                    LadderSetupManager.getInstance()
-                            .getLadderSetupGUIs()
-                            .get(ladder)
-                            .get(GUIType.Ladder_DestroyableBlock)
-                            .open(player);
+                if (ladder.isBuild()) LadderSetupManager.open(ladder, GUIType.Ladder_DestroyableBlock, player);
                 break;
             case 14:
-                LadderSetupManager.getInstance()
-                        .getLadderSetupGUIs()
-                        .get(ladder)
-                        .get(GUIType.Ladder_Inventory)
-                        .open(player);
+                LadderSetupManager.open(ladder, GUIType.Ladder_Inventory, player);
                 break;
             case 15:
-                LadderSetupManager.getInstance()
-                        .getLadderSetupGUIs()
-                        .get(ladder)
-                        .get(GUIType.Ladder_Settings)
-                        .open(player);
+                LadderSetupManager.open(ladder, GUIType.Ladder_Settings, player);
                 break;
             case 16:
-                LadderSetupManager.getInstance()
-                        .getLadderSetupGUIs()
-                        .get(ladder)
-                        .get(GUIType.Ladder_MatchType)
-                        .open(player);
+                LadderSetupManager.open(ladder, GUIType.Ladder_MatchType, player);
                 break;
             case 34:
                 player.performCommand("ladder freeze " + ladder.getName());

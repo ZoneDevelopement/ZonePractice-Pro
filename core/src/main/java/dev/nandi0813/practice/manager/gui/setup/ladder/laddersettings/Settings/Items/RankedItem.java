@@ -53,11 +53,7 @@ public class RankedItem extends SettingItem {
                 ladder.getMatchTypes().clear();
                 ladder.getMatchTypes().add(MatchType.DUEL);
 
-                LadderSetupManager.getInstance()
-                        .getLadderSetupGUIs()
-                        .get(ladder)
-                        .get(GUIType.Ladder_MatchType)
-                        .update();
+                LadderSetupManager.update(ladder, GUIType.Ladder_MatchType);
                 break;
             case RANKED:
                 ladder.setWeightClass(WeightClassType.UNRANKED_AND_RANKED);
@@ -68,16 +64,8 @@ public class RankedItem extends SettingItem {
         }
 
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_CustomKitExtra_unRanked)
-                .update();
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_CustomKitExtra_Ranked)
-                .update();
+        LadderSetupManager.update(ladder, GUIType.Ladder_CustomKitExtra_unRanked);
+        LadderSetupManager.update(ladder, GUIType.Ladder_CustomKitExtra_Ranked);
 
         build(true);
     }

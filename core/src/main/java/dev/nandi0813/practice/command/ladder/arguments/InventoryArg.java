@@ -39,11 +39,7 @@ public final class InventoryArg {
 
         ladder.getKitData().setKitData(player, true);
 
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_Inventory)
-                .update();
+        LadderSetupManager.update(ladder, GUIType.Ladder_Inventory);
 
         Common.sendLang(
                 player, "COMMAND.LADDER.ARGUMENTS.INVENTORY.SAVED-INVENTORY", "%ladder%", ladder.getDisplayName());

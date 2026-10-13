@@ -30,6 +30,21 @@ public class LadderSetupManager implements Listener {
         return instance;
     }
 
+    public static GUI getGUI(Ladder ladder, GUIType type) {
+        Map<GUIType, GUI> guis = getInstance().ladderSetupGUIs.get(ladder);
+        return guis == null ? null : guis.get(type);
+    }
+
+    public static void open(Ladder ladder, GUIType type, Player player) {
+        GUI gui = getGUI(ladder, type);
+        if (gui != null) gui.open(player);
+    }
+
+    public static void update(Ladder ladder, GUIType type) {
+        GUI gui = getGUI(ladder, type);
+        if (gui != null) gui.update();
+    }
+
     private final Map<Ladder, Map<GUIType, GUI>> ladderSetupGUIs = new HashMap<>();
 
     public LadderSetupManager() {

@@ -123,29 +123,15 @@ public class CustomKitGui extends GUI {
             e.setCancelled(true);
 
             if (slot == 0) {
-                LadderSetupManager.getInstance()
-                        .getLadderSetupGUIs()
-                        .get(ladder)
-                        .get(GUIType.Ladder_Inventory)
-                        .open(player, 1);
+                LadderSetupManager.getGUI(ladder, GUIType.Ladder_Inventory).open(player, 1);
             } else if (slot == 2) {
                 switch (ladder.getWeightClass()) {
                     case UNRANKED:
                     case RANKED:
                         return;
                     case UNRANKED_AND_RANKED:
-                        if (ranked)
-                            LadderSetupManager.getInstance()
-                                    .getLadderSetupGUIs()
-                                    .get(ladder)
-                                    .get(GUIType.Ladder_CustomKitExtra_unRanked)
-                                    .open(player);
-                        else
-                            LadderSetupManager.getInstance()
-                                    .getLadderSetupGUIs()
-                                    .get(ladder)
-                                    .get(GUIType.Ladder_CustomKitExtra_Ranked)
-                                    .open(player);
+                        if (ranked) LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
+                        else LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_Ranked, player);
                         break;
                 }
             }

@@ -54,11 +54,7 @@ public final class PartyFfaCenterArg {
         }
 
         arena.setPartyFfaCenter(center);
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arena)
-                .get(GUIType.Arena_Main)
-                .update();
+        ArenaGUISetupManager.update(arena, GUIType.Arena_Main);
         Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.SET", "%arena%", arena.getName());
     }
 

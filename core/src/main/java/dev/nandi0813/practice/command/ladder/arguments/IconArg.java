@@ -57,11 +57,7 @@ public final class IconArg {
 
         ladder.setIcon(icon);
 
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_Main)
-                .update();
+        LadderSetupManager.update(ladder, GUIType.Ladder_Main);
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
 
         Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.ICON.SAVED-ICON", "%ladder%", ladder.getDisplayName());

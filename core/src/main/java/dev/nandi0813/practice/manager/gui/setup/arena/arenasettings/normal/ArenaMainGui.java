@@ -107,18 +107,10 @@ public class ArenaMainGui extends GUI {
                 break;
             case 14:
                 if (arena.isBuild())
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Copy)
-                            .open(player, 1);
+                    ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Copy).open(player, 1);
                 break;
             case 15:
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(arena)
-                        .get(GUIType.Arena_Ladders_Type)
-                        .open(player, 1);
+                ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Ladders_Type).open(player, 1);
                 break;
             case 34:
                 player.performCommand("arena freeze " + arena.getName());

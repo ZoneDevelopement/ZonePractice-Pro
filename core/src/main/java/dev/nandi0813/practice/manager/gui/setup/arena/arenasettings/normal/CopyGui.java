@@ -152,11 +152,7 @@ public class CopyGui extends GUI {
 
             if (slot == 18) {
                 if (page == 1)
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Main)
-                            .open(player, 1);
+                    ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Main).open(player, 1);
                 else open(player, page - 1);
             } else {
                 if (PageUtil.isPageValid(new ArrayList<>(icons.keySet()), page + 1, spaces)) open(player, page + 1);

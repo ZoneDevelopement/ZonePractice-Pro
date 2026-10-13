@@ -135,16 +135,8 @@ public class Arena extends DisplayArena {
         ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
 
         if (updateGUIs) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(this)
-                    .get(GUIType.Arena_Copy)
-                    .update();
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(this)
-                    .get(GUIType.Arena_Main)
-                    .update();
+            ArenaGUISetupManager.update(this, GUIType.Arena_Copy);
+            ArenaGUISetupManager.update(this, GUIType.Arena_Main);
             GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
         }
     }

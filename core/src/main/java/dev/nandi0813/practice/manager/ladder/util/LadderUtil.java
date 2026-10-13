@@ -86,11 +86,7 @@ public enum LadderUtil {
         /*
          * Update GUIs
          */
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_Main)
-                .update();
+        LadderSetupManager.update(ladder, GUIType.Ladder_Main);
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
@@ -166,11 +162,7 @@ public enum LadderUtil {
                 map.get(GUIType.Arena_Ladders_Single).update();
             }
 
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Main)
-                    .update();
+            LadderSetupManager.update(ladder, GUIType.Ladder_Main);
             GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
 
             for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {

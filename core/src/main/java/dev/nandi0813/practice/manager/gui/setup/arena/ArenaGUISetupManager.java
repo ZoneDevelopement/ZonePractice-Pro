@@ -36,6 +36,21 @@ public class ArenaGUISetupManager implements Listener {
         return instance;
     }
 
+    public static GUI getGUI(DisplayArena arena, GUIType type) {
+        Map<GUIType, GUI> guis = getInstance().arenaSetupGUIs.get(arena);
+        return guis == null ? null : guis.get(type);
+    }
+
+    public static void open(DisplayArena arena, GUIType type, Player player) {
+        GUI gui = getGUI(arena, type);
+        if (gui != null) gui.open(player);
+    }
+
+    public static void update(DisplayArena arena, GUIType type) {
+        GUI gui = getGUI(arena, type);
+        if (gui != null) gui.update();
+    }
+
     private final Map<DisplayArena, Map<GUIType, GUI>> arenaSetupGUIs = new HashMap<>();
 
     public ArenaGUISetupManager() {

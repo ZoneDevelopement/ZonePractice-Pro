@@ -111,11 +111,7 @@ public abstract class DisplayArena extends NormalArena {
         }
 
         if (ArenaGUISetupManager.getInstance().getArenaSetupGUIs().containsKey(this)) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(this)
-                    .get(GUIType.Arena_Main)
-                    .update();
+            ArenaGUISetupManager.update(this, GUIType.Arena_Main);
         }
 
         GUI arenaSummary = GUIManager.getInstance().searchGUI(GUIType.Arena_Summary);

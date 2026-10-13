@@ -157,11 +157,7 @@ public class ArenaMainGui extends GUI {
                 this.ffaSettingsGui.open(player);
                 break;
             case 15:
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(ffaArena)
-                        .get(GUIType.Arena_Ladders_Single)
-                        .open(player);
+                ArenaGUISetupManager.open(ffaArena, GUIType.Arena_Ladders_Single, player);
                 break;
             case 27:
                 GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).open(player);

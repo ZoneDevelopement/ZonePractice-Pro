@@ -79,11 +79,7 @@ public abstract class NormalLadder extends Ladder {
         this.frozen = frozen;
 
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(this)
-                .get(GUIType.Ladder_Main)
-                .update();
+        LadderSetupManager.update(this, GUIType.Ladder_Main);
         GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update(true);
 
         if (this.isRanked())

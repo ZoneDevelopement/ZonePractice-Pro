@@ -55,11 +55,7 @@ public final class SideBuildLimitArg {
         }
 
         arena.setSideBuildLimit(sideBuildLimit);
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arena)
-                .get(GUIType.Arena_Main)
-                .update();
+        ArenaGUISetupManager.update(arena, GUIType.Arena_Main);
 
         Common.sendLang(
                 player,

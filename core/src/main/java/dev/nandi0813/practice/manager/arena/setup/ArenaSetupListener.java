@@ -500,11 +500,7 @@ public class ArenaSetupListener implements Listener {
 
     private static void updateGui(DisplayArena arena) {
         if (ArenaGUISetupManager.getInstance().getArenaSetupGUIs().containsKey(arena)) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(arena)
-                    .get(GUIType.Arena_Main)
-                    .update();
+            ArenaGUISetupManager.update(arena, GUIType.Arena_Main);
         }
     }
 

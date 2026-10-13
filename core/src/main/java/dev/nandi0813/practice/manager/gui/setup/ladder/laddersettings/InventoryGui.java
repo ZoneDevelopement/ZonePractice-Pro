@@ -108,18 +108,9 @@ public class InventoryGui extends GUI {
                     || Objects.equals(e.getCurrentItem(), GUIManager.getFILLER_ITEM())) {
                 e.setCancelled(true);
 
-                if (slot == 45)
-                    LadderSetupManager.getInstance()
-                            .getLadderSetupGUIs()
-                            .get(ladder)
-                            .get(GUIType.Ladder_Main)
-                            .open(player);
+                if (slot == 45) LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
                 if (slot == 47 && ladder.isEditable())
-                    LadderSetupManager.getInstance()
-                            .getLadderSetupGUIs()
-                            .get(ladder)
-                            .get(GUIType.Ladder_CustomKitExtra_unRanked)
-                            .open(player);
+                    LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
             } else {
                 if (!ladder.isEnabled()) {
                     if (click.equals(ClickType.LEFT) || click.equals(ClickType.RIGHT)) {

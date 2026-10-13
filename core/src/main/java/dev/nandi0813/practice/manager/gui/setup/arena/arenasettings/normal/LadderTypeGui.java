@@ -118,17 +118,9 @@ public class LadderTypeGui extends GUI {
         if (item == null) return;
 
         if (slot == 18) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(arena)
-                    .get(GUIType.Arena_Main)
-                    .open(player);
+            ArenaGUISetupManager.open(arena, GUIType.Arena_Main, player);
         } else if (slot == 26) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(arena)
-                    .get(GUIType.Arena_Ladders_Single)
-                    .open(player);
+            ArenaGUISetupManager.open(arena, GUIType.Arena_Ladders_Single, player);
         } else if (ladderTypeSlots.containsKey(slot)) {
             LadderType ladderType = ladderTypeSlots.get(slot);
             if (arena.getAssignedLadderTypes().contains(ladderType)) {
@@ -138,11 +130,7 @@ public class LadderTypeGui extends GUI {
                             .removeIf(ladder -> ladder.getType().equals(ladderType));
 
                     this.update();
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Ladders_Single)
-                            .update();
+                    ArenaGUISetupManager.update(arena, GUIType.Arena_Ladders_Single);
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
                 } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER-TYPE");
             } else {
@@ -170,11 +158,7 @@ public class LadderTypeGui extends GUI {
                     }
 
                     this.update();
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Ladders_Single)
-                            .update();
+                    ArenaGUISetupManager.update(arena, GUIType.Arena_Ladders_Single);
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
                 } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-ASSIGN-BUILD-DIFF");
             }

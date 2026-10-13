@@ -150,11 +150,7 @@ public class SettingsGui extends GUI {
         e.setCancelled(true);
 
         if (slot == guiSlot.getBackSlot()) {
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(category == null ? GUIType.Ladder_Main : GUIType.Ladder_Settings)
-                    .open(player);
+            LadderSetupManager.open(ladder, category == null ? GUIType.Ladder_Main : GUIType.Ladder_Settings, player);
             return;
         }
 
@@ -164,10 +160,7 @@ public class SettingsGui extends GUI {
 
         SettingCategory clickedCategory = categorySlots.get(slot);
         if (clickedCategory != null) {
-            GUI categoryGui = LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(clickedCategory.getGuiType());
+            GUI categoryGui = LadderSetupManager.getGUI(ladder, clickedCategory.getGuiType());
             if (categoryGui != null) categoryGui.open(player);
             return;
         }
