@@ -248,5 +248,8 @@ public class SettingsGui extends GUI {
 
         if (settingTypes.contains(SettingType.SHRINKING_BORDER))
             settingItems.add(new ShrinkingBorderItem(this, ladder));
+
+        if (settingTypes.contains(SettingType.FIREWORK_ROCKET_COOLDOWN))
+            settingItems.add(new FireworkRocketCooldownItem(this, ladder));
     }
 }

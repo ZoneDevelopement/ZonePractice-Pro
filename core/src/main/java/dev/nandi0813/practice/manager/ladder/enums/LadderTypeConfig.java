@@ -125,10 +125,10 @@ public class LadderTypeConfig {
     }
 
     /**
-     * Adds pearl-related settings (ender pearl and golden apple cooldowns).
+     * Adds pearl-related settings (ender pearl and firework rocket cooldowns).
      */
     public LadderTypeConfig withPearlSettings() {
-        return withSettings(SettingType.ENDER_PEARL_COOLDOWN);
+        return withSettings(SettingType.ENDER_PEARL_COOLDOWN, SettingType.FIREWORK_ROCKET_COOLDOWN);
     }
 
     /**

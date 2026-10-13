@@ -1,4 +1,4 @@
-VERSION: 54
+VERSION: 55
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2692,6 +2692,17 @@ GUIS:
               - ""
               - "<gray>Players must wait this long before"
               - "<gray>they can launch the next wind charge."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to reduce the cooldown."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the cooldown."
+          FIREWORK-ROCKET-COOLDOWN:
+            NAME: "<gray>Firework Rocket Cooldown: <gold>%fireworkCooldown% sec"
+            MATERIAL: FIREWORK_ROCKET
+            LORE:
+              - ""
+              - "<gray>Players must wait this long before"
+              - "<gray>they can use the next firework rocket"
+              - "<gray>(for example to boost elytra flight)."
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the cooldown."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the cooldown."
