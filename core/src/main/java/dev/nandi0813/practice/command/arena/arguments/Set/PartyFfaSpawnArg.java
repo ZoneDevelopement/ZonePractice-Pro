@@ -2,57 +2,53 @@ package dev.nandi0813.practice.command.arena.arguments.Set;
 
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
-import dev.nandi0813.practice.manager.gui.GUIType;
-import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
+import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
+import dev.nandi0813.practice.manager.arena.setup.SetupMode;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.util.StringUtil;
 
-public final class PartyFfaCenterArg {
+public final class PartyFfaSpawnArg {
 
-    private PartyFfaCenterArg() {}
+    private PartyFfaSpawnArg() {}
 
     public static void run(Player player, String label, String[] args) {
         if (!Common.checkPermission(player, "zpp.setup", "COMMAND.ARENA.NO-PERMISSION")) return;
 
         if (args.length != 3) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.COMMAND-HELP", "%label%", label);
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFASPAWN.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Arena arena = ArenaManager.getInstance().getNormalArena(args[2]);
         if (arena == null) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.ARENA-NOT-EXISTS", "%arena%", args[2]);
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFASPAWN.ARENA-NOT-EXISTS", "%arena%", args[2]);
             return;
         }
 
         if (arena.isEnabled()) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.ARENA-ENABLED", "%arena%", arena.getName());
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFASPAWN.ARENA-ENABLED", "%arena%", arena.getName());
             return;
         }
 
-        if (arena.isBuild() && !arena.getCopies().isEmpty()) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.CANT-EDIT", "%arena%", arena.getName());
+        if (arena.hasCopies()) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFASPAWN.CANT-EDIT", "%arena%", arena.getName());
             return;
         }
 
         if (arena.getCuboid() == null) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.NO-REGION");
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFASPAWN.NO-REGION");
             return;
         }
 
-        Location center = player.getLocation().clone();
-        if (!arena.getCuboid().contains(center)) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.POS-OUTSIDE-REGION");
-            return;
-        }
+        ArenaSetupManager setupManager = ArenaSetupManager.getInstance();
+        if (!setupManager.startSetup(player, arena)) return;
 
-        arena.setPartyFfaCenter(center);
-        ArenaGUISetupManager.update(arena, GUIType.Arena_Main);
-        Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFACENTER.SET", "%arena%", arena.getName());
+        setupManager.getSession(player).setCurrentMode(SetupMode.PARTY_FFA_POSITIONS);
+        setupManager.updateWand(player);
+        Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.PARTYFFASPAWN.WAND-GIVEN", "%arena%", arena.getName());
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

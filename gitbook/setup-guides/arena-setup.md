@@ -92,7 +92,7 @@ This stops players from blocking the opponent's portal or griefing it with lava/
 ### Other settings
 
 - Side build limit: `/arena set sidebuildlimit <arena> <value>`
-- Party FFA center: `/arena set partyffacenter <arena>`
+- Party FFA spawn points: `/arena set partyffaspawn <arena>` gives you the setup wand in Party FFA spawn mode (also reachable by Shift-clicking through the wand modes). Right-click a block to add a spawn point, left-click to remove the last one, or right-click a marker to remove that spawn (max 18). Party FFA players are spread evenly across these points; without any, they use spawn positions 1 and 2. An old Party FFA center is kept as a spawn point.
 
 ### Making arena copying faster
 

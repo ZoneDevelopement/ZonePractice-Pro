@@ -70,7 +70,8 @@ public class ArenaSetupListener implements Listener {
         boolean isAirAllowed = (currentMode == SetupMode.BUILD_MAX
                 || currentMode == SetupMode.DEAD_ZONE
                 || currentMode == SetupMode.TOGGLE_STATUS
-                || currentMode == SetupMode.FFA_POSITIONS);
+                || currentMode == SetupMode.FFA_POSITIONS
+                || currentMode == SetupMode.PARTY_FFA_POSITIONS);
 
         if (!isAirAllowed) {
             if (action != Action.LEFT_CLICK_BLOCK && action != Action.RIGHT_CLICK_BLOCK) return;
@@ -81,7 +82,7 @@ public class ArenaSetupListener implements Listener {
         switch (currentMode) {
             case CORNERS -> handleCornerSelection(player, displayArena, action, event);
             case POSITIONS -> handleStandardPositions(player, (Arena) displayArena, action, event);
-            case FFA_POSITIONS -> handleFFAPositions(player, (FFAArena) displayArena, action, event);
+            case FFA_POSITIONS, PARTY_FFA_POSITIONS -> handleFFAPositions(player, displayArena, action, event);
             case BUILD_MAX -> handleBuildMax(player, displayArena, action);
             case DEAD_ZONE -> handleDeadZone(player, displayArena, action);
             case BED_LOCATIONS -> handleBedLocations(player, (Arena) displayArena, action, event);
@@ -175,23 +176,23 @@ public class ArenaSetupListener implements Listener {
         updateGui(arena);
     }
 
-    private void handleFFAPositions(Player player, FFAArena ffaArena, Action action, PlayerInteractEvent event) {
-        if (isEditBlocked(player, ffaArena)) return;
+    private void handleFFAPositions(Player player, DisplayArena arena, Action action, PlayerInteractEvent event) {
+        if (isEditBlocked(player, arena)) return;
 
         if (action == Action.RIGHT_CLICK_BLOCK) {
             // Add new spawn
-            if (isRegionMissing(player, ffaArena)) return;
+            if (isRegionMissing(player, arena)) return;
 
             Location loc = getSnappedLocation(event.getClickedBlock(), player);
-            if (isOutsideRegion(player, ffaArena, loc)) return;
+            if (isOutsideRegion(player, arena, loc)) return;
 
-            if (ffaArena.getFfaPositions().size() >= 18) {
-                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.MAX-18", "%arena%", ffaArena.getName());
+            if (arena.getFfaPositions().size() >= 18) {
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.MAX-18", "%arena%", arena.getName());
                 return;
             }
 
             // Check minimum distance from all existing spawns (must be at least 1 block apart)
-            for (Location existingSpawn : ffaArena.getFfaPositions()) {
+            for (Location existingSpawn : arena.getFfaPositions()) {
                 if (existingSpawn.distance(loc) < 1.0) {
                     Common.sendMMMessage(
                             player, "<red>Spawn positions must be at least 1 block apart from each other!");
@@ -200,29 +201,40 @@ public class ArenaSetupListener implements Listener {
                 }
             }
 
-            ffaArena.getFfaPositions().add(loc);
-            SpawnMarkerManager.getInstance().updateMarkers(ffaArena);
-            updateGui(ffaArena);
+            if (arena.isDeadZone() && (loc.getY() - 1) <= arena.getDeadZoneValue()) {
+                arena.setDeadZone(false);
+                Common.sendLang(
+                        player, "COMMAND.ARENA.ARGUMENTS.POSITION.DEADZONE-TO-HIGH", "%arena%", arena.getName());
+            }
+
+            arena.getFfaPositions().add(loc);
+            SpawnMarkerManager.getInstance().updateMarkers(arena);
+            updateGui(arena);
             Common.sendLang(
                     player,
                     "COMMAND.ARENA.ARGUMENTS.FFA-POSITIONS.SET-FFAPOS",
                     "%arena%",
-                    ffaArena.getName(),
+                    arena.getName(),
                     "%posCount%",
-                    String.valueOf(ffaArena.getFfaPositions().size()));
+                    String.valueOf(arena.getFfaPositions().size()));
 
         } else if (action == Action.LEFT_CLICK_BLOCK || action == Action.LEFT_CLICK_AIR) {
             // Left-click anywhere: Remove last spawn
-            if (!ffaArena.getFfaPositions().isEmpty()) {
-                int index = ffaArena.getFfaPositions().size() - 1;
-                ffaArena.getFfaPositions().remove(index);
-                SpawnMarkerManager.getInstance().updateMarkers(ffaArena);
-                updateGui(ffaArena);
-                Common.sendMMMessage(player, "<red>Removed last FFA spawn point. Remaining: " + index);
-            } else {
-                Common.sendMMMessage(player, "<red>No spawn points to remove.");
-            }
+            removeLastSpawn(player, arena);
         }
+    }
+
+    private void removeLastSpawn(Player player, DisplayArena arena) {
+        if (arena.getFfaPositions().isEmpty()) {
+            Common.sendMMMessage(player, "<red>No spawn points to remove.");
+            return;
+        }
+
+        int index = arena.getFfaPositions().size() - 1;
+        arena.getFfaPositions().remove(index);
+        SpawnMarkerManager.getInstance().updateMarkers(arena);
+        updateGui(arena);
+        Common.sendMMMessage(player, "<red>Removed last spawn point. Remaining: " + index);
     }
 
     private void handleCornerSelection(Player player, DisplayArena arena, Action action, PlayerInteractEvent event) {
@@ -401,9 +413,8 @@ public class ArenaSetupListener implements Listener {
         if (arena instanceof Arena a) {
             if (a.getPosition1() != null) spawnPositions.add(a.getPosition1());
             if (a.getPosition2() != null) spawnPositions.add(a.getPosition2());
-        } else if (arena instanceof FFAArena f) {
-            spawnPositions.addAll(f.getFfaPositions());
         }
+        spawnPositions.addAll(arena.getFfaPositions());
 
         for (Location spawnPosition : spawnPositions) {
             if ((spawnPosition.getY() - 1) <= deadZoneY) {
@@ -488,6 +499,10 @@ public class ArenaSetupListener implements Listener {
             return true;
         }
         return false;
+    }
+
+    private static SetupMode getSpawnListMode(DisplayArena arena) {
+        return arena instanceof FFAArena ? SetupMode.FFA_POSITIONS : SetupMode.PARTY_FFA_POSITIONS;
     }
 
     private static Location getSnappedLocation(Block clickedBlock, Player player) {
@@ -609,7 +624,7 @@ public class ArenaSetupListener implements Listener {
         updateGui(arena);
     }
 
-    // Handle right-clicking mannequin markers to remove them (FFA ONLY)
+    // Handle right-clicking mannequin markers to remove FFA / Party FFA spawn points
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onMarkerInteract(PlayerInteractAtEntityEvent event) {
         if (!(event.getRightClicked() instanceof Mannequin mannequin)) return;
@@ -634,13 +649,6 @@ public class ArenaSetupListener implements Listener {
             return;
         }
 
-        // ONLY allow for FFA arenas
-        if (!(arena instanceof FFAArena ffaArena)) {
-            Common.sendMMMessage(player, "<red>Direct marker removal only works for FFA arenas.");
-            Common.sendMMMessage(player, "<gray>Use left/right click on blocks to set standard arena spawn positions.");
-            return;
-        }
-
         // Check if player is setting up this arena
         ArenaSetupManager.SetupSession session = setupManager.getSession(player);
         if (session == null || !session.getArena().equals(arena)) {
@@ -649,8 +657,10 @@ public class ArenaSetupListener implements Listener {
         }
 
         // Check if in correct mode
-        if (session.getCurrentMode() != SetupMode.FFA_POSITIONS) {
-            Common.sendMMMessage(player, "<red>Switch to FFA Positions mode to remove spawn markers.");
+        SetupMode spawnMode = getSpawnListMode(arena);
+        if (session.getCurrentMode() != spawnMode) {
+            Common.sendMMMessage(
+                    player, "<red>Switch to " + spawnMode.getDisplayName() + " mode to remove spawn markers.");
             return;
         }
 
@@ -662,10 +672,10 @@ public class ArenaSetupListener implements Listener {
 
             Common.sendMMMessage(
                     player,
-                    "<red>Removed FFA spawn. Remaining: "
-                            + ffaArena.getFfaPositions().size());
+                    "<red>Removed spawn point. Remaining: "
+                            + arena.getFfaPositions().size());
         } else {
-            Common.sendMMMessage(player, "<red>Failed to remove spawn marker.");
+            Common.sendMMMessage(player, "<red>Only FFA / Party FFA spawn markers can be removed this way.");
         }
     }
 
@@ -689,25 +699,14 @@ public class ArenaSetupListener implements Listener {
         DisplayArena arena = SpawnMarkerManager.getInstance().getArenaForMarker(mannequin);
         if (arena == null) return;
 
-        // ONLY allow left-click removal for FFA arenas
-        if (!(arena instanceof FFAArena ffaArena)) return;
-
         // Check if player is setting up this arena
         ArenaSetupManager.SetupSession session = setupManager.getSession(player);
         if (session == null || !session.getArena().equals(arena)) return;
 
         // Check if in correct mode
-        if (session.getCurrentMode() != SetupMode.FFA_POSITIONS) return;
+        if (session.getCurrentMode() != getSpawnListMode(arena)) return;
 
         // Left-click on mannequin marker = Remove last spawn (same as left-click on block)
-        if (!ffaArena.getFfaPositions().isEmpty()) {
-            int index = ffaArena.getFfaPositions().size() - 1;
-            ffaArena.getFfaPositions().remove(index);
-            SpawnMarkerManager.getInstance().updateMarkers(ffaArena);
-            updateGui(ffaArena);
-            Common.sendMMMessage(player, "<red>Removed last FFA spawn point. Remaining: " + index);
-        } else {
-            Common.sendMMMessage(player, "<red>No spawn points to remove.");
-        }
+        removeLastSpawn(player, arena);
     }
 }

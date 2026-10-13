@@ -26,7 +26,7 @@ ZonePractice Pro is a modular Minecraft practice plugin built for modern Paper s
 - **Multi-queue** — queue for multiple ladders simultaneously
 - **TNT Sumo / Battle Rush / Pearl Fight** ladder types
 - **Juggernaut** event mode
-- **Party FFA center** arena setting
+- **Party FFA spawn points**, set with the arena wand; players are spread evenly across them
 - **FAWE fast copy** support for arena cloning
 
 ## Reference pages

@@ -18,6 +18,12 @@ public enum SetupMode {
         "<aqua> Left Click (Anywhere): <white>Remove Last Spawn"
     }),
 
+    PARTY_FFA_POSITIONS("Spawn Points (Party FFA)", new String[] {
+        "<aqua> Right Click Block: <white>Add Spawn Point",
+        "<aqua> Right Click Mannequin: <white>Remove That Spawn",
+        "<aqua> Left Click (Anywhere): <white>Remove Last Spawn"
+    }),
+
     BUILD_MAX("Build Height Limit", new String[] {
         "<aqua> Right Click: <white>Set to Current Y-Level", "<aqua> Left Click: <white>Disable Build Limit"
     }),

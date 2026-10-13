@@ -25,9 +25,6 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
     protected PortalLocation portalLoc1;
     protected PortalLocation portalLoc2;
 
-    // Optional shared spawn point used by Party FFA style modes.
-    protected Location partyFfaCenter;
-
     protected NormalArena(String name) {
         super(name);
     }
@@ -83,8 +80,7 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         if (portalLoc2 != null) config.set(path + "portallocation.2", portalLoc2.getCenter());
         else config.set(path + "portallocation.2", null);
 
-        if (partyFfaCenter != null) config.set(path + "party-ffa-center", partyFfaCenter);
-        else config.set(path + "party-ffa-center", null);
+        config.set(path + "party-ffa-center", null); // Legacy key, migrated into ffa-positions on load
     }
 
     public void getBasicData(YamlConfiguration config, String path) {
@@ -96,7 +92,7 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         if (config.get(path + "position.2") != null) position2 = (Location) config.get(path + "position.2");
 
         if (config.get(path + "ffa-positions") != null)
-            ffaPositions = (List<Location>) config.getList(path + "ffa-positions");
+            ffaPositions = new ArrayList<>((List<Location>) config.getList(path + "ffa-positions"));
 
         if (config.isInt(path + "buildmax")) {
             setBuildMax(true);
@@ -123,8 +119,9 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         if (config.get(path + "portallocation.2") != null)
             portalLoc2 = new PortalLocation((Location) config.get(path + "portallocation.2"));
 
-        if (config.get(path + "party-ffa-center") != null)
-            partyFfaCenter = (Location) config.get(path + "party-ffa-center");
+        // Legacy single Party FFA center: keep it as a Party FFA spawn point.
+        if (config.get(path + "party-ffa-center") instanceof Location legacyCenter
+                && !ffaPositions.contains(legacyCenter)) ffaPositions.add(legacyCenter);
     }
 
     public List<PortalLocation> getPortalLocations() {

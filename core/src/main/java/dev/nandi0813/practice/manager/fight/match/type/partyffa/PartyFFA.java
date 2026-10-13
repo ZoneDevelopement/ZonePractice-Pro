@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.util.MatchPlayerUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
+import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
@@ -20,12 +21,16 @@ import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.*;
 import lombok.Getter;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 @Getter
 public class PartyFFA extends Match {
 
     private Player matchWinner;
+
+    // Spreads players evenly across the arena's Party FFA spawn points.
+    private final SpawnRotation spawnRotation = new SpawnRotation();
 
     public PartyFFA(Ladder ladder, Arena arena, Party party, int winsNeeded) {
         super(ladder, arena, new ArrayList<>(party.getMembers()), winsNeeded);
@@ -36,6 +41,7 @@ public class PartyFFA extends Match {
     public void startNextRound() {
         PartyFfaRound round = new PartyFfaRound(this, this.rounds.size() + 1);
         this.rounds.put(round.getRoundNumber(), round);
+        spawnRotation.reset(); // Each round's starting spawns are spread evenly
 
         if (round.getRoundNumber() == 1) {
             for (String line : LanguageManager.getList("MATCH.PARTY-FFA.MATCH-START")) {
@@ -73,20 +79,18 @@ public class PartyFFA extends Match {
 
     @Override
     public void teleportPlayer(Player player) {
-        if (arena.getPartyFfaCenter() != null) {
-            player.teleport(arena.getPartyFfaCenter());
-            return;
-        }
+        Location spawn = nextSpawn();
+        if (spawn != null) player.teleport(spawn);
+    }
 
-        int randomNum;
-        if (arena.getFfaPositions().isEmpty()) {
-            randomNum = new Random().nextInt(2);
-            if (randomNum == 0) player.teleport(arena.getPosition1());
-            else player.teleport(arena.getPosition2());
-        } else {
-            randomNum = new Random().nextInt(arena.getFfaPositions().size());
-            player.teleport(arena.getFfaPositions().get(randomNum));
+    private Location nextSpawn() {
+        List<Location> spawns = arena.getFfaPositions();
+        if (spawns.isEmpty()) {
+            spawns = new ArrayList<>();
+            if (arena.getPosition1() != null) spawns.add(arena.getPosition1());
+            if (arena.getPosition2() != null) spawns.add(arena.getPosition2());
         }
+        return spawnRotation.next(spawns);
     }
 
     @Override

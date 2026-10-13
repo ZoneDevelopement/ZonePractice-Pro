@@ -92,7 +92,7 @@ These are registered only when enabled in `config.yml`:
 | `set icon <arena>` | Set arena icon from held item |
 | `set portalprot <arena> <radius>` | Protect portal area (blocks placing/breaking/liquids near portal on Portal-type maps) |
 | `set sidebuildlimit <arena> <value>` | Set side build limit |
-| `set partyffacenter <arena>` | Set party FFA center point |
+| `set partyffaspawn <arena>` | Get the setup wand in Party FFA spawn mode (right-click a block: add a spawn point, left-click: remove the last one) |
 | `enable <arena>` | Enable an arena (make it available for matches) |
 | `disable <arena>` | Disable an arena |
 | `freeze <arena>` | Freeze an arena (no new matches, ongoing ones finish) |

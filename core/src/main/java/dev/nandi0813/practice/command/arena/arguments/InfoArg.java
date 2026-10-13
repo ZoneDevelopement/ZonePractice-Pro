@@ -53,7 +53,9 @@ public final class InfoArg {
                             .replace("%corner2%", ArenaUtil.convertLocation(arena.getCorner2()))
                             .replace("%position1%", ArenaUtil.convertLocation(arena.getPosition1()))
                             .replace("%position2%", ArenaUtil.convertLocation(arena.getPosition2()))
-                            .replace("%partyFfaCenter%", ArenaUtil.convertLocation(arena.getPartyFfaCenter()))
+                            .replace("%partyFfaSpawns%", String.valueOf(arena.getFfaPositions().size()))
+                            // Older language files still use the removed center placeholder.
+                            .replace("%partyFfaCenter%", String.valueOf(arena.getFfaPositions().size()))
                             .replace(
                                     "%status%",
                                     arena.isEnabled()

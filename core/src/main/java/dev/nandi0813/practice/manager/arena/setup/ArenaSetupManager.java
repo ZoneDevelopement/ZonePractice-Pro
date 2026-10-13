@@ -153,6 +153,7 @@ public class ArenaSetupManager {
             }
         } else if (arena instanceof Arena a) {
             modes.add(SetupMode.POSITIONS);
+            modes.add(SetupMode.PARTY_FFA_POSITIONS);
             modes.add(SetupMode.DEAD_ZONE);
 
             if (a.isBuild()) {
