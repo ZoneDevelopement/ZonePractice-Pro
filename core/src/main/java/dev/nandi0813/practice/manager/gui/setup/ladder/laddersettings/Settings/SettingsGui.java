@@ -7,10 +7,15 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.Items.*;
+import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
+import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Boxing;
+import dev.nandi0813.practice.manager.ladder.type.Creeper;
+import dev.nandi0813.practice.manager.ladder.type.FireballFight;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
+import dev.nandi0813.practice.manager.ladder.type.Spleef;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.ArrayList;
@@ -18,6 +23,12 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -231,98 +242,320 @@ public class SettingsGui extends GUI {
         }
     }
 
+    private ToggleSettingItem toggle(
+            SettingType settingType, String iconKey, BooleanSupplier getter, Consumer<Boolean> setter) {
+        return new ToggleSettingItem(this, ladder, settingType, iconKey, getter, setter);
+    }
+
+    private NumericSettingItem intSetting(
+            SettingType settingType,
+            String iconKey,
+            String placeholder,
+            IntSupplier getter,
+            IntConsumer setter,
+            int min,
+            int max,
+            int step) {
+        return NumericSettingItem.ofInt(
+                this, ladder, settingType, iconKey, placeholder, getter, setter, min, max, step);
+    }
+
+    private NumericSettingItem doubleSetting(
+            SettingType settingType,
+            String iconKey,
+            String placeholder,
+            DoubleSupplier getter,
+            DoubleConsumer setter,
+            double min,
+            double max,
+            double step) {
+        return NumericSettingItem.ofDouble(
+                this, ladder, settingType, iconKey, placeholder, getter, setter, min, max, step);
+    }
+
     private void addItems() {
         final List<SettingType> settingTypes = ladderType.getSettingTypes();
 
-        if (settingTypes.contains(SettingType.REGENERATION)) settingItems.add(new RegenerationItem(this, ladder));
+        if (settingTypes.contains(SettingType.REGENERATION))
+            settingItems.add(toggle(SettingType.REGENERATION, "REGENERATION", ladder::isRegen, ladder::setRegen)
+                    .glowing());
 
-        if (settingTypes.contains(SettingType.HUNGER)) settingItems.add(new HungerItem(this, ladder));
+        if (settingTypes.contains(SettingType.HUNGER))
+            settingItems.add(toggle(SettingType.HUNGER, "HUNGER", ladder::isHunger, ladder::setHunger)
+                    .glowing());
 
-        if (settingTypes.contains(SettingType.EDITABLE)) settingItems.add(new EditableItem(this, ladder));
+        if (settingTypes.contains(SettingType.EDITABLE))
+            settingItems.add(toggle(SettingType.EDITABLE, "EDITABLE", ladder::isEditable, ladder::setEditable)
+                    .glowing()
+                    .onChange(() -> LadderSetupManager.update(ladder, GUIType.Ladder_Inventory)));
 
-        if (settingTypes.contains(SettingType.ENDER_PEARL_COOLDOWN)) settingItems.add(new EnderpearlItem(this, ladder));
+        if (settingTypes.contains(SettingType.ENDER_PEARL_COOLDOWN))
+            settingItems.add(doubleSetting(
+                    SettingType.ENDER_PEARL_COOLDOWN,
+                    "ENDERPEARL-COOLDOWN",
+                    "%epCooldown%",
+                    ladder::getEnderPearlCooldown,
+                    ladder::setEnderPearlCooldown,
+                    0,
+                    60,
+                    0.5));
 
         if (settingTypes.contains(SettingType.GOLDEN_APPLE_COOLDOWN))
-            settingItems.add(new GoldenAppleItem(this, ladder));
+            settingItems.add(doubleSetting(
+                    SettingType.GOLDEN_APPLE_COOLDOWN,
+                    "GOLDENAPPLE-COOLDOWN",
+                    "%golden_apple_cooldown%",
+                    ladder::getGoldenAppleCooldown,
+                    ladder::setGoldenAppleCooldown,
+                    0,
+                    30,
+                    0.5));
 
-        if (settingTypes.contains(SettingType.HIT_DELAY)) settingItems.add(new HitdelayItem(this, ladder));
+        if (settingTypes.contains(SettingType.HIT_DELAY))
+            settingItems.add(doubleSetting(
+                            SettingType.HIT_DELAY,
+                            "ATTACKCOOLDOWN",
+                            "%attackcooldown%",
+                            ladder::getAttackCooldownModifier,
+                            ladder::setAttackCooldownModifier,
+                            0,
+                            3.0,
+                            0.1)
+                    .withFormatter(value -> String.format("%.1f", value)));
 
         if (settingTypes.contains(SettingType.KNOCKBACK)) settingItems.add(new KnockbackItem(this, ladder));
 
-        if (settingTypes.contains(SettingType.START_COUNTDOWN)) settingItems.add(new StartCountdownItem(this, ladder));
+        if (settingTypes.contains(SettingType.START_COUNTDOWN))
+            settingItems.add(intSetting(
+                    SettingType.START_COUNTDOWN,
+                    "START-COUNTDOWN",
+                    "%startCountdown%",
+                    ladder::getStartCountdown,
+                    ladder::setStartCountdown,
+                    2,
+                    5,
+                    1));
 
-        if (settingTypes.contains(SettingType.START_MOVING)) settingItems.add(new StartMovingItem(this, ladder));
+        if (settingTypes.contains(SettingType.START_MOVING))
+            settingItems.add(toggle(SettingType.START_MOVING, "START-MOVING", ladder::isStartMove, ladder::setStartMove)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.MULTI_ROUND_START_COUNTDOWN))
-            settingItems.add(new MultiRoundStartCountdownItem(this, ladder));
+            settingItems.add(toggle(
+                    SettingType.MULTI_ROUND_START_COUNTDOWN,
+                    "MULTI-ROUND-START-COUNTDOWN",
+                    ladder::isMultiRoundStartCountdown,
+                    ladder::setMultiRoundStartCountdown));
 
-        if (settingTypes.contains(SettingType.DROP_INVENTORY)) settingItems.add(new DropInventoryItem(this, ladder));
+        if (settingTypes.contains(SettingType.DROP_INVENTORY))
+            settingItems.add(toggle(
+                            SettingType.DROP_INVENTORY,
+                            "DROP-INVENTORY-PARTY-GAMES",
+                            ladder::isDropInventory,
+                            ladder::setDropInventory)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.WEIGHT_CLASS)) settingItems.add(new RankedItem(this, ladder));
 
-        if (settingTypes.contains(SettingType.ROUNDS)) settingItems.add(new RoundsItem(this, ladder));
+        if (settingTypes.contains(SettingType.ROUNDS))
+            settingItems.add(intSetting(
+                            SettingType.ROUNDS, "ROUNDS", "%rounds%", ladder::getRounds, ladder::setRounds, 1, 10, 1)
+                    .rebuildingMenu());
 
-        if (settingTypes.contains(SettingType.HEARTS)) settingItems.add(new HeartsItem(this, ladder));
+        if (settingTypes.contains(SettingType.HEARTS))
+            settingItems.add(intSetting(
+                            SettingType.HEARTS, "HEARTS", "%hearts%", ladder::getHearts, ladder::setHearts, 1, 20, 1)
+                    .rebuildingMenu());
 
-        if (settingTypes.contains(SettingType.RESPAWN_TIME)) settingItems.add(new TempRespawnTimeItem(this, ladder));
+        if (settingTypes.contains(SettingType.RESPAWN_TIME))
+            settingItems.add(intSetting(
+                    SettingType.RESPAWN_TIME,
+                    "RESPAWN",
+                    "%respawnTime%",
+                    ((RespawnableLadder) ladder)::getRespawnTime,
+                    ((RespawnableLadder) ladder)::setRespawnTime,
+                    0,
+                    10,
+                    1));
 
-        if (settingTypes.contains(SettingType.BOXING_HITS)) settingItems.add(new BoxingHitsItem(this, (Boxing) ladder));
+        if (settingTypes.contains(SettingType.BOXING_HITS))
+            settingItems.add(intSetting(
+                    SettingType.BOXING_HITS,
+                    "BOXING",
+                    "%boxingWinHits%",
+                    ((Boxing) ladder)::getBoxingWinHit,
+                    ((Boxing) ladder)::setBoxingWinHit,
+                    40,
+                    600,
+                    20));
 
         if (settingTypes.contains(SettingType.FIREBALL_COOLDOWN))
-            settingItems.add(new FireballCooldownItem(this, ladder));
+            settingItems.add(doubleSetting(
+                    SettingType.FIREBALL_COOLDOWN,
+                    "FIREBALL-COOLDOWN",
+                    "%cooldown%",
+                    ((FireballFight) ladder)::getFireballCooldown,
+                    ((FireballFight) ladder)::setFireballCooldown,
+                    0.5,
+                    15,
+                    0.5));
 
         if (settingTypes.contains(SettingType.FIREBALL_BLOCK_DESTROY))
-            settingItems.add(new FireballBlockDestroyItem(this, ladder));
+            settingItems.add(toggle(
+                            SettingType.FIREBALL_BLOCK_DESTROY,
+                            "FIREBALL-BLOCK-DESTROY",
+                            ((FireballFight) ladder)::isFireballBlockDestroy,
+                            ((FireballFight) ladder)::setFireballBlockDestroy)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.SKYWARS_LOOT))
             settingItems.add(new SkywarsLootItem(this, (SkyWars) ladder));
 
-        if (settingTypes.contains(SettingType.MAX_DURATION)) settingItems.add(new MaxDurationItem(this, ladder));
+        if (settingTypes.contains(SettingType.MAX_DURATION))
+            settingItems.add(intSetting(
+                            SettingType.MAX_DURATION,
+                            "MAX-DURATION",
+                            "%maxDuration%",
+                            ladder::getMaxDuration,
+                            ladder::setMaxDuration,
+                            60,
+                            6000,
+                            30)
+                    .rebuildingMenu());
 
-        if (settingTypes.contains(SettingType.TNT_FUSE_TIME)) settingItems.add(new TntFuseTimeItem(this, ladder));
+        if (settingTypes.contains(SettingType.TNT_FUSE_TIME))
+            settingItems.add(intSetting(
+                    SettingType.TNT_FUSE_TIME,
+                    "TNT-FUSE-TIME",
+                    "%tntFuseTime%",
+                    ladder::getTntFuseTime,
+                    ladder::setTntFuseTime,
+                    1,
+                    10,
+                    1));
 
-        if (settingTypes.contains(SettingType.TNT_AUTO_IGNITE)) settingItems.add(new TntAutoIgniteItem(this, ladder));
+        if (settingTypes.contains(SettingType.TNT_AUTO_IGNITE))
+            settingItems.add(toggle(
+                            SettingType.TNT_AUTO_IGNITE,
+                            "TNT-AUTO-IGNITE",
+                            ladder::isTntAutoIgnite,
+                            ladder::setTntAutoIgnite)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.PULL_PLAYERS_WITH_ROD))
-            settingItems.add(new PullPlayersWithRodItem(this, ladder));
+            settingItems.add(toggle(
+                            SettingType.PULL_PLAYERS_WITH_ROD,
+                            "PULL-PLAYERS-WITH-ROD",
+                            ladder::isPullPlayersWithRod,
+                            ladder::setPullPlayersWithRod)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.CREEPER_EXPLOSION_DELAY))
-            settingItems.add(
-                    new CreeperExplosionDelayItem(this, (dev.nandi0813.practice.manager.ladder.type.Creeper) ladder));
+            settingItems.add(doubleSetting(
+                    SettingType.CREEPER_EXPLOSION_DELAY,
+                    "CREEPER-EXPLOSION-DELAY",
+                    "%creeperExplosionDelay%",
+                    ((Creeper) ladder)::getCreeperExplosionDelay,
+                    ((Creeper) ladder)::setCreeperExplosionDelay,
+                    0.5,
+                    10.0,
+                    0.5));
 
         if (settingTypes.contains(SettingType.HEALTH_BELOW_NAME))
-            settingItems.add(new HealthBelowNameItem(this, ladder));
+            settingItems.add(toggle(
+                            SettingType.HEALTH_BELOW_NAME,
+                            "HEALTH-BELOW-NAME",
+                            ladder::isHealthBelowName,
+                            ladder::setHealthBelowName)
+                    .onChange(() -> LadderSetupManager.update(ladder, GUIType.Ladder_Inventory)));
 
         if (settingTypes.contains(SettingType.RESET_BUILD_AFTER_ROUND))
-            settingItems.add(new ResetBuildAfterRoundItem(this, ladder));
+            settingItems.add(toggle(
+                            SettingType.RESET_BUILD_AFTER_ROUND,
+                            "RESET-BUILD-AFTER-ROUND",
+                            ladder::isResetBuildAfterRound,
+                            ladder::setResetBuildAfterRound)
+                    .glowing());
 
-        if (settingTypes.contains(SettingType.BREAK_ALL_BLOCKS)) settingItems.add(new BreakAllBlocksItem(this, ladder));
+        if (settingTypes.contains(SettingType.BREAK_ALL_BLOCKS))
+            settingItems.add(toggle(
+                            SettingType.BREAK_ALL_BLOCKS,
+                            "BREAK-ALL-BLOCKS",
+                            ladder::isBreakAllBlocks,
+                            ladder::setBreakAllBlocks)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.SPLEEF_SNOWBALL_MODE))
-            settingItems.add(
-                    new SpleefSnowballModeItem(this, (dev.nandi0813.practice.manager.ladder.type.Spleef) ladder));
+            settingItems.add(toggle(
+                            SettingType.SPLEEF_SNOWBALL_MODE,
+                            "SPLEEF-SNOWBALL-MODE",
+                            ((Spleef) ladder)::isSnowballMode,
+                            ((Spleef) ladder)::setSnowballMode)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.BLOCK_RETURN_DELAY))
             settingItems.add(new BlockReturnDelayItem(this, ladder));
 
         if (settingTypes.contains(SettingType.TEMP_BUILD_RETURN_DELAY))
-            settingItems.add(new TempBuildReturnDelayItem(this, ladder));
+            settingItems.add(intSetting(
+                            SettingType.TEMP_BUILD_RETURN_DELAY,
+                            "TEMP-BUILD-RETURN-DELAY",
+                            "%tempBuildReturnDelay%",
+                            ((TempBuildReturnDelay) ladder)::getTempBuildReturnDelaySeconds,
+                            ((TempBuildReturnDelay) ladder)::setTempBuildReturnDelaySeconds,
+                            -1,
+                            30,
+                            1)
+                    .withFormatter(value -> value < 0 ? "Disabled" : String.valueOf((int) Math.round(value))));
 
-        if (settingTypes.contains(SettingType.ROUND_END_DELAY)) settingItems.add(new RoundEndDelayItem(this, ladder));
+        if (settingTypes.contains(SettingType.ROUND_END_DELAY))
+            settingItems.add(intSetting(
+                    SettingType.ROUND_END_DELAY,
+                    "ROUND-END-DELAY",
+                    "%roundEndDelay%",
+                    ladder::getRoundEndDelay,
+                    ladder::setRoundEndDelay,
+                    0,
+                    30,
+                    1));
 
         if (settingTypes.contains(SettingType.ROUND_STATUS_TITLES))
-            settingItems.add(new RoundStatusTitlesItem(this, ladder));
+            settingItems.add(toggle(
+                    SettingType.ROUND_STATUS_TITLES,
+                    "ROUND-STATUS-TITLES",
+                    ladder::isRoundStatusTitles,
+                    ladder::setRoundStatusTitles));
 
         if (settingTypes.contains(SettingType.COUNTDOWN_TITLES))
-            settingItems.add(new CountdownTitlesItem(this, ladder));
+            settingItems.add(toggle(
+                    SettingType.COUNTDOWN_TITLES,
+                    "COUNTDOWN-TITLES",
+                    ladder::isCountdownTitles,
+                    ladder::setCountdownTitles));
 
         if (settingTypes.contains(SettingType.WIND_CHARGE_COOLDOWN))
-            settingItems.add(new WindChargeCooldownItem(this, ladder));
+            settingItems.add(doubleSetting(
+                    SettingType.WIND_CHARGE_COOLDOWN,
+                    "WIND-CHARGE-COOLDOWN",
+                    "%windChargeCooldown%",
+                    ladder::getWindChargeCooldown,
+                    ladder::setWindChargeCooldown,
+                    0,
+                    30,
+                    0.5));
 
         if (settingTypes.contains(SettingType.SHRINKING_BORDER))
             settingItems.add(new ShrinkingBorderItem(this, ladder));
 
         if (settingTypes.contains(SettingType.FIREWORK_ROCKET_COOLDOWN))
-            settingItems.add(new FireworkRocketCooldownItem(this, ladder));
+            settingItems.add(doubleSetting(
+                    SettingType.FIREWORK_ROCKET_COOLDOWN,
+                    "FIREWORK-ROCKET-COOLDOWN",
+                    "%fireworkCooldown%",
+                    ladder::getFireworkRocketCooldown,
+                    ladder::setFireworkRocketCooldown,
+                    0,
+                    30,
+                    0.5));
     }
 }
