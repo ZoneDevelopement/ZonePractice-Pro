@@ -28,10 +28,7 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
             return false;
         }
 
-        if (!player.hasPermission("zpp.duel")) {
-            Common.sendLang(player, "COMMAND.DUEL.NO-PERMISSION");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.duel", "COMMAND.DUEL.NO-PERMISSION")) return false;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 

@@ -108,17 +108,13 @@ public class ProfileSetupGui extends GUI {
                             if (match == null) return;
 
                             if (click.isLeftClick()) {
-                                if (!player.hasPermission("zpp.practice.info.teleport")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.teleport", "PROFILE.NO-PERMISSION")) return;
 
                                 match.addSpectator(player, target, true, false);
                             } else if (click.isRightClick()) {
-                                if (!player.hasPermission("zpp.practice.info.cancel")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.cancel", "PROFILE.NO-PERMISSION")) return;
 
                                 Common.sendLang(player, "PROFILE.PLAYER-REMOVED-MATCH", "%target%", target.getName());
                                 match.sendMessage(
@@ -134,17 +130,13 @@ public class ProfileSetupGui extends GUI {
                             if (ffa == null) return;
 
                             if (click.isLeftClick()) {
-                                if (!player.hasPermission("zpp.practice.info.teleport")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.teleport", "PROFILE.NO-PERMISSION")) return;
 
                                 ffa.addSpectator(player, target, true, false);
                             } else if (click.isRightClick()) {
-                                if (!player.hasPermission("zpp.practice.info.cancel")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.cancel", "PROFILE.NO-PERMISSION")) return;
 
                                 ffa.removePlayer(target);
                             }
@@ -154,17 +146,13 @@ public class ProfileSetupGui extends GUI {
                             if (event == null) return;
 
                             if (click.isLeftClick()) {
-                                if (!player.hasPermission("zpp.practice.info.teleport")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.teleport", "PROFILE.NO-PERMISSION")) return;
 
                                 event.addSpectator(player, target, true, false);
                             } else if (click.isRightClick()) {
-                                if (!player.hasPermission("zpp.practice.info.cancel")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.cancel", "PROFILE.NO-PERMISSION")) return;
 
                                 Common.sendLang(player, "PROFILE.PLAYER-REMOVED-EVENT", "%target%", target.getName());
                                 event.sendMessage(
@@ -181,19 +169,15 @@ public class ProfileSetupGui extends GUI {
                                     .get(target);
 
                             if (click.isLeftClick()) {
-                                if (!player.hasPermission("zpp.practice.info.teleport")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.teleport", "PROFILE.NO-PERMISSION")) return;
 
                                 if (spectatable != null) {
                                     spectatable.addSpectator(player, target, true, false);
                                 }
                             } else if (click.isRightClick()) {
-                                if (!player.hasPermission("zpp.practice.info.cancel")) {
-                                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                                    return;
-                                }
+                                if (!Common.checkPermission(
+                                        player, "zpp.practice.info.cancel", "PROFILE.NO-PERMISSION")) return;
 
                                 if (spectatable != null) {
                                     spectatable.removeSpectator(target);

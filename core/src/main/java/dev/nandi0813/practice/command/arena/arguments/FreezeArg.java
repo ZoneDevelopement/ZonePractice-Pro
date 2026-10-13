@@ -16,10 +16,7 @@ public final class FreezeArg {
     private FreezeArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.arena.freeze")) {
-            Common.sendLang(player, "command.arena.no-permission");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.arena.freeze", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "command.arena.arguments.freeze.command-help", "%label%", label);

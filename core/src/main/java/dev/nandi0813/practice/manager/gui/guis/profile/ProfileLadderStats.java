@@ -148,10 +148,7 @@ public class ProfileLadderStats extends GUI {
                 update();
                 break;
             case 53:
-                if (!player.hasPermission("zpp.practice.info.resetstats")) {
-                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                    return;
-                }
+                if (!Common.checkPermission(player, "zpp.practice.info.resetstats", "PROFILE.NO-PERMISSION")) return;
 
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
                     profile.getStats().loadDefaultStats(ladder);
@@ -160,10 +157,7 @@ public class ProfileLadderStats extends GUI {
             default:
                 if (!ladderSlots.containsKey(page) || !ladderSlots.get(page).containsKey(slot)) return;
 
-                if (!player.hasPermission("zpp.practice.info.resetstats")) {
-                    Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                    return;
-                }
+                if (!Common.checkPermission(player, "zpp.practice.info.resetstats", "PROFILE.NO-PERMISSION")) return;
 
                 NormalLadder ladder = ladderSlots.get(page).get(slot);
                 profile.getStats().loadDefaultStats(ladder);

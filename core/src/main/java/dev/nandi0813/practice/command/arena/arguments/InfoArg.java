@@ -15,10 +15,7 @@ public final class InfoArg {
     private InfoArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "command.arena.no-permission");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "command.arena.arguments.info.command-help", "%label%", label);

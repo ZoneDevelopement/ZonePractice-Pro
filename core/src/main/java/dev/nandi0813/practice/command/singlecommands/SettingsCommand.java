@@ -27,10 +27,7 @@ public class SettingsCommand implements CommandExecutor {
             return false;
         }
 
-        if (!player.hasPermission("zpp.settings.open")) {
-            Common.sendLang(player, "COMMAND.SETTINGS.NO-PERMISSION");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.settings.open", "COMMAND.SETTINGS.NO-PERMISSION")) return false;
 
         profile.getSettingsGui().open(player);
 

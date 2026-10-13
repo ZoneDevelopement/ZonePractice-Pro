@@ -14,10 +14,7 @@ public final class RenameArg {
     private RenameArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.practice.rename")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.practice.rename", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         if (args.length <= 1) {
             Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RENAME.COMMAND-HELP", "%label%", label);

@@ -12,10 +12,7 @@ public final class EnableArg {
     private EnableArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.staff")) {
-            Common.sendLang(player, "COMMAND.STAFF.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.staff", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         if (args.length != 1) {
             Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.ENABLE.COMMAND-HELP", "%label%", label);

@@ -17,10 +17,7 @@ public final class InfoArg {
     private InfoArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.practice.info")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.practice.info", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.INFO.COMMAND-HELP", "%label%", label);

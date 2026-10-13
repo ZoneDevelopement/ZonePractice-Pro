@@ -88,10 +88,7 @@ public class PartyManager implements Listener {
     public void createParty(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (!player.hasPermission("zpp.party.create")) {
-            Common.sendLang(player, "PARTY.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.party.create", "PARTY.NO-PERMISSION")) return;
 
         if (PartyManager.getInstance().getParty(player) != null) {
             Common.sendLang(player, "PARTY.ALREADY-PARTY");

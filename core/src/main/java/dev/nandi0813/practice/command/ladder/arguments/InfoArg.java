@@ -13,10 +13,7 @@ public final class InfoArg {
     private InfoArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.LADDER.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.INFO.COMMAND-HELP", "%label%", label);

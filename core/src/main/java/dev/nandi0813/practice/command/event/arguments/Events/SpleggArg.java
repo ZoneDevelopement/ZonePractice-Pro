@@ -16,10 +16,7 @@ public final class SpleggArg {
     private SpleggArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.EVENT.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         SpleggData spleggData =
                 (SpleggData) EventManager.getInstance().getEventData().get(EventType.SPLEGG);

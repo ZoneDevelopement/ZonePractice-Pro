@@ -16,10 +16,7 @@ public final class StopArg {
     private StopArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.ladder.stop")) {
-            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.ladder.stop", "COMMAND.LADDER.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);

@@ -13,10 +13,7 @@ public final class VanishArg {
     private VanishArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.staffmode")) {
-            Common.sendLang(player, "COMMAND.STAFF.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.staffmode", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         if (args.length != 1) {
             Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.VANISH.COMMAND-HELP", "%label%", label);

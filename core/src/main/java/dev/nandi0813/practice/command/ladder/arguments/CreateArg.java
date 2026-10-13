@@ -15,10 +15,7 @@ public final class CreateArg {
     private static final int MAX_LADDERS = ConfigManager.getInt("SETUP.MAX-LADDERS");
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.LADDER.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.CREATE.COMMAND-HELP", "%label%", label);

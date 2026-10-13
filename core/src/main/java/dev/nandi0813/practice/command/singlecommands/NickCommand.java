@@ -86,10 +86,7 @@ public class NickCommand implements CommandExecutor, TabCompleter {
             return false;
         }
 
-        if (!player.hasPermission("zpp.nick.use")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.nick.use", "COMMAND.PRACTICE.NO-PERMISSION")) return false;
 
         if (args.length == 0) {
             Common.sendLang(player, "COMMAND.NICK.HELP", "%label%", label);
@@ -105,10 +102,8 @@ public class NickCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            if (!player.hasPermission("zpp.nick.reset.others")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return false;
-            }
+            if (!Common.checkPermission(
+                    player, "zpp.nick.reset.others", "COMMAND.PRACTICE.NO-PERMISSION")) return false;
 
             Player target = Bukkit.getPlayer(args[1]);
             if (target == null) {

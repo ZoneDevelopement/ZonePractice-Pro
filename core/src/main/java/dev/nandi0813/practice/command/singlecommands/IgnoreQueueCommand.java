@@ -24,10 +24,7 @@ public class IgnoreQueueCommand implements CommandExecutor, TabExecutor {
             return false;
         }
 
-        if (!player.hasPermission("zpp.ignorequeue")) {
-            Common.sendLang(player, "COMMAND.IGNORE-QUEUE.NO-PERM");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.ignorequeue", "COMMAND.IGNORE-QUEUE.NO-PERM")) return false;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 

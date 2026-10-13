@@ -15,10 +15,7 @@ public class SpectatorTargetsInvItem extends InvItem {
 
     @Override
     public void handleClickEvent(Player player) {
-        if (!player.hasPermission("zpp.spectate.targets")) {
-            Common.sendLang(player, "SPECTATE.NO-PERMISSIONS");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.spectate.targets", "SPECTATE.NO-PERMISSIONS")) return;
 
         if (SpectatorManager.getInstance().getSpectators().get(player) instanceof Match match) {
             new SpectatorTargetsGui(match).open(player);

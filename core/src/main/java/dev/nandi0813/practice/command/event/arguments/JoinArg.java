@@ -19,10 +19,7 @@ public final class JoinArg {
             return;
         }
 
-        if (!player.hasPermission("zpp.event.join")) {
-            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JOIN.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.event.join", "COMMAND.EVENT.ARGUMENTS.JOIN.NO-PERMISSION")) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (!profile.getStatus().equals(ProfileStatus.LOBBY) || profile.isParty()) {

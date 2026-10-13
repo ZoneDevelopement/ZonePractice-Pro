@@ -36,10 +36,7 @@ public final class NametagArg {
                 && (args[1].equalsIgnoreCase("prefix")
                         || args[1].equalsIgnoreCase("suffix")
                         || args[1].equalsIgnoreCase("name"))) {
-            if (!player.hasPermission("zpp.practice.nametag.set")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.nametag.set", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Player target = Bukkit.getPlayer(args[2]);
             if (target == null) {
@@ -124,10 +121,7 @@ public final class NametagArg {
                         Common.mmToNormal(nameTemplate));
             }
         } else if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
-            if (!player.hasPermission("zpp.practice.nametag.reset")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.nametag.reset", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Player target = Bukkit.getPlayer(args[2]);
             if (target == null) {

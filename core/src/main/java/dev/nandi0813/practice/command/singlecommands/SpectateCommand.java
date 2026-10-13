@@ -31,10 +31,7 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
             return false;
         }
 
-        if (!player.hasPermission("zpp.spectate")) {
-            Common.sendLang(player, "COMMAND.SPECTATE.NO-SPECTATE");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.spectate", "COMMAND.SPECTATE.NO-SPECTATE")) return false;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)

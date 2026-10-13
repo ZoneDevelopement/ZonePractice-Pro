@@ -14,10 +14,7 @@ public final class FreezeArg {
     private FreezeArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.ladder.freeze")) {
-            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.ladder.freeze", "COMMAND.LADDER.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.FREEZE.COMMAND-HELP", "%label%", label);

@@ -28,10 +28,7 @@ public final class HologramArg {
     private HologramArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         switch (profile.getStatus()) {

@@ -31,10 +31,7 @@ public class SpectatorVisibilityInvItem extends InvItem {
 
     @Override
     public void handleClickEvent(Player player) {
-        if (!player.hasPermission("zpp.spectate.vanish")) {
-            Common.sendLang(player, "SPECTATE.NO-PERMISSIONS");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.spectate.vanish", "SPECTATE.NO-PERMISSIONS")) return;
 
         if (!player.hasPermission("zpp.bypass.cooldown")
                 && PlayerCooldown.isActive(player, CooldownObject.SPECTATOR_VANISH)) {

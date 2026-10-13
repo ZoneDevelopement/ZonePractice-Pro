@@ -17,10 +17,7 @@ public final class LMSArg {
     private LMSArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.EVENT.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         LMSData lmsData = (LMSData) EventManager.getInstance().getEventData().get(EventType.LMS);
 

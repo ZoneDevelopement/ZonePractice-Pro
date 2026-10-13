@@ -16,10 +16,7 @@ public final class StopArg {
     private StopArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.arena.stop")) {
-            Common.sendLang(player, "command.arena.no-permission");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.arena.stop", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);

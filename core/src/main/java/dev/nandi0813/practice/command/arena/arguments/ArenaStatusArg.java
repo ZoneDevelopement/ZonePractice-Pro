@@ -14,10 +14,7 @@ public final class ArenaStatusArg {
     private ArenaStatusArg() {}
 
     public static void run(Player player, String label, String[] args, boolean enable) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.ARENA.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.ARENA.NO-PERMISSION")) return;
 
         String action = enable ? "ENABLE" : "DISABLE";
 

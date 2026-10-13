@@ -21,10 +21,7 @@ public class DivisionsCommand implements CommandExecutor {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (!player.hasPermission("zpp.divisions.view")) {
-            Common.sendLang(player, "COMMAND.DIVISIONS.NO-PERMISSION");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.divisions.view", "COMMAND.DIVISIONS.NO-PERMISSION")) return false;
 
         if (!player.hasPermission("zpp.admin")) {
             switch (profile.getStatus()) {

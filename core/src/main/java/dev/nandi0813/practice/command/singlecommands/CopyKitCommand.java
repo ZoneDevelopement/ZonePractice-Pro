@@ -17,10 +17,7 @@ public class CopyKitCommand implements CommandExecutor {
             return false;
         }
 
-        if (!player.hasPermission("zpp.playerkit.copy")) {
-            Common.sendLang(player, "CUSTOM-PLAYER-KIT.NO-PERMISSION");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.playerkit.copy", "CUSTOM-PLAYER-KIT.NO-PERMISSION")) return false;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile.getGroup() == null || profile.getGroup().getCustomKitLimit() <= 0) {

@@ -54,6 +54,14 @@ public final class Common {
         sendMMMessage(player, line);
     }
 
+    /** Returns true if the player has the permission, otherwise sends the language message and returns false. */
+    public static boolean checkPermission(Player player, String permission, String noPermissionKey) {
+        if (player.hasPermission(permission)) return true;
+
+        sendLang(player, noPermissionKey);
+        return false;
+    }
+
     public static void sendConsoleMMMessage(String string) {
         send(
                 ZonePractice.getInstance().getServer().getConsoleSender(),

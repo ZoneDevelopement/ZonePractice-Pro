@@ -19,10 +19,7 @@ public final class ResetArg {
     private ResetArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.practice.reset")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.practice.reset", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RESET.COMMAND-HELP", "%label%", label);

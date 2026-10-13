@@ -142,10 +142,7 @@ public class PublicPartiesGui extends GUI {
     private boolean joinParty(Player player, Party party) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (!player.hasPermission("zpp.party.joinpublic")) {
-            Common.sendLang(player, "PARTY.NO-PERMISSION");
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.party.joinpublic", "PARTY.NO-PERMISSION")) return false;
 
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)) {
             Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.ACCEPT.CANT-JOIN-NOW");

@@ -19,10 +19,8 @@ public final class RankedArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
-            if (!player.hasPermission("zpp.practice.ranked.default")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(
+                    player, "zpp.practice.ranked.default", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
@@ -56,10 +54,7 @@ public final class RankedArg {
                         "%target%",
                         target.getPlayer().getName());
         } else if (args.length == 4 && args[1].equalsIgnoreCase("add")) {
-            if (!player.hasPermission("zpp.practice.ranked.add")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.ranked.add", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
@@ -93,10 +88,7 @@ public final class RankedArg {
                     "%newRanked%",
                     String.valueOf(target.getRankedLeft()));
         } else if (args.length >= 3 && args[1].equalsIgnoreCase("ban")) {
-            if (!player.hasPermission("zpp.practice.ranked.ban")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.ranked.ban", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
@@ -153,10 +145,7 @@ public final class RankedArg {
                         "%target%",
                         target.getPlayer().getName());
         } else if (args.length == 3 && args[1].equalsIgnoreCase("unban")) {
-            if (!player.hasPermission("zpp.practice.ranked.unban")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.ranked.unban", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));

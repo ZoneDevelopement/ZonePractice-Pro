@@ -12,10 +12,7 @@ public final class GoldenHeadArg {
     private GoldenHeadArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         if (player.getInventory().firstEmpty() == -1) {
             Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.GOLDENHEAD.INVENTORY-FULL");

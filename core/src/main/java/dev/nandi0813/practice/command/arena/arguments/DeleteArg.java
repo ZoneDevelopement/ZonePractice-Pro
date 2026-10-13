@@ -15,10 +15,7 @@ public final class DeleteArg {
     private DeleteArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "command.arena.no-permission");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "command.arena.arguments.delete.command-help", "%label%", label);

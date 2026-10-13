@@ -19,10 +19,7 @@ public final class HostArg {
             return;
         }
 
-        if (!player.hasPermission("zpp.event.host")) {
-            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.HOST.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.event.host", "COMMAND.EVENT.ARGUMENTS.HOST.NO-PERMISSION")) return;
 
         if (!EventManager.getInstance().getEvents().isEmpty() && ConfigManager.getBoolean("EVENT.MULTIPLE")) {
             for (Event event : EventManager.getInstance().getEvents()) {

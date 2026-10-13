@@ -20,10 +20,7 @@ public final class ForceEndArg {
     private ForceEndArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.staffmode.forceend")) {
-            Common.sendLang(player, "COMMAND.STAFF.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.staffmode.forceend", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.FORCE-END.COMMAND-HELP", "%label%", label);

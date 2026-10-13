@@ -33,10 +33,8 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("zpp.playerkit.queue.use")) {
-            Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.NO-PERMISSION");
-            return true;
-        }
+        if (!Common.checkPermission(
+                player, "zpp.playerkit.queue.use", "COMMAND.QUEUES.CUSTOM.NO-PERMISSION")) return true;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null
@@ -71,10 +69,8 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             case "host" -> {
-                if (!player.hasPermission("zpp.playerkit.queue.host")) {
-                    Common.sendLang(player, "QUEUES.CUSTOM.NO-PERMISSION");
-                    return true;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.playerkit.queue.host", "QUEUES.CUSTOM.NO-PERMISSION")) return true;
 
                 if (args.length < 2) {
                     Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.HOST-USAGE");

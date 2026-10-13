@@ -36,15 +36,11 @@ public final class StopArg {
 
             // Check permissions based on event status
             if (event.getStatus().equals(EventStatus.COLLECTING)) {
-                if (!player.hasPermission("zpp.event.stop.collecting")) {
-                    Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION");
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.collecting", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             } else {
-                if (!player.hasPermission("zpp.event.stop.live")) {
-                    Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION");
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.live", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             }
 
             event.forceEnd(player);
@@ -70,15 +66,11 @@ public final class StopArg {
 
             // Check permissions based on event status
             if (event.getStatus().equals(EventStatus.COLLECTING)) {
-                if (!player.hasPermission("zpp.event.stop.collecting")) {
-                    Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION");
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.collecting", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             } else {
-                if (!player.hasPermission("zpp.event.stop.live")) {
-                    Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION");
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.live", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             }
 
             event.forceEnd(player);

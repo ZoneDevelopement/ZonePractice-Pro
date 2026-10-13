@@ -13,10 +13,7 @@ public final class ChatArg {
     private ChatArg() {}
 
     public static void run(Player player, String[] args) {
-        if (!player.hasPermission("zpp.staffmode.chat")) {
-            Common.sendLang(player, "COMMAND.STAFF.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.staffmode.chat", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         if (!ConfigManager.getBoolean("CHAT.STAFF-CHAT.ENABLED")) {
             Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.CHAT.DISABLED");

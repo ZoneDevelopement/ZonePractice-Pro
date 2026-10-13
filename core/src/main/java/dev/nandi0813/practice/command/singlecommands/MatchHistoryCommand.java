@@ -25,10 +25,7 @@ public class MatchHistoryCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("zpp.matchhistory")) {
-            Common.sendLang(player, "NO-PERMISSION");
-            return true;
-        }
+        if (!Common.checkPermission(player, "zpp.matchhistory", "NO-PERMISSION")) return true;
 
         // Determine target
         final UUID targetUuid;

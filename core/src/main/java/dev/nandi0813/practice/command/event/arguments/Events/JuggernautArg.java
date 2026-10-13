@@ -17,10 +17,7 @@ public final class JuggernautArg {
     private JuggernautArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.EVENT.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         String label2 = args[0];
         JuggernautData juggernautData =

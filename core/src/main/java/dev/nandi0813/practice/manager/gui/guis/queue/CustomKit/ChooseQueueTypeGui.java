@@ -135,10 +135,7 @@ public class ChooseQueueTypeGui extends GUI {
                 return;
             }
 
-            if (!player.hasPermission("zpp.playerkit.queue.host")) {
-                Common.sendLang(player, "QUEUES.CUSTOM.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.playerkit.queue.host", "QUEUES.CUSTOM.NO-PERMISSION")) return;
 
             new CustomKitHostSelectorGui(profile).open(player);
             return;

@@ -19,10 +19,8 @@ public final class UnrankedArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
-            if (!player.hasPermission("zpp.practice.unranked.default")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(
+                    player, "zpp.practice.unranked.default", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
@@ -56,10 +54,7 @@ public final class UnrankedArg {
                         "%target%",
                         target.getPlayer().getName());
         } else if (args.length == 4 && args[1].equalsIgnoreCase("add")) {
-            if (!player.hasPermission("zpp.practice.unranked.add")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.unranked.add", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));

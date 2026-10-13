@@ -13,10 +13,7 @@ public final class TeleportArg {
     private TeleportArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "command.arena.no-permission");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
             Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.TELEPORT.COMMAND-HELP", "%label%", label);

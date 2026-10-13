@@ -15,10 +15,7 @@ public final class EffectArg {
     private EffectArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendLang(player, "COMMAND.LADDER.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.LADDER.NO-PERMISSION")) return;
 
         if (args.length != 3) {
             Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.EFFECT.COMMAND-HELP", "%label%", label);

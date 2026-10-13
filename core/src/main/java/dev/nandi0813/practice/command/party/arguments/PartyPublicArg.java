@@ -11,10 +11,7 @@ public final class PartyPublicArg {
     private PartyPublicArg() {}
 
     public static void PublicCommand(Player player) {
-        if (!player.hasPermission("zpp.party.view")) {
-            Common.sendLang(player, "PARTY.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.party.view", "PARTY.NO-PERMISSION")) return;
 
         if (!PartyManager.getInstance().hasJoinablePublicParty()) {
             Common.sendLang(player, "PARTY.NO-JOINABLE-PARTY");

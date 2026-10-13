@@ -16,10 +16,7 @@ public final class LobbyArg {
     private LobbyArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.practice.lobby")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.practice.lobby", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         if (args.length == 1) {
             if (ServerManager.getLobby() != null) {

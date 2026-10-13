@@ -39,17 +39,12 @@ public class StatisticsCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            if (!player.hasPermission("zpp.statistics")) {
-                Common.sendLang(player, "COMMAND.STATISTICS.NO-PERMISSION");
-                return false;
-            }
+            if (!Common.checkPermission(player, "zpp.statistics", "COMMAND.STATISTICS.NO-PERMISSION")) return false;
 
             new LbSelectorGui(player, profile).open(player);
         } else if (args.length == 1) {
-            if (!player.hasPermission("zpp.statistics.other")) {
-                Common.sendLang(player, "COMMAND.STATISTICS.NO-PERMISSION");
-                return false;
-            }
+            if (!Common.checkPermission(
+                    player, "zpp.statistics.other", "COMMAND.STATISTICS.NO-PERMISSION")) return false;
 
             Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[0]));

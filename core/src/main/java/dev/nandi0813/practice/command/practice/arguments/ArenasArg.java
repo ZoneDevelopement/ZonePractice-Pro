@@ -11,10 +11,7 @@ public final class ArenasArg {
     private ArenasArg() {}
 
     public static void run(Player player) {
-        if (!player.hasPermission("zpp.practice.arenas")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.practice.arenas", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         PlayerUtil.clearInventory(player);
         player.setGameMode(GameMode.CREATIVE);

@@ -29,10 +29,7 @@ public final class Exp {
                 return;
             }
 
-            if (!player.hasPermission("zpp.practice.exp.reset")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.exp.reset", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 
@@ -53,10 +50,7 @@ public final class Exp {
                 return;
             }
 
-            if (!player.hasPermission("zpp.practice.exp.add")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.exp.add", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 
@@ -94,10 +88,7 @@ public final class Exp {
                 return;
             }
 
-            if (!player.hasPermission("zpp.practice.exp.set")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.exp.set", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 

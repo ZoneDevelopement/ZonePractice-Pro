@@ -33,10 +33,7 @@ public final class EloArg {
                 return;
             }
 
-            if (!player.hasPermission("zpp.practice.elo.default")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.elo.default", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 
@@ -92,10 +89,7 @@ public final class EloArg {
                 return;
             }
 
-            if (!player.hasPermission("zpp.practice.elo.specific")) {
-                Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
-                return;
-            }
+            if (!Common.checkPermission(player, "zpp.practice.elo.specific", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
             Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
 
