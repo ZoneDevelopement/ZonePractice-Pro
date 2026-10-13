@@ -5,11 +5,10 @@ import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.LeaveMatchSpecInvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.HideSpectatorsInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.RandomMatchInvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.ShowSpectatorsInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.SpecMenuInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.SpectatorTargetsInvItem;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.SpectatorVisibilityInvItem;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -24,9 +23,9 @@ public class SpecMatchInventory extends Inventory {
     public SpecMatchInventory() {
         super(InventoryType.SPECTATE_MATCH);
 
-        this.invItems.add(new HideSpectatorsInvItem());
+        this.invItems.add(new SpectatorVisibilityInvItem(true));
         this.invItems.add(new RandomMatchInvItem());
-        this.invItems.add(new ShowSpectatorsInvItem());
+        this.invItems.add(new SpectatorVisibilityInvItem(false));
         this.invItems.add(new SpecMenuInvItem());
         this.invItems.add(new SpectatorTargetsInvItem());
         this.invItems.add(new LeaveMatchSpecInvItem());
@@ -46,14 +45,11 @@ public class SpecMatchInventory extends Inventory {
             int slot = invItem.getSlot();
             if (slot == -1) continue;
 
-            if (invItem instanceof HideSpectatorsInvItem) {
+            if (invItem instanceof SpectatorVisibilityInvItem visibilityItem) {
                 if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
 
-                if (profile.isHideSpectators()) continue;
-            } else if (invItem instanceof ShowSpectatorsInvItem) {
-                if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
-
-                if (!profile.isHideSpectators()) continue;
+                // The hide item shows while spectators are visible, the show item while they are hidden.
+                if (visibilityItem.isHideItem() == profile.isHideSpectators()) continue;
             } else if (invItem instanceof RandomMatchInvItem) {
                 if (!InventoryManager.SPECTATOR_MODE_ENABLED) continue;
             } else if (invItem instanceof SpecMenuInvItem) {

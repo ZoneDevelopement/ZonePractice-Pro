@@ -12,14 +12,21 @@ import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
+import lombok.Getter;
 import org.bukkit.entity.Player;
 
-public class ShowSpectatorsInvItem extends InvItem {
+public class SpectatorVisibilityInvItem extends InvItem {
 
-    public ShowSpectatorsInvItem() {
-        super(
-                getItemStack("SPECTATOR.MATCH.NORMAL.SHOW-SPECTATORS.ITEM"),
-                getInt("SPECTATOR.MATCH.NORMAL.SHOW-SPECTATORS.SLOT"));
+    @Getter
+    private final boolean hideItem;
+
+    public SpectatorVisibilityInvItem(boolean hideItem) {
+        super(getItemStack(path(hideItem) + ".ITEM"), getInt(path(hideItem) + ".SLOT"));
+        this.hideItem = hideItem;
+    }
+
+    private static String path(boolean hideItem) {
+        return "SPECTATOR.MATCH.NORMAL." + (hideItem ? "HIDE" : "SHOW") + "-SPECTATORS";
     }
 
     @Override
