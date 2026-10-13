@@ -220,10 +220,9 @@ public class LadderFile extends ConfigFile {
             ladder.setGoldenAppleCooldown(Math.clamp(gaCooldown.doubleValue(), 0.0, 30.0));
         }
 
-        if (config.isInt("settings.fireworkcooldown")) {
-            int fireworkCooldown = config.getInt("settings.fireworkcooldown");
-            if (fireworkCooldown < 0 || fireworkCooldown > 30) fireworkCooldown = 1;
-            ladder.setFireworkRocketCooldown(fireworkCooldown);
+        Number fireworkCooldown = getNumeric("settings.fireworkcooldown");
+        if (fireworkCooldown != null) {
+            ladder.setFireworkRocketCooldown(Math.clamp(fireworkCooldown.doubleValue(), 0.0, 30.0));
         }
 
         Number windChargeCooldown = getNumeric("settings.windchargecooldown");
