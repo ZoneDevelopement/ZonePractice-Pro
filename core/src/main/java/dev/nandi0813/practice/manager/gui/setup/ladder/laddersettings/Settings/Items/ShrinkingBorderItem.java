@@ -28,6 +28,11 @@ public class ShrinkingBorderItem extends SettingItem {
     }
 
     @Override
+    public boolean isViewableWhileEnabled() {
+        return true;
+    }
+
+    @Override
     public void clickEvent(InventoryClickEvent e) {
         GUI gui = LadderSetupManager.getInstance()
                 .getLadderSetupGUIs()

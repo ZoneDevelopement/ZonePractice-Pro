@@ -172,12 +172,17 @@ public class SettingsGui extends GUI {
             return;
         }
 
+        SettingItem settingItem = searchBySlot(slot);
+        if (settingItem != null && settingItem.isViewableWhileEnabled()) {
+            settingItem.clickEvent(e);
+            return;
+        }
+
         if (ladder.isEnabled()) {
             Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
             return;
         }
 
-        SettingItem settingItem = searchBySlot(slot);
         if (settingItem != null) settingItem.clickEvent(e);
     }
 

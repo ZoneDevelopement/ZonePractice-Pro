@@ -26,6 +26,11 @@ public abstract class SettingItem {
         this.ladder = ladder;
     }
 
+    /** Items that only open another menu can be clicked on enabled ladders; that menu blocks edits itself. */
+    public boolean isViewableWhileEnabled() {
+        return false;
+    }
+
     public abstract void updateItemStack();
 
     public void build(boolean update) {
