@@ -158,7 +158,7 @@ public class LadderFile extends ConfigFile {
             ladder.setAttackCooldownModifier(hitDelay);
         } else ladder.setAttackCooldownModifier(1.0);
 
-        ladder.setRounds(readInt("settings.rounds", 1, 5, 1));
+        ladder.setRounds(readInt("settings.rounds", 1, 10, 1));
         ladder.setHearts(config.getInt("settings.hearts", 10));
         ladder.setMaxDuration(config.getInt("settings.maxduration", 600));
 
