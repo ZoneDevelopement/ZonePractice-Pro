@@ -134,7 +134,9 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                 arguments.add("ranked");
             if (player.hasPermission("zpp.practice.unranked.default")
                     || player.hasPermission("zpp.practice.unranked.add")) arguments.add("unranked");
-            if (player.hasPermission("zpp.practice.exp")) arguments.add("exp");
+            if (player.hasPermission("zpp.practice.exp.reset")
+                    || player.hasPermission("zpp.practice.exp.add")
+                    || player.hasPermission("zpp.practice.exp.set")) arguments.add("exp");
             if (player.hasPermission("zpp.practice.reset")) arguments.add("reset");
             if (player.hasPermission("zpp.practice.nametag.set") || player.hasPermission("zpp.practice.nametag.reset"))
                 arguments.add("nametag");

@@ -963,7 +963,7 @@ SPECTATE:
       - "<white>Duration: <gold>%duration%"
       - "<gray><st>---------------------"
 
-ADMIN-EXTENSION: # Permission: zonepractice.admin.scoreboard
+ADMIN-EXTENSION: # Permission: zpp.admin.scoreboard
   - "<white>TPS: <gold>%tps%"
   - "<white>Arenas: <gold>%arenas%<gray>/<yellow>%enabledArenas%"
   - "<gray><st>---------------------"

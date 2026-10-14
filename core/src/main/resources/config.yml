@@ -1,4 +1,4 @@
-VERSION: 82
+VERSION: 83
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -303,7 +303,7 @@ MATCH-SETTINGS:
     BACKGROUND: 0 # Background of the above-head nametag as an ARGB value, 0 for none.
     TOP-LINE: "" # Line drawn above the nametag, supports PlaceholderAPI placeholders.
     BOTTOM-LINE: "" # Line drawn below the nametag, supports PlaceholderAPI placeholders.
-  BUILD-LIMIT-DEFAULT: 4 # Counts from the first players positions Y level. You can set a unique number for this for every arena, then it will consider where you are standing.
+  BUILD-LIMIT-DEFAULT: 4 # Starting value for a new arena's build height limit. Arenas without a build height limit (set with the arena setup wand) have no height limit.
   AFTER-COUNTDOWN: 3 # After the match is over this countdown start, and when it's over, the players teleport back to the lobby.
   ROLLBACK:
     MULTIPLIER: 1 # Multiplies rollback speed/work per tick for match/event/ffa rollback. Increase carefully.
@@ -674,8 +674,6 @@ EVENT:
     MATERIAL: COMPASS
   LMS: # Please be aware that building is not yet supported for the event.
     NAME: "LMS"
-    SETTINGS:
-      DROP-INVENTORY: true # If a player dies, drop his inventory.
     WINNER-COMMAND:
       - "practice ranked add %player% 3"
     AUTO-EVENTS: # At this time of the day an automatic lms event is going to start. You can extend the list, and add it to other events as well. If you have any question about this, please join the discord server.

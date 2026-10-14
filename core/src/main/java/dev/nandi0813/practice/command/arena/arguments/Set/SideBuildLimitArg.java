@@ -44,7 +44,15 @@ public final class SideBuildLimitArg {
             return;
         }
 
-        int sideBuildLimit = Integer.parseInt(args[3]);
+        int sideBuildLimit;
+        try {
+            sideBuildLimit = Integer.parseInt(args[3]);
+        } catch (NumberFormatException e) {
+            Common.sendLang(
+                    player, "COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.INVALID-NUMBER", "%arena%", arena.getName());
+            return;
+        }
+
         if (sideBuildLimit < 0 || sideBuildLimit > 10) {
             Common.sendLang(
                     player, "COMMAND.ARENA.ARGUMENTS.SIDEBUILDLIMIT.INVALID-NUMBER", "%arena%", arena.getName());

@@ -45,7 +45,7 @@ public final class FreezeArg {
 
     public static List<String> tabComplete(Player player, String[] args) {
         List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.arena.freeze")) return arguments;
+        if (!player.hasPermission("zpp.ladder.freeze")) return arguments;
 
         if (args.length == 2) {
             for (Ladder ladder : LadderManager.getInstance().getLadders()) {

@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.ladder.abstraction.normal;
 
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
+import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.PortalLocation;
@@ -72,7 +73,7 @@ public abstract class PortalFight extends NormalLadder {
     protected static void onBucketEmpty(final @NotNull PlayerBucketEmptyEvent e, final @NotNull Match match) {
         for (PortalLocation portalLocation : match.getArena().getPortalLocations()) {
             if (portalLocation.isInsidePortalProtection(
-                    e.getBlockClicked(), match.getArena().getPortalProtectionValue())) {
+                    e.getBlockClicked(), getPortalProtectionValue(match.getArena()))) {
                 e.setCancelled(true);
                 break;
             }
@@ -82,7 +83,7 @@ public abstract class PortalFight extends NormalLadder {
     protected static void onBlockPlace(final @NotNull BlockPlaceEvent e, final @NotNull Match match) {
         for (PortalLocation portalLocation : match.getArena().getPortalLocations()) {
             if (portalLocation.isInsidePortalProtection(
-                    e.getBlockPlaced(), match.getArena().getPortalProtectionValue())) {
+                    e.getBlockPlaced(), getPortalProtectionValue(match.getArena()))) {
                 e.setCancelled(true);
                 break;
             }
@@ -102,7 +103,7 @@ public abstract class PortalFight extends NormalLadder {
     protected static void onBlockBreak(final @NotNull BlockBreakEvent e, final @NotNull Match match) {
         for (PortalLocation portalLocation : match.getArena().getPortalLocations()) {
             if (portalLocation.isInsidePortalProtection(
-                    e.getBlock(), match.getArena().getPortalProtectionValue())) {
+                    e.getBlock(), getPortalProtectionValue(match.getArena()))) {
                 e.setCancelled(true);
                 break;
             }
@@ -133,10 +134,16 @@ public abstract class PortalFight extends NormalLadder {
         NormalArena arena = match.getArena();
 
         for (PortalLocation portalLocation : arena.getPortalLocations()) {
-            if (portalLocation.isInsidePortalProtection(block, arena.getPortalProtectionValue())) {
+            if (portalLocation.isInsidePortalProtection(block, getPortalProtectionValue(arena))) {
                 e.setCancelled(true);
                 break;
             }
         }
+    }
+
+    private static int getPortalProtectionValue(NormalArena arena) {
+        return arena instanceof ArenaCopy copy
+                ? copy.getMainArena().getPortalProtectionValue()
+                : arena.getPortalProtectionValue();
     }
 }

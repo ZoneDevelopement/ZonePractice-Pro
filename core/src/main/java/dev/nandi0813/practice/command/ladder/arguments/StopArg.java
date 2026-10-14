@@ -53,7 +53,7 @@ public final class StopArg {
 
     public static List<String> tabComplete(Player player, String[] args) {
         List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.setup")) return arguments;
+        if (!player.hasPermission("zpp.ladder.stop")) return arguments;
 
         if (args.length == 2) {
             for (Ladder ladder : LadderManager.getInstance().getLadders()) {

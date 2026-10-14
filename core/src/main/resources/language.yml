@@ -1,4 +1,4 @@
-VERSION: 54
+VERSION: 55
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -264,6 +264,7 @@ COMMAND:
         NO-REGION: "<red>First you have to set the two corner of the arena."
         POS-OUTSIDE-REGION: "<red>The position must be inside the arena cube."
         SET-BUILDMAX: "<green>You set the build max for the arena <yellow>%arena%<green>. Y level: <red>%y-level%"
+        REMOVED-BUILDMAX: "<red>Build height limit removed for arena <yellow>%arena%<red>. Players can build at any height inside the arena."
       SETDEADZONE:
         COMMAND-HELP: "<red>/%label% set deadzone <arena>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."

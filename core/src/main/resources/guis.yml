@@ -3029,7 +3029,7 @@ GUIS:
               LORE:
                 - "<dark_gray><st>------------------------"
                 - "<red><bold>Note: <gray>You can set the effects by using"
-                - "<gray>the <gray><bold>/ladder seteffects %ladder% <gray>command."
+                - "<gray>the <gray><bold>/ladder set effect %ladder% <gray>command."
                 - ""
                 - "<green>Currently set effects:"
                 - "%effects%"

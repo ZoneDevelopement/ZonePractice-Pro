@@ -395,6 +395,7 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         }
                         break;
                 }
+                break;
             case "ffa":
                 if (input.length == 2) return null;
 

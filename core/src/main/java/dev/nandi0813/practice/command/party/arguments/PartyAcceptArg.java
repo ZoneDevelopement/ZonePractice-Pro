@@ -51,7 +51,8 @@ public final class PartyAcceptArg {
             return;
         }
 
-        if (party.isPublicParty()) {
+        if (party.isPublicParty() && !party.getInvites().containsKey(player)) {
+            if (!Common.checkPermission(player, "zpp.party.joinpublic", "PARTY.NO-PERMISSION")) return;
             party.addMember(player);
         } else {
             if (!party.getInvites().containsKey(player)) {

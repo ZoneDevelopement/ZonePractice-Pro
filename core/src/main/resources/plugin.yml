@@ -2,6 +2,7 @@ name: ZonePracticePro
 version: '${project.version}'
 main: dev.nandi0813.practice.ZonePractice
 authors: [ Nandi0813 ]
+depend: [ packetevents ]
 softdepend: [ PlaceholderAPI, Multiverse-Core, FastAsyncWorldEdit, My_Worlds, TAB ]
 loadbefore: [ CMI, CMILib ]
 api-version: 1.13
@@ -74,11 +75,14 @@ permissions:
       zpp.settings.*: true
       zpp.admin.scoreboard: true
       zpp.update.notify: true
+      zpp.practice.*: true
   zpp.setup:
     description: Setup everything.
     children:
       zpp.ladder.freeze: true
       zpp.arena.freeze: true
+      zpp.ladder.stop: true
+      zpp.arena.stop: true
   zpp.staff:
     description: Staff permission.
     children:
@@ -89,6 +93,7 @@ permissions:
       zpp.staffmode.chat: true
       zpp.bypass.privatemessage: true
       zpp.bypass.spectate: true
+      zpp.staffmode.forceend: true
   zpp.autosave.alert:
     description: Alerts when the auto save ends and starts.
 
@@ -103,13 +108,22 @@ permissions:
       zpp.practice.info.resetstats: true
       zpp.practice.elo.default: true
       zpp.practice.elo.specific: true
-      zpp.practice.ranked: true
-      zpp.practice.unranked: true
-      zpp.practice.exp: true
+      zpp.practice.ranked.default: true
+      zpp.practice.ranked.add: true
+      zpp.practice.ranked.ban: true
+      zpp.practice.ranked.unban: true
+      zpp.practice.unranked.default: true
+      zpp.practice.unranked.add: true
+      zpp.practice.exp.reset: true
+      zpp.practice.exp.add: true
+      zpp.practice.exp.set: true
       zpp.practice.rename: true
       zpp.practice.preset: true
+      zpp.practice.reset: true
       zpp.practice.reload: true
-      zpp.practice.stop: true
+      zpp.practice.nametag.set: true
+      zpp.practice.nametag.reset: true
+      zpp.practice.nametag.name.others: true
   zpp.practice.lobby:
     description: Teleport to and set the lobby.
   zpp.practice.arenas:
@@ -201,6 +215,7 @@ permissions:
       zpp.settings.allowspectate: true
       zpp.settings.worldtime: true
       zpp.settings.prefixvisibility: true
+      zpp.settings.fly: true
   zpp.settings.open:
     description: Open the settings gui.
     default: true
@@ -346,8 +361,6 @@ permissions:
     description: Bypass ranked limit per day.
   zpp.bypass.party.broadcast.limit:
     description: Bypass the daily party broadcast limit.
-  zpp.bypass.elo.change:
-    description: Players elo cannot be changed with commands.
   zpp.bypass.forceend:
     description: Bypass staff forceend. (Can't end their match or event)
   zpp.bypass.stop:
@@ -356,19 +369,6 @@ permissions:
     description: Bypass nametag change.
   zpp.bypass.spectate:
     description: Bypass if a match is not viewable.
-
-  # Custom Kits
-  zpp.customkit.1:
-    description: Create 1 custom kit.
-  zpp.customkit.2:
-    children:
-      zpp.customkit.1: true
-  zpp.customkit.3:
-    children:
-      zpp.customkit.2: true
-  zpp.customkit.4:
-    children:
-      zpp.customkit.3: true
 
   # Custom player kit
   zpp.playerkit.share:

@@ -366,11 +366,7 @@ public class ArenaSetupListener implements Listener {
             arena.setBuildMax(false);
             arena.setBuildMaxValue(ConfigManager.getInt("MATCH-SETTINGS.BUILD-LIMIT-DEFAULT"));
             arena.setData();
-            Common.sendMMMessage(
-                    player,
-                    "<red>Build Height Limit disabled for " + arena.getName() + " <gray>(now relative: spawn Y + "
-                            + ConfigManager.getInt("MATCH-SETTINGS.BUILD-LIMIT-DEFAULT")
-                            + " blocks — use right-click to set an absolute limit)");
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SETBUILDMAX.REMOVED-BUILDMAX", "%arena%", arena.getName());
             return;
         }
 
