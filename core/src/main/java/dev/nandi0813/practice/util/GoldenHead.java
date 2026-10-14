@@ -8,16 +8,27 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.UseCooldown;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -27,6 +38,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
 public class GoldenHead implements Listener {
+
+    private static final Key COOLDOWN_GROUP = Key.key("zonepractice", "golden_head");
 
     private final NamespacedKey goldenHeadKey = new NamespacedKey(ZonePractice.getInstance(), "golden_head_item");
     private ItemStack goldenHeadItem;
@@ -54,6 +67,7 @@ public class GoldenHead implements Listener {
 
         this.goldenHeadItem = applyCustomTexture(this.goldenHeadItem);
         markAsGoldenHead(this.goldenHeadItem);
+        applyEatComponents(this.goldenHeadItem);
         this.goldenHeadItem.setAmount(1);
 
         this.effects.clear();
@@ -142,6 +156,32 @@ public class GoldenHead implements Listener {
         return item;
     }
 
+    private void applyEatComponents(ItemStack itemStack) {
+        itemStack.setData(
+                DataComponentTypes.CONSUMABLE,
+                Consumable.consumable()
+                        .consumeSeconds(1.6f)
+                        .animation(ItemUseAnimation.EAT)
+                        .sound(Key.key("entity.generic.eat"))
+                        .hasConsumeParticles(itemStack.getType() != Material.PLAYER_HEAD)
+                        .build());
+        itemStack.unsetData(DataComponentTypes.FOOD);
+
+        if (this.consumeCooldownSeconds >= 1) {
+            itemStack.setData(
+                    DataComponentTypes.USE_COOLDOWN,
+                    UseCooldown.useCooldown(this.consumeCooldownSeconds)
+                            .cooldownGroup(COOLDOWN_GROUP)
+                            .build());
+        } else {
+            itemStack.unsetData(DataComponentTypes.USE_COOLDOWN);
+        }
+    }
+
+    private boolean needsEatComponents(ItemStack itemStack) {
+        return !itemStack.hasData(DataComponentTypes.CONSUMABLE) || itemStack.hasData(DataComponentTypes.FOOD);
+    }
+
     private long getRemainingCooldownSeconds(UUID playerId) {
         if (this.consumeCooldownSeconds < 1) {
             return 0;
@@ -222,33 +262,50 @@ public class GoldenHead implements Listener {
         ItemStack item = e.getItem();
         if (item == null || !isGoldenHead(item)) return;
 
-        e.setCancelled(true);
+        EquipmentSlot hand = e.getHand();
+        Player player = e.getPlayer();
 
-        org.bukkit.inventory.EquipmentSlot hand = e.getHand();
-        if (hand == null) return;
+        if (needsEatComponents(item)) {
+            // Golden heads saved before eating was added (e.g. in kits): upgrade the stack, the next click eats it.
+            e.setCancelled(true);
+            e.setUseItemInHand(Event.Result.DENY);
+            if (hand != null) {
+                applyEatComponents(item);
+                player.getInventory().setItem(hand, item);
+            }
+            return;
+        }
+
+        if (getRemainingCooldownSeconds(player.getUniqueId()) > 0) {
+            Profile profile = ProfileManager.getInstance().getProfile(player);
+            if (profile != null) startCooldownActionBar(profile);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onGoldenHeadConsume(PlayerItemConsumeEvent e) {
+        ItemStack item = e.getItem();
+        if (!isGoldenHead(item)) return;
 
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
 
-        long remainingSeconds = getRemainingCooldownSeconds(player.getUniqueId());
-        if (remainingSeconds > 0) {
+        if (getRemainingCooldownSeconds(player.getUniqueId()) > 0) {
+            e.setCancelled(true);
             startCooldownActionBar(profile);
             return;
         }
 
-        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_BURP, 1.0f, 1.0f);
+        player.getWorld()
+                .playSound(
+                        player.getLocation(),
+                        Sound.ENTITY_PLAYER_BURP,
+                        0.5f,
+                        ThreadLocalRandom.current().nextFloat() * 0.1f + 0.9f);
 
         this.lastConsumeAt.put(player.getUniqueId(), System.currentTimeMillis());
         startCooldownActionBar(profile);
-
-        int amount = item.getAmount();
-        if (amount <= 1) {
-            player.getInventory().setItem(hand, null);
-        } else {
-            item.setAmount(amount - 1);
-            player.getInventory().setItem(hand, item);
-        }
 
         for (PotionEffect effect : effects) {
             boolean activate = true;
@@ -267,7 +324,5 @@ public class GoldenHead implements Listener {
 
             if (activate) player.addPotionEffect(effect);
         }
-
-        player.updateInventory();
     }
 }
