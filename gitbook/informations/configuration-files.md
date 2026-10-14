@@ -111,7 +111,7 @@ These placeholders are available in `sidebar.yml`:
 
 ## Lobby cosmetics
 
-Players pick a lobby cosmetic in `/cosmetics` → Lobby Items: None, Elytra (elytra and 64 refilling rockets, usable only while gliding with a 1-second cooldown), Wind Charge (comes with an elytra), Trident or Spear (left-click lunge, once per jump; right-click does nothing). `PLAYER.LOBBY-COSMETICS.DEFAULT-LOBBY-COSMETIC` (default `NONE`) sets the cosmetic for players who never picked one. The default cosmetic needs no permission; every other option needs `zpp.cosmetics.lobby.<type>` (default: op).
+Players pick a lobby cosmetic in `/cosmetics` → Lobby Items: None, Elytra (elytra and 64 refilling rockets, usable only while gliding with a 1-second cooldown), Wind Charge (comes with an elytra), Trident or Spear (left- or right-click lunge, once per jump). `PLAYER.LOBBY-COSMETICS.DEFAULT-LOBBY-COSMETIC` (default `NONE`) sets the cosmetic for players who never picked one. The default cosmetic needs no permission; every other option needs `zpp.cosmetics.lobby.<type>` (default: op).
 
 `PLAYER.LOBBY-COSMETICS.SLOTS` sets where `ROCKETS`, `WIND_CHARGE`, `TRIDENT` and `SPEAR` go: `OFF_HAND` or a hotbar slot `0`-`8`. With `PLAYER.LOBBY-COSMETICS.PLAYER-SWAP: true`, players can press F to move their cosmetic item between the off hand and the hotbar; the choice is saved.
 

@@ -578,25 +578,23 @@ public class InventoryListener implements Listener {
     @EventHandler
     public void onLobbySpearLunge(PlayerInteractEvent event) {
         Action action = event.getAction();
-        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
-            if (isLobbyMovementItem(event.getItem(), CosmeticsData.LobbyItemType.SPEAR)) {
-                event.setCancelled(true);
-                event.setUseItemInHand(Event.Result.DENY);
-            }
+        boolean rightClick = action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK;
+        if (!rightClick && action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) {
             return;
         }
 
-        if (action != Action.LEFT_CLICK_AIR && action != Action.LEFT_CLICK_BLOCK) {
-            return;
-        }
-
-        if (event.getHand() != EquipmentSlot.HAND) {
+        if (!rightClick && event.getHand() != EquipmentSlot.HAND) {
             return;
         }
 
         ItemStack item = findLobbyMovementItem(event, CosmeticsData.LobbyItemType.SPEAR);
         if (item == null) {
             return;
+        }
+
+        if (rightClick) {
+            event.setCancelled(true);
+            event.setUseItemInHand(Event.Result.DENY);
         }
 
         Player player = event.getPlayer();
