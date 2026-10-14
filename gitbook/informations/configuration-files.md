@@ -33,7 +33,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `playerkit.yml`: Custom player kit slot limits, shared kit settings.
 - `cosmetic-presets.yml`: Armor trim and shield presets for `/cosmetics`. Written once on first start and never updated by the plugin, so edits are kept.
 - `backend.yml`: Runtime backend state — do not edit manually.
-- `ladders/*.yml`: Individual ladder definitions — type, icon, inventory, effects, settings, match types. Defaults: `archer`, `axe`, `battlerush`, `bedwars`, `boxing`, `bridges`, `builduhc`, `cart`, `crystal`, `diamondpotion`, `fireball`, `gapple`, `mace`, `mlgrush`, `netheritepotion`, `pearlfight`, `sg`, `skywars`, `soup`, `spearelytra`, `spearmace`, `spleef`, `sumo`, `sword`, `tntsumo`.
+- `ladders/*.yml`: Individual ladder definitions — type, icon, inventory, effects, settings, match types. Defaults: `archer`, `axe`, `battlerush`, `bedwars`, `boxing`, `bridges`, `builduhc`, `cart`, `creeper`, `crystal`, `diamondpotion`, `fireball`, `gapple`, `mace`, `mlgrush`, `netheritepotion`, `pearlfight`, `sg`, `skywars`, `soup`, `spearelytra`, `spearmace`, `spleef`, `sumo`, `sword`, `tntsumo`.
 - `match-history/<uuid>.yml`: Per-player recent match records (also stored in MySQL if enabled).
 
 ## Item configuration format

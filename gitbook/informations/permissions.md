@@ -39,28 +39,22 @@ Common nodes to grant to regular players:
 
 ## What wildcards include
 
-These lists come from the `children` in `plugin.yml`. A wildcard grants only the children listed here.
+These lists come from the `children` in `plugin.yml`. A wildcard grants the children listed here, and their children too (for example, `zpp.admin` grants `zpp.ladder.stop` through `zpp.setup`).
 
-- `zpp.admin` (op): `zpp.setup`, `zpp.staff`, `zpp.event.*`, `zpp.settings.*`, `zpp.admin.scoreboard`, `zpp.update.notify`.
-  - It does **not** include `zpp.practice.*`, `zpp.ladder.stop`, `zpp.arena.stop`, or `zpp.staffmode.forceend`.
-  - A non-op admin also needs `zpp.practice.lobby` to run `/practice lobby set`.
-- `zpp.setup`: `zpp.ladder.freeze`, `zpp.arena.freeze`.
-- `zpp.practice.*`: `zpp.practice.lobby`, `arenas`, `info` (with `.teleport`, `.cancel`, `.resetstats`), `elo.default`, `elo.specific`, `ranked`, `unranked`, `exp`, `rename`, `preset`, `reload`, `stop`.
-  - It does **not** include sub-nodes such as `zpp.practice.ranked.default`, `zpp.practice.nametag.set`, or `zpp.practice.reset`. Grant those separately.
-- `zpp.staff`: `zpp.staffmode`, `.fly`, `.stop`, `.see`, `.chat`, `zpp.bypass.privatemessage`, `zpp.bypass.spectate`.
-  - It does **not** include `zpp.staffmode.forceend`.
-- `zpp.settings.*`: the settings toggles below. It does **not** include `zpp.settings.fly` or `zpp.bypass.cooldown`.
+- `zpp.admin` (op): `zpp.setup`, `zpp.staff`, `zpp.practice.*`, `zpp.event.*`, `zpp.settings.*`, `zpp.admin.scoreboard`, `zpp.update.notify`.
+- `zpp.setup`: `zpp.ladder.freeze`, `zpp.arena.freeze`, `zpp.ladder.stop`, `zpp.arena.stop`.
+- `zpp.practice.*`: `zpp.practice.lobby`, `arenas`, `info` (with `.teleport`, `.cancel`, `.resetstats`), `elo.default`, `elo.specific`, `ranked.default`, `ranked.add`, `ranked.ban`, `ranked.unban`, `unranked.default`, `unranked.add`, `exp.reset`, `exp.add`, `exp.set`, `rename`, `preset`, `reset`, `reload`, `nametag.set`, `nametag.reset`, `nametag.name.others`.
+- `zpp.staff`: `zpp.staffmode`, `.fly`, `.forceend`, `.stop`, `.see`, `.chat`, `zpp.bypass.privatemessage`, `zpp.bypass.spectate`.
+- `zpp.settings.*`: the settings toggles below, including `zpp.settings.fly`. It does **not** include `zpp.bypass.cooldown`.
 - `zpp.event.*`: `zpp.event.host.all` (which includes `zpp.event.host`), `zpp.event.join`, `zpp.event.stop.collecting`, `zpp.event.stop.live`.
-
-`zpp.practice.ranked`, `zpp.practice.unranked`, and `zpp.practice.exp` are parent nodes in `plugin.yml`. Grant their sub-nodes from the "Match limits and progression" table instead.
 
 ## Admin and setup
 
 | Permission | Default | Description |
 | --- | --- | --- |
-| `zpp.admin` | op | Wildcard for setup, staff, event, settings, scoreboard, and update notify (see above) |
+| `zpp.admin` | op | Wildcard for setup, staff, practice, event, settings, scoreboard, and update notify (see above) |
 | `zpp.admin.scoreboard` | | Show the `ADMIN-EXTENSION` lines on the sidebar (`sidebar.yml`) |
-| `zpp.setup` | op | Setup everything, plus ladder freeze and arena freeze. Also used by `/setup`, `/practice goldenhead`, `/practice teleport`, `/practice hologram`, and the `/event` setup commands |
+| `zpp.setup` | op | Setup everything, plus ladder and arena freeze and stop. Also used by `/setup`, `/practice goldenhead`, `/practice teleport`, `/practice hologram`, and the `/event` setup commands |
 | `zpp.update.notify` | op | Receive in-game notifications on new releases |
 
 ## Practice command family
@@ -84,13 +78,12 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | `zpp.practice.nametag.set` | | Set player's nametag (`prefix`, `suffix`, `name`) |
 | `zpp.practice.nametag.reset` | | Reset player's nametag |
 | `zpp.practice.nametag.name.others` | op | Change other players' name format through `/practice nametag name` |
-| `zpp.practice.stop` | | Legacy permission node (currently no `/practice stop` subcommand) |
 
 ## Staff
 
 | Permission | Description |
 | --- | --- |
-| `zpp.staff` | Wildcard: `/staff enable`, staffmode, fly, stop, see, chat, and the private message and spectate bypasses |
+| `zpp.staff` | Wildcard: `/staff enable`, staffmode, fly, forceend, stop, see, chat, and the private message and spectate bypasses |
 | `zpp.staffmode` | Staff mode commands such as `/staff vanish` and `/staff help` |
 | `zpp.staffmode.fly` | Fly in lobby |
 | `zpp.staffmode.forceend` | Use `/staff forceend`: force end matches and freeze players |
@@ -129,7 +122,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | --- | --- |
 | `zpp.party.create` | Create a party |
 | `zpp.party.view` | Open the public parties GUI with `/party public` |
-| `zpp.party.joinpublic` | Join a public party without an invite (checked by the public parties GUI and the lobby join item) |
+| `zpp.party.joinpublic` | Join a public party without an invite (public parties GUI, lobby item, `/party join`) |
 | `zpp.party.selectarena` | Choose arena for party |
 | `zpp.party.selectrounds` | Choose rounds for party |
 | `zpp.party.infiniteinvite` | No limit on party invitations |
@@ -145,7 +138,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 
 | Permission | Default | Description |
 | --- | --- | --- |
-| `zpp.settings.*` | | Opens + all settings toggles except `zpp.settings.fly` (does not grant `zpp.bypass.cooldown`) |
+| `zpp.settings.*` | | Opens + all settings toggles, including `zpp.settings.fly` (does not grant `zpp.bypass.cooldown`) |
 | `zpp.settings.open` | true | Open settings GUI |
 | `zpp.settings.duelrequest` | | Toggle duel requests |
 | `zpp.settings.autoqueue` | | Toggle auto-queue after a match ends |
@@ -262,7 +255,6 @@ Custom kit counts are not permissions. They come from the group in `groups.yml`:
 | `zpp.bypass.unranked.limit` | Bypass daily unranked limit |
 | `zpp.bypass.ranked.limit` | Bypass daily ranked limit |
 | `zpp.bypass.party.broadcast.limit` | Bypass daily party broadcast limit |
-| `zpp.bypass.elo.change` | Player elo cannot be changed by commands |
 | `zpp.bypass.forceend` | Cannot be force ended by staff |
 | `zpp.bypass.stop` | Cannot be removed from match/event by staff |
 | `zpp.bypass.nametag` | Bypass nametag changes |

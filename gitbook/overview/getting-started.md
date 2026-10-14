@@ -8,7 +8,7 @@ You need:
 
 - A Paper server (`1.21.11` or `26.x`)
 - Java 25
-- `PacketEvents` 2.x plugin installed in `plugins/` (required. If startup fails with `NoClassDefFoundError`, PacketEvents is missing)
+- `PacketEvents` 2.x plugin installed in `plugins/` (required dependency. Without it, the server refuses to load ZonePractice and logs an unknown or missing dependency error)
 
 Optional but recommended:
 

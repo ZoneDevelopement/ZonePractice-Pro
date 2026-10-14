@@ -167,7 +167,7 @@ Event setup commands cannot be used while the event is running. `setkit` only wo
 | `create` | Create a party |
 | `invite <player>` | Invite a player |
 | `accept <player>` | Accept party invite |
-| `join <player>` | Join a player's party. Works like `accept`: uses an invite, or joins directly if the party is public |
+| `join <player>` | Join a player's party. Works like `accept`: uses an invite, or joins directly if the party is public. Joining a public party without an invite needs `zpp.party.joinpublic` |
 | `chat [message]` | Toggle party chat, or send one message to party chat |
 | `kick <player>` | Kick a member |
 | `leader <player>` | Give party leadership to an online member (leader only) |
