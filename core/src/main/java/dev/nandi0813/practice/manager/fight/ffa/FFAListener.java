@@ -472,6 +472,39 @@ public class FFAListener implements Listener {
         return killer;
     }
 
+    /**
+     * Resolves the player responsible for {@code e} on {@code target}: the owner of the damaging entity
+     * (melee, projectiles, TNT, end crystals), the igniter of TNT minecarts and respawn anchors, or the
+     * last player who hit the target. Returns null for damage without an opponent (fall, fire, ...).
+     */
+    private static Player resolveAttacker(EntityDamageEvent e, Player target, FFA ffa) {
+        boolean explosion = e.getCause() == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
+                || e.getCause() == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION;
+        Player attacker = null;
+
+        if (e instanceof EntityDamageByEntityEvent byEntity) {
+            Entity damager = byEntity.getDamager();
+            // The crystal owner is saved on the block it's placed on.
+            if (damager instanceof EnderCrystal crystal) {
+                attacker = BlockUtil.getMetadata(
+                        crystal.getLocation().getBlock().getRelative(BlockFace.DOWN), "FFA_COMBAT_OWNER", Player.class);
+            }
+            if (attacker == null) attacker = FightUtil.getKiller(damager);
+            if (attacker == null) attacker = target.getKiller();
+        } else if (!explosion) {
+            return null;
+        }
+
+        // TNT minecarts: attribute the blast to whoever ignited them.
+        if (attacker == null) attacker = FightUtil.getKiller(e.getDamageSource().getCausingEntity());
+        // Respawn anchors destroy their block on explosion, so resolve the owner recorded at its location.
+        if (attacker == null && explosion) {
+            attacker = ExplosiveOwnerTracker.getAnchorOwner(e.getDamageSource().getSourceLocation());
+        }
+        if (attacker == null) attacker = ffa.getLastAttacker(target);
+        return attacker;
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent e) {
         if (!(e.getEntity() instanceof Player target)) {
@@ -490,42 +523,15 @@ public class FFAListener implements Listener {
             return;
         }
 
-        Player attacker;
-        Entity damager = e.getDamager();
-
-        // Resolve the owner of ANY damaging entity (melee, arrows, fireballs,
-        // wind charges, snowballs, TNT, etc.) to a player.
-        attacker = FightUtil.getKiller(damager);
-
-        // Fallback for damage without a resolvable owner (end crystals, creepers,
-        // environmental knockback, etc.): prefer Bukkit's killer attribution, then
-        // the last player that damaged the victim so the tag stays on the opponent.
-        if (attacker == null) {
-            attacker = target.getKiller();
-        }
-        if (attacker == null) {
-            attacker = ffa.getLastAttacker(target);
-        }
+        Player attacker = resolveAttacker(e, target, ffa);
 
         if (attacker != null && ffa.isPlayerWaitingForKitSelection(attacker)) {
             e.setCancelled(true);
             return;
         }
 
-        if (attacker != null && damager instanceof Arrow) {
+        if (attacker != null && e.getDamager() instanceof Arrow) {
             arrowDisplayHearth(attacker, target, e.getFinalDamage(), e);
-        }
-
-        // Skip combat tag (anti-relog) if the damage was canceled, e.g. by a
-        // WorldGuard-protected region, so players aren't tagged when no damage landed.
-        if (e.isCancelled()) {
-            return;
-        }
-
-        // Record the attacker for void-kill attribution
-        if (attacker != null) {
-            ffa.recordAttack(target, attacker);
-            ffa.tagFfaCombat(target, attacker);
         }
     }
 
@@ -545,47 +551,21 @@ public class FFAListener implements Listener {
             e.setCancelled(true);
             return;
         }
+    }
 
-        if (e.getCause() != EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
-                && e.getCause() != EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) {
-            return;
-        }
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCombatTag(EntityDamageEvent e) {
+        if (!(e.getEntity() instanceof Player target)) return;
 
-        Player attacker = null;
+        FFA ffa = FFAManager.getInstance().getFFAByPlayer(target);
+        if (ffa == null) return;
 
-        // The crystal owner is saved on the block it's placed on.
-        if (e instanceof EntityDamageByEntityEvent entityDamage
-                && entityDamage.getDamager() instanceof EnderCrystal crystal) {
-            attacker = BlockUtil.getMetadata(
-                    crystal.getLocation().getBlock().getRelative(BlockFace.DOWN), "FFA_COMBAT_OWNER", Player.class);
-        }
+        // Runs after every plugin decided on the damage, so cancelled hits (e.g. WorldGuard) never tag.
+        Player attacker = resolveAttacker(e, target, ffa);
+        if (attacker == null || attacker.equals(target)) return;
 
-        // Attribute TNT-minecart blasts to whoever ignited them.
-        if (attacker == null) {
-            attacker = FightUtil.getKiller(e.getDamageSource().getCausingEntity());
-        }
-
-        // Respawn anchors destroy their block on explosion, so getDamager() is null
-        // and the owner can't be read from the event. Resolve it from the owner
-        // recorded at the anchor's location when it was set off.
-        if (attacker == null) {
-            attacker = ExplosiveOwnerTracker.getAnchorOwner(e.getDamageSource().getSourceLocation());
-        }
-
-        // Respawn anchors destroy their block on explosion, so getDamager() is null
-        // and the owner can't be read from the event. Fall back to the last recorded
-        // attacker so the tag still applies.
-        if (attacker == null) {
-            attacker = ffa.getLastAttacker(target);
-        }
-
-        // Tag the victim (and attacker if known) so neither can relog mid-fight.
+        // Recorded so void, border and blast deaths credit the attacker.
+        ffa.recordAttack(target, attacker);
         ffa.tagFfaCombat(target, attacker);
-
-        // Record the attacker so an anchor (or TNT) blast that kills the target
-        // registers as a kill by them at death time.
-        if (attacker != null && !attacker.equals(target)) {
-            ffa.recordAttack(target, attacker);
-        }
     }
 }

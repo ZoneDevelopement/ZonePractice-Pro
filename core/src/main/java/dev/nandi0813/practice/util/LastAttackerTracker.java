@@ -12,8 +12,16 @@ public class LastAttackerTracker {
 
     public void recordAttack(Player victim, Player attacker) {
         if (victim == null || attacker == null || victim.equals(attacker)) return;
+
+        long now = System.currentTimeMillis();
+        lastAttackerTime.entrySet().removeIf(entry -> {
+            if (now - entry.getValue() <= LAST_ATTACKER_EXPIRY_MS) return false;
+            lastAttackerMap.remove(entry.getKey());
+            return true;
+        });
+
         lastAttackerMap.put(victim.getUniqueId(), attacker.getUniqueId());
-        lastAttackerTime.put(victim.getUniqueId(), System.currentTimeMillis());
+        lastAttackerTime.put(victim.getUniqueId(), now);
     }
 
     public @Nullable Player getLastAttacker(Player victim, Collection<? extends Player> candidates) {

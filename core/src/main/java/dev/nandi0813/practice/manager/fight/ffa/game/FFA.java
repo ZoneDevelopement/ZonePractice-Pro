@@ -425,11 +425,20 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             this.clearFfaCombat(attacker);
         }
 
-        this.sendMessage(
-                LanguageManager.getString("FIGHT.DEATH-MESSAGES.COMBAT-LOG-QUIT")
-                        .replace("%player%", player.getName())
-                        .replace("%killer%", attacker.getName()),
-                true);
+        String deathMessage = LanguageManager.getString("FIGHT.DEATH-MESSAGES.COMBAT-LOG-QUIT")
+                .replace("%player%", player.getName())
+                .replace("%killer%", attacker.getName());
+        this.sendMessage(deathMessage, true);
+
+        NormalLadder quitLadder = players.get(player);
+        Bukkit.getPluginManager()
+                .callEvent(new FightDeathEvent(
+                        player,
+                        attacker,
+                        FightType.FFA,
+                        this,
+                        quitLadder != null ? quitLadder.getName() : null,
+                        deathMessage));
     }
 
     /**

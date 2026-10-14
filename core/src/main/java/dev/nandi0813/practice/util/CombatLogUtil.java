@@ -90,7 +90,14 @@ public class CombatLogUtil {
         // tag the victim.
         if (attacker == null || attacker.equals(victim)) return;
 
-        long expiry = System.currentTimeMillis() + tagDuration * 1000L;
+        long now = System.currentTimeMillis();
+        combatTags.entrySet().removeIf(entry -> {
+            if (entry.getValue() > now) return false;
+            lastAttackers.remove(entry.getKey());
+            return true;
+        });
+
+        long expiry = now + tagDuration * 1000L;
         combatTags.put(victim.getUniqueId(), expiry);
         combatTags.put(attacker.getUniqueId(), expiry);
         lastAttackers.put(victim.getUniqueId(), attacker.getUniqueId());
@@ -98,7 +105,7 @@ public class CombatLogUtil {
 
         if (actionBar) {
             startActionBarTask(victim);
-            if (!attacker.getUniqueId().equals(victim.getUniqueId())) startActionBarTask(attacker);
+            startActionBarTask(attacker);
         }
     }
 
