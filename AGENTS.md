@@ -1,6 +1,6 @@
 # AGENTS.md — ZonePractice Pro
 
-Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Gradle (Kotlin DSL), Lombok. Targets 1.21.11 and 26.1.x.
+Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Gradle (Kotlin DSL), Lombok. Targets 1.21.11 and 26.x.
 
 ## Agent workflow (mandatory)
 
