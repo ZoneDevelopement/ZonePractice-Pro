@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.fight.listener;
 
+import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
@@ -7,12 +8,14 @@ import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.FightUtil;
 import dev.nandi0813.practice.manager.fight.util.ListenerUtil;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
+import dev.nandi0813.practice.manager.ladder.type.FireballFight;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
 import java.util.HashMap;
@@ -260,6 +263,8 @@ public class BuildListener implements Listener {
         final boolean mapBlowable = spectatable.isMapBlowable();
 
         blockList.removeIf(block -> {
+            // remove -> team beds only break by players
+            if (spectatable instanceof Match match && BedUtil.isTeamBed(match, block)) return true;
             if (block.getType().equals(Material.TNT)) return false; // keep -> chain-explodes
             if (ArenaUtil.containsDestroyableBlock(l, block)) return false; // keep -> destroyable
             if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) return false; // keep -> player placed
@@ -396,9 +401,12 @@ public class BuildListener implements Listener {
             Location tntLocation = block.getLocation();
             block.setType(Material.AIR, false);
 
-            TNTPrimed tnt = block.getWorld().spawn(tntLocation.clone().add(0.5, 0.0, 0.5), TNTPrimed.class);
-            tnt.setFuseTicks(match.getLadder().getTntFuseTime() * 20);
-            tnt.setSource(event.getPlayer());
+            int fuseTicks = match.getLadder().getTntFuseTime() * 20;
+            Player placer = event.getPlayer();
+            block.getWorld().spawn(tntLocation.clone().add(0.5, 0.0, 0.5), TNTPrimed.class, tnt -> {
+                tnt.setFuseTicks(fuseTicks);
+                tnt.setSource(placer);
+            });
         }
     }
 
@@ -595,7 +603,15 @@ public class BuildListener implements Listener {
             spectatable.addEntityChange(tnt);
         }
 
-        if (spectatable instanceof Match match) {
+        BlockUtil.setMetadata(tnt, FIGHT_ENTITY, spectatable);
+        if (spectatable instanceof Match match
+                && match.getLadder() instanceof FireballFight
+                && tnt.getSource() instanceof Player source) {
+            BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT, match);
+            BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT_SHOOTER, source);
+        }
+
+        if (spectatable instanceof Match) {
             onApplyFuseTime(tnt);
         }
     }

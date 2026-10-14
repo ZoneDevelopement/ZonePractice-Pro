@@ -10,8 +10,6 @@ import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.BedFight;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
-import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -56,17 +54,13 @@ public class BedWars extends BedFight implements LadderHandle {
 
     private static void onBlockPlace(final @NotNull BlockPlaceEvent e, final @NotNull Match match) {
         Block block = e.getBlockPlaced();
-        if (block.getType().equals(Material.TNT)) {
-            LadderUtil.placeTnt(e, match);
-        } else {
-            BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
-            match.addBlockChange(new ChangedBlock(e));
+        BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
+        match.addBlockChange(new ChangedBlock(e));
 
-            Block underBlock =
-                    e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
-            if (ArenaUtil.turnsToDirt(underBlock))
-                match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
-        }
+        Block underBlock =
+                e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
+        if (ArenaUtil.turnsToDirt(underBlock))
+            match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
     }
 
     private static void onPlayerDamage(final @NotNull EntityDamageEvent e, final Match match) {

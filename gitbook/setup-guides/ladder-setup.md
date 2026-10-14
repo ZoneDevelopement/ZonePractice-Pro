@@ -106,9 +106,12 @@ A group only appears when the ladder type has at least two of its settings; othe
 - **Firework rocket cooldown** — override per ladder (Settings → Cooldowns)
 - **Ranked/unranked** — enable or disable per weight class
 - **Build limit** — override default arena build limit
+- **TNT auto ignite / fuse time** — placed TNT is lit immediately when TNT Auto Ignite is on, for every build ladder including BedWars and Fireball Fight (on by default for new BedWars and Fireball Fight ladders; existing ladders keep their saved setting). With it off, players light TNT themselves.
 - **Shrinking border** — Settings → Shrinking Border: toggle it and set start delay, shrink time, final size, damage and damage interval (see [Configuration Files](../informations/configuration-files.md#shrinking-border))
 
 The shrinking border is available for BASIC, BUILD, SKYWARS, BRIDGES, BATTLE_RUSH and CREEPER ladders. It is not available for bed ladders (BedWars, Fireball Fight, MLG Rush), where a bed could end up outside the border.
+
+In bed ladders, explosions never break the two team beds set on the arena; any other bed in the map follows the normal block rules.
 
 Ladder type-specific options:
 

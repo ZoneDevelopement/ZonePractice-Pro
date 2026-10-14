@@ -48,6 +48,19 @@ public class BedUtil {
         bedHead.setBlockData(bedHeadData, false);
     }
 
+    public static boolean isTeamBed(Match match, Block block) {
+        if (block == null || !match.getLadder().getType().isBed() || !match.getArena().isBedSet()) return false;
+
+        Location location = block.getLocation();
+        return isBedPart(match.getArena().getBedLoc1(), location)
+                || isBedPart(match.getArena().getBedLoc2(), location);
+    }
+
+    private static boolean isBedPart(BedLocation bed, Location location) {
+        return bed.getLocation().equals(location)
+                || bed.getLocation().getBlock().getRelative(bed.getFacing()).getLocation().equals(location);
+    }
+
     public static boolean onBedBreak(final @NotNull BlockBreakEvent e, final @NotNull Match match) {
         Player player = e.getPlayer();
 
@@ -63,14 +76,7 @@ public class BedUtil {
         Location bedLoc = bedBlock.getLocation();
 
         boolean destroy = false;
-        if (match.getArena().getBedLoc1().getLocation().equals(bedLoc)
-                || match.getArena()
-                        .getBedLoc1()
-                        .getLocation()
-                        .getBlock()
-                        .getRelative(match.getArena().getBedLoc1().getFacing())
-                        .getLocation()
-                        .equals(bedLoc)) {
+        if (isBedPart(match.getArena().getBedLoc1(), bedLoc)) {
             e.setCancelled(true);
 
             if (team.equals(TeamEnum.TEAM2)) {
@@ -81,14 +87,7 @@ public class BedUtil {
                     sendBedDestroyMessage(match, TeamEnum.TEAM1);
                 }
             } else Common.sendLang(player, "MATCH.CANT-BREAK-OWN-BED");
-        } else if (match.getArena().getBedLoc2().getLocation().equals(bedLoc)
-                || match.getArena()
-                        .getBedLoc2()
-                        .getLocation()
-                        .getBlock()
-                        .getRelative(match.getArena().getBedLoc2().getFacing())
-                        .getLocation()
-                        .equals(bedLoc)) {
+        } else if (isBedPart(match.getArena().getBedLoc2(), bedLoc)) {
             e.setCancelled(true);
 
             if (team.equals(TeamEnum.TEAM1)) {
