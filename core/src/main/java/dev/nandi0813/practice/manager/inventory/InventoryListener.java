@@ -4,6 +4,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.inventory.inventories.LobbyInventory;
 import dev.nandi0813.practice.manager.inventory.inventories.StaffInventory;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.QueueInvItem;
@@ -109,20 +110,23 @@ public class InventoryListener implements Listener {
             return;
         }
 
-        InvItem invItem;
-        String itemDisplayName = Common.getItemDisplayName(item);
-        if (isInLobbyWorld(player) && !player.hasPermission("zpp.admin")) {
-            invItem = inventory.getHoldItem(
-                    itemDisplayName,
-                    item.getType(),
-                    e.getPlayer().getInventory().getHeldItemSlot());
-        } else {
-            int slot = -1;
-            if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
-                slot = e.getPlayer().getInventory().getHeldItemSlot();
-            }
+        InvItem invItem =
+                inventory instanceof LobbyInventory lobbyInventory ? lobbyInventory.getRematchHoldItem(item) : null;
+        if (invItem == null) {
+            String itemDisplayName = Common.getItemDisplayName(item);
+            if (isInLobbyWorld(player) && !player.hasPermission("zpp.admin")) {
+                invItem = inventory.getHoldItem(
+                        itemDisplayName,
+                        item.getType(),
+                        e.getPlayer().getInventory().getHeldItemSlot());
+            } else {
+                int slot = -1;
+                if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
+                    slot = e.getPlayer().getInventory().getHeldItemSlot();
+                }
 
-            invItem = inventory.getHoldItem(itemDisplayName, item.getType(), slot);
+                invItem = inventory.getHoldItem(itemDisplayName, item.getType(), slot);
+            }
         }
 
         if (invItem != null) {

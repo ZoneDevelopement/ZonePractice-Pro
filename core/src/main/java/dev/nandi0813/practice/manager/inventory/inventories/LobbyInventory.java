@@ -76,11 +76,13 @@ public class LobbyInventory extends Inventory {
         }
     }
 
-    public void addRematchItem(Player player) {
-        InvItem invItem = getRematchInvItem();
-        if (invItem == null) return;
+    public void addRematchItem(Player player, Player opponent) {
+        if (!(getRematchInvItem() instanceof RematchInvItem rematchInvItem)) return;
 
-        player.getInventory().setItem(invItem.getSlot(), invItem.getItem());
+        ItemStack item = rematchInvItem.createItem(opponent);
+        if (item == null) return;
+
+        player.getInventory().setItem(rematchInvItem.getSlot(), item);
     }
 
     public void removeRematchItem(Player player) {
@@ -94,10 +96,14 @@ public class LobbyInventory extends Inventory {
         if (current == null || current.getType() == Material.AIR) return;
 
         // Only clear the slot if the current item is still the rematch item.
-        if (current.isSimilar(invItem.getItem())) {
+        if (RematchInvItem.isRematchItem(current)) {
             player.getInventory().setItem(slot, null);
             player.updateInventory();
         }
+    }
+
+    public InvItem getRematchHoldItem(ItemStack item) {
+        return RematchInvItem.isRematchItem(item) ? getRematchInvItem() : null;
     }
 
     private InvItem getRematchInvItem() {
