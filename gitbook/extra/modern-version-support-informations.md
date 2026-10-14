@@ -31,7 +31,7 @@ ZonePractice Pro loads **before** CMI and CMILib to avoid item/name conflicts.
 
 ## Configuration migration behavior
 
-- Core config files are auto-updated by version key (current version: 60).
+- Core config files are auto-updated by version key (current `config.yml` version: 82).
 - Unknown custom keys in `config.yml` are preserved where possible.
 - Always back up your `plugins/ZonePracticePro/` folder before upgrading major plugin versions.
 

@@ -28,7 +28,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `guis.yml`: GUI definitions with slot layout, icon materials, names, and lores for all plugin GUIs.
 - `inventories.yml`: Lobby, FFA, queue, spectator, and staff inventory items with slot positions.
 - `sidebar.yml`: Sidebar templates per state — lobby, queue, match, spectate, FFA, staff.
-- `groups.yml`: Group metadata (prefix, suffix, name color, sort priority) and per-group match limits.
+- `groups.yml`: Group names, rank order (`WEIGHT`), prefix, suffix and lobby nametag, chat format, daily and event/party limits, party size and custom kit counts. Loaded at startup.
 - `divisions.yml`: Division progression — thresholds, names, colors, and ranked queue requirements.
 - `playerkit.yml`: Custom player kit slot limits, shared kit settings.
 - `cosmetic-presets.yml`: Armor trim and shield presets for `/cosmetics`. Written once on first start and never updated by the plugin, so edits are kept.
@@ -52,6 +52,108 @@ If you want an item hidden from a GUI, keep it in the file and disable/move it u
 ## Update behavior
 
 ZonePractice uses versioned config updates (config version key). Unknown custom keys in `config.yml` are preserved during auto-updates. Always back up `plugins/ZonePracticePro/` before major version upgrades.
+
+## Reloading
+
+`/practice reload` reloads `config.yml`, `language.yml`, `guis.yml`, `inventories.yml`, `divisions.yml`, `backend.yml`, `sidebar.yml`, the Golden Head and the nametags. It does not reload `groups.yml`, `playerkit.yml`, `cosmetic-presets.yml`, ladders or the MySQL connection. Restart the server after changing those.
+
+These keys are read only at startup, so restart after changing them: `ARENA.FAST-COPY.ENABLED`, `ARENA.FAST-COPY.USE-FAWE`, `ARENA.FAST-COPY.MULTIPLIER`, `MATCH-SETTINGS.ROLLBACK.MULTIPLIER`, `PLAYER.JOIN-TELEPORT-LOBBY`, `PLAYER.NAMETAG-MANAGEMENT.ENABLED`, `MATCH-SETTINGS.DISPLAY-ARROW-HIT-HEALTH`, `MATCH-SETTINGS.PARTY.SPLIT-TEAM-DAMAGE` and `MATCH-SETTINGS.PARTY.PARTY-VS-PARTY-TEAM-DAMAGE`. All `KNOCKBACK.*` values, the `MYSQL-DATABASE`, `AUTO-SAVE` and `PLAYER.DELETE-INACTIVE-USER` settings also need a restart.
+
+## MySQL
+
+Set `MYSQL-DATABASE.ENABLED: true` and fill in `MYSQL-DATABASE.CONNECTION` (`HOST`, `PORT`, `DATABASE`, `USER`, `PASSWORD`). The tables are created automatically when the plugin connects.
+
+Only player stats and match history are stored in MySQL. Everything else stays in the player's `profiles/<uuid>.yml` file. Stats are saved every `SAVE-PERIOD` minutes (default `5`) and on shutdown. Disabling a ladder deletes that ladder's stats rows for all players.
+
+## Inactive profiles
+
+With `PLAYER.DELETE-INACTIVE-USER.ENABLED: true` (default), the plugin checks once a day for players who have not joined for more than `PLAYER.DELETE-INACTIVE-USER.DAYS` days (default `30`). Their profile file and MySQL stats are deleted.
+
+## Auto save
+
+`AUTO-SAVE.ENABLED` (default `true`) saves events, arenas, ladders, profiles, holograms and backend data every `AUTO-SAVE.INTERVAL` minutes (default `10`). `AUTO-SAVE.ALERT` sends a message to players with `zpp.autosave.alert` when a save runs.
+
+Keep it on. With auto save off, the periodic save never runs. Progress is then written only on shutdown and when a player quits, so a crash can lose everything changed since then.
+
+## Groups
+
+A player gets the group with the highest `WEIGHT` for which they have the permission `zpp.group.<name>` (name in lowercase). Players with no group permission get the lowest-weight group (`DEFAULT`). Ops always get the highest-weight group (`ADMIN` by default). Groups are loaded at startup, so restart after editing `groups.yml`.
+
+Each group sets:
+
+- `UNRANKED-PER-DAY` and `RANKED-PER-DAY`: daily unranked and ranked match limits. They reset every day.
+- `EVENT-START-PER-DAY` and `PARTY-BROADCAST-PER-DAY`: events the player can start and party broadcasts the player can send per day.
+- `PARTY-MEMBER-LIMIT`: maximum party size.
+- `CUSTOM-KIT` and `MODIFIABLE-KIT-PER-LADDER`: custom kit counts. `CUSTOM-KIT: 0` disables `/editor`. Values above 5 (`CUSTOM-KIT`) or 4 (`MODIFIABLE-KIT-PER-LADDER`) are set to 0.
+- `CHAT-FORMAT`: chat format, used when `PLAYER.GROUP-CHAT.ENABLED` is `true`.
+- `LOBBY-NAMETAG`: `PREFIX`, `NAME`, `SUFFIX` and `SORT-PRIORITY` for lobby nametags.
+
+The group line in the sidebar is set under `GROUP-EXTENSIONS` in `sidebar.yml`.
+
+The default group has `EVENT-START-PER-DAY: 0` and `PARTY-BROADCAST-PER-DAY: 0`, so its players cannot start events or send party broadcasts until you raise these values.
+
+## Queues and ranked
+
+- **Queue selector:** the queue GUIs only show ladders listed under `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES.<category>.LADDERS` and `QUEUE.RANKED.SELECTOR-GUI.CATEGORIES.<category>.LADDERS`. Add a new ladder to these lists (uppercase, e.g. `CREEPER`) to show it. Add it to both to offer it ranked and unranked.
+- **Elo system:** `QUEUE.RANKED.ELO-SYSTEM.MODE` is `SKILL` (default), which uses the Elo formula with `K-FACTOR` (default `32`) as the most points at stake in one match. Beating a higher-rated player gives more points. `RANDOM` gives both players the same random change from `QUEUE.RANKED.ELO-CHANGE` (default `5-12`).
+- **Elo cap:** `QUEUE.RANKED.ELO-SYSTEM.MAX-CHANGE` (default `25`) is the most Elo a player can gain or lose in one ranked match. `0` disables the cap.
+- **Elo range:** while a player waits for a ranked match, the allowed Elo difference grows by `QUEUE.RANKED.ELO-RANGE-INCREASE` (default `20`) every `QUEUE.RANKED.ELO-RANGE-TIME` seconds (default `5`).
+- **Ranked max ping:** `QUEUE.RANKED.MAX-PING` (default `300`). Players above this ping cannot join the ranked queue.
+- **Combined queue:** `QUEUE.COMBINED.ENABLED` (default `false`) shows one queue item instead of separate ranked and unranked items. `DEFAULT-GUI` (`UNRANKED`) picks the GUI that opens first, and `SWITCH-ENABLED` (default `false`) turns on the switcher.
+- **Multi-queue:** `QUEUE.MULTI.ENABLED` (default `true`) lets players with `QUEUE.MULTI.PERMISSION` (default `zpp.queue.multi`) queue for several ladders at once. `MAX-LADDERS` (default `3`) sets the limit. `-1` or `0` means unlimited.
+
+## Divisions
+
+`DIVISIONS.MIN-DIVISION-FOR-RANKED` (default `SILVER2`) is the lowest division that can join ranked queues. Use the config name from `divisions.yml`, not the full name. Players below it get the ranked requirement message. Players with `zpp.bypass.ranked.requirements` skip this check.
+
+In `divisions.yml`, `REQUIRE.WINS` and `REQUIRE.ELO` (both default `true`) choose which requirements a division checks: the player must meet `REQUIREMENTS.WINS` and/or `REQUIREMENTS.ELO`. If both are `false`, wins are used.
+
+## Admin bypass
+
+The `ADMIN-SETTINGS.OP-BYPASS-*` keys protect ops from changes made by other staff with commands. All default to `true`:
+
+- `OP-BYPASS-ELO-CHANGE`: `/practice elo` cannot change an op's elo.
+- `OP-BYPASS-UNRANKED-CHANGE` and `OP-BYPASS-RANKED-CHANGE`: `/practice unranked` and `/practice ranked` cannot change an op's daily limits.
+- `OP-BYPASS-EXP-CHANGE`: `/practice exp` cannot change an op's experience.
+- `OP-BYPASS-INFOGUI`: an op's info GUI can only be opened by the op.
+- `OP-BYPASS-FULL-RESET`: `/practice reset` on an op only works on the op themselves.
+
+The command stops with a message saying the target is an op. Ops can still change their own values. To test these commands on an op, set the key to `false` or use a non-op account.
+
+## Chat
+
+- `CHAT.SERVER-CHAT-ENABLED` (default `true`): ZonePractice formats chat. If another chat plugin formats chat, turn this off to avoid conflicts.
+- `PLAYER.GROUP-CHAT.ENABLED` (default `true`): chat uses the sender's group `CHAT-FORMAT`. It needs `CHAT.SERVER-CHAT-ENABLED`.
+- `CHAT.ISOLATE-MATCH-CHAT` (default `true`): players in a match or FFA only see chat from fighters in their own fight.
+
+## Nametags
+
+`PLAYER.NAMETAG-MANAGEMENT.ENABLED` (default `true`): ZonePractice manages nametags (prefix, suffix and color) and the tab list. When TAB is installed, its nametags are hidden. Set it to `false` to leave nametags and the tab list to other plugins. This needs a restart.
+
+## Lobby protection
+
+`PLAYER.LOBBY-PROTECTION` controls what players can do in the lobby. Each key is `false` by default, which blocks that action: `allow-damage`, `allow-hunger`, `allow-velocity`, `allow-block-break`, `allow-block-place`, `allow-inventory-interact`, `allow-item-drop`, `allow-item-pickup` and `allow-lobby-interact`. Set a key to `true` to allow the action.
+
+`allow-velocity: true` keeps knockback from hits while `allow-damage` is `false`. Block break and place, inventory, lobby interact and item pickup are also skipped for players with `zpp.admin`.
+
+## Auto-queue
+
+After a duel, auto-queue puts the player back in the same ladder and weight class. It needs all of these:
+
+- `MATCH-SETTINGS.AUTO-QUEUE.ENABLED` (default `true`): server-wide switch.
+- `PLAYER.DEFAULT-SETTINGS.AUTOQUEUE` (default `false`): starting value for players.
+- `zpp.settings.autoqueue`: lets the player change the setting in `/settings`.
+
+## Match commands
+
+- `MATCH-SETTINGS.START-COMMAND.<LADDER>` runs console commands for that ladder. Write the ladder name in uppercase (e.g. `GAPPLE`). The `MATCH` list runs when a match starts and the `ROUND` list runs at the start of each round. `%player%` is replaced with each fighter's name.
+- `MATCH-SETTINGS.END-COMMAND.DUEL.UNRANKED` and `MATCH-SETTINGS.END-COMMAND.DUEL.RANKED` have `WINNER-COMMANDS` and `LOSER-COMMANDS` lists, run from console when a duel ends. In `WINNER-COMMANDS`, `%player%` is the winner. In `LOSER-COMMANDS`, `%player%` is the loser. `%opponent%` is the other player.
+
+## Event defaults
+
+`EVENT.AUTO-EVENTS` (default `true`) turns scheduled events on or off. Each event type has an `AUTO-EVENTS` list of start times in 24-hour `HH:mm` format. By default an LMS event starts at `18:30` every day (`EVENT.LMS.AUTO-EVENTS`).
+
+Each default event winner command gives 3 extra ranked matches (`practice ranked add %player% 3`). OITC also runs `eco give %player% 10`, which needs an economy plugin that provides the `eco` command. See the [event setup guide](../setup-guides/event-setup.md).
 
 ## Sidebar configuration
 
