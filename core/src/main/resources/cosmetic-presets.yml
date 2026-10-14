@@ -1,8 +1,9 @@
 # Pre-made cosmetics players can pick in /cosmetics (Presets button in the armor trim and shield menus).
 # A selected preset overrides the player's own design.
 #
-# This file is created once and never updated by the plugin, so your edits are kept.
-# Add, edit or delete presets freely. Changes apply after a restart.
+# This file is created once and never overwritten by updates, so your edits are kept.
+# Add, edit or delete presets freely. Manual changes apply after a restart.
+# Admins can also add presets in-game with /prac preset add (applies immediately).
 #
 # Permissions: zpp.cosmetics.preset.trim.<id>, zpp.cosmetics.preset.shield.<id>, or zpp.cosmetics.preset.* (default: op).
 #

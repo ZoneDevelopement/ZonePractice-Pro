@@ -60,6 +60,7 @@ These are registered only when enabled in `config.yml`:
 | `arenas` | Teleport to arenas world |
 | `teleport <world>` | Teleport to a world |
 | `rename <name>` | Rename held item |
+| `preset add` | Save the held renamed shield, or your worn armor trims, as a cosmetic preset in `cosmetic-presets.yml` |
 | `info <player>` | View player info GUI |
 | `elo reset <player> <ladder\|*>` | Reset a player's elo on a ladder (or `*` for all) |
 | `elo set <player> <ladder\|*> <number>` | Set a player's elo on a ladder |

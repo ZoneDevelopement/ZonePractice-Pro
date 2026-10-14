@@ -8,14 +8,19 @@ import dev.nandi0813.practice.util.Common;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.bukkit.Bukkit;
+import org.bukkit.DyeColor;
+import org.bukkit.Keyed;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
@@ -40,16 +45,25 @@ public enum CosmeticPresetManager {
     private static final Map<String, TrimPreset> TRIM_PRESETS = new LinkedHashMap<>();
     private static final Map<String, ShieldPreset> SHIELD_PRESETS = new LinkedHashMap<>();
 
+    private static final Set<String> TRIM_KEYS = new HashSet<>();
+    private static final Set<String> SHIELD_KEYS = new HashSet<>();
+    private static final Object FILE_LOCK = new Object();
+
     public static void load() {
         TRIM_PRESETS.clear();
         SHIELD_PRESETS.clear();
+        TRIM_KEYS.clear();
+        SHIELD_KEYS.clear();
 
-        File file = new File(ZonePractice.getInstance().getDataFolder(), "cosmetic-presets.yml");
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration config;
+        synchronized (FILE_LOCK) {
+            config = YamlConfiguration.loadConfiguration(getFile());
+        }
 
         ConfigurationSection trims = config.getConfigurationSection(TRIM_PATH);
         if (trims != null) {
             for (String key : trims.getKeys(false)) {
+                TRIM_KEYS.add(key.toLowerCase(Locale.ROOT));
                 ConfigurationSection section = trims.getConfigurationSection(key);
                 if (section == null || !section.getBoolean("ENABLED", true)) continue;
 
@@ -81,6 +95,7 @@ public enum CosmeticPresetManager {
         ConfigurationSection shields = config.getConfigurationSection(SHIELD_PATH);
         if (shields != null) {
             for (String key : shields.getKeys(false)) {
+                SHIELD_KEYS.add(key.toLowerCase(Locale.ROOT));
                 ConfigurationSection section = shields.getConfigurationSection(key);
                 if (section == null || !section.getBoolean("ENABLED", true)) continue;
 
@@ -110,6 +125,10 @@ public enum CosmeticPresetManager {
         registerPermissions();
     }
 
+    private static File getFile() {
+        return new File(ZonePractice.getInstance().getDataFolder(), "cosmetic-presets.yml");
+    }
+
     private static void registerPermissions() {
         PluginManager pluginManager = Bukkit.getPluginManager();
         Map<String, Boolean> children = new HashMap<>();
@@ -124,9 +143,13 @@ public enum CosmeticPresetManager {
             children.put(preset.permission(), true);
         }
 
-        if (pluginManager.getPermission("zpp.cosmetics.preset.*") == null) {
+        Permission wildcard = pluginManager.getPermission("zpp.cosmetics.preset.*");
+        if (wildcard == null) {
             pluginManager.addPermission(new Permission(
                     "zpp.cosmetics.preset.*", "Use all cosmetic presets.", PermissionDefault.OP, children));
+        } else {
+            wildcard.getChildren().putAll(children);
+            wildcard.recalculatePermissibles();
         }
     }
 
@@ -180,5 +203,81 @@ public enum CosmeticPresetManager {
 
         ShieldPreset preset = SHIELD_PRESETS.get(data.getShieldPresetId());
         return preset != null && player.hasPermission(preset.permission()) ? preset : null;
+    }
+
+    public static boolean isTrimIdTaken(String id) {
+        return TRIM_KEYS.contains(id);
+    }
+
+    public static boolean isShieldIdTaken(String id) {
+        return SHIELD_KEYS.contains(id);
+    }
+
+    public static void saveTrimPreset(
+            String id, String name, Material icon, Map<ArmorSlot, ArmorTrim> trims, Runnable onSaved) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("NAME", name);
+        values.put("ICON", icon.name());
+
+        ArmorTrim base = null;
+        for (ArmorSlot slot : ARMOR_SLOTS) {
+            ArmorTrim trim = trims.get(slot);
+            if (trim == null) continue;
+            if (base == null) {
+                base = trim;
+                values.put("PATTERN", keyOf(RegistryKey.TRIM_PATTERN, trim.getPattern()));
+                values.put("MATERIAL", keyOf(RegistryKey.TRIM_MATERIAL, trim.getMaterial()));
+            } else if (!base.equals(trim)) {
+                values.put(slot.name() + ".PATTERN", keyOf(RegistryKey.TRIM_PATTERN, trim.getPattern()));
+                values.put(slot.name() + ".MATERIAL", keyOf(RegistryKey.TRIM_MATERIAL, trim.getMaterial()));
+            }
+        }
+
+        TRIM_KEYS.add(id);
+        writePreset(TRIM_PATH + "." + id, TRIM_KEYS, id, values, onSaved);
+    }
+
+    public static void saveShieldPreset(String id, String name, ShieldLayout layout, Runnable onSaved) {
+        List<String> layers = new ArrayList<>();
+        for (ShieldLayout.PatternLayer layer : layout.getLayers()) {
+            layers.add(layer.color().name() + ":" + keyOf(RegistryKey.BANNER_PATTERN, layer.pattern()));
+        }
+
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("NAME", name);
+        values.put("BASE-COLOR", (layout.getBaseColor() != null ? layout.getBaseColor() : DyeColor.WHITE).name());
+        values.put("LAYERS", layers);
+
+        SHIELD_KEYS.add(id);
+        writePreset(SHIELD_PATH + "." + id, SHIELD_KEYS, id, values, onSaved);
+    }
+
+    private static <T extends Keyed> String keyOf(RegistryKey<T> registryKey, T value) {
+        NamespacedKey key = RegistryAccess.registryAccess().getRegistry(registryKey).getKeyOrThrow(value);
+        return NamespacedKey.MINECRAFT.equals(key.getNamespace()) ? key.getKey() : key.toString();
+    }
+
+    private static void writePreset(
+            String path, Set<String> keys, String id, Map<String, Object> values, Runnable onSaved) {
+        ZonePractice plugin = ZonePractice.getInstance();
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            synchronized (FILE_LOCK) {
+                File file = getFile();
+                YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+                values.forEach((key, value) -> config.set(path + "." + key, value));
+                try {
+                    config.save(file);
+                } catch (IOException e) {
+                    Common.sendConsoleMMMessage("<red>Could not save cosmetic-presets.yml: " + e.getMessage());
+                    Bukkit.getScheduler().runTask(plugin, () -> keys.remove(id));
+                    return;
+                }
+            }
+
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                load();
+                onSaved.run();
+            });
+        });
     }
 }

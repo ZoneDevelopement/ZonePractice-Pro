@@ -33,6 +33,7 @@ Grant `zpp.group.default` to regular players for access to basic features.
 | `zpp.practice.unranked` | | Manage daily unranked limits |
 | `zpp.practice.exp` | | Manage player experience |
 | `zpp.practice.rename` | | Use `/practice rename` |
+| `zpp.practice.preset` | | Use `/practice preset add` |
 | `zpp.practice.reload` | | Reload config files |
 | `zpp.practice.stop` | | Legacy permission node (currently no `/practice stop` subcommand) |
 | `zpp.practice.reset` | | Fully reset a player |

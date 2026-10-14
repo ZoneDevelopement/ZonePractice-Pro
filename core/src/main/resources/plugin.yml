@@ -107,6 +107,7 @@ permissions:
       zpp.practice.unranked: true
       zpp.practice.exp: true
       zpp.practice.rename: true
+      zpp.practice.preset: true
       zpp.practice.reload: true
       zpp.practice.stop: true
   zpp.practice.lobby:
@@ -129,6 +130,8 @@ permissions:
 
   zpp.practice.rename:
     description: Usage for the /prac rename command.
+  zpp.practice.preset:
+    description: Save cosmetic presets from items with /prac preset add.
   zpp.practice.reset:
     description: Reset a player fully.
   zpp.practice.reload:
