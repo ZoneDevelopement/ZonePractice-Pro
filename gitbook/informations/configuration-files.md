@@ -134,6 +134,10 @@ Each preset needs `zpp.cosmetics.preset.trim.<id>` or `zpp.cosmetics.preset.shie
 
 Admins with `zpp.practice.preset` can add presets in-game with `/practice preset add`, which applies immediately. Rename the item in your hand with `/practice rename <name>` first; that name becomes the preset `NAME` and its plain text the preset id. Holding a shield with a base color or patterns (max 6) saves a shield preset. Otherwise the trims of your worn armor are saved (each piece keeps its own trim; pieces without one use the first piece's trim), or, if you wear no trimmed armor, the trim of the held armor piece for all four pieces; the held item becomes the preset icon. An existing id is never overwritten.
 
+## FFA kit switching
+
+Players switch kits in an FFA arena with `/ffa kit`. `FFA.KIT-SWITCH-COOLDOWN` (seconds, default `0` = off) makes them wait that long after a switch before switching again. While combat-tagged, `/ffa kit` is blocked as well when `FFA.COMBAT-LOG.BLOCK-KIT` is `true`.
+
 ## Shrinking border
 
 In duel and party matches (Party FFA, Party Split, Party vs Party), each match can get its own world border around its arena. It stays hidden until it starts shrinking (after the start delay), then shrinks from the arena's size to the final size. Only the match's living fighters see it; spectators and eliminated players don't see it, can move freely and never take border damage, so matches sharing a non-build arena each have their own border. Fighters outside it take damage that ignores armor. A border death credits the last player who hit them, like a void kill. The border resets every round.

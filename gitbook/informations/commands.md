@@ -136,7 +136,7 @@ These are registered only when enabled in `config.yml`:
 | --- | --- |
 | `join [arena]` | Join the given FFA arena (opens its kit selector if it has more than one kit); without an arena, open the FFA arena selector |
 | `leave` | Leave current FFA arena |
-| `kit` | Reapply FFA kit |
+| `kit` | Open the FFA kit selector to switch kits (blocked while in combat, and during `FFA.KIT-SWITCH-COOLDOWN`) |
 | `spectate <arena>` | Spectate an FFA arena |
 
 ## Important `/party` subcommands

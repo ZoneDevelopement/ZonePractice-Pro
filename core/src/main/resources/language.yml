@@ -1,4 +1,4 @@
-VERSION: 53
+VERSION: 54
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1769,6 +1769,7 @@ FFA:
       NOT-IN-FFA: "<red>You are not in a FFA."
       ALREADY-IN-KIT: "<red>You are already in this kit."
       IN-COMBAT: "<red>You can't switch your kit while in combat."
+      COOLDOWN: "<red>You can switch your kit again in <yellow>%seconds%s</yellow>."
     HELP:
       - "<gray><st>----------------------------------------"
       - "<dark_aqua><bold>FFA Commands"

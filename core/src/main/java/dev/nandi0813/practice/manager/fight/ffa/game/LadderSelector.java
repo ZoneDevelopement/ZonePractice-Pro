@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.fight.ffa.game;
 
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -9,6 +10,8 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import dev.nandi0813.practice.util.cooldown.CooldownObject;
+import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.entity.Player;
@@ -112,11 +115,25 @@ public class LadderSelector extends GUI {
                 return;
             }
 
+            if (PlayerCooldown.isActive(player, CooldownObject.FFA_KIT_SWITCH)) {
+                sendKitSwitchCooldown(player);
+                player.closeInventory();
+                return;
+            }
+
             ffa.changePlayerLadder(player, ladder);
+
+            int switchCooldown = ConfigManager.getInt("FFA.KIT-SWITCH-COOLDOWN", 0);
+            if (switchCooldown > 0) PlayerCooldown.addCooldown(player, CooldownObject.FFA_KIT_SWITCH, switchCooldown);
         } else {
             ffa.addPlayer(player, ladder);
         }
 
         player.closeInventory();
+    }
+
+    public static void sendKitSwitchCooldown(Player player) {
+        long seconds = (long) Math.ceil(PlayerCooldown.getLeft(player, CooldownObject.FFA_KIT_SWITCH) / 1000.0);
+        Common.sendLang(player, "FFA.COMMAND.KIT.COOLDOWN", "%seconds%", String.valueOf(seconds));
     }
 }
