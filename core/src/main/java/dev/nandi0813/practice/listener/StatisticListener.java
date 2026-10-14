@@ -14,7 +14,9 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -28,6 +30,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -51,6 +54,8 @@ public class StatisticListener implements Listener {
 
     @Getter
     protected static final Map<Player, Integer> CURRENT_COMBO = new ConcurrentHashMap<>();
+
+    private static final Map<UUID, Float> ATTACK_STRENGTH = new ConcurrentHashMap<>();
 
     public StatisticListener() {
         Bukkit.getScheduler()
@@ -165,11 +170,24 @@ public class StatisticListener implements Listener {
         };
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAttackAttempt(PrePlayerAttackEntityEvent e) {
+        if (!e.willAttack()) return;
+        ATTACK_STRENGTH.put(e.getPlayer().getUniqueId(), e.getPlayer().getAttackCooldown());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        ATTACK_STRENGTH.remove(e.getPlayer().getUniqueId());
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerHit(EntityDamageByEntityEvent e) {
         if (e.isCancelled()) return;
 
         if (!(e.getDamager() instanceof Player attacker)) return;
+        Float swingStrength = ATTACK_STRENGTH.remove(attacker.getUniqueId());
+        float attackStrength = swingStrength != null ? swingStrength : attacker.getAttackCooldown();
         Profile attackerProfile = ProfileManager.getInstance().getProfile(attacker);
 
         if (!(e.getEntity() instanceof Player defender)) return;
@@ -190,7 +208,7 @@ public class StatisticListener implements Listener {
 
                 if (match.getLadder() instanceof Boxing) {
                     if (CUSTOM_COOLDOWN_ENABLED) {
-                        if (attacker.getAttackCooldown() < CUSTOM_COOLDOWN_VALUE) {
+                        if (attackStrength < CUSTOM_COOLDOWN_VALUE) {
                             return;
                         }
                         if (ONLY_SWORD) {
