@@ -1,4 +1,4 @@
-VERSION: 83
+VERSION: 84
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -464,6 +464,7 @@ PARTY:
   PARTY-INVITE-COOLDOWN: 60 # After these seconds, the party invite will expire.
   REQUEST-EXPIRY: 60 # After the seconds the party vs party request will expire.
   END-MATCH-ON-DISBAND: true # If the party is disbanded, the ongoing match will end.
+  LEAVE-CONFIRMATION: true # Ask for confirmation (Approve/Cancel menu) before leaving the party with the leave item. /party leave stays instant.
 #
 # Staff mode
 STAFF-MODE:

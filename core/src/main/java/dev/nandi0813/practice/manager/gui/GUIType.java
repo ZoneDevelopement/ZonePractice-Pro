@@ -47,6 +47,7 @@ public enum GUIType {
     Party_Events,
     Party_Settings,
     Party_Split,
+    Party_LeaveConfirm,
 
     Profile_Settings,
     Profile_Setup,
