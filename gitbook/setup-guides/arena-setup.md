@@ -93,7 +93,7 @@ Mode details:
   - Without a dead zone, the region's lowest Y is used.
   - Not used in FFA arenas. FFA only kills players who leave the region.
 - **Build Height Limit** (build arenas): right-click sets it at your current Y. You must be inside the region. Left-click removes it.
-  - Without a limit, players can build up to the top of the region.
+  - Without a limit, no height limit is checked.
 - **Bed Locations** (build arenas): left-click a bed block = bed 1, right-click = bed 2.
 - **Portal Setup** (build arenas): left-click = portal 1, right-click = portal 2.
   - Each portal turns a 3x3 area at the clicked Y into end portal blocks.
@@ -202,7 +202,6 @@ Requirements to enable:
   - Region corners
   - Both spawn positions
   - Beds or portals, if an assigned ladder type needs them
-  - At least 1 compatible ladder
 - **FFA arenas**:
   - Icon (not needed with the default icon enabled)
   - Region corners
