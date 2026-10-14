@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -232,6 +233,10 @@ public final class InventoryCosmeticService {
 
             tagAsLobbyCosmetic(meta, type);
             itemStack.setItemMeta(meta);
+
+            if (type == CosmeticsData.LobbyItemType.SPEAR) {
+                itemStack.unsetData(DataComponentTypes.KINETIC_WEAPON);
+            }
         }
 
         return itemStack;
