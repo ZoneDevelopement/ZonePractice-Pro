@@ -89,7 +89,7 @@ Rules:
 
 ## Conventions
 
-- **Config versioning:** resource ymls are migrated by BoostedYAML using a top-level `VERSION` key (`util/SaveResource.java`). Adding, renaming, or removing a key requires bumping that file's `VERSION` by 1.
+- **Config versioning:** resource ymls are migrated by BoostedYAML using a top-level `VERSION` key (`util/SaveResource.java`). Adding, renaming, or removing a key requires bumping that file's `VERSION` by 1. A rename also needs `ConfigMigrations.rename(...)` under the new version, or users lose their value; removing an entry inside a protected section needs `ConfigMigrations.remove(...)`. New sections that server owners fill with their own entries go in `ConfigMigrations.PROTECTED`.
 - **Messages:** player-facing text belongs in `language.yml`, not hardcoded. Use MiniMessage/Adventure, not legacy `&` or `ChatColor`.
 - **User docs:** when a change adds, renames, or removes anything server owners see — permissions (`plugin.yml`), commands, config/language/sidebar keys, placeholders, or features — update the matching page in `gitbook/` in the same change (`informations/permissions.md`, `informations/commands.md`, `informations/configuration-files.md`, `extra/placeholder-api.md`, `overview/feature-overview.md`).
 - **Threading:** Bukkit/Paper API on the main thread only. DB (HikariCP/MariaDB) and file IO async. Cancel scheduler tasks on match end and plugin disable.

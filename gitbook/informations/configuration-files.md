@@ -23,7 +23,7 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 
 ## File details
 
-- `config.yml`: Core behavior, queue/event/match settings, integrations, database, knockback, sounds, leaderboard format, cooldowns, fireball/tntsumo/boxing physics — versioned auto-updates, preserves unknown keys
+- `config.yml`: Core behavior, queue/event/match settings, integrations, database, knockback, sounds, leaderboard format, cooldowns, fireball/tntsumo/boxing physics — versioned auto-updates
 - `language.yml`: All messages in MiniMessage format. GUI titles, item names, lores, chat and action bar messages are all configurable.
 - `guis.yml`: GUI definitions with slot layout, icon materials, names, and lores for all plugin GUIs.
 - `inventories.yml`: Lobby, FFA, queue, spectator, and staff inventory items with slot positions.
@@ -51,7 +51,20 @@ If you want an item hidden from a GUI, keep it in the file and disable/move it u
 
 ## Update behavior
 
-ZonePractice uses versioned config updates (config version key). Unknown custom keys in `config.yml` are preserved during auto-updates. Always back up `plugins/ZonePracticePro/` before major version upgrades.
+When a new plugin version changes a bundled file, the file updates itself on the next start (each file has a `VERSION` key; do not edit it):
+
+- Your edited values are kept. New options are added with their defaults.
+- Options that were removed from the plugin are deleted from your file. Renamed options keep your value.
+- Before a file is updated, the old copy is saved to `plugins/ZonePracticePro/backups/<file>-v<old version>.yml`. The console lists how many options were added and which ones were removed.
+- These sections belong to you and are never changed by an update. Entries you add stay, and default entries you delete stay deleted:
+  - `groups.yml`: `GROUPS`
+  - `divisions.yml`: `DIVISIONS`
+  - `sidebar.yml`: `GROUP-EXTENSIONS`
+  - `config.yml`: `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES`, `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORY-SELECTOR-SLOTS` and the same two under `QUEUE.RANKED.SELECTOR-GUI`
+  - `guis.yml`: `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS`, `GUIS.COSMETICS.HUB.ADDON-SLOTS`, `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS`
+  - `inventories.yml`: every `EXTRA` section
+  - `playerkit.yml`: `GUI.MAIN-ARMOR.ICONS.HELMETS`, `CHESTPLATES`, `LEGGINGS`, `BOOTS` and `DISABLED-ENCHANTS`
+- Custom keys you add anywhere else are removed on the next update. Keep your own additions inside the sections above.
 
 ## Reloading
 
