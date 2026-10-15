@@ -13,6 +13,7 @@ public enum GUIType {
     Ladder_Settings_RoundsTiming,
     Ladder_Settings_HealthCombat,
     Ladder_Settings_Building,
+    Ladder_Settings_Pillars,
     Ladder_MatchType,
     Ladder_SkyWarsLoot,
     Ladder_PillarsItems,

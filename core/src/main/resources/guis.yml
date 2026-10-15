@@ -1,4 +1,4 @@
-VERSION: 58
+VERSION: 59
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2393,6 +2393,7 @@ GUIS:
           ROUNDS-TIMING: "<dark_blue>%ladder% <dark_gray>- Rounds & Timing"
           HEALTH-COMBAT: "<dark_blue>%ladder% <dark_gray>- Health & Combat"
           BUILDING: "<dark_blue>%ladder% <dark_gray>- Building & Explosives"
+          PILLARS: "<dark_blue>%ladder% <dark_gray>- Pillars of Fortune"
         CATEGORY-ENTRY: " <dark_gray>» <gray>%setting%"
         SETTING-NAMES:
           ENDER_PEARL_COOLDOWN: "Ender Pearl Cooldown"
@@ -2423,6 +2424,10 @@ GUIS:
           RESET_BUILD_AFTER_ROUND: "Reset Build After Round"
           FIREBALL_BLOCK_DESTROY: "Fireball Block Destroy"
           CREEPER_EXPLOSION_DELAY: "Creeper Explosion Delay"
+          PILLARS_ITEM_INTERVAL: "Item Interval"
+          PILLARS_ITEMS_PER_DROP: "Items Per Drop"
+          PILLARS_EVERYTHING_MODE: "Everything Mode"
+          PILLARS_ITEMS: "Item Pool"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
@@ -2486,6 +2491,18 @@ GUIS:
                 - "<gray>and how placed blocks are restored."
                 - ""
                 - "<green>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            PILLARS:
+              NAME: "<aqua><bold>Pillars of Fortune"
+              MATERIAL: BEDROCK
+              LORE:
+                - ""
+                - "<gray>Which items players get and"
+                - "<gray>how often they get them."
+                - ""
+                - "<aqua>Settings in this menu:"
                 - "%settings%"
                 - ""
                 - "<yellow><bold>Click here <gray>to open."
