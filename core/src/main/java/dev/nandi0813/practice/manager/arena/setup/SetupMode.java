@@ -40,6 +40,13 @@ public enum SetupMode {
         "<aqua> Right Click: <white>Add Portal Region", "<aqua> Left Click: <white>Remove Portal Region"
     }),
 
+    GATES("Gates", new String[] {
+        "<aqua> Left Click Block: <white>Set Gate Corner 1",
+        "<aqua> Right Click Block: <white>Set Gate Corner 2 (saves gate)",
+        "<aqua> Right Click (look at a gate): <white>Remove That Gate",
+        "<aqua> Left Click (Air): <white>Remove Last Gate"
+    }),
+
     TOGGLE_STATUS("Arena Status", new String[] {
         "<aqua> Right Click: <white>Enable Arena",
     });

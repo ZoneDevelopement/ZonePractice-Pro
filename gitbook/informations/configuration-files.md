@@ -253,6 +253,17 @@ The FFA ladder selector, which opens when an FFA arena has more than one ladder,
 
 `PILLARS.EVERYTHING` in config.yml sets the item pool of Pillars ladders with Everything Mode on. `BLOCK-AMOUNT` (default `1`) is the stack size for blocks. `BLACKLIST` lists items that are never given: material names, with `*` as a wildcard (for example `*_SPAWN_EGG`). Item interval and items per drop are set per ladder in the ladder Settings GUI.
 
+## Arena gates
+
+`ARENA.GATES` in config.yml controls the gate animations. Gates themselves are marked per arena with the setup wand (see [Arena setup](../setup-guides/arena-setup.md#gates)).
+
+- `DEFAULT-ANIMATION` (default `SINK`): animation for arenas without their own. `INSTANT`, `SINK`, `RISE`, `SHRINK`, `DOORS`, `SHATTER`, `WAVE` or `RANDOM`.
+- `DURATION` (default `20`): animation length in ticks (20 ticks = 1 second), 5-100.
+- `PARTICLES` (default `true`): block particles for `INSTANT`, `SHATTER` and `WAVE`.
+- `MAX-BLOCKS` (default `256`): maximum blocks in one gate.
+
+The opening sound is `SOUNDS.ARENA_GATE_OPEN`.
+
 ## Cosmetic presets
 
 `cosmetic-presets.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.

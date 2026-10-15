@@ -13,6 +13,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.RoundInventoryImpl;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.gate.GateController;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.border.BorderHost;
@@ -96,6 +97,8 @@ public abstract class Match extends BukkitRunnable
     // Fight change
     private final FightChangeOptimized fightChange;
 
+    private final GateController gateController;
+
     /** Tracks the last player that dealt damage to another player, for void-kill attribution. */
     private final LastAttackerTracker lastAttackerTracker = new LastAttackerTracker();
     /** Tracks whether a player's last registered death in this match was void-related. */
@@ -127,6 +130,7 @@ public abstract class Match extends BukkitRunnable
             this.addPlayerToBelowName(player);
         }
         this.fightChange = new FightChangeOptimized(this);
+        this.gateController = new GateController(this);
 
         if (arena.getSideBuildLimit() > 0)
             this.sideBuildLimit =
@@ -331,6 +335,8 @@ public abstract class Match extends BukkitRunnable
         for (Player player : new ArrayList<>(players)) removePlayer(player, false);
 
         for (Player spectator : new ArrayList<>(spectators)) removeSpectator(spectator);
+
+        this.gateController.stop();
 
         // Reset the arena and only make it reusable after rollback completes.
         // Also defer live-match removal to the rollback callback so block event listeners
@@ -640,6 +646,7 @@ public abstract class Match extends BukkitRunnable
             }
 
             rollingBack = false;
+            this.gateController.restore();
             if (afterRollback != null) {
                 afterRollback.run();
             }

@@ -1,4 +1,4 @@
-VERSION: 61
+VERSION: 62
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2124,6 +2124,18 @@ GUIS:
               - " <dark_gray>» <gray>Delete"
               - " <dark_gray>» <gray>Look through"
               - " <dark_gray>» <gray>Teleport"
+          GATES:
+            NAME: "<gold>Gates"
+            MATERIAL: IRON_BARS
+            LORE:
+              - ""
+              - "<yellow>Gates: <aqua>%gates%"
+              - "<yellow>Animation: <aqua>%animation%"
+              - ""
+              - "<yellow><bold>Left-Click <gray>for the next animation."
+              - "<yellow><bold>Right-Click <gray>for the previous animation."
+              - ""
+              - "<gray>Mark gates with the setup wand in <yellow>Gates <gray>mode."
           FREEZE:
             FROZEN:
               NAME: "<yellow>The arena is <aqua>frozen<yellow>."

@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 
+import dev.nandi0813.practice.manager.arena.gate.Gate;
+import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.BedLocation;
 import dev.nandi0813.practice.manager.arena.util.PortalLocation;
@@ -27,6 +29,14 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
 
     protected NormalArena(String name) {
         super(name);
+    }
+
+    public List<Gate> getGates() {
+        return List.of();
+    }
+
+    public GateAnimation getGateAnimation() {
+        return GateAnimation.getDefault();
     }
 
     @Override

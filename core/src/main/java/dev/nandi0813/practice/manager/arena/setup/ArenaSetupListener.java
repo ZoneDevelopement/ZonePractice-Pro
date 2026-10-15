@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.arena.setup;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
+import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.arena.util.BedLocation;
@@ -29,6 +30,7 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.util.Vector;
 
 public class ArenaSetupListener implements Listener {
 
@@ -71,7 +73,8 @@ public class ArenaSetupListener implements Listener {
                 || currentMode == SetupMode.DEAD_ZONE
                 || currentMode == SetupMode.TOGGLE_STATUS
                 || currentMode == SetupMode.FFA_POSITIONS
-                || currentMode == SetupMode.PARTY_FFA_POSITIONS);
+                || currentMode == SetupMode.PARTY_FFA_POSITIONS
+                || currentMode == SetupMode.GATES);
 
         if (!isAirAllowed) {
             if (action != Action.LEFT_CLICK_BLOCK && action != Action.RIGHT_CLICK_BLOCK) return;
@@ -87,6 +90,7 @@ public class ArenaSetupListener implements Listener {
             case DEAD_ZONE -> handleDeadZone(player, displayArena, action);
             case BED_LOCATIONS -> handleBedLocations(player, (Arena) displayArena, action, event);
             case PORTALS -> handlePortals(player, (Arena) displayArena, action, event);
+            case GATES -> handleGates(player, (Arena) displayArena, action, event, session);
             case TOGGLE_STATUS -> handleToggleStatus(player, displayArena, action);
         }
     }
@@ -359,6 +363,159 @@ public class ArenaSetupListener implements Listener {
         updateGui(arena);
     }
 
+    private void handleGates(
+            Player player,
+            Arena arena,
+            Action action,
+            PlayerInteractEvent event,
+            ArenaSetupManager.SetupSession session) {
+        if (isEditBlocked(player, arena)) return;
+        if (isRegionMissing(player, arena)) return;
+
+        if (action == Action.LEFT_CLICK_AIR) {
+            if (arena.getGates().isEmpty()) {
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.NO-GATES", "%arena%", arena.getName());
+                return;
+            }
+            removeGate(player, arena, arena.getGates().size() - 1);
+            return;
+        }
+
+        Block clicked = event.getClickedBlock();
+
+        if (action == Action.LEFT_CLICK_BLOCK) {
+            if (clicked == null) return;
+            Location location = clicked.getLocation();
+            if (isOutsideRegion(player, arena, location)) return;
+
+            session.setPendingGateCorner(location);
+            Common.sendLang(
+                    player,
+                    "COMMAND.ARENA.ARGUMENTS.GATE.CORNER1-SET",
+                    "%x%",
+                    String.valueOf(location.getBlockX()),
+                    "%y%",
+                    String.valueOf(location.getBlockY()),
+                    "%z%",
+                    String.valueOf(location.getBlockZ()));
+            return;
+        }
+
+        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) return;
+
+        Location first = session.getPendingGateCorner();
+        if (action == Action.RIGHT_CLICK_BLOCK && clicked != null && first != null) {
+            saveGate(player, arena, session, first, clicked.getLocation());
+            return;
+        }
+
+        // Without a first corner, right-click removes the gate the player looks at.
+        // A ray is used because non-build gates have no blocks left to click.
+        int index = findLookedAtGate(player, arena);
+        if (index != -1) removeGate(player, arena, index);
+        else Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.NO-FIRST-CORNER");
+    }
+
+    private void saveGate(
+            Player player, Arena arena, ArenaSetupManager.SetupSession session, Location first, Location second) {
+        if (isOutsideRegion(player, arena, second)) return;
+        if (!second.getWorld().equals(first.getWorld())) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.NO-FIRST-CORNER");
+            return;
+        }
+
+        if (Gate.volume(first, second) > Gate.MAX_VOLUME) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.TOO-LARGE", "%max%", String.valueOf(Gate.MAX_VOLUME));
+            return;
+        }
+
+        Gate gate = Gate.capture(first, second);
+        int blocks = gate.getSolidCount();
+        int maxBlocks = ConfigManager.getInt("ARENA.GATES.MAX-BLOCKS", 256);
+
+        if (blocks == 0) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.EMPTY");
+            return;
+        }
+        if (blocks > maxBlocks) {
+            Common.sendLang(
+                    player,
+                    "COMMAND.ARENA.ARGUMENTS.GATE.TOO-MANY-BLOCKS",
+                    "%max%",
+                    String.valueOf(maxBlocks),
+                    "%blocks%",
+                    String.valueOf(blocks));
+            return;
+        }
+        for (Gate other : arena.getGates()) {
+            if (other.overlaps(gate)) {
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.OVERLAP");
+                return;
+            }
+        }
+        for (Location spawn : arena.getStandingLocations()) {
+            int x = spawn.getBlockX();
+            int y = spawn.getBlockY();
+            int z = spawn.getBlockZ();
+            if (gate.isSolidAt(x, y - 1, z) || gate.isSolidAt(x, y, z) || gate.isSolidAt(x, y + 1, z)) {
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.COVERS-SPAWN");
+                return;
+            }
+        }
+
+        arena.getGates().add(gate);
+        session.setPendingGateCorner(null);
+        Common.sendLang(
+                player,
+                "COMMAND.ARENA.ARGUMENTS.GATE.GATE-ADDED",
+                "%arena%",
+                arena.getName(),
+                "%gate%",
+                String.valueOf(arena.getGates().size()),
+                "%blocks%",
+                String.valueOf(blocks));
+
+        // Non-build arenas are shared, so their gates exist only as per-match fake blocks.
+        if (!arena.isBuild()) {
+            gate.clearBlocks();
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.BLOCKS-CLEARED");
+        }
+        afterGateChange(arena);
+    }
+
+    private void removeGate(Player player, Arena arena, int index) {
+        Gate gate = arena.getGates().remove(index);
+        Common.sendLang(
+                player,
+                "COMMAND.ARENA.ARGUMENTS.GATE.GATE-REMOVED",
+                "%arena%",
+                arena.getName(),
+                "%gate%",
+                String.valueOf(index + 1));
+
+        if (!arena.isBuild()) {
+            gate.placeBlocks();
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.BLOCKS-RESTORED");
+        }
+        afterGateChange(arena);
+    }
+
+    private static int findLookedAtGate(Player player, Arena arena) {
+        Location point = player.getEyeLocation();
+        Vector step = point.getDirection().multiply(0.25);
+        for (int i = 0; i < 160; i++) { // 40 blocks
+            for (int gate = 0; gate < arena.getGates().size(); gate++)
+                if (arena.getGates().get(gate).contains(point)) return gate;
+            point.add(step);
+        }
+        return -1;
+    }
+
+    private static void afterGateChange(Arena arena) {
+        SpawnMarkerManager.getInstance().updateMarkers(arena);
+        updateGui(arena);
+    }
+
     private void handleBuildMax(Player player, DisplayArena arena, Action action) {
         if (isEditBlocked(player, arena)) return;
 
@@ -611,6 +768,23 @@ public class ArenaSetupListener implements Listener {
                 a.setEnabled(false);
                 Common.sendLang(
                         player, "COMMAND.ARENA.ARGUMENTS.CORNER.BED-REMOVED", "%arena%", arena.getName(), "%bed%", "2");
+            }
+        }
+
+        // Clean Gates
+        if (arena instanceof Arena a) {
+            List<Gate> outside = new ArrayList<>();
+            for (Gate gate : a.getGates()) if (!gate.isInside(cuboid)) outside.add(gate);
+            if (!outside.isEmpty()) {
+                a.getGates().removeAll(outside);
+                if (!a.isBuild()) outside.forEach(Gate::placeBlocks);
+                Common.sendLang(
+                        player,
+                        "COMMAND.ARENA.ARGUMENTS.CORNER.GATES-REMOVED",
+                        "%arena%",
+                        arena.getName(),
+                        "%count%",
+                        String.valueOf(outside.size()));
             }
         }
 

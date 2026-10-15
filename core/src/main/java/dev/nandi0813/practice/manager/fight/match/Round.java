@@ -95,6 +95,8 @@ public abstract class Round extends BukkitRunnable {
                             2L);
         }
 
+        this.match.getGateController().prepare();
+
         this.showPlayersToEachOther();
 
         Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(this.match, this.roundNumber));

@@ -68,7 +68,7 @@ Wand controls:
 
 Mode order for normal arenas:
 
-Spawn Points → Party FFA Spawns → Dead Zone → (build only: Build Height Limit → Bed Locations → Portal Setup) → Arena Status → Corners
+Spawn Points → Party FFA Spawns → Dead Zone → Gates → (build only: Build Height Limit → Bed Locations → Portal Setup) → Arena Status → Corners
 
 Mode order for FFA arenas:
 
@@ -77,7 +77,7 @@ FFA Spawns → Dead Zone → (build only: Build Height Limit) → Arena Status �
 Mode details:
 
 - **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the `arenas` world. The whole map must be inside the two corners.
-  - Moving corners removes spawns, beds, portals and the dead zone that end up outside the new region.
+  - Moving corners removes spawns, beds, portals, gates and the dead zone that end up outside the new region.
 
 <div align="left"><figure><img src="../.gitbook/assets/68747470733a2f2f776f726c64656469742e656e67696e656875622e6f72672f656e2f6c61746573742f5f696d616765732f6375626f69642e706e67.webp" alt="Cuboid corner selection"><figcaption><p>Corner selection example</p></figcaption></figure></div>
 
@@ -99,6 +99,7 @@ Mode details:
   - Each portal turns a 3x3 area at the clicked Y into end portal blocks.
   - It must be more than 1 block above the dead zone (or the region bottom).
   - The two portals cannot overlap.
+- **Gates**: left-click a block = gate corner 1, right-click the opposite block = gate corner 2. See [Gates](#gates) for the full setup.
 - **Arena Status**: right-click enables the arena. This also ends the setup session for everyone in this arena.
 
 ## Step 5: Assign ladder types and ladders
@@ -156,6 +157,57 @@ Details:
   - Liquid flow into the area
 - Only used by BRIDGES and BATTLE_RUSH.
 - Radius `0` or `1` = off.
+
+### Gates
+
+Gates are cages or walls around the spawns. They hold the players during the start countdown and open with an animation when the round starts.
+
+**Set up a gate:**
+
+1. Set the spawn points first (Spawn Points / Party FFA Spawns mode).
+2. Build the gate around a spawn point in the map. Use any blocks (glass, iron bars, wool, ...). Keep the spawn point free and do not make the floor under it part of the gate.
+3. Run `/arena setup <arena>` and Shift + click with the wand until the mode is **Gates**.
+4. Left-click one corner block of the gate.
+5. Right-click the opposite corner block. The gate and its blocks are saved, and a `Gate #1` label appears above it.
+6. Repeat for every spawn. A duel arena usually needs 2 gates.
+7. Pick the animation with the **Gates** item in the arena main GUI (left-click = next, right-click = previous).
+
+> **Build and non-build arenas work differently. The plugin handles both for you:**
+>
+> - **Build arenas:** the gate blocks stay in the map. The plugin removes them when the fight starts and puts them back every round and after the match.
+> - **Non-build arenas:** several matches share the arena, so the plugin removes the gate blocks from the map as soon as you mark the gate. Each match is then shown its own gate during its own countdown only. If blocks are built inside a gate later, the next match removes them and warns in the console.
+
+**Animations:**
+
+| Animation | What happens |
+| --- | --- |
+| `INSTANT` | The gate disappears at once, with block particles. |
+| `SINK` | The blocks slide down into the floor. |
+| `RISE` | The blocks rise up like an elevator and shrink away. |
+| `SHRINK` | Every block shrinks into its own centre. |
+| `DOORS` | The gate splits in the middle and both halves slide to the sides. |
+| `SHATTER` | The blocks fly outward and spin, with block particles. |
+| `WAVE` | The gate disappears row by row, from the top down. |
+| `RANDOM` | A random animation from the list above, every round. |
+
+Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from config.yml. Animation length, particles and sound are also set in config.yml (see [Configuration files](../informations/configuration-files.md)).
+
+**Edit or remove a gate:**
+
+- In Gates mode, look at a gate and right-click to remove it. This also works in non-build arenas, where the gate has no blocks in the map.
+- Left-click the air to remove the last gate.
+- In non-build arenas, removing a gate puts its blocks back into the map, so you can change the design and mark it again.
+- Changed the design of a gate? Remove it and mark it again. Otherwise the old blocks are used.
+
+**Rules and limits:**
+
+- Gates cannot overlap.
+- A gate cannot contain a spawn point or the block under it.
+- One gate can hold at most `ARENA.GATES.MAX-BLOCKS` blocks (default 256), in a box of at most 4096 blocks.
+- Moving the arena corners removes the gates that end up outside the new region.
+- Mark the gates before you create arena copies, because an arena with copies cannot be edited. Copies use the gates of the main arena.
+- The ladder's **Start Move** setting still decides if players can walk inside the cage during the countdown.
+- Rounds without a start countdown open the gates right away.
 
 ### FFA arena settings
 
@@ -273,3 +325,11 @@ If a ladder is missing from the arena:
 If location edits are refused:
 
 - Delete the arena copies first.
+
+If a gate is refused when you mark it:
+
+- Set the spawn points first and keep them and the floor under them out of the gate box.
+
+If a gate is not shown or is outdated:
+
+- Remove the gate and mark it again after you change its blocks, and make sure the arena has no copies while you edit it.

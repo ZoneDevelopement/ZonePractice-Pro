@@ -4,6 +4,8 @@ import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.gate.Gate;
+import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -11,6 +13,7 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.util.Common;
 import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,6 +39,11 @@ public class Arena extends DisplayArena {
     @Setter
     private int sideBuildLimit = 0;
 
+    private final List<Gate> gates = new ArrayList<>();
+
+    @Setter
+    private GateAnimation gateAnimation; // null = ARENA.GATES.DEFAULT-ANIMATION
+
     public Arena(String name, ArenaType type) {
         super(name, type);
 
@@ -48,6 +56,11 @@ public class Arena extends DisplayArena {
         }
 
         this.getData();
+    }
+
+    @Override
+    public GateAnimation getGateAnimation() {
+        return gateAnimation != null ? gateAnimation : GateAnimation.getDefault();
     }
 
     @Override
@@ -67,6 +80,10 @@ public class Arena extends DisplayArena {
         if (this.getIcon() != null) config.set("icon", this.getIcon());
 
         config.set("sideBuildLimit", this.getSideBuildLimit());
+
+        config.set("gates", null);
+        for (int i = 0; i < gates.size(); i++) gates.get(i).save(config, "gates." + i + ".");
+        config.set("gate-animation", gateAnimation != null ? gateAnimation.name() : null);
 
         super.setBasicData(config, "");
 
@@ -106,6 +123,18 @@ public class Arena extends DisplayArena {
         if (config.isBoolean("allowCustomKitOnMap")) {
             this.setAllowCustomKitOnMap(config.getBoolean("allowCustomKitOnMap"));
         }
+
+        if (config.isConfigurationSection("gates")) {
+            for (String key : Objects.requireNonNull(config.getConfigurationSection("gates"))
+                    .getKeys(false)) {
+                Gate gate = Gate.load(config, "gates." + key + ".");
+                if (gate != null) gates.add(gate);
+                else Common.sendConsoleMMMessage("<red>Invalid gate " + key + " in arena " + name + ", skipping it.");
+            }
+        }
+
+        if (config.isString("gate-animation"))
+            gateAnimation = GateAnimation.parse(config.getString("gate-animation"), null);
 
         super.getBasicData(config, "");
 

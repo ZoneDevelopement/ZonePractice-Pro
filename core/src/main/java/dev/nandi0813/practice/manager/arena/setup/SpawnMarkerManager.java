@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.arena.setup;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
+import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -67,6 +68,15 @@ public class SpawnMarkerManager {
             }
 
             addSpawnListMarkers(markers, standardArena.getFfaPositions(), "Party FFA Spawn");
+
+            List<Gate> gates = standardArena.getGates();
+            for (int i = 0; i < gates.size(); i++) {
+                Gate gate = gates.get(i);
+                Location labelLoc = gate.getCenter();
+                labelLoc.setY(gate.getMaxY() + 1.2);
+                Mannequin label = createLabelOnly(labelLoc, "<gold><bold>Gate #" + (i + 1));
+                if (label != null) markers.add(label);
+            }
         } else if (arena instanceof FFAArena ffaArena) {
             addSpawnListMarkers(markers, ffaArena.getFfaPositions(), "FFA Spawn");
         }
@@ -339,7 +349,9 @@ public class SpawnMarkerManager {
                 if (customName != null && !markerStandIds.contains(mannequin.getUniqueId())) {
 
                     // Check if it matches our marker naming patterns
-                    if (customName.contains("Spawn") || customName.contains("Right-click to remove")) {
+                    if (customName.contains("Spawn")
+                            || customName.contains("Right-click to remove")
+                            || customName.contains("Gate #")) {
                         toRemove.add(mannequin);
                     }
                 }

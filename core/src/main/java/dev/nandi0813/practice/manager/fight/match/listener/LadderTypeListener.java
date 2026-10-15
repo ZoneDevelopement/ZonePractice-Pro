@@ -437,6 +437,11 @@ public class LadderTypeListener implements Listener {
             }
         }
 
+        if (roundStatus.equals(RoundStatus.START) && match.getGateController().isBlocking(e.getTo())) {
+            player.teleport(e.getFrom());
+            return;
+        }
+
         if (roundStatus.equals(RoundStatus.LIVE)) {
             int deadZone = cuboid.getLowerY();
             if (arena.isDeadZone()) deadZone = arena.getDeadZoneValue();

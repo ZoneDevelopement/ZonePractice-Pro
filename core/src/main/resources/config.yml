@@ -1,4 +1,4 @@
-VERSION: 85
+VERSION: 86
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -483,6 +483,11 @@ SOUNDS:
     SOUND: ENTITY_PLAYER_LEVELUP
     VOLUME: 1
     PITCH: 1
+  ARENA_GATE_OPEN:
+    ENABLED: true
+    SOUND: BLOCK_PISTON_CONTRACT
+    VOLUME: 1
+    PITCH: 1
   BED_BREAK:
     ENABLED: true
     SOUND: ENTITY_ENDER_DRAGON_GROWL
@@ -643,6 +648,11 @@ ARENA:
       NAME: "<gold>%arena%"
       MATERIAL: FIREWORK_STAR
       # DAMAGE: 4 # You can set the damage to the material as well.
+  GATES: # Gates are map blocks around the spawns that open with an animation when the round starts. Mark them with the arena setup wand (Gates mode).
+    DEFAULT-ANIMATION: SINK # Used by arenas without their own animation: INSTANT, SINK, RISE, SHRINK, DOORS, SHATTER, WAVE or RANDOM.
+    DURATION: 20 # Length of the animation in ticks (20 ticks = 1 second), 5-100.
+    PARTICLES: true # Block particles for the INSTANT, SHATTER and WAVE animations.
+    MAX-BLOCKS: 256 # Maximum number of blocks in one gate.
 #
 # Shrinking border settings
 SHRINKING-BORDER:

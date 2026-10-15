@@ -1,4 +1,4 @@
-VERSION: 56
+VERSION: 57
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -202,6 +202,7 @@ COMMAND:
         BUILD-MAX-ADJUSTED: "<yellow>BuildMax for arena %arena% has been adjusted from Y=%old% to Y=%new% to fit within arena bounds."
         DEAD-ZONE-REMOVED: "<red>DeadZone Y level has been removed from arena %arena% because it was no longer inside the arena cube."
         BED-REMOVED: "<red>Bed location %bed% got removed from arena %arena% <red>because it was out of the arena cube."
+        GATES-REMOVED: "<red>%count% gate(s) got removed from arena %arena% <red>because they were out of the arena cube."
       POSITION:
         COMMAND-HELP: "<red>/%label% set %label2% <arena> <1/2>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
@@ -248,6 +249,19 @@ COMMAND:
         TOO-LOW-FOR-FLOOR: "<red>The portal must be at least 1 block above the %floor_type% (Y: <yellow>%floor_y%<red>)."
         SET-PORTAL1: "<green>You set the first portal location for the arena %arena%"
         SET-PORTAL2: "<green>You set the second portal location for the arena %arena%"
+      GATE:
+        NO-GATES: "<red>Arena %arena% <red>has no gates."
+        CORNER1-SET: "<green>Gate corner 1 set at <yellow>%x% %y% %z%<green>. Right-click the opposite corner to save the gate."
+        NO-FIRST-CORNER: "<red>Left-click the first corner of the gate first, or look at a gate to remove it."
+        TOO-LARGE: "<red>A gate can be at most <yellow>%max% <red>blocks in volume."
+        EMPTY: "<red>The selected area has no blocks. Build the gate first, then mark it."
+        TOO-MANY-BLOCKS: "<red>A gate can contain at most <yellow>%max% <red>blocks. This one has <yellow>%blocks%<red>."
+        OVERLAP: "<red>Gates cannot overlap each other."
+        GATE-ADDED: "<green>Gate <yellow>#%gate% <green>saved with <yellow>%blocks% <green>blocks for arena %arena%<green>."
+        GATE-REMOVED: "<red>Removed gate <yellow>#%gate% <red>from arena %arena%<red>."
+        COVERS-SPAWN: "<red>A gate cannot contain a spawn point or the block under it. Set the spawn points first, then mark only the gate walls."
+        BLOCKS-CLEARED: "<yellow>Non-build arena: the gate blocks were removed from the map. Each match shows its own gate during the countdown."
+        BLOCKS-RESTORED: "<yellow>The gate blocks were put back into the map, so you can edit them."
       PORTAL-PROTECTION:
         COMMAND-HELP: "<red>/%label% set portalprot <arena> <number>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
