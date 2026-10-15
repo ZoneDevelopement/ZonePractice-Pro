@@ -80,7 +80,7 @@ Check that the plugin is loaded and that the API version is high enough before y
 @Override
 public void onEnable() {
     if (!ZonePracticeApi.isAvailable() || ZonePracticeApi.API_VERSION < 4) {
-        getLogger().warning("ZonePractice Pro 2.5.0+ is required.");
+        getLogger().warning("A ZonePractice Pro version with API 2.5.0+ is required.");
         getServer().getPluginManager().disablePlugin(this);
         return;
     }
