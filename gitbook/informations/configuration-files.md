@@ -172,6 +172,18 @@ SIDEBAR-NAME-FORMAT: PREFIX_NAME_SUFFIX
 
 This setting applies globally to all sidebar name placeholders. It does **not** affect chat, tab, or nametag formatting, which are controlled by the player's `/settings` prefix visibility option.
 
+### Centering lines
+
+Add `<center>` to the start of a line to center it on the sidebar:
+
+```yaml
+LOBBY:
+  NORMAL:
+    - "<center><gold>%player%"
+```
+
+The padding is calculated after placeholders are replaced, so lines with variable-length values such as player names stay centered. Lines are centered relative to the widest line on the board. Only works in `sidebar.yml`.
+
 ### Placeholders
 
 These placeholders are available in `sidebar.yml`:
