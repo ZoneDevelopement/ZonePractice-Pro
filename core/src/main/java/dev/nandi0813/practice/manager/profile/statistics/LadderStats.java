@@ -28,6 +28,7 @@ public class LadderStats {
 
     private int kills;
     private int deaths;
+    private int bestKillStreak;
 
     public LadderStats(YamlConfiguration config) {
         this.config = config;
@@ -89,6 +90,10 @@ public class LadderStats {
         deaths++;
     }
 
+    public void updateBestKillStreak(int killStreak) {
+        if (killStreak > bestKillStreak) bestKillStreak = killStreak;
+    }
+
     public void setData(String ladderName, boolean ranked) {
         String base = "stats.ladder-stats." + ladderName;
         config.set(base + ".unranked.wins", unRankedWins);
@@ -110,6 +115,7 @@ public class LadderStats {
 
         config.set(base + ".global.kills", kills);
         config.set(base + ".global.deaths", deaths);
+        config.set(base + ".global.best-kill-streak", bestKillStreak);
     }
 
     public void getData(String ladderName, boolean ranked) {
@@ -135,6 +141,7 @@ public class LadderStats {
 
         kills = config.getInt(base + ".global.kills");
         deaths = config.getInt(base + ".global.deaths");
+        bestKillStreak = config.getInt(base + ".global.best-kill-streak");
     }
 
     public void reset() {
@@ -155,5 +162,6 @@ public class LadderStats {
 
         kills = 0;
         deaths = 0;
+        bestKillStreak = 0;
     }
 }

@@ -45,6 +45,9 @@ So `%zpp_x%` and `%zppro_x%` both work.
 | --- | --- |
 | `%zpp_kills_global%` | Total global kills |
 | `%zpp_deaths_global%` | Total global deaths |
+| `%zpp_killstreak%` | Current FFA kill streak (resets on death, leaving FFA or changing ladder) |
+| `%zpp_killstreak_best_global%` | Best FFA kill streak across all ladders |
+| `%zpp_killstreak_best_ladder_<ladder>%` | Best FFA kill streak on a specific ladder |
 | `%zpp_wins_global%` | Total global wins |
 | `%zpp_wins_ranked%` | Total ranked wins |
 | `%zpp_wins_unranked%` | Total unranked wins |

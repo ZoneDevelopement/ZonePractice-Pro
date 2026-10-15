@@ -178,6 +178,9 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     public void changePlayerLadder(Player player, NormalLadder ladder) {
         if (!players.containsKey(player) || ladder == null) return;
 
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile != null) profile.getStats().resetKillStreak();
+
         players.put(player, ladder);
         PlayerUtil.setFightPlayer(player, ladder);
         KitUtil.loadDefaultLadderKit(player, TeamEnum.FFA, ladder);
@@ -216,6 +219,9 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
     public void removePlayer(Player player) {
         if (!players.containsKey(player)) return;
+
+        Profile leavingProfile = ProfileManager.getInstance().getProfile(player);
+        if (leavingProfile != null) leavingProfile.getStats().resetKillStreak();
 
         Bukkit.getPluginManager().callEvent(new FFARemovePlayerEvent(this, player));
 
@@ -262,11 +268,13 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         fightPlayers.get(player).die(deathMessage, statistics.get(player));
         Profile deadProfile = fightPlayers.get(player).getProfile();
         deadProfile.getStats().getLadderStat(players.get(player)).increaseDeaths();
+        deadProfile.getStats().resetKillStreak();
         this.clearFfaCombat(player);
 
         if (killer != null && !killer.equals(player)) {
             Profile killerProfile = fightPlayers.get(killer).getProfile();
             killerProfile.getStats().getLadderStat(players.get(killer)).increaseKills();
+            killerProfile.getStats().increaseKillStreak(players.get(killer));
 
             playDeathEffect(killer, player);
 
@@ -398,9 +406,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         Profile deadProfile = fightPlayers.get(player).getProfile();
         deadProfile.getStats().getLadderStat(players.get(player)).increaseDeaths();
+        deadProfile.getStats().resetKillStreak();
 
         Profile killerProfile = fightPlayers.get(attacker).getProfile();
         killerProfile.getStats().getLadderStat(players.get(attacker)).increaseKills();
+        killerProfile.getStats().increaseKillStreak(players.get(attacker));
 
         increaseFfaSessionKills(attacker);
 
