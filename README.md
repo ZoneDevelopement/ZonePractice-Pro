@@ -345,8 +345,8 @@ The canonical `plugin.yml` is located at `core/src/main/resources/plugin.yml` an
 
 ## License
 
-Proprietary. Copyright © **2026 Nandor Dukat**. All rights reserved.  
-You may not copy, redistribute, or modify this software without the author's prior written permission. See [LICENSE](LICENSE).
+Source-available. Copyright © **2026 Nandor Dukat**. All rights reserved.  
+You may run it on your own servers, modify it for your own private use, and contribute changes to the official repository. You may not redistribute it, publish forks, or use it in other projects without the author's prior written permission. See [LICENSE](LICENSE).
 
 ## Contact
 
