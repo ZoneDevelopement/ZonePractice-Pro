@@ -263,7 +263,7 @@ All events are synchronous and fire on the main thread.
 
 ### Cosmetics categories
 
-`api.getCosmeticsRegistry()` adds buttons to the cosmetics hub. Registered categories appear below the built-in buttons, 7 per row, up to 21 in total. Extra categories are ignored and the core logs a warning. `register(plugin, category)` throws `IllegalArgumentException` for an invalid or duplicate id. `unregister(id)` and `getCategories()` are also available. Categories of a plugin are removed automatically when that plugin is disabled.
+`api.getCosmeticsRegistry()` adds buttons to the cosmetics hub. Registered categories appear below the built-in buttons, 7 per row, up to 21 in total. Extra categories are ignored and the core logs a warning. `register(plugin, category)` throws `IllegalArgumentException` for an invalid or duplicate id. `unregister(id)` and `getCategories()` are also available. Categories of a plugin are removed automatically when that plugin is disabled. Server owners can pin a category to a fixed slot with `GUIS.COSMETICS.HUB.ADDON-SLOTS` in `guis.yml`, using the category id.
 
 ```java
 api.getCosmeticsRegistry().register(this, new CosmeticCategory() {

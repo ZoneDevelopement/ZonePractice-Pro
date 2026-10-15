@@ -245,6 +245,8 @@ After a duel, both players get a rematch item in their lobby inventory (`LOBBY-B
 
 Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in `guis.yml`. Each entry takes `SLOT` (0-based, can replace a built-in button), `NAME`, `MATERIAL`, `LORE`, an optional `PERMISSION`, `EXECUTOR` (`PLAYER` or `CONSOLE`), `COMMAND` (no leading slash, `%player%` is the clicker's name) and `CLOSE-ON-CLICK`. Set the GUI size with `GUIS.PLAYER-SETTINGS.ROWS` (1-6) and move or hide (`-1`) the built-in buttons with `GUIS.PLAYER-SETTINGS.SLOTS`. Custom entries are kept when `guis.yml` auto-updates.
 
+Addon cosmetic categories appear in the `/cosmetics` hub below the built-in buttons. To put one in a fixed slot, add `<category id>: <slot>` under `GUIS.COSMETICS.HUB.ADDON-SLOTS` in `guis.yml` (for example `zppbadges: 22`). Slots are 0-based; 10, 12, 14 and 16 are taken by the built-in buttons. The hub grows to fit the highest slot, up to 6 rows. Categories without an entry fill the remaining slots, and the entries are kept when `guis.yml` auto-updates.
+
 ## Cosmetic presets
 
 `cosmetic-presets.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.

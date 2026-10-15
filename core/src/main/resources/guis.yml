@@ -1,4 +1,4 @@
-VERSION: 55
+VERSION: 56
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3820,6 +3820,11 @@ GUIS:
         RESIN: RESIN_BRICK
     HUB:
       TITLE: "<dark_gray>✦ Cosmetics"
+      # Fixed slots for addon cosmetic categories: <category id>: <slot> (0-53, 0 = top-left).
+      # Slots 10, 12, 14 and 16 are used by the built-in buttons. Categories not listed here
+      # fill the free slots below the built-in buttons. Example:
+      #   zppbadges: 22
+      ADDON-SLOTS: {}
       BUTTONS:
         ARMOR-TRIMS:
           NAME: "<gold>✦ Armor Trims"

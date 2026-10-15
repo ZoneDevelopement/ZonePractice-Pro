@@ -59,8 +59,9 @@ public class SaveResource {
     };
 
     public void saveResources(ZonePractice practice) {
-        Map<String, Object> configBackup = backupCustomKeys(practice, "config.yml", null);
-        Map<String, Object> guisBackup = backupCustomKeys(practice, "guis.yml", "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS.");
+        Map<String, Object> configBackup = backupCustomKeys(practice, "config.yml");
+        Map<String, Object> guisBackup = backupCustomKeys(
+                practice, "guis.yml", "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS.", "GUIS.COSMETICS.HUB.ADDON-SLOTS.");
 
         for (String fileName : ROOT_FILES) {
             InputStream resource = practice.getResource(fileName);
@@ -86,7 +87,7 @@ public class SaveResource {
         }
     }
 
-    private Map<String, Object> backupCustomKeys(ZonePractice practice, String fileName, String prefix) {
+    private Map<String, Object> backupCustomKeys(ZonePractice practice, String fileName, String... prefixes) {
         File file = new File(practice.getDataFolder(), fileName);
         if (!file.exists()) return Collections.emptyMap();
 
@@ -109,7 +110,7 @@ public class SaveResource {
 
         Map<String, Object> backup = new HashMap<>();
         for (String key : disk.getKeys(true)) {
-            if (prefix != null && !key.startsWith(prefix)) continue;
+            if (prefixes.length > 0 && Arrays.stream(prefixes).noneMatch(key::startsWith)) continue;
             if (!bundled.isSet(key)) {
                 backup.put(key, disk.get(key));
             }
