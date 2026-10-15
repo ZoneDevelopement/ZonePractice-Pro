@@ -10,7 +10,7 @@ The ZonePractice Pro API lets addons read player data, look up live fights, list
 
 ## Installation
 
-The API is published on JitPack. The current version is `2.5.1`.
+The API is published on JitPack. The current version is `2.6.0`.
 
 Gradle (Kotlin):
 
@@ -20,7 +20,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.ZoneDevelopement:ZonePracticePro-Api:2.5.1")
+    compileOnly("com.github.ZoneDevelopement:ZonePracticePro-Api:2.6.0")
 }
 ```
 
@@ -32,7 +32,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.ZoneDevelopement:ZonePracticePro-Api:2.5.1'
+    compileOnly 'com.github.ZoneDevelopement:ZonePracticePro-Api:2.6.0'
 }
 ```
 
@@ -50,7 +50,7 @@ Maven:
   <dependency>
     <groupId>com.github.ZoneDevelopement</groupId>
     <artifactId>ZonePracticePro-Api</artifactId>
-    <version>2.5.1</version>
+    <version>2.6.0</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>
@@ -155,6 +155,7 @@ These lookups return the object for a player, or `null` when the player is not i
 | --- | --- |
 | `getMatch(player)` (2.4.0+) | The live match the player fights in. Spectated matches are not returned |
 | `getSpectatingMatch(player)` (2.4.0+) | The match the player spectates |
+| `getMatchById(matchId)` (2.6.0+) | A live or ended match by its id |
 | `getFfa(player)` (2.4.0+) | The FFA the player fights in |
 | `getEvent(player)` (2.4.0+) | The event the player is in |
 | `getParty(player)` (2.4.0+) | The party the player is in |
@@ -177,6 +178,25 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getMatchType()` (2.4.0+) — `MatchType`. `UNKNOWN` for types from a newer core.
 - `getDurationSeconds()` (2.4.0+) — how long the match has run.
 - `getCurrentRoundNumber()` (2.4.0+) — current round, starting at 1.
+- `getRoundInventories()` (2.6.0+) — inventory snapshots of every player in every finished round, sorted by round.
+- `getRoundInventories(uuid)` (2.6.0+) — snapshots of one player, sorted by round.
+- `getRoundInventory(uuid, round)` (2.6.0+) — one snapshot, or `null`.
+
+#### Round inventories
+
+ZonePractice Pro saves each player's inventory when a round ends, or when the player dies in it. These are the inventories shown by `/matchinv`. A `RoundInventory` (2.6.0+) has `getPlayerUuid()`, `getRoundNumber()`, `getContents()`, `getArmor()`, `getHealth()`, `getHunger()` and `getPotionEffects()`. `getContents()` and `getArmor()` return copies, so changing them does not change the saved snapshot.
+
+The snapshots of a round are available from `MatchRoundEndEvent`. All rounds are available from `MatchEndEvent`, and later through `getMatchById(matchId)`. Players who were offline when the round ended have no snapshot.
+
+```java
+@EventHandler
+public void onMatchEnd(MatchEndEvent event) {
+    for (RoundInventory inventory : event.getMatch().getRoundInventories()) {
+        getLogger().info(inventory.getPlayerUuid() + " round " + inventory.getRoundNumber()
+                + ": " + inventory.getHealth() + " health");
+    }
+}
+```
 
 ### FFA
 

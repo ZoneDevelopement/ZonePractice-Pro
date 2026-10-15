@@ -216,6 +216,12 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     }
 
     @Override
+    public Match getMatchById(String matchId) {
+        if (matchId == null) return null;
+        return MatchManager.getInstance().getMatches().get(matchId);
+    }
+
+    @Override
     public FFA getFfa(Player player) {
         return FFAManager.getInstance().getFFAByPlayer(player);
     }

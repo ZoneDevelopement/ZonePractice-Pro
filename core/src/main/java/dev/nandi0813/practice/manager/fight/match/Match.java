@@ -8,7 +8,9 @@ import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.api.Event.Spectate.End.MatchSpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
+import dev.nandi0813.api.Interface.RoundInventory;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.RoundInventoryImpl;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
@@ -543,6 +545,38 @@ public abstract class Match extends BukkitRunnable
     public int getCurrentRoundNumber() {
         Round round = getCurrentRound();
         return round != null ? round.getRoundNumber() : 0;
+    }
+
+    @Override
+    public List<RoundInventory> getRoundInventories() {
+        List<RoundInventory> inventories = new ArrayList<>();
+        for (Round round : new TreeMap<>(rounds).values()) {
+            for (Statistic statistic : round.getStatistics().values()) {
+                RoundInventory inventory = RoundInventoryImpl.of(round.getRoundNumber(), statistic);
+                if (inventory != null) inventories.add(inventory);
+            }
+        }
+        return Collections.unmodifiableList(inventories);
+    }
+
+    @Override
+    public List<RoundInventory> getRoundInventories(UUID player) {
+        List<RoundInventory> inventories = new ArrayList<>();
+        for (Round round : new TreeMap<>(rounds).values()) {
+            Statistic statistic = round.getStatistics().get(player);
+            if (statistic == null) continue;
+            RoundInventory inventory = RoundInventoryImpl.of(round.getRoundNumber(), statistic);
+            if (inventory != null) inventories.add(inventory);
+        }
+        return Collections.unmodifiableList(inventories);
+    }
+
+    @Override
+    public RoundInventory getRoundInventory(UUID player, int round) {
+        Round matchRound = rounds.get(round);
+        if (matchRound == null) return null;
+        Statistic statistic = matchRound.getStatistics().get(player);
+        return statistic == null ? null : RoundInventoryImpl.of(round, statistic);
     }
 
     @Override

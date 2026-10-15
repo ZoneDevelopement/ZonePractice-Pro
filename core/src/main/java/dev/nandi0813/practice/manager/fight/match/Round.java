@@ -100,9 +100,9 @@ public abstract class Round extends BukkitRunnable {
     }
 
     public void endRound() {
-        Bukkit.getPluginManager().callEvent(new MatchRoundEndEvent(this.match, this.roundNumber));
-
         this.closeAllStatistics();
+
+        Bukkit.getPluginManager().callEvent(new MatchRoundEndEvent(this.match, this.roundNumber));
         this.stopBorder();
 
         for (TempKillPlayer tempKillPlayer : new ArrayList<>(this.tempDead)) tempKillPlayer.cancel(true);
@@ -167,7 +167,8 @@ public abstract class Round extends BukkitRunnable {
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
         this.running = true;
         if (this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)) {
-            this.border = ShrinkingBorder.create(this.match, this.match.getLadder().getBorderSettings());
+            this.border =
+                    ShrinkingBorder.create(this.match, this.match.getLadder().getBorderSettings());
         }
     }
 
