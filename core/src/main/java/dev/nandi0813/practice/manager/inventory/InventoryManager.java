@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.inventory;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.BackendManager;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
@@ -46,7 +48,9 @@ public class InventoryManager extends ConfigFile {
 
         reloadFile();
 
-        Bukkit.getPluginManager().registerEvents(new InventoryListener(), ZonePractice.getInstance());
+        InventoryListener inventoryListener = new InventoryListener();
+        Bukkit.getPluginManager().registerEvents(inventoryListener, ZonePractice.getInstance());
+        PacketEvents.getAPI().getEventManager().registerListener(inventoryListener, PacketListenerPriority.MONITOR);
     }
 
     public void loadInventories() {
