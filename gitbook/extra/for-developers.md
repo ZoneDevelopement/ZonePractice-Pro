@@ -10,7 +10,7 @@ The ZonePractice Pro API lets addons read player data, look up live fights, list
 
 ## Installation
 
-The API is published on JitPack. The current version is `2.5.0`.
+The API is published on JitPack. The current version is `2.5.1`.
 
 Gradle (Kotlin):
 
@@ -20,7 +20,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.ZoneDevelopement:ZonePracticePro-Api:2.5.0")
+    compileOnly("com.github.ZoneDevelopement:ZonePracticePro-Api:2.5.1")
 }
 ```
 
@@ -32,7 +32,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.ZoneDevelopement:ZonePracticePro-Api:2.5.0'
+    compileOnly 'com.github.ZoneDevelopement:ZonePracticePro-Api:2.5.1'
 }
 ```
 
@@ -50,7 +50,7 @@ Maven:
   <dependency>
     <groupId>com.github.ZoneDevelopement</groupId>
     <artifactId>ZonePracticePro-Api</artifactId>
-    <version>2.5.0</version>
+    <version>2.5.1</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>
