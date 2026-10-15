@@ -444,6 +444,14 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.PILLARS_ITEMS))
             settingItems.add(new PillarsItemsItem(this, (Pillars) ladder));
 
+        if (settingTypes.contains(SettingType.PILLARS_FALL_DAMAGE))
+            settingItems.add(toggle(
+                            SettingType.PILLARS_FALL_DAMAGE,
+                            "PILLARS-FALL-DAMAGE",
+                            ((Pillars) ladder)::isFallDamage,
+                            ((Pillars) ladder)::setFallDamage)
+                    .glowing());
+
         if (settingTypes.contains(SettingType.MAX_DURATION))
             settingItems.add(intSetting(
                             SettingType.MAX_DURATION,

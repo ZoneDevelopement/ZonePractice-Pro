@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.ladder.type;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig;
+import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.util.PillarsItemPool;
@@ -14,21 +15,25 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 @Getter
 @Setter
-public class Pillars extends NormalLadder implements CustomConfig {
+public class Pillars extends NormalLadder implements CustomConfig, LadderHandle {
 
     private static final String INTERVAL_PATH = "settings.pillars.item-interval";
     private static final String PER_DROP_PATH = "settings.pillars.items-per-drop";
     private static final String EVERYTHING_PATH = "settings.pillars.everything-mode";
+    private static final String FALL_DAMAGE_PATH = "settings.pillars.fall-damage";
     private static final String ITEMS_PATH = "pillars-items";
 
     private int itemInterval = 5;
     private int itemsPerDrop = 1;
     private boolean everythingMode = true;
+    private boolean fallDamage = true;
     private ItemStack[] pillarsItems;
 
     public Pillars(String name, LadderType type) {
@@ -56,6 +61,7 @@ public class Pillars extends NormalLadder implements CustomConfig {
         config.set(INTERVAL_PATH, itemInterval);
         config.set(PER_DROP_PATH, itemsPerDrop);
         config.set(EVERYTHING_PATH, everythingMode);
+        config.set(FALL_DAMAGE_PATH, fallDamage);
         config.set(
                 ITEMS_PATH, pillarsItems == null ? null : ItemSerializationUtil.itemStackArrayToBase64(pillarsItems));
     }
@@ -65,6 +71,7 @@ public class Pillars extends NormalLadder implements CustomConfig {
         itemInterval = Math.min(60, Math.max(1, config.getInt(INTERVAL_PATH, 5)));
         itemsPerDrop = Math.min(10, Math.max(1, config.getInt(PER_DROP_PATH, 1)));
         everythingMode = config.getBoolean(EVERYTHING_PATH, true);
+        fallDamage = config.getBoolean(FALL_DAMAGE_PATH, true);
         if (config.isString(ITEMS_PATH))
             pillarsItems = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(ITEMS_PATH));
     }
@@ -85,6 +92,16 @@ public class Pillars extends NormalLadder implements CustomConfig {
                     match.addEntityChange(player.getWorld().dropItemNaturally(player.getLocation(), leftover));
             }
         }
+    }
+
+    @Override
+    public boolean handleEvents(Event e, Match match) {
+        if (e instanceof EntityDamageEvent damageEvent) {
+            if (!fallDamage && damageEvent.getCause() == EntityDamageEvent.DamageCause.FALL)
+                damageEvent.setCancelled(true);
+            return true;
+        }
+        return false;
     }
 
     private @Nullable ItemStack nextItem() {

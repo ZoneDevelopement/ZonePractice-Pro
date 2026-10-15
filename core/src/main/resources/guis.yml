@@ -1,4 +1,4 @@
-VERSION: 60
+VERSION: 61
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2428,6 +2428,7 @@ GUIS:
           PILLARS_ITEMS_PER_DROP: "Items Per Drop"
           PILLARS_EVERYTHING_MODE: "Everything Mode"
           PILLARS_ITEMS: "Item Pool"
+          PILLARS_FALL_DAMAGE: "Fall Damage"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
@@ -2682,6 +2683,24 @@ GUIS:
               - "<yellow><bold>Click here <gray>to edit the items"
               - "<gray>players can get. Used only when"
               - "<gray>Everything Mode is disabled."
+          PILLARS-FALL-DAMAGE:
+            ENABLED:
+              NAME: "<gray>Fall Damage: <green>Enabled"
+              MATERIAL: FEATHER
+              LORE:
+                - ""
+                - "<gray>Players take fall damage."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Fall Damage: <red>Disabled"
+              MATERIAL: FEATHER
+              LORE:
+                - ""
+                - "<gray>Players take no fall damage. Falling"
+                - "<gray>into the dead zone still kills them."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
