@@ -61,7 +61,11 @@ public class SaveResource {
     public void saveResources(ZonePractice practice) {
         Map<String, Object> configBackup = backupCustomKeys(practice, "config.yml");
         Map<String, Object> guisBackup = backupCustomKeys(
-                practice, "guis.yml", "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS.", "GUIS.COSMETICS.HUB.ADDON-SLOTS.");
+                practice,
+                "guis.yml",
+                "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS.",
+                "GUIS.COSMETICS.HUB.ADDON-SLOTS.",
+                "GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS.");
 
         for (String fileName : ROOT_FILES) {
             InputStream resource = practice.getResource(fileName);

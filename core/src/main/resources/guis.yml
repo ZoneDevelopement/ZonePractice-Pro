@@ -1,4 +1,4 @@
-VERSION: 56
+VERSION: 57
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -687,6 +687,11 @@ GUIS:
           MATERIAL: ORANGE_STAINED_GLASS_PANE
     LADDER-SELECTOR:
       TITLE: "<dark_gray>Select a <gold>ladder <dark_gray>to join"
+      ROWS: 3
+      # Fixed slot per ladder: <ladder name>: <slot> (0-based, 0 = top-left). Ladders not listed,
+      # or listed with a slot outside the GUI or already used, fill the first free slots. Example:
+      #   NoDebuff: 11
+      LADDER-SLOTS: {}
       ICONS:
         LADDER:
           NAME: "%ladder%"
