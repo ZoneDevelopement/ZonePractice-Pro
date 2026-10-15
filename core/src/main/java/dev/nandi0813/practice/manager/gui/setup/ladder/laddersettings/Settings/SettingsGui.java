@@ -447,13 +447,15 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.MAX_DURATION))
             settingItems.add(intSetting(
                             SettingType.MAX_DURATION,
-                            "MAX-DURATION",
+                            "MATCH-DURATION",
                             "%maxDuration%",
                             ladder::getMaxDuration,
-                            ladder::setMaxDuration,
-                            60,
+                            value -> ladder.setMaxDuration(
+                                    value > 0 && value < 60 ? (ladder.getMaxDuration() == 0 ? 60 : 0) : value),
+                            0,
                             6000,
                             30)
+                    .withFormatter(value -> value <= 0 ? "Unlimited" : (int) Math.round(value) + " sec")
                     .rebuildingMenu());
 
         if (settingTypes.contains(SettingType.TNT_FUSE_TIME))

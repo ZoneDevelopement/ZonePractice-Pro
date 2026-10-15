@@ -719,7 +719,7 @@ public abstract class Match extends BukkitRunnable
         if (currentRound != null && currentRound.getRoundStatus().equals(RoundStatus.LIVE)) {
             this.duration++;
 
-            if (ladder instanceof NormalLadder) {
+            if (ladder instanceof NormalLadder && ladder.getMaxDuration() > 0) {
                 if (ladder.getMaxDuration() - 30 == this.duration) {
                     this.sendMessage(LanguageManager.getString("MATCH.MATCH-OVER-IN-30"), true);
                 } else if (ladder.getMaxDuration() == this.duration) {

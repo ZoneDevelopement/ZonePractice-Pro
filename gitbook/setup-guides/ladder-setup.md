@@ -138,6 +138,8 @@ A group only appears when the ladder type has at least two of its settings. Othe
 | Drop inventory in party games | On/off (off) |
 | Health below name | On/off (off) |
 
+**Max Duration** ends the match after that many seconds. Lower it below 60 seconds to set it to **Unlimited**; the match then has no time limit.
+
 Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the ladder is created.
 
 **Knockback Modifier** cycles through `DEFAULT` (vanilla), `NORMAL` and `COMBO`. The values for `NORMAL` and `COMBO` are in config.yml under `KNOCKBACK.NORMAL` and `KNOCKBACK.COMBO`. Restart the server after changing them.

@@ -1,4 +1,4 @@
-VERSION: 59
+VERSION: 60
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2583,12 +2583,13 @@ GUIS:
               - ""
               - "<green><bold>LEFT-CLICK <gray>to decrease by <red>0.1"
               - "<aqua><bold>RIGHT-CLICK <gray>to increase by <aqua>0.1"
-          MAX-DURATION:
-            NAME: "<gray>Max Duration: <gold>%maxDuration% sec"
+          MATCH-DURATION:
+            NAME: "<gray>Max Duration: <gold>%maxDuration%"
             MATERIAL: CLOCK
             LORE:
               - ""
               - "<gray>The maximum time the match can last."
+              - "<gray>Go below 60 seconds for <gold>Unlimited<gray>."
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the time."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
