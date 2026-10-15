@@ -1,0 +1,10 @@
+site:
+  title: ZonePractice Pro
+  structure:
+    - type: space
+      key: space-main
+      title: ZonePractice Pro
+      path: zonepractice-pro
+      default: true
+      content:
+        directory: /gitbook
