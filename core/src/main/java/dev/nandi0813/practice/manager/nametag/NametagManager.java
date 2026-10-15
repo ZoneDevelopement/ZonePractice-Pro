@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.manager.nametag;
 
+import dev.nandi0813.api.Enum.NameLocation;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
@@ -460,6 +462,8 @@ public class NametagManager {
             composed = prefix.append(name).append(suffix);
         }
 
+        composed = NameDecorationRegistryImpl.getInstance().decorate(player, NameLocation.NAMETAG, composed);
+
         if (belowNameUsers.contains(player.getUniqueId())) {
             composed = applyNametagLines(player, composed, topLine, bottomLine);
         }
@@ -689,6 +693,9 @@ public class NametagManager {
             }
             Component suffix =
                     override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
+            NameDecorationRegistryImpl decorations = NameDecorationRegistryImpl.getInstance();
+            prefix = Component.textOfChildren(decorations.getPrefix(player, NameLocation.TAB), prefix);
+            suffix = Component.textOfChildren(suffix, decorations.getSuffix(player, NameLocation.TAB));
 
             Component tabListName = prefix.append(name).append(suffix);
             TabIntegration tabIntegration = TeamPacketBlocker.getInstance().getTabIntegration();
@@ -718,6 +725,9 @@ public class NametagManager {
         }
 
         Component suffix = override != null && override.suffix() != null ? override.suffix() : lobbyNametag.getSuffix();
+        NameDecorationRegistryImpl decorations = NameDecorationRegistryImpl.getInstance();
+        prefix = Component.textOfChildren(decorations.getPrefix(player, NameLocation.TAB), prefix);
+        suffix = Component.textOfChildren(suffix, decorations.getSuffix(player, NameLocation.TAB));
 
         return prefix.append(name).append(suffix);
     }

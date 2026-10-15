@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.sidebar.adapter;
 
+import dev.nandi0813.api.Enum.NameLocation;
+import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
@@ -152,7 +154,7 @@ public enum AdapterUtil {
 
         // Read the SIDEBAR-NAME-FORMAT config option to determine how names should be displayed.
         String format = SidebarManager.getInstance().getConfig().getString("SIDEBAR-NAME-FORMAT", "PREFIX_NAME_SUFFIX");
-        return switch (format.toUpperCase()) {
+        Component name = switch (format.toUpperCase()) {
             case "NAME_ONLY" -> NameFormatUtil.resolveName(profile, player.getName(), player, null);
             case "PREFIX_NAME" ->
                 NameFormatUtil.resolvePrefix(profile, player)
@@ -166,6 +168,7 @@ public enum AdapterUtil {
                         .append(NameFormatUtil.resolveSuffix(profile, player));
             default -> NameFormatUtil.resolveFullName(profile, player, player.getName());
         };
+        return NameDecorationRegistryImpl.getInstance().decorate(player, NameLocation.SIDEBAR, name);
     }
 
     static Component getSidebarNameOnly(Player player) {
