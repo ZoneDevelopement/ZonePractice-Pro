@@ -57,6 +57,7 @@ Available types:
 - `BRIDGES`
 - `BATTLE_RUSH`
 - `CREEPER` (build ladder with a Creeper Explosion Delay setting and the shrinking border)
+- `PILLARS` (Pillars of Fortune: build ladder where players get random items on a timer. Duel and Party FFA only)
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-5.gif" alt="Ladder setup main GUI"><figcaption><p>Ladder setup GUI</p></figcaption></figure>
 
@@ -155,6 +156,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | MLG_RUSH | Block Return Delay |
 | TNT_SUMO, PEARL_FIGHT, BATTLE_RUSH | Temporary Block Return Delay: -1 to 30 s (-1 = off) |
 | SKYWARS | Chest loot GUI |
+| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI |
 
 Some options apply to every ladder of a type. They are set in config.yml:
 
@@ -198,6 +200,16 @@ Blocks are matched by material. Broken map blocks drop items and are restored af
 - **Custom Kit Editor** (Inventory GUI, slot 47): defines extra items players may add in `/editor`. It only opens when Editable is on. If the weight class is Unranked & Ranked, it has separate ranked and unranked pages.
 - Players need a group with `CUSTOM-KIT` of at least 1 in `groups.yml` to use `/editor`.
 
+### Pillars of Fortune
+
+Build the pillars into the arena map and set a spawn on top of each one: position 1 and 2 for duels, and the FFA positions for Party FFA. Assign the ladder to a build arena. Every Item Interval seconds of a live round, each alive player gets Items Per Drop random items. Items that do not fit in the inventory drop at the player's feet.
+
+With **Everything Mode** on, players can get any item except the ones in `PILLARS.EVERYTHING.BLACKLIST` in config.yml. Potions and tipped arrows get a random effect and enchanted books a random enchantment. Blocks come in stacks of `PILLARS.EVERYTHING.BLOCK-AMOUNT`. The blacklist takes material names, and `*` matches any text (for example `*_SAPLING`). Spawn eggs, boats, minecarts and other items that create entities are blacklisted by default, because those entities are not removed when the match ends.
+
+With Everything Mode off, players get items from the **Pillars Item Pool** GUI in the ladder settings. Put the items in it with the amounts and enchantments you want; each slot has the same chance.
+
+Pillars ladders support the Duel and Party FFA match types only.
+
 ## Step 9: Enable and test
 
 ### Enable or disable
@@ -209,6 +221,7 @@ To enable, the ladder needs:
 - An icon
 - Kit content (set the inventory first)
 - SkyWars only: chest loot set in the SkyWars loot GUI
+- Pillars only: Everything Mode on, or items in the Pillars item pool
 
 Match types are not required to enable a ladder. Queues only list ladders that have the `DUEL` match type. See below.
 
@@ -230,6 +243,7 @@ While a ladder is enabled, you cannot change:
 - Destroyable blocks
 - Custom kit editor items
 - SkyWars loot
+- Pillars item pool
 
 These commands are also blocked while enabled: `/ladder set inventory`, `/ladder set effect` and `/ladder delete`.
 

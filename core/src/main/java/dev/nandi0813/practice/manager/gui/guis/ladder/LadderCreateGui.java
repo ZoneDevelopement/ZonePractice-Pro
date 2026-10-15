@@ -27,7 +27,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class LadderCreateGui extends GUI {
 
-    private static final int[] CONTENT_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+    private static final int[] CONTENT_SLOTS = {
+        10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34
+    };
 
     private final String ladderName;
 
@@ -40,7 +42,7 @@ public class LadderCreateGui extends GUI {
         this.gui.put(
                 1,
                 InventoryUtil.createInventory(
-                        GUIFile.getString("GUIS.LADDER-CREATE.TITLE").replace("%ladder%", ladderName), 4));
+                        GUIFile.getString("GUIS.LADDER-CREATE.TITLE").replace("%ladder%", ladderName), 5));
 
         build();
     }
@@ -55,7 +57,7 @@ public class LadderCreateGui extends GUI {
         Inventory inventory = gui.get(1);
         this.typeSlots.clear();
 
-        for (int i : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35})
+        for (int i : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44})
             inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         for (int slot : CONTENT_SLOTS) inventory.setItem(slot, null);

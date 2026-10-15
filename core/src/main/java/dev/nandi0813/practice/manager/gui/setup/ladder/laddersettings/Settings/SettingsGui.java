@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Boxing;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.type.FireballFight;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.ladder.type.Spleef;
 import dev.nandi0813.practice.util.Common;
@@ -357,14 +358,14 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.WEIGHT_CLASS)) settingItems.add(new RankedItem(this, ladder));
 
         if (settingTypes.contains(SettingType.ROUNDS))
-            settingItems.add(intSetting(
-                            SettingType.ROUNDS, "ROUNDS", "%rounds%", ladder::getRounds, ladder::setRounds, 1, 10, 1)
-                    .rebuildingMenu());
+            settingItems.add(
+                    intSetting(SettingType.ROUNDS, "ROUNDS", "%rounds%", ladder::getRounds, ladder::setRounds, 1, 10, 1)
+                            .rebuildingMenu());
 
         if (settingTypes.contains(SettingType.HEARTS))
-            settingItems.add(intSetting(
-                            SettingType.HEARTS, "HEARTS", "%hearts%", ladder::getHearts, ladder::setHearts, 1, 20, 1)
-                    .rebuildingMenu());
+            settingItems.add(
+                    intSetting(SettingType.HEARTS, "HEARTS", "%hearts%", ladder::getHearts, ladder::setHearts, 1, 20, 1)
+                            .rebuildingMenu());
 
         if (settingTypes.contains(SettingType.RESPAWN_TIME))
             settingItems.add(intSetting(
@@ -409,6 +410,39 @@ public class SettingsGui extends GUI {
 
         if (settingTypes.contains(SettingType.SKYWARS_LOOT))
             settingItems.add(new SkywarsLootItem(this, (SkyWars) ladder));
+
+        if (settingTypes.contains(SettingType.PILLARS_ITEM_INTERVAL))
+            settingItems.add(intSetting(
+                    SettingType.PILLARS_ITEM_INTERVAL,
+                    "PILLARS-ITEM-INTERVAL",
+                    "%pillarsItemInterval%",
+                    ((Pillars) ladder)::getItemInterval,
+                    ((Pillars) ladder)::setItemInterval,
+                    1,
+                    60,
+                    1));
+
+        if (settingTypes.contains(SettingType.PILLARS_ITEMS_PER_DROP))
+            settingItems.add(intSetting(
+                    SettingType.PILLARS_ITEMS_PER_DROP,
+                    "PILLARS-ITEMS-PER-DROP",
+                    "%pillarsItemsPerDrop%",
+                    ((Pillars) ladder)::getItemsPerDrop,
+                    ((Pillars) ladder)::setItemsPerDrop,
+                    1,
+                    10,
+                    1));
+
+        if (settingTypes.contains(SettingType.PILLARS_EVERYTHING_MODE))
+            settingItems.add(toggle(
+                            SettingType.PILLARS_EVERYTHING_MODE,
+                            "PILLARS-EVERYTHING-MODE",
+                            ((Pillars) ladder)::isEverythingMode,
+                            ((Pillars) ladder)::setEverythingMode)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.PILLARS_ITEMS))
+            settingItems.add(new PillarsItemsItem(this, (Pillars) ladder));
 
         if (settingTypes.contains(SettingType.MAX_DURATION))
             settingItems.add(intSetting(

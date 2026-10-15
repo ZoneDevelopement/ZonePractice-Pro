@@ -1,4 +1,4 @@
-VERSION: 57
+VERSION: 58
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2622,6 +2622,48 @@ GUIS:
               - "<gray>How long a creeper stays primed before it explodes."
               - "<green><bold>LEFT-CLICK <green>to reduce the delay."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the delay."
+          PILLARS-ITEM-INTERVAL:
+            NAME: "<gray>Item Interval: <gold>%pillarsItemInterval% sec"
+            MATERIAL: CLOCK
+            LORE:
+              - "<gray>How often players get a random item."
+              - "<green><bold>LEFT-CLICK <green>to reduce the interval."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the interval."
+          PILLARS-ITEMS-PER-DROP:
+            NAME: "<gray>Items Per Drop: <gold>%pillarsItemsPerDrop%"
+            MATERIAL: HOPPER
+            LORE:
+              - "<gray>How many items players get each time."
+              - "<green><bold>LEFT-CLICK <green>to reduce the amount."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the amount."
+          PILLARS-EVERYTHING-MODE:
+            ENABLED:
+              NAME: "<gray>Everything Mode: <green>Enabled"
+              MATERIAL: ENDER_CHEST
+              LORE:
+                - ""
+                - "<gray>Players can get any item, except the"
+                - "<gray>ones in PILLARS.EVERYTHING.BLACKLIST"
+                - "<gray>in config.yml. The item pool is ignored."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Everything Mode: <red>Disabled"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<gray>Players get items from the"
+                - "<gray>Pillars item pool."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          PILLARS-ITEMS:
+            NAME: "<gold>Pillars Item Pool"
+            MATERIAL: CHEST
+            LORE:
+              - ""
+              - "<yellow><bold>Click here <gray>to edit the items"
+              - "<gray>players can get. Used only when"
+              - "<gray>Everything Mode is disabled."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
@@ -3118,6 +3160,12 @@ GUIS:
               - "<gray>match type for the ladder."
       SKYWARS-LOOT:
         TITLE: "<dark_blue>%ladder% <dark_gray>- SkyWars loot"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+      PILLARS-ITEMS:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Pillars items"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"

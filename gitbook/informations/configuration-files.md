@@ -249,6 +249,10 @@ Addon cosmetic categories appear in the `/cosmetics` hub below the built-in butt
 
 The FFA ladder selector, which opens when an FFA arena has more than one ladder, has its size in `GUIS.FFA.LADDER-SELECTOR.ROWS` (1-6) in `guis.yml`. To put a ladder in a fixed slot, add `<ladder name>: <slot>` under `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS` (for example `NoDebuff: 11`). Slots are 0-based. Ladders without an entry fill the first free slots, and the entries are kept when `guis.yml` auto-updates. A change to `ROWS` needs a server restart.
 
+## Pillars of Fortune
+
+`PILLARS.EVERYTHING` in config.yml sets the item pool of Pillars ladders with Everything Mode on. `BLOCK-AMOUNT` (default `1`) is the stack size for blocks. `BLACKLIST` lists items that are never given: material names, with `*` as a wildcard (for example `*_SPAWN_EGG`). Item interval and items per drop are set per ladder in the ladder Settings GUI.
+
 ## Cosmetic presets
 
 `cosmetic-presets.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.

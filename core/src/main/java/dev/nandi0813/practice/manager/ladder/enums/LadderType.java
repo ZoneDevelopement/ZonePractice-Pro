@@ -204,6 +204,25 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.CREEPER_EXPLOSION_DELAY)
+            .withSetting(SettingType.SHRINKING_BORDER)),
+
+    PILLARS(LadderTypeConfig.builder(
+                    "LADDER.LADDER-TYPES.PILLARS.NAME",
+                    Material.BEDROCK,
+                    "LADDER.LADDER-TYPES.PILLARS.DESCRIPTION",
+                    Pillars.class)
+            .withBuild()
+            .soloModesOnly()
+            .withTeamSettings()
+            .withRegenSettings()
+            .withCommonSettings()
+            .withPearlSettings()
+            .withBuildSettings()
+            .withSettings(
+                    SettingType.PILLARS_ITEM_INTERVAL,
+                    SettingType.PILLARS_ITEMS_PER_DROP,
+                    SettingType.PILLARS_EVERYTHING_MODE,
+                    SettingType.PILLARS_ITEMS)
             .withSetting(SettingType.SHRINKING_BORDER));
 
     private final String name;
@@ -217,6 +236,9 @@ public enum LadderType {
 
     @Getter
     private final boolean isPartyFFASupported;
+
+    @Getter
+    private final boolean teamModesSupported;
 
     @Getter
     private final Class<?> classInstance;
@@ -235,6 +257,7 @@ public enum LadderType {
         this.icon = config.getIcon();
         this.build = config.isBuild();
         this.isPartyFFASupported = config.isPartyFFASupported();
+        this.teamModesSupported = config.isTeamModesSupported();
         this.description = LanguageManager.getList(config.getDescriptionKey());
         this.classInstance = config.getClassInstance();
         this.settingTypes = config.getSettingTypes();

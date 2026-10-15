@@ -15,6 +15,7 @@ import dev.nandi0813.practice.manager.gui.setup.hologram.HologramSetupManager;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
@@ -52,6 +53,10 @@ public enum LadderUtil {
             }
             if (ladder instanceof SkyWars && ((SkyWars) ladder).getSkyWarsLoot() == null) {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.SKYWARS.NO-LOOT");
+                return;
+            }
+            if (ladder instanceof Pillars pillars && !pillars.isEverythingMode() && !pillars.hasCustomItems()) {
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.PILLARS.NO-ITEMS");
                 return;
             }
 

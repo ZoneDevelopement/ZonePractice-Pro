@@ -1,4 +1,4 @@
-VERSION: 55
+VERSION: 56
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1126,6 +1126,8 @@ LADDER:
     NO-MATCHTYPE-ASSIGNED: "<red>At least one match type must be assigned to the ladder before enabling."
     SKYWARS:
       NO-LOOT: "<red>You must set the SkyWars chest loot content before enabling the ladder."
+    PILLARS:
+      NO-ITEMS: "<red>Turn on Everything Mode or set the Pillars item pool before enabling the ladder."
     CANT-DISABLE: "<red>You can't disable a ladder that is currently used in a match. <newline>You should freeze it so the players can't start new matches with it."
   SELECTOR:
     LADDER-NOT-AVAILABLE: "<red>This ladder is not available anymore."
@@ -1274,6 +1276,16 @@ LADDER:
         - "<gray>player gets close to them, even when the player is"
         - "<gray>out of sight. The delay before they explode can be"
         - "<gray>changed in the ladder settings."
+        - "<dark_gray><st>----------------------------------"
+    PILLARS:
+      NAME: "Pillars of Fortune"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>Players start on pillars and get a"
+        - "<gray>random item every few seconds. Build"
+        - "<gray>bridges, fight, and be the last alive."
+        - "<gray>Items and timing are set in the ladder"
+        - "<gray>settings."
         - "<dark_gray><st>----------------------------------"
   KIT-EDITOR:
     LADDER-SELECTOR:

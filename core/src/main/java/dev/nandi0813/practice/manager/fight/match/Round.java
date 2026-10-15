@@ -16,6 +16,7 @@ import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
@@ -182,6 +183,8 @@ public abstract class Round extends BukkitRunnable {
     public void run() {
         durationTime++;
         if (this.border != null) this.border.tick();
+        if (this.roundStatus == RoundStatus.LIVE && this.match.getLadder() instanceof Pillars pillars)
+            pillars.giveItems(this.match, this.durationTime);
     }
 
     public String getFormattedTime() {

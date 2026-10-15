@@ -53,6 +53,8 @@ public class MatchTypeGui extends GUI {
 
         for (MatchType matchType : MatchType.values()) {
             if (!ladderType.isPartyFFASupported() && (matchType.equals(MatchType.PARTY_FFA))) continue;
+            if (!ladderType.isTeamModesSupported()
+                    && (matchType == MatchType.PARTY_SPLIT || matchType == MatchType.PARTY_VS_PARTY)) continue;
 
             int slot = inventory.firstEmpty();
             inventory.setItem(slot, GUIManager.getDUMMY_ITEM());
