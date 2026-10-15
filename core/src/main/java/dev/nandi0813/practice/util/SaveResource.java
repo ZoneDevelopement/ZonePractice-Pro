@@ -102,8 +102,15 @@ public class SaveResource {
 
         File document = new File(practice.getDataFolder(), fileName);
         YamlConfiguration before = document.exists() ? load(document) : null;
-        int oldVersion = before != null ? before.getInt("VERSION", 0) : 0;
-        boolean updating = document.exists() && oldVersion != Integer.parseInt(bundledVersion);
+        int oldVersion = 0;
+        if (before != null) {
+            try {
+                oldVersion =
+                        Integer.parseInt(String.valueOf(before.get("VERSION")).trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        boolean updating = document.exists() && oldVersion != Integer.parseInt(bundledVersion.trim());
 
         String backupName = fileName.replace(".yml", "") + "-v" + oldVersion + ".yml";
         if (updating) {
