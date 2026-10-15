@@ -91,12 +91,12 @@ public enum ArenaUtil {
 
         if (!arena.isEnabled()) {
             if (arena.getIcon() == null || arena.getIcon().getType().equals(Material.AIR)) {
-                Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-ICON"));
+                Common.sendLang(player, "ARENA.STATUS-CHANGE.NO-ICON");
                 returnVal = false;
             }
 
             if (arena.getCuboid() == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-CUBOID"));
+                Common.sendLang(player, "ARENA.STATUS-CHANGE.NO-CUBOID");
                 returnVal = false;
             }
 
@@ -108,22 +108,22 @@ public enum ArenaUtil {
 
             if (arena instanceof Arena) {
                 if (isArenaBedRelated((Arena) arena) && !arena.isBedSet()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-BED"));
+                    Common.sendLang(player, "ARENA.STATUS-CHANGE.NO-BED");
                     returnVal = false;
                 }
 
                 if (isArenaPortalRelated((Arena) arena) && !arena.isPortalSet()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-PORTAL"));
+                    Common.sendLang(player, "ARENA.STATUS-CHANGE.NO-PORTAL");
                     returnVal = false;
                 }
 
                 if (arena.getPosition1() == null || arena.getPosition2() == null) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-SPAWN-POSITIONS"));
+                    Common.sendLang(player, "ARENA.STATUS-CHANGE.NO-SPAWN-POSITIONS");
                     returnVal = false;
                 }
             } else if (arena instanceof FFAArena) {
                 if (arena.getFfaPositions().isEmpty()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.NO-FFA-POSITIONS"));
+                    Common.sendLang(player, "ARENA.STATUS-CHANGE.NO-FFA-POSITIONS");
                     returnVal = false;
                 }
                 if (arena.getAssignedLadders().isEmpty()) {
@@ -133,11 +133,11 @@ public enum ArenaUtil {
             }
         } else {
             if (!MatchManager.getInstance().getLiveMatchesByArena(arena).isEmpty()) {
-                Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.CANT-DISABLE1"));
+                Common.sendLang(player, "ARENA.STATUS-CHANGE.CANT-DISABLE1");
                 returnVal = false;
             } else if (arena.isBuild()) {
                 if (arena instanceof Arena && ((Arena) arena).isCopying()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("ARENA.STATUS-CHANGE.CANT-DISABLE2"));
+                    Common.sendLang(player, "ARENA.STATUS-CHANGE.CANT-DISABLE2");
                     returnVal = false;
                 }
             }

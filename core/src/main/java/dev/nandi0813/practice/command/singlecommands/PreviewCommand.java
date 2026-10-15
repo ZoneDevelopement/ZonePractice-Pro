@@ -34,31 +34,23 @@ public class PreviewCommand implements CommandExecutor, TabCompleter {
             case FFA:
             case EVENT:
             case SPECTATE:
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PREVIEW.CANT-USE"));
+                Common.sendLang(player, "COMMAND.PREVIEW.CANT-USE");
                 return false;
         }
 
         if (args.length != 1) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PREVIEW.COMMAND-HELP").replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PREVIEW.COMMAND-HELP", "%label%", label);
             return false;
         }
 
         NormalLadder ladder = LadderManager.getInstance().getLadder(args[0]);
         if (ladder == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PREVIEW.LADDER-NOT-EXISTS")
-                            .replace("%ladder%", args[0]));
+            Common.sendLang(player, "COMMAND.PREVIEW.LADDER-NOT-EXISTS", "%ladder%", args[0]);
             return false;
         }
 
         if (!ladder.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PREVIEW.LADDER-DISABLED")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(player, "COMMAND.PREVIEW.LADDER-DISABLED", "%ladder%", ladder.getDisplayName());
             return false;
         }
 

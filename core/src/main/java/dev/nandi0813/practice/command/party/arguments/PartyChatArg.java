@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.command.party.arguments;
 
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -16,18 +15,18 @@ public final class PartyChatArg {
 
     public static void ChatCommand(Player player, String[] args) {
         if (!ConfigManager.isPartyChatEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.CHAT.DISABLED"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.CHAT.DISABLED");
             return;
         }
 
         Party party = PartyManager.getInstance().getParty(player);
         if (party == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.CHAT.NO-PARTY"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.CHAT.NO-PARTY");
             return;
         }
 
         if (!party.canUsePartyChat(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.PARTY-CHAT-DISABLED-BY-LEADER"));
+            Common.sendLang(player, "PARTY.PARTY-CHAT-DISABLED-BY-LEADER");
             return;
         }
 
@@ -37,7 +36,7 @@ public final class PartyChatArg {
             String key = profile.isPartyChat()
                     ? "COMMAND.PARTY.ARGUMENTS.CHAT.CHAT-ENABLED"
                     : "COMMAND.PARTY.ARGUMENTS.CHAT.CHAT-DISABLED";
-            Common.sendMMMessage(player, LanguageManager.getString(key));
+            Common.sendLang(player, key);
             return;
         }
 

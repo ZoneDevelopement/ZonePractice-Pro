@@ -6,47 +6,58 @@ description: Hologram setup for global and ladder leaderboards.
 
 Holograms are created and managed with `/practice hologram`.
 
-## Step 1: Review hologram settings in `config.yml`
-
-Check hologram update timing and visual settings.
-
-## Step 2: Create hologram
+## Step 1: Create a hologram
 
 Command:
 
-- `/practice hologram create <name> <type>`
+- `/practice hologram create <name> <global|ladder_static|ladder_dynamic>`
+
+Requirements and behaviour:
+
+- You need `zpp.setup`.
+- The lobby must be set, and you must be in the lobby world. You cannot be in a match, FFA, event or spectating.
+- The name must be 9 characters or less and must be unique.
+- The server allows up to 18 holograms.
+- The hologram spawns at your location.
+- The settings GUI opens right after.
 
 Hologram type determines what data it shows:
 
-- `global` — shows one global leaderboard (e.g. top ELO across all ladders)
-- `ladder_static` — shows a single ladder's leaderboard (you pick which ladder)
-- `ladder_dynamic` — cycles through ladders automatically, switching every few seconds
+- `global`: shows one global leaderboard (e.g. top ELO across all ladders).
+- `ladder_static`: shows a single ladder's leaderboard (you pick which ladder).
+- `ladder_dynamic`: cycles through ladders automatically, switching every few seconds.
 
-## Step 3: Position and configure
+## Step 2: Move and manage
 
 Move an existing hologram to your location:
 
-- `/practice hologram teleport <name>`
+- `/practice hologram teleport <name>`: moves the hologram to you.
 
-View hologram list:
+Manage holograms:
 
-- `/practice hologram list`
-
-Delete a hologram:
-
-- `/practice hologram delete <name>`
+- `/setup hologram` lists your holograms. Left-click opens its settings. Right-click teleports you to it.
 
 Then finish setup in the hologram GUI.
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-10.gif" alt="Hologram setup walkthrough"><figcaption><p>Hologram setup walkthrough</p></figcaption></figure>
 
-## Choosing what to display in the hologram GUI
+## Step 3: Configure in the settings GUI
 
-Right-click the hologram to open its settings GUI. There you pick:
+The settings GUI has these buttons:
 
-1. **Leaderboard stat** — what data to rank players by
-2. **Ladder** (for `ladder_static`/`ladder_dynamic` types) — which ladder's stats to show
-3. **Lines** — how many top positions to show (1–10)
+- **Slot 10, leaderboard stat**: what data to rank players by. With ELO, unranked ladders are hidden.
+- **Slot 12, ladder picker**: not used for `global`. For `ladder_static` you pick one ladder. For `ladder_dynamic` you pick several. Only enabled ladders are listed.
+- **Slot 14, lines**: how many top positions to show, from 3 to 15. Default is 10. Left-click decreases, right-click increases.
+- **Slot 16, enable/disable**.
+- **Slot 35, delete**: asks for confirmation first.
+
+All edits need the hologram to be disabled.
+
+Requirements to enable:
+
+- `global`: a stat.
+- `ladder_static`: a ladder and a stat.
+- `ladder_dynamic`: at least 1 ladder and a stat.
 
 Available leaderboard stats:
 
@@ -63,24 +74,61 @@ Available leaderboard stats:
 
 ## Customizing the look in `config.yml`
 
-All hologram visuals are configured in `config.yml` under `LEADERBOARD.HOLOGRAM.FORMAT`. You can change:
+Hologram visuals are set in `config.yml` under `LEADERBOARD.HOLOGRAM.FORMAT`. Each stat has its own block, named after the stat (for example `LEADERBOARD.HOLOGRAM.FORMAT.ELO`):
 
-| Setting | What it does |
+| Key | What it does |
 | --- | --- |
-| `TITLE-LINE-SPACING` | Vertical space between title and first player line |
+| `TITLE-LINE-SPACING` | Vertical space between the title and the first player line |
 | `LINE-SPACING` | Vertical space between player lines |
-| `FORMAT` | How each line looks, using placeholders |
-| `NULL-LINE` | How empty slots appear (no player data yet) |
-| `NOTHING-TO-DISPLAY` | Shown when no leaderboard data exists at all |
+| `FORMAT` | How each player line looks, using placeholders |
+| `LINES.GLOBAL` | Lines of a `global` hologram. `%top%` expands to the ranking lines |
+| `LINES.LADDER` | Lines of a `ladder_static` or `ladder_dynamic` hologram. `%top%` expands to the ranking lines |
 
-Available line placeholders:
-`%placement%` — position number, `%player%` — player name, `%score%` — stat value, `%division%` — full division name, `%division_short%` — short division, `%group%` — group prefix/suffix, `%ladder_name%`, `%ladder_displayName%`
+Shared keys under `LEADERBOARD.HOLOGRAM.FORMAT`:
 
-Each stat type (ELO, WIN, etc.) has its own `TITLE` and `LINES` templates — you can set different titles per stat.
+| Key | What it does |
+| --- | --- |
+| `NULL-LINE` | An empty slot (no player data yet). `%number%` is the slot number |
+| `NOTHING-TO-DISPLAY` | Shown when the hologram is enabled but has no data |
+| `SETUP-HOLO.TITLE` | Title shown before the hologram is set up |
+| `SETUP-HOLO.LINE` | Line shown before setup. `%name%` is the hologram name |
+
+Line placeholders for `FORMAT`:
+
+- `%placement%`: position number
+- `%player%`: player name
+- `%score%`: stat value
+- `%division%`: full division name
+- `%division_short%`: short division name
+- `%group%`: group prefix/suffix
+
+`%ladder_name%` and `%ladder_displayName%` only work in `LINES.LADDER`.
+
+Example (ELO):
+
+```yaml
+LEADERBOARD:
+  HOLOGRAM:
+    FORMAT:
+      NULL-LINE: "<gold>%number%. <red>N/A"
+      NOTHING-TO-DISPLAY: "<red>There is nothing to display."
+      ELO:
+        TITLE-LINE-SPACING: 0.5
+        LINE-SPACING: 0.3
+        FORMAT: "<gold>%placement%. %division% | %player%<dark_gray>: <yellow>%score%"
+        LINES:
+          GLOBAL:
+            - "<gold>ELO Top"
+            - "%top%"
+          LADDER:
+            - "<gold>ELO Top <gray>- <yellow>%ladder_displayName%"
+            - "%top%"
+```
 
 Update intervals (in `LEADERBOARD.HOLOGRAM`):
-- `DYNAMIC-UPDATE`: how often dynamic holograms switch ladders (default 10 sec)
-- `STATIC-UPDATE`: how often static/global holograms refresh data (default 30 sec)
+
+- `STATIC-UPDATE` (default 30 sec): how often `global` and `ladder_static` holograms refresh their data.
+- `DYNAMIC-UPDATE` (default 10 sec): how often `ladder_dynamic` holograms switch to the next ladder.
 
 ## Showcase
 
@@ -90,13 +138,13 @@ Update intervals (in `LEADERBOARD.HOLOGRAM`):
 
 ## Notes
 
-- On fresh servers, holograms may show placeholder/empty data until stats exist.
+- On fresh servers, holograms may show placeholder or empty data until stats exist.
 - Data updates automatically as matches are played and saved.
 
 ## Troubleshooting
 
-If hologram shows no values:
+If the hologram shows no values:
 
-- Make sure ladders/matches are active
-- Wait for leaderboard update cycle
+- Make sure ladders and matches are active
+- Wait for the leaderboard update cycle
 - Restart once if data was just imported

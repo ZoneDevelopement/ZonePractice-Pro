@@ -5,7 +5,6 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -153,11 +152,7 @@ public class CopyGui extends GUI {
 
             if (slot == 18) {
                 if (page == 1)
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Main)
-                            .open(player, 1);
+                    ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Main).open(player, 1);
                 else open(player, page - 1);
             } else {
                 if (PageUtil.isPageValid(new ArrayList<>(icons.keySet()), page + 1, spaces)) open(player, page + 1);
@@ -165,19 +160,19 @@ public class CopyGui extends GUI {
         } else if (currentItem.getType().equals(Material.ARROW)) {
             if (slot == 21) {
                 if (arena.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-DELETE-COPIES"));
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-DELETE-COPIES");
                     return;
                 }
 
                 openConfirmGUI(player, ConfirmGuiType.ARENA_COPY_DELETE, this, this);
             } else if (slot == 23) {
                 if (!arena.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.ARENA-DISABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.ARENA-DISABLED");
                     return;
                 }
 
                 if (arena.isCopying()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.ALREADY-GENERATING"));
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.ALREADY-GENERATING");
                     return;
                 }
 

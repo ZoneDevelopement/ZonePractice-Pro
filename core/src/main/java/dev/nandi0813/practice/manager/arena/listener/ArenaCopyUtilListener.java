@@ -88,10 +88,11 @@ public class ArenaCopyUtilListener implements Listener {
 
         for (Player player : Bukkit.getOnlinePlayers())
             if (player.hasPermission("zpp.setup"))
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("ARENA.GENERATE-COPY")
-                                .replace("%arena%", Common.serializeNormalToMMString(arena.getDisplayName())));
+                        "ARENA.GENERATE-COPY",
+                        "%arena%",
+                        Common.serializeNormalToMMString(arena.getDisplayName()));
 
         if (newLocation != null) {
             Location position1 = arena.getPosition1().clone();
@@ -297,14 +298,12 @@ public class ArenaCopyUtilListener implements Listener {
 
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         if (player.hasPermission("zpp.setup"))
-                            Common.sendMMMessage(
+                            Common.sendLang(
                                     player,
-                                    LanguageManager.getString("ARENA.ERROR-DURING-COPY-GENERATE")
-                                            .replace(
-                                                    "%arena%",
-                                                    Common.serializeNormalToMMString(arenaCopy
-                                                            .getMainArena()
-                                                            .getDisplayName())));
+                                    "ARENA.ERROR-DURING-COPY-GENERATE",
+                                    "%arena%",
+                                    Common.serializeNormalToMMString(
+                                            arenaCopy.getMainArena().getDisplayName()));
                     }
 
                     Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
@@ -319,12 +318,11 @@ public class ArenaCopyUtilListener implements Listener {
 
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         if (player.hasPermission("zpp.setup"))
-                            Common.sendMMMessage(
+                            Common.sendLang(
                                     player,
-                                    LanguageManager.getString("ARENA.COPY-GENERATED")
-                                            .replace(
-                                                    "%arena%",
-                                                    arenaCopy.getMainArena().getDisplayName()));
+                                    "ARENA.COPY-GENERATED",
+                                    "%arena%",
+                                    arenaCopy.getMainArena().getDisplayName());
                     }
                 }
             }
@@ -385,10 +383,7 @@ public class ArenaCopyUtilListener implements Listener {
 
                     for (Player player : Bukkit.getOnlinePlayers()) {
                         if (player.hasPermission("zpp.setup"))
-                            Common.sendMMMessage(
-                                    player,
-                                    LanguageManager.getString("ARENA.LAST-COPY-DELETED")
-                                            .replace("%arena%", arena));
+                            Common.sendLang(player, "ARENA.LAST-COPY-DELETED", "%arena%", arena);
                     }
                 }
             }
@@ -459,16 +454,8 @@ public class ArenaCopyUtilListener implements Listener {
 
     private void completeCopy(ArenaCopy arenaCopy) {
         arenaCopy.getMainArena().getCopies().add(arenaCopy);
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arenaCopy.getMainArena())
-                .get(GUIType.Arena_Copy)
-                .update();
-        ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .get(arenaCopy.getMainArena())
-                .get(GUIType.Arena_Main)
-                .update();
+        ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Copy);
+        ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Main);
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
     }
 
@@ -485,13 +472,12 @@ public class ArenaCopyUtilListener implements Listener {
             if (!success) {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     if (player.hasPermission("zpp.setup")) {
-                        Common.sendMMMessage(
+                        Common.sendLang(
                                 player,
-                                LanguageManager.getString("ARENA.ERROR-DURING-COPY-GENERATE")
-                                        .replace(
-                                                "%arena%",
-                                                Common.serializeNormalToMMString(
-                                                        arenaCopy.getMainArena().getDisplayName())));
+                                "ARENA.ERROR-DURING-COPY-GENERATE",
+                                "%arena%",
+                                Common.serializeNormalToMMString(
+                                        arenaCopy.getMainArena().getDisplayName()));
                     }
                 }
                 return;
@@ -501,10 +487,11 @@ public class ArenaCopyUtilListener implements Listener {
 
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (player.hasPermission("zpp.setup")) {
-                    Common.sendMMMessage(
+                    Common.sendLang(
                             player,
-                            LanguageManager.getString("ARENA.COPY-GENERATED")
-                                    .replace("%arena%", arenaCopy.getMainArena().getDisplayName()));
+                            "ARENA.COPY-GENERATED",
+                            "%arena%",
+                            arenaCopy.getMainArena().getDisplayName());
                 }
             }
         } else {

@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -74,16 +73,11 @@ public class SkyWarsLootGui extends GUI {
         if (inventory.getSize() > slot) {
             if (Objects.equals(e.getCurrentItem(), GUIManager.getFILLER_ITEM()) || slot == 45) {
                 e.setCancelled(true);
-                if (slot == 45)
-                    LadderSetupManager.getInstance()
-                            .getLadderSetupGUIs()
-                            .get(ladder)
-                            .get(GUIType.Ladder_Settings)
-                            .open(player);
+                if (slot == 45) LadderSetupManager.open(ladder, GUIType.Ladder_Settings, player);
             } else {
                 if (ladder.isEnabled()) {
                     e.setCancelled(true);
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
                 }
             }
         }

@@ -1,7 +1,7 @@
 package dev.nandi0813.practice.command.arena.arguments;
 
 import dev.nandi0813.practice.command.arena.arguments.Set.IconArg;
-import dev.nandi0813.practice.command.arena.arguments.Set.PartyFfaCenterArg;
+import dev.nandi0813.practice.command.arena.arguments.Set.PartyFfaSpawnArg;
 import dev.nandi0813.practice.command.arena.arguments.Set.PortalProtArg;
 import dev.nandi0813.practice.command.arena.arguments.Set.SideBuildLimitArg;
 import java.util.ArrayList;
@@ -26,8 +26,8 @@ public final class SetArg {
                 case "sidebuildlimit":
                     SideBuildLimitArg.run(player, label, args);
                     break;
-                case "partyffacenter":
-                    PartyFfaCenterArg.run(player, label, args);
+                case "partyffaspawn":
+                    PartyFfaSpawnArg.run(player, label, args);
                     break;
             }
         } else HelpArg.run_setCommand(player, label);
@@ -42,7 +42,7 @@ public final class SetArg {
             arguments.add("icon");
             arguments.add("portalprot");
             arguments.add("sidebuildlimit");
-            arguments.add("partyffacenter");
+            arguments.add("partyffaspawn");
 
             StringUtil.copyPartialMatches(args[1], arguments, completion);
         } else if (args.length > 2) {
@@ -50,7 +50,7 @@ public final class SetArg {
                 case "icon" -> IconArg.tabComplete(player, args);
                 case "portalprot" -> PortalProtArg.tabComplete(player, args);
                 case "sidebuildlimit" -> SideBuildLimitArg.tabComplete(player, args);
-                case "partyffacenter" -> PartyFfaCenterArg.tabComplete(player, args);
+                case "partyffaspawn" -> PartyFfaSpawnArg.tabComplete(player, args);
                 default -> completion;
             };
         }

@@ -66,6 +66,10 @@ public enum LanguageManager {
     }
 
     public static List<String> getList(String loc) {
-        return config.getStringList(loc.toUpperCase());
+        String key = loc.toUpperCase();
+        if (config.isString(key)) {
+            return List.of(config.getString(key));
+        }
+        return config.getStringList(key);
     }
 }

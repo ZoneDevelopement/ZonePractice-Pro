@@ -39,19 +39,13 @@ public class SpectatorManager {
     }
 
     public void spectateMenuUse(Player player) {
-        if (!player.hasPermission("zpp.spectate.menu")) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.NO-PERMISSIONS"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.spectate.menu", "SPECTATE.NO-PERMISSIONS")) return;
 
         spectatorMenuGui.open(player);
     }
 
     public static void spectateRandomMatchItemUse(Player player) {
-        if (!player.hasPermission("zpp.spectate.random")) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.NO-PERMISSIONS"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.spectate.random", "SPECTATE.NO-PERMISSIONS")) return;
 
         if (!player.hasPermission("zpp.bypass.cooldown")
                 && PlayerCooldown.isActive(player, CooldownObject.RANDOM_MATCH)) {
@@ -85,7 +79,7 @@ public class SpectatorManager {
         spectatables.addAll(FFAManager.getInstance().getOpenFFAs());
 
         if (spectatables.isEmpty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.NO-MATCH"));
+            Common.sendLang(player, "SPECTATE.NO-MATCH");
             return;
         }
 
@@ -104,7 +98,7 @@ public class SpectatorManager {
         }
 
         if (match.getSpectators().contains(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.MATCH.ONLY-ONE-TO-SPECTATE"));
+            Common.sendLang(player, "SPECTATE.MATCH.ONLY-ONE-TO-SPECTATE");
             return;
         }
 

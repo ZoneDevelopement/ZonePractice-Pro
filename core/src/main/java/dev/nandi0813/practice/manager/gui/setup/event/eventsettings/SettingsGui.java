@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.event.eventsettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -92,7 +91,7 @@ public class SettingsGui extends GUI {
         }
 
         if (eventData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.CANT-EDIT-ENABLED");
             return;
         }
 

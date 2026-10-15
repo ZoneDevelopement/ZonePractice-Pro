@@ -5,7 +5,6 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -67,6 +66,7 @@ public class ArenaMainGui extends GUI {
 
             inventory.setItem(10, ArenaSetupUtil.getNameItem(arena));
             inventory.setItem(11, ArenaSetupUtil.getStatusItem(arena));
+            inventory.setItem(13, ArenaSetupUtil.getGatesItem(arena));
             inventory.setItem(16, ArenaSetupUtil.getLocationItem(arena));
             if (arena.isBuild()) inventory.setItem(14, ArenaSetupUtil.getArenaCopiesItem(arena));
             inventory.setItem(34, ArenaSetupUtil.getFreezeItem(arena));
@@ -106,27 +106,26 @@ public class ArenaMainGui extends GUI {
             case 11:
                 ArenaUtil.changeStatus(player, arena);
                 break;
+            case 13:
+                arena.setGateAnimation(
+                        clickType.isRightClick()
+                                ? arena.getGateAnimation().previous()
+                                : arena.getGateAnimation().next());
+                update();
+                break;
             case 14:
                 if (arena.isBuild())
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Copy)
-                            .open(player, 1);
+                    ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Copy).open(player, 1);
                 break;
             case 15:
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(arena)
-                        .get(GUIType.Arena_Ladders_Type)
-                        .open(player, 1);
+                ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Ladders_Type).open(player, 1);
                 break;
             case 34:
                 player.performCommand("arena freeze " + arena.getName());
                 break;
             case 35:
                 if (arena.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED");
                     return;
                 }
                 openConfirmGUI(

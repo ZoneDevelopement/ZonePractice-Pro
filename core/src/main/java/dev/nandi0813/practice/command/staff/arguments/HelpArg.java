@@ -9,10 +9,7 @@ public final class HelpArg {
     private HelpArg() {}
 
     public static void run(Player player, String label) {
-        if (!player.hasPermission("zpp.staffmode")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.staffmode", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         for (String line : LanguageManager.getList("COMMAND.STAFF.ARGUMENTS.HELP"))
             Common.sendMMMessage(player, line.replace("%label%", label));

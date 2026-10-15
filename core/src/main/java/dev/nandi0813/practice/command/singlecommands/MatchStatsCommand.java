@@ -27,25 +27,25 @@ public class MatchStatsCommand implements CommandExecutor {
         if (profile.getStatus().equals(ProfileStatus.MATCH)) return false;
 
         if (args.length != 3) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.MATCH-STAT.COMMAND-HELP"));
+            Common.sendLang(player, "COMMAND.MATCH-STAT.COMMAND-HELP");
             return false;
         }
 
         Match match = MatchManager.getInstance().getMatches().get(args[0]);
         if (match == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.MATCH-STAT.INVALID-MATCH-ID"));
+            Common.sendLang(player, "COMMAND.MATCH-STAT.INVALID-MATCH-ID");
             return false;
         }
 
         UUID target = UUID.fromString(args[1]);
         if (!match.getMatchStatsGuis().containsKey(target)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.MATCH-STAT.INVALID-PLAYER"));
+            Common.sendLang(player, "COMMAND.MATCH-STAT.INVALID-PLAYER");
             return false;
         }
 
         int round = Integer.parseInt(args[2]);
         if (!match.getMatchStatsGuis().get(target).getGui().containsKey(round)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.MATCH-STAT.INVALID-ROUND"));
+            Common.sendLang(player, "COMMAND.MATCH-STAT.INVALID-ROUND");
             return false;
         }
 

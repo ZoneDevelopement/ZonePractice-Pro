@@ -4,7 +4,6 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -158,11 +157,7 @@ public class ArenaMainGui extends GUI {
                 this.ffaSettingsGui.open(player);
                 break;
             case 15:
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(ffaArena)
-                        .get(GUIType.Arena_Ladders_Single)
-                        .open(player);
+                ArenaGUISetupManager.open(ffaArena, GUIType.Arena_Ladders_Single, player);
                 break;
             case 27:
                 GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).open(player);
@@ -185,7 +180,7 @@ public class ArenaMainGui extends GUI {
                 break;
             case 35:
                 if (ffaArena.isEnabled()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-DELETE-ENABLED");
                     return;
                 }
                 openConfirmGUI(

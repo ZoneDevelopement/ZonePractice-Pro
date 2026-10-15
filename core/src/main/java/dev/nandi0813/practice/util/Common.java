@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.util;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -40,6 +41,25 @@ public final class Common {
         }
 
         send(player, ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(line)));
+    }
+
+    public static void sendLang(Player player, String key, String... replacements) {
+        String line = LanguageManager.getString(key);
+        if (line == null) return;
+
+        for (int i = 0; i + 1 < replacements.length; i += 2) {
+            line = line.replace(replacements[i], replacements[i + 1]);
+        }
+
+        sendMMMessage(player, line);
+    }
+
+    /** Returns true if the player has the permission, otherwise sends the language message and returns false. */
+    public static boolean checkPermission(Player player, String permission, String noPermissionKey) {
+        if (player.hasPermission(permission)) return true;
+
+        sendLang(player, noPermissionKey);
+        return false;
     }
 
     public static void sendConsoleMMMessage(String string) {

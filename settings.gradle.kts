@@ -28,3 +28,13 @@ dependencyResolutionManagement {
 }
 
 include("core", "distribution")
+
+// Build against the local api/ checkout when it exists (maintainers only; CI uses JitPack).
+// Disable with -PlocalApi=false.
+if (file("api/settings.gradle.kts").exists() && providers.gradleProperty("localApi").orNull != "false") {
+    includeBuild("api") {
+        dependencySubstitution {
+            substitute(module("com.github.ZoneDevelopement:ZonePracticePro-Api")).using(project(":"))
+        }
+    }
+}

@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -124,36 +123,22 @@ public class CustomKitGui extends GUI {
             e.setCancelled(true);
 
             if (slot == 0) {
-                LadderSetupManager.getInstance()
-                        .getLadderSetupGUIs()
-                        .get(ladder)
-                        .get(GUIType.Ladder_Inventory)
-                        .open(player, 1);
+                LadderSetupManager.getGUI(ladder, GUIType.Ladder_Inventory).open(player, 1);
             } else if (slot == 2) {
                 switch (ladder.getWeightClass()) {
                     case UNRANKED:
                     case RANKED:
                         return;
                     case UNRANKED_AND_RANKED:
-                        if (ranked)
-                            LadderSetupManager.getInstance()
-                                    .getLadderSetupGUIs()
-                                    .get(ladder)
-                                    .get(GUIType.Ladder_CustomKitExtra_unRanked)
-                                    .open(player);
-                        else
-                            LadderSetupManager.getInstance()
-                                    .getLadderSetupGUIs()
-                                    .get(ladder)
-                                    .get(GUIType.Ladder_CustomKitExtra_Ranked)
-                                    .open(player);
+                        if (ranked) LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
+                        else LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_Ranked, player);
                         break;
                 }
             }
         } else {
             if (ladder.isEnabled()) {
                 e.setCancelled(true);
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+                Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
             }
         }
     }

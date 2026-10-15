@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.ladder;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -28,7 +27,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class LadderCreateGui extends GUI {
 
-    private static final int[] CONTENT_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+    private static final int[] CONTENT_SLOTS = {
+        10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34
+    };
 
     private final String ladderName;
 
@@ -41,7 +42,7 @@ public class LadderCreateGui extends GUI {
         this.gui.put(
                 1,
                 InventoryUtil.createInventory(
-                        GUIFile.getString("GUIS.LADDER-CREATE.TITLE").replace("%ladder%", ladderName), 4));
+                        GUIFile.getString("GUIS.LADDER-CREATE.TITLE").replace("%ladder%", ladderName), 5));
 
         build();
     }
@@ -56,7 +57,7 @@ public class LadderCreateGui extends GUI {
         Inventory inventory = gui.get(1);
         this.typeSlots.clear();
 
-        for (int i : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 19, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35})
+        for (int i : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44})
             inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         for (int slot : CONTENT_SLOTS) inventory.setItem(slot, null);
@@ -112,17 +113,12 @@ public class LadderCreateGui extends GUI {
             GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
             GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("LADDER.CREATE.LADDER-CREATED").replace("%ladder%", ladderName));
+            Common.sendLang(player, "LADDER.CREATE.LADDER-CREATED", "%ladder%", ladderName);
 
             Bukkit.getScheduler()
                     .runTaskLater(
                             ZonePractice.getInstance(),
-                            () -> LadderSetupManager.getInstance()
-                                    .getLadderSetupGUIs()
-                                    .get(ladder)
-                                    .get(GUIType.Ladder_Main)
+                            () -> LadderSetupManager.getGUI(ladder, GUIType.Ladder_Main)
                                     .open(player),
                             3L);
         } catch (Exception e) {

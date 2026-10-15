@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.command.singlecommands;
 
 import dev.nandi0813.practice.ZonePractice;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.guis.MatchHistoryGui;
 import dev.nandi0813.practice.manager.matchhistory.MatchHistoryEntry;
 import dev.nandi0813.practice.manager.matchhistory.MatchHistoryManager;
@@ -26,10 +25,7 @@ public class MatchHistoryCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("zpp.matchhistory")) {
-            Common.sendMMMessage(player, LanguageManager.getString("NO-PERMISSION"));
-            return true;
-        }
+        if (!Common.checkPermission(player, "zpp.matchhistory", "NO-PERMISSION")) return true;
 
         // Determine target
         final UUID targetUuid;
@@ -42,7 +38,7 @@ public class MatchHistoryCommand implements CommandExecutor, TabCompleter {
             @SuppressWarnings("deprecation")
             OfflinePlayer offlineTarget = Bukkit.getOfflinePlayer(args[0]);
             if (!offlineTarget.hasPlayedBefore() && !offlineTarget.isOnline()) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.MATCH-HISTORY.PLAYER-NOT-FOUND"));
+                Common.sendLang(player, "COMMAND.MATCH-HISTORY.PLAYER-NOT-FOUND");
                 return true;
             }
             targetUuid = offlineTarget.getUniqueId();
@@ -55,7 +51,7 @@ public class MatchHistoryCommand implements CommandExecutor, TabCompleter {
                 if (!player.isOnline()) return;
 
                 if (entries == null || entries.isEmpty()) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.MATCH-HISTORY.NO-HISTORY"));
+                    Common.sendLang(player, "COMMAND.MATCH-HISTORY.NO-HISTORY");
                     return;
                 }
 

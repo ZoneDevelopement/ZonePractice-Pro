@@ -23,14 +23,11 @@ public class SettingsCommand implements CommandExecutor {
 
         if (!profile.getStatus().equals(ProfileStatus.LOBBY)
                 && !profile.getStatus().equals(ProfileStatus.STAFF_MODE)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETTINGS.CANT-USE"));
+            Common.sendLang(player, "COMMAND.SETTINGS.CANT-USE");
             return false;
         }
 
-        if (!player.hasPermission("zpp.settings.open")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETTINGS.NO-PERMISSION"));
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.settings.open", "COMMAND.SETTINGS.NO-PERMISSION")) return false;
 
         profile.getSettingsGui().open(player);
 

@@ -235,7 +235,7 @@ public class ServerManager implements Listener {
 
         if (ServerManager.getLobby() == null) {
             Common.sendConsoleMMMessage(LanguageManager.getString("SET-SERVER-LOBBY"));
-            if (player.isOp()) Common.sendMMMessage(player, LanguageManager.getString("SET-SERVER-LOBBY"));
+            if (player.isOp()) Common.sendLang(player, "SET-SERVER-LOBBY");
         }
 
         // Add player to the offline players list if they aren't in it.

@@ -44,10 +44,13 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
                 switch (args[0]) {
                     case "stop":
                         StopArg.run(label, args);
+                        break;
                     case "forceend":
                         ForceEndArg.run(label, args);
+                        break;
                     case "chat":
                         ChatArg.run(args);
+                        break;
                     default:
                         HelpArg.run(label);
                 }

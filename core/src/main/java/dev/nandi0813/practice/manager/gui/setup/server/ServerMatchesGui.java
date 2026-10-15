@@ -143,7 +143,7 @@ public class ServerMatchesGui extends GUI {
                 break;
             case 49:
                 if (PlayerCooldown.isActive(player, CooldownObject.SERVER_SETUP_MATCH_REFRESH)) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.WAIT-BEFORE"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.WAIT-BEFORE");
                     return;
                 }
 
@@ -164,15 +164,12 @@ public class ServerMatchesGui extends GUI {
                                     true);
                             match.endMatch();
 
-                            Common.sendMMMessage(
-                                    player,
-                                    LanguageManager.getString("COMMAND.SETUP.SERVER.PLAYER-ENDED-MATCH")
-                                            .replace("%matchId%", match.getId()));
+                            Common.sendLang(
+                                    player, "COMMAND.SETUP.SERVER.PLAYER-ENDED-MATCH", "%matchId%", match.getId());
                             update();
                         }
                     } else {
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("COMMAND.SETUP.SERVER.MATCH-ALREADY-ENDED"));
+                        Common.sendLang(player, "COMMAND.SETUP.SERVER.MATCH-ALREADY-ENDED");
                         update();
                     }
                 }

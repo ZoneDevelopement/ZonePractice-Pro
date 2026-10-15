@@ -24,6 +24,7 @@ settings:
   - PARTY_VS_PARTY
   knockback: DEFAULT
   tntfusetime: 4
+  tntautoignite: true
   healthbelowname: false
   resetbuildafterround: false
   breakallblocks: false

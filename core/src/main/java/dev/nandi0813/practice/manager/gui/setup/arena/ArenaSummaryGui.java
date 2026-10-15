@@ -170,11 +170,7 @@ public class ArenaSummaryGui extends GUI {
                         if (ArenaGUISetupManager.getInstance()
                                 .getArenaSetupGUIs()
                                 .containsKey(arena)) {
-                            ArenaGUISetupManager.getInstance()
-                                    .getArenaSetupGUIs()
-                                    .get(arena)
-                                    .get(GUIType.Arena_Main)
-                                    .open(player);
+                            ArenaGUISetupManager.open(arena, GUIType.Arena_Main, player);
                             backToPage.put(player, page);
                         }
                     } else if (click.isRightClick()) arena.teleport(player);

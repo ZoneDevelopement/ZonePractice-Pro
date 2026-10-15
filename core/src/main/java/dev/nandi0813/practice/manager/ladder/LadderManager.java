@@ -6,8 +6,7 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.guis.customladder.EditorMenuGui;
 import dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom.CustomLadderSelectorGui;
 import dev.nandi0813.practice.manager.gui.guis.queue.CustomKit.ChooseQueueTypeGui;
-import dev.nandi0813.practice.manager.gui.guis.queue.RankedGui;
-import dev.nandi0813.practice.manager.gui.guis.queue.UnrankedGui;
+import dev.nandi0813.practice.manager.gui.guis.queue.WeightClassQueueGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -87,8 +86,8 @@ public class LadderManager {
 
     public void loadGUIs() {
         LadderSetupManager.getInstance().loadGUIs();
-        GUIManager.getInstance().addGUI(new UnrankedGui());
-        GUIManager.getInstance().addGUI(new RankedGui());
+        GUIManager.getInstance().addGUI(new WeightClassQueueGui(false));
+        GUIManager.getInstance().addGUI(new WeightClassQueueGui(true));
         GUIManager.getInstance().addGUI(new ChooseQueueTypeGui());
         GUIManager.getInstance().addGUI(new CustomLadderSelectorGui());
         GUIManager.getInstance().addGUI(new EditorMenuGui());

@@ -46,10 +46,10 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
                     FreezeArg.run(player, label, args);
                     break;
                 case "enable":
-                    EnableArg.run(player, label, args);
+                    ArenaStatusArg.run(player, label, args, true);
                     break;
                 case "disable":
-                    DisableArg.run(player, label, args);
+                    ArenaStatusArg.run(player, label, args, false);
                     break;
                 case "stop":
                     StopArg.run(player, label, args);
@@ -89,9 +89,9 @@ public class ArenaCommand implements CommandExecutor, TabCompleter {
             completion = switch (args[0]) {
                 case "delete" -> DeleteArg.tabComplete(player, args);
                 case "freeze" -> FreezeArg.tabComplete(player, args);
-                case "enable" -> EnableArg.tabComplete(player, args);
+                case "enable" -> ArenaStatusArg.tabComplete(player, args, true);
                 case "setup" -> SetupArg.tabComplete(player, args);
-                case "disable" -> DisableArg.tabComplete(player, args);
+                case "disable" -> ArenaStatusArg.tabComplete(player, args, false);
                 case "info" -> InfoArg.tabComplete(player, args);
                 case "set" -> SetArg.tabComplete(player, args);
                 case "stop" -> StopArg.tabComplete(player, args);

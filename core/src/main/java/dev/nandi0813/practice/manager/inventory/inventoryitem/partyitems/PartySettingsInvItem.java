@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.inventory.inventoryitem.partyitems;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
@@ -19,7 +18,7 @@ public class PartySettingsInvItem extends InvItem {
         if (party == null) return;
 
         if (!party.getLeader().equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NOT-LEADER"));
+            Common.sendLang(player, "PARTY.NOT-LEADER");
             return;
         }
 

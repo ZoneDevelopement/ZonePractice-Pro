@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.party.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.util.Common;
@@ -16,43 +15,34 @@ public final class PartyLeaderArg {
 
     public static void LeaderCommand(Player player, String label, String[] args) {
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.LEADER.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.LEADER.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Party party = PartyManager.getInstance().getParty(player);
         if (party == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.LEADER.NO-PARTY"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.LEADER.NO-PARTY");
             return;
         }
 
         if (!party.getLeader().equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.LEADER.NOT-LEADER"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.LEADER.NOT-LEADER");
             return;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.LEADER.TARGET-OFFLINE")
-                            .replace("%target%", args[1]));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.LEADER.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
         if (target.equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.LEADER.ALREADY-LEADER"));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.LEADER.ALREADY-LEADER");
             return;
         }
 
         if (!party.getMembers().contains(target)) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.LEADER.NOT-MEMBER")
-                            .replace("%target%", target.getName()));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.LEADER.NOT-MEMBER", "%target%", target.getName());
             return;
         }
 

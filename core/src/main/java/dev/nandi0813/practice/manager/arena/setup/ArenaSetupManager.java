@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -38,6 +39,7 @@ public class ArenaSetupManager {
     public static class SetupSession {
         private final DisplayArena arena;
         private SetupMode currentMode;
+        private Location pendingGateCorner;
 
         public SetupSession(DisplayArena arenaName) {
             this.arena = arenaName;
@@ -153,7 +155,9 @@ public class ArenaSetupManager {
             }
         } else if (arena instanceof Arena a) {
             modes.add(SetupMode.POSITIONS);
+            modes.add(SetupMode.PARTY_FFA_POSITIONS);
             modes.add(SetupMode.DEAD_ZONE);
+            modes.add(SetupMode.GATES);
 
             if (a.isBuild()) {
                 modes.add(SetupMode.BUILD_MAX);

@@ -22,7 +22,8 @@ public enum LadderType {
             .withTeamSettings()
             .withRegenSettings()
             .withCommonSettings()
-            .withPearlSettings()),
+            .withPearlSettings()
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     BUILD(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BUILD.NAME",
@@ -35,7 +36,8 @@ public enum LadderType {
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
-            .withBuildSettings()),
+            .withBuildSettings()
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     SUMO(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.SUMO.NAME", Material.STICK, "LADDER.LADDER-TYPES.SUMO.DESCRIPTION", Sumo.class)
@@ -114,7 +116,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.SKYWARS_LOOT)),
+            .withSetting(SettingType.SKYWARS_LOOT)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     BEDWARS(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BEDWARS.NAME",
@@ -172,7 +175,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.RESET_BUILD_AFTER_ROUND)),
+            .withSetting(SettingType.RESET_BUILD_AFTER_ROUND)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     BATTLE_RUSH(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.BATTLE-RUSH.NAME",
@@ -186,7 +190,8 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)),
+            .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)
+            .withSetting(SettingType.SHRINKING_BORDER)),
 
     CREEPER(LadderTypeConfig.builder(
                     "LADDER.LADDER-TYPES.CREEPER.NAME",
@@ -198,7 +203,28 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withSetting(SettingType.CREEPER_EXPLOSION_DELAY));
+            .withSetting(SettingType.CREEPER_EXPLOSION_DELAY)
+            .withSetting(SettingType.SHRINKING_BORDER)),
+
+    PILLARS(LadderTypeConfig.builder(
+                    "LADDER.LADDER-TYPES.PILLARS.NAME",
+                    Material.BEDROCK,
+                    "LADDER.LADDER-TYPES.PILLARS.DESCRIPTION",
+                    Pillars.class)
+            .withBuild()
+            .soloModesOnly()
+            .withTeamSettings()
+            .withRegenSettings()
+            .withCommonSettings()
+            .withPearlSettings()
+            .withBuildSettings()
+            .withSettings(
+                    SettingType.PILLARS_ITEM_INTERVAL,
+                    SettingType.PILLARS_ITEMS_PER_DROP,
+                    SettingType.PILLARS_EVERYTHING_MODE,
+                    SettingType.PILLARS_ITEMS,
+                    SettingType.PILLARS_FALL_DAMAGE)
+            .withSetting(SettingType.SHRINKING_BORDER));
 
     private final String name;
     private final List<String> description;
@@ -211,6 +237,9 @@ public enum LadderType {
 
     @Getter
     private final boolean isPartyFFASupported;
+
+    @Getter
+    private final boolean teamModesSupported;
 
     @Getter
     private final Class<?> classInstance;
@@ -229,6 +258,7 @@ public enum LadderType {
         this.icon = config.getIcon();
         this.build = config.isBuild();
         this.isPartyFFASupported = config.isPartyFFASupported();
+        this.teamModesSupported = config.isTeamModesSupported();
         this.description = LanguageManager.getList(config.getDescriptionKey());
         this.classInstance = config.getClassInstance();
         this.settingTypes = config.getSettingTypes();

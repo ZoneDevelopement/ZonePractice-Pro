@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.fight.match;
 import dev.nandi0813.api.Event.Match.MatchRoundEndEvent;
 import dev.nandi0813.api.Event.Match.MatchRoundStartEvent;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
@@ -13,7 +14,9 @@ import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
 import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
@@ -42,6 +45,7 @@ public abstract class Round extends BukkitRunnable {
 
     protected int durationTime = 0;
     protected RoundStartRunnable roundStartRunnable;
+    protected ShrinkingBorder border;
 
     @Setter
     protected RoundEndRunnable roundEndRunnable;
@@ -91,15 +95,18 @@ public abstract class Round extends BukkitRunnable {
                             2L);
         }
 
+        this.match.getGateController().prepare();
+
         this.showPlayersToEachOther();
 
         Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(this.match, this.roundNumber));
     }
 
     public void endRound() {
-        Bukkit.getPluginManager().callEvent(new MatchRoundEndEvent(this.match, this.roundNumber));
-
         this.closeAllStatistics();
+
+        Bukkit.getPluginManager().callEvent(new MatchRoundEndEvent(this.match, this.roundNumber));
+        this.stopBorder();
 
         for (TempKillPlayer tempKillPlayer : new ArrayList<>(this.tempDead)) tempKillPlayer.cancel(true);
 
@@ -162,11 +169,24 @@ public abstract class Round extends BukkitRunnable {
     public void beginRunnable() {
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
         this.running = true;
+        if (this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)) {
+            this.border =
+                    ShrinkingBorder.create(this.match, this.match.getLadder().getBorderSettings());
+        }
+    }
+
+    public void stopBorder() {
+        if (this.border == null) return;
+        this.border.stop();
+        this.border = null;
     }
 
     @Override
     public void run() {
         durationTime++;
+        if (this.border != null) this.border.tick();
+        if (this.roundStatus == RoundStatus.LIVE && this.match.getLadder() instanceof Pillars pillars)
+            pillars.giveItems(this.match, this.durationTime);
     }
 
     public String getFormattedTime() {

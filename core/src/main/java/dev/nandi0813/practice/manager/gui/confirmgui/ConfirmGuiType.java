@@ -12,6 +12,7 @@ public enum ConfirmGuiType {
     FFA_ARENA_DISABLE(""),
     FFA_ARENA_CLOSE(""),
     RESET_CUSTOM_KIT(""),
+    PARTY_LEAVE(""),
     FFA_ARENA_DELETE("");
 
     private final String description;

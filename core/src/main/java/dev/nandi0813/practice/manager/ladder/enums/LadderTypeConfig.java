@@ -21,6 +21,7 @@ public class LadderTypeConfig {
 
     private boolean build = false;
     private boolean isPartyFFASupported = true;
+    private boolean teamModesSupported = true;
     private boolean hasBed = false;
     private boolean hasPortal = false;
 
@@ -60,6 +61,14 @@ public class LadderTypeConfig {
      */
     public LadderTypeConfig noPartyFFA() {
         this.isPartyFFASupported = false;
+        return this;
+    }
+
+    /**
+     * Marks this ladder as not supporting Party Split and Party vs Party.
+     */
+    public LadderTypeConfig soloModesOnly() {
+        this.teamModesSupported = false;
         return this;
     }
 
@@ -125,10 +134,10 @@ public class LadderTypeConfig {
     }
 
     /**
-     * Adds pearl-related settings (ender pearl and golden apple cooldowns).
+     * Adds pearl-related settings (ender pearl and firework rocket cooldowns).
      */
     public LadderTypeConfig withPearlSettings() {
-        return withSettings(SettingType.ENDER_PEARL_COOLDOWN);
+        return withSettings(SettingType.ENDER_PEARL_COOLDOWN, SettingType.FIREWORK_ROCKET_COOLDOWN);
     }
 
     /**

@@ -60,13 +60,8 @@ public class PlayerInvGui extends GUI {
             inventory.setItem(43, getHealthItem());
             inventory.setItem(44, getHungerItem());
 
-            for (int i = 0; i < inventory.getSize(); i++) {
-                if (inventory.getItem(i) == null)
-                    inventory.setItem(
-                            i,
-                            GUIFile.getGuiItem("GUIS.PLAYER-INVENTORY.ICONS.FILLER-ITEM")
-                                    .get());
-            }
+            InventoryUtil.fillEmptySlots(
+                    inventory, GUIFile.getGuiItem("GUIS.PLAYER-INVENTORY.ICONS.FILLER-ITEM").get());
         });
     }
 

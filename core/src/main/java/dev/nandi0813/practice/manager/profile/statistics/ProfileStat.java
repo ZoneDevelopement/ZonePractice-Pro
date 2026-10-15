@@ -39,6 +39,13 @@ public class ProfileStat {
     private int bestLoseStreak = 0;
 
     @Getter
+    private int killStreak = 0;
+
+    @Getter
+    @Setter
+    private int bestKillStreak = 0;
+
+    @Getter
     @Setter
     private Division division;
 
@@ -87,12 +94,27 @@ public class ProfileStat {
         }
     }
 
+    public void increaseKillStreak(NormalLadder ladder) {
+        this.killStreak++;
+
+        if (this.killStreak > this.bestKillStreak) {
+            this.bestKillStreak = this.killStreak;
+        }
+
+        getLadderStat(ladder).updateBestKillStreak(this.killStreak);
+    }
+
+    public void resetKillStreak() {
+        this.killStreak = 0;
+    }
+
     public void setData(boolean save) {
         setConfigIntIfNonZero("experience", experience);
         setConfigIntIfNonZero("winStreak", winStreak);
         setConfigIntIfNonZero("bestWinStreak", bestWinStreak);
         setConfigIntIfNonZero("loseStreak", loseStreak);
         setConfigIntIfNonZero("bestLoseStreak", bestLoseStreak);
+        setConfigIntIfNonZero("bestKillStreak", bestKillStreak);
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
             getLadderStat(ladder).setData(ladder.getName().toLowerCase(), ladder.isRanked());
@@ -112,6 +134,7 @@ public class ProfileStat {
         setBestWinStreak(getConfigInt("bestWinStreak"));
         setLoseStreak(getConfigInt("loseStreak"));
         setBestLoseStreak(getConfigInt("bestLoseStreak"));
+        setBestKillStreak(getConfigInt("bestKillStreak"));
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
             LadderStats ladderStat = new LadderStats(config);

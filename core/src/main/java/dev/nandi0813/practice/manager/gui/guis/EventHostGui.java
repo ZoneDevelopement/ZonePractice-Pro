@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis;
 
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.gui.GUI;
@@ -69,20 +68,18 @@ public class EventHostGui extends GUI {
                 EventType eventType = eventSlots.get(slot);
 
                 if (!EventManager.getInstance().getEvents().isEmpty() && !ConfigManager.getBoolean("EVENT.MULTIPLE")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("EVENT.ONLY-ONE-EVENT"));
+                    Common.sendLang(player, "EVENT.ONLY-ONE-EVENT");
                     return;
                 }
 
                 if (!player.hasPermission("zpp.event.host." + eventType.name().toLowerCase())
                         && !player.hasPermission("zpp.event.host.all")) {
-                    Common.sendMMMessage(
-                            player,
-                            LanguageManager.getString("EVENT.CANT-HOST-EVENT").replace("%event%", eventType.getName()));
+                    Common.sendLang(player, "EVENT.CANT-HOST-EVENT", "%event%", eventType.getName());
                     return;
                 }
 
                 if (profile.getEventStartLeft() <= 0) {
-                    Common.sendMMMessage(player, LanguageManager.getString("EVENT.CANT-HOST-EVENT-TODAY"));
+                    Common.sendLang(player, "EVENT.CANT-HOST-EVENT-TODAY");
                     return;
                 }
 

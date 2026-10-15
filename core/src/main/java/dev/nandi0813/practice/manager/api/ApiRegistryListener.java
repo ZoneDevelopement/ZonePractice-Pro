@@ -10,5 +10,6 @@ public class ApiRegistryListener implements Listener {
     public void onPluginDisable(PluginDisableEvent e) {
         CosmeticsRegistryImpl.getInstance().unregisterAll(e.getPlugin());
         HotbarItemRegistryImpl.getInstance().unregisterAll(e.getPlugin());
+        NameDecorationRegistryImpl.getInstance().unregisterAll(e.getPlugin());
     }
 }

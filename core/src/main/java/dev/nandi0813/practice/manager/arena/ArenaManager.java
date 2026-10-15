@@ -7,7 +7,6 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
@@ -128,11 +127,7 @@ public class ArenaManager implements Listener {
 
                 arena.getAssignedLadders().remove(ladder);
 
-                ArenaGUISetupManager.getInstance()
-                        .getArenaSetupGUIs()
-                        .get(arena)
-                        .get(GUIType.Arena_Ladders_Single)
-                        .update();
+                ArenaGUISetupManager.update(arena, GUIType.Arena_Ladders_Single);
             }
 
             if (arena instanceof FFAArena) {
@@ -142,8 +137,7 @@ public class ArenaManager implements Listener {
                         new ArrayList<>(ffa.getPlayers().entrySet())) {
                     if (ffaPlayer.getValue() == ladder) {
                         ffa.removePlayer(ffaPlayer.getKey());
-                        Common.sendMMMessage(
-                                ffaPlayer.getKey(), LanguageManager.getString("FFA.LADDER-DISABLED-REMOVED"));
+                        Common.sendLang(ffaPlayer.getKey(), "FFA.LADDER-DISABLED-REMOVED");
                     }
                 }
             }

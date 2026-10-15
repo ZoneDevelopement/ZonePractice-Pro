@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.queue.CustomKit;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -149,7 +148,7 @@ public class CustomKitHostSelectorGui extends GUI {
 
         Profile currentProfile = ProfileManager.getInstance().getProfile(player);
         if (currentProfile == null || currentProfile.getStatus() != ProfileStatus.LOBBY) {
-            Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(player, "CANT-USE-COMMAND");
             player.closeInventory();
             return;
         }

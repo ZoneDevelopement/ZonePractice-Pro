@@ -64,6 +64,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.roundenddelay", ladder.getRoundEndDelay());
         config.set("settings.roundstatustitles", ladder.isRoundStatusTitles());
         config.set("settings.countdowntitles", ladder.isCountdownTitles());
+        ladder.getBorderSettings().save(config, "settings.border");
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
             config.set("settings.respawntime", respawnableLadder.getRespawnTime());
@@ -115,17 +116,9 @@ public class LadderFile extends ConfigFile {
 
     @Override
     public void getData() {
-        if (config.isBoolean("enabled")) {
-            ladder.setEnabled(config.getBoolean("enabled"));
-        }
-
-        if (config.isBoolean("settings.regen")) {
-            ladder.setRegen(config.getBoolean("settings.regen"));
-        }
-
-        if (config.isBoolean("settings.hunger")) {
-            ladder.setHunger(config.getBoolean("settings.hunger"));
-        }
+        ladder.setEnabled(config.getBoolean("enabled", ladder.isEnabled()));
+        ladder.setRegen(config.getBoolean("settings.regen", ladder.isRegen()));
+        ladder.setHunger(config.getBoolean("settings.hunger", ladder.isHunger()));
 
         if (config.isBoolean("settings.ranked")) {
             ladder.setWeightClass(
@@ -138,47 +131,21 @@ public class LadderFile extends ConfigFile {
             ladder.setWeightClass(WeightClassType.valueOf(config.getString("settings.weightClass")));
         }
 
-        if (config.isBoolean("settings.editable")) {
-            ladder.setEditable(config.getBoolean("settings.editable"));
-        }
+        ladder.setEditable(config.getBoolean("settings.editable", ladder.isEditable()));
+        ladder.setDropInventory(config.getBoolean("settings.drop-inventory", ladder.isDropInventory()));
+        ladder.setMultiRoundStartCountdown(
+                config.getBoolean("settings.multiRoundStartCountdown", ladder.isMultiRoundStartCountdown()));
+        ladder.setStartMove(config.getBoolean("settings.startmove", ladder.isStartMove()));
+        ladder.setHealthBelowName(config.getBoolean("settings.healthbelowname", ladder.isHealthBelowName()));
+        ladder.setResetBuildAfterRound(
+                config.getBoolean("settings.resetbuildafterround", ladder.isResetBuildAfterRound()));
+        ladder.setBreakAllBlocks(config.getBoolean("settings.breakallblocks", ladder.isBreakAllBlocks()));
 
-        if (config.isBoolean("settings.drop-inventory")) {
-            ladder.setDropInventory(config.getBoolean("settings.drop-inventory"));
-        }
+        ladder.setRoundEndDelay(readInt("settings.roundenddelay", 0, 30, 3));
+        ladder.setRoundStatusTitles(config.getBoolean("settings.roundstatustitles", true));
+        ladder.setCountdownTitles(config.getBoolean("settings.countdowntitles", true));
 
-        if (config.isBoolean("settings.multiRoundStartCountdown")) {
-            ladder.setMultiRoundStartCountdown(config.getBoolean("settings.multiRoundStartCountdown"));
-        }
-
-        if (config.isBoolean("settings.startmove")) {
-            ladder.setStartMove(config.getBoolean("settings.startmove"));
-        }
-
-        if (config.isBoolean("settings.healthbelowname")) {
-            ladder.setHealthBelowName(config.getBoolean("settings.healthbelowname"));
-        }
-
-        if (config.isBoolean("settings.resetbuildafterround")) {
-            ladder.setResetBuildAfterRound(config.getBoolean("settings.resetbuildafterround"));
-        }
-
-        if (config.isBoolean("settings.breakallblocks")) {
-            ladder.setBreakAllBlocks(config.getBoolean("settings.breakallblocks"));
-        }
-
-        if (config.isInt("settings.roundenddelay")) {
-            int roundEndDelay = config.getInt("settings.roundenddelay");
-            if (roundEndDelay < 0 || roundEndDelay > 30) roundEndDelay = 3;
-            ladder.setRoundEndDelay(roundEndDelay);
-        } else ladder.setRoundEndDelay(3);
-
-        if (config.isBoolean("settings.roundstatustitles")) {
-            ladder.setRoundStatusTitles(config.getBoolean("settings.roundstatustitles"));
-        } else ladder.setRoundStatusTitles(true);
-
-        if (config.isBoolean("settings.countdowntitles")) {
-            ladder.setCountdownTitles(config.getBoolean("settings.countdowntitles"));
-        } else ladder.setCountdownTitles(true);
+        ladder.getBorderSettings().load(config, "settings.border");
 
         if (config.isInt("settings.hitdelay")) {
             int hitDelay = config.getInt("settings.hitdelay");
@@ -191,108 +158,51 @@ public class LadderFile extends ConfigFile {
             ladder.setAttackCooldownModifier(hitDelay);
         } else ladder.setAttackCooldownModifier(1.0);
 
-        if (config.isInt("settings.rounds")) {
-            int rounds = config.getInt("settings.rounds");
-            if (rounds < 1 || rounds > 5) rounds = 1;
-            ladder.setRounds(rounds);
-        } else ladder.setRounds(1);
+        ladder.setRounds(readInt("settings.rounds", 1, 10, 1));
+        ladder.setHearts(config.getInt("settings.hearts", 10));
+        ladder.setMaxDuration(config.getInt("settings.maxduration", 600));
 
-        if (config.isInt("settings.hearts")) {
-            ladder.setHearts(config.getInt("settings.hearts"));
-        } else {
-            ladder.setHearts(10);
-        }
+        ladder.setEnderPearlCooldown(readDouble("settings.epcooldown", 0.0, 60.0, ladder.getEnderPearlCooldown()));
+        ladder.setGoldenAppleCooldown(readDouble("settings.gacooldown", 0.0, 30.0, ladder.getGoldenAppleCooldown()));
+        ladder.setFireworkRocketCooldown(
+                readDouble("settings.fireworkcooldown", 0.0, 30.0, ladder.getFireworkRocketCooldown()));
+        ladder.setWindChargeCooldown(readDouble("settings.windchargecooldown", 0.0, 30.0, 0));
 
-        if (config.isInt("settings.maxduration")) {
-            ladder.setMaxDuration(config.getInt("settings.maxduration"));
-        } else ladder.setMaxDuration(600);
-
-        Number epCooldown = getNumeric("settings.epcooldown");
-        if (epCooldown != null) {
-            ladder.setEnderPearlCooldown(Math.clamp(epCooldown.doubleValue(), 0.0, 60.0));
-        }
-
-        Number gaCooldown = getNumeric("settings.gacooldown");
-        if (gaCooldown != null) {
-            ladder.setGoldenAppleCooldown(Math.clamp(gaCooldown.doubleValue(), 0.0, 30.0));
-        }
-
-        if (config.isInt("settings.fireworkcooldown")) {
-            int fireworkCooldown = config.getInt("settings.fireworkcooldown");
-            if (fireworkCooldown < 0 || fireworkCooldown > 30) fireworkCooldown = 1;
-            ladder.setFireworkRocketCooldown(fireworkCooldown);
-        }
-
-        Number windChargeCooldown = getNumeric("settings.windchargecooldown");
-        if (windChargeCooldown != null) {
-            ladder.setWindChargeCooldown(Math.clamp(windChargeCooldown.doubleValue(), 0.0, 30.0));
-        } else {
-            ladder.setWindChargeCooldown(0);
-        }
-
-        if (config.isInt("settings.startcountdown")) {
-            int startCountdown = config.getInt("settings.startcountdown");
-            if (startCountdown < 2 || startCountdown > 5) startCountdown = 3;
-            ladder.setStartCountdown(startCountdown);
-        } else ladder.setStartCountdown(3);
-
-        if (config.isInt("settings.tntfusetime")) {
-            int tntFuseTime = config.getInt("settings.tntfusetime");
-            if (tntFuseTime < 1 || tntFuseTime > 10) tntFuseTime = 4;
-            ladder.setTntFuseTime(tntFuseTime);
-        } else ladder.setTntFuseTime(4);
+        ladder.setStartCountdown(readInt("settings.startcountdown", 2, 5, 3));
+        ladder.setTntFuseTime(readInt("settings.tntfusetime", 1, 10, 4));
 
         ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", false));
         ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
 
         if (ladder instanceof Creeper creeper) {
-            double delay = config.getDouble("settings.creeper-explosion-delay", 2.0);
-            creeper.setCreeperExplosionDelay(Math.clamp(delay, 0.5, 10.0));
+            creeper.setCreeperExplosionDelay(readDouble("settings.creeper-explosion-delay", 0.5, 10.0, 2.0));
         }
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
-            if (config.isInt("settings.respawntime")) {
-                int respawnTime = config.getInt("settings.respawntime");
-                if (respawnTime < 0 || respawnTime > 10) respawnTime = 3;
-                respawnableLadder.setRespawnTime(respawnTime);
-            } else respawnableLadder.setRespawnTime(3);
+            respawnableLadder.setRespawnTime(readInt("settings.respawntime", 0, 10, 3));
         }
 
         if (ladder instanceof BlockReturnDelay blockReturnDelay) {
-            int buildDelay = 6;
-
-            if (config.isInt("settings.block-return-delay")) {
-                buildDelay = config.getInt("settings.block-return-delay");
-            } else if (config.isInt("settings.tempbuild-delay")) {
-                // Backward compatibility for older ladder templates.
-                buildDelay = config.getInt("settings.tempbuild-delay");
-            } else if (config.isInt("tempbuild-delay")) {
-                // Backward compatibility for older root-level templates.
-                buildDelay = config.getInt("tempbuild-delay");
-            } else if (config.isInt("block-return-delay-seconds")) {
-                // Backward compatibility for previous naming.
-                buildDelay = config.getInt("block-return-delay-seconds");
-            }
-
+            // Older ladder files used the other key names.
+            int buildDelay = readFirstInt(
+                    6,
+                    "settings.block-return-delay",
+                    "settings.tempbuild-delay",
+                    "tempbuild-delay",
+                    "block-return-delay-seconds");
             if (buildDelay < -1 || buildDelay > 30) buildDelay = 6;
             blockReturnDelay.setBlockReturnDelaySeconds(buildDelay);
         }
 
         if (ladder instanceof TempBuildReturnDelay tempBuildReturnDelay) {
-            int buildDelay = 6;
-
-            if (config.isInt("settings.temp-build-return-delay")) {
-                buildDelay = config.getInt("settings.temp-build-return-delay");
-            } else if (config.isInt("settings.tempbuild-delay")) {
-                buildDelay = config.getInt("settings.tempbuild-delay");
-            } else if (config.isInt("tempbuild-delay")) {
-                buildDelay = config.getInt("tempbuild-delay");
-            } else if (config.isInt("settings.block-return-delay")) {
-                buildDelay = config.getInt("settings.block-return-delay");
-            } else if (config.isInt("block-return-delay-seconds")) {
-                buildDelay = config.getInt("block-return-delay-seconds");
-            }
-
+            // Older ladder files used the other key names.
+            int buildDelay = readFirstInt(
+                    6,
+                    "settings.temp-build-return-delay",
+                    "settings.tempbuild-delay",
+                    "tempbuild-delay",
+                    "settings.block-return-delay",
+                    "block-return-delay-seconds");
             if (buildDelay < -1 || buildDelay > 30) buildDelay = 6;
             tempBuildReturnDelay.setTempBuildReturnDelaySeconds(buildDelay);
         }
@@ -344,5 +254,24 @@ public class LadderFile extends ConfigFile {
     private Number getNumeric(String path) {
         Object value = config.get(path);
         return value instanceof Number ? (Number) value : null;
+    }
+
+    /** Returns the int at path, or def when it is missing, not an int, or outside [min, max]. */
+    private int readInt(String path, int min, int max, int def) {
+        if (!config.isInt(path)) return def;
+        int value = config.getInt(path);
+        return value < min || value > max ? def : value;
+    }
+
+    /** Returns the number at path clamped to [min, max], or def when it is missing. */
+    private double readDouble(String path, double min, double max, double def) {
+        Number value = getNumeric(path);
+        return value != null ? Math.clamp(value.doubleValue(), min, max) : def;
+    }
+
+    /** Returns the first int found at the given paths (oldest names last), or def. */
+    private int readFirstInt(int def, String... paths) {
+        for (String path : paths) if (config.isInt(path)) return config.getInt(path);
+        return def;
     }
 }

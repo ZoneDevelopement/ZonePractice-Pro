@@ -103,7 +103,8 @@ public class EnchantGUI extends GUI {
         LinkedHashMap<ItemStack, Enchantment> sortedMap = new LinkedHashMap<>();
 
         map.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.comparing(Enchantment::getName)))
+                .sorted(Map.Entry.comparingByValue(
+                        Comparator.comparing((Enchantment enchantment) -> enchantment.getKey().getKey())))
                 .forEachOrdered(x -> sortedMap.put(x.getKey(), x.getValue()));
 
         return sortedMap;
@@ -211,7 +212,7 @@ public class EnchantGUI extends GUI {
                     StaticItems.ENCHANTMENT_LEVEL_MAP
                             .get(i - 46)
                             .cloneItem()
-                            .replace("%enchantment%", StringUtil.getNormalizedName(enchantment.getName()))
+                            .replace("%enchantment%", StringUtil.getNormalizedName(enchantment.getKey().getKey()))
                             .get());
         }
     }

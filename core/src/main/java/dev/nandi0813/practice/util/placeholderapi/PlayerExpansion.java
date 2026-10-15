@@ -166,6 +166,28 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                 if (input[1].equals("global"))
                     return String.valueOf(profile.getStats().getDeaths());
                 break;
+            case "killstreak":
+                // killstreak
+                if (input.length == 1) return String.valueOf(profile.getStats().getKillStreak());
+                if (input.length < 3 || !input[1].equals("best")) break;
+
+                switch (input[2]) {
+                    // killstreak_best_global
+                    case "global":
+                        if (input.length == 3)
+                            return String.valueOf(profile.getStats().getBestKillStreak());
+                        break;
+                    // killstreak_best_ladder_<ladder>
+                    case "ladder":
+                        if (input.length != 4) return null;
+
+                        NormalLadder ladder = LadderManager.getInstance().getLadder(input[3]);
+                        if (ladder == null) return null;
+
+                        return String.valueOf(
+                                profile.getStats().getLadderStat(ladder).getBestKillStreak());
+                }
+                break;
             case "wins":
                 if (input.length == 1) return null;
 
@@ -395,6 +417,7 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         }
                         break;
                 }
+                break;
             case "ffa":
                 if (input.length == 2) return null;
 

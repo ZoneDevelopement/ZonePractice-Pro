@@ -16,30 +16,23 @@ public final class OITCArg {
     private OITCArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         OITCData oitcData = (OITCData) EventManager.getInstance().getEventData().get(EventType.OITC);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.OITC)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.OITC.EVENT-LIVE");
             return;
         }
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!oitcData.isEnabled()) EventUtil.changeStatus(oitcData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-ENABLED");
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (oitcData.isEnabled()) EventUtil.changeStatus(oitcData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.OITC.EVENT-ALREADY-DISABLED");
         } else sendHelpMSG(player, label);
     }
 

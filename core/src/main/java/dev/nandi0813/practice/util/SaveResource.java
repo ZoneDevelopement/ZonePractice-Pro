@@ -7,14 +7,17 @@ import dev.dejvokep.boostedyaml.settings.general.GeneralSettings;
 import dev.dejvokep.boostedyaml.settings.loader.LoaderSettings;
 import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
 import dev.nandi0813.practice.ZonePractice;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.jetbrains.annotations.NotNull;
 
 public class SaveResource {
 
@@ -59,20 +62,14 @@ public class SaveResource {
     };
 
     public void saveResources(ZonePractice practice) {
-        Map<String, Object> configBackup = backupCustomKeys(practice, "config.yml", null);
-        Map<String, Object> guisBackup = backupCustomKeys(practice, "guis.yml", "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS.");
-
         for (String fileName : ROOT_FILES) {
             InputStream resource = practice.getResource(fileName);
             if (resource == null) {
                 Common.sendConsoleMMMessage("<red>Missing bundled resource: " + fileName);
                 continue;
             }
-            saveResource(new File(practice.getDataFolder(), fileName), resource);
+            saveResource(practice, fileName, resource);
         }
-
-        restoreCustomKeys(practice, "config.yml", configBackup);
-        restoreCustomKeys(practice, "guis.yml", guisBackup);
 
         if (!new File(practice.getDataFolder(), "cosmetic-presets.yml").exists()) {
             practice.saveResource("cosmetic-presets.yml", false);
@@ -86,94 +83,111 @@ public class SaveResource {
         }
     }
 
-    private Map<String, Object> backupCustomKeys(ZonePractice practice, String fileName, String prefix) {
-        File file = new File(practice.getDataFolder(), fileName);
-        if (!file.exists()) return Collections.emptyMap();
-
-        YamlConfiguration disk;
-        try {
-            disk = new YamlConfiguration();
-            disk.load(file);
+    private void saveResource(ZonePractice practice, String fileName, InputStream resource) {
+        byte[] bytes;
+        YamlConfiguration bundled = new YamlConfiguration();
+        try (InputStream in = resource) {
+            bytes = in.readAllBytes();
+            bundled.loadFromString(new String(bytes, StandardCharsets.UTF_8));
         } catch (IOException | InvalidConfigurationException e) {
-            return Collections.emptyMap();
-        }
-
-        YamlConfiguration bundled;
-        try (InputStream in = practice.getResource(fileName)) {
-            if (in == null) return Collections.emptyMap();
-            bundled = new YamlConfiguration();
-            bundled.load(new InputStreamReader(in));
-        } catch (IOException | InvalidConfigurationException e) {
-            return Collections.emptyMap();
-        }
-
-        Map<String, Object> backup = new HashMap<>();
-        for (String key : disk.getKeys(true)) {
-            if (prefix != null && !key.startsWith(prefix)) continue;
-            if (!bundled.isSet(key)) {
-                backup.put(key, disk.get(key));
-            }
-        }
-        return backup;
-    }
-
-    private void restoreCustomKeys(ZonePractice practice, String fileName, Map<String, Object> backup) {
-        if (backup.isEmpty()) return;
-
-        File file = new File(practice.getDataFolder(), fileName);
-        if (!file.exists()) return;
-
-        YamlConfiguration config = new YamlConfiguration();
-        try {
-            config.load(file);
-        } catch (IOException | InvalidConfigurationException e) {
+            Common.sendConsoleMMMessage("<red>Couldn't read bundled " + fileName + ".");
             return;
         }
 
-        boolean changed = false;
-        for (Map.Entry<String, Object> entry : backup.entrySet()) {
-            if (config.isSet(entry.getKey())) continue;
-            config.set(entry.getKey(), fixTimeStrings(entry.getValue()));
-            changed = true;
+        String bundledVersion = bundled.getString("VERSION");
+        if (bundledVersion == null) {
+            Common.sendConsoleMMMessage("<red>Missing VERSION in bundled " + fileName + ".");
+            return;
         }
 
-        if (!changed) return;
-
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            Common.sendConsoleMMMessage("<red>Couldn't restore custom keys in " + fileName + ".");
-        }
-    }
-
-    private Object fixTimeStrings(Object value) {
-        if (!(value instanceof List)) return value;
-
-        List<?> list = (List<?>) value;
-        List<Object> fixed = new ArrayList<>(list.size());
-        for (Object el : list) {
-            if (el instanceof String && ((String) el).matches("\\d{1,2}:\\d{2}")) {
-                fixed.add(((String) el) + " ");
-            } else {
-                fixed.add(el);
+        File document = new File(practice.getDataFolder(), fileName);
+        YamlConfiguration before = document.exists() ? load(document) : null;
+        int oldVersion = 0;
+        if (before != null) {
+            try {
+                oldVersion =
+                        Integer.parseInt(String.valueOf(before.get("VERSION")).trim());
+            } catch (NumberFormatException ignored) {
             }
         }
-        return fixed;
-    }
+        boolean updating = document.exists() && oldVersion != Integer.parseInt(bundledVersion.trim());
 
-    private void saveResource(@NotNull File document, @NotNull InputStream defaults) {
+        String backupName = fileName.replace(".yml", "") + "-v" + oldVersion + ".yml";
+        if (updating) {
+            File backupDir = new File(practice.getDataFolder(), "backups");
+            backupDir.mkdirs();
+            try {
+                Files.copy(
+                        document.toPath(),
+                        new File(backupDir, backupName).toPath(),
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e) {
+                Common.sendConsoleMMMessage("<red>Couldn't back up " + fileName + ", skipping its update.");
+                return;
+            }
+        }
+
+        UpdaterSettings.Builder updater = UpdaterSettings.builder().setVersioning(new BasicVersioning("VERSION"));
+        ConfigMigrations.apply(fileName, bundledVersion, updater);
         try {
             YamlDocument.create(
                     document,
-                    defaults,
+                    new ByteArrayInputStream(bytes),
                     GeneralSettings.DEFAULT,
                     LoaderSettings.builder().setAutoUpdate(true).build(),
                     DumperSettings.DEFAULT,
-                    UpdaterSettings.builder()
-                            .setVersioning(new BasicVersioning("VERSION"))
-                            .build());
+                    updater.build());
         } catch (IOException e) {
-            Common.sendConsoleMMMessage("<red>Couldn't load " + document.getName() + ".");
+            Common.sendConsoleMMMessage("<red>Couldn't load " + fileName + ".");
+            return;
         }
+
+        if (!updating) return;
+
+        if (before == null) {
+            Common.sendConsoleMMMessage(
+                    "<green>Updated " + fileName + " to v" + bundledVersion + ". Backup: backups/" + backupName);
+            return;
+        }
+
+        YamlConfiguration after = load(document);
+        if (after == null) return;
+
+        Set<String> beforeKeys = leafKeys(before, fileName);
+        Set<String> afterKeys = leafKeys(after, fileName);
+        Set<String> added = new TreeSet<>(afterKeys);
+        added.removeAll(beforeKeys);
+        Set<String> removed = new TreeSet<>(beforeKeys);
+        removed.removeAll(afterKeys);
+
+        Common.sendConsoleMMMessage("<green>Updated " + fileName + " v" + oldVersion + " -> v" + bundledVersion + ": "
+                + added.size() + " added, " + removed.size() + " removed. Backup: backups/" + backupName);
+        if (!removed.isEmpty()) {
+            String list = removed.stream().limit(20).collect(Collectors.joining(", "));
+            if (removed.size() > 20) list += " and " + (removed.size() - 20) + " more";
+            Common.sendConsoleMMMessage("<gray>Removed from " + fileName + ": " + list);
+        }
+    }
+
+    private YamlConfiguration load(File file) {
+        YamlConfiguration config = new YamlConfiguration();
+        try {
+            config.load(file);
+            return config;
+        } catch (IOException | InvalidConfigurationException e) {
+            return null;
+        }
+    }
+
+    private Set<String> leafKeys(YamlConfiguration config, String fileName) {
+        Set<String> protectedRoutes = ConfigMigrations.getProtected(fileName);
+        Set<String> keys = new TreeSet<>();
+        for (String key : config.getKeys(true)) {
+            if (key.equals("VERSION") || config.isConfigurationSection(key)) continue;
+            boolean isProtected =
+                    protectedRoutes.stream().anyMatch(route -> key.equals(route) || key.startsWith(route + "."));
+            if (!isProtected) keys.add(key);
+        }
+        return keys;
     }
 }

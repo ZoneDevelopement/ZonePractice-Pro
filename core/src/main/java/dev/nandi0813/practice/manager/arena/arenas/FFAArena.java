@@ -12,7 +12,6 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Getter;
@@ -196,10 +195,7 @@ public class FFAArena extends DisplayArena {
         Set<NormalLadder> assignableLadders = this.getAssignableLadders();
         this.assignedLadders.removeIf(ladder -> !assignableLadders.contains(ladder));
 
-        GUI ladderGUI = ArenaGUISetupManager.getInstance()
-                .getArenaSetupGUIs()
-                .getOrDefault(this, new HashMap<>())
-                .get(GUIType.Arena_Ladders_Single);
+        GUI ladderGUI = ArenaGUISetupManager.getGUI(this, GUIType.Arena_Ladders_Single);
         if (ladderGUI != null) {
             ladderGUI.update();
         }

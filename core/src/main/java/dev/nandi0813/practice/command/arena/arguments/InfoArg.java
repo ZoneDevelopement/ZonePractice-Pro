@@ -15,25 +15,16 @@ public final class InfoArg {
     private InfoArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.info.command-help")
-                            .replace("%label%", label));
+            Common.sendLang(player, "command.arena.arguments.info.command-help", "%label%", label);
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.arena.arguments.info.not-exists")
-                            .replace("%arena%", args[1]));
+            Common.sendLang(player, "command.arena.arguments.info.not-exists", "%arena%", args[1]);
             return;
         }
 
@@ -62,7 +53,9 @@ public final class InfoArg {
                             .replace("%corner2%", ArenaUtil.convertLocation(arena.getCorner2()))
                             .replace("%position1%", ArenaUtil.convertLocation(arena.getPosition1()))
                             .replace("%position2%", ArenaUtil.convertLocation(arena.getPosition2()))
-                            .replace("%partyFfaCenter%", ArenaUtil.convertLocation(arena.getPartyFfaCenter()))
+                            .replace("%partyFfaSpawns%", String.valueOf(arena.getFfaPositions().size()))
+                            // Older language files still use the removed center placeholder.
+                            .replace("%partyFfaCenter%", String.valueOf(arena.getFfaPositions().size()))
                             .replace(
                                     "%status%",
                                     arena.isEnabled()

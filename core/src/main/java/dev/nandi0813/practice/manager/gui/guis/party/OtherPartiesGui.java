@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.guis.party;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -63,11 +62,7 @@ public class OtherPartiesGui extends GUI {
                 }
             }
 
-            for (int i = 0; i < inventory.getSize(); i++) {
-                if (inventory.getItem(i) == null) {
-                    inventory.setItem(i, FILLER_ITEM);
-                }
-            }
+            InventoryUtil.fillEmptySlots(inventory, FILLER_ITEM);
 
             updatePlayers();
         });
@@ -91,12 +86,12 @@ public class OtherPartiesGui extends GUI {
         Party targetParty = partySlots.get(slot);
 
         if (party == targetParty) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-DUEL-OWN-PARTY"));
+            Common.sendLang(player, "PARTY.CANT-DUEL-OWN-PARTY");
             return;
         }
 
         if (!targetParty.isDuelRequests()) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.CANT-DUEL-PARTY"));
+            Common.sendLang(player, "PARTY.CANT-DUEL-PARTY");
             return;
         }
 
@@ -107,7 +102,7 @@ public class OtherPartiesGui extends GUI {
                     .getPendingRequestTarget()
                     .put(party, targetParty);
             new LadderSelectorGui(profile, MatchType.PARTY_VS_PARTY).open(player);
-        } else Common.sendMMMessage(player, LanguageManager.getString("PARTY.MATCH-REQUEST-MESSAGE.ALREADY-REQUESTED"));
+        } else Common.sendLang(player, "PARTY.MATCH-REQUEST-MESSAGE.ALREADY-REQUESTED");
     }
 
     public ItemStack getPartyItem(Party party) {

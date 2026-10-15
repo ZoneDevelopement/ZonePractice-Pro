@@ -1,4 +1,4 @@
-VERSION: 50
+VERSION: 57
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -141,7 +141,7 @@ COMMAND:
           - " <red>» <click:suggest_command:'/%label% set buildmax '><hover:show_text:'<gray>Set the maximum build height.'>/%label% set buildmax <arena>"
           - " <red>» <click:suggest_command:'/%label% set deadzone '><hover:show_text:'<gray>Set the deadzone Y level.'>/%label% set deadzone <arena>"
           - " <red>» <click:suggest_command:'/%label% set sidebuildlimit '><hover:show_text:'<gray>Set the side building limit.'>/%label% set sidebuildlimit <arena>"
-          - " <red>» <click:suggest_command:'/%label% set partyffacenter '><hover:show_text:'<gray>Set Party FFA center to your location.'>/%label% set partyffacenter <arena>"
+          - " <red>» <click:suggest_command:'/%label% set partyffaspawn '><hover:show_text:'<gray>Get the wand to add Party FFA spawn points.'>/%label% set partyffaspawn <arena>"
           - "<red><st>------------------------------------------"
       INFO:
         COMMAND-HELP: "<red>/%label% info <name>"
@@ -165,7 +165,7 @@ COMMAND:
           - ""
           - " <gray>» <gold>Player 2 Position: <white>%position1%"
           - " <gray>» <gold>Player 2 Position: <white>%position2%"
-          - " <gray>» <gold>Party FFA Center: <white>%partyFfaCenter%"
+          - " <gray>» <gold>Party FFA Spawns: <white>%partyFfaSpawns%"
           - ""
           - " <gray>» <gold>Status: %status%"
           - "<gray><st>-----------------------------------"
@@ -202,6 +202,7 @@ COMMAND:
         BUILD-MAX-ADJUSTED: "<yellow>BuildMax for arena %arena% has been adjusted from Y=%old% to Y=%new% to fit within arena bounds."
         DEAD-ZONE-REMOVED: "<red>DeadZone Y level has been removed from arena %arena% because it was no longer inside the arena cube."
         BED-REMOVED: "<red>Bed location %bed% got removed from arena %arena% <red>because it was out of the arena cube."
+        GATES-REMOVED: "<red>%count% gate(s) got removed from arena %arena% <red>because they were out of the arena cube."
       POSITION:
         COMMAND-HELP: "<red>/%label% set %label2% <arena> <1/2>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
@@ -248,6 +249,19 @@ COMMAND:
         TOO-LOW-FOR-FLOOR: "<red>The portal must be at least 1 block above the %floor_type% (Y: <yellow>%floor_y%<red>)."
         SET-PORTAL1: "<green>You set the first portal location for the arena %arena%"
         SET-PORTAL2: "<green>You set the second portal location for the arena %arena%"
+      GATE:
+        NO-GATES: "<red>Arena %arena% <red>has no gates."
+        CORNER1-SET: "<green>Gate corner 1 set at <yellow>%x% %y% %z%<green>. Right-click the opposite corner to save the gate."
+        NO-FIRST-CORNER: "<red>Left-click the first corner of the gate first, or look at a gate to remove it."
+        TOO-LARGE: "<red>A gate can be at most <yellow>%max% <red>blocks in volume."
+        EMPTY: "<red>The selected area has no blocks. Build the gate first, then mark it."
+        TOO-MANY-BLOCKS: "<red>A gate can contain at most <yellow>%max% <red>blocks. This one has <yellow>%blocks%<red>."
+        OVERLAP: "<red>Gates cannot overlap each other."
+        GATE-ADDED: "<green>Gate <yellow>#%gate% <green>saved with <yellow>%blocks% <green>blocks for arena %arena%<green>."
+        GATE-REMOVED: "<red>Removed gate <yellow>#%gate% <red>from arena %arena%<red>."
+        COVERS-SPAWN: "<red>A gate cannot contain a spawn point or the block under it. Set the spawn points first, then mark only the gate walls."
+        BLOCKS-CLEARED: "<yellow>Non-build arena: the gate blocks were removed from the map. Each match shows its own gate during the countdown."
+        BLOCKS-RESTORED: "<yellow>The gate blocks were put back into the map, so you can edit them."
       PORTAL-PROTECTION:
         COMMAND-HELP: "<red>/%label% set portalprot <arena> <number>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
@@ -264,6 +278,7 @@ COMMAND:
         NO-REGION: "<red>First you have to set the two corner of the arena."
         POS-OUTSIDE-REGION: "<red>The position must be inside the arena cube."
         SET-BUILDMAX: "<green>You set the build max for the arena <yellow>%arena%<green>. Y level: <red>%y-level%"
+        REMOVED-BUILDMAX: "<red>Build height limit removed for arena <yellow>%arena%<red>. Players can build at any height inside the arena."
       SETDEADZONE:
         COMMAND-HELP: "<red>/%label% set deadzone <arena>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
@@ -307,14 +322,13 @@ COMMAND:
         NOT-BUILD: "<red>Arena must be build to set this property."
         INVALID-NUMBER: "<red>Please give a correctly formatted number between 0 and 10"
         SET-SIDEBUILDLIMIT: "<green>You set the side build limit for the arena <yellow>%arena%<green>. Side Build Limit: <red>%sideBuildLimit%"
-      PARTYFFACENTER:
-        COMMAND-HELP: "<red>/%label% set partyffacenter <arena>"
+      PARTYFFASPAWN:
+        COMMAND-HELP: "<red>/%label% set partyffaspawn <arena>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
         ARENA-ENABLED: "<red>You can't edit an enabled arena."
         CANT-EDIT: "<red>You can't edit arenas that have copies. (%arena%)"
         NO-REGION: "<red>You must set the two corners of the arena first."
-        POS-OUTSIDE-REGION: "<red>The center must be inside the arena cube."
-        SET: "<green>You set the Party FFA center for arena <yellow>%arena%<green>."
+        WAND-GIVEN: "<green>Party FFA spawn setup for <yellow>%arena%<green>: right-click a block to add a spawn point, left-click to remove the last one. Players are spread evenly across these points."
   LADDER:
     NO-PERMISSION: "<red>You don't have permission!"
     ARGUMENTS:
@@ -771,6 +785,7 @@ COMMAND:
           - " <red> » /%label% arenas <gray>- <white>Teleport to arenas world."
           - " <red> » /%label% hologram <gray>- <white>Manage practice holograms."
           - " <red> » /%label% rename <gray>- <white>Rename the item in your hand."
+          - " <red> » /%label% preset add <gray>- <white>Save the held shield or your armor trims as a cosmetic preset."
           - " <red> » /%label% info <player> <gray>- <white>View player's info."
           - " <red> » /%label% goldenhead <amount> - Get some golden heads."
           - " <red> » /%label% reset <player> <gray>- <white>Fully reset a player." # Console
@@ -851,6 +866,23 @@ COMMAND:
       RENAME:
         COMMAND-HELP: "<red>/%label% rename <name>"
         ITEM-IN-HAND: "<red>You must hold an item in your hand."
+      PRESET:
+        COMMAND-HELP:
+          - "<red><st>------------------------------------------------"
+          - "<red>/%label% preset add <gray>- <white>Save a cosmetic preset from your items."
+          - "<gray>Shield: hold a shield with a design."
+          - "<gray>Armor trim: wear trimmed armor (or hold one trimmed piece) and hold the item to use as the icon."
+          - "<gray>The held item's name, set with /%label% rename <name>, becomes the preset name."
+          - "<red><st>------------------------------------------------"
+        NO-NAME: "<red>Rename the item in your hand first with <yellow>/%label% rename <name></yellow>, that name becomes the preset name."
+        INVALID-NAME: "<red>The item name must contain letters or numbers."
+        SHIELD-NO-DESIGN: "<red>This shield has no base color or patterns."
+        SHIELD-TOO-MANY-LAYERS: "<red>Shield presets support at most %max% pattern layers, this shield has %layers%."
+        SHIELD-EXISTS: "<red>A shield preset with the id <yellow>%id%</yellow> already exists in cosmetic-presets.yml."
+        SHIELD-SAVED: "<green>Saved the shield preset <yellow>%id%</yellow>. Players need <yellow>%permission%</yellow> to use it."
+        NO-TRIM: "<red>Wear armor with trims, or hold a trimmed armor piece."
+        TRIM-EXISTS: "<red>An armor trim preset with the id <yellow>%id%</yellow> already exists in cosmetic-presets.yml."
+        TRIM-SAVED: "<green>Saved the armor trim preset <yellow>%id%</yellow>. Players need <yellow>%permission%</yellow> to use it."
       RESET:
         COMMAND-HELP: "<red>/%label% reset <player>"
         TARGET-OFFLINE: "<red>%target% is not online."
@@ -1108,6 +1140,8 @@ LADDER:
     NO-MATCHTYPE-ASSIGNED: "<red>At least one match type must be assigned to the ladder before enabling."
     SKYWARS:
       NO-LOOT: "<red>You must set the SkyWars chest loot content before enabling the ladder."
+    PILLARS:
+      NO-ITEMS: "<red>Turn on Everything Mode or set the Pillars item pool before enabling the ladder."
     CANT-DISABLE: "<red>You can't disable a ladder that is currently used in a match. <newline>You should freeze it so the players can't start new matches with it."
   SELECTOR:
     LADDER-NOT-AVAILABLE: "<red>This ladder is not available anymore."
@@ -1256,6 +1290,16 @@ LADDER:
         - "<gray>player gets close to them, even when the player is"
         - "<gray>out of sight. The delay before they explode can be"
         - "<gray>changed in the ladder settings."
+        - "<dark_gray><st>----------------------------------"
+    PILLARS:
+      NAME: "Pillars of Fortune"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>Players start on pillars and get a"
+        - "<gray>random item every few seconds. Build"
+        - "<gray>bridges, fight, and be the last alive."
+        - "<gray>Items and timing are set in the ladder"
+        - "<gray>settings."
         - "<dark_gray><st>----------------------------------"
   KIT-EDITOR:
     LADDER-SELECTOR:
@@ -1752,11 +1796,12 @@ FFA:
       NOT-IN-FFA: "<red>You are not in a FFA."
       ALREADY-IN-KIT: "<red>You are already in this kit."
       IN-COMBAT: "<red>You can't switch your kit while in combat."
+      COOLDOWN: "<red>You can switch your kit again in <yellow>%seconds%s</yellow>."
     HELP:
       - "<gray><st>----------------------------------------"
       - "<dark_aqua><bold>FFA Commands"
       - ""
-      - " <yellow>» <white>/%label% join <gray>- <white>Join a FFA."
+      - " <yellow>» <white>/%label% join [arena] <gray>- <white>Join a FFA arena, or open the arena selector."
       - " <yellow>» <white>/%label% leave <gray>- <white>Leave a FFA."
       - " <yellow>» <white>/%label% kit <gray>- <white>Open FFA kit selector."
       - " <yellow>» <white>/%label% spectate <arena> <gray>- <white>Spectate FFA."
@@ -1786,6 +1831,8 @@ FIGHT:
   DEATH-MESSAGES:
     VOID: "<red>%player% <yellow>fell into the void."
     VOID-BY-PLAYER: "<red>%player% <yellow>was knocked into the void by <gold>%killer%<yellow>."
+    BORDER: "<red>%player% <yellow>was caught outside the border."
+    BORDER-BY-PLAYER: "<red>%player% <yellow>was caught outside the border while fighting <gold>%killer%<yellow>."
     WATER: "<red>%player% <yellow>drowned."
     LAVA: "<red>%player% <yellow>burned in lava."
     FIRE: "<red>%player% <yellow>burned to death."
@@ -1799,3 +1846,6 @@ FIGHT:
     SPLEEF-FALL: "<red>%player% <yellow>fell out of the spleef arena."
     OWN-PORTAL-JUMP: "<red>%player% <yellow>jumped into their own portal and died."
     DEFAULT: "<red>%player% <yellow>died."
+  SHRINKING-BORDER:
+    STARTING-SOON: "<yellow>The border starts shrinking in <red>%seconds% <yellow>seconds!"
+    STARTED: "<red>The border is shrinking! <yellow>Players outside it take damage."

@@ -29,7 +29,7 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (profile.isStaffMode() || profile.isSpectatorMode()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.CANT-USE-COMMAND"));
+            Common.sendLang(player, "COMMAND.PARTY.CANT-USE-COMMAND");
             return false;
         }
 

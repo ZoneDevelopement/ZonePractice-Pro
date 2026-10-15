@@ -9,7 +9,6 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -82,7 +81,7 @@ public class ArenaListener implements Listener {
         World playerWorld = player.getWorld();
 
         if (playerWorld.equals(ArenaWorldUtil.getArenasCopyWorld())) {
-            Common.sendMMMessage(player, LanguageManager.getString("ARENA.CANT-EDIT-COPIES"));
+            Common.sendLang(player, "ARENA.CANT-EDIT-COPIES");
             event.setCancelled(true);
         } else if (playerWorld.equals(ArenaWorldUtil.getArenasWorld())) {
             for (Cuboid cuboid : ArenaManager.getInstance().getArenaCuboids().keySet()) {
@@ -94,18 +93,14 @@ public class ArenaListener implements Listener {
 
                     if (mainArena.isBuild() && !mainArena.getCopies().isEmpty()) {
                         event.setCancelled(true);
-                        Common.sendMMMessage(
-                                player,
-                                LanguageManager.getString("ARENA.CANT-EDIT-ARENA-WITH-COPIES")
-                                        .replace("%arena%", mainArena.getDisplayName()));
+                        Common.sendLang(
+                                player, "ARENA.CANT-EDIT-ARENA-WITH-COPIES", "%arena%", mainArena.getDisplayName());
                     } else if (!MatchManager.getInstance()
                             .getLiveMatchesByArena(arena)
                             .isEmpty()) {
                         event.setCancelled(true);
-                        Common.sendMMMessage(
-                                player,
-                                LanguageManager.getString("ARENA.CANT-EDIT-ARENA-WITH-MATCH")
-                                        .replace("%arena%", mainArena.getDisplayName()));
+                        Common.sendLang(
+                                player, "ARENA.CANT-EDIT-ARENA-WITH-MATCH", "%arena%", mainArena.getDisplayName());
                     }
                 }
             }

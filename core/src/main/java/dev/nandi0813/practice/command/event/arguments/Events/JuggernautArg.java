@@ -17,10 +17,7 @@ public final class JuggernautArg {
     private JuggernautArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         String label2 = args[0];
         JuggernautData juggernautData =
@@ -28,23 +25,19 @@ public final class JuggernautArg {
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.JUGGERNAUT)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-LIVE");
             return;
         }
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!juggernautData.isEnabled()) EventUtil.changeStatus(juggernautData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-ENABLED");
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (juggernautData.isEnabled()) EventUtil.changeStatus(juggernautData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.EVENT-ALREADY-DISABLED");
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
@@ -55,7 +48,7 @@ public final class JuggernautArg {
 
         // Checking if the arena is enabled, if it is, it will send a message to the player and return.
         if (juggernautData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.CANT-EDIT"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.CANT-EDIT");
             return;
         }
 
@@ -65,20 +58,20 @@ public final class JuggernautArg {
                 KitData kitData = juggernautData.getJuggernautKitData();
                 kitData.setKitData(player, true);
 
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-KIT-SET"));
+                Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-KIT-SET");
             } else if (args[2].equalsIgnoreCase("players")) {
                 KitData kitData = juggernautData.getPlayerKitData();
                 kitData.setKitData(player, true);
 
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.PLAYERS-KIT-SET"));
+                Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.PLAYERS-KIT-SET");
             } else {
-                Common.sendMMMessage(
+                Common.sendLang(
                         player,
-                        LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.KIT-COMMAND-HELP")
-                                .replace("%label%", label)
-                                .replace("%label2%", label2));
+                        "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.KIT-COMMAND-HELP",
+                        "%label%",
+                        label,
+                        "%label2%",
+                        label2);
             }
         } else {
             sendHelpMSG(player, label, label2);

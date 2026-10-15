@@ -34,38 +34,31 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (args.length != 1) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.accept.command-help").replace("%label%", label));
+            Common.sendLang(player, "command.accept.command-help", "%label%", label);
             return false;
         }
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
                 && !profile.getStatus().equals(ProfileStatus.SPECTATE))) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.accept.cant-accept"));
+            Common.sendLang(player, "command.accept.cant-accept");
             return false;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
         if (target == null || targetProfile == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.accept.player-offline").replace("%target%", args[0]));
+            Common.sendLang(player, "command.accept.player-offline", "%target%", args[0]);
             return false;
         }
 
         if (target.equals(player)) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.accept.self-duel"));
+            Common.sendLang(player, "command.accept.self-duel");
             return false;
         }
 
         if (profile.isParty()) {
             if (!targetProfile.isParty()) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("command.accept.no-longer-party")
-                                .replace("%target%", target.getName()));
+                Common.sendLang(player, "command.accept.no-longer-party", "%target%", target.getName());
                 return false;
             }
 
@@ -81,16 +74,12 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                     if (targetProfile.getStatus().equals(ProfileStatus.LOBBY)
                             || targetProfile.getStatus().equals(ProfileStatus.EDITOR)) {
                         partyRequest.acceptRequest();
-                    } else
-                        Common.sendMMMessage(
-                                player,
-                                LanguageManager.getString("command.accept.party-not-available")
-                                        .replace("%target%", target.getName()));
+                    } else Common.sendLang(player, "command.accept.party-not-available", "%target%", target.getName());
 
                     return true;
                 }
             }
-            Common.sendMMMessage(player, LanguageManager.getString("command.accept.party-no-invite"));
+            Common.sendLang(player, "command.accept.party-no-invite");
         } else {
             List<DuelRequest> requests = DuelManager.getInstance().getRequests().get(player);
 
@@ -112,18 +101,12 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                         // in case the original sender disconnected and rejoined since the request was sent.
                         request.setSender(target);
                         request.acceptRequest();
-                    } else
-                        Common.sendMMMessage(
-                                player,
-                                LanguageManager.getString("command.accept.player-not-available")
-                                        .replace("%target%", target.getName()));
+                    } else Common.sendLang(player, "command.accept.player-not-available", "%target%", target.getName());
 
                     return true;
                 }
             }
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("command.accept.player-no-invite").replace("%target%", target.getName()));
+            Common.sendLang(player, "command.accept.player-no-invite", "%target%", target.getName());
         }
 
         return true;

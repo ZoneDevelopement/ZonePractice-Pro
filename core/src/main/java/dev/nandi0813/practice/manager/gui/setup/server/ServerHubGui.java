@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.gui.setup.server;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
@@ -101,7 +100,7 @@ public class ServerHubGui extends GUI {
                         serverSaveGui.open(player);
                     } else if (click.isRightClick()) {
                         if (PlayerCooldown.isActive(player, CooldownObject.SERVER_SETUP_SAVEALLDATA)) {
-                            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.WAIT-BEFORE"));
+                            Common.sendLang(player, "COMMAND.SETUP.SERVER.WAIT-BEFORE");
                             return;
                         }
 
@@ -112,7 +111,7 @@ public class ServerHubGui extends GUI {
                                                 .getAutoSaveRunnable()
                                                 .save());
 
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.SAVED-ALL-FILES"));
+                        Common.sendLang(player, "COMMAND.SETUP.SERVER.SAVED-ALL-FILES");
 
                         PlayerCooldown.addCooldown(player, CooldownObject.SERVER_SETUP_SAVEALLDATA, 15);
                     }

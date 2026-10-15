@@ -15,7 +15,7 @@ public final class HelpArg {
         } else if (player.hasPermission("zpp.staff")) {
             for (String line : LanguageManager.getList("COMMAND.PRACTICE.ARGUMENTS.HELP.STAFF"))
                 Common.sendMMMessage(player, line.replace("%label%", label));
-        } else Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
+        } else Common.sendLang(player, "COMMAND.PRACTICE.NO-PERMISSION");
     }
 
     public static void run(String label) {

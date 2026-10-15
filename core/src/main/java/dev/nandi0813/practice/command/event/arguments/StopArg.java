@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.event.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
@@ -16,19 +15,19 @@ public final class StopArg {
 
     public static void run(Player player, String label, String[] args) {
         if (!player.hasPermission("zpp.event.stop.collecting") && !player.hasPermission("zpp.event.stop.live")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION");
             return;
         }
 
         int eventSize = EventManager.getInstance().getEvents().size();
         if (eventSize == 0) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-EVENT"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-EVENT");
             return;
         }
 
         if (args.length == 1) {
             if (eventSize > 1) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.MORE-EVENTS"));
+                Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.MORE-EVENTS");
                 return;
             }
 
@@ -37,24 +36,19 @@ public final class StopArg {
 
             // Check permissions based on event status
             if (event.getStatus().equals(EventStatus.COLLECTING)) {
-                if (!player.hasPermission("zpp.event.stop.collecting")) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION"));
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.collecting", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             } else {
-                if (!player.hasPermission("zpp.event.stop.live")) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION"));
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.live", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             }
 
             event.forceEnd(player);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.END-SUCCESS")
-                            .replace("%event%", event.getType().getName()));
+                    "COMMAND.EVENT.ARGUMENTS.STOP.END-SUCCESS",
+                    "%event%",
+                    event.getType().getName());
         } else if (args.length == 2) {
             Event event = null;
             for (Event e : EventManager.getInstance().getEvents()) {
@@ -66,33 +60,25 @@ public final class StopArg {
             }
 
             if (event == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-LIVE-EVENT")
-                                .replace("%event%", args[1]));
+                Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.STOP.NO-LIVE-EVENT", "%event%", args[1]);
                 return;
             }
 
             // Check permissions based on event status
             if (event.getStatus().equals(EventStatus.COLLECTING)) {
-                if (!player.hasPermission("zpp.event.stop.collecting")) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION"));
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.collecting", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             } else {
-                if (!player.hasPermission("zpp.event.stop.live")) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION"));
-                    return;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.event.stop.live", "COMMAND.EVENT.ARGUMENTS.STOP.NO-PERMISSION")) return;
             }
 
             event.forceEnd(player);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.STOP.END-SUCCESS")
-                            .replace("%event%", event.getType().getName()));
+                    "COMMAND.EVENT.ARGUMENTS.STOP.END-SUCCESS",
+                    "%event%",
+                    event.getType().getName());
         } else HelpArg.run(player, label);
     }
 

@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.customladder;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -116,10 +115,11 @@ public class PlayerCustomKitSelector extends GUI {
 
                     this.profile.getCustomLadders().set(index, newLadder);
                     newLadder.getMainGUI().open(player);
-                    Common.sendMMMessage(
+                    Common.sendLang(
                             player,
-                            LanguageManager.getString("CUSTOM-PLAYER-KIT.COPYKIT.COPY-SUCCESS")
-                                    .replace("%name%", copyCustomLadder.getDisplayName()));
+                            "CUSTOM-PLAYER-KIT.COPYKIT.COPY-SUCCESS",
+                            "%name%",
+                            copyCustomLadder.getDisplayName());
                 }
             } else {
                 customLadder.getMainGUI().open(player);
@@ -133,8 +133,7 @@ public class PlayerCustomKitSelector extends GUI {
                         this.update();
                     }
                 } else {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("CUSTOM-PLAYER-KIT.ONLY-SELECT-ENABLED-CUSTOMS"));
+                    Common.sendLang(player, "CUSTOM-PLAYER-KIT.ONLY-SELECT-ENABLED-CUSTOMS");
                 }
             }
         }

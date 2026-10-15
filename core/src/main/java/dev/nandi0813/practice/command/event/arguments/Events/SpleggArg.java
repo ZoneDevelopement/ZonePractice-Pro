@@ -16,31 +16,24 @@ public final class SpleggArg {
     private SpleggArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         SpleggData spleggData =
                 (SpleggData) EventManager.getInstance().getEventData().get(EventType.SPLEGG);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.SPLEGG)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-LIVE");
             return;
         }
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!spleggData.isEnabled()) EventUtil.changeStatus(spleggData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-ENABLED");
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (spleggData.isEnabled()) EventUtil.changeStatus(spleggData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SPLEGG.EVENT-ALREADY-DISABLED");
         } else sendHelpMSG(player, label);
     }
 

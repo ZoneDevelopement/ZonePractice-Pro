@@ -17,32 +17,25 @@ public final class LMSArg {
     private LMSArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         LMSData lmsData = (LMSData) EventManager.getInstance().getEventData().get(EventType.LMS);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.LMS)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.LMS.EVENT-LIVE");
             return;
         }
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!lmsData.isEnabled()) EventUtil.changeStatus(lmsData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-ENABLED");
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (lmsData.isEnabled()) EventUtil.changeStatus(lmsData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.LMS.EVENT-ALREADY-DISABLED");
 
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
@@ -53,7 +46,7 @@ public final class LMSArg {
 
         // Checking if the arena is enabled, if it is, it will send a message to the player and return.
         if (lmsData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.CANT-EDIT"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.LMS.CANT-EDIT");
             return;
         }
 
@@ -62,7 +55,7 @@ public final class LMSArg {
             KitData kitData = lmsData.getKitData();
             kitData.setKitData(player, true);
 
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.LMS.KIT-SET"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.LMS.KIT-SET");
         } else {
             sendHelpMSG(player, label);
         }

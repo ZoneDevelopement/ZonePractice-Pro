@@ -37,25 +37,25 @@ public enum MysqlManager {
     private static ExecutorService executor;
 
     private static final String GLOBAL_STATS_UPSERT = "INSERT INTO global_stats("
-            + "username, uuid, firstJoin, lastJoin, unrankedWins, unrankedLosses, rankedWins, rankedLosses, globalElo, globalRank, experience, winStreak, bestWinStreak, loseStreak, bestLoseStreak"
-            + ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            + "username, uuid, firstJoin, lastJoin, unrankedWins, unrankedLosses, rankedWins, rankedLosses, globalElo, globalRank, experience, winStreak, bestWinStreak, loseStreak, bestLoseStreak, bestKillStreak"
+            + ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
             + "ON DUPLICATE KEY UPDATE "
             + "username=VALUES(username), firstJoin=VALUES(firstJoin), lastJoin=VALUES(lastJoin), "
             + "unrankedWins=VALUES(unrankedWins), unrankedLosses=VALUES(unrankedLosses), rankedWins=VALUES(rankedWins), rankedLosses=VALUES(rankedLosses), "
             + "globalElo=VALUES(globalElo), globalRank=VALUES(globalRank), experience=VALUES(experience), "
-            + "winStreak=VALUES(winStreak), bestWinStreak=VALUES(bestWinStreak), loseStreak=VALUES(loseStreak), bestLoseStreak=VALUES(bestLoseStreak);";
+            + "winStreak=VALUES(winStreak), bestWinStreak=VALUES(bestWinStreak), loseStreak=VALUES(loseStreak), bestLoseStreak=VALUES(bestLoseStreak), bestKillStreak=VALUES(bestKillStreak);";
 
     private static final String LADDER_STATS_UPSERT = "INSERT INTO ladder_stats("
             + "username, uuid, ladder, unrankedWins, unrankedLosses, unrankedWinStreak, unrankedBestWinStreak, unrankedLoseStreak, unrankedBestLoseStreak, "
-            + "rankedWins, rankedLosses, rankedWinStreak, rankedBestWinStreak, rankedLoseStreak, rankedBestLoseStreak, elo, `rank`, kills, deaths"
-            + ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            + "rankedWins, rankedLosses, rankedWinStreak, rankedBestWinStreak, rankedLoseStreak, rankedBestLoseStreak, elo, `rank`, kills, deaths, bestKillStreak"
+            + ") VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
             + "ON DUPLICATE KEY UPDATE "
             + "username=VALUES(username), unrankedWins=VALUES(unrankedWins), unrankedLosses=VALUES(unrankedLosses), "
             + "unrankedWinStreak=VALUES(unrankedWinStreak), unrankedBestWinStreak=VALUES(unrankedBestWinStreak), "
             + "unrankedLoseStreak=VALUES(unrankedLoseStreak), unrankedBestLoseStreak=VALUES(unrankedBestLoseStreak), "
             + "rankedWins=VALUES(rankedWins), rankedLosses=VALUES(rankedLosses), rankedWinStreak=VALUES(rankedWinStreak), "
             + "rankedBestWinStreak=VALUES(rankedBestWinStreak), rankedLoseStreak=VALUES(rankedLoseStreak), "
-            + "rankedBestLoseStreak=VALUES(rankedBestLoseStreak), elo=VALUES(elo), `rank`=VALUES(`rank`), kills=VALUES(kills), deaths=VALUES(deaths);";
+            + "rankedBestLoseStreak=VALUES(rankedBestLoseStreak), elo=VALUES(elo), `rank`=VALUES(`rank`), kills=VALUES(kills), deaths=VALUES(deaths), bestKillStreak=VALUES(bestKillStreak);";
     private static final int RETRYABLE_WRITE_MAX_ATTEMPTS = 3;
     private static final long RETRYABLE_WRITE_BASE_DELAY_MS = 40L;
     private static final Object[] PROFILE_WRITE_LOCKS = createLockStripes(64);
@@ -402,6 +402,7 @@ public enum MysqlManager {
             stmt.setInt(13, profile.getStats().getBestWinStreak());
             stmt.setInt(14, profile.getStats().getLoseStreak());
             stmt.setInt(15, profile.getStats().getBestLoseStreak());
+            stmt.setInt(16, profile.getStats().getBestKillStreak());
             stmt.executeUpdate();
         }
     }
@@ -443,6 +444,7 @@ public enum MysqlManager {
                 stmt.setNull(17, Types.VARCHAR);
                 stmt.setInt(18, ladderStats.getKills());
                 stmt.setInt(19, ladderStats.getDeaths());
+                stmt.setInt(20, ladderStats.getBestKillStreak());
                 stmt.addBatch();
             }
 
@@ -522,6 +524,7 @@ public enum MysqlManager {
             stmt.setString(1, profile.getUuid().toString());
 
             try (ResultSet resultSet = stmt.executeQuery()) {
+                Set<String> columns = readResultSetColumns(resultSet);
                 if (!resultSet.next()) {
                     return;
                 }
@@ -534,6 +537,7 @@ public enum MysqlManager {
                 profile.getStats().setBestWinStreak(resultSet.getInt("bestWinStreak"));
                 profile.getStats().setLoseStreak(resultSet.getInt("loseStreak"));
                 profile.getStats().setBestLoseStreak(resultSet.getInt("bestLoseStreak"));
+                profile.getStats().setBestKillStreak(getIntColumnOrDefault(resultSet, columns, "bestKillStreak", 0));
             }
         }
     }
@@ -572,6 +576,7 @@ public enum MysqlManager {
                     ladderStats.setElo(resultSet.getInt("elo"));
                     ladderStats.setKills(resultSet.getInt("kills"));
                     ladderStats.setDeaths(resultSet.getInt("deaths"));
+                    ladderStats.setBestKillStreak(getIntColumnOrDefault(resultSet, columns, "bestKillStreak", 0));
                 }
             }
         }

@@ -62,11 +62,7 @@ public class DivisionGui extends GUI {
             inventory.addItem(getDivisionItem(division));
         }
 
-        for (int i = 0; i < inventory.getSize(); i++) {
-            if (inventory.getItem(i) == null) {
-                inventory.setItem(i, FILLER_ITEM2);
-            }
-        }
+        InventoryUtil.fillEmptySlots(inventory, FILLER_ITEM2);
 
         this.updatePlayers();
     }

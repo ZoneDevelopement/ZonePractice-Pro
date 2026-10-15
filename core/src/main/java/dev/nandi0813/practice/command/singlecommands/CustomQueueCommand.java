@@ -33,17 +33,15 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!player.hasPermission("zpp.playerkit.queue.use")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.NO-PERMISSION"));
-            return true;
-        }
+        if (!Common.checkPermission(
+                player, "zpp.playerkit.queue.use", "COMMAND.QUEUES.CUSTOM.NO-PERMISSION")) return true;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null
                 || profile.getStatus() != ProfileStatus.LOBBY
                 || profile.isStaffMode()
                 || profile.isParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(player, "CANT-USE-COMMAND");
             return true;
         }
 
@@ -58,12 +56,12 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
         switch (subcommand) {
             case "join", "search" -> {
                 if (queueManager.getJoinSearch(player) != null) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.ALREADY-SEARCHING"));
+                    Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.ALREADY-SEARCHING");
                     return true;
                 }
 
                 if (queueManager.getHostedQueue(player) != null) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.ALREADY-HOSTING"));
+                    Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.ALREADY-HOSTING");
                     return true;
                 }
 
@@ -71,28 +69,23 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             case "host" -> {
-                if (!player.hasPermission("zpp.playerkit.queue.host")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("QUEUES.CUSTOM.NO-PERMISSION"));
-                    return true;
-                }
+                if (!Common.checkPermission(
+                        player, "zpp.playerkit.queue.host", "QUEUES.CUSTOM.NO-PERMISSION")) return true;
 
                 if (args.length < 2) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.HOST-USAGE"));
+                    Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.HOST-USAGE");
                     return true;
                 }
 
                 if (queueManager.getHostedQueue(player) != null) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.ALREADY-HOSTING"));
+                    Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.ALREADY-HOSTING");
                     return true;
                 }
 
                 String kitName = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
                 CustomLadder customLadder = findHostableKit(profile, kitName);
                 if (customLadder == null) {
-                    Common.sendMMMessage(
-                            player,
-                            LanguageManager.getString("COMMAND.QUEUES.CUSTOM.KIT-NOT-FOUND")
-                                    .replace("%kit%", kitName));
+                    Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.KIT-NOT-FOUND", "%kit%", kitName);
                     return true;
                 }
 
@@ -103,13 +96,12 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
                 boolean cancelledSearch = queueManager.cancelJoinSearch(player, true, true);
                 boolean cancelledHost = queueManager.cancelHostedQueue(player, true, true);
                 if (!cancelledSearch && !cancelledHost) {
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.NOT-IN-CUSTOM-QUEUE"));
+                    Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.NOT-IN-CUSTOM-QUEUE");
                 }
                 return true;
             }
             default -> {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.CUSTOM.HELP"));
+                Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.HELP");
                 return true;
             }
         }

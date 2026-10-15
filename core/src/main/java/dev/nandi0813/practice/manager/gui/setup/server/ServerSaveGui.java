@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.gui.setup.server;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.gui.GUI;
@@ -102,35 +101,35 @@ public class ServerSaveGui extends GUI {
                             .runTaskAsynchronously(
                                     ZonePractice.getInstance(),
                                     () -> ArenaManager.getInstance().saveArenas());
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
                     break;
                 case 4:
                     Bukkit.getScheduler()
                             .runTaskAsynchronously(
                                     ZonePractice.getInstance(),
                                     () -> LadderManager.getInstance().saveLadders());
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
                     break;
                 case 5:
                     Bukkit.getScheduler()
                             .runTaskAsynchronously(
                                     ZonePractice.getInstance(),
                                     () -> EventManager.getInstance().saveEventData());
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
                     break;
                 case 6:
                     Bukkit.getScheduler()
                             .runTaskAsynchronously(
                                     ZonePractice.getInstance(),
                                     () -> ProfileManager.getInstance().saveProfiles());
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
                     break;
                 case 7:
                     Bukkit.getScheduler()
                             .runTaskAsynchronously(
                                     ZonePractice.getInstance(),
                                     () -> HologramManager.getInstance().saveHolograms());
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
                     break;
                 case 8:
                     if (MysqlManager.isConnected(false)) {
@@ -140,10 +139,8 @@ public class ServerSaveGui extends GUI {
                                         () -> ServerManager.getInstance()
                                                 .getMysqlSaveRunnable()
                                                 .save());
-                        Common.sendMMMessage(
-                                player, LanguageManager.getString("COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY"));
-                    } else
-                        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.MYSQL-DISABLED"));
+                        Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
+                    } else Common.sendLang(player, "COMMAND.SETUP.SERVER.MYSQL-DISABLED");
                     break;
             }
         }

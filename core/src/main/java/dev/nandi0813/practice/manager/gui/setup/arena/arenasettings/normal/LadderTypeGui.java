@@ -3,7 +3,6 @@ package dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -119,17 +118,9 @@ public class LadderTypeGui extends GUI {
         if (item == null) return;
 
         if (slot == 18) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(arena)
-                    .get(GUIType.Arena_Main)
-                    .open(player);
+            ArenaGUISetupManager.open(arena, GUIType.Arena_Main, player);
         } else if (slot == 26) {
-            ArenaGUISetupManager.getInstance()
-                    .getArenaSetupGUIs()
-                    .get(arena)
-                    .get(GUIType.Arena_Ladders_Single)
-                    .open(player);
+            ArenaGUISetupManager.open(arena, GUIType.Arena_Ladders_Single, player);
         } else if (ladderTypeSlots.containsKey(slot)) {
             LadderType ladderType = ladderTypeSlots.get(slot);
             if (arena.getAssignedLadderTypes().contains(ladderType)) {
@@ -139,15 +130,9 @@ public class LadderTypeGui extends GUI {
                             .removeIf(ladder -> ladder.getType().equals(ladderType));
 
                     this.update();
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Ladders_Single)
-                            .update();
+                    ArenaGUISetupManager.update(arena, GUIType.Arena_Ladders_Single);
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-                } else
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER-TYPE"));
+                } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER-TYPE");
             } else {
                 if (arena.isBuild() == ladderType.isBuild()) {
                     if (arena.isEnabled()) {
@@ -173,15 +158,9 @@ public class LadderTypeGui extends GUI {
                     }
 
                     this.update();
-                    ArenaGUISetupManager.getInstance()
-                            .getArenaSetupGUIs()
-                            .get(arena)
-                            .get(GUIType.Arena_Ladders_Single)
-                            .update();
+                    ArenaGUISetupManager.update(arena, GUIType.Arena_Ladders_Single);
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-                } else
-                    Common.sendMMMessage(
-                            player, LanguageManager.getString("COMMAND.SETUP.ARENA.CANT-ASSIGN-BUILD-DIFF"));
+                } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-ASSIGN-BUILD-DIFF");
             }
         } else if (slot == customKitSlot) {
             if (arena.isAllowCustomKitOnMap()) {

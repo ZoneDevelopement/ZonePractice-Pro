@@ -10,6 +10,7 @@ public abstract class SettingItem {
 
     protected final SettingsGui settingsGui;
 
+    @Getter
     protected final SettingType settingType;
 
     @Getter
@@ -23,6 +24,11 @@ public abstract class SettingItem {
         this.settingsGui = settingsGui;
         this.settingType = settingType;
         this.ladder = ladder;
+    }
+
+    /** Items that only open another menu can be clicked on enabled ladders; that menu blocks edits itself. */
+    public boolean isViewableWhileEnabled() {
+        return false;
     }
 
     public abstract void updateItemStack();

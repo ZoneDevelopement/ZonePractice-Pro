@@ -2,7 +2,12 @@ package dev.nandi0813.practice.manager.arena.arenas;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.gate.Gate;
+import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.Cuboid;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 
 @Getter
@@ -25,6 +30,25 @@ public class ArenaCopy extends NormalArena {
     @Override
     public String getDisplayName() {
         return mainArena.getDisplayName();
+    }
+
+    @Override
+    public List<Gate> getGates() {
+        Cuboid mainCuboid = mainArena.getCuboid();
+        if (cuboid == null || mainCuboid == null || mainArena.getGates().isEmpty()) return List.of();
+
+        int dx = cuboid.getLowerX() - mainCuboid.getLowerX();
+        int dy = cuboid.getLowerY() - mainCuboid.getLowerY();
+        int dz = cuboid.getLowerZ() - mainCuboid.getLowerZ();
+
+        List<Gate> gates = new ArrayList<>(mainArena.getGates().size());
+        for (Gate gate : mainArena.getGates()) gates.add(gate.translate(cuboid.getWorld(), dx, dy, dz));
+        return gates;
+    }
+
+    @Override
+    public GateAnimation getGateAnimation() {
+        return mainArena.getGateAnimation();
     }
 
     private static int getCopyNumber(final String name) {

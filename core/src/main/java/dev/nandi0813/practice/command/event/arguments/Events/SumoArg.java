@@ -17,31 +17,24 @@ public final class SumoArg {
     private SumoArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.EVENT.NO-PERMISSION")) return;
 
         SumoData sumoData = (SumoData) EventManager.getInstance().getEventData().get(EventType.SUMO);
 
         // Checking if the event is live, if it is, it will send a message to the player and return.
         if (EventManager.getInstance().isEventLive(EventType.SUMO)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SUMO.EVENT-LIVE"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SUMO.EVENT-LIVE");
             return;
         }
 
         // Checking if the player is trying to enable or disable the arena.
         if (args.length == 2 && args[1].equalsIgnoreCase("enable")) {
             if (!sumoData.isEnabled()) EventUtil.changeStatus(sumoData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SUMO.EVENT-ALREADY-ENABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SUMO.EVENT-ALREADY-ENABLED");
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("disable")) {
             if (sumoData.isEnabled()) EventUtil.changeStatus(sumoData, player);
-            else
-                Common.sendMMMessage(
-                        player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SUMO.EVENT-ALREADY-DISABLED"));
+            else Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SUMO.EVENT-ALREADY-DISABLED");
             return;
         } else if (args.length == 2 && args[1].equalsIgnoreCase("help")) {
             sendHelpMSG(player, label);
@@ -51,7 +44,7 @@ public final class SumoArg {
 
         // Checking if the arena is enabled, if it is, it will send a message to the player and return.
         if (sumoData.isEnabled()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SUMO.CANT-EDIT"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SUMO.CANT-EDIT");
             return;
         }
 
@@ -60,7 +53,7 @@ public final class SumoArg {
             KitData kitData = sumoData.getKitData();
             kitData.setKitData(player, true);
 
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.SUMO.KIT-SET"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.SUMO.KIT-SET");
         } else {
             sendHelpMSG(player, label);
         }

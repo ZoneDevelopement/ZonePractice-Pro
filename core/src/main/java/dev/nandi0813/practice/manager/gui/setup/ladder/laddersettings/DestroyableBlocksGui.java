@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
@@ -101,11 +100,7 @@ public class DestroyableBlocksGui extends GUI {
         ClickType click = e.getClick();
 
         if (slot == BACK_SLOT) {
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Main)
-                    .open(player);
+            LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
             e.setCancelled(true);
             return;
         }
@@ -116,7 +111,7 @@ public class DestroyableBlocksGui extends GUI {
             if (click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT) {
                 if (ladder.isEnabled()) {
                     e.setCancelled(true);
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+                    Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
                     return;
                 }
                 checkItem(e);
@@ -127,7 +122,7 @@ public class DestroyableBlocksGui extends GUI {
 
         if (ladder.isEnabled()) {
             e.setCancelled(true);
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED"));
+            Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
             return;
         }
 
@@ -176,7 +171,7 @@ public class DestroyableBlocksGui extends GUI {
 
         if (item != null && !item.getType().equals(Material.AIR)) {
             if (!item.getType().isBlock()) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.LADDER.ONLY-PUT-BLOCKS"));
+                Common.sendLang(player, "COMMAND.SETUP.LADDER.ONLY-PUT-BLOCKS");
                 e.setCancelled(true);
             } else {
                 Bukkit.getScheduler()

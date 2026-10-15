@@ -77,10 +77,7 @@ public class OITC extends FFAEvent {
             this.checkIfEnd();
         } else {
             this.teleport(player);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.LIFE-LEFT")
-                            .replace("%life%", String.valueOf(newLife)));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.OITC.LIFE-LEFT", "%life%", String.valueOf(newLife));
         }
 
         playerLives.replace(player, newLife);
@@ -91,10 +88,7 @@ public class OITC extends FFAEvent {
             playerPoints.replace(player, playerPoints.get(player) + point);
         }
 
-        Common.sendMMMessage(
-                player,
-                LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.POINTS-RECEIVED")
-                        .replace("%point%", String.valueOf(point)));
+        Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.OITC.POINTS-RECEIVED", "%point%", String.valueOf(point));
     }
 
     @Override

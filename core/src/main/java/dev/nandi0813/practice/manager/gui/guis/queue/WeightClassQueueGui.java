@@ -1,0 +1,179 @@
+package dev.nandi0813.practice.manager.gui.guis.queue;
+
+import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
+import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIManager;
+import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.gui.guis.queue.CustomKit.ChooseQueueTypeGui;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
+import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.util.ItemCreateUtil;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
+
+public class WeightClassQueueGui extends QueueSelectorGui {
+
+    private static final int DEFAULT_SWITCH_SLOT = 49;
+
+    public WeightClassQueueGui(boolean ranked) {
+        super(ranked ? GUIType.Queue_Ranked : GUIType.Queue_Unranked);
+    }
+
+    // Read from the GUI type: QueueSelectorGui calls the hooks below from its constructor,
+    // before any field of this class is assigned.
+    private boolean isRankedMode() {
+        return type == GUIType.Queue_Ranked;
+    }
+
+    private String mode() {
+        return isRankedMode() ? "RANKED" : "UNRANKED";
+    }
+
+    @Override
+    protected long getUpdateCooldownMinutes() {
+        return ConfigManager.getInt("QUEUE." + mode() + ".GUI-UPDATE-MINUTE");
+    }
+
+    @Override
+    protected String getQueueConfigPath() {
+        return "QUEUE." + mode();
+    }
+
+    @Override
+    protected String getGuiConfigPath() {
+        return "GUIS." + mode() + "-GUI";
+    }
+
+    @Override
+    protected WeightClass getWeightClass() {
+        return isRankedMode() ? WeightClass.RANKED : WeightClass.UNRANKED;
+    }
+
+    @Override
+    protected boolean isRanked() {
+        return isRankedMode();
+    }
+
+    @Override
+    protected boolean isValidLadder(NormalLadder ladder) {
+        return isRankedMode() ? ladder.isRanked() : ladder.isUnranked();
+    }
+
+    @Override
+    protected void onLadderClick(Player player, NormalLadder ladder) {
+        boolean keepOpen = QueueManager.getInstance().isMultiQueueAllowed(player);
+        if (isRankedMode()) {
+            QueueManager.getInstance().createRankedQueue(player, ladder, keepOpen);
+        } else {
+            QueueManager.getInstance().createUnrankedQueue(player, ladder, keepOpen);
+        }
+    }
+
+    @Override
+    protected void decoratePage(int pageId, Inventory inventory) {
+        int slot = inventory.getSize() - 1;
+        placeSwitchItem(inventory);
+
+        if (!isCustomKitEntryEnabled()) {
+            ItemStack filler =
+                    GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.FILLER-ITEM").get();
+            if (filler != null) {
+                inventory.setItem(slot, filler);
+            }
+            return;
+        }
+
+        ItemStack customQueueItem =
+                GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.CUSTOM-KIT-QUEUE").get();
+        if (customQueueItem == null) {
+            customQueueItem = ItemCreateUtil.createItem("<gold>Custom Kit Queue", Material.BOOK);
+        }
+
+        inventory.setItem(slot, customQueueItem);
+    }
+
+    @Override
+    protected boolean handleCustomTopInventoryClick(
+            Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
+        int switchSlot = getSwitchModeSlot();
+        if (isQueueGuiSwitchEnabled()
+                && switchSlot >= 0
+                && switchSlot < inventoryView.getTopInventory().getSize()
+                && rawSlot == switchSlot) {
+            GUIType switchType = isRankedMode() ? GUIType.Queue_Unranked : GUIType.Queue_Ranked;
+            GUI switchGui = GUIManager.getInstance().searchGUI(switchType);
+            if (switchGui != null) {
+                int currentPage = this.getInGuiPlayers().getOrDefault(player, 1);
+                switchGui.open(player, currentPage);
+            }
+            return true;
+        }
+
+        int customQueueSlot = inventoryView.getTopInventory().getSize() - 1;
+        if (rawSlot != customQueueSlot) {
+            return false;
+        }
+
+        if (!isCustomKitEntryEnabled()) {
+            return true;
+        }
+
+        GUIType queueType = isRankedMode() ? GUIType.Queue_Ranked : GUIType.Queue_Unranked;
+        GUI gui = GUIManager.getInstance().searchGUI(GUIType.Queue_CustomKitChooseType);
+        if (gui instanceof ChooseQueueTypeGui chooseQueueTypeGui) {
+            chooseQueueTypeGui.openFor(player, queueType);
+        } else if (gui != null) {
+            gui.open(player);
+        }
+        return true;
+    }
+
+    private boolean isCustomKitEntryEnabled() {
+        if (isRankedMode() && !ConfigManager.getBoolean("QUEUE.RANKED.CUSTOM-KIT.ENTRY-ENABLED")) {
+            return false;
+        }
+
+        return CustomKitQueueManager.getInstance().isCustomKitQueueEnabled();
+    }
+
+    private void placeSwitchItem(Inventory inventory) {
+        if (!isQueueGuiSwitchEnabled()) {
+            return;
+        }
+
+        int switchSlot = getSwitchModeSlot();
+        if (switchSlot < 0 || switchSlot >= inventory.getSize()) {
+            return;
+        }
+
+        ItemStack switchItem = GUIFile.getGuiItem(
+                        "GUIS." + mode() + "-GUI.ICONS.SWITCH-TO-" + (isRankedMode() ? "UNRANKED" : "RANKED"))
+                .get();
+        if (switchItem == null) {
+            switchItem = isRankedMode()
+                    ? ItemCreateUtil.createItem("<green>Switch to Unranked", Material.WOODEN_SWORD)
+                    : ItemCreateUtil.createItem("<red>Switch to Ranked", Material.IRON_SWORD);
+        }
+
+        inventory.setItem(switchSlot, switchItem);
+    }
+
+    private int getSwitchModeSlot() {
+        return ConfigManager.getInt("QUEUE." + mode() + ".SELECTOR-GUI.SWITCH-MODE-SLOT", DEFAULT_SWITCH_SLOT);
+    }
+
+    private boolean isQueueGuiSwitchEnabled() {
+        String path = "QUEUE.COMBINED.SWITCH-ENABLED";
+        if (!ConfigManager.getConfig().isBoolean(path)) {
+            return true;
+        }
+
+        return ConfigManager.getBoolean(path);
+    }
+}

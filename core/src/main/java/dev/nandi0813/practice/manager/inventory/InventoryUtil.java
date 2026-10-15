@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.manager.inventory;
 
+import dev.nandi0813.api.Enum.NameLocation;
 import dev.nandi0813.api.Utilities.PlayerNametag;
+import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
@@ -34,9 +36,12 @@ public enum InventoryUtil {
         Component suffix = nametag.getSuffix();
 
         // Tab-list
-        Component listName = prefix.append(name).append(suffix);
+        NameDecorationRegistryImpl decorations = NameDecorationRegistryImpl.getInstance();
+        Component tabPrefix = Component.textOfChildren(decorations.getPrefix(player, NameLocation.TAB), prefix);
+        Component tabSuffix = Component.textOfChildren(suffix, decorations.getSuffix(player, NameLocation.TAB));
+        Component listName = tabPrefix.append(name).append(tabSuffix);
         TabIntegration tabIntegration = TeamPacketBlocker.getInstance().getTabIntegration();
-        if (tabIntegration == null || !tabIntegration.setTabListName(player, prefix, name, suffix)) {
+        if (tabIntegration == null || !tabIntegration.setTabListName(player, tabPrefix, name, tabSuffix)) {
             PlayerUtil.setPlayerListName(player, listName);
         }
 

@@ -35,7 +35,7 @@ public class PracticeSidebar {
 
             SidebarComponent title = SidebarComponent.staticLine(sidebarAdapter.getTitle(player));
 
-            for (Component component : sidebarAdapter.getLines(player)) {
+            for (Component component : SidebarCenterUtil.center(sidebarAdapter.getLines(player))) {
                 lines.addStaticLine(component);
             }
 

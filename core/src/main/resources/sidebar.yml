@@ -2,6 +2,9 @@ VERSION: 7
 
 TITLE: "<gold><b>PRACTICE"
 
+# Start a line with <center> to center it on the sidebar, e.g. "<center><gold>%player%".
+# Centering is computed after placeholders are filled in, relative to the widest line.
+
 # Controls how player names are displayed in the sidebar.
 # Options:
 #   NAME_ONLY            - Just the player name (no prefix, no suffix)
@@ -963,7 +966,7 @@ SPECTATE:
       - "<white>Duration: <gold>%duration%"
       - "<gray><st>---------------------"
 
-ADMIN-EXTENSION: # Permission: zonepractice.admin.scoreboard
+ADMIN-EXTENSION: # Permission: zpp.admin.scoreboard
   - "<white>TPS: <gold>%tps%"
   - "<white>Arenas: <gold>%arenas%<gray>/<yellow>%enabledArenas%"
   - "<gray><st>---------------------"

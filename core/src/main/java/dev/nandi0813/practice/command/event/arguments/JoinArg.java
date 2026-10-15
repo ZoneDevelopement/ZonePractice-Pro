@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.event.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
@@ -16,26 +15,20 @@ public final class JoinArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length != 1) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JOIN.COMMAND-HELP", "%label%", label);
             return;
         }
 
-        if (!player.hasPermission("zpp.event.join")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.event.join", "COMMAND.EVENT.ARGUMENTS.JOIN.NO-PERMISSION")) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (!profile.getStatus().equals(ProfileStatus.LOBBY) || profile.isParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.CANT-JOIN"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JOIN.CANT-JOIN");
             return;
         }
 
         if (EventManager.getInstance().getEventByPlayer(player) != null) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.ALREADY-IN-EVENT"));
+            Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JOIN.ALREADY-IN-EVENT");
             return;
         }
 
@@ -45,6 +38,6 @@ public final class JoinArg {
                 return;
             }
         }
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JOIN.NO-EVENT"));
+        Common.sendLang(player, "COMMAND.EVENT.ARGUMENTS.JOIN.NO-EVENT");
     }
 }

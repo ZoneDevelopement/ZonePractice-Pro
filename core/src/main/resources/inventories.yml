@@ -1,4 +1,4 @@
-VERSION: 5
+VERSION: 6
 
 #
 # Spawn inventories
@@ -86,8 +86,11 @@ LOBBY-BASIC:
         MATERIAL: PINK_DYE
     REMATCH:
       SLOT: 4
+      # true = the rematch item becomes the opponent's player head (MATERIAL is then ignored).
+      # NAME and LORE support %opponent% (opponent's name) and %opponent_head% (their head shown inside the text).
+      OPPONENT-HEAD: false
       ITEM:
-        NAME: "<gold>Rematch <gray>(Right-Click)"
+        NAME: "<gold>Rematch <yellow>%opponent% <gray>(Right-Click)"
         MATERIAL: BLAZE_POWDER
     STATISTICS:
       SLOT: -1

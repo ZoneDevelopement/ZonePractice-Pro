@@ -132,6 +132,13 @@ public enum ArenaSetupUtil {
                     .get();
     }
 
+    public static ItemStack getGatesItem(Arena arena) {
+        return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GATES")
+                .replace("%gates%", String.valueOf(arena.getGates().size()))
+                .replace("%animation%", arena.getGateAnimation().name())
+                .get();
+    }
+
     public static ItemStack getCopyGuiNavMainItem(Arena arena, int copies) {
         return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.NAV-MAIN")
                 .replace("%arenaDisplayName%", arena.getDisplayName())

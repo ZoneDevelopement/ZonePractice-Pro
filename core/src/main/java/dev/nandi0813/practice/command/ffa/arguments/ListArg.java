@@ -31,7 +31,7 @@ public final class ListArg {
                         Common.sendMMMessage(player, ffa);
                     }
                 } else {
-                    Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.LIST.EMPTY"));
+                    Common.sendLang(player, "FFA.COMMAND.LIST.EMPTY");
                 }
             } else {
                 Common.sendMMMessage(player, line);

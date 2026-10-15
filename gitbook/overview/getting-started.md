@@ -6,9 +6,9 @@ This page is a beginner-safe checklist. Follow it in order, and do not skip step
 
 You need:
 
-- A Paper server (`1.21.11` or `26.1.2`)
+- A Paper server (`1.21.11` or `26.x`)
 - Java 25
-- `PacketEvents` 2.x plugin installed in `plugins/`
+- `PacketEvents` 2.x plugin installed in `plugins/` (required dependency. Without it, the server refuses to load ZonePractice and logs an unknown or missing dependency error)
 
 Optional but recommended:
 
@@ -36,7 +36,11 @@ If startup succeeds, ZonePractice creates:
   - `divisions.yml`
   - `playerkit.yml`
   - `backend.yml`
-  - `ladders/*.yml` (default ladder files)
+  - `cosmetic-presets.yml` (created once, if it is missing)
+  - `ladders/*.yml` (default ladder files; only created on 26.2+ when no `ladders/` folder exists)
+- Folders:
+  - `arenas/` (one file per arena)
+  - `profiles/` (player data)
   - `match-history/` (player match history)
 
 ## Step 2: Set the lobby first
@@ -47,13 +51,13 @@ Run:
 
 This is required before most player features work correctly.
 
-## Step 3: Give default player permission
+The lobby cannot be set in the `arenas` or `arenas_copy` worlds.
 
-Give your default group:
+## Step 3: Give players their permissions
 
-- `zpp.group.default`
+Players need permissions to use most features. Some are true by default, and the rest are op only.
 
-If you use LuckPerms, add this permission to your base rank.
+Grant the op-only permissions your regular players need. See [Permissions](../informations/permissions.md) for the list and for how groups work.
 
 ## Step 4: Open setup manager
 
@@ -69,10 +73,11 @@ This opens the main setup GUI where you manage ladders, arenas, events, hologram
 
 Use this order to avoid confusion:
 
-1. Ladders
-2. Arenas
-3. Events
-4. Holograms
+1. Lobby (Step 2 above)
+2. Ladders: create and enable each ladder in the ladder setup GUI. Then add the ladder name to a category's `LADDERS` list under `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES` and/or `QUEUE.RANKED.SELECTOR-GUI.CATEGORIES` in `config.yml`. See [Ladder Setup](../setup-guides/ladder-setup.md).
+3. Arenas: assign ladder types to each arena. See [Arena Setup](../setup-guides/arena-setup.md).
+4. Events. See [Event Setup](../setup-guides/event-setup.md).
+5. Holograms. See [Hologram Setup](../setup-guides/hologram-setup.md).
 
 Then test with real players.
 
@@ -91,11 +96,11 @@ If `/setup` does not open:
 
 If players cannot use normal features:
 
-- Make sure they have `zpp.group.default` permission
+- Make sure they have the permissions they need. See [Permissions](../informations/permissions.md)
 - Make sure the lobby was set with `/practice lobby set`
 
 If plugin disables on startup:
 
 - Check Java version (requires Java 25)
-- Check your server version (`1.21.11` or `26.1.2` — see [Compatibility Notes](../extra/modern-version-support-informations.md))
+- Check your server version (`1.21.11` or `26.x` — see [Compatibility Notes](../extra/modern-version-support-informations.md))
 - Check that PacketEvents 2.x is in your plugins folder and loaded

@@ -69,10 +69,7 @@ public class CustomKitSearchRunnable extends Runnable {
             }
 
             CustomKitQueueManager.getInstance().cancelJoinSearch(player, false, true);
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("QUEUES.NO-MATCH-IN-TIME")
-                            .replace("%maxTime%", String.valueOf(MAX_JOIN_SEARCH_TIME / 60)));
+            Common.sendLang(player, "QUEUES.NO-MATCH-IN-TIME", "%maxTime%", String.valueOf(MAX_JOIN_SEARCH_TIME / 60));
             return;
         }
 

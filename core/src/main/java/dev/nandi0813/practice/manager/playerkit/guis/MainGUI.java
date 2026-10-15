@@ -155,10 +155,8 @@ public class MainGUI extends GUI {
                     openConfirmGUI(player, ConfirmGuiType.RESET_CUSTOM_KIT, this, this);
                     break;
                 case 7:
-                    if (!player.hasPermission("zpp.playerkit.share")) {
-                        Common.sendMMMessage(player, LanguageManager.getString("CUSTOM-PLAYER-KIT.NO-PERMISSION"));
-                        return;
-                    }
+                    if (!Common.checkPermission(
+                            player, "zpp.playerkit.share", "CUSTOM-PLAYER-KIT.NO-PERMISSION")) return;
 
                     String code = null;
                     if (PlayerKitManager.getInstance().getCopy().containsValue(customLadder)) {

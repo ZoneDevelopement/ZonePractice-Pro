@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
@@ -17,7 +16,7 @@ public class PartyJoinInvItem extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         if (!PartyManager.getInstance().hasJoinablePublicParty()) {
-            Common.sendMMMessage(player, LanguageManager.getString("PARTY.NO-JOINABLE-PARTY"));
+            Common.sendLang(player, "PARTY.NO-JOINABLE-PARTY");
             return;
         }
 

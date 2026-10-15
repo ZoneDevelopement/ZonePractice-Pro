@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.PortalFight;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.server.ServerManager;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -86,7 +87,9 @@ public class Bridges extends PortalFight implements LadderHandle, RespawnableLad
         Player player = e.getPlayer();
         ItemStack item = e.getItem();
 
-        if (item != null && item.getType().equals(Material.GOLDEN_APPLE)) {
+        if (item != null
+                && item.getType().equals(Material.GOLDEN_APPLE)
+                && !ServerManager.getInstance().getGoldenHead().isGoldenHead(item)) {
             player.setHealth(player.getHealthScale());
         }
     }

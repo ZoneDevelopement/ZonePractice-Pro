@@ -26,10 +26,6 @@ public class SkywarsLootItem extends SettingItem {
 
     @Override
     public void clickEvent(InventoryClickEvent e) {
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(skyWars)
-                .get(GUIType.Ladder_SkyWarsLoot)
-                .open(((Player) e.getWhoClicked()));
+        LadderSetupManager.open(skyWars, GUIType.Ladder_SkyWarsLoot, (Player) e.getWhoClicked());
     }
 }

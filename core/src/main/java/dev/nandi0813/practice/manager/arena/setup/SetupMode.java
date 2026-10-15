@@ -18,6 +18,12 @@ public enum SetupMode {
         "<aqua> Left Click (Anywhere): <white>Remove Last Spawn"
     }),
 
+    PARTY_FFA_POSITIONS("Spawn Points (Party FFA)", new String[] {
+        "<aqua> Right Click Block: <white>Add Spawn Point",
+        "<aqua> Right Click Mannequin: <white>Remove That Spawn",
+        "<aqua> Left Click (Anywhere): <white>Remove Last Spawn"
+    }),
+
     BUILD_MAX("Build Height Limit", new String[] {
         "<aqua> Right Click: <white>Set to Current Y-Level", "<aqua> Left Click: <white>Disable Build Limit"
     }),
@@ -32,6 +38,13 @@ public enum SetupMode {
 
     PORTALS("Portal Setup", new String[] {
         "<aqua> Right Click: <white>Add Portal Region", "<aqua> Left Click: <white>Remove Portal Region"
+    }),
+
+    GATES("Gates", new String[] {
+        "<aqua> Left Click Block: <white>Set Gate Corner 1",
+        "<aqua> Right Click Block: <white>Set Gate Corner 2 (saves gate)",
+        "<aqua> Right Click (look at a gate): <white>Remove That Gate",
+        "<aqua> Left Click (Air): <white>Remove Last Gate"
     }),
 
     TOGGLE_STATUS("Arena Status", new String[] {

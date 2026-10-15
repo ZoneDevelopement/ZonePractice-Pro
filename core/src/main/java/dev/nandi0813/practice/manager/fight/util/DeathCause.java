@@ -18,6 +18,8 @@ public enum DeathCause {
     SUMO(LanguageManager.getString("FIGHT.DEATH-MESSAGES.SUMO-FALL")),
     SPLEEF(LanguageManager.getString("FIGHT.DEATH-MESSAGES.SPLEEF-FALL")),
     PORTAL_OWN_JUMP(LanguageManager.getString("FIGHT.DEATH-MESSAGES.OWN-PORTAL-JUMP")),
+    BORDER(LanguageManager.getString("FIGHT.DEATH-MESSAGES.BORDER")),
+    BORDER_BY_PLAYER(LanguageManager.getString("FIGHT.DEATH-MESSAGES.BORDER-BY-PLAYER")),
     DEFAULT(LanguageManager.getString("FIGHT.DEATH-MESSAGES.DEFAULT"));
 
     private final String message;

@@ -1,4 +1,4 @@
-VERSION: 80
+VERSION: 86
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -303,7 +303,7 @@ MATCH-SETTINGS:
     BACKGROUND: 0 # Background of the above-head nametag as an ARGB value, 0 for none.
     TOP-LINE: "" # Line drawn above the nametag, supports PlaceholderAPI placeholders.
     BOTTOM-LINE: "" # Line drawn below the nametag, supports PlaceholderAPI placeholders.
-  BUILD-LIMIT-DEFAULT: 4 # Counts from the first players positions Y level. You can set a unique number for this for every arena, then it will consider where you are standing.
+  BUILD-LIMIT-DEFAULT: 4 # Starting value for a new arena's build height limit. Arenas without a build height limit (set with the arena setup wand) have no height limit.
   AFTER-COUNTDOWN: 3 # After the match is over this countdown start, and when it's over, the players teleport back to the lobby.
   ROLLBACK:
     MULTIPLIER: 1 # Multiplies rollback speed/work per tick for match/event/ffa rollback. Increase carefully.
@@ -430,6 +430,7 @@ FFA:
   ALLOW-DESTROYABLE-BLOCK: true # If true, player can destroy the fixed blocks in the arena that their ladder has.
   ALLOW-DROP-ITEMS: false # Default for newly created FFA arenas. If true, players can drop items from their inventory.
   CUSTOM-KIT-SELECTION-TIME: 10 # In seconds. Only applies to players with custom kits. If a player doesn't select a custom kit within this time, the default kit is applied (prevents staying invincible forever).
+  KIT-SWITCH-COOLDOWN: 0 # In seconds. Time players must wait between switching kits with /ffa kit. 0 disables the cooldown.
   COMBAT-LOG:
     ENABLED: true # If true, combat log is enabled for FFA (tagging players in combat).
     TAG-DURATION: 15 # In seconds. How long a player remains "in combat" after dealing or taking damage.
@@ -463,6 +464,7 @@ PARTY:
   PARTY-INVITE-COOLDOWN: 60 # After these seconds, the party invite will expire.
   REQUEST-EXPIRY: 60 # After the seconds the party vs party request will expire.
   END-MATCH-ON-DISBAND: true # If the party is disbanded, the ongoing match will end.
+  LEAVE-CONFIRMATION: true # Ask for confirmation (Approve/Cancel menu) before leaving the party with the leave item. /party leave stays instant.
 #
 # Staff mode
 STAFF-MODE:
@@ -479,6 +481,11 @@ SOUNDS:
   MATCH_STARTED:
     ENABLED: true
     SOUND: ENTITY_PLAYER_LEVELUP
+    VOLUME: 1
+    PITCH: 1
+  ARENA_GATE_OPEN:
+    ENABLED: true
+    SOUND: BLOCK_PISTON_CONTRACT
     VOLUME: 1
     PITCH: 1
   BED_BREAK:
@@ -641,6 +648,127 @@ ARENA:
       NAME: "<gold>%arena%"
       MATERIAL: FIREWORK_STAR
       # DAMAGE: 4 # You can set the damage to the material as well.
+  GATES: # Gates are map blocks around the spawns that open with an animation when the round starts. Mark them with the arena setup wand (Gates mode).
+    DEFAULT-ANIMATION: SINK # Used by arenas without their own animation: INSTANT, SINK, RISE, SHRINK, DOORS, SHATTER, WAVE or RANDOM.
+    DURATION: 20 # Length of the animation in ticks (20 ticks = 1 second), 5-100.
+    PARTICLES: true # Block particles for the INSTANT, SHATTER and WAVE animations.
+    MAX-BLOCKS: 256 # Maximum number of blocks in one gate.
+#
+# Shrinking border settings
+SHRINKING-BORDER:
+  ENABLED: true # Master switch. If false, no shrinking border is created in any match, whatever the ladder settings say.
+  WARNING-DISTANCE: 5 # Distance in blocks from the border at which players' screens start to turn red.
+  ANNOUNCE-BEFORE: 10 # Seconds before the border starts shrinking to warn the players. 0 to disable.
+  DEFAULTS: # Starting values for ladders without their own border settings. Change them per ladder in the ladder Settings GUI.
+    START-DELAY: 120 # Seconds after the round starts before the border begins to shrink.
+    SHRINK-DURATION: 120 # Seconds the border takes to shrink from the arena's size to FINAL-SIZE.
+    FINAL-SIZE: 10 # Side length of the border in blocks once it stops shrinking.
+    DAMAGE: 1.0 # Damage dealt to a player outside the border (2.0 = one heart). Ignores armor.
+    DAMAGE-INTERVAL: 1 # Seconds between two damage ticks while a player is outside the border.
+#
+# Pillars of Fortune ladder settings
+PILLARS:
+  EVERYTHING: # Item pool of Pillars ladders with Everything Mode on. Interval and amount are set per ladder in the ladder Settings GUI.
+    BLOCK-AMOUNT: 1 # Blocks are given in stacks of this size. Other items are given one at a time.
+    # Items that are never given. Use material names; * matches any text (e.g. "*_SAPLING").
+    # Spawn eggs, boats, minecarts and other entity items are listed because their entities are not removed when the match ends.
+    BLACKLIST:
+      - "COMMAND_BLOCK"
+      - "CHAIN_COMMAND_BLOCK"
+      - "REPEATING_COMMAND_BLOCK"
+      - "STRUCTURE_BLOCK"
+      - "STRUCTURE_VOID"
+      - "JIGSAW"
+      - "BARRIER"
+      - "LIGHT"
+      - "DEBUG_STICK"
+      - "KNOWLEDGE_BOOK"
+      - "TEST_BLOCK"
+      - "TEST_INSTANCE_BLOCK"
+      - "BEDROCK"
+      - "END_PORTAL_FRAME"
+      - "SPAWNER"
+      - "TRIAL_SPAWNER"
+      - "VAULT"
+      - "REINFORCED_DEEPSLATE"
+      - "BUDDING_AMETHYST"
+      - "PETRIFIED_OAK_SLAB"
+      - "*_SPAWN_EGG"
+      - "*_BOAT"
+      - "*_RAFT"
+      - "*MINECART"
+      - "ARMOR_STAND"
+      - "ITEM_FRAME"
+      - "GLOW_ITEM_FRAME"
+      - "PAINTING"
+      - "END_CRYSTAL"
+      - "LEAD"
+      - "*_SAPLING"
+      - "*_LEAVES"
+      - "*_PROPAGULE"
+      - "AZALEA"
+      - "FLOWERING_AZALEA"
+      - "SHORT_GRASS"
+      - "TALL_GRASS"
+      - "SHORT_DRY_GRASS"
+      - "TALL_DRY_GRASS"
+      - "FERN"
+      - "LARGE_FERN"
+      - "BUSH"
+      - "*_BUSH"
+      - "SEAGRASS"
+      - "KELP"
+      - "VINE"
+      - "*_VINES"
+      - "GLOW_LICHEN"
+      - "HANGING_ROOTS"
+      - "*_ROOTS"
+      - "NETHER_SPROUTS"
+      - "*_FUNGUS"
+      - "*_MUSHROOM"
+      - "DANDELION"
+      - "POPPY"
+      - "BLUE_ORCHID"
+      - "ALLIUM"
+      - "AZURE_BLUET"
+      - "*_TULIP"
+      - "OXEYE_DAISY"
+      - "CORNFLOWER"
+      - "LILY_OF_THE_VALLEY"
+      - "WITHER_ROSE"
+      - "TORCHFLOWER"
+      - "PITCHER_PLANT"
+      - "SUNFLOWER"
+      - "LILAC"
+      - "PEONY"
+      - "SPORE_BLOSSOM"
+      - "PINK_PETALS"
+      - "WILDFLOWERS"
+      - "LEAF_LITTER"
+      - "CACTUS_FLOWER"
+      - "CLOSED_EYEBLOSSOM"
+      - "OPEN_EYEBLOSSOM"
+      - "SMALL_DRIPLEAF"
+      - "BIG_DRIPLEAF"
+      - "LILY_PAD"
+      - "SEA_PICKLE"
+      - "*_CORAL"
+      - "*_CORAL_FAN"
+      - "CHORUS_PLANT"
+      - "CHORUS_FLOWER"
+      - "*_SEEDS"
+      - "PITCHER_POD"
+      - "*_CARPET"
+      - "*_BANNER_PATTERN"
+      - "*_POTTERY_SHERD"
+      - "*_SMITHING_TEMPLATE"
+      - "MUSIC_DISC_*"
+      - "DISC_FRAGMENT_5"
+      - "*_DYE"
+      - "MAP"
+      - "FILLED_MAP"
+      - "WRITTEN_BOOK"
+      - "WRITABLE_BOOK"
 #
 # Event settings
 EVENT:
@@ -661,8 +789,6 @@ EVENT:
     MATERIAL: COMPASS
   LMS: # Please be aware that building is not yet supported for the event.
     NAME: "LMS"
-    SETTINGS:
-      DROP-INVENTORY: true # If a player dies, drop his inventory.
     WINNER-COMMAND:
       - "practice ranked add %player% 3"
     AUTO-EVENTS: # At this time of the day an automatic lms event is going to start. You can extend the list, and add it to other events as well. If you have any question about this, please join the discord server.
@@ -720,7 +846,7 @@ PLAYER:
     allow-block-place: false
     allow-lobby-interact: false
   LOBBY-COSMETICS:
-    DEFAULT-LOBBY-COSMETIC: ELYTRA # Lobby cosmetic for players who never picked one: NONE, ELYTRA, WIND_CHARGE, TRIDENT or SPEAR
+    DEFAULT-LOBBY-COSMETIC: NONE # Lobby cosmetic for players who never picked one: NONE, ELYTRA, WIND_CHARGE, TRIDENT or SPEAR
     SLOTS: # Where each lobby cosmetic item goes: OFF_HAND or a hotbar slot 0-8 (first free slot if taken)
       ROCKETS: OFF_HAND
       WIND_CHARGE: OFF_HAND

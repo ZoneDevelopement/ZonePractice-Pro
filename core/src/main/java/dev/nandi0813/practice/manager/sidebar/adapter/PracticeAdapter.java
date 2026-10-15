@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.manager.sidebar.adapter;
 
+import dev.nandi0813.api.Enum.NameLocation;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -66,7 +68,7 @@ public class PracticeAdapter implements SidebarAdapter {
 
         // Read the SIDEBAR-NAME-FORMAT config option to determine how names should be displayed.
         String format = SidebarManager.getInstance().getConfig().getString("SIDEBAR-NAME-FORMAT", "PREFIX_NAME_SUFFIX");
-        return switch (format.toUpperCase()) {
+        Component name = switch (format.toUpperCase()) {
             case "NAME_ONLY" -> NameFormatUtil.resolveName(targetProfile, target.getName(), target, null);
             case "PREFIX_NAME" ->
                 NameFormatUtil.resolvePrefix(targetProfile, target)
@@ -81,6 +83,7 @@ public class PracticeAdapter implements SidebarAdapter {
                         .append(NameFormatUtil.resolveSuffix(targetProfile, target));
             default -> NameFormatUtil.resolveFullName(targetProfile, target, target.getName());
         };
+        return NameDecorationRegistryImpl.getInstance().decorate(target, NameLocation.SIDEBAR, name);
     }
 
     private static Component parseColoredText(String text) {

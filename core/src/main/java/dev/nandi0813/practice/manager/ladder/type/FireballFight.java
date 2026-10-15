@@ -14,7 +14,6 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.BedFight;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
-import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -96,7 +95,6 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
             return true;
         } else if (e instanceof PlayerInteractEvent) {
             onFireballLaunch((PlayerInteractEvent) e, match, this);
-            onTntClick((PlayerInteractEvent) e);
             return true;
         } else if (e instanceof ProjectileHitEvent) {
             onFireballHit((ProjectileHitEvent) e);
@@ -128,15 +126,6 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
     public static final String FIREBALL_FIGHT_TNT_SHOOTER = "ZONEPRACTICE_PRO_MATCH_FIREBALL_TNT_SHOOTER";
     private static final double FIREBALL_SPEED =
             ConfigManager.getDouble("MATCH-SETTINGS.FIREBALL-FIGHT.FIREBALL-SPEED");
-
-    private static void onTntClick(final @NotNull PlayerInteractEvent e) {
-        Block clickedBlock = e.getClickedBlock();
-        if (e.getAction().equals(Action.RIGHT_CLICK_BLOCK) && clickedBlock != null) {
-            if (clickedBlock.getType().equals(Material.TNT)) {
-                e.setCancelled(true);
-            }
-        }
-    }
 
     private static void onFireballLaunch(
             final @NotNull PlayerInteractEvent e, final Match match, final FireballFight ladder) {
@@ -191,17 +180,13 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
 
     private static void onBlockPlace(final @NotNull BlockPlaceEvent e, final @NotNull Match match) {
         Block block = e.getBlockPlaced();
-        if (block.getType().equals(Material.TNT)) {
-            LadderUtil.placeTnt(e, match);
-        } else {
-            BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
-            match.addBlockChange(new ChangedBlock(e));
+        BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
+        match.addBlockChange(new ChangedBlock(e));
 
-            Block underBlock =
-                    e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
-            if (ArenaUtil.turnsToDirt(underBlock))
-                match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
-        }
+        Block underBlock =
+                e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
+        if (ArenaUtil.turnsToDirt(underBlock))
+            match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
     }
 
     private static void onEntityDamageByEntity(final @NotNull EntityDamageByEntityEvent e, final @NotNull Match match) {

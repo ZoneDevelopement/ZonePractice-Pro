@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.ffa.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.util.Common;
@@ -16,7 +15,7 @@ public final class LeaveArg {
 
         if (ffa != null) {
             if (ffa.isFfaLeaveBlocked() && ffa.isFfaInCombat(player)) {
-                Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.LEAVE.IN-COMBAT"));
+                Common.sendLang(player, "FFA.COMMAND.LEAVE.IN-COMBAT");
                 return;
             }
 
@@ -32,6 +31,6 @@ public final class LeaveArg {
         }
 
         // Player is not in any FFA
-        Common.sendMMMessage(player, LanguageManager.getString("FFA.COMMAND.LEAVE.NOT-IN-FFA"));
+        Common.sendLang(player, "FFA.COMMAND.LEAVE.NOT-IN-FFA");
     }
 }

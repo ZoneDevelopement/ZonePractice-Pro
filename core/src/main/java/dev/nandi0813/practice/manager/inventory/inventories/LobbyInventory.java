@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.inventory.inventories;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.CommandInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.*;
 import org.bukkit.Material;
@@ -15,13 +16,13 @@ public class LobbyInventory extends Inventory {
     public LobbyInventory() {
         super(InventoryType.LOBBY);
 
-        this.invItems.add(new KitEditorInvItem());
+        this.invItems.add(new CommandInvItem("LOBBY-BASIC.NORMAL.KIT-EDITOR", "editor"));
         this.invItems.add(new PartyCreateInvItem());
         this.invItems.add(new PartyJoinInvItem());
         if (ConfigManager.getBoolean("QUEUE.COMBINED.ENABLED")) {
             this.invItems.add(new QueueInvItem());
         } else {
-            this.invItems.add(new RankedInvItem());
+            this.invItems.add(new CommandInvItem("LOBBY-BASIC.NORMAL.RANKED", "ranked"));
             this.invItems.add(new UnrankedInvItem());
         }
         this.invItems.add(new RematchInvItem());
@@ -75,11 +76,13 @@ public class LobbyInventory extends Inventory {
         }
     }
 
-    public void addRematchItem(Player player) {
-        InvItem invItem = getRematchInvItem();
-        if (invItem == null) return;
+    public void addRematchItem(Player player, Player opponent) {
+        if (!(getRematchInvItem() instanceof RematchInvItem rematchInvItem)) return;
 
-        player.getInventory().setItem(invItem.getSlot(), invItem.getItem());
+        ItemStack item = rematchInvItem.createItem(opponent);
+        if (item == null) return;
+
+        player.getInventory().setItem(rematchInvItem.getSlot(), item);
     }
 
     public void removeRematchItem(Player player) {
@@ -93,10 +96,14 @@ public class LobbyInventory extends Inventory {
         if (current == null || current.getType() == Material.AIR) return;
 
         // Only clear the slot if the current item is still the rematch item.
-        if (current.isSimilar(invItem.getItem())) {
+        if (RematchInvItem.isRematchItem(current)) {
             player.getInventory().setItem(slot, null);
             player.updateInventory();
         }
+    }
+
+    public InvItem getRematchHoldItem(ItemStack item) {
+        return RematchInvItem.isRematchItem(item) ? getRematchInvItem() : null;
     }
 
     private InvItem getRematchInvItem() {

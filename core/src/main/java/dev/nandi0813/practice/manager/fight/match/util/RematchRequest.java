@@ -5,7 +5,6 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.duel.DuelRequest;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -64,10 +63,7 @@ public class RematchRequest {
         Player target = getOtherPlayer(sender);
         if (target == null || !target.isOnline()) {
             String targetName = target != null ? target.getName() : "Unknown";
-            Common.sendMMMessage(
-                    sender,
-                    LanguageManager.getString("MATCH.REMATCH-REQUEST.TARGET-OFFLINE")
-                            .replace("%target%", targetName));
+            Common.sendLang(sender, "MATCH.REMATCH-REQUEST.TARGET-OFFLINE", "%target%", targetName);
             MatchManager.getInstance().invalidateRematch(this);
             return;
         }
@@ -93,16 +89,13 @@ public class RematchRequest {
                 return;
             }
 
-            Common.sendMMMessage(sender, LanguageManager.getString("MATCH.REMATCH-REQUEST.ALREADY-SENT"));
+            Common.sendLang(sender, "MATCH.REMATCH-REQUEST.ALREADY-SENT");
             return;
         }
 
         if (canRematch(targetProfile)) {
             if (!targetProfile.isDuelRequest()) {
-                Common.sendMMMessage(
-                        sender,
-                        LanguageManager.getString("MATCH.REMATCH-REQUEST.TARGET-DONT-ACCEPT")
-                                .replace("%target%", target.getName()));
+                Common.sendLang(sender, "MATCH.REMATCH-REQUEST.TARGET-DONT-ACCEPT", "%target%", target.getName());
                 return;
             }
 
@@ -117,11 +110,7 @@ public class RematchRequest {
             DuelManager.getInstance().sendRequest(request);
 
             isRequested = true;
-        } else
-            Common.sendMMMessage(
-                    sender,
-                    LanguageManager.getString("MATCH.REMATCH-REQUEST.CANT-SEND-ANYMORE")
-                            .replace("%target%", target.getName()));
+        } else Common.sendLang(sender, "MATCH.REMATCH-REQUEST.CANT-SEND-ANYMORE", "%target%", target.getName());
     }
 
     public Player getOtherPlayer(Player player) {
@@ -144,7 +133,7 @@ public class RematchRequest {
                                 Inventory inventory =
                                         InventoryManager.getInstance().getPlayerInventory(player);
                                 if (inventory instanceof LobbyInventory lobbyInventory) {
-                                    lobbyInventory.addRematchItem(player);
+                                    lobbyInventory.addRematchItem(player, getOtherPlayer(player));
                                 }
                             }
                         },

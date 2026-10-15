@@ -1,4 +1,4 @@
-VERSION: 53
+VERSION: 62
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -687,6 +687,11 @@ GUIS:
           MATERIAL: ORANGE_STAINED_GLASS_PANE
     LADDER-SELECTOR:
       TITLE: "<dark_gray>Select a <gold>ladder <dark_gray>to join"
+      ROWS: 3
+      # Fixed slot per ladder: <ladder name>: <slot> (0-based, 0 = top-left). Ladders not listed,
+      # or listed with a slot outside the GUI or already used, fill the first free slots. Example:
+      #   NoDebuff: 11
+      LADDER-SLOTS: {}
       ICONS:
         LADDER:
           NAME: "%ladder%"
@@ -2119,6 +2124,18 @@ GUIS:
               - " <dark_gray>» <gray>Delete"
               - " <dark_gray>» <gray>Look through"
               - " <dark_gray>» <gray>Teleport"
+          GATES:
+            NAME: "<gold>Gates"
+            MATERIAL: IRON_BARS
+            LORE:
+              - ""
+              - "<yellow>Gates: <aqua>%gates%"
+              - "<yellow>Animation: <aqua>%animation%"
+              - ""
+              - "<yellow><bold>Left-Click <gray>for the next animation."
+              - "<yellow><bold>Right-Click <gray>for the previous animation."
+              - ""
+              - "<gray>Mark gates with the setup wand in <yellow>Gates <gray>mode."
           FREEZE:
             FROZEN:
               NAME: "<yellow>The arena is <aqua>frozen<yellow>."
@@ -2362,13 +2379,14 @@ GUIS:
             MATERIAL: REDSTONE
             LORE:
               - ""
-              - "<yellow><bold>Click here <gray>to adjust the ladders"
-              - "<gray>other settings, such as:"
-              - " <dark_gray>» <red>Rounds"
-              - " <dark_gray>» <red>Ranked"
-              - " <dark_gray>» <red>Player Regeneration"
-              - " <dark_gray>» <red>Player Hunger"
-              - "   <red>etc..."
+              - "<yellow><bold>Click here <gray>to adjust the ladder's"
+              - "<gray>gameplay settings. They are grouped into:"
+              - " <dark_gray>» <gold>Cooldowns"
+              - " <dark_gray>» <aqua>Rounds & Timing"
+              - " <dark_gray>» <red>Health & Combat"
+              - " <dark_gray>» <green>Building & Explosives"
+              - "<gray>Kit, ranked and border options are"
+              - "<gray>on the main settings page."
           MATCH-TYPE:
             NAME: "<gold>Match Types"
             MATERIAL: BOOK
@@ -2382,10 +2400,125 @@ GUIS:
             MATERIAL: RED_DYE
       SETTINGS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Settings"
+        CATEGORY-TITLES:
+          COOLDOWNS: "<dark_blue>%ladder% <dark_gray>- Cooldowns"
+          ROUNDS-TIMING: "<dark_blue>%ladder% <dark_gray>- Rounds & Timing"
+          HEALTH-COMBAT: "<dark_blue>%ladder% <dark_gray>- Health & Combat"
+          BUILDING: "<dark_blue>%ladder% <dark_gray>- Building & Explosives"
+          PILLARS: "<dark_blue>%ladder% <dark_gray>- Pillars of Fortune"
+        CATEGORY-ENTRY: " <dark_gray>» <gray>%setting%"
+        SETTING-NAMES:
+          ENDER_PEARL_COOLDOWN: "Ender Pearl Cooldown"
+          GOLDEN_APPLE_COOLDOWN: "Golden Apple Cooldown"
+          WIND_CHARGE_COOLDOWN: "Wind Charge Cooldown"
+          FIREBALL_COOLDOWN: "Fireball Cooldown"
+          FIREWORK_ROCKET_COOLDOWN: "Firework Rocket Cooldown"
+          ROUNDS: "Rounds"
+          START_COUNTDOWN: "Start Countdown"
+          MULTI_ROUND_START_COUNTDOWN: "Multi Round Start Countdown"
+          START_MOVING: "Start Moving"
+          ROUND_END_DELAY: "Round End Delay"
+          MAX_DURATION: "Max Duration"
+          COUNTDOWN_TITLES: "Countdown Titles"
+          ROUND_STATUS_TITLES: "Round Status Titles"
+          HEARTS: "Hearts"
+          REGENERATION: "Regeneration"
+          HUNGER: "Hunger"
+          HIT_DELAY: "Attack Cooldown"
+          KNOCKBACK: "Knockback Modifier"
+          HEALTH_BELOW_NAME: "Health Below Name"
+          PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
+          TNT_FUSE_TIME: "TNT Fuse Time"
+          TNT_AUTO_IGNITE: "TNT Auto Ignite"
+          BREAK_ALL_BLOCKS: "Break All Blocks"
+          BLOCK_RETURN_DELAY: "Block Return Delay"
+          TEMP_BUILD_RETURN_DELAY: "Temporary Block Return Delay"
+          RESET_BUILD_AFTER_ROUND: "Reset Build After Round"
+          FIREBALL_BLOCK_DESTROY: "Fireball Block Destroy"
+          CREEPER_EXPLOSION_DELAY: "Creeper Explosion Delay"
+          PILLARS_ITEM_INTERVAL: "Item Interval"
+          PILLARS_ITEMS_PER_DROP: "Items Per Drop"
+          PILLARS_EVERYTHING_MODE: "Everything Mode"
+          PILLARS_ITEMS: "Item Pool"
+          PILLARS_FALL_DAMAGE: "Fall Damage"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+          BACK-TO-SETTINGS:
+            NAME: "<red>Back to Settings"
+            MATERIAL: ARROW
+            LORE:
+              - ""
+              - "<gray>Return to the main settings"
+              - "<gray>menu of this ladder."
+          CATEGORY:
+            COOLDOWNS:
+              NAME: "<gold><bold>Cooldowns"
+              MATERIAL: ENDER_PEARL
+              LORE:
+                - ""
+                - "<gray>How long players must wait before"
+                - "<gray>using an item again, like ender"
+                - "<gray>pearls, golden apples, wind charges,"
+                - "<gray>fireballs and firework rockets."
+                - ""
+                - "<gold>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            ROUNDS-TIMING:
+              NAME: "<aqua><bold>Rounds & Timing"
+              MATERIAL: CLOCK
+              LORE:
+                - ""
+                - "<gray>How many rounds are played, the"
+                - "<gray>countdowns before a round, the delay"
+                - "<gray>after it, the time limit of a match"
+                - "<gray>and the titles shown to players."
+                - ""
+                - "<aqua>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            HEALTH-COMBAT:
+              NAME: "<red><bold>Health & Combat"
+              MATERIAL: DIAMOND_SWORD
+              LORE:
+                - ""
+                - "<gray>Player health, regeneration and"
+                - "<gray>hunger, plus combat rules like"
+                - "<gray>attack speed and knockback."
+                - ""
+                - "<red>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            BUILDING:
+              NAME: "<green><bold>Building & Explosives"
+              MATERIAL: BRICKS
+              LORE:
+                - ""
+                - "<gray>Placing and breaking blocks, TNT,"
+                - "<gray>fireball and creeper explosions,"
+                - "<gray>and how placed blocks are restored."
+                - ""
+                - "<green>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
+            PILLARS:
+              NAME: "<aqua><bold>Pillars of Fortune"
+              MATERIAL: BEDROCK
+              LORE:
+                - ""
+                - "<gray>Which items players get and"
+                - "<gray>how often they get them."
+                - ""
+                - "<aqua>Settings in this menu:"
+                - "%settings%"
+                - ""
+                - "<yellow><bold>Click here <gray>to open."
           REGENERATION:
             ENABLED:
               NAME: "<gray>Regeneration: <green>Enabled"
@@ -2463,12 +2596,13 @@ GUIS:
               - ""
               - "<green><bold>LEFT-CLICK <gray>to decrease by <red>0.1"
               - "<aqua><bold>RIGHT-CLICK <gray>to increase by <aqua>0.1"
-          MAX-DURATION:
-            NAME: "<gray>Max Duration: <gold>%maxDuration% sec"
+          MATCH-DURATION:
+            NAME: "<gray>Max Duration: <gold>%maxDuration%"
             MATERIAL: CLOCK
             LORE:
               - ""
               - "<gray>The maximum time the match can last."
+              - "<gray>Go below 60 seconds for <gold>Unlimited<gray>."
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the time."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
@@ -2486,14 +2620,20 @@ GUIS:
               NAME: "<gray>TNT Auto Ignite: <green>Enabled"
               MATERIAL: TNT
               LORE:
-                - "<gray>TNT explodes after being placed."
-                - "<gray>The configured fuse time is used."
+                - ""
+                - "<gray>Placed TNT is lit instantly and"
+                - "<gray>explodes after the TNT Fuse Time."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
             DISABLED:
               NAME: "<gray>TNT Auto Ignite: <red>Disabled"
               MATERIAL: TNT
               LORE:
-                - "<gray>TNT must be ignited manually."
-                - "<green><bold>LEFT-CLICK <green>to toggle."
+                - ""
+                - "<gray>Placed TNT stays a block until"
+                - "<gray>a player lights it manually."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           PULL-PLAYERS-WITH-ROD:
             ENABLED:
               NAME: "<gray>Pull Players With Rod: <green>Enabled"
@@ -2513,6 +2653,66 @@ GUIS:
               - "<gray>How long a creeper stays primed before it explodes."
               - "<green><bold>LEFT-CLICK <green>to reduce the delay."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the delay."
+          PILLARS-ITEM-INTERVAL:
+            NAME: "<gray>Item Interval: <gold>%pillarsItemInterval% sec"
+            MATERIAL: CLOCK
+            LORE:
+              - "<gray>How often players get a random item."
+              - "<green><bold>LEFT-CLICK <green>to reduce the interval."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the interval."
+          PILLARS-ITEMS-PER-DROP:
+            NAME: "<gray>Items Per Drop: <gold>%pillarsItemsPerDrop%"
+            MATERIAL: HOPPER
+            LORE:
+              - "<gray>How many items players get each time."
+              - "<green><bold>LEFT-CLICK <green>to reduce the amount."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the amount."
+          PILLARS-EVERYTHING-MODE:
+            ENABLED:
+              NAME: "<gray>Everything Mode: <green>Enabled"
+              MATERIAL: ENDER_CHEST
+              LORE:
+                - ""
+                - "<gray>Players can get any item, except the"
+                - "<gray>ones in PILLARS.EVERYTHING.BLACKLIST"
+                - "<gray>in config.yml. The item pool is ignored."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Everything Mode: <red>Disabled"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<gray>Players get items from the"
+                - "<gray>Pillars item pool."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          PILLARS-ITEMS:
+            NAME: "<gold>Pillars Item Pool"
+            MATERIAL: CHEST
+            LORE:
+              - ""
+              - "<yellow><bold>Click here <gray>to edit the items"
+              - "<gray>players can get. Used only when"
+              - "<gray>Everything Mode is disabled."
+          PILLARS-FALL-DAMAGE:
+            ENABLED:
+              NAME: "<gray>Fall Damage: <green>Enabled"
+              MATERIAL: FEATHER
+              LORE:
+                - ""
+                - "<gray>Players take fall damage."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Fall Damage: <red>Disabled"
+              MATERIAL: FEATHER
+              LORE:
+                - ""
+                - "<gray>Players take no fall damage. Falling"
+                - "<gray>into the dead zone still kills them."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
@@ -2695,6 +2895,17 @@ GUIS:
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the cooldown."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the cooldown."
+          FIREWORK-ROCKET-COOLDOWN:
+            NAME: "<gray>Firework Rocket Cooldown: <gold>%fireworkCooldown% sec"
+            MATERIAL: FIREWORK_ROCKET
+            LORE:
+              - ""
+              - "<gray>Players must wait this long before"
+              - "<gray>they can use the next firework rocket"
+              - "<gray>(for example to boost elytra flight)."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to reduce the cooldown."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the cooldown."
           DROP-INVENTORY-PARTY-GAMES:
             ENABLED:
               NAME: "<gray>Drop Inventory: <green>Enabled"
@@ -2825,6 +3036,30 @@ GUIS:
                 - "<gray>during the round start countdown."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          SHRINKING-BORDER:
+            ENABLED:
+              NAME: "<gray>Shrinking Border: <green>Enabled"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>The border shrinks during the round and"
+                - "<gray>damages players who stay outside it."
+                - ""
+                - "<gray>Start delay: <gold>%startDelay% sec"
+                - "<gray>Shrink time: <gold>%shrinkDuration% sec"
+                - "<gray>Final size: <gold>%finalSize% blocks"
+                - "<gray>Damage: <gold>%damage% <gray>every <gold>%damageInterval% sec"
+                - ""
+                - "<yellow><bold>Click here <gray>to edit the border settings."
+            DISABLED:
+              NAME: "<gray>Shrinking Border: <red>Disabled"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>The border shrinks during the round and"
+                - "<gray>damages players who stay outside it."
+                - ""
+                - "<yellow><bold>Click here <gray>to edit the border settings."
           BOXING:
             NAME: "<gray>Boxing Strokes to Win: <gold>%boxingWinHits%"
             MATERIAL: LEVER
@@ -2890,7 +3125,7 @@ GUIS:
               LORE:
                 - "<dark_gray><st>------------------------"
                 - "<red><bold>Note: <gray>You can set the effects by using"
-                - "<gray>the <gray><bold>/ladder seteffects %ladder% <gray>command."
+                - "<gray>the <gray><bold>/ladder set effect %ladder% <gray>command."
                 - ""
                 - "<green>Currently set effects:"
                 - "%effects%"
@@ -2978,6 +3213,82 @@ GUIS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+      PILLARS-ITEMS:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Pillars items"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+      SHRINKING-BORDER:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Shrinking Border"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          TOGGLE:
+            ENABLED:
+              NAME: "<gray>Shrinking Border: <green>Enabled"
+              MATERIAL: LIME_DYE
+              LORE:
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Shrinking Border: <red>Disabled"
+              MATERIAL: GRAY_DYE
+              LORE:
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          START-DELAY:
+            NAME: "<gray>Start Delay: <gold>%startDelay% sec"
+            MATERIAL: CLOCK
+            LORE:
+              - ""
+              - "<gray>Seconds after the round starts"
+              - "<gray>before the border begins to shrink."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-10 sec <dark_gray>| <green><bold>SHIFT <green>-60 sec"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+10 sec <dark_gray>| <aqua><bold>SHIFT <aqua>+60 sec"
+          SHRINK-DURATION:
+            NAME: "<gray>Shrink Time: <gold>%shrinkDuration% sec"
+            MATERIAL: COMPASS
+            LORE:
+              - ""
+              - "<gray>Seconds the border takes to shrink"
+              - "<gray>from the arena's size to the final size."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-10 sec <dark_gray>| <green><bold>SHIFT <green>-60 sec"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+10 sec <dark_gray>| <aqua><bold>SHIFT <aqua>+60 sec"
+          FINAL-SIZE:
+            NAME: "<gray>Final Size: <gold>%finalSize% blocks"
+            MATERIAL: IRON_BARS
+            LORE:
+              - ""
+              - "<gray>Side length of the border"
+              - "<gray>once it stops shrinking."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-1 <dark_gray>| <green><bold>SHIFT <green>-10"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+1 <dark_gray>| <aqua><bold>SHIFT <aqua>+10"
+          DAMAGE:
+            NAME: "<gray>Damage: <gold>%damage%"
+            MATERIAL: IRON_SWORD
+            LORE:
+              - ""
+              - "<gray>Damage dealt to players outside"
+              - "<gray>the border (2.0 = one heart)."
+              - "<gray>Ignores armor."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>-0.5 <dark_gray>| <green><bold>SHIFT <green>-2.0"
+              - "<aqua><bold>RIGHT-CLICK <aqua>+0.5 <dark_gray>| <aqua><bold>SHIFT <aqua>+2.0"
+          DAMAGE-INTERVAL:
+            NAME: "<gray>Damage Interval: <gold>%damageInterval% sec"
+            MATERIAL: REPEATER
+            LORE:
+              - ""
+              - "<gray>Seconds between two damage ticks"
+              - "<gray>while a player is outside the border."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to reduce the interval."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the interval."
     EVENT:
       EVENT-MANAGER:
         TITLE: "<dark_gray>Event Manager"
@@ -3611,6 +3922,11 @@ GUIS:
         RESIN: RESIN_BRICK
     HUB:
       TITLE: "<dark_gray>✦ Cosmetics"
+      # Fixed slots for addon cosmetic categories: <category id>: <slot> (0-53, 0 = top-left).
+      # Slots 10, 12, 14 and 16 are used by the built-in buttons. Categories not listed here
+      # fill the free slots below the built-in buttons. Example:
+      #   zppbadges: 22
+      ADDON-SLOTS: {}
       BUTTONS:
         ARMOR-TRIMS:
           NAME: "<gold>✦ Armor Trims"

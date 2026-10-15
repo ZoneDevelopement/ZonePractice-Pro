@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.profile;
 
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -149,10 +148,7 @@ public class ProfileLadderStats extends GUI {
                 update();
                 break;
             case 53:
-                if (!player.hasPermission("zpp.practice.info.resetstats")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
-                    return;
-                }
+                if (!Common.checkPermission(player, "zpp.practice.info.resetstats", "PROFILE.NO-PERMISSION")) return;
 
                 for (NormalLadder ladder : LadderManager.getInstance().getLadders())
                     profile.getStats().loadDefaultStats(ladder);
@@ -161,10 +157,7 @@ public class ProfileLadderStats extends GUI {
             default:
                 if (!ladderSlots.containsKey(page) || !ladderSlots.get(page).containsKey(slot)) return;
 
-                if (!player.hasPermission("zpp.practice.info.resetstats")) {
-                    Common.sendMMMessage(player, LanguageManager.getString("PROFILE.NO-PERMISSION"));
-                    return;
-                }
+                if (!Common.checkPermission(player, "zpp.practice.info.resetstats", "PROFILE.NO-PERMISSION")) return;
 
                 NormalLadder ladder = ladderSlots.get(page).get(slot);
                 profile.getStats().loadDefaultStats(ladder);

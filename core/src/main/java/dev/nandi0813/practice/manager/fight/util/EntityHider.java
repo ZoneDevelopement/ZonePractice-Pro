@@ -1,9 +1,5 @@
 package dev.nandi0813.practice.manager.fight.util;
 
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.event.PacketListener;
-import com.github.retrooper.packetevents.event.PacketListenerPriority;
-import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
@@ -17,8 +13,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
-import org.jetbrains.annotations.Nullable;
-import org.jspecify.annotations.NonNull;
 
 public class EntityHider implements Listener {
 
@@ -49,9 +43,7 @@ public class EntityHider implements Listener {
         this.policy = policy;
         this.plugin = plugin;
 
-        PacketEvents.getAPI().getEventManager().registerListener(constructProtocol(), PacketListenerPriority.NORMAL);
-
-        // Register events and packet listener
+        // Register events
         plugin.getServer().getPluginManager().registerEvents(constructBukkit(), plugin);
     }
 
@@ -161,33 +153,6 @@ public class EntityHider implements Listener {
                                     removePlayer(player);
                                 },
                                 1L);
-            }
-        };
-    }
-
-    /**
-     * Construct the packet listener that will be used to intercept every
-     * entity-related packet.
-     *
-     * @return The packet listener.
-     */
-    private PacketListener constructProtocol() {
-        return new PacketListener() {
-            @Override
-            public void onPacketSend(@NonNull PacketSendEvent event) {
-                PacketListener.super.onPacketSend(event);
-
-                @Nullable Player player = event.getPlayer();
-                //noinspection
-                if (player == null) {
-                    return;
-                }
-
-                int entityID = event.getPacketId();
-
-                if (!isVisible(player, entityID)) {
-                    event.setCancelled(true);
-                }
             }
         };
     }

@@ -50,6 +50,7 @@ public class RoundStartRunnable extends BukkitRunnable {
 
             this.round.setRoundStatus(RoundStatus.LIVE);
             this.round.beginRunnable();
+            this.match.getGateController().open();
 
             // Show "FIGHT!" title when countdown finishes
             if (match.getLadder().isCountdownTitles()) {
@@ -72,6 +73,8 @@ public class RoundStartRunnable extends BukkitRunnable {
 
             SoundManager.getInstance().getSound(SoundType.MATCH_STARTED).play(match.getPeople());
         } else {
+            this.match.getGateController().refresh();
+
             // Show countdown number as title
             if (match.getLadder().isCountdownTitles()
                     && this.seconds <= ConfigManager.getInt("MATCH-SETTINGS.TITLE.START-COUNTDOWN-FROM", 3)

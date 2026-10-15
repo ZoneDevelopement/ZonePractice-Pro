@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.util;
 
+import dev.nandi0813.api.Enum.NameLocation;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -27,7 +29,12 @@ public final class ChatFormatUtil {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         String playerName = profile != null
-                ? ZonePractice.getMiniMessage().serialize(NameFormatUtil.resolveFullName(profile, player.getName()))
+                ? ZonePractice.getMiniMessage()
+                        .serialize(NameDecorationRegistryImpl.getInstance()
+                                .decorate(
+                                        player,
+                                        NameLocation.CHAT,
+                                        NameFormatUtil.resolveFullName(profile, player.getName())))
                 : player.getName();
 
         return normalizeStaticSpacing(
@@ -38,7 +45,12 @@ public final class ChatFormatUtil {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         String playerName = profile != null
-                ? ZonePractice.getMiniMessage().serialize(NameFormatUtil.resolveFullName(profile, player.getName()))
+                ? ZonePractice.getMiniMessage()
+                        .serialize(NameDecorationRegistryImpl.getInstance()
+                                .decorate(
+                                        player,
+                                        NameLocation.CHAT,
+                                        NameFormatUtil.resolveFullName(profile, player.getName())))
                 : player.getName();
 
         return normalizeStaticSpacing(
@@ -60,8 +72,10 @@ public final class ChatFormatUtil {
             format = LanguageManager.getString("GENERAL-CHAT.SERVER-CHAT");
         }
 
-        String decoratedPlayer =
-                ZonePractice.getMiniMessage().serialize(NameFormatUtil.resolveFullName(profile, player.getName()));
+        String decoratedPlayer = ZonePractice.getMiniMessage()
+                .serialize(NameDecorationRegistryImpl.getInstance()
+                        .decorate(
+                                player, NameLocation.CHAT, NameFormatUtil.resolveFullName(profile, player.getName())));
 
         return normalizeStaticSpacing(format.replace("%%player%%", decoratedPlayer));
     }

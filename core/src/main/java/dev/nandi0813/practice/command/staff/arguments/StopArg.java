@@ -21,34 +21,22 @@ public final class StopArg {
     private StopArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.staffmode.stop")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.STAFF.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.staffmode.stop", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
         if (target == null || targetProfile == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.TARGET-OFFLINE")
-                            .replace("%target%", args[1]));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
         if (player != target && target.hasPermission("zpp.bypass.stop")) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.TARGET-BYPASS")
-                            .replace("%target%", target.getName()));
+            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.TARGET-BYPASS", "%target%", target.getName());
             return;
         }
 
@@ -60,10 +48,7 @@ public final class StopArg {
 
                 match.removePlayer(target, false);
 
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.PLAYER")
-                                .replace("%target%", target.getName()));
+                Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.MATCH.PLAYER", "%target%", target.getName());
                 target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.TARGET")
                         .replace("%player%", player.getName()));
                 match.sendMessage(
@@ -77,10 +62,7 @@ public final class StopArg {
 
                 event.removePlayer(target, false);
 
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.PLAYER")
-                                .replace("%target%", target.getName()));
+                Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.EVENT.PLAYER", "%target%", target.getName());
                 target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.TARGET")
                         .replace("%player%", player.getName()));
                 event.sendMessage(
@@ -94,14 +76,10 @@ public final class StopArg {
                 if (spectatable != null) {
                     spectatable.removeSpectator(target);
 
-                    Common.sendMMMessage(
-                            player,
-                            LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.PLAYER")
-                                    .replace("%target%", target.getName()));
-                    Common.sendMMMessage(
-                            target,
-                            LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET")
-                                    .replace("%player%", player.getName()));
+                    Common.sendLang(
+                            player, "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.PLAYER", "%target%", target.getName());
+                    Common.sendLang(
+                            target, "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET", "%player%", player.getName());
                 }
                 break;
         }
@@ -163,10 +141,11 @@ public final class StopArg {
                     Common.sendConsoleMMMessage(
                             LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.PLAYER")
                                     .replace("%target%", target.getName()));
-                    Common.sendMMMessage(
+                    Common.sendLang(
                             target,
-                            LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET")
-                                    .replace("%player%", LanguageManager.getString("CONSOLE-NAME")));
+                            "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET",
+                            "%player%",
+                            LanguageManager.getString("CONSOLE-NAME"));
                 }
                 break;
         }

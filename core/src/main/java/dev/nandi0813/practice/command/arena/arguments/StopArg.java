@@ -16,42 +16,27 @@ public final class StopArg {
     private StopArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.arena.stop")) {
-            Common.sendMMMessage(player, LanguageManager.getString("command.arena.no-permission"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.arena.stop", "command.arena.no-permission")) return;
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.STOP.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);
             return;
         }
 
         DisplayArena arena = ArenaManager.getInstance().getArena(args[1]);
         if (arena == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.STOP.ARENA-NOT-EXISTS")
-                            .replace("%arena%", args[1]));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.STOP.ARENA-NOT-EXISTS", "%arena%", args[1]);
             return;
         }
 
         if (!arena.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.STOP.ARENA-ENABLED")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.STOP.ARENA-ENABLED", "%arena%", arena.getName());
             return;
         }
 
         List<Match> matches = MatchManager.getInstance().getLiveMatchesByArena(arena);
         if (matches.isEmpty()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.STOP.NO-MATCHES")
-                            .replace("%arena%", arena.getName()));
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.STOP.NO-MATCHES", "%arena%", arena.getName());
             return;
         }
 
@@ -62,7 +47,7 @@ public final class StopArg {
                     true);
             match.endMatch();
         }
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.ARENA.ARGUMENTS.STOP.PLAYER-ENDED"));
+        Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.STOP.PLAYER-ENDED");
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

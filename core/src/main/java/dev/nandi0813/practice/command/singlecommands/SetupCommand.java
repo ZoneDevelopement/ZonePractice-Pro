@@ -26,10 +26,7 @@ public class SetupCommand implements CommandExecutor, TabCompleter {
             return false;
         }
 
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.NO-PERMISSION"));
-            return false;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.SETUP.NO-PERMISSION")) return false;
 
         if (args.length == 0) {
             GUIManager.getInstance().searchGUI(GUIType.Setup_Hub).open(player);

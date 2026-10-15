@@ -5,10 +5,13 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.*;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingCategory;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingsGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -28,6 +31,21 @@ public class LadderSetupManager implements Listener {
         return instance;
     }
 
+    public static GUI getGUI(Ladder ladder, GUIType type) {
+        Map<GUIType, GUI> guis = getInstance().ladderSetupGUIs.get(ladder);
+        return guis == null ? null : guis.get(type);
+    }
+
+    public static void open(Ladder ladder, GUIType type, Player player) {
+        GUI gui = getGUI(ladder, type);
+        if (gui != null) gui.open(player);
+    }
+
+    public static void update(Ladder ladder, GUIType type) {
+        GUI gui = getGUI(ladder, type);
+        if (gui != null) gui.update();
+    }
+
     private final Map<Ladder, Map<GUIType, GUI>> ladderSetupGUIs = new HashMap<>();
 
     public LadderSetupManager() {
@@ -42,11 +60,17 @@ public class LadderSetupManager implements Listener {
         guis.put(GUIType.Ladder_CustomKitExtra_unRanked, new CustomKitGui(ladder, false));
         guis.put(GUIType.Ladder_CustomKitExtra_Ranked, new CustomKitGui(ladder, true));
         guis.put(GUIType.Ladder_Settings, new SettingsGui(ladder));
+        for (SettingCategory category : SettingCategory.values())
+            if (category.isShown(ladder.getType())) guis.put(category.getGuiType(), new SettingsGui(ladder, category));
         guis.put(GUIType.Ladder_MatchType, new MatchTypeGui(ladder));
+
+        if (ladder.getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER))
+            guis.put(GUIType.Ladder_ShrinkingBorder, new ShrinkingBorderGui(ladder));
 
         if (ladder.isBuild()) guis.put(GUIType.Ladder_DestroyableBlock, new DestroyableBlocksGui(ladder));
 
         if (ladder instanceof SkyWars) guis.put(GUIType.Ladder_SkyWarsLoot, new SkyWarsLootGui((SkyWars) ladder));
+        if (ladder instanceof Pillars) guis.put(GUIType.Ladder_PillarsItems, new PillarsItemsGui((Pillars) ladder));
 
         ladderSetupGUIs.put(ladder, guis);
     }

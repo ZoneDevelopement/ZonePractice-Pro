@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.arena.setup;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
+import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -37,7 +38,7 @@ public class SpawnMarkerManager {
     // Set of all marker mannequin UUIDs for quick lookup
     private final Set<UUID> markerStandIds = new HashSet<>();
 
-    // Map: Main marker mannequin -> spawn index (for FFA arenas)
+    // Map: Main marker mannequin -> spawn index (for FFA and Party FFA spawns)
     private final Map<UUID, Integer> markerToSpawnIndex = new HashMap<>();
 
     private SpawnMarkerManager() {}
@@ -65,30 +66,41 @@ public class SpawnMarkerManager {
                 Mannequin marker = createMarker(standardArena.getPosition2(), "<red><bold>Spawn 2");
                 if (marker != null) markers.add(marker);
             }
-        } else if (arena instanceof FFAArena ffaArena) {
-            // Show all FFA spawn positions with two-line labels
-            int index = 0; // Use 0-based index to match the list
-            for (Location spawnLoc : ffaArena.getFfaPositions()) {
-                // Create main marker with player model
-                Mannequin marker = createMarker(spawnLoc, "<red><bold>FFA Spawn #" + (index + 1)); // Display as 1-based
-                if (marker != null) {
-                    markers.add(marker);
-                    // Track this main marker to its spawn index
-                    markerToSpawnIndex.put(marker.getUniqueId(), index);
 
-                    // Create second mannequin above for instruction text (closer spacing)
-                    Location labelLoc = spawnLoc.clone().add(0, 2.3, 0);
-                    Mannequin labelStand = createLabelOnly(labelLoc, "<gray>(Right-click to remove)");
-                    if (labelStand != null) {
-                        markers.add(labelStand);
-                    }
-                }
-                index++;
+            addSpawnListMarkers(markers, standardArena.getFfaPositions(), "Party FFA Spawn");
+
+            List<Gate> gates = standardArena.getGates();
+            for (int i = 0; i < gates.size(); i++) {
+                Gate gate = gates.get(i);
+                Location labelLoc = gate.getCenter();
+                labelLoc.setY(gate.getMaxY() + 1.2);
+                Mannequin label = createLabelOnly(labelLoc, "<gold><bold>Gate #" + (i + 1));
+                if (label != null) markers.add(label);
             }
+        } else if (arena instanceof FFAArena ffaArena) {
+            addSpawnListMarkers(markers, ffaArena.getFfaPositions(), "FFA Spawn");
         }
 
         if (!markers.isEmpty()) {
             arenaMarkers.put(arena, markers);
+        }
+    }
+
+    private void addSpawnListMarkers(List<Mannequin> markers, List<Location> spawns, String label) {
+        int index = 0; // Use 0-based index to match the list
+        for (Location spawnLoc : spawns) {
+            Mannequin marker = createMarker(spawnLoc, "<red><bold>" + label + " #" + (index + 1)); // Display as 1-based
+            if (marker != null) {
+                markers.add(marker);
+                markerToSpawnIndex.put(marker.getUniqueId(), index);
+
+                Location labelLoc = spawnLoc.clone().add(0, 2.3, 0);
+                Mannequin labelStand = createLabelOnly(labelLoc, "<gray>(Right-click to remove)");
+                if (labelStand != null) {
+                    markers.add(labelStand);
+                }
+            }
+            index++;
         }
     }
 
@@ -288,11 +300,9 @@ public class SpawnMarkerManager {
         Integer spawnIndex = markerToSpawnIndex.get(mannequin.getUniqueId());
         if (spawnIndex == null) return false; // Not a main marker or not tracked
 
-        // Remove from FFA arena
-        if (arena instanceof FFAArena ffaArena) {
-            if (spawnIndex >= 0 && spawnIndex < ffaArena.getFfaPositions().size()) {
-                ffaArena.getFfaPositions().remove(spawnIndex.intValue());
-            }
+        // Remove from the arena's FFA / Party FFA spawn list
+        if (spawnIndex >= 0 && spawnIndex < arena.getFfaPositions().size()) {
+            arena.getFfaPositions().remove(spawnIndex.intValue());
         }
 
         // Clean up the mapping
@@ -339,7 +349,9 @@ public class SpawnMarkerManager {
                 if (customName != null && !markerStandIds.contains(mannequin.getUniqueId())) {
 
                     // Check if it matches our marker naming patterns
-                    if (customName.contains("Spawn") || customName.contains("Right-click to remove")) {
+                    if (customName.contains("Spawn")
+                            || customName.contains("Right-click to remove")
+                            || customName.contains("Gate #")) {
                         toRemove.add(mannequin);
                     }
                 }

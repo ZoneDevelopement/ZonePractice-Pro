@@ -13,10 +13,7 @@ public final class PartyInfoArg {
 
     public static void InfoCommand(Player player, String label, String[] args) {
         if (args.length != 1 && args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INFO.COMMAND-HELP", "%label%", label);
             return;
         }
 
@@ -24,29 +21,23 @@ public final class PartyInfoArg {
         if (args.length == 1) {
             party = PartyManager.getInstance().getParty(player);
             if (party == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.NO-PARTY"));
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INFO.NO-PARTY");
                 return;
             }
         } else {
             if (!player.hasPermission("zpp.party.info.others")) {
-                Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.NO-PERMISSION"));
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INFO.NO-PERMISSION");
             }
 
             Player target = Bukkit.getPlayer(args[1]);
             if (target == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.NOT-ONLINE")
-                                .replace("%target%", args[1]));
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INFO.NOT-ONLINE", "%target%", args[1]);
                 return;
             }
 
             party = PartyManager.getInstance().getParty(target);
             if (party == null) {
-                Common.sendMMMessage(
-                        player,
-                        LanguageManager.getString("COMMAND.PARTY.ARGUMENTS.INFO.PLAYER-NO-PARTY")
-                                .replace("%target%", target.getName()));
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INFO.PLAYER-NO-PARTY", "%target%", target.getName());
                 return;
             }
         }

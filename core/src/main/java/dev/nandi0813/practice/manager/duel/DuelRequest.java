@@ -71,10 +71,11 @@ public class DuelRequest {
             arena = this.getArena();
 
             if (arena.getAvailableArena() == null) {
-                Common.sendMMMessage(
+                Common.sendLang(
                         sender,
-                        LanguageManager.getString("COMMAND.DUEL.ARENA-BUSY")
-                                .replace("%arena%", this.getArena().getDisplayName()));
+                        "COMMAND.DUEL.ARENA-BUSY",
+                        "%arena%",
+                        this.getArena().getDisplayName());
                 arena = LadderUtil.getAvailableArena(ladder);
                 playerSelected = false;
             }
@@ -85,8 +86,8 @@ public class DuelRequest {
             duel.setPlayerSelectedArena(playerSelected);
             duel.startMatch();
         } else {
-            Common.sendMMMessage(sender, LanguageManager.getString("COMMAND.DUEL.NO-AVAILABLE-ARENA"));
-            Common.sendMMMessage(target, LanguageManager.getString("COMMAND.DUEL.NO-AVAILABLE-ARENA"));
+            Common.sendLang(sender, "COMMAND.DUEL.NO-AVAILABLE-ARENA");
+            Common.sendLang(target, "COMMAND.DUEL.NO-AVAILABLE-ARENA");
         }
     }
 

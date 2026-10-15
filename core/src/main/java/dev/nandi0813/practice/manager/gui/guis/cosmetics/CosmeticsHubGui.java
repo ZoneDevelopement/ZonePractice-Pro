@@ -20,7 +20,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -33,7 +36,7 @@ import org.bukkit.inventory.ItemStack;
  *  • Shield       (new ShieldCosmeticsGui)
  *  • Lobby Items  (new LobbyItemsGui)
  *  • Kill Effects (new KillEffectGui)
- * Addon categories registered through the API are placed in the rows below.
+ * Addon categories registered through the API are placed in the rows below, or in the slots set under GUIS.COSMETICS.HUB.ADDON-SLOTS in guis.yml.
  */
 public class CosmeticsHubGui extends GUI {
 
@@ -52,14 +55,19 @@ public class CosmeticsHubGui extends GUI {
     private static final int LOBBY_ITEMS_SLOT = 14;
     private static final int KILL_EFF_SLOT = 16;
 
+    private static final Set<Integer> BUILT_IN_SLOTS = Set.of(TRIMS_SLOT, SHIELD_SLOT, LOBBY_ITEMS_SLOT, KILL_EFF_SLOT);
+    private static final Set<String> invalidSlotWarned = ConcurrentHashMap.newKeySet();
+
     private final Profile profile;
+    private final Map<String, Integer> pinnedSlots;
     private final int rows;
     private final Map<Integer, CosmeticCategory> addonSlots = new HashMap<>();
 
     public CosmeticsHubGui(Profile profile) {
         super(GUIType.Cosmetics_Hub);
         this.profile = profile;
-        this.rows = calculateRows(countVisibleCategories());
+        this.pinnedSlots = readPinnedSlots();
+        this.rows = calculateRows();
 
         String title = GUIFile.getConfig().getString("GUIS.COSMETICS.HUB.TITLE", "<dark_gray>✦ Cosmetics");
         this.gui.put(1, InventoryUtil.createInventory(title, rows));
@@ -187,22 +195,43 @@ public class CosmeticsHubGui extends GUI {
         return profile.getPlayer().getPlayer();
     }
 
-    private int countVisibleCategories() {
-        Player viewer = getViewer();
-        if (viewer == null) return 0;
+    private static Map<String, Integer> readPinnedSlots() {
+        Map<String, Integer> pinned = new HashMap<>();
+        ConfigurationSection section = GUIFile.getConfig().getConfigurationSection("GUIS.COSMETICS.HUB.ADDON-SLOTS");
+        if (section == null) return pinned;
 
-        int count = 0;
-        for (CosmeticCategory category : CosmeticsRegistryImpl.getInstance().getCategories()) {
-            if (CosmeticsRegistryImpl.getInstance().getIcon(category, viewer) != null) count++;
+        for (String id : section.getKeys(false)) {
+            int slot = section.getInt(id, -1);
+            if (!section.isInt(id) || slot < 0 || slot >= MAX_ROWS * 9 || BUILT_IN_SLOTS.contains(slot)) {
+                if (invalidSlotWarned.add(id)) {
+                    ZonePractice.getInstance()
+                            .getLogger()
+                            .warning("Invalid cosmetics hub slot for addon category '" + id
+                                    + "' in guis.yml; using the automatic layout.");
+                }
+                continue;
+            }
+            pinned.put(id, slot);
         }
-        return count;
+        return pinned;
     }
 
-    private static int calculateRows(int addonCount) {
-        if (addonCount == 0) return BASE_ROWS;
+    private int calculateRows() {
+        Player viewer = getViewer();
+        if (viewer == null) return BASE_ROWS;
 
-        int addonRows = (addonCount + ADDON_COLUMNS - 1) / ADDON_COLUMNS;
-        return Math.min(MAX_ROWS, BASE_ROWS + addonRows);
+        int autoCount = 0;
+        int pinnedRows = 0;
+        for (CosmeticCategory category : CosmeticsRegistryImpl.getInstance().getCategories()) {
+            if (CosmeticsRegistryImpl.getInstance().getIcon(category, viewer) == null) continue;
+
+            Integer slot = pinnedSlots.get(category.getId());
+            if (slot != null) pinnedRows = Math.max(pinnedRows, slot / 9 + 1);
+            else autoCount++;
+        }
+
+        int autoRows = autoCount == 0 ? BASE_ROWS : BASE_ROWS + (autoCount + ADDON_COLUMNS - 1) / ADDON_COLUMNS;
+        return Math.min(MAX_ROWS, Math.max(autoRows, pinnedRows));
     }
 
     private void placeAddonCategories(Inventory inv) {
@@ -210,13 +239,36 @@ public class CosmeticsHubGui extends GUI {
         Player viewer = getViewer();
         if (viewer == null) return;
 
-        int capacity = (rows - BASE_ROWS) * ADDON_COLUMNS;
-        int index = 0;
+        List<CosmeticCategory> automatic = new ArrayList<>();
+        Map<CosmeticCategory, ItemStack> icons = new HashMap<>();
         for (CosmeticCategory category : CosmeticsRegistryImpl.getInstance().getCategories()) {
             ItemStack icon = CosmeticsRegistryImpl.getInstance().getIcon(category, viewer);
             if (icon == null) continue;
+            icons.put(category, icon);
 
-            if (index >= capacity) {
+            Integer slot = pinnedSlots.get(category.getId());
+            if (slot != null && slot < inv.getSize() && !addonSlots.containsKey(slot)) {
+                inv.setItem(slot, icon);
+                addonSlots.put(slot, category);
+            } else {
+                automatic.add(category);
+            }
+        }
+
+        int capacity = (rows - BASE_ROWS) * ADDON_COLUMNS;
+        int position = 0;
+        for (CosmeticCategory category : automatic) {
+            int slot = -1;
+            while (position < capacity) {
+                int candidate = (FIRST_ADDON_ROW + position / ADDON_COLUMNS) * 9 + 1 + position % ADDON_COLUMNS;
+                position++;
+                if (!addonSlots.containsKey(candidate)) {
+                    slot = candidate;
+                    break;
+                }
+            }
+
+            if (slot == -1) {
                 if (capacity > 0 && !addonOverflowWarned) {
                     addonOverflowWarned = true;
                     ZonePractice.getInstance()
@@ -227,10 +279,8 @@ public class CosmeticsHubGui extends GUI {
                 break;
             }
 
-            int slot = (FIRST_ADDON_ROW + index / ADDON_COLUMNS) * 9 + 1 + index % ADDON_COLUMNS;
-            inv.setItem(slot, icon);
+            inv.setItem(slot, icons.get(category));
             addonSlots.put(slot, category);
-            index++;
         }
     }
 

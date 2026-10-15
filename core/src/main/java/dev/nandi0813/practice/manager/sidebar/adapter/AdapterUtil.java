@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.sidebar.adapter;
 
+import dev.nandi0813.api.Enum.NameLocation;
+import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
@@ -12,6 +14,7 @@ import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partyvsp
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
@@ -151,7 +154,7 @@ public enum AdapterUtil {
 
         // Read the SIDEBAR-NAME-FORMAT config option to determine how names should be displayed.
         String format = SidebarManager.getInstance().getConfig().getString("SIDEBAR-NAME-FORMAT", "PREFIX_NAME_SUFFIX");
-        return switch (format.toUpperCase()) {
+        Component name = switch (format.toUpperCase()) {
             case "NAME_ONLY" -> NameFormatUtil.resolveName(profile, player.getName(), player, null);
             case "PREFIX_NAME" ->
                 NameFormatUtil.resolvePrefix(profile, player)
@@ -165,6 +168,7 @@ public enum AdapterUtil {
                         .append(NameFormatUtil.resolveSuffix(profile, player));
             default -> NameFormatUtil.resolveFullName(profile, player, player.getName());
         };
+        return NameDecorationRegistryImpl.getInstance().decorate(player, NameLocation.SIDEBAR, name);
     }
 
     static Component getSidebarNameOnly(Player player) {
@@ -306,12 +310,26 @@ public enum AdapterUtil {
         return line;
     }
 
+    private static Component replacePartyLeaderPlaceholders(
+            Component line, String placeholder, PartyVsParty partyVsParty, TeamEnum team) {
+        Party party = team == TeamEnum.TEAM1 ? partyVsParty.getParty1() : partyVsParty.getParty2();
+        Player leader = party == null ? null : party.getLeader();
+
+        return line.replaceText(replace(
+                        "%" + placeholder + "NameOnly%",
+                        leader == null ? Component.empty() : getSidebarNameOnly(leader)))
+                .replaceText(
+                        replace("%" + placeholder + "%", leader == null ? Component.empty() : getSidebarName(leader)));
+    }
+
     private static Component handlePartyVsPartyPlaceholders(Component line, PartyVsParty partyVsParty, Player player) {
         TeamEnum team = partyVsParty.getTeam(player);
         TeamEnum enemyTeam = TeamUtil.getOppositeTeam(team);
 
         line = replaceTeamPlaceholders(line, "partyTeam", team, partyVsParty, partyVsParty.getWinsNeeded());
         line = replaceTeamPlaceholders(line, "enemyTeam", enemyTeam, partyVsParty, partyVsParty.getWinsNeeded());
+        line = replacePartyLeaderPlaceholders(line, "partyLeader", partyVsParty, team);
+        line = replacePartyLeaderPlaceholders(line, "enemyPartyLeader", partyVsParty, enemyTeam);
         return line;
     }
 
@@ -439,6 +457,8 @@ public enum AdapterUtil {
     private static Component handleSpectatorPartyVsPartyPlaceholders(Component line, PartyVsParty partyVsParty) {
         line = replaceTeamPlaceholders(line, "team1", TeamEnum.TEAM1, partyVsParty, partyVsParty.getWinsNeeded());
         line = replaceTeamPlaceholders(line, "team2", TeamEnum.TEAM2, partyVsParty, partyVsParty.getWinsNeeded());
+        line = replacePartyLeaderPlaceholders(line, "team1Leader", partyVsParty, TeamEnum.TEAM1);
+        line = replacePartyLeaderPlaceholders(line, "team2Leader", partyVsParty, TeamEnum.TEAM2);
         return line;
     }
 }

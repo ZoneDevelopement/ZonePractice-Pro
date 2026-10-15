@@ -4,7 +4,6 @@ import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -183,26 +182,32 @@ public class DivisionManager extends ConfigFile implements Listener {
         int requiredWins = this.minimumForRanked.getWin();
 
         Common.sendMMMessage(player, "");
-        Common.sendMMMessage(player, LanguageManager.getString("COMMAND.QUEUES.RANKED.PROGRESS-HEADER"));
+        Common.sendLang(player, "COMMAND.QUEUES.RANKED.PROGRESS-HEADER");
 
         // Experience progress
         int expProgress = requirementPercent(currentExp, requiredExp);
-        Common.sendMMMessage(
+        Common.sendLang(
                 player,
-                LanguageManager.getString("COMMAND.QUEUES.RANKED.PROGRESS-EXP")
-                        .replace("%current%", String.valueOf(currentExp))
-                        .replace("%required%", String.valueOf(requiredExp))
-                        .replace("%percent%", String.valueOf(expProgress)));
+                "COMMAND.QUEUES.RANKED.PROGRESS-EXP",
+                "%current%",
+                String.valueOf(currentExp),
+                "%required%",
+                String.valueOf(requiredExp),
+                "%percent%",
+                String.valueOf(expProgress));
 
         // Wins progress (if wins are counted)
         if (this.COUNT_BY_WINS) {
             int winsProgress = requirementPercent(currentWins, requiredWins);
-            Common.sendMMMessage(
+            Common.sendLang(
                     player,
-                    LanguageManager.getString("COMMAND.QUEUES.RANKED.PROGRESS-WINS")
-                            .replace("%current%", String.valueOf(currentWins))
-                            .replace("%required%", String.valueOf(requiredWins))
-                            .replace("%percent%", String.valueOf(winsProgress)));
+                    "COMMAND.QUEUES.RANKED.PROGRESS-WINS",
+                    "%current%",
+                    String.valueOf(currentWins),
+                    "%required%",
+                    String.valueOf(requiredWins),
+                    "%percent%",
+                    String.valueOf(winsProgress));
         }
 
         Common.sendMMMessage(player, "");
@@ -254,9 +259,7 @@ public class DivisionManager extends ConfigFile implements Listener {
             Profile profile = ProfileManager.getInstance().getProfile(player);
             profile.getStats().setExperience(profile.getStats().getExperience() + expReceived);
 
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("MATCH.EXP-RECEIVED").replace("%exp%", String.valueOf(expReceived)));
+            Common.sendLang(player, "MATCH.EXP-RECEIVED", "%exp%", String.valueOf(expReceived));
 
             Division oldDivision = profile.getStats().getDivision();
             Division newDivision = this.getDivision(profile);
@@ -265,20 +268,26 @@ public class DivisionManager extends ConfigFile implements Listener {
                 profile.getStats().setDivision(newDivision);
 
                 if (this.newDivisionMessageEnabled) {
-                    Common.sendMMMessage(
+                    Common.sendLang(
                             player,
-                            LanguageManager.getString("MATCH.REACHED-NEW-DIVISION")
-                                    .replace("%newDivision_fullName%", newDivision.getFullName())
-                                    .replace("%newDivision_shortName%", newDivision.getShortName())
-                                    .replace("%oldDivision_fullName%", oldDivision.getFullName())
-                                    .replace("%oldDivision_shortName%", oldDivision.getShortName()));
+                            "MATCH.REACHED-NEW-DIVISION",
+                            "%newDivision_fullName%",
+                            newDivision.getFullName(),
+                            "%newDivision_shortName%",
+                            newDivision.getShortName(),
+                            "%oldDivision_fullName%",
+                            oldDivision.getFullName(),
+                            "%oldDivision_shortName%",
+                            oldDivision.getShortName());
 
                     if (newDivision == this.minimumForRanked) {
-                        Common.sendMMMessage(
+                        Common.sendLang(
                                 player,
-                                LanguageManager.getString("MATCH.DUEL.RANKED-REQUIREMENT-REACHED")
-                                        .replace("%newDivision_fullName%", newDivision.getFullName())
-                                        .replace("%newDivision_shortName%", newDivision.getShortName()));
+                                "MATCH.DUEL.RANKED-REQUIREMENT-REACHED",
+                                "%newDivision_fullName%",
+                                newDivision.getFullName(),
+                                "%newDivision_shortName%",
+                                newDivision.getShortName());
                     }
                 }
             }

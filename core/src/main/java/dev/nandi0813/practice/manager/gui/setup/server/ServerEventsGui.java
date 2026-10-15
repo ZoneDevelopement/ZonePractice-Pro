@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.gui.setup.server;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.gui.GUI;
@@ -85,7 +84,7 @@ public class ServerEventsGui extends GUI {
                 break;
             case 17:
                 if (PlayerCooldown.isActive(player, CooldownObject.SERVER_SETUP_EVENT_REFRESH)) {
-                    Common.sendMMMessage(player, LanguageManager.getString("COMMAND.SETUP.SERVER.WAIT-BEFORE"));
+                    Common.sendLang(player, "COMMAND.SETUP.SERVER.WAIT-BEFORE");
                     return;
                 }
 
@@ -99,10 +98,11 @@ public class ServerEventsGui extends GUI {
                     if (click.isLeftClick()) event.addSpectator(player, null, true, false);
                     else if (click.isRightClick()) {
                         event.forceEnd(player);
-                        Common.sendMMMessage(
+                        Common.sendLang(
                                 player,
-                                LanguageManager.getString("COMMAND.SETUP.SERVER.ENDED-EVENT")
-                                        .replace("%event%", event.getType().getName()));
+                                "COMMAND.SETUP.SERVER.ENDED-EVENT",
+                                "%event%",
+                                event.getType().getName());
                     }
                 }
                 break;

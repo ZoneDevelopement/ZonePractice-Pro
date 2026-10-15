@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.command.ladder.arguments;
 
 import dev.nandi0813.practice.manager.arena.ArenaManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -23,33 +22,22 @@ public final class DeleteArg {
     private DeleteArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.setup")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.LADDER.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.setup", "COMMAND.LADDER.NO-PERMISSION")) return;
 
         if (args.length != 2) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.DELETE.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.DELETE.COMMAND-HELP", "%label%", label);
             return;
         }
 
         NormalLadder ladder = LadderManager.getInstance().getLadder(args[1]);
         if (ladder == null) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.DELETE.NOT-EXISTS")
-                            .replace("%ladder%", args[1]));
+            Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.DELETE.NOT-EXISTS", "%ladder%", args[1]);
             return;
         }
 
         if (ladder.isEnabled()) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.DELETE.LADDER-ENABLED")
-                            .replace("%ladder%", ladder.getDisplayName()));
+            Common.sendLang(
+                    player, "COMMAND.LADDER.ARGUMENTS.DELETE.LADDER-ENABLED", "%ladder%", ladder.getDisplayName());
             return;
         }
 
@@ -72,10 +60,7 @@ public final class DeleteArg {
         // Update GUIs.
         LadderSetupManager.getInstance().removeLadderGUIs(ladder);
 
-        Common.sendMMMessage(
-                player,
-                LanguageManager.getString("COMMAND.LADDER.ARGUMENTS.DELETE.DELETE-SUCCESS")
-                        .replace("%ladder%", ladder.getDisplayName()));
+        Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.DELETE.DELETE-SUCCESS", "%ladder%", ladder.getDisplayName());
     }
 
     public static List<String> tabComplete(Player player, String[] args) {

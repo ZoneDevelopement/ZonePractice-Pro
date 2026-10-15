@@ -19,6 +19,7 @@ So `%zpp_x%` and `%zppro_x%` both work.
 | `%zpp_in_queue_<ladder>%` | Queue size for a specific ladder |
 | `%zpp_in_fight%` | Total players currently in matches |
 | `%zpp_in_fight_<ladder>%` | Players currently in matches for a specific ladder |
+| `%zpp_ping%` | Player's ping in milliseconds (`N/A` when the player is offline) |
 
 ## Group placeholders
 
@@ -44,6 +45,9 @@ So `%zpp_x%` and `%zppro_x%` both work.
 | --- | --- |
 | `%zpp_kills_global%` | Total global kills |
 | `%zpp_deaths_global%` | Total global deaths |
+| `%zpp_killstreak%` | Current FFA kill streak (resets on death, leaving FFA or changing ladder) |
+| `%zpp_killstreak_best_global%` | Best FFA kill streak across all ladders |
+| `%zpp_killstreak_best_ladder_<ladder>%` | Best FFA kill streak on a specific ladder |
 | `%zpp_wins_global%` | Total global wins |
 | `%zpp_wins_ranked%` | Total ranked wins |
 | `%zpp_wins_unranked%` | Total unranked wins |
@@ -58,8 +62,6 @@ So `%zpp_x%` and `%zppro_x%` both work.
 | `%zpp_losses_global_r%` | Global ranked losses |
 | `%zpp_losses_ladder_<ladder>_u%` | Unranked losses on a specific ladder |
 | `%zpp_losses_ladder_<ladder>_r%` | Ranked losses on a specific ladder |
-| `%zpp_kills_ladder_<ladder>%` | Kills on a specific ladder |
-| `%zpp_deaths_ladder_<ladder>%` | Deaths on a specific ladder |
 | `%zpp_kdr_global%` | Global kills/deaths ratio; kills when deaths are zero, 0 when there are no stats |
 | `%zpp_winrate_global%` | Global win rate as a percentage from 0–100 (0 when there are no stats) |
 | `%zpp_winrate_ranked%` | Ranked win rate as a percentage from 0–100 (0 when there are no stats) |
@@ -69,14 +71,8 @@ So `%zpp_x%` and `%zppro_x%` both work.
 
 | Placeholder | Description |
 | --- | --- |
-| `%zpp_elo_global%` | Global elo rating (sum of all ladders) |
-| `%zpp_elo_ladder_<ladder>%` | Elo rating on a specific ladder |
-
-## Experience placeholder
-
-| Placeholder | Description |
-| --- | --- |
-| `%zpp_exp%` | Player experience |
+| `%zpp_elo_global%` | Global elo rating (sum of all enabled ranked ladders) |
+| `%zpp_elo_ladder_<ladder>%` | Elo rating on a specific ranked ladder |
 
 ## Leaderboard placeholders
 
@@ -101,8 +97,19 @@ Per ladder:
 | `%zpp_ffa_<arena>_players%` | Player count in an FFA arena |
 | `%zpp_ffa_<arena>_spectators%` | Spectator count in an FFA arena |
 
-## Nametag color placeholder
+## Nametag color placeholders
 
 | Placeholder | Description |
 | --- | --- |
 | `%zpp_nametag_color%` | MiniMessage color tag (e.g. `<red>`) based on match team or lobby nametag |
+| `%rel_zpp_nametag_color%` | Relational version of `%zpp_nametag_color%` (PlaceholderAPI `rel_` prefix); uses the second player |
+
+## Notes
+
+- Group `name`, `prefix` and `suffix` return MiniMessage text (e.g. `<red>Premium`), not plain text.
+- Ladder and FFA arena names that contain `_` do not work in placeholders, because the placeholder is split on `_`.
+- Ranked placeholders (`_r` win/loss and `elo_ladder`) have no value for unranked ladders.
+- Division placeholders have no value when the player has no division.
+- FFA placeholders have no value unless the FFA arena is open.
+- `lb_*` placeholders have no value when that leaderboard position is empty. Positions are `1` to `10`.
+- When a placeholder has no value, PlaceholderAPI leaves the placeholder text unchanged.

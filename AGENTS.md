@@ -1,6 +1,6 @@
 # AGENTS.md — ZonePractice Pro
 
-Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Gradle (Kotlin DSL), Lombok. Targets 1.21.11 and 26.1.x.
+Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Gradle (Kotlin DSL), Lombok. Targets 1.21.11 and 26.x.
 
 ## Agent workflow (mandatory)
 
@@ -62,7 +62,7 @@ Rules:
 ```bash
 ./gradlew -q :core:compileJava          # fast check, use after every change
 ./gradlew build                         # full build (CI equivalent); jar in distribution/build/libs/
-./gradlew deployToTestServers           # build + copy jar into test_servers/*/plugins
+./gradlew deployToTestServers           # build + copy jar and addons/* jars into test_servers/*/plugins
 ./gradlew spotlessApply                 # format Java files changed vs origin/dev (Palantir Java Format)
 ./gradlew spotlessApply -PspotlessAll   # format every Java file (ignores the origin/dev ratchet)
 ```
@@ -73,6 +73,7 @@ Rules:
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 - Release builds are obfuscated with ProGuard (name obfuscation only; rules in `core/proguard.pro`, enabled with `-Pobfuscate=true`). Code that depends on class or member names (reflection, `ConfigurationSerializable`, names stored in config) needs a keep rule there. CI uploads `core/build/obfuscated/mapping.txt` to decode obfuscated stack traces. Test with `./gradlew deployToTestServers -Pobfuscate=true`.
 - Publishing targets both Modrinth and Hangar (PaperMC). Hangar uses hangar-publish-plugin in `distribution/build.gradle.kts` with the slug hardcoded (`ZonePracticePro`); it needs only the `HANGAR_API_TOKEN` secret and stays inert until that is set. Target Minecraft versions default to every stable Paper version >= 1.21.11 (resolved from the Paper API at publish time, mirroring the Modrinth range); override with the optional `HANGAR_GAME_VERSIONS` repo variable (comma-separated). Dev builds publish to the `Dev` channel, releases to `Release` (both channels must exist on the Hangar project).
+- Releasing: merge the `dev` → `master` PR, run `gh workflow run official_release.yml --ref master -f release_version=<v> -f release_version_type=release`, then fast-forward `dev` to `origin/master`. The workflow overrides the version for that build only and commits nothing, so afterwards set `version=` in `gradle.properties` on `dev` to the version just released (release `7.10.0-SNAPSHOT` → `version=7.10.0-SNAPSHOT`, dev builds `7.10.0-dev-<run>-<sha>`). Dev always follows the latest master version; never bump ahead.
 
 ## Layout
 
@@ -83,11 +84,12 @@ Rules:
   - `util/` — shared helpers. Check here before writing a new helper.
 - `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `cosmetic-presets.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
 - `distribution/` — shaded release jar. `gitbook/` — user docs.
-- `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `ZoneDevelopement/ZonePracticePro-Api`, branch `master`), ignored by this repo and not part of the Gradle build. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`), so API changes need a release (bump `version` in `api/build.gradle.kts` and push; see `api/README.md`) before bumping that version.
+- `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `ZoneDevelopement/ZonePracticePro-Api`, branch `master`), ignored by this repo. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`); when `api/` exists locally, `settings.gradle.kts` substitutes it as an included build (`-PlocalApi=false` to use JitPack, as CI does). API changes need a release (bump `version` in `api/build.gradle.kts` and push; the API's release workflow tags it and JitPack builds it; see `api/README.md`) before pushing core that uses them.
+- `addons/` — addon plugins that depend on the API, gitignored here. Each `addons/<Name>/` is its own private repo in the `ZoneDevelopement` org with its own `AGENTS.md`, Gradle wrapper and local `../../api` substitution (e.g. `addons/ZPP-Badges`). Addons use only `dev.nandi0813.api`, never core classes. `deployToTestServers` builds every addon and copies it into the test servers.
 
 ## Conventions
 
-- **Config versioning:** resource ymls are migrated by BoostedYAML using a top-level `VERSION` key (`util/SaveResource.java`). Adding, renaming, or removing a key requires bumping that file's `VERSION` by 1.
+- **Config versioning:** resource ymls are migrated by BoostedYAML using a top-level `VERSION` key (`util/SaveResource.java`). Adding, renaming, or removing a key requires bumping that file's `VERSION` by 1. A rename also needs `ConfigMigrations.rename(...)` under the new version, or users lose their value; removing an entry inside a protected section needs `ConfigMigrations.remove(...)`. New sections that server owners fill with their own entries go in `ConfigMigrations.PROTECTED`.
 - **Messages:** player-facing text belongs in `language.yml`, not hardcoded. Use MiniMessage/Adventure, not legacy `&` or `ChatColor`.
 - **User docs:** when a change adds, renames, or removes anything server owners see — permissions (`plugin.yml`), commands, config/language/sidebar keys, placeholders, or features — update the matching page in `gitbook/` in the same change (`informations/permissions.md`, `informations/commands.md`, `informations/configuration-files.md`, `extra/placeholder-api.md`, `overview/feature-overview.md`).
 - **Threading:** Bukkit/Paper API on the main thread only. DB (HikariCP/MariaDB) and file IO async. Cancel scheduler tasks on match end and plugin disable.

@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.singlecommands;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -21,7 +20,7 @@ public class EditorCommand implements CommandExecutor {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if (!profile.getStatus().equals(ProfileStatus.LOBBY) || profile.isStaffMode()) {
-            Common.sendMMMessage(player, LanguageManager.getString("CANT-USE-COMMAND"));
+            Common.sendLang(player, "CANT-USE-COMMAND");
             return false;
         }
 

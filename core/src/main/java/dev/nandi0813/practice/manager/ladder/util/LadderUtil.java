@@ -1,17 +1,12 @@
 package dev.nandi0813.practice.manager.ladder.util;
 
-import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
-
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
-import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
-import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -20,7 +15,7 @@ import dev.nandi0813.practice.manager.gui.setup.hologram.HologramSetupManager;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
-import dev.nandi0813.practice.manager.ladder.type.FireballFight;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
@@ -34,11 +29,7 @@ import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TNTPrimed;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -53,22 +44,26 @@ public enum LadderUtil {
     public static void changeStatus(Player player, NormalLadder ladder) {
         if (!ladder.isEnabled()) {
             if (ladder.getIcon() == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.NO-ICON"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-ICON");
                 return;
             }
             if (!ladder.getKitData().isSet()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.NO-CONTENT"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-CONTENT");
                 return;
             }
             if (ladder instanceof SkyWars && ((SkyWars) ladder).getSkyWarsLoot() == null) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.SKYWARS.NO-LOOT"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.SKYWARS.NO-LOOT");
+                return;
+            }
+            if (ladder instanceof Pillars pillars && !pillars.isEverythingMode() && !pillars.hasCustomItems()) {
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.PILLARS.NO-ITEMS");
                 return;
             }
 
             enableLadder(ladder);
         } else {
             if (!MatchManager.getInstance().getLiveMatchesByLadder(ladder).isEmpty()) {
-                Common.sendMMMessage(player, LanguageManager.getString("LADDER.STATUS-CHANGE.CANT-DISABLE"));
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.CANT-DISABLE");
                 return;
             }
 
@@ -87,11 +82,7 @@ public enum LadderUtil {
         /*
          * Update GUIs
          */
-        LadderSetupManager.getInstance()
-                .getLadderSetupGUIs()
-                .get(ladder)
-                .get(GUIType.Ladder_Main)
-                .update();
+        LadderSetupManager.update(ladder, GUIType.Ladder_Main);
         GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
 
@@ -167,11 +158,7 @@ public enum LadderUtil {
                 map.get(GUIType.Arena_Ladders_Single).update();
             }
 
-            LadderSetupManager.getInstance()
-                    .getLadderSetupGUIs()
-                    .get(ladder)
-                    .get(GUIType.Ladder_Main)
-                    .update();
+            LadderSetupManager.update(ladder, GUIType.Ladder_Main);
             GUIManager.getInstance().searchGUI(GUIType.Ladder_Summary).update();
 
             for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
@@ -310,31 +297,5 @@ public enum LadderUtil {
             }
         }
         return itemStack;
-    }
-
-    public static void placeTnt(BlockPlaceEvent e, Match match) {
-        Bukkit.getScheduler()
-                .runTaskLater(
-                        ZonePractice.getInstance(),
-                        () -> {
-                            if (e.isCancelled()) {
-                                return;
-                            }
-
-                            Block block = e.getBlock();
-                            block.setBlockData(Material.AIR.createBlockData());
-                            block.getState().update();
-
-                            TNTPrimed tnt = (TNTPrimed) block.getWorld()
-                                    .spawnEntity(block.getLocation().subtract(-0.5, 0, -0.5), EntityType.TNT);
-                            BlockUtil.setMetadata(tnt, FIGHT_ENTITY, match);
-                            tnt.setIsIncendiary(false);
-
-                            if (match.getLadder() instanceof FireballFight) {
-                                BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT, match);
-                                BlockUtil.setMetadata(tnt, FireballFight.FIREBALL_FIGHT_TNT_SHOOTER, e.getPlayer());
-                            }
-                        },
-                        2L);
     }
 }

@@ -25,6 +25,9 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                     case "rename":
                         RenameArg.run(player, label, args);
                         break;
+                    case "preset":
+                        PresetArg.run(player, label, args);
+                        break;
                     case "info":
                         InfoArg.run(player, label, args);
                         break;
@@ -122,6 +125,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
             if (player.hasPermission("zpp.practice.arenas")) arguments.add("arenas");
             if (player.hasPermission("zpp.practice.lobby")) arguments.add("lobby");
             if (player.hasPermission("zpp.practice.rename")) arguments.add("rename");
+            if (player.hasPermission("zpp.practice.preset")) arguments.add("preset");
             if (player.hasPermission("zpp.practice.info")) arguments.add("info");
             if (player.hasPermission("zpp.setup")) arguments.add("goldenhead");
             if (player.hasPermission("zpp.practice.elo.default") || player.hasPermission("zpp.practice.elo.specific"))
@@ -130,7 +134,9 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                 arguments.add("ranked");
             if (player.hasPermission("zpp.practice.unranked.default")
                     || player.hasPermission("zpp.practice.unranked.add")) arguments.add("unranked");
-            if (player.hasPermission("zpp.practice.exp")) arguments.add("exp");
+            if (player.hasPermission("zpp.practice.exp.reset")
+                    || player.hasPermission("zpp.practice.exp.add")
+                    || player.hasPermission("zpp.practice.exp.set")) arguments.add("exp");
             if (player.hasPermission("zpp.practice.reset")) arguments.add("reset");
             if (player.hasPermission("zpp.practice.nametag.set") || player.hasPermission("zpp.practice.nametag.reset"))
                 arguments.add("nametag");
@@ -143,6 +149,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
             completion = switch (args[0]) {
                 case "lobby" -> LobbyArg.tabComplete(player, args);
                 case "info" -> InfoArg.tabComplete(player, args);
+                case "preset" -> PresetArg.tabComplete(player, args);
                 case "elo" -> EloArg.tabComplete(player, args);
                 case "ranked" -> RankedArg.tabComplete(player, args);
                 case "unranked" -> UnrankedArg.tabComplete(player, args);

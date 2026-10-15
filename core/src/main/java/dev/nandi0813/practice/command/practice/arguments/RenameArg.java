@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.command.practice.arguments;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.Arrays;
@@ -15,22 +14,16 @@ public final class RenameArg {
     private RenameArg() {}
 
     public static void run(Player player, String label, String[] args) {
-        if (!player.hasPermission("zpp.practice.rename")) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.NO-PERMISSION"));
-            return;
-        }
+        if (!Common.checkPermission(player, "zpp.practice.rename", "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
         if (args.length <= 1) {
-            Common.sendMMMessage(
-                    player,
-                    LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RENAME.COMMAND-HELP")
-                            .replace("%label%", label));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RENAME.COMMAND-HELP", "%label%", label);
             return;
         }
 
         ItemStack handItem = player.getInventory().getItemInMainHand();
         if (handItem.getType().equals(Material.AIR)) {
-            Common.sendMMMessage(player, LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RENAME.ITEM-IN-HAND"));
+            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RENAME.ITEM-IN-HAND");
             return;
         }
 

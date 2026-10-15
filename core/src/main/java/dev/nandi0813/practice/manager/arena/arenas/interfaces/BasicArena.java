@@ -4,7 +4,6 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import java.util.ArrayList;
@@ -85,7 +84,7 @@ public abstract class BasicArena {
     public boolean teleport(Player player) {
         Location location = getAvailableLocation();
         if (location == null) {
-            Common.sendMMMessage(player, LanguageManager.getString("ARENA.NO-AVAILABLE-LOCATION"));
+            Common.sendLang(player, "ARENA.NO-AVAILABLE-LOCATION");
             return false;
         }
 

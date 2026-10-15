@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.listener;
 
-import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.Locale;
 import org.bukkit.event.EventHandler;
@@ -20,7 +19,7 @@ public class PlayerCommandPreprocess implements Listener {
 
         if (command.equals("reload") || command.equals("rl")) {
             e.setCancelled(true);
-            Common.sendMMMessage(e.getPlayer(), LanguageManager.getString("RELOAD-DISABLED"));
+            Common.sendLang(e.getPlayer(), "RELOAD-DISABLED");
         }
     }
 }
