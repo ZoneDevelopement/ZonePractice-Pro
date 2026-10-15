@@ -46,11 +46,29 @@ tasks.assemble {
     dependsOn(tasks.shadowJar)
 }
 
+// Local addon builds (addons/<Name>, gitignored). Each one is built with its own wrapper and deployed with the plugin.
+val addonDirs: List<File> = rootProject.layout.projectDirectory.dir("addons").asFile
+    .listFiles { dir -> dir.resolve("settings.gradle.kts").isFile && dir.resolve("gradlew").isFile }
+    .orEmpty()
+    .sortedBy { it.name }
+
+val isWindows = System.getProperty("os.name").lowercase().contains("windows")
+
+val addonBuildTasks = addonDirs.map { addonDir ->
+    tasks.register<Exec>("buildAddon${addonDir.name.filter { it.isLetterOrDigit() }}") {
+        group = "distribution"
+        description = "Builds the ${addonDir.name} addon."
+        workingDir = addonDir
+        commandLine(if (isWindows) listOf("cmd", "/c", "gradlew.bat", "build", "-q") else listOf("./gradlew", "build", "-q"))
+    }
+}
+
 // Replaces the Maven "auto-deploy" profile: ./gradlew deployToTestServers
 tasks.register<Copy>("deployToTestServers") {
     group = "distribution"
-    description = "Copies the plugin jar into the local test servers."
+    description = "Builds the addons and copies the plugin and addon jars into the local test servers."
     doNotTrackState("Copies into live server directories")
+    dependsOn(addonBuildTasks)
 
     val serversDir = rootProject.layout.projectDirectory.dir("test_servers").asFile
     destinationDir = serversDir
@@ -58,6 +76,15 @@ tasks.register<Copy>("deployToTestServers") {
         into("${server.name}/plugins") {
             from(tasks.shadowJar)
             rename { "ZonePracticePro.jar" }
+        }
+        addonDirs.forEach { addonDir ->
+            into("${server.name}/plugins") {
+                from(addonDir.resolve("build/libs")) {
+                    include("*.jar")
+                    exclude("*-sources.jar", "*-javadoc.jar", "*-plain.jar")
+                }
+                rename { "${addonDir.name}.jar" }
+            }
         }
     }
 }

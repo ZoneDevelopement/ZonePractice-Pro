@@ -62,7 +62,7 @@ Rules:
 ```bash
 ./gradlew -q :core:compileJava          # fast check, use after every change
 ./gradlew build                         # full build (CI equivalent); jar in distribution/build/libs/
-./gradlew deployToTestServers           # build + copy jar into test_servers/*/plugins
+./gradlew deployToTestServers           # build + copy jar and addons/* jars into test_servers/*/plugins
 ./gradlew spotlessApply                 # format Java files changed vs origin/dev (Palantir Java Format)
 ./gradlew spotlessApply -PspotlessAll   # format every Java file (ignores the origin/dev ratchet)
 ```
