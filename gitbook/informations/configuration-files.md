@@ -195,8 +195,12 @@ These placeholders are available in `sidebar.yml`:
 | `%enemyName%` | Enemy name | ✅ |
 | `%enemyNameOnly%` | Enemy name (always prefix/suffix-free) | ❌ |
 | `%your_player_head%` / `%enemy_player_head%` | Your / enemy player head (duel sidebar only) | ❌ |
-| `%partyLeader%` | Party leader name | ✅ |
-| `%partyLeaderNameOnly%` | Party leader name (always prefix/suffix-free) | ❌ |
+| `%partyLeader%` | Party leader name (lobby party sidebar; your party in party vs party) | ✅ |
+| `%partyLeaderNameOnly%` | Party leader name (always prefix/suffix-free; lobby party sidebar and party vs party) | ❌ |
+| `%enemyPartyLeader%` | Enemy party leader name (party vs party) | ✅ |
+| `%enemyPartyLeaderNameOnly%` | Enemy party leader name (always prefix/suffix-free, party vs party) | ❌ |
+| `%team1Leader%` / `%team2Leader%` | Party leader of team 1 / team 2 (party vs party spectator sidebar) | ✅ |
+| `%team1LeaderNameOnly%` / `%team2LeaderNameOnly%` | Same, always prefix/suffix-free | ❌ |
 | `%player1%` | Player 1 name | ✅ |
 | `%player1NameOnly%` | Player 1 name (always prefix/suffix-free) | ❌ |
 | `%player2%` | Player 2 name | ✅ |

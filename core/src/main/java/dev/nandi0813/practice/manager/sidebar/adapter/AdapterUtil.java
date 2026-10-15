@@ -12,6 +12,7 @@ import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partyvsp
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
@@ -306,12 +307,26 @@ public enum AdapterUtil {
         return line;
     }
 
+    private static Component replacePartyLeaderPlaceholders(
+            Component line, String placeholder, PartyVsParty partyVsParty, TeamEnum team) {
+        Party party = team == TeamEnum.TEAM1 ? partyVsParty.getParty1() : partyVsParty.getParty2();
+        Player leader = party == null ? null : party.getLeader();
+
+        return line.replaceText(replace(
+                        "%" + placeholder + "NameOnly%",
+                        leader == null ? Component.empty() : getSidebarNameOnly(leader)))
+                .replaceText(
+                        replace("%" + placeholder + "%", leader == null ? Component.empty() : getSidebarName(leader)));
+    }
+
     private static Component handlePartyVsPartyPlaceholders(Component line, PartyVsParty partyVsParty, Player player) {
         TeamEnum team = partyVsParty.getTeam(player);
         TeamEnum enemyTeam = TeamUtil.getOppositeTeam(team);
 
         line = replaceTeamPlaceholders(line, "partyTeam", team, partyVsParty, partyVsParty.getWinsNeeded());
         line = replaceTeamPlaceholders(line, "enemyTeam", enemyTeam, partyVsParty, partyVsParty.getWinsNeeded());
+        line = replacePartyLeaderPlaceholders(line, "partyLeader", partyVsParty, team);
+        line = replacePartyLeaderPlaceholders(line, "enemyPartyLeader", partyVsParty, enemyTeam);
         return line;
     }
 
@@ -439,6 +454,8 @@ public enum AdapterUtil {
     private static Component handleSpectatorPartyVsPartyPlaceholders(Component line, PartyVsParty partyVsParty) {
         line = replaceTeamPlaceholders(line, "team1", TeamEnum.TEAM1, partyVsParty, partyVsParty.getWinsNeeded());
         line = replaceTeamPlaceholders(line, "team2", TeamEnum.TEAM2, partyVsParty, partyVsParty.getWinsNeeded());
+        line = replacePartyLeaderPlaceholders(line, "team1Leader", partyVsParty, TeamEnum.TEAM1);
+        line = replacePartyLeaderPlaceholders(line, "team2Leader", partyVsParty, TeamEnum.TEAM2);
         return line;
     }
 }
