@@ -162,6 +162,28 @@ public class QueueManager implements Listener {
         }
     }
 
+    public void leaveQueue(Player player, NormalLadder ladder) {
+        Queue queue = getQueue(player);
+        if (queue == null || !queue.isQueued(ladder)) {
+            return;
+        }
+
+        String weightClass = queue.isRanked() ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName();
+        if (queue.getQueuedLadders().size() <= 1) {
+            endAllQueuesForPlayer(
+                    player,
+                    false,
+                    LanguageManager.getString("QUEUES.QUEUE-STOPPED")
+                            .replace("%weightClass%", weightClass)
+                            .replace("%ladder%", ladder.getDisplayName()));
+            return;
+        }
+
+        queue.removeLadder(ladder);
+        Common.sendLang(
+                player, "QUEUES.QUEUE-STOPPED", "%weightClass%", weightClass, "%ladder%", ladder.getDisplayName());
+    }
+
     public boolean isMultiQueueAllowed(Player player) {
         if (!ConfigManager.getBoolean(MULTI_QUEUE_CONFIG_PATH + ".ENABLED")) {
             return false;

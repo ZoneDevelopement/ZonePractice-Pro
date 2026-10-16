@@ -10,7 +10,7 @@ The ZonePractice Pro API lets addons read player data, look up live fights, list
 
 ## Installation
 
-The API is published on JitPack. The current version is `2.6.0`.
+The API is published on JitPack. The current version is `2.7.0`.
 
 Gradle (Kotlin):
 
@@ -20,7 +20,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.ZoneDevelopement:ZonePracticePro-Api:2.6.0")
+    compileOnly("com.github.ZoneDevelopement:ZonePracticePro-Api:2.7.0")
 }
 ```
 
@@ -32,7 +32,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.ZoneDevelopement:ZonePracticePro-Api:2.6.0'
+    compileOnly 'com.github.ZoneDevelopement:ZonePracticePro-Api:2.7.0'
 }
 ```
 
@@ -50,7 +50,7 @@ Maven:
   <dependency>
     <groupId>com.github.ZoneDevelopement</groupId>
     <artifactId>ZonePracticePro-Api</artifactId>
-    <version>2.6.0</version>
+    <version>2.7.0</version>
     <scope>provided</scope>
   </dependency>
 </dependencies>
@@ -125,6 +125,11 @@ All methods run on the main thread. Methods that return a number return `-1` whe
 | `getFirstJoin(player)` (2.5.0+) | First join time in epoch milliseconds |
 | `getDivisionNames(DivisionName)` (2.5.0+) | All division names, ordered lowest to highest |
 | `getLeaderboardPosition(player, LeaderboardType, ladder)` (2.5.0+) | 1-based position on a leaderboard (`ladder` `null` = global). `-1` if the player is not listed. Leaderboards hold the top entries only and refresh periodically |
+| `getPlayerDivisionProgress(player)` (2.7.0+) | Progress from 0 to 100 towards the next division, as the division menu shows. `100` in the highest division, `-1` if no divisions exist |
+| `getPlayerNextDivision(player, DivisionName)` (2.7.0+) | The next division name, or `null` in the highest division or without a loaded profile |
+| `getDivisionRequiredElo(division)` / `getDivisionRequiredExperience(division)` / `getDivisionRequiredWins(division)` (2.7.0+) | Global elo / experience / wins a division requires. `division` is its key in `divisions.yml` or a name from `getDivisionNames`. `-1` for an unknown division |
+| `getLadderIcon(ladder)` (2.7.0+) | A copy of the ladder icon, or `null` for an unknown ladder |
+| `getLadderDisplayName(ladder)` (2.7.0+) | The ladder display name in MiniMessage, or `null` for an unknown ladder |
 | `getPlayerNametag(player)` | The `PlayerNametag` of the player, or `null` if there is no loaded profile |
 | `endMatch(player, endMessage)` | Ends the match of the player. Does nothing if the player is not in a match. `endMessage` is MiniMessage and nullable |
 | `openCosmeticsMenu(player)` (2.4.0+) | Opens the cosmetics hub |
@@ -160,6 +165,20 @@ These lookups return the object for a player, or `null` when the player is not i
 | `getEvent(player)` (2.4.0+) | The event the player is in |
 | `getParty(player)` (2.4.0+) | The party the player is in |
 | `getQueue(player)` (2.4.0+) | The queue the player is in |
+
+## Queues (2.7.0+)
+
+These methods run on the main thread.
+
+| Method | Returns |
+| --- | --- |
+| `queuePlayer(player, ladder, ranked, keepInventoryOpen)` | Queues the player like the queue menu does, with the usual messages. `true` if the player is queued for the ladder or a match started right away. `false` if the player is not in the lobby or a queue, is in staff mode or a party, the ladder is unknown, disabled, frozen or unranked-only for a ranked queue, or a requirement failed. Calling it again for a queued ladder changes nothing. `keepInventoryOpen` only applies with multi-queue |
+| `leaveQueue(player, ladder)` | Removes one ladder from the queue. The queue ends with its last ladder |
+| `leaveAllQueues(player)` | Ends the queue for every ladder |
+| `isMultiQueueAllowed(player)` | `true` if multi-queue is enabled and the player has its permission |
+| `getQueuedLadderNames(player)` | Unmodifiable list of the queued ladder names, empty when not queued |
+| `isQueued(player, ladder)` | `true` if the player is queued for the ladder |
+| `getQueuePlayerCount(ladder, ranked)` / `getQueuePlayerCount(ladder)` | Players queued for a ladder in one queue type / in both. `-1` for an unknown ladder |
 
 ## Fight objects
 
