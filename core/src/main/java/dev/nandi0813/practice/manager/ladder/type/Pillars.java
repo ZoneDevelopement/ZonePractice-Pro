@@ -30,10 +30,12 @@ public class Pillars extends NormalLadder implements CustomConfig, LadderHandle 
     private static final String FALL_DAMAGE_PATH = "settings.pillars.fall-damage";
     private static final String ITEMS_PATH = "pillars-items";
 
-    private int itemInterval = 5;
-    private int itemsPerDrop = 1;
-    private boolean everythingMode = true;
-    private boolean fallDamage = true;
+    // No field initializers: NormalLadder's constructor loads the config before they would run.
+    // Defaults live in getCustomConfig.
+    private int itemInterval;
+    private int itemsPerDrop;
+    private boolean everythingMode;
+    private boolean fallDamage;
     private ItemStack[] pillarsItems;
 
     public Pillars(String name, LadderType type) {
