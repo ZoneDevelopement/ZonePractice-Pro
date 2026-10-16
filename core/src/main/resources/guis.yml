@@ -1,4 +1,4 @@
-VERSION: 62
+VERSION: 63
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2860,6 +2860,28 @@ GUIS:
                 - ""
                 - "<gray>Enable to let players collect and throw"
                 - "<gray>snowballs that destroy snow blocks."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          BATTLE-RUSH-RESET-ON-VOID-DEATH:
+            ENABLED:
+              NAME: "<gray>Reset On Void Death: <green>Enabled"
+              MATERIAL: RECOVERY_COMPASS
+              LORE:
+                - ""
+                - "<gray>When a player dies to the void,"
+                - "<gray>every other player is sent back"
+                - "<gray>to their spawn, so nobody can"
+                - "<gray>camp the respawn point."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Reset On Void Death: <red>Disabled"
+              MATERIAL: RECOVERY_COMPASS
+              LORE:
+                - ""
+                - "<gray>Enable to send every other player"
+                - "<gray>back to their spawn when a player"
+                - "<gray>dies to the void."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           ENDERPEARL-COOLDOWN:

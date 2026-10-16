@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableL
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.type.BattleRush;
 import dev.nandi0813.practice.manager.ladder.type.Boxing;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.type.FireballFight;
@@ -534,6 +535,14 @@ public class SettingsGui extends GUI {
                             "SPLEEF-SNOWBALL-MODE",
                             ((Spleef) ladder)::isSnowballMode,
                             ((Spleef) ladder)::setSnowballMode)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.BATTLE_RUSH_RESET_ON_VOID_DEATH))
+            settingItems.add(toggle(
+                            SettingType.BATTLE_RUSH_RESET_ON_VOID_DEATH,
+                            "BATTLE-RUSH-RESET-ON-VOID-DEATH",
+                            ((BattleRush) ladder)::isResetPlayersOnVoidDeath,
+                            ((BattleRush) ladder)::setResetPlayersOnVoidDeath)
                     .glowing());
 
         if (settingTypes.contains(SettingType.BLOCK_RETURN_DELAY))

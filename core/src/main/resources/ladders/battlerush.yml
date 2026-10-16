@@ -32,6 +32,7 @@ settings:
   countdowntitles: true
   respawntime: 3
   temp-build-return-delay: 6
+  reset-players-on-void-death: false
 respawn-time: 3
 icon:
   ==: org.bukkit.inventory.ItemStack

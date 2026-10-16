@@ -153,6 +153,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | BOXING | Boxing Strokes to Win: 40-600 (step 20) |
 | FIREBALL_FIGHT | Fireball Cooldown: 0.5-15 s. Fireball Block Destroy: on/off |
 | SPLEEF | Snowball Mode: on/off |
+| BATTLE_RUSH | Reset On Void Death: on/off (default off). When a player dies to the void, every other living player is sent back to their spawn right away. |
 | CREEPER | Creeper Explosion Delay: 0.5-10 s |
 | BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH | Respawn Time: 0-10 s |
 | MLG_RUSH | Block Return Delay |

@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.PortalFight;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -19,7 +20,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class BattleRush extends PortalFight
-        implements LadderHandle, TempBuild, RespawnableLadder, TempBuildReturnDelay {
+        implements LadderHandle, TempBuild, RespawnableLadder, TempBuildReturnDelay, CustomConfig {
 
     @Getter
     @Setter
@@ -30,6 +31,11 @@ public class BattleRush extends PortalFight
     @Setter
     private int tempBuildReturnDelaySeconds;
 
+    // Can't set variable here, because it overrides custom config's reading.
+    @Getter
+    @Setter
+    private boolean resetPlayersOnVoidDeath;
+
     public BattleRush(String name, LadderType type) {
         super(name, type);
     }
@@ -37,6 +43,14 @@ public class BattleRush extends PortalFight
     @Override
     public DeathResult handlePlayerDeath(Player player, Match match, Round round) {
         // BattleRush always respawns players - they only get eliminated by portal score
+        if (resetPlayersOnVoidDeath && match.wasLastDeathVoid(player)) {
+            for (Player other : match.getPlayers()) {
+                if (other.equals(player)) continue;
+                if (match.getCurrentStat(other).isSet()) continue;
+                if (round.getTempKill(other) != null) continue;
+                match.teleportPlayer(other);
+            }
+        }
         return DeathResult.TEMPORARY_DEATH;
     }
 
@@ -78,6 +92,18 @@ public class BattleRush extends PortalFight
         if (match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
             e.setDamage(0);
             dev.nandi0813.practice.util.playerutil.PlayerUtil.healToMaxHealth(player);
+        }
+    }
+
+    @Override
+    public void setCustomConfig(YamlConfiguration config) {
+        config.set("settings.reset-players-on-void-death", resetPlayersOnVoidDeath);
+    }
+
+    @Override
+    public void getCustomConfig(YamlConfiguration config) {
+        if (config.isBoolean("settings.reset-players-on-void-death")) {
+            resetPlayersOnVoidDeath = config.getBoolean("settings.reset-players-on-void-death");
         }
     }
 }

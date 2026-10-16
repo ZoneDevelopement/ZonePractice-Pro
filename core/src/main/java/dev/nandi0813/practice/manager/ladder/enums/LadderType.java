@@ -191,6 +191,7 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)
+            .withSetting(SettingType.BATTLE_RUSH_RESET_ON_VOID_DEATH)
             .withSetting(SettingType.SHRINKING_BORDER)),
 
     CREEPER(LadderTypeConfig.builder(
