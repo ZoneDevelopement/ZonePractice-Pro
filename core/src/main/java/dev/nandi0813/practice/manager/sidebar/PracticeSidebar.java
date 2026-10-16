@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.sidebar;
 
 import dev.nandi0813.practice.manager.sidebar.adapter.SidebarAdapter;
+import dev.nandi0813.practice.util.TextCenterUtil;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.megavex.scoreboardlibrary.api.sidebar.Sidebar;
@@ -35,7 +36,7 @@ public class PracticeSidebar {
 
             SidebarComponent title = SidebarComponent.staticLine(sidebarAdapter.getTitle(player));
 
-            for (Component component : SidebarCenterUtil.center(sidebarAdapter.getLines(player))) {
+            for (Component component : TextCenterUtil.center(sidebarAdapter.getLines(player))) {
                 lines.addStaticLine(component);
             }
 

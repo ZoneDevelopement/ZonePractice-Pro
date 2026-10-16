@@ -195,7 +195,13 @@ LOBBY:
     - "<center><gold>%player%"
 ```
 
-The padding is calculated after placeholders are replaced, so lines with variable-length values such as player names stay centered. Lines are centered relative to the widest line on the board. Only works in `sidebar.yml`.
+The padding is calculated after placeholders are replaced, so lines with variable-length values such as player names stay centered. Lines are centered relative to the widest line on the board. It also works in `guis.yml`: in a GUI title, `<center>` centers the title across the chest; in an item's `NAME` and `LORE`, it centers that line on the widest line of the item's tooltip.
+
+```yaml
+NAME: "<center><gold>Unranked Queue"
+LORE:
+  - "<center><gray>Click to join"
+```
 
 ### Placeholders
 

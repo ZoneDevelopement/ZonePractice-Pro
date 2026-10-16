@@ -1,4 +1,4 @@
-package dev.nandi0813.practice.manager.sidebar;
+package dev.nandi0813.practice.util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,18 +10,19 @@ import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
-public final class SidebarCenterUtil {
+public final class TextCenterUtil {
 
     private static final String CENTER_TAG = "<center>";
     private static final int SPACE_WIDTH = 4;
     private static final int HEAD_WIDTH = 9;
+    private static final int TITLE_WIDTH = 160; // Chest title area in pixels
 
     private static final TextReplacementConfig REMOVE_CENTER_TAG = TextReplacementConfig.builder()
             .matchLiteral(CENTER_TAG)
             .replacement(Component.empty())
             .build();
 
-    private SidebarCenterUtil() {}
+    private TextCenterUtil() {}
 
     public static List<Component> center(List<Component> lines) {
         List<Component> result = new ArrayList<>(lines.size());
@@ -31,7 +32,7 @@ public final class SidebarCenterUtil {
 
         for (int i = 0; i < lines.size(); i++) {
             Component line = lines.get(i);
-            if (PlainTextComponentSerializer.plainText().serialize(line).contains(CENTER_TAG)) {
+            if (hasCenterTag(line)) {
                 line = line.replaceText(REMOVE_CENTER_TAG);
                 centered[i] = true;
             }
@@ -51,6 +52,19 @@ public final class SidebarCenterUtil {
         }
 
         return result;
+    }
+
+    public static boolean hasCenterTag(Component component) {
+        return PlainTextComponentSerializer.plainText().serialize(component).contains(CENTER_TAG);
+    }
+
+    /** Centers an inventory title that contains the center tag across the chest title area. */
+    public static Component centerTitle(Component title) {
+        if (!hasCenterTag(title)) return title;
+
+        Component line = title.replaceText(REMOVE_CENTER_TAG);
+        int spaces = Math.round((TITLE_WIDTH - getWidth(line, Style.empty())) / 2f / SPACE_WIDTH);
+        return spaces > 0 ? Component.textOfChildren(Component.text(" ".repeat(spaces)), line) : line;
     }
 
     private static int getWidth(Component component, Style parentStyle) {
