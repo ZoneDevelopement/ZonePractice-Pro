@@ -1,4 +1,4 @@
-VERSION: 86
+VERSION: 87
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -853,6 +853,7 @@ PLAYER:
       TRIDENT: OFF_HAND
       SPEAR: OFF_HAND
     PLAYER-SWAP: false # Let players press F (swap hands) to move their lobby cosmetic item between the off hand and the hotbar
+    LEFT-CLICK-TRIGGER: true # Trident and Spear lunge on left-click too. Set to false for right-click only (useful with NPC plugins that react to any click).
   NICKNAME:
     VALIDATION-PATTERN: "^[a-zA-Z0-9_]{3,16}$"
   LOBBY-NAMETAG:

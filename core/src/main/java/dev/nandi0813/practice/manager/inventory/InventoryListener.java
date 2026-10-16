@@ -59,6 +59,9 @@ import org.bukkit.util.Vector;
 public class InventoryListener implements Listener, PacketListener {
 
     private static final String LOBBY_PROTECTION_PATH = "PLAYER.LOBBY-PROTECTION.";
+    // Entity clicks are recorded on the netty thread; the click event runs on the main thread a few ticks later under
+    // load.
+    private static final int ENTITY_INTERACT_WINDOW_TICKS = 5;
 
     private final Map<UUID, Integer> spearLungeTicks = new HashMap<>();
     private final Map<UUID, Integer> lastEntityInteractTicks = new ConcurrentHashMap<>();
@@ -77,7 +80,7 @@ public class InventoryListener implements Listener, PacketListener {
 
     private boolean isTargetingInteractable(PlayerInteractEvent event) {
         Integer interactTick = lastEntityInteractTicks.get(event.getPlayer().getUniqueId());
-        if (interactTick != null && Bukkit.getCurrentTick() - interactTick <= 1) {
+        if (interactTick != null && Bukkit.getCurrentTick() - interactTick <= ENTITY_INTERACT_WINDOW_TICKS) {
             return true;
         }
 
@@ -728,6 +731,12 @@ public class InventoryListener implements Listener, PacketListener {
             return null;
         }
 
+        Action action = event.getAction();
+        boolean leftClick = action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK;
+        if (leftClick && !ConfigManager.getBoolean("PLAYER.LOBBY-COSMETICS.LEFT-CLICK-TRIGGER", true)) {
+            return null;
+        }
+
         if (event.getHand() == EquipmentSlot.OFF_HAND
                 && !event.getPlayer()
                         .getInventory()
@@ -742,9 +751,7 @@ public class InventoryListener implements Listener, PacketListener {
             return item;
         }
 
-        Action action = event.getAction();
-        if (event.getHand() == EquipmentSlot.HAND
-                && (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK)) {
+        if (event.getHand() == EquipmentSlot.HAND && leftClick) {
             ItemStack offHand = event.getPlayer().getInventory().getItemInOffHand();
             if (isLobbyMovementItem(offHand, type)) {
                 return offHand;
