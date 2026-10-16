@@ -24,6 +24,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle
 import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Bridges;
+import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -466,7 +467,8 @@ public class LadderTypeListener implements Listener {
         if (match == null) return;
 
         boolean canCraftInLadder = match.getLadder().getType() == LadderType.BUILD
-                || match.getLadder().getType() == LadderType.SKYWARS;
+                || match.getLadder().getType() == LadderType.SKYWARS
+                || (match.getLadder() instanceof Pillars pillars && pillars.isCrafting());
         if (!canCraftInLadder || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
             e.setCancelled(true);
             Common.sendLang(player, "MATCH.CANT-CRAFT");

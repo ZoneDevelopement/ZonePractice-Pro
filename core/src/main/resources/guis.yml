@@ -1,4 +1,4 @@
-VERSION: 64
+VERSION: 65
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2441,6 +2441,7 @@ GUIS:
           PILLARS_EVERYTHING_MODE: "Everything Mode"
           PILLARS_ITEMS: "Item Pool"
           PILLARS_FALL_DAMAGE: "Fall Damage"
+          PILLARS_CRAFTING: "Crafting"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
@@ -2711,6 +2712,23 @@ GUIS:
                 - ""
                 - "<gray>Players take no fall damage. Falling"
                 - "<gray>into the dead zone still kills them."
+          PILLARS-CRAFTING:
+            ENABLED:
+              NAME: "<gray>Crafting: <green>Enabled"
+              MATERIAL: CRAFTING_TABLE
+              LORE:
+                - ""
+                - "<gray>Players can craft during the round."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Crafting: <red>Disabled"
+              MATERIAL: CRAFTING_TABLE
+              LORE:
+                - ""
+                - "<gray>Players can't craft."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           RANDOMIZER-SHARED-KIT:

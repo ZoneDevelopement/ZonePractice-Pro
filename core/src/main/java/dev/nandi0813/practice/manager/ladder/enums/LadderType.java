@@ -219,12 +219,14 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
+            .withMovementSettings()
             .withSettings(
                     SettingType.PILLARS_ITEM_INTERVAL,
                     SettingType.PILLARS_ITEMS_PER_DROP,
                     SettingType.PILLARS_EVERYTHING_MODE,
                     SettingType.PILLARS_ITEMS,
-                    SettingType.PILLARS_FALL_DAMAGE)
+                    SettingType.PILLARS_FALL_DAMAGE,
+                    SettingType.PILLARS_CRAFTING)
             .withSetting(SettingType.SHRINKING_BORDER)),
 
     RANDOMIZER(LadderTypeConfig.builder(

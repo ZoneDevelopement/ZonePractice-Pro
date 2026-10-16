@@ -61,7 +61,8 @@ public enum SettingCategory {
                     SettingType.PILLARS_ITEMS_PER_DROP,
                     SettingType.PILLARS_EVERYTHING_MODE,
                     SettingType.PILLARS_ITEMS,
-                    SettingType.PILLARS_FALL_DAMAGE));
+                    SettingType.PILLARS_FALL_DAMAGE,
+                    SettingType.PILLARS_CRAFTING));
 
     private final String configKey;
     private final GUIType guiType;

@@ -465,6 +465,12 @@ public class SettingsGui extends GUI {
                             ((Pillars) ladder)::setFallDamage)
                     .glowing());
 
+        if (settingTypes.contains(SettingType.PILLARS_CRAFTING))
+            settingItems.add(
+                    toggle(SettingType.PILLARS_CRAFTING, "PILLARS-CRAFTING", ((Pillars) ladder)::isCrafting, ((Pillars)
+                                    ladder)::setCrafting)
+                            .glowing());
+
         if (settingTypes.contains(SettingType.MAX_DURATION))
             settingItems.add(intSetting(
                             SettingType.MAX_DURATION,

@@ -160,7 +160,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | MLG_RUSH | Block Return Delay |
 | TNT_SUMO, PEARL_FIGHT, BATTLE_RUSH | Temporary Block Return Delay: -1 to 30 s (-1 = off) |
 | SKYWARS | Chest loot GUI |
-| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off |
+| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off. Crafting: on/off. Start Moving: on/off |
 
 Some options apply to every ladder of a type. They are set in config.yml:
 
@@ -213,6 +213,10 @@ With **Everything Mode** on, players can get any item except the ones in `PILLAR
 With Everything Mode off, players get items from the **Pillars Item Pool** GUI in the ladder settings. Put the items in it with the amounts and enchantments you want; each slot has the same chance.
 
 **Fall Damage** (on by default) turns vanilla fall damage on or off. Falling into the arena's dead zone kills the player either way.
+
+**Crafting** (on by default) lets players craft during a live round. When off, crafting is blocked.
+
+**Start Moving** (on by default, in the Rounds & Timing category) lets players move during the start countdown. Turn it off to freeze players on their pillars until the round starts.
 
 Pillars ladders support the Duel and Party FFA match types only.
 
