@@ -54,7 +54,7 @@ public class SidebarManager extends ConfigFile implements Listener {
             return;
         }
 
-        ensureScoreboardLibrary();
+        getOrLoadScoreboardLibrary();
         startUpdateTask();
     }
 
@@ -62,9 +62,9 @@ public class SidebarManager extends ConfigFile implements Listener {
         return ConfigManager.getBoolean("SIDEBAR.ENABLED");
     }
 
-    private void ensureScoreboardLibrary() {
+    public ScoreboardLibrary getOrLoadScoreboardLibrary() {
         if (scoreboardLibrary != null) {
-            return;
+            return scoreboardLibrary;
         }
 
         try {
@@ -74,6 +74,7 @@ public class SidebarManager extends ConfigFile implements Listener {
             scoreboardLibrary = new NoopScoreboardLibrary();
             Common.sendConsoleMMMessage("<red>No scoreboard packet adapter available!");
         }
+        return scoreboardLibrary;
     }
 
     private void startUpdateTask() {
@@ -165,7 +166,7 @@ public class SidebarManager extends ConfigFile implements Listener {
             boards.remove(player);
         }
 
-        ensureScoreboardLibrary();
+        getOrLoadScoreboardLibrary();
 
         boards.put(player, new PracticeSidebar(this, scoreboardLibrary.createSidebar(), player));
     }
@@ -223,7 +224,7 @@ public class SidebarManager extends ConfigFile implements Listener {
                 return;
             }
 
-            ensureScoreboardLibrary();
+            getOrLoadScoreboardLibrary();
             startUpdateTask();
 
             for (Player player : Bukkit.getOnlinePlayers()) {

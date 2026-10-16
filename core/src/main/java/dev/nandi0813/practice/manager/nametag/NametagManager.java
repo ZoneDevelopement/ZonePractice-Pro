@@ -9,9 +9,9 @@ import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.PAPIUtil;
 import dev.nandi0813.practice.util.PermanentConfig;
-import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +19,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.megavex.scoreboardlibrary.api.objective.ObjectiveDisplaySlot;
+import net.megavex.scoreboardlibrary.api.objective.ObjectiveManager;
+import net.megavex.scoreboardlibrary.api.objective.ObjectiveRenderType;
+import net.megavex.scoreboardlibrary.api.objective.ScoreFormat;
+import net.megavex.scoreboardlibrary.api.objective.ScoreboardObjective;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
@@ -80,6 +85,8 @@ public class NametagManager {
     private NametagDisplayListener listener;
     private BukkitTask refreshTask;
     private BukkitTask belowNameRefreshTask;
+    private ObjectiveManager belowNameObjectiveManager;
+    private ScoreboardObjective belowNameObjective;
 
     public void reload() {
         reloadConfig();
@@ -140,6 +147,14 @@ public class NametagManager {
             stopBelowNameRefreshTask();
             belowNameUsers.clear();
             belowNameLines.clear();
+            if (belowNameObjectiveManager != null) {
+                try {
+                    belowNameObjectiveManager.close();
+                } catch (IllegalStateException ignored) {
+                }
+                belowNameObjectiveManager = null;
+                belowNameObjective = null;
+            }
             return;
         }
 
@@ -260,6 +275,7 @@ public class NametagManager {
         customNametags.remove(player.getUniqueId());
         belowNameLines.remove(player.getUniqueId());
         belowNameUsers.remove(player.getUniqueId());
+        removeFromBelowNameObjective(player);
 
         ClientTextDisplay removed = displays.remove(player.getUniqueId());
         if (removed != null) {
@@ -494,18 +510,10 @@ public class NametagManager {
             return;
         }
 
-        Scoreboard scoreboard = player.getScoreboard();
-        if (scoreboard == Bukkit.getScoreboardManager().getMainScoreboard()) {
-            scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
-            player.setScoreboard(scoreboard);
-        }
-
-        Objective objective = scoreboard.getObjective(BELOW_NAME_OBJECTIVE);
-        if (objective == null) {
-            objective = scoreboard.registerNewObjective(
-                    BELOW_NAME_OBJECTIVE, Criteria.DUMMY, Component.empty(), RenderType.INTEGER);
-            objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
-        }
+        getBelowNameObjective();
+        belowNameUsers.add(player.getUniqueId());
+        belowNameObjectiveManager.addPlayer(player);
+        updateBelowNameHealthLines();
     }
 
     public void cleanUpForUser(Player player) {
@@ -519,32 +527,47 @@ public class NametagManager {
             return;
         }
 
-        Scoreboard scoreboard = player.getScoreboard();
-        Objective objective = scoreboard.getObjective(BELOW_NAME_OBJECTIVE);
-        if (objective != null) {
-            objective.unregister();
+        belowNameUsers.remove(player.getUniqueId());
+        removeFromBelowNameObjective(player);
+    }
+
+    private ScoreboardObjective getBelowNameObjective() {
+        if (belowNameObjective == null) {
+            belowNameObjectiveManager =
+                    SidebarManager.getInstance().getOrLoadScoreboardLibrary().createObjectiveManager();
+            belowNameObjective = belowNameObjectiveManager.create(BELOW_NAME_OBJECTIVE);
+            belowNameObjective.value(Component.empty());
+            belowNameObjective.renderType(ObjectiveRenderType.INTEGER);
+            belowNameObjectiveManager.display(ObjectiveDisplaySlot.belowName(), belowNameObjective);
         }
+        return belowNameObjective;
+    }
+
+    private void removeFromBelowNameObjective(Player player) {
+        if (belowNameObjectiveManager == null) {
+            return;
+        }
+
+        belowNameObjectiveManager.removePlayer(player);
+        belowNameObjective.removeScore(player.getName());
     }
 
     private void updateBelowNameHealthLines() {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                Scoreboard scoreboard = player.getScoreboard();
-                Objective objective = scoreboard.getObjective(BELOW_NAME_OBJECTIVE);
+            if (belowNameObjective == null) {
+                return;
+            }
 
-                if (objective == null) {
+            for (UUID uuid : belowNameUsers) {
+                Player player = Bukkit.getPlayer(uuid);
+                if (player == null || !player.isOnline()) {
+                    belowNameUsers.remove(uuid);
                     continue;
                 }
 
-                for (Player otherPlayer : player.getWorld().getPlayers()) {
-                    double health = PlayerUtil.getPlayerHealth(otherPlayer);
-                    int hp = (int) Math.ceil(health);
-
-                    Score score = objective.getScore(otherPlayer.getName());
-                    score.setScore(hp);
-                    score.customName(null);
-                    score.numberFormat(NumberFormat.fixed(formatHealth(otherPlayer, health)));
-                }
+                double health = PlayerUtil.getPlayerHealth(player);
+                belowNameObjective.score(
+                        player.getName(), (int) Math.ceil(health), ScoreFormat.fixed(formatHealth(player, health)));
             }
             return;
         }
