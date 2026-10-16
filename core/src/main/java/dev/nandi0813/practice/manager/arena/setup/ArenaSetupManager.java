@@ -40,6 +40,7 @@ public class ArenaSetupManager {
         private final DisplayArena arena;
         private SetupMode currentMode;
         private Location pendingGateCorner;
+        private int gateSavedTick = -10;
 
         public SetupSession(DisplayArena arenaName) {
             this.arena = arenaName;

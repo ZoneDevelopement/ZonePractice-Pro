@@ -16,6 +16,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -411,6 +412,8 @@ public class ArenaSetupListener implements Listener {
 
         // Without a first corner, right-click removes the gate the player looks at.
         // A ray is used because non-build gates have no blocks left to click.
+        // Saving a non-build gate clears its blocks, so the same click's use-item packet would remove the new gate.
+        if (Bukkit.getCurrentTick() - session.getGateSavedTick() <= 1) return;
         int index = findLookedAtGate(player, arena);
         if (index != -1) removeGate(player, arena, index);
         else Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.NO-FIRST-CORNER");
@@ -464,6 +467,7 @@ public class ArenaSetupListener implements Listener {
         }
 
         arena.getGates().add(gate);
+        session.setGateSavedTick(Bukkit.getCurrentTick());
         session.setPendingGateCorner(null);
         Common.sendLang(
                 player,
