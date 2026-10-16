@@ -76,7 +76,7 @@ public class SaveResource {
         }
 
         File ladderFolder = new File(practice.getDataFolder(), "ladders");
-        if (VersionChecker.isAtLeast(VersionChecker.BukkitVersion.v_26_2_R1) && !ladderFolder.exists()) {
+        if (!ladderFolder.exists()) {
             for (String fileName : LADDER_FILES) {
                 practice.saveResource("ladders/" + fileName, false);
             }

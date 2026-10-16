@@ -15,7 +15,7 @@ Make sure:
 
 ## Default ladders
 
-On servers running 26.2 or newer, the bundled ladder files are copied to `plugins/ZonePracticePro/ladders/` when the plugin starts, but only if that folder does not exist yet. On 1.21.x and 26.1, no default ladders are created. You create your ladders yourself.
+When the plugin starts, the bundled ladder files are copied to `plugins/ZonePracticePro/ladders/`, but only if that folder does not exist yet.
 
 The bundled ladders are:
 

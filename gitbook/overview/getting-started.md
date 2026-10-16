@@ -37,7 +37,7 @@ If startup succeeds, ZonePractice creates:
   - `playerkit.yml`
   - `backend.yml`
   - `cosmetic-presets.yml` (created once, if it is missing)
-  - `ladders/*.yml` (default ladder files; only created on 26.2+ when no `ladders/` folder exists)
+  - `ladders/*.yml` (default ladder files; only created when no `ladders/` folder exists)
 - Folders:
   - `arenas/` (one file per arena)
   - `profiles/` (player data)
