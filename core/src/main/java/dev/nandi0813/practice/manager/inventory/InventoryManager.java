@@ -32,6 +32,9 @@ public class InventoryManager extends ConfigFile {
 
     public static final boolean SPECTATOR_MODE_ENABLED = ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MODE");
     public static final boolean SPECTATOR_MENU_ENABLED = ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MENU");
+    public static final boolean SPECTATOR_MENU_FFA = ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MENU-FFA");
+    public static final boolean SPECTATOR_MENU_EVENTS =
+            ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MENU-EVENTS");
     public static final double STAFF_SPECTATOR_SPEED = ConfigManager.getDouble("STAFF-MODE.STAFF-SPECTATOR-SPEED");
 
     private final Map<Inventory.InventoryType, Inventory> inventories = new HashMap<>();

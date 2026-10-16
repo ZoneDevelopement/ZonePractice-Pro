@@ -168,6 +168,16 @@ After a duel, auto-queue puts the player back in the same ladder and weight clas
 
 Each default event winner command gives 3 extra ranked matches (`practice ranked add %player% 3`). OITC also runs `eco give %player% 10`, which needs an economy plugin that provides the `eco` command. See the [event setup guide](../setup-guides/event-setup.md).
 
+## Spectator menu
+
+`SPECTATOR-SETTINGS` in config.yml controls what the spectator menu lists:
+
+- `SPECTATOR-MENU`: turns the spectator menu on or off.
+- `SPECTATOR-MENU-FFA` (default `true`): when `false`, FFA arenas are not listed. Lines that contain `%spectators%` are also removed from the FFA game sidebars (`FFA.GAME` in sidebar.yml).
+- `SPECTATOR-MENU-EVENTS` (default `true`): when `false`, events are not listed.
+
+With both off, the menu lists only matches.
+
 ## Sidebar configuration
 
 ### `SIDEBAR-NAME-FORMAT`

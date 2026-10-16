@@ -29,6 +29,7 @@ import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partyvsp
 import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Boxing;
@@ -756,14 +757,10 @@ public class PracticeAdapter implements SidebarAdapter {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null) return;
 
-        if (ffa.getBuildRollback() != null) {
-            for (String line : config.getStringList("FFA.GAME.BUILD")) {
-                sidebar.add(AdapterUtil.replaceFFAPlaceholders(player, PAPIUtil.runThroughFormat(player, line), ffa));
-            }
-        } else {
-            for (String line : config.getStringList("FFA.GAME.NON-BUILD")) {
-                sidebar.add(AdapterUtil.replaceFFAPlaceholders(player, PAPIUtil.runThroughFormat(player, line), ffa));
-            }
+        String path = ffa.getBuildRollback() != null ? "FFA.GAME.BUILD" : "FFA.GAME.NON-BUILD";
+        for (String line : config.getStringList(path)) {
+            if (!InventoryManager.SPECTATOR_MENU_FFA && line.contains("%spectators%")) continue;
+            sidebar.add(AdapterUtil.replaceFFAPlaceholders(player, PAPIUtil.runThroughFormat(player, line), ffa));
         }
     }
 
