@@ -1,4 +1,4 @@
-VERSION: 57
+VERSION: 58
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1142,6 +1142,8 @@ LADDER:
       NO-LOOT: "<red>You must set the SkyWars chest loot content before enabling the ladder."
     PILLARS:
       NO-ITEMS: "<red>Turn on Everything Mode or set the Pillars item pool before enabling the ladder."
+    RANDOMIZER:
+      NO-POOL: "<red>Add at least one Basic or Build ladder with a kit to the Randomizer kit pool before enabling the ladder."
     CANT-DISABLE: "<red>You can't disable a ladder that is currently used in a match. <newline>You should freeze it so the players can't start new matches with it."
   SELECTOR:
     LADDER-NOT-AVAILABLE: "<red>This ladder is not available anymore."
@@ -1300,6 +1302,15 @@ LADDER:
         - "<gray>bridges, fight, and be the last alive."
         - "<gray>Items and timing are set in the ladder"
         - "<gray>settings."
+        - "<dark_gray><st>----------------------------------"
+    RANDOMIZER:
+      NAME: "Randomizer"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>Every round each player gets a random"
+        - "<gray>kit from a pool of Basic and Build"
+        - "<gray>ladders. The match uses this ladder's"
+        - "<gray>settings, not the rolled ladder's."
         - "<dark_gray><st>----------------------------------"
   KIT-EDITOR:
     LADDER-SELECTOR:
@@ -1495,6 +1506,7 @@ QUEUES:
   NO-AVAILABLE-ARENA: "<red>Can't find available arena!"
   NO-MATCH-IN-TIME: "<red>We couldn't find a match in %maxTime% minutes."
 MATCH:
+  RANDOMIZER-KIT: "<gray>Your random kit: <gold>%kit%"
   START-TITLES:
     COUNTDOWN: "<red><bold>%remaining%"
     FIGHT: "<gold><bold>Fight!"

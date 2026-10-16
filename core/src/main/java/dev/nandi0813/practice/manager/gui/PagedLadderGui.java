@@ -35,6 +35,11 @@ public abstract class PagedLadderGui extends GUI {
 
     protected abstract void onLadderClick(Player player, NormalLadder ladder, int page);
 
+    /** Click-aware variant; by default it calls {@link #onLadderClick(Player, NormalLadder, int)}. */
+    protected void onLadderClick(Player player, NormalLadder ladder, int page, InventoryClickEvent e) {
+        onLadderClick(player, ladder, page);
+    }
+
     protected void onFirstPageBack(Player player) {}
 
     /** Clicks from players this returns false for are ignored and not cancelled. */
@@ -145,7 +150,7 @@ public abstract class PagedLadderGui extends GUI {
                 return;
             }
 
-            onLadderClick(player, ladder, page);
+            onLadderClick(player, ladder, page, e);
         }
     }
 }

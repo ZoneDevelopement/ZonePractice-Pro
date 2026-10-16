@@ -225,6 +225,33 @@ public enum LadderType {
                     SettingType.PILLARS_EVERYTHING_MODE,
                     SettingType.PILLARS_ITEMS,
                     SettingType.PILLARS_FALL_DAMAGE)
+            .withSetting(SettingType.SHRINKING_BORDER)),
+
+    RANDOMIZER(LadderTypeConfig.builder(
+                    "LADDER.LADDER-TYPES.RANDOMIZER.NAME",
+                    Material.NETHER_STAR,
+                    "LADDER.LADDER-TYPES.RANDOMIZER.DESCRIPTION",
+                    Randomizer.class)
+            .withBuild()
+            .withMovementSettings()
+            .withTeamSettings()
+            .withRegenSettings()
+            .withSettings(
+                    SettingType.HIT_DELAY,
+                    SettingType.KNOCKBACK,
+                    SettingType.WEIGHT_CLASS,
+                    SettingType.ROUNDS,
+                    SettingType.HEARTS,
+                    SettingType.MAX_DURATION,
+                    SettingType.START_COUNTDOWN,
+                    SettingType.DROP_INVENTORY,
+                    SettingType.ROUND_END_DELAY,
+                    SettingType.ROUND_STATUS_TITLES,
+                    SettingType.COUNTDOWN_TITLES,
+                    SettingType.PULL_PLAYERS_WITH_ROD)
+            .withPearlSettings()
+            .withBuildSettings()
+            .withSettings(SettingType.RANDOMIZER_SHARED_KIT, SettingType.RANDOMIZER_POOL)
             .withSetting(SettingType.SHRINKING_BORDER));
 
     private final String name;

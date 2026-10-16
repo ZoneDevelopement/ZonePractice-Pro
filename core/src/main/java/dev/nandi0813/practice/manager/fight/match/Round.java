@@ -15,9 +15,13 @@ import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
 import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
@@ -78,20 +82,28 @@ public abstract class Round extends BukkitRunnable {
         this.match.clearRoundDeathCauses();
         this.roundStartRunnable = new RoundStartRunnable(this).begin();
 
+        Randomizer randomizer = match.getLadder() instanceof Randomizer r ? r : null;
+        NormalLadder sharedKitLadder = randomizer != null && randomizer.isSharedKit() ? randomizer.rollLadder() : null;
+
         for (Player player : match.getPlayers()) {
             match.teleportPlayer(player);
 
             PlayerUtil.setFightPlayer(player, match.getLadder());
 
             MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
+            if (randomizer != null) {
+                NormalLadder rolled = randomizer.isSharedKit() ? sharedKitLadder : randomizer.rollLadder();
+                matchFightPlayer.setRolledLadder(rolled);
+                if (rolled != null) Common.sendLang(player, "MATCH.RANDOMIZER-KIT", "%kit%", rolled.getDisplayName());
+            }
             matchFightPlayer.setKitChooserOrKit(
                     match instanceof Team ? ((Team) match).getTeam(player) : TeamEnum.TEAM1);
 
+            Ladder kitLadder = matchFightPlayer.getKitLadder();
             Bukkit.getScheduler()
                     .runTaskLater(
                             ZonePractice.getInstance(),
-                            () -> player.addPotionEffects(
-                                    match.getLadder().getKitData().getEffects()),
+                            () -> player.addPotionEffects(kitLadder.getKitData().getEffects()),
                             2L);
         }
 

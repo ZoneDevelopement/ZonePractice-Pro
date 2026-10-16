@@ -1,4 +1,4 @@
-VERSION: 63
+VERSION: 64
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2713,6 +2713,34 @@ GUIS:
                 - "<gray>into the dead zone still kills them."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          RANDOMIZER-SHARED-KIT:
+            ENABLED:
+              NAME: "<gray>Same Kit For Everyone: <green>Enabled"
+              MATERIAL: ENDER_CHEST
+              LORE:
+                - ""
+                - "<gray>One kit is rolled each round"
+                - "<gray>and every player gets it."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Same Kit For Everyone: <red>Disabled"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<gray>Every player rolls their own"
+                - "<gray>kit each round."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          RANDOMIZER-POOL:
+            NAME: "<gold>Randomizer Kit Pool"
+            MATERIAL: BOOKSHELF
+            LORE:
+              - ""
+              - "<yellow><bold>Click here <gray>to choose which ladder"
+              - "<gray>kits can be rolled and their chances."
+              - "<gray>Only Basic and Build ladders with"
+              - "<gray>a kit can be added."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
@@ -3241,6 +3269,40 @@ GUIS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+      RANDOMIZER-POOL:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Kit pool (%page%)"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          IN-POOL:
+            NAME: "<green>%ladder%"
+            MATERIAL: BEDROCK
+            LORE:
+              - ""
+              - " <gray>» <yellow>Type: <aqua>%type%"
+              - " <gray>» <yellow>Weight: <green>%weight%"
+              - " <gray>» <yellow>Chance: <green>%chance%%"
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to add 1 weight."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to remove 1 weight."
+              - "<gray>Hold <bold>SHIFT</bold> to change it by 10."
+          NOT-IN-POOL:
+            NAME: "<red>%ladder%"
+            MATERIAL: BEDROCK
+            LORE:
+              - ""
+              - " <gray>» <yellow>Type: <aqua>%type%"
+              - " <gray>» <red>Not in the pool"
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to add it to the pool."
+              - "<gray>Hold <bold>SHIFT</bold> to add 10 weight."
       SHRINKING-BORDER:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Shrinking Border"
         ICONS:

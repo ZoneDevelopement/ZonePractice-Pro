@@ -16,6 +16,7 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
@@ -47,7 +48,7 @@ public enum LadderUtil {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-ICON");
                 return;
             }
-            if (!ladder.getKitData().isSet()) {
+            if (!(ladder instanceof Randomizer) && !ladder.getKitData().isSet()) {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-CONTENT");
                 return;
             }
@@ -57,6 +58,11 @@ public enum LadderUtil {
             }
             if (ladder instanceof Pillars pillars && !pillars.isEverythingMode() && !pillars.hasCustomItems()) {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.PILLARS.NO-ITEMS");
+                return;
+            }
+            if (ladder instanceof Randomizer randomizer
+                    && randomizer.getPoolLadders().isEmpty()) {
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.RANDOMIZER.NO-POOL");
                 return;
             }
 

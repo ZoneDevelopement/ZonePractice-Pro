@@ -58,6 +58,7 @@ Available types:
 - `BATTLE_RUSH`
 - `CREEPER` (build ladder with a Creeper Explosion Delay setting and the shrinking border)
 - `PILLARS` (Pillars of Fortune: build ladder where players get random items on a timer. Duel and Party FFA only)
+- `RANDOMIZER` (Randomizer: each player gets a random kit from a pool of Basic and Build ladders; this ladder's settings run the match)
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-5.gif" alt="Ladder setup main GUI"><figcaption><p>Ladder setup GUI</p></figcaption></figure>
 
@@ -215,6 +216,24 @@ With Everything Mode off, players get items from the **Pillars Item Pool** GUI i
 
 Pillars ladders support the Duel and Party FFA match types only.
 
+### Randomizer
+
+Assign the Randomizer ladder to a build arena. Its own settings (hearts, regeneration, hunger, knockback, rounds, build settings and so on) run the match. A Randomizer ladder has no kit of its own, and its kit cannot be edited. Custom kits are not used.
+
+Instead, open **Randomizer Kit Pool** in the ladder Settings GUI. It lists every Basic and Build ladder that has a kit, one page at a time. Each entry has a weight from 0 to 100:
+
+- Left-click adds 1 weight, right-click removes 1.
+- Hold Shift to change the weight by 10 instead.
+- A weight of 0 means the ladder is not in the pool.
+
+The item lore shows each ladder's chance: its weight divided by the total weight of the pool.
+
+At the start of every round, each player rolls one ladder from the pool. They get that ladder's default kit and effects, and a chat message names the kit they got. Only the default kits are used.
+
+With **Same Kit For Everyone** on (off by default), one ladder is rolled per round and every player gets the same kit.
+
+If no ladder in the pool is valid when a round starts, players start with an empty inventory.
+
 ## Step 9: Enable and test
 
 ### Enable or disable
@@ -224,9 +243,10 @@ Click **Status** (slot 11) in the ladder main GUI to enable or disable the ladde
 To enable, the ladder needs:
 
 - An icon
-- Kit content (set the inventory first)
+- Kit content (set the inventory first; not needed for Randomizer)
 - SkyWars only: chest loot set in the SkyWars loot GUI
 - Pillars only: Everything Mode on, or items in the Pillars item pool
+- Randomizer only: at least one Basic or Build ladder with a kit in the kit pool
 
 Match types are not required to enable a ladder. Queues only list ladders that have the `DUEL` match type. See below.
 
@@ -249,6 +269,7 @@ While a ladder is enabled, you cannot change:
 - Custom kit editor items
 - SkyWars loot
 - Pillars item pool
+- Randomizer kit pool
 
 These commands are also blocked while enabled: `/ladder set inventory`, `/ladder set effect` and `/ladder delete`.
 

@@ -16,6 +16,7 @@ import dev.nandi0813.practice.manager.ladder.type.Boxing;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.type.FireballFight;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.ladder.type.Spleef;
 import dev.nandi0813.practice.util.Common;
@@ -444,6 +445,17 @@ public class SettingsGui extends GUI {
 
         if (settingTypes.contains(SettingType.PILLARS_ITEMS))
             settingItems.add(new PillarsItemsItem(this, (Pillars) ladder));
+
+        if (settingTypes.contains(SettingType.RANDOMIZER_SHARED_KIT))
+            settingItems.add(toggle(
+                            SettingType.RANDOMIZER_SHARED_KIT,
+                            "RANDOMIZER-SHARED-KIT",
+                            ((Randomizer) ladder)::isSharedKit,
+                            ((Randomizer) ladder)::setSharedKit)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.RANDOMIZER_POOL))
+            settingItems.add(new RandomizerPoolItem(this, (Randomizer) ladder));
 
         if (settingTypes.contains(SettingType.PILLARS_FALL_DAMAGE))
             settingItems.add(toggle(

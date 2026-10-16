@@ -266,6 +266,12 @@ The FFA ladder selector, which opens when an FFA arena has more than one ladder,
 
 `PILLARS.EVERYTHING` in config.yml sets the item pool of Pillars ladders with Everything Mode on. `BLOCK-AMOUNT` (default `1`) is the stack size for blocks. `BLACKLIST` lists items that are never given: material names, with `*` as a wildcard (for example `*_SPAWN_EGG`). Item interval and items per drop are set per ladder in the ladder Settings GUI.
 
+## Randomizer
+
+Randomizer ladders have no config.yml keys. Their pool is stored in the ladder file as `randomizer-pool` (ladder name → weight, edited in the Randomizer Kit Pool GUI). `settings.randomizer.shared-kit` holds the Same Kit For Everyone toggle.
+
+Messages are in `language.yml`: `MATCH.RANDOMIZER-KIT` (`%kit%`, the kit name sent to each player at the start of a round), `LADDER.STATUS-CHANGE.RANDOMIZER.NO-POOL` and `LADDER.LADDER-TYPES.RANDOMIZER`.
+
 ## Arena gates
 
 `ARENA.GATES` in config.yml controls the gate animations. Gates themselves are marked per arena with the setup wand (see [Arena setup](../setup-guides/arena-setup.md#gates)).

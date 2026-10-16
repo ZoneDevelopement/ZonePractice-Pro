@@ -17,6 +17,7 @@ public enum GUIType {
     Ladder_MatchType,
     Ladder_SkyWarsLoot,
     Ladder_PillarsItems,
+    Ladder_RandomizerPool,
     Ladder_DestroyableBlock,
     Ladder_ShrinkingBorder,
     Ladder_Create,
