@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import org.bukkit.entity.Player;
 
 public final class EnableArg {
@@ -27,5 +28,6 @@ public final class EnableArg {
 
         profile.setStaffMode(true);
         InventoryManager.getInstance().setLobbyInventory(player, false);
+        PlayerHider.getInstance().toggleStaffVisibility(player);
     }
 }

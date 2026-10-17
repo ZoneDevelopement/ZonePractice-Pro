@@ -241,6 +241,8 @@ public class ServerManager implements Listener {
 
         if (lobby == null) {
             inWorld.put(player, WorldEnum.OTHER);
+        } else if (lobby.getWorld() != null && player.getWorld().equals(lobby.getWorld())) {
+            inWorld.put(player, WorldEnum.LOBBY);
         }
     }
 

@@ -47,6 +47,8 @@ public class PlayerQuit implements Listener {
 
         if (profile != null) {
             profile.getActionBar().resetForReconnect();
+            profile.setStaffMode(false);
+            profile.setHideFromPlayers(false);
 
             profile.setLastJoin(System.currentTimeMillis());
 
@@ -91,6 +93,8 @@ public class PlayerQuit implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile != null) {
             profile.getActionBar().resetForReconnect();
+            profile.setStaffMode(false);
+            profile.setHideFromPlayers(false);
             profile.setLastJoin(System.currentTimeMillis());
 
             if (ZonePractice.getInstance().isEnabled()) {

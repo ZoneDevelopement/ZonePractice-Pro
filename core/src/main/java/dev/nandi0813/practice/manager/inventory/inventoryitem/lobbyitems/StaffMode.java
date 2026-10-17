@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import org.bukkit.entity.Player;
 
 public class StaffMode extends InvItem {
@@ -15,5 +16,6 @@ public class StaffMode extends InvItem {
     public void handleClickEvent(Player player) {
         ProfileManager.getInstance().getProfile(player).setStaffMode(true);
         InventoryManager.getInstance().setLobbyInventory(player, false);
+        PlayerHider.getInstance().toggleStaffVisibility(player);
     }
 }
