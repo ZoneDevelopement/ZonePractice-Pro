@@ -129,11 +129,12 @@ public class OtherPartiesGui extends GUI {
             else lore.add(line);
         }
 
-        itemMeta.displayName(Common.legacyToComponent(GUIFile.getString(
+        itemMeta.displayName(Common.noItalic(Common.legacyToComponent(GUIFile.getString(
                         "GUIS.PARTY.OTHER-PARTIES.ICONS.PARTY-ITEM.NAME")
                 .replace("%leader%", party.getLeader().getName())
-                .replace("%partySize%", String.valueOf(party.getMembers().size()))));
-        itemMeta.lore(lore.stream().map(Common::legacyToComponent).toList());
+                .replace("%partySize%", String.valueOf(party.getMembers().size())))));
+        itemMeta.lore(
+                Common.noItalic(lore.stream().map(Common::legacyToComponent).toList()));
 
         ItemCreateUtil.hideItemFlags(itemMeta);
         itemStack.setItemMeta(itemMeta);

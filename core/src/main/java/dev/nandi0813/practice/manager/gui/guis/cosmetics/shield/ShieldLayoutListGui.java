@@ -271,7 +271,8 @@ public class ShieldLayoutListGui extends GUI {
         var meta = shield.getItemMeta();
         if (meta != null) {
             String nameColor = active ? "<green>✔ " : "<yellow>";
-            meta.displayName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(nameColor + layout.getName()));
+            meta.displayName(dev.nandi0813.practice.util.Common.noItalic(
+                    dev.nandi0813.practice.util.Common.deserializeMiniMessage(nameColor + layout.getName())));
 
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             String base = layout.getBaseColor() != null
@@ -296,7 +297,7 @@ public class ShieldLayoutListGui extends GUI {
             lore.add(tc("<yellow>Left-click <gray>to edit"));
             lore.add(tc("<aqua>Shift-click <gray>to rename"));
             lore.add(tc("<red>Right-click <gray>to delete"));
-            meta.lore(lore);
+            meta.lore(dev.nandi0813.practice.util.Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             shield.setItemMeta(meta);
         }

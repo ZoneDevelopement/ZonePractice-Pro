@@ -184,8 +184,8 @@ public class ArenaSetupManager {
         ItemMeta meta = wand.getItemMeta();
         SetupMode mode = session.getCurrentMode();
 
-        meta.displayName(Common.legacyToComponent(
-                Common.colorize("<gold>Arena Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
+        meta.displayName(Common.noItalic(Common.legacyToComponent(
+                Common.colorize("<gold>Arena Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)"))));
 
         List<String> lore = new ArrayList<>();
         lore.add(Common.colorize("<gray>Editing: <green>" + arena.getName()));
@@ -205,7 +205,7 @@ public class ArenaSetupManager {
         lore.add("");
         lore.add(Common.colorize("<red>Drop (Q): <gray>Exit Setup"));
 
-        meta.lore(lore.stream().map(Common::legacyToComponent).collect(Collectors.toList()));
+        meta.lore(Common.noItalic(lore.stream().map(Common::legacyToComponent).collect(Collectors.toList())));
         wand.setItemMeta(meta);
 
         player.getInventory().setItemInMainHand(wand);

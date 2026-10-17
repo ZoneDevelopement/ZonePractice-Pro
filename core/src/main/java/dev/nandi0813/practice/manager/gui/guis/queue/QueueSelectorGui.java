@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -215,9 +216,9 @@ public abstract class QueueSelectorGui extends GUI {
                 // Replace dynamic placeholders in lore
                 List<net.kyori.adventure.text.Component> lore = meta.lore();
                 if (lore != null) {
-                    meta.lore(lore.stream()
+                    meta.lore(Common.noItalic(lore.stream()
                             .map(line -> replacePlaceholders(line, inQueue, inFight))
-                            .toList());
+                            .toList()));
                 }
 
                 updated.setItemMeta(meta);

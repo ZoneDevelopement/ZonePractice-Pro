@@ -178,7 +178,7 @@ public final class InventoryCosmeticService {
         ItemStack rockets = new ItemStack(Material.FIREWORK_ROCKET, 64);
         ItemMeta meta = rockets.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.legacyToComponent("<red>Lobby Rockets"));
+            meta.displayName(Common.noItalic(Common.legacyToComponent("<red>Lobby Rockets")));
             tagAsLobbyCosmetic(meta, CosmeticsData.LobbyItemType.NONE);
             rockets.setItemMeta(meta);
         }
@@ -190,7 +190,7 @@ public final class InventoryCosmeticService {
         ItemStack elytra = new ItemStack(Material.ELYTRA);
         ItemMeta meta = elytra.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.legacyToComponent("<aqua>Lobby Elytra"));
+            meta.displayName(Common.noItalic(Common.legacyToComponent("<aqua>Lobby Elytra")));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE, ItemFlag.HIDE_ENCHANTS);
             meta.setUnbreakable(true);
             tagAsLobbyCosmetic(meta, CosmeticsData.LobbyItemType.NONE);
@@ -221,7 +221,7 @@ public final class InventoryCosmeticService {
                 default -> throw new IllegalStateException("Unexpected value: " + type);
             };
 
-            meta.displayName(Common.legacyToComponent(displayName));
+            meta.displayName(Common.noItalic(Common.legacyToComponent(displayName)));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
             meta.setUnbreakable(true);
 

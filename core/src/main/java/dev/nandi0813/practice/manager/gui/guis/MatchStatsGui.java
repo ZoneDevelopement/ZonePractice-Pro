@@ -182,8 +182,8 @@ public class MatchStatsGui extends GUI {
                     .get();
             ItemMeta itemMeta = item.getItemMeta();
 
-            itemMeta.lore(
-                    StringUtil.CC(lore).stream().map(Common::legacyToComponent).toList());
+            itemMeta.lore(Common.noItalic(
+                    StringUtil.CC(lore).stream().map(Common::legacyToComponent).toList()));
             item.setItemMeta(itemMeta);
 
             return item;

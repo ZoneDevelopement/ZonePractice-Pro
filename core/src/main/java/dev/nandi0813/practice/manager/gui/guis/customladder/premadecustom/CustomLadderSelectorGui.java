@@ -80,10 +80,10 @@ public class CustomLadderSelectorGui extends PagedLadderGui {
         ItemStack icon = ladder.getIcon();
         ItemMeta iconMeta = icon.getItemMeta();
         if (iconMeta != null) {
-            iconMeta.displayName(
+            iconMeta.displayName(Common.noItalic(
                     Common.legacyToComponent(GUIFile.getString("GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.NAME")
                             .replace("%ladder%", ladder.getDisplayName())
-                            .replace("%ladderOriginal%", ladder.getName())));
+                            .replace("%ladderOriginal%", ladder.getName()))));
             ItemCreateUtil.hideItemFlags(iconMeta);
 
             List<String> lore = new ArrayList<>();
@@ -91,7 +91,8 @@ public class CustomLadderSelectorGui extends PagedLadderGui {
                 lore.add(line.replace("%ladder%", ladder.getDisplayName())
                         .replace("%ladderOriginal%", ladder.getName()));
             }
-            iconMeta.lore(lore.stream().map(Common::legacyToComponent).toList());
+            iconMeta.lore(
+                    Common.noItalic(lore.stream().map(Common::legacyToComponent).toList()));
             icon.setItemMeta(iconMeta);
         }
         return icon;

@@ -61,7 +61,7 @@ public class ShulkerBoxEditorGUI extends GUI {
         FILLER = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         var m = FILLER.getItemMeta();
         if (m != null) {
-            m.displayName(net.kyori.adventure.text.Component.text(" "));
+            m.displayName(Common.noItalic(net.kyori.adventure.text.Component.text(" ")));
             FILLER.setItemMeta(m);
         }
     }
@@ -148,10 +148,10 @@ public class ShulkerBoxEditorGUI extends GUI {
         ItemStack clearItem = new ItemStack(Material.BARRIER);
         var clearMeta = clearItem.getItemMeta();
         if (clearMeta != null) {
-            clearMeta.displayName(Common.deserializeMiniMessage("<red>Clear All Contents"));
+            clearMeta.displayName(Common.noItalic(Common.deserializeMiniMessage("<red>Clear All Contents")));
             java.util.List<net.kyori.adventure.text.Component> clearLore = new java.util.ArrayList<>();
             clearLore.add(Common.deserializeMiniMessage("<gray>Removes all items inside."));
-            clearMeta.lore(clearLore);
+            clearMeta.lore(Common.noItalic(clearLore));
             clearItem.setItemMeta(clearMeta);
         }
         inv.setItem(CLEAR_SLOT, clearItem);
@@ -160,11 +160,11 @@ public class ShulkerBoxEditorGUI extends GUI {
         ItemStack removeItem = new ItemStack(Material.SHULKER_BOX);
         var removeMeta = removeItem.getItemMeta();
         if (removeMeta != null) {
-            removeMeta.displayName(Common.deserializeMiniMessage("<red>Remove Shulker Box"));
+            removeMeta.displayName(Common.noItalic(Common.deserializeMiniMessage("<red>Remove Shulker Box")));
             java.util.List<net.kyori.adventure.text.Component> removeLore = new java.util.ArrayList<>();
             removeLore.add(Common.deserializeMiniMessage("<gray>Removes this shulker box"));
             removeLore.add(Common.deserializeMiniMessage("<gray>from the kit slot entirely."));
-            removeMeta.lore(removeLore);
+            removeMeta.lore(Common.noItalic(removeLore));
             removeItem.setItemMeta(removeMeta);
         }
         inv.setItem(REMOVE_SLOT, removeItem);
@@ -326,7 +326,7 @@ public class ShulkerBoxEditorGUI extends GUI {
             }
         }
 
-        meta.lore(lore);
+        meta.lore(Common.noItalic(lore));
         display.setItemMeta(meta);
         return display;
     }
@@ -343,7 +343,7 @@ public class ShulkerBoxEditorGUI extends GUI {
         ItemStack item = new ItemStack(Material.LIGHT_BLUE_STAINED_GLASS_PANE);
         var meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.deserializeMiniMessage("<gray>Slot " + (index + 1)));
+            meta.displayName(Common.noItalic(Common.deserializeMiniMessage("<gray>Slot " + (index + 1))));
             item.setItemMeta(meta);
         }
         return item;

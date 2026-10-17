@@ -241,13 +241,13 @@ public class ShieldEditorGui extends GUI {
         ShieldCosmeticsUtil.applyLayoutToItem(shield, layout);
         ItemMeta meta = shield.getItemMeta();
         if (meta != null) {
-            meta.displayName(tc("<yellow>Shield Preview"));
+            meta.displayName(Common.noItalic(tc("<yellow>Shield Preview")));
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             lore.add(tc("<gray>Base: <white>"
                     + (layout.getBaseColor() != null ? fmt(layout.getBaseColor().name()) : "White")));
             lore.add(tc(
                     "<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
-            meta.lore(lore);
+            meta.lore(Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             shield.setItemMeta(meta);
         }
@@ -297,7 +297,7 @@ public class ShieldEditorGui extends GUI {
             lore.add(tc(""));
             lore.add(tc("<yellow>Click to edit this layer."));
             lore.add(tc("<gray>Use Add Layer for a new slot."));
-            meta.lore(lore);
+            meta.lore(Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             stack.setItemMeta(meta);
         }

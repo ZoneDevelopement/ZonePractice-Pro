@@ -206,14 +206,14 @@ public class ShieldPatternPickerGui extends GUI {
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             lore.add(tc("<gray>Color: <white>" + fmt(chosenColor.name())));
             lore.add(tc("<yellow>Click to apply."));
-            bm.lore(lore);
+            bm.lore(Common.noItalic(lore));
             stack.setItemMeta(bm);
         } else if (stack.hasItemMeta()) {
             ItemMeta meta = stack.getItemMeta();
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             lore.add(tc("<gray>Color: <white>" + fmt(chosenColor.name())));
             lore.add(tc("<yellow>Click to apply."));
-            meta.lore(lore);
+            meta.lore(Common.noItalic(lore));
             stack.setItemMeta(meta);
         }
         return stack;

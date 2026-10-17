@@ -89,7 +89,7 @@ public class KitItem {
     // Setters
     public KitItem setName(String name) {
         ItemMeta itemMeta = itemStack.getItemMeta();
-        itemMeta.displayName(Common.legacyToComponent(StringUtil.CC(name)));
+        itemMeta.displayName(Common.noItalic(Common.legacyToComponent(StringUtil.CC(name))));
         itemStack.setItemMeta(itemMeta);
         return this;
     }

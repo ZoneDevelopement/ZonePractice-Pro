@@ -166,11 +166,11 @@ public class ShulkerCategoryGUI extends GUI {
         ItemStack item = new ItemStack(mat);
         var meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.deserializeMiniMessage(name));
+            meta.displayName(Common.noItalic(Common.deserializeMiniMessage(name)));
             var lore = new java.util.ArrayList<net.kyori.adventure.text.Component>();
             lore.add(Common.deserializeMiniMessage("<yellow>Left-click <gray>to add to kit"));
             lore.add(Common.deserializeMiniMessage("<yellow>Right-click <gray>to edit contents"));
-            meta.lore(lore);
+            meta.lore(Common.noItalic(lore));
             item.setItemMeta(meta);
         }
         return item;

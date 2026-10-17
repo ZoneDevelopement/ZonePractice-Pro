@@ -428,7 +428,8 @@ public class CustomLadderEditorGui extends GUI {
                 if (line.contains("%effects%")) lore.addAll(effects);
                 else lore.add(line);
             }
-            effectItemMeta.lore(lore.stream().map(Common::legacyToComponent).toList());
+            effectItemMeta.lore(
+                    Common.noItalic(lore.stream().map(Common::legacyToComponent).toList()));
             effectItem.setItemMeta(effectItemMeta);
             return effectItem;
         } else {
