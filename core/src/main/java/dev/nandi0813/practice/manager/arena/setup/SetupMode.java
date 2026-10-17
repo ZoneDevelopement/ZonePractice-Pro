@@ -32,6 +32,10 @@ public enum SetupMode {
         "<aqua> Right Click: <white>Set to Current Y-Level", "<aqua> Left Click: <white>Disable Dead Zone"
     }),
 
+    SPECTATOR_POSITION("Spectator Position", new String[] {
+        "<aqua> Right Click Block: <white>Set Spectator Position", "<aqua> Left Click: <white>Remove Spectator Position"
+    }),
+
     BED_LOCATIONS(
             "Bed Locations",
             new String[] {"<aqua> Left Click: <white>Set Blue Bed", "<aqua> Right Click: <white>Set Red Bed"}),

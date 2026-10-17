@@ -39,6 +39,9 @@ public abstract class BasicArena {
     protected List<Location> ffaPositions = new ArrayList<>();
 
     @Setter
+    protected Location spectatorPosition;
+
+    @Setter
     protected boolean buildMax = false;
 
     @Setter
@@ -79,6 +82,12 @@ public abstract class BasicArena {
         if (position2 != null) locations.add(position2);
         locations.addAll(ffaPositions);
         return locations;
+    }
+
+    /** Where players and spectators are sent back inside the arena. Falls back to just above the region centre. */
+    public Location getSpectatorLocation() {
+        if (spectatorPosition != null) return spectatorPosition.clone();
+        return cuboid.getCenter().add(0, 1, 0);
     }
 
     public boolean teleport(Player player) {

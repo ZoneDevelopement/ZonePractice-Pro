@@ -1,4 +1,4 @@
-VERSION: 59
+VERSION: 60
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -203,6 +203,7 @@ COMMAND:
         DEAD-ZONE-REMOVED: "<red>DeadZone Y level has been removed from arena %arena% because it was no longer inside the arena cube."
         BED-REMOVED: "<red>Bed location %bed% got removed from arena %arena% <red>because it was out of the arena cube."
         GATES-REMOVED: "<red>%count% gate(s) got removed from arena %arena% <red>because they were out of the arena cube."
+        SPECTATOR-POSITION-REMOVED: "<red>The spectator position got removed from arena %arena% <red>because it was out of the arena cube."
       POSITION:
         COMMAND-HELP: "<red>/%label% set %label2% <arena> <1/2>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
@@ -213,6 +214,9 @@ COMMAND:
         POS-OUTSIDE-REGION: "<red>The position must be inside the arena cube."
         DEADZONE-TO-HIGH: "<red>Arena DeadZone's Y level was higher than the new spawn position so it got removed."
         SAVED-POSITION: "<green>You saved the %position% <yellow>position <green>for arena <gold>%arena%<green>."
+      SPECTATOR-POSITION:
+        SET: "<green>You saved the <yellow>spectator position <green>for arena <gold>%arena%<green>."
+        REMOVED: "<red>You removed the spectator position from arena <gold>%arena%<red>."
       FFA-POSITIONS:
         COMMAND-HELP:
           - "<red>/%label% set ffapos <arena> add - Add a FFA spawn position."

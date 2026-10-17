@@ -123,6 +123,12 @@ public class ArenaCopyUtilListener implements Listener {
                 arenaCopy.getFfaPositions().add(translateLocation(ffaPosCopy, reference, newLocation));
             }
 
+            if (arena.getSpectatorPosition() != null) {
+                Location spectatorCopy = arena.getSpectatorPosition().clone();
+                spectatorCopy.setWorld(copyWorld);
+                arenaCopy.setSpectatorPosition(translateLocation(spectatorCopy, reference, newLocation));
+            }
+
             // Shift Y limits by the same offset as every other location (lower corner to lower corner).
             int yOffset = newLocation.getBlockY() - reference.getBlockY();
 

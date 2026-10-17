@@ -700,7 +700,7 @@ public abstract class Match extends BukkitRunnable
             if (!standingLocations.isEmpty()) {
                 spectator.teleport(standingLocations.get(random.nextInt(standingLocations.size())));
             } else {
-                spectator.teleport(this.arena.getCuboid().getCenter().add(0, 1, 0));
+                spectator.teleport(this.arena.getSpectatorLocation());
             }
         }
     }
@@ -780,6 +780,11 @@ public abstract class Match extends BukkitRunnable
     @Override
     public @Nullable Cuboid getBorderArea() {
         return getCuboid();
+    }
+
+    @Override
+    public Location getSpectatorLocation() {
+        return arena.getSpectatorLocation();
     }
 
     @Override

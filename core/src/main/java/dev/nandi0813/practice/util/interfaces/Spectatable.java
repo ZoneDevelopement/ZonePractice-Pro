@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import java.util.List;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -25,6 +26,11 @@ public interface Spectatable {
     GUIItem getSpectatorMenuItem();
 
     Cuboid getCuboid();
+
+    /** Where spectators are sent back when they leave the area. */
+    default Location getSpectatorLocation() {
+        return getCuboid().getCenter();
+    }
 
     void sendMessage(String message, boolean spectate);
 

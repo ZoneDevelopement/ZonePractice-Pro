@@ -150,6 +150,7 @@ public class ArenaSetupManager {
         if (arena instanceof FFAArena a) {
             modes.add(SetupMode.FFA_POSITIONS);
             modes.add(SetupMode.DEAD_ZONE);
+            modes.add(SetupMode.SPECTATOR_POSITION);
 
             if (a.isBuild()) {
                 modes.add(SetupMode.BUILD_MAX);
@@ -158,6 +159,7 @@ public class ArenaSetupManager {
             modes.add(SetupMode.POSITIONS);
             modes.add(SetupMode.PARTY_FFA_POSITIONS);
             modes.add(SetupMode.DEAD_ZONE);
+            modes.add(SetupMode.SPECTATOR_POSITION);
             modes.add(SetupMode.GATES);
 
             if (a.isBuild()) {

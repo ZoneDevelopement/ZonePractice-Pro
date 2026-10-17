@@ -73,6 +73,9 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         if (!ffaPositions.isEmpty()) config.set(path + "ffa-positions", ffaPositions);
         else config.set(path + "ffa-positions", null);
 
+        if (spectatorPosition != null) config.set(path + "spectator-position", spectatorPosition);
+        else config.set(path + "spectator-position", null);
+
         if (isBuildMax()) config.set(path + "buildmax", buildMaxValue);
         else config.set(path + "buildmax", null);
 
@@ -107,6 +110,9 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
 
         if (config.get(path + "ffa-positions") != null)
             ffaPositions = new ArrayList<>((List<Location>) config.getList(path + "ffa-positions"));
+
+        if (config.get(path + "spectator-position") instanceof Location spectatorLocation)
+            spectatorPosition = spectatorLocation;
 
         if (config.isInt(path + "buildmax")) {
             setBuildMax(true);

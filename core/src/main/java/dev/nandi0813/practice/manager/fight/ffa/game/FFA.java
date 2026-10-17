@@ -509,7 +509,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             } else if (!this.arena.getFfaPositions().isEmpty()) {
                 spectator.teleport(spawnRotation.next(this.arena.getFfaPositions()));
             } else {
-                spectator.teleport(this.arena.getCuboid().getCenter().add(0, 1, 0));
+                spectator.teleport(this.arena.getSpectatorLocation());
             }
         }
 
@@ -656,6 +656,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     @Override
     public Cuboid getCuboid() {
         return arena.getCuboid();
+    }
+
+    @Override
+    public Location getSpectatorLocation() {
+        return arena.getSpectatorLocation();
     }
 
     private void addPlayerToBelowName(Player player) {

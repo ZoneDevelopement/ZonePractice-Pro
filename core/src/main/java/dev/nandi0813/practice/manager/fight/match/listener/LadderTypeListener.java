@@ -425,8 +425,7 @@ public class LadderTypeListener implements Listener {
 
         if ((match.getCurrentStat(player).isSet() || match.getCurrentRound().getTempKill(player) != null)
                 && !arena.getCuboid().contains(e.getTo())) {
-            if (roundStatus.equals(RoundStatus.LIVE))
-                player.teleport(arena.getCuboid().getCenter());
+            if (roundStatus.equals(RoundStatus.LIVE)) player.teleport(arena.getSpectatorLocation());
             else if (allowEndDelayTeleport) match.teleportPlayer(player);
 
             return;

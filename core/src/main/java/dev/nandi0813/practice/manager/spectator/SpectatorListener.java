@@ -176,7 +176,7 @@ public class SpectatorListener implements Listener {
             if (spectatable != null) {
                 Cuboid cuboid = spectatable.getCuboid();
 
-                if (!cuboid.contains(e.getTo())) player.teleport(cuboid.getCenter());
+                if (!cuboid.contains(e.getTo())) player.teleport(spectatable.getSpectatorLocation());
             }
         }
     }

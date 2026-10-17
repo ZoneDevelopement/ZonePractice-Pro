@@ -68,16 +68,16 @@ Wand controls:
 
 Mode order for normal arenas:
 
-Spawn Points → Party FFA Spawns → Dead Zone → Gates → (build only: Build Height Limit → Bed Locations → Portal Setup) → Arena Status → Corners
+Spawn Points → Party FFA Spawns → Dead Zone → Spectator Position → Gates → (build only: Build Height Limit → Bed Locations → Portal Setup) → Arena Status → Corners
 
 Mode order for FFA arenas:
 
-FFA Spawns → Dead Zone → (build only: Build Height Limit) → Arena Status → Corners
+FFA Spawns → Dead Zone → Spectator Position → (build only: Build Height Limit) → Arena Status → Corners
 
 Mode details:
 
 - **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the `arenas` world. The whole map must be inside the two corners.
-  - Moving corners removes spawns, beds, portals, gates and the dead zone that end up outside the new region.
+  - Moving corners removes spawns, the spectator position, beds, portals, gates and the dead zone that end up outside the new region.
 
 <div align="left"><figure><img src="../.gitbook/assets/68747470733a2f2f776f726c64656469742e656e67696e656875622e6f72672f656e2f6c61746573742f5f696d616765732f6375626f69642e706e67.webp" alt="Cuboid corner selection"><figcaption><p>Corner selection example</p></figcaption></figure></div>
 
@@ -92,6 +92,10 @@ Mode details:
   - It must be below every spawn. Players at or below it die.
   - Without a dead zone, the region's lowest Y is used.
   - Not used in FFA arenas. FFA only kills players who leave the region.
+- **Spectator Position**: right-click a block to set it (on top of the block centre, facing snapped to 45°). Left-click removes it.
+  - Players who leave the region while dead or respawning, and spectators who leave the region or get stuck, are sent here.
+  - It must be inside the region. Arena copies get it shifted with the copy.
+  - Without it, the plugin uses the point just above the region centre, which can be inside blocks.
 - **Build Height Limit** (build arenas): right-click sets it at your current Y. You must be inside the region. Left-click removes it.
   - Without a limit, no height limit is checked.
 - **Bed Locations** (build arenas): left-click a bed block = bed 1, right-click = bed 2.

@@ -80,7 +80,8 @@ public class ArenaSetupListener implements Listener {
                 || currentMode == SetupMode.TOGGLE_STATUS
                 || currentMode == SetupMode.FFA_POSITIONS
                 || currentMode == SetupMode.PARTY_FFA_POSITIONS
-                || currentMode == SetupMode.GATES);
+                || currentMode == SetupMode.GATES
+                || currentMode == SetupMode.SPECTATOR_POSITION);
 
         if (!isAirAllowed) {
             if (action != Action.LEFT_CLICK_BLOCK && action != Action.RIGHT_CLICK_BLOCK) return;
@@ -94,6 +95,7 @@ public class ArenaSetupListener implements Listener {
             case FFA_POSITIONS, PARTY_FFA_POSITIONS -> handleFFAPositions(player, displayArena, action, event);
             case BUILD_MAX -> handleBuildMax(player, displayArena, action);
             case DEAD_ZONE -> handleDeadZone(player, displayArena, action);
+            case SPECTATOR_POSITION -> handleSpectatorPosition(player, displayArena, action, event);
             case BED_LOCATIONS -> handleBedLocations(player, (Arena) displayArena, action, event);
             case PORTALS -> handlePortals(player, (Arena) displayArena, action, event);
             case GATES -> handleGates(player, (Arena) displayArena, action, event, session);
@@ -626,6 +628,27 @@ public class ArenaSetupListener implements Listener {
                 String.valueOf(deadZoneY));
     }
 
+    private void handleSpectatorPosition(Player player, DisplayArena arena, Action action, PlayerInteractEvent event) {
+        if (isEditBlocked(player, arena)) return;
+
+        if (action.name().contains("LEFT")) {
+            arena.setSpectatorPosition(null);
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SPECTATOR-POSITION.REMOVED", "%arena%", arena.getName());
+            updateGui(arena);
+            return;
+        }
+
+        if (action != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
+        if (isRegionMissing(player, arena)) return;
+
+        Location loc = getSnappedLocation(event.getClickedBlock(), player);
+        if (isOutsideRegion(player, arena, loc)) return;
+
+        arena.setSpectatorPosition(loc);
+        Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SPECTATOR-POSITION.SET", "%arena%", arena.getName());
+        updateGui(arena);
+    }
+
     private void handleToggleStatus(Player player, DisplayArena arena, Action action) {
         if (action.name().contains("RIGHT")) {
             if (arena.isEnabled()) {
@@ -719,6 +742,12 @@ public class ArenaSetupListener implements Listener {
         // Clean FFA Positions
         if (!arena.getFfaPositions().isEmpty()) {
             arena.getFfaPositions().removeIf(location -> !cuboid.contains(location));
+        }
+        // Clean Spectator Position
+        if (arena.getSpectatorPosition() != null && !cuboid.contains(arena.getSpectatorPosition())) {
+            arena.setSpectatorPosition(null);
+            Common.sendLang(
+                    player, "COMMAND.ARENA.ARGUMENTS.CORNER.SPECTATOR-POSITION-REMOVED", "%arena%", arena.getName());
         }
         // Adjust BuildMax if outside cuboid bounds
         if (arena.isBuildMax()) {

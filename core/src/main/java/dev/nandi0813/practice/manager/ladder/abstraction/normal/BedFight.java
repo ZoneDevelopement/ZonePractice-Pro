@@ -62,7 +62,7 @@ public abstract class BedFight extends NormalLadder implements RespawnableLadder
 
             TempKillPlayer tempKillPlayer = match.getCurrentRound().getTempKill(player);
             if (tempKillPlayer != null && !cuboid.contains(e.getTo())) {
-                player.teleport(cuboid.getCenter());
+                player.teleport(arena.getSpectatorLocation());
                 return;
             }
 
