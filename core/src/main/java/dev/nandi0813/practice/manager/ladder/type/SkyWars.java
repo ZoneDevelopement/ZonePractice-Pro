@@ -108,10 +108,9 @@ public class SkyWars extends NormalLadder implements CustomConfig, LadderHandle 
     private static void fillChest(Player player, Block block, Match match, SkyWars ladder) {
         if (!(block.getState(false) instanceof Chest chest)) return;
 
-        // First open in this fight: remember the original chest for rollback, then scatter the loot.
-        if (!match.getFightChange().containsBlock(block.getLocation())) {
-            match.addBlockChange(new ChangedBlock(block));
-
+        // First open this round: remember the original chest for rollback, then scatter the loot.
+        match.addBlockChange(new ChangedBlock(block));
+        if (match.getFightChange().markChestLooted(block.getLocation())) {
             Inventory chestInventory = chest.getBlockInventory();
             List<Integer> emptySlots = new ArrayList<>();
             for (int slot = 0; slot < chestInventory.getSize(); slot++) {

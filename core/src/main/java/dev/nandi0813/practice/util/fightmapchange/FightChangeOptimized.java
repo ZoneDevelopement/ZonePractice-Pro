@@ -73,6 +73,9 @@ public class FightChangeOptimized {
     // Fire positions tracked during the fight so rollback doesn't scan the full arena volume.
     private final java.util.HashSet<Long> trackedFirePositions = new java.util.HashSet<>();
 
+    // Chests already filled with SkyWars loot this round.
+    private final java.util.Set<Long> lootedChests = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /**
      * True while a rollback is in progress. Used by block spread/burn listeners to
      * cancel new fire spread during the multi-tick rollback window so fire doesn't
@@ -135,6 +138,11 @@ public class FightChangeOptimized {
     /** True if the block at this location is already tracked for rollback in this fight. */
     public boolean containsBlock(Location location) {
         return blocks.containsKey(BlockPosition.encode(location));
+    }
+
+    /** Marks the chest at this location as looted. Returns false if it was already looted since the last rollback. */
+    public boolean markChestLooted(Location location) {
+        return lootedChests.add(BlockPosition.encode(location));
     }
 
     /**
@@ -346,6 +354,7 @@ public class FightChangeOptimized {
      */
     public void rollback(int maxCheck, int maxChange, @Nullable Runnable onComplete) {
         rollingBack = true;
+        lootedChests.clear();
 
         if (ZonePractice.getInstance().isEnabled()) {
             addRollbackChunkTickets();
