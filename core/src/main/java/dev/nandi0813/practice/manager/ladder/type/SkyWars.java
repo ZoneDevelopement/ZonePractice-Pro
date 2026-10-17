@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -80,6 +81,7 @@ public class SkyWars extends NormalLadder implements CustomConfig, LadderHandle 
         if (chest == null || !chest.getType().equals(Material.CHEST)) return;
 
         e.setCancelled(true);
+        if (e.getHand() != EquipmentSlot.HAND) return; // The off-hand event would drop or fill a second time.
 
         if (match.getCurrentStat(player).isSet()) return;
         if (!match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) return;
