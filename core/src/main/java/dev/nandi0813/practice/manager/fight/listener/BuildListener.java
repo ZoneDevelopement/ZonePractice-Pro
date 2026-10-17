@@ -657,7 +657,7 @@ public class BuildListener implements Listener {
         Spectatable spectatable = getByLocation(e.getLocation());
         if (spectatable == null) return;
 
-        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+        if (isTntBlockedInFfa(spectatable)) {
             e.setCancelled(true);
             return;
         }
@@ -1171,12 +1171,17 @@ public class BuildListener implements Listener {
                 + loc.getBlockZ();
     }
 
+    /** In an FFA, TNT may only prime when the FFA is build and the map is blowable. */
+    private boolean isTntBlockedInFfa(Spectatable spectatable) {
+        return spectatable instanceof FFA ffa && !(ffa.isBuild() && ffa.isMapBlowable());
+    }
+
     @EventHandler
     public void onTntPrimeEvent(TNTPrimeEvent e) {
         Spectatable spectatable = getByBlock(e.getBlock());
         if (spectatable == null) return;
 
-        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+        if (isTntBlockedInFfa(spectatable)) {
             e.setCancelled(true);
             return;
         }
