@@ -123,16 +123,17 @@ public class ArenaCopyUtilListener implements Listener {
                 arenaCopy.getFfaPositions().add(translateLocation(ffaPosCopy, reference, newLocation));
             }
 
+            // Shift Y limits by the same offset as every other location (lower corner to lower corner).
+            int yOffset = newLocation.getBlockY() - reference.getBlockY();
+
             if (arena.isBuildMax()) {
-                int difference = arena.getCorner1().getBlockY() - arena.getBuildMaxValue();
                 arenaCopy.setBuildMax(true);
-                arenaCopy.setBuildMaxValue(arenaCopy.getCorner1().getBlockY() + Math.abs(difference));
+                arenaCopy.setBuildMaxValue(arena.getBuildMaxValue() + yOffset);
             }
 
             if (arena.isDeadZone()) {
-                int difference = arena.getCorner1().getBlockY() - arena.getDeadZoneValue();
                 arenaCopy.setDeadZone(true);
-                arenaCopy.setDeadZoneValue(arenaCopy.getCorner1().getBlockY() + Math.abs(difference));
+                arenaCopy.setDeadZoneValue(arena.getDeadZoneValue() + yOffset);
             }
 
             if (arena.getBedLoc1() != null) {
