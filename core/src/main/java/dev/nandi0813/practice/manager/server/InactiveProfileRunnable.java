@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class InactiveProfileRunnable extends BukkitRunnable {
@@ -32,13 +33,15 @@ public class InactiveProfileRunnable extends BukkitRunnable {
                 new ArrayList<>(ProfileManager.getInstance().getProfiles().values());
 
         for (Profile profile : profiles) {
-            if (profile.getPlayer() != null && profile.getPlayer().isOnline()) continue;
+            if (Bukkit.getPlayer(profile.getUuid()) != null) continue;
 
             long timeDiff = Math.abs(System.currentTimeMillis() - profile.getLastJoin());
             long daysDiff = TimeUnit.DAYS.convert(timeDiff, TimeUnit.MILLISECONDS);
 
             if (daysDiff > deleteAfter) {
-                if (profile.getFile() != null && profile.getFile().getFile().delete()) {
+                if (profile.getFile() == null) continue;
+
+                if (profile.getFile().getFile().delete()) {
                     ProfileManager.getInstance().getProfiles().remove(profile.getUuid());
                     deleteStatsFromMysql(profile);
 
