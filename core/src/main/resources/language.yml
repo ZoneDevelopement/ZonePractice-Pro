@@ -1,4 +1,4 @@
-VERSION: 58
+VERSION: 59
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1591,6 +1591,8 @@ MATCH:
       - "<gold>%player1%'s elo: <white>%player1elo%"
       - "<gold>%player2%'s elo: <white>%player2elo%"
       - "<gray><st>----------------------------------------"
+    RIVALRY: "<gray>Rivalry vs <white>%opponent%<gray>: <green>%wins%W <dark_gray>- <red>%losses%L" # Lifetime 1v1 match record vs this opponent. %opponent%, %wins%, %losses%. Set to "" to disable.
+    RIVALRY-FIRST: "<gray>First match against <white>%opponent%<gray>." # Shown when the two players never finished a 1v1 match. Set to "" to disable.
     MATCH-END-ROUND-DRAW:
       - "<gray><st>----------------------------------------"
       - "<red>The round has ended with a tie."

@@ -16,6 +16,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfilePrefixVisibility;
 import dev.nandi0813.practice.manager.profile.enums.ProfileWorldTime;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.group.GroupManager;
+import dev.nandi0813.practice.manager.profile.rivalry.RivalryRecord;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemSerializationUtil;
 import dev.nandi0813.practice.util.NameFormatUtil;
@@ -23,6 +24,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.util.*;
 import net.kyori.adventure.key.Key;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
@@ -50,6 +52,7 @@ public class ProfileFile extends ConfigFile {
         setSettings();
         saveCosmetics();
         saveCustomKits();
+        saveRivalries();
         saveFile();
     }
 
@@ -105,6 +108,15 @@ public class ProfileFile extends ConfigFile {
         config.set("settings.messages", profile.isPrivateMessages());
         config.set("settings.worldtime", profile.getWorldTime().toString());
         config.set("settings.prefix-visibility", profile.getPrefixVisibility().toString());
+    }
+
+    private void saveRivalries() {
+        config.set("rivalries", null);
+        for (Map.Entry<UUID, RivalryRecord> entry : profile.getRivalries().entrySet()) {
+            String path = "rivalries." + entry.getKey();
+            config.set(path + ".wins", entry.getValue().getWins());
+            config.set(path + ".losses", entry.getValue().getLosses());
+        }
     }
 
     private void saveCosmetics() {
@@ -235,6 +247,7 @@ public class ProfileFile extends ConfigFile {
         loadLightData();
         loadCosmetics();
         loadCustomKits();
+        loadRivalries();
     }
 
     private void loadJoinTimestamps() {
@@ -381,6 +394,26 @@ public class ProfileFile extends ConfigFile {
             }
         } catch (Exception e) {
             // Handle invalid cosmetics data - silently ignore for graceful handling of removed/renamed cosmetics
+        }
+    }
+
+    private void loadRivalries() {
+        profile.getRivalries().clear();
+
+        ConfigurationSection section = config.getConfigurationSection("rivalries");
+        if (section == null) return;
+
+        for (String key : section.getKeys(false)) {
+            UUID opponent;
+            try {
+                opponent = UUID.fromString(key);
+            } catch (IllegalArgumentException ignored) {
+                continue;
+            }
+
+            int wins = section.getInt(key + ".wins");
+            int losses = section.getInt(key + ".losses");
+            if (wins > 0 || losses > 0) profile.getRivalries().put(opponent, new RivalryRecord(wins, losses));
         }
     }
 

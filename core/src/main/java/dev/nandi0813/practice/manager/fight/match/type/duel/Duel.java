@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.profile.rivalry.RivalryManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
@@ -123,6 +124,11 @@ public class Duel extends Match implements Team {
                             .replace("%arena%", arena.getDisplayName())
                             .replace("%rounds%", String.valueOf(this.winsNeeded)));
                 }
+            }
+
+            if (player2 != null) {
+                RivalryManager.getInstance().sendStartMessage(player1, player2);
+                RivalryManager.getInstance().sendStartMessage(player2, player1);
             }
         }
 
