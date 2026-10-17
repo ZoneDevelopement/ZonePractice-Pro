@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.party.matchrequest.PartyRequest;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
@@ -39,7 +40,8 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         }
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
-                && !profile.getStatus().equals(ProfileStatus.SPECTATE))) {
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE)
+                && !profile.getStatus().equals(ProfileStatus.QUEUE))) {
             Common.sendLang(player, "command.accept.cant-accept");
             return false;
         }
@@ -88,8 +90,14 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                     if (!request.getSender().equals(target)) continue;
 
                     if ((targetProfile.getStatus().equals(ProfileStatus.LOBBY)
-                                    || targetProfile.getStatus().equals(ProfileStatus.EDITOR))
+                                    || targetProfile.getStatus().equals(ProfileStatus.EDITOR)
+                                    || targetProfile.getStatus().equals(ProfileStatus.QUEUE))
                             && !targetProfile.isParty()) {
+                        if (profile.getStatus().equals(ProfileStatus.QUEUE))
+                            QueueManager.getInstance().leaveQueue(player);
+                        if (targetProfile.getStatus().equals(ProfileStatus.QUEUE))
+                            QueueManager.getInstance().leaveQueue(target);
+
                         if (profile.getStatus().equals(ProfileStatus.SPECTATE)) {
                             SpectatorManager.getInstance()
                                     .getSpectators()
@@ -121,7 +129,8 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
-                && !profile.getStatus().equals(ProfileStatus.SPECTATE))) return arguments;
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE)
+                && !profile.getStatus().equals(ProfileStatus.QUEUE))) return arguments;
 
         if (args.length == 1) {
             if (profile.isParty()) {

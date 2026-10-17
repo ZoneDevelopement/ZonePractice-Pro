@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.gui.guis.selectors.LadderSelectorGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,7 +38,9 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
             return false;
         }
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY) || profile.isParty()) {
+        if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                        && !profile.getStatus().equals(ProfileStatus.QUEUE))
+                || profile.isParty()) {
             Common.sendLang(player, "command.duel.cant-duel");
             return false;
         }
@@ -66,7 +69,8 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
 
         if (!targetProfile.getStatus().equals(ProfileStatus.LOBBY)
                 && !targetProfile.getStatus().equals(ProfileStatus.EDITOR)
-                && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)) {
+                && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)
+                && !targetProfile.getStatus().equals(ProfileStatus.QUEUE)) {
             Common.sendLang(player, "command.duel.player-cant-duel", "%target%", target.getName());
             return false;
         }
@@ -76,6 +80,8 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
             return false;
         }
 
+        if (profile.getStatus().equals(ProfileStatus.QUEUE))
+            QueueManager.getInstance().leaveQueue(player);
         DuelManager.getInstance().getPendingRequestTarget().put(player, target);
         new LadderSelectorGui(profile, MatchType.DUEL).open(player);
 
@@ -90,7 +96,9 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY) || profile.isParty()) return arguments;
+        if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                        && !profile.getStatus().equals(ProfileStatus.QUEUE))
+                || profile.isParty()) return arguments;
 
         if (args.length == 1) {
             for (Player target : Bukkit.getOnlinePlayers()) {
@@ -101,7 +109,8 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
                 Profile targetProfile = ProfileManager.getInstance().getProfile(target);
                 if (!targetProfile.getStatus().equals(ProfileStatus.LOBBY)
                         && !targetProfile.getStatus().equals(ProfileStatus.EDITOR)
-                        && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)) {
+                        && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)
+                        && !targetProfile.getStatus().equals(ProfileStatus.QUEUE)) {
                     continue;
                 }
 

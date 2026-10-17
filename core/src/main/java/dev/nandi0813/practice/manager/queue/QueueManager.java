@@ -183,6 +183,18 @@ public class QueueManager implements Listener {
                 player, "QUEUES.QUEUE-STOPPED", "%weightClass%", weightClass, "%ladder%", ladder.getDisplayName());
     }
 
+    /** Leaves every regular and custom-kit queue of the player and restores their lobby state. */
+    public void leaveQueue(Player player) {
+        if (getQueue(player) != null) {
+            endAllQueuesForPlayer(player, false, null);
+            return;
+        }
+
+        if (CustomKitQueueManager.getInstance().cancelJoinSearch(player, true, true)) return;
+
+        CustomKitQueueManager.getInstance().cancelHostedQueue(player, true, true);
+    }
+
     public boolean isMultiQueueAllowed(Player player) {
         if (!ConfigManager.getBoolean(MULTI_QUEUE_CONFIG_PATH + ".ENABLED")) {
             return false;
