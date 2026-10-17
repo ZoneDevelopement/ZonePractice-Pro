@@ -159,7 +159,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH | Respawn Time: 0-10 s |
 | MLG_RUSH | Block Return Delay |
 | TNT_SUMO, PEARL_FIGHT, BATTLE_RUSH | Temporary Block Return Delay: -1 to 30 s (-1 = off) |
-| SKYWARS | Chest loot GUI |
+| SKYWARS | Chest loot GUI. Chest Loot Mode: Drop on Ground / Fill Chest |
 | PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off. Crafting: on/off. Start Moving: on/off |
 
 Some options apply to every ladder of a type. They are set in config.yml:
@@ -168,6 +168,8 @@ Some options apply to every ladder of a type. They are set in config.yml:
 - `MATCH-SETTINGS.TNT-SUMO.EXPLOSION`: TNT Sumo explosion radius, multipliers and falloff.
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
+
+**Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.
 
 ### TNT auto-ignite
 

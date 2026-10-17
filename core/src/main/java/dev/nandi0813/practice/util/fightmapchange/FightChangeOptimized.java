@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -129,6 +130,11 @@ public class FightChangeOptimized {
             Block block = change.getLocation().getBlock();
             BlockUtil.setMetadata(block, PLACED_IN_FIGHT, spectatable);
         }
+    }
+
+    /** True if the block at this location is already tracked for rollback in this fight. */
+    public boolean containsBlock(Location location) {
+        return blocks.containsKey(BlockPosition.encode(location));
     }
 
     /**

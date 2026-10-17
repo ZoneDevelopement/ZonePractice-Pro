@@ -117,6 +117,7 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.SKYWARS_LOOT)
+            .withSetting(SettingType.SKYWARS_FILL_CHESTS)
             .withSetting(SettingType.SHRINKING_BORDER)),
 
     BEDWARS(LadderTypeConfig.builder(

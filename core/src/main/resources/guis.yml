@@ -1,4 +1,4 @@
-VERSION: 65
+VERSION: 66
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3032,6 +3032,26 @@ GUIS:
               - "<yellow><bold>Click here <gray>to edit the"
               - "<gray>loot which the players get when"
               - "<gray>they open chests during the game."
+          SKYWARS-FILL-CHESTS:
+            ENABLED:
+              NAME: "<gray>Chest Loot Mode: <green>Fill Chest"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<gray>Opening a chest fills it with random"
+                - "<gray>loot, scattered in the chest. Players"
+                - "<gray>take only what they need."
+                - ""
+                - "<yellow><bold>Click here <gray>to switch to <yellow>Drop on Ground<gray>."
+            DISABLED:
+              NAME: "<gray>Chest Loot Mode: <yellow>Drop on Ground"
+              MATERIAL: HOPPER
+              LORE:
+                - ""
+                - "<gray>Opening a chest drops its loot on the"
+                - "<gray>ground and removes the chest."
+                - ""
+                - "<yellow><bold>Click here <gray>to switch to <green>Fill Chest<gray>."
           BLOCK-RETURN-DELAY:
             NAME: "<gray>%blockReturnDelayTarget% Return Delay: <gold>%blockReturnDelay%"
             MATERIAL: BLUE_TERRACOTTA

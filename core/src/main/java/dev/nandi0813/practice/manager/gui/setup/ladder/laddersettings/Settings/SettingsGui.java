@@ -413,6 +413,11 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.SKYWARS_LOOT))
             settingItems.add(new SkywarsLootItem(this, (SkyWars) ladder));
 
+        if (settingTypes.contains(SettingType.SKYWARS_FILL_CHESTS))
+            settingItems.add(toggle(
+                    SettingType.SKYWARS_FILL_CHESTS, "SKYWARS-FILL-CHESTS", ((SkyWars) ladder)::isFillChests, ((SkyWars)
+                            ladder)::setFillChests));
+
         if (settingTypes.contains(SettingType.PILLARS_ITEM_INTERVAL))
             settingItems.add(intSetting(
                     SettingType.PILLARS_ITEM_INTERVAL,
