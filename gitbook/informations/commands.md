@@ -21,8 +21,8 @@ This page documents all current commands, aliases, and major subcommands.
 | `/unranked [ladder]` | | Open unranked queue GUI, or queue for a ladder directly. Checks the daily unranked limit unless the player has `zpp.bypass.unranked.limit` | default |
 | `/ranked [ladder]` | | Open ranked queue GUI, or queue for a ladder directly. Checks the minimum division unless the player has `zpp.bypass.ranked.requirements`, and the daily ranked limit unless the player has `zpp.bypass.ranked.limit` | default |
 | `/queue [unranked\|ranked] [ladder]` | | Open the unranked (default) or ranked queue GUI, or join a ladder's queue | default |
-| `/duel <player>` | | Send duel request | `zpp.duel` |
-| `/accept` | | Accept duel/party requests | default |
+| `/duel <player>` | | Send duel request (leaves your queue) | `zpp.duel` |
+| `/accept` | | Accept duel/party requests (leaves your queue) | default |
 | `/party` | `p` | Party management (create, invite, kick, disband, etc.) | mixed |
 | `/ffa` | | FFA join/leave/kit/spectate/list (see subcommands below) | default |
 | `/spectate <player>` | `spec` | Spectate a match | `zpp.spectate` |
@@ -38,7 +38,7 @@ This page documents all current commands, aliases, and major subcommands.
 | `/editor` | `kiteditor` | Open kit editor selector | default |
 | `/copykit <code>` | | Copy a shared custom kit | `zpp.playerkit.copy` |
 | `/matchhistory [player]` | `mh`, `matchhist` | View your last 5 matches, or another player's | `zpp.matchhistory` (op by default) |
-| `/matchinv <id> <uuid> <round>` | | View match inventory snapshot | default |
+| `/matchinv <id> <uuid> <round>` | | View match inventory snapshot (available as soon as the match ends) | default |
 | `/ignorequeue <player>` | | Toggle queue ignore | `zpp.ignorequeue` |
 | `/cosmetics` | `cosmetc`, `csmetic` | Open cosmetics GUI | `zpp.cosmetics.main` |
 | `/nick` | `nickname` | Set/reset formatted display name | `zpp.nick.use` |

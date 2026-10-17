@@ -349,13 +349,21 @@ public abstract class Match extends BukkitRunnable
 
         this.cancel();
 
-        if (ZonePractice.getInstance().isEnabled()) {
-            for (UUID uuid : rounds.get(1).getStatistics().keySet()) {
-                matchStatsGuis.put(uuid, new MatchStatsGui(this, uuid));
-            }
-        }
+        initMatchStatsGuis();
 
         // Availability is flipped in the reset callback above.
+    }
+
+    /** Builds the /matchinv inventories once the match is decided; safe to call more than once. */
+    public void initMatchStatsGuis() {
+        if (!ZonePractice.getInstance().isEnabled()) return;
+
+        Round firstRound = rounds.get(1);
+        if (firstRound == null) return;
+
+        for (UUID uuid : firstRound.getStatistics().keySet()) {
+            matchStatsGuis.computeIfAbsent(uuid, id -> new MatchStatsGui(this, id));
+        }
     }
 
     /*
