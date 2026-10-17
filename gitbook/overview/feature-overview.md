@@ -14,6 +14,7 @@
 - **3 party modes**: Party FFA, Party Split, Party vs Party
 - FFA arenas with join/leave/kit/spectate flows
 - FFA combat tag that blocks leaving and kit switching, with a kit switch cooldown
+- In-fight command filter (whitelist or blacklist) for matches, FFA and events
 - Spectator system with spectator mode, spectator menu and random match spectating
 - Auto-scheduled events via `AUTO-EVENTS` config
 

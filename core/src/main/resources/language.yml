@@ -1,8 +1,9 @@
-VERSION: 61
+VERSION: 62
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
 RELOAD-DISABLED: "<red>Reload is disabled. Please completely restart the server."
+COMMAND-BLOCKED-IN-FIGHT: "<red>You can't use this command right now."
 STARTUP-NOT-READY: "<red>ZonePractice has not yet loaded all the necessary data."
 PLUGIN-LOADING-MESSAGE: "<red>The server is still loading, please wait..."
 DUPLICATE-USERNAME-KICK: "<red>A player with your username is already logged in on this server!"

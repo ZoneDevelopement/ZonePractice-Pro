@@ -178,6 +178,15 @@ After a duel, auto-queue puts the player back in the same ladder and weight clas
 - `MATCH-SETTINGS.START-COMMAND.<LADDER>` runs console commands for that ladder. Write the ladder name in uppercase (e.g. `GAPPLE`). The `MATCH` list runs when a match starts and the `ROUND` list runs at the start of each round. `%player%` is replaced with each fighter's name.
 - `MATCH-SETTINGS.END-COMMAND.DUEL.UNRANKED` and `MATCH-SETTINGS.END-COMMAND.DUEL.RANKED` have `WINNER-COMMANDS` and `LOSER-COMMANDS` lists, run from console when a duel ends. In `WINNER-COMMANDS`, `%player%` is the winner. In `LOSER-COMMANDS`, `%player%` is the loser. `%opponent%` is the other player.
 
+## Command filter
+
+`COMMAND-FILTER` limits which commands players can use while in a match, FFA or event. It is off by default (`ENABLED: false`).
+
+- `MODE: WHITELIST` allows only ZonePractice commands and the commands in `COMMANDS`.
+- `MODE: BLACKLIST` blocks only the commands in `COMMANDS`.
+- List command names without `/`. Aliases must be listed separately. Namespaced commands (`plugin:command`) are matched by the part after the colon.
+- Players with `zpp.bypass.commands` are not filtered. Spectators are not filtered.
+
 ## Event defaults
 
 `EVENT.AUTO-EVENTS` (default `true`) turns scheduled events on or off. Each event type has an `AUTO-EVENTS` list of start times in 24-hour `HH:mm` format. By default an LMS event starts at `18:30` every day (`EVENT.LMS.AUTO-EVENTS`).

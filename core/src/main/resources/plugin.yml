@@ -369,6 +369,8 @@ permissions:
     description: Bypass nametag change.
   zpp.bypass.spectate:
     description: Bypass if a match is not viewable.
+  zpp.bypass.commands:
+    description: Bypass the in-fight command filter.
 
   # Custom player kit
   zpp.playerkit.share:

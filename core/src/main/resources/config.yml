@@ -1,4 +1,4 @@
-VERSION: 89
+VERSION: 90
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -476,6 +476,14 @@ PARTY:
 STAFF-MODE:
   JOIN-HIDE-FROM-PLAYERS: false # When a staff joins, the server instantly hides them from other players.
   STAFF-SPECTATOR-SPEED: 2 # Staff mode spectation flying speed.
+#
+# Command filter for players in a match, FFA or event. Players with zpp.bypass.commands are not filtered.
+COMMAND-FILTER:
+  ENABLED: false
+  MODE: WHITELIST # WHITELIST: only ZonePractice commands and the listed commands are allowed. BLACKLIST: only the listed commands are blocked.
+  COMMANDS: # Command names without "/", aliases must be listed separately. Example: "msg", "r".
+    - "msg"
+    - "r"
 #
 # Sounds - You can find the sound list here: https://helpch.at/docs/1.20.3/org/bukkit/Sound.html
 SOUNDS:
