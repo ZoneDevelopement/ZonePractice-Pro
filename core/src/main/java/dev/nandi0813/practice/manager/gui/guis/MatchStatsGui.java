@@ -20,7 +20,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.potion.PotionType;
 
 public class MatchStatsGui extends GUI {
 
@@ -79,9 +82,7 @@ public class MatchStatsGui extends GUI {
                     if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
                     else inventory.setItem(i, firstLine.get(i - 27));
 
-                    if (inventoryContent.get(i) != null
-                            && inventoryContent.get(i).getType().equals(Material.POTION)
-                            && Common.getItemDamage(inventoryContent.get(i)) == 16421) healthPotionsLeft++;
+                    if (isHealthPotion(inventoryContent.get(i))) healthPotionsLeft++;
                 }
 
                 // Armor Content
@@ -116,6 +117,16 @@ public class MatchStatsGui extends GUI {
         if (e.getRawSlot() == 53 && e.getCurrentItem() != null)
             player.performCommand(
                     "matchinv " + match.getId() + " " + uuid + " " + (stats.containsKey(round + 1) ? round + 1 : 1));
+    }
+
+    private static boolean isHealthPotion(ItemStack item) {
+        if (item == null || item.getType() != Material.SPLASH_POTION) return false;
+        if (!(item.getItemMeta() instanceof PotionMeta potionMeta)) return false;
+
+        PotionType base = potionMeta.getBasePotionType();
+        return base == PotionType.HEALING
+                || base == PotionType.STRONG_HEALING
+                || potionMeta.hasCustomEffect(PotionEffectType.INSTANT_HEALTH);
     }
 
     private ItemStack getPotionItem(Statistic roundStatistic, int healthPotionsLeft) {
