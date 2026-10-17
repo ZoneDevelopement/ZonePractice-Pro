@@ -36,6 +36,22 @@ On startup, ZonePractice maintains these files in `plugins/ZonePracticePro/`:
 - `ladders/*.yml`: Individual ladder definitions — type, icon, inventory, effects, settings, match types. Defaults: `archer`, `axe`, `battlerush`, `bedwars`, `boxing`, `bridges`, `builduhc`, `cart`, `creeper`, `crystal`, `diamondpotion`, `fireball`, `gapple`, `mace`, `mlgrush`, `netheritepotion`, `pearlfight`, `sg`, `skywars`, `soup`, `spearelytra`, `spearmace`, `spleef`, `sumo`, `sword`, `tntsumo`.
 - `match-history/<uuid>.yml`: Per-player recent match records (also stored in MySQL if enabled).
 
+### Textured player heads in MiniMessage text
+
+Besides the standard tags, MiniMessage text (`language.yml`, sidebars, group formats and so on) supports textured player heads. This needs Minecraft 1.21.9 or newer on the client.
+
+| Tag | Description |
+|---|---|
+| `<head_texture:VALUE>` (alias `<headtexture:VALUE>`) | Renders a head from a texture. Add `:false` as a second argument to hide the hat layer (shown by default). |
+| `<head:VALUE>` | Renders a textured head when VALUE is a texture. Anything else (player name, UUID) is handled by the standard `<head>` tag. |
+
+`VALUE` can be a full `https://` texture URL, a 64 character texture hash (short for `https://textures.minecraft.net/texture/<hash>`), or an already Base64 encoded textures value. Quote the value if it contains a colon, for example a URL.
+
+```yaml
+SOME-MESSAGE: "<head_texture:\"https://textures.minecraft.net/texture/HASH\"> <white>Welcome!"
+SOME-OTHER-MESSAGE: "<head:HASH:false> <white>No hat layer"
+```
+
 ## Item configuration format
 
 Most configurable GUI/inventory items follow sections like:
