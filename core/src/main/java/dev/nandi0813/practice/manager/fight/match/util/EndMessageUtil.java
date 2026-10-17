@@ -10,10 +10,16 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import org.bukkit.entity.Player;
 
 public enum EndMessageUtil {
     ;
+
+    private static String uuidString(Player player) {
+        UUID uuid = ProfileManager.getInstance().getUuids().get(player);
+        return uuid != null ? uuid.toString() : "";
+    }
 
     public static List<String> getEndMessage(Duel duel, List<String> rankedExtension) {
         Player winner = duel.getMatchWinner();
@@ -45,23 +51,9 @@ public enum EndMessageUtil {
             } else {
                 message.add(line.replace("%matchId%", duel.getId())
                         .replace("%winner%", winner.getName())
-                        .replace(
-                                "%winner_uuid%",
-                                ProfileManager.getInstance().getUuids().get(winner) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(winner)
-                                                .toString()
-                                        : "")
+                        .replace("%winner_uuid%", uuidString(winner))
                         .replace("%loser%", loser.getName())
-                        .replace(
-                                "%loser_uuid%",
-                                ProfileManager.getInstance().getUuids().get(loser) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(loser)
-                                                .toString()
-                                        : ""));
+                        .replace("%loser_uuid%", uuidString(loser)));
             }
         }
 
@@ -80,14 +72,7 @@ public enum EndMessageUtil {
                 loserString = LanguageManager.getString("MATCH.PARTY-FFA.MATCH-END.LOSER-PLAYER-FORMAT")
                         .replace("%matchId%", partyFFA.getId())
                         .replace("%player%", loser.getName())
-                        .replace(
-                                "%player_uuid%",
-                                ProfileManager.getInstance().getUuids().get(loser) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(loser)
-                                                .toString()
-                                        : "");
+                        .replace("%player_uuid%", uuidString(loser));
             } else {
                 loserString = LanguageManager.getString("MATCH.PARTY-FFA.MATCH-END.LEFT-PLAYER-FORMAT")
                         .replace("%player%", loser.getName());
@@ -119,14 +104,7 @@ public enum EndMessageUtil {
                 message.add(line.replace("%matchId%", partyFFA.getId())
                         .replace("%losers%", losersString)
                         .replace("%winner%", winner.getName())
-                        .replace(
-                                "%winner_uuid%",
-                                ProfileManager.getInstance().getUuids().get(winner) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(winner)
-                                                .toString()
-                                        : ""));
+                        .replace("%winner_uuid%", uuidString(winner)));
             }
         }
 
@@ -146,14 +124,7 @@ public enum EndMessageUtil {
                 winnerString = LanguageManager.getString("MATCH.PARTY-SPLIT.MATCH-END.WINNER-PLAYER-FORMAT")
                         .replace("%matchId%", partySplit.getId())
                         .replace("%player%", winner.getName())
-                        .replace(
-                                "%player_uuid%",
-                                ProfileManager.getInstance().getUuids().get(winner) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(winner)
-                                                .toString()
-                                        : "");
+                        .replace("%player_uuid%", uuidString(winner));
             } else {
                 // Player left the match - use left player format if available, otherwise just show name
                 String leftFormat = LanguageManager.getString("MATCH.PARTY-SPLIT.MATCH-END.LEFT-PLAYER-FORMAT");
@@ -176,14 +147,7 @@ public enum EndMessageUtil {
                 loserString = LanguageManager.getString("MATCH.PARTY-SPLIT.MATCH-END.LOSER-PLAYER-FORMAT")
                         .replace("%matchId%", partySplit.getId())
                         .replace("%player%", loser.getName())
-                        .replace(
-                                "%player_uuid%",
-                                ProfileManager.getInstance().getUuids().get(loser) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(loser)
-                                                .toString()
-                                        : "");
+                        .replace("%player_uuid%", uuidString(loser));
             } else {
                 // Player left the match - use left player format if available, otherwise just show name
                 String leftFormat = LanguageManager.getString("MATCH.PARTY-SPLIT.MATCH-END.LEFT-PLAYER-FORMAT");
@@ -239,14 +203,7 @@ public enum EndMessageUtil {
                 winnerString = LanguageManager.getString("MATCH.PARTY-VS-PARTY.MATCH-END.WINNER-PLAYER-FORMAT")
                         .replace("%matchId%", partyVsParty.getId())
                         .replace("%player%", winner.getName())
-                        .replace(
-                                "%player_uuid%",
-                                ProfileManager.getInstance().getUuids().get(winner) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(winner)
-                                                .toString()
-                                        : "");
+                        .replace("%player_uuid%", uuidString(winner));
             } else {
                 // Player left the match - use left player format if available, otherwise just show name
                 String leftFormat = LanguageManager.getString("MATCH.PARTY-VS-PARTY.MATCH-END.LEFT-PLAYER-FORMAT");
@@ -269,14 +226,7 @@ public enum EndMessageUtil {
                 loserString = LanguageManager.getString("MATCH.PARTY-VS-PARTY.MATCH-END.LOSER-PLAYER-FORMAT")
                         .replace("%matchId%", partyVsParty.getId())
                         .replace("%player%", loser.getName())
-                        .replace(
-                                "%player_uuid%",
-                                ProfileManager.getInstance().getUuids().get(loser) != null
-                                        ? ProfileManager.getInstance()
-                                                .getUuids()
-                                                .get(loser)
-                                                .toString()
-                                        : "");
+                        .replace("%player_uuid%", uuidString(loser));
             } else {
                 // Player left the match - use left player format if available, otherwise just show name
                 String leftFormat = LanguageManager.getString("MATCH.PARTY-VS-PARTY.MATCH-END.LEFT-PLAYER-FORMAT");
