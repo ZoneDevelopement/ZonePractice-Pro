@@ -109,11 +109,10 @@ public class StatisticListener implements Listener {
             return;
         }
 
-        CURRENT_CPS.putIfAbsent(player, 1);
-        CURRENT_CPS.computeIfPresent(player, (key, val) -> val + 1);
-
-        BukkitRunnable task = cpsRunnable(statistic, player);
-        task.runTaskLaterAsynchronously(ZonePractice.getInstance(), 20L);
+        // The first click opens a one-second window; cpsRunnable closes it.
+        if (CURRENT_CPS.merge(player, 1, Integer::sum) == 1) {
+            cpsRunnable(statistic, player).runTaskLater(ZonePractice.getInstance(), 20L);
+        }
     }
 
     protected static @NotNull BukkitRunnable cpsRunnable(final Statistic statistic, Player player) {
@@ -131,43 +130,27 @@ public class StatisticListener implements Listener {
         };
     }
 
-    protected static @NotNull BukkitRunnable hitRunnable(
-            final Player attacker,
-            final Statistic attackerStats,
-            final Player defender,
-            final Statistic defenderStats) {
-        return new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (attackerStats != null) {
-                    attackerStats.setHit(attackerStats.getHit() + 1);
+    private static void recordHit(Player attacker, Statistic attackerStats, Player defender, Statistic defenderStats) {
+        if (attackerStats != null) {
+            attackerStats.setHit(attackerStats.getHit() + 1);
 
-                    CURRENT_COMBO.putIfAbsent(attacker, 1);
-                    CURRENT_COMBO.computeIfPresent(attacker, (key, val) -> val + 1);
-                }
+            CURRENT_COMBO.putIfAbsent(attacker, 1);
+            CURRENT_COMBO.computeIfPresent(attacker, (key, val) -> val + 1);
+        }
 
-                if (defenderStats != null) {
-                    defenderStats.setGetHit(defenderStats.getGetHit() + 1);
+        if (defenderStats != null) {
+            defenderStats.setGetHit(defenderStats.getGetHit() + 1);
 
-                    if (CURRENT_COMBO.containsKey(defender)
-                            && defenderStats.getLongestCombo() < CURRENT_COMBO.get(defender)) {
-                        defenderStats.setLongestCombo(CURRENT_COMBO.get(defender));
-                    }
-                    CURRENT_COMBO.put(defender, 0);
-                }
-
-                // Immediately update scoreboards for real-time hit counter display
-                // Schedule on main thread since scoreboard updates must be on main thread
-                if (attacker != null && defender != null) {
-                    ZonePractice.getInstance()
-                            .getServer()
-                            .getScheduler()
-                            .runTask(
-                                    ZonePractice.getInstance(),
-                                    () -> SidebarManager.getInstance().updatePlayersSidebar(attacker, defender));
-                }
+            if (CURRENT_COMBO.containsKey(defender) && defenderStats.getLongestCombo() < CURRENT_COMBO.get(defender)) {
+                defenderStats.setLongestCombo(CURRENT_COMBO.get(defender));
             }
-        };
+            CURRENT_COMBO.put(defender, 0);
+        }
+
+        // Immediately update scoreboards for real-time hit counter display
+        if (attacker != null && defender != null) {
+            SidebarManager.getInstance().updatePlayersSidebar(attacker, defender);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -233,8 +216,7 @@ public class StatisticListener implements Listener {
             return;
         }
 
-        BukkitRunnable task = hitRunnable(attacker, attackerStats, defender, defenderStats);
-        task.runTaskAsynchronously(ZonePractice.getInstance());
+        recordHit(attacker, attackerStats, defender, defenderStats);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
