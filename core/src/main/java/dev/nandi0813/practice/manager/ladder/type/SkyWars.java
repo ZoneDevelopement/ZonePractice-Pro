@@ -80,6 +80,10 @@ public class SkyWars extends NormalLadder implements CustomConfig, LadderHandle 
 
         if (chest == null || !chest.getType().equals(Material.CHEST)) return;
 
+        // Chests placed by players this fight are plain storage, never loot chests.
+        Material original = match.getFightChange().getOriginalMaterial(chest.getLocation());
+        if (original != null && original != Material.CHEST) return;
+
         e.setCancelled(true);
         if (e.getHand() != EquipmentSlot.HAND) return; // The off-hand event would drop or fill a second time.
 

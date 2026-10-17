@@ -17,6 +17,7 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -138,6 +139,12 @@ public class FightChangeOptimized {
     /** True if the block at this location is already tracked for rollback in this fight. */
     public boolean containsBlock(Location location) {
         return blocks.containsKey(BlockPosition.encode(location));
+    }
+
+    /** Material the block at this location had before this fight changed it, or null if it is not tracked. */
+    public @Nullable Material getOriginalMaterial(Location location) {
+        BlockChangeEntry entry = blocks.get(BlockPosition.encode(location));
+        return entry == null ? null : entry.changedBlock.getMaterial();
     }
 
     /** Marks the chest at this location as looted. Returns false if it was already looted since the last rollback. */
