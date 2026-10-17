@@ -68,9 +68,9 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
         }
 
         if (!targetProfile.getStatus().equals(ProfileStatus.LOBBY)
+                && !targetProfile.getStatus().equals(ProfileStatus.QUEUE)
                 && !targetProfile.getStatus().equals(ProfileStatus.EDITOR)
-                && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)
-                && !targetProfile.getStatus().equals(ProfileStatus.QUEUE)) {
+                && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)) {
             Common.sendLang(player, "command.duel.player-cant-duel", "%target%", target.getName());
             return false;
         }
@@ -81,7 +81,8 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
         }
 
         if (profile.getStatus().equals(ProfileStatus.QUEUE))
-            QueueManager.getInstance().leaveQueue(player);
+            QueueManager.getInstance().leaveAllQueues(player);
+
         DuelManager.getInstance().getPendingRequestTarget().put(player, target);
         new LadderSelectorGui(profile, MatchType.DUEL).open(player);
 
@@ -108,9 +109,9 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
 
                 Profile targetProfile = ProfileManager.getInstance().getProfile(target);
                 if (!targetProfile.getStatus().equals(ProfileStatus.LOBBY)
+                        && !targetProfile.getStatus().equals(ProfileStatus.QUEUE)
                         && !targetProfile.getStatus().equals(ProfileStatus.EDITOR)
-                        && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)
-                        && !targetProfile.getStatus().equals(ProfileStatus.QUEUE)) {
+                        && !targetProfile.getStatus().equals(ProfileStatus.SPECTATE)) {
                     continue;
                 }
 

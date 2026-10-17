@@ -161,6 +161,21 @@ public class QueueManager implements Listener {
         }
     }
 
+    /** Ends the regular queue, custom-kit join search or hosted custom-kit queue of the player. */
+    public void leaveAllQueues(Player player) {
+        Queue queue = getQueue(player);
+        if (queue != null) {
+            endAllQueuesForPlayer(player, false, null);
+            return;
+        }
+
+        if (CustomKitQueueManager.getInstance().cancelJoinSearch(player, true, true)) {
+            return;
+        }
+
+        CustomKitQueueManager.getInstance().cancelHostedQueue(player, true, true);
+    }
+
     public void leaveQueue(Player player, NormalLadder ladder) {
         Queue queue = getQueue(player);
         if (queue == null || !queue.isQueued(ladder)) {
@@ -181,18 +196,6 @@ public class QueueManager implements Listener {
         queue.removeLadder(ladder);
         Common.sendLang(
                 player, "QUEUES.QUEUE-STOPPED", "%weightClass%", weightClass, "%ladder%", ladder.getDisplayName());
-    }
-
-    /** Leaves every regular and custom-kit queue of the player and restores their lobby state. */
-    public void leaveQueue(Player player) {
-        if (getQueue(player) != null) {
-            endAllQueuesForPlayer(player, false, null);
-            return;
-        }
-
-        if (CustomKitQueueManager.getInstance().cancelJoinSearch(player, true, true)) return;
-
-        CustomKitQueueManager.getInstance().cancelHostedQueue(player, true, true);
     }
 
     public boolean isMultiQueueAllowed(Player player) {

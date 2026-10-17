@@ -40,8 +40,8 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         }
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
-                && !profile.getStatus().equals(ProfileStatus.SPECTATE)
-                && !profile.getStatus().equals(ProfileStatus.QUEUE))) {
+                && !profile.getStatus().equals(ProfileStatus.QUEUE)
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE))) {
             Common.sendLang(player, "command.accept.cant-accept");
             return false;
         }
@@ -90,20 +90,20 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                     if (!request.getSender().equals(target)) continue;
 
                     if ((targetProfile.getStatus().equals(ProfileStatus.LOBBY)
-                                    || targetProfile.getStatus().equals(ProfileStatus.EDITOR)
-                                    || targetProfile.getStatus().equals(ProfileStatus.QUEUE))
+                                    || targetProfile.getStatus().equals(ProfileStatus.QUEUE)
+                                    || targetProfile.getStatus().equals(ProfileStatus.EDITOR))
                             && !targetProfile.isParty()) {
-                        if (profile.getStatus().equals(ProfileStatus.QUEUE))
-                            QueueManager.getInstance().leaveQueue(player);
-                        if (targetProfile.getStatus().equals(ProfileStatus.QUEUE))
-                            QueueManager.getInstance().leaveQueue(target);
-
                         if (profile.getStatus().equals(ProfileStatus.SPECTATE)) {
                             SpectatorManager.getInstance()
                                     .getSpectators()
                                     .get(player)
                                     .removeSpectator(player);
                         }
+
+                        if (profile.getStatus().equals(ProfileStatus.QUEUE))
+                            QueueManager.getInstance().leaveAllQueues(player);
+                        if (targetProfile.getStatus().equals(ProfileStatus.QUEUE))
+                            QueueManager.getInstance().leaveAllQueues(target);
 
                         // Update sender reference to the current online Player instance
                         // in case the original sender disconnected and rejoined since the request was sent.
@@ -129,8 +129,8 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
-                && !profile.getStatus().equals(ProfileStatus.SPECTATE)
-                && !profile.getStatus().equals(ProfileStatus.QUEUE))) return arguments;
+                && !profile.getStatus().equals(ProfileStatus.QUEUE)
+                && !profile.getStatus().equals(ProfileStatus.SPECTATE))) return arguments;
 
         if (args.length == 1) {
             if (profile.isParty()) {

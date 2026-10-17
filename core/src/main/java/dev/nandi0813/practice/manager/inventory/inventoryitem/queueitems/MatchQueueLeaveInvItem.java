@@ -14,6 +14,6 @@ public class MatchQueueLeaveInvItem extends InvItem {
 
     @Override
     public void handleClickEvent(Player player) {
-        QueueManager.getInstance().leaveQueue(player);
+        QueueManager.getInstance().leaveAllQueues(player);
     }
 }
