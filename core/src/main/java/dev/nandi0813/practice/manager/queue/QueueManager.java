@@ -12,9 +12,8 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -35,7 +34,7 @@ public class QueueManager implements Listener {
         return instance;
     }
 
-    private final List<Queue> queues = Collections.synchronizedList(new ArrayList<>());
+    private final List<Queue> queues = new CopyOnWriteArrayList<>();
 
     private QueueManager() {
         Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
