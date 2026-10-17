@@ -39,6 +39,10 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         return GateAnimation.getDefault();
     }
 
+    public boolean isStaticBorder() {
+        return false;
+    }
+
     @Override
     public Location getAvailableLocation() {
         if (position1 != null) return position1;

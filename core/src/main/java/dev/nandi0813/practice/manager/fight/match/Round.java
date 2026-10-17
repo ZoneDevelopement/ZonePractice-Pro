@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.fight.match;
 import dev.nandi0813.api.Event.Match.MatchRoundEndEvent;
 import dev.nandi0813.api.Event.Match.MatchRoundStartEvent;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
@@ -183,10 +184,12 @@ public abstract class Round extends BukkitRunnable {
     public void beginRunnable() {
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
         this.running = true;
-        if (this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)) {
-            this.border =
-                    ShrinkingBorder.create(this.match, this.match.getLadder().getBorderSettings());
-        }
+        BorderSettings borderSettings =
+                this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)
+                        ? this.match.getLadder().getBorderSettings()
+                        : null;
+        this.border = ShrinkingBorder.create(
+                this.match, borderSettings, this.match.getArena().isStaticBorder());
     }
 
     public void stopBorder() {

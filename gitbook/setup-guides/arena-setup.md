@@ -209,6 +209,16 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 - The ladder's **Start Move** setting still decides if players can walk inside the cage during the countdown.
 - Rounds without a start countdown open the gates right away.
 
+### Static border
+
+Arena main GUI → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
+
+- The border is square. Its size is the longer side of the arena region, centered on the region.
+- It shows from the start of the live round and never shrinks. Players cannot walk through it, and ender pearls cannot land outside the arena.
+- It works with every ladder type, also bed ladders.
+- If the ladder also has a [shrinking border](ladder-setup.md#shrinking-border), the static border shows first, then the shrinking border takes over when it starts.
+- Arena copies use the setting of the main arena.
+
 ### FFA arena settings
 
 Open the arena main GUI, then **Settings**. The arena must be disabled.

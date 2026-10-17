@@ -66,6 +66,7 @@ public class ArenaMainGui extends GUI {
 
             inventory.setItem(10, ArenaSetupUtil.getNameItem(arena));
             inventory.setItem(11, ArenaSetupUtil.getStatusItem(arena));
+            inventory.setItem(12, ArenaSetupUtil.getStaticBorderItem(arena));
             inventory.setItem(13, ArenaSetupUtil.getGatesItem(arena));
             inventory.setItem(16, ArenaSetupUtil.getLocationItem(arena));
             if (arena.isBuild()) inventory.setItem(14, ArenaSetupUtil.getArenaCopiesItem(arena));
@@ -105,6 +106,10 @@ public class ArenaMainGui extends GUI {
                 break;
             case 11:
                 ArenaUtil.changeStatus(player, arena);
+                break;
+            case 12:
+                arena.setStaticBorder(!arena.isStaticBorder());
+                update();
                 break;
             case 13:
                 arena.setGateAnimation(

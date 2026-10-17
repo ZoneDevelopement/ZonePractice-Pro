@@ -1,4 +1,4 @@
-VERSION: 66
+VERSION: 67
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2155,6 +2155,29 @@ GUIS:
                 - ""
                 - "<gray>This means that the players won't be"
                 - "<gray>able to start a new match in this arena."
+          STATIC-BORDER:
+            ENABLED:
+              NAME: "<yellow>Static Border: <green>On"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>Matches show a world border around"
+                - "<gray>the arena that players can't pass."
+                - "<gray>It does not shrink. The ladder's"
+                - "<gray>shrinking border still works on top."
+                - ""
+                - "<yellow>Click here to <red>disable <yellow>it."
+            DISABLED:
+              NAME: "<yellow>Static Border: <red>Off"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>Matches show a world border around"
+                - "<gray>the arena that players can't pass."
+                - "<gray>It does not shrink. The ladder's"
+                - "<gray>shrinking border still works on top."
+                - ""
+                - "<yellow>Click here to <green>enable <yellow>it."
       ARENA-COPY:
         TITLE: "<dark_red>%arenaName% <dark_gray>- Copies, Page %page%"
         ICONS:

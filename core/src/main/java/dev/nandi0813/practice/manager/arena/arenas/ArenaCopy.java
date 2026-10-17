@@ -51,6 +51,11 @@ public class ArenaCopy extends NormalArena {
         return mainArena.getGateAnimation();
     }
 
+    @Override
+    public boolean isStaticBorder() {
+        return mainArena.isStaticBorder();
+    }
+
     private static int getCopyNumber(final String name) {
         int number;
         try {

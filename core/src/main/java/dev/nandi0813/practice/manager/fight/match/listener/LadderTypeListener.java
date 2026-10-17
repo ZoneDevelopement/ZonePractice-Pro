@@ -7,6 +7,7 @@ import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.Brackets;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
@@ -406,6 +407,12 @@ public class LadderTypeListener implements Listener {
                     || e.getTo().getZ() != e.getFrom().getZ()) {
                 match.teleportPlayer(player);
             }
+            return;
+        }
+
+        ShrinkingBorder border = match.getCurrentRound().getBorder();
+        if (border != null && border.blocksMove(e.getFrom(), e.getTo())) {
+            e.setCancelled(true);
             return;
         }
 

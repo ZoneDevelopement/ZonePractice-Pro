@@ -44,6 +44,9 @@ public class Arena extends DisplayArena {
     @Setter
     private GateAnimation gateAnimation; // null = ARENA.GATES.DEFAULT-ANIMATION
 
+    @Setter
+    private boolean staticBorder = false;
+
     public Arena(String name, ArenaType type) {
         super(name, type);
 
@@ -61,6 +64,11 @@ public class Arena extends DisplayArena {
     @Override
     public GateAnimation getGateAnimation() {
         return gateAnimation != null ? gateAnimation : GateAnimation.getDefault();
+    }
+
+    @Override
+    public boolean isStaticBorder() {
+        return staticBorder;
     }
 
     @Override
@@ -84,6 +92,7 @@ public class Arena extends DisplayArena {
         config.set("gates", null);
         for (int i = 0; i < gates.size(); i++) gates.get(i).save(config, "gates." + i + ".");
         config.set("gate-animation", gateAnimation != null ? gateAnimation.name() : null);
+        config.set("static-border", this.staticBorder);
 
         super.setBasicData(config, "");
 
@@ -135,6 +144,8 @@ public class Arena extends DisplayArena {
 
         if (config.isString("gate-animation"))
             gateAnimation = GateAnimation.parse(config.getString("gate-animation"), null);
+
+        if (config.isBoolean("static-border")) this.staticBorder = config.getBoolean("static-border");
 
         super.getBasicData(config, "");
 

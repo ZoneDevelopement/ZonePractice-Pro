@@ -28,14 +28,19 @@ public class ShrinkingBorder {
     private final double centerZ;
     private final double startSize;
     private final double finalSize;
+    private final boolean shrinking;
+    private final boolean staticBorder;
     private final Set<UUID> viewers = new HashSet<>();
     private int elapsed = 0;
     private int shrinkStartedAt = -1;
     private boolean stopped = false;
 
-    private ShrinkingBorder(BorderHost host, BorderSettings settings, Cuboid area) {
+    private ShrinkingBorder(
+            BorderHost host, BorderSettings settings, Cuboid area, boolean shrinking, boolean staticBorder) {
         this.host = host;
         this.settings = new BorderSettings(settings);
+        this.shrinking = shrinking;
+        this.staticBorder = staticBorder;
         this.world = area.getWorld();
         this.centerX = (area.getLowerX() + area.getUpperX() + 1) / 2.0;
         this.centerZ = (area.getLowerZ() + area.getUpperZ() + 1) / 2.0;
@@ -47,12 +52,15 @@ public class ShrinkingBorder {
         this.worldBorder.setWarningDistance(Math.max(0, ConfigManager.getInt("SHRINKING-BORDER.WARNING-DISTANCE", 5)));
     }
 
-    /** Returns null when the border is disabled globally, for these settings, or the host has no area. */
-    public static @Nullable ShrinkingBorder create(BorderHost host, @Nullable BorderSettings settings) {
-        if (!BorderSettings.isGloballyEnabled() || settings == null || !settings.isEnabled()) return null;
+    /** Returns null when neither the shrink nor the static border applies, or the host has no area. */
+    public static @Nullable ShrinkingBorder create(
+            BorderHost host, @Nullable BorderSettings settings, boolean staticBorder) {
+        boolean shrinking = BorderSettings.isGloballyEnabled() && settings != null && settings.isEnabled();
+        if (!shrinking && !staticBorder) return null;
         Cuboid area = host.getBorderArea();
         if (area == null) return null;
-        ShrinkingBorder border = new ShrinkingBorder(host, settings, area);
+        ShrinkingBorder border = new ShrinkingBorder(
+                host, settings != null ? settings : new BorderSettings(), area, shrinking, staticBorder);
         border.syncViewers();
         return border;
     }
@@ -62,6 +70,7 @@ public class ShrinkingBorder {
         if (stopped) return;
         elapsed++;
         syncViewers();
+        if (!shrinking) return;
 
         int startDelay = settings.getStartDelay();
         int announceBefore = ConfigManager.getInt("SHRINKING-BORDER.ANNOUNCE-BEFORE", 10);
@@ -73,6 +82,7 @@ public class ShrinkingBorder {
         if (shrinkStartedAt < 0 && elapsed >= startDelay) {
             shrinkStartedAt = elapsed;
             syncViewers(); // Shows the border to every viewer and starts the shrink.
+            if (staticBorder) worldBorder.changeSize(finalSize, settings.getShrinkDuration() * 20L);
             sendToViewers(LanguageManager.getString("FIGHT.SHRINKING-BORDER.STARTED"));
         }
 
@@ -105,8 +115,20 @@ public class ShrinkingBorder {
         viewers.clear();
     }
 
+    /** True when a move from {@code from} to {@code to} would cross the static border outwards. */
+    public boolean blocksMove(Location from, Location to) {
+        if (!staticBorder || stopped || to == null || !world.equals(to.getWorld())) return false;
+        return isInside(from) && !isInside(to);
+    }
+
+    private boolean isInside(Location location) {
+        double half = startSize / 2.0;
+        return Math.abs(location.getX() - centerX) <= half && Math.abs(location.getZ() - centerZ) <= half;
+    }
+
     private void syncViewers() {
-        if (shrinkStartedAt < 0) return; // The border stays hidden until it starts shrinking.
+        if (shrinkStartedAt < 0 && !staticBorder)
+            return; // Without a static border it stays hidden until it starts shrinking.
 
         Set<UUID> current = new HashSet<>();
         boolean added = false;
