@@ -3,6 +3,7 @@ package dev.nandi0813.practice.command.privatemessage;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.util.ChatFormatUtil;
 import dev.nandi0813.practice.util.Common;
 import java.util.List;
 import org.bukkit.command.CommandSender;
@@ -49,27 +50,25 @@ public class ReplyCommand extends PrivateMessageCommand {
             return;
         }
 
-        StringBuilder message = new StringBuilder();
-        for (String arg : args) message.append(arg).append(" ");
-
-        Common.sendLang(
-                player,
-                "COMMAND.PRIVATE-MESSAGE.REPLY.SENDER-MESSAGE",
-                "%sender%",
-                player.getName(),
-                "%receiver%",
-                target.getName(),
-                "%message%",
-                message.toString());
-        Common.sendLang(
-                target,
-                "COMMAND.PRIVATE-MESSAGE.REPLY.RECEIVER-MESSAGE",
-                "%sender%",
-                player.getName(),
-                "%receiver%",
-                target.getName(),
-                "%message%",
-                message.toString());
+        String message = String.join(" ", args);
+        String senderFormat = LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.REPLY.SENDER-MESSAGE");
+        String receiverFormat = LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.REPLY.RECEIVER-MESSAGE");
+        if (senderFormat != null)
+            Common.send(
+                    player,
+                    ChatFormatUtil.formatChatMessage(
+                            player,
+                            senderFormat.replace("%sender%", player.getName()).replace("%receiver%", target.getName()),
+                            message));
+        if (receiverFormat != null)
+            Common.send(
+                    target,
+                    ChatFormatUtil.formatChatMessage(
+                            target,
+                            receiverFormat
+                                    .replace("%sender%", player.getName())
+                                    .replace("%receiver%", target.getName()),
+                            message));
 
         MessageCommand.getLatestMessage().put(target, player);
         MessageCommand.getLatestMessage().put(player, target);

@@ -10,10 +10,16 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import java.util.ArrayList;
 import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 public final class ChatFormatUtil {
+
+    public static final String MESSAGE_PLACEHOLDER = "<zpp-message>";
 
     private ChatFormatUtil() {}
 
@@ -90,5 +96,29 @@ public final class ChatFormatUtil {
         }
 
         return staff;
+    }
+
+    /** Parses the format for the viewer, then inserts the message as-is, so player text is never parsed as MiniMessage or placeholders. */
+    public static Component formatChatMessage(@Nullable CommandSender viewer, String formatString, Component message) {
+        if (formatString == null) return message != null ? message : Component.empty();
+
+        String format =
+                formatString.replace("%%message%%", MESSAGE_PLACEHOLDER).replace("%message%", MESSAGE_PLACEHOLDER);
+
+        Component component;
+        if (SoftDependUtil.isPAPI_ENABLED && viewer instanceof Player viewerPlayer) {
+            component = PAPIUtil.runThroughFormat(viewerPlayer, format);
+        } else {
+            component = ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(format));
+        }
+
+        return component.replaceText(TextReplacementConfig.builder()
+                .matchLiteral(MESSAGE_PLACEHOLDER)
+                .replacement(message != null ? message : Component.empty())
+                .build());
+    }
+
+    public static Component formatChatMessage(@Nullable CommandSender viewer, String formatString, String rawMessage) {
+        return formatChatMessage(viewer, formatString, Component.text(rawMessage != null ? rawMessage : ""));
     }
 }
