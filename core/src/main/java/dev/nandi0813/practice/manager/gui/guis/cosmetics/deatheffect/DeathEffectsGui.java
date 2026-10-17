@@ -155,14 +155,20 @@ public class DeathEffectsGui extends GUI {
 
         String statusPrefix;
         if (isActive) {
-            statusPrefix = "<green><bold>Selected <dark_gray>| <white>";
+            statusPrefix = GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.NAME-PREFIX-SELECTED");
         } else if (hasPerms) {
-            statusPrefix = "<yellow><bold>Unlocked <dark_gray>| <white>";
+            statusPrefix = GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.NAME-PREFIX-UNLOCKED");
         } else {
-            statusPrefix = "<red><bold>Locked <dark_gray>| <white>";
+            statusPrefix = GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.NAME-PREFIX-LOCKED");
         }
 
         item.setName(statusPrefix + nameTemplate);
+
+        String status = isActive
+                ? GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.STATUS-SELECTED")
+                : (hasPerms
+                        ? GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.STATUS-UNLOCKED")
+                        : GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.STATUS-LOCKED"));
 
         List<String> lore = new ArrayList<>();
         List<String> loreTemplate = GUIFile.getConfig()
@@ -171,15 +177,14 @@ public class DeathEffectsGui extends GUI {
             loreTemplate = GUIFile.getConfig().getStringList("GUIS.COSMETICS.DEATH-EFFECTS.DEFAULT-LORE");
         }
         for (String line : loreTemplate) {
-            lore.add(line.replace(
-                    "%status%", isActive ? "<green>Selected" : (hasPerms ? "<yellow>Unlocked" : "<red>Locked")));
+            lore.add(line.replace("%status%", status));
         }
 
-        lore.add(
-                0,
-                "<dark_gray>Status: "
-                        + (isActive ? "<green>Selected" : (hasPerms ? "<yellow>Unlocked" : "<red>Locked")));
-        lore.add(1, "");
+        String statusLore = GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.STATUS-LORE");
+        if (statusLore != null && !statusLore.isEmpty()) {
+            lore.add(0, statusLore.replace("%status%", status));
+            lore.add(1, "");
+        }
 
         if (isActive) {
             lore.add("");
@@ -190,10 +195,16 @@ public class DeathEffectsGui extends GUI {
             lore.add("");
             lore.add(GUIFile.getConfig()
                     .getString("GUIS.COSMETICS.DEATH-EFFECTS.CLICK-TO-SELECT", "<yellow>Click to select this effect."));
-            lore.add("<gray>A preview will play for you.");
+            String previewLore = GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.PREVIEW-LORE");
+            if (previewLore != null && !previewLore.isEmpty()) {
+                lore.add(previewLore);
+            }
         } else {
             lore.add("");
-            lore.add("<red>You do not have permission for this effect.");
+            String noPermissionLore = GUIFile.getString("GUIS.COSMETICS.DEATH-EFFECTS.NO-PERMISSION-CLICK");
+            if (noPermissionLore != null && !noPermissionLore.isEmpty()) {
+                lore.add(noPermissionLore);
+            }
         }
 
         item.setLore(lore);

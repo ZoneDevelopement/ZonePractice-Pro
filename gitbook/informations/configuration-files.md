@@ -82,6 +82,10 @@ When a new plugin version changes a bundled file, the file updates itself on the
   - `playerkit.yml`: `GUI.MAIN-ARMOR.ICONS.HELMETS`, `CHESTPLATES`, `LEGGINGS`, `BOOTS` and `DISABLED-ENCHANTS`
 - Custom keys you add anywhere else are removed on the next update. Keep your own additions inside the sections above.
 
+## Cosmetics menu text
+
+All text in the cosmetics menus (hub, lobby items, death effects, armor trims, shields) is in `guis.yml` under `GUIS.COSMETICS`. Set a single lore line to `""` to hide it.
+
 ## Reloading
 
 `/practice reload` reloads `config.yml`, `language.yml`, `guis.yml`, `inventories.yml`, `divisions.yml`, `backend.yml`, `sidebar.yml`, the Golden Head and the nametags. It does not reload `groups.yml`, `playerkit.yml`, `cosmetic-presets.yml`, ladders or the MySQL connection. Restart the server after changing those.

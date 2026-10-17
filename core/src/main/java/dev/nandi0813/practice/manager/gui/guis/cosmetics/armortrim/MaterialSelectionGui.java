@@ -156,8 +156,16 @@ public class MaterialSelectionGui extends GUI {
                 GUIFile.getConfig().getStringList("GUIS.COSMETICS.MATERIAL-SELECTION.MATERIAL-ITEM.LORE");
         List<String> lore = new ArrayList<>();
         for (String loreLine : configLore) {
-            lore.add(loreLine.replace("%state%", active ? "<green>Active" : "<red>Inactive")
-                    .replace("%access%", hasPermission ? "<green>Unlocked" : "<red>Locked")
+            lore.add(loreLine.replace(
+                            "%state%",
+                            active
+                                    ? GUIFile.getString("GUIS.COSMETICS.MATERIAL-SELECTION.STATE-ACTIVE")
+                                    : GUIFile.getString("GUIS.COSMETICS.MATERIAL-SELECTION.STATE-INACTIVE"))
+                    .replace(
+                            "%access%",
+                            hasPermission
+                                    ? GUIFile.getString("GUIS.COSMETICS.MATERIAL-SELECTION.ACCESS-UNLOCKED")
+                                    : GUIFile.getString("GUIS.COSMETICS.MATERIAL-SELECTION.ACCESS-LOCKED"))
                     .replace("%permission%", permissionNode));
         }
         item.setLore(lore);

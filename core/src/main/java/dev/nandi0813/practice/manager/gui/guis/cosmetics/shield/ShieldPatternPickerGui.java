@@ -100,13 +100,19 @@ public class ShieldPatternPickerGui extends GUI {
 
         // Navigation
         if (page > 0) {
-            GUIItem prev =
-                    new GUIItem("<yellow>Previous Page <dark_gray>(" + page + "/" + totalPages + ")", Material.ARROW);
+            GUIItem prev = new GUIItem(
+                    GUIFile.getString("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PREVIOUS-PAGE-NAME")
+                            .replace("%page%", String.valueOf(page))
+                            .replace("%total%", String.valueOf(totalPages)),
+                    Material.ARROW);
             inv.setItem(PREV_SLOT, prev.get());
         }
         if (page < totalPages - 1) {
-            GUIItem next =
-                    new GUIItem("<yellow>Next Page <dark_gray>(" + (page + 2) + "/" + totalPages + ")", Material.ARROW);
+            GUIItem next = new GUIItem(
+                    GUIFile.getString("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.NEXT-PAGE-NAME")
+                            .replace("%page%", String.valueOf(page + 2))
+                            .replace("%total%", String.valueOf(totalPages)),
+                    Material.ARROW);
             inv.setItem(NEXT_SLOT, next.get());
         }
 
@@ -194,7 +200,8 @@ public class ShieldPatternPickerGui extends GUI {
         // In 1.21.1 BannerMeta no longer has setBaseColor(); the colour is the Material.
         Material bannerMat = ShieldEditorGui.dyeToBanner(chosenColor);
         GUIItem item = new GUIItem(bannerMat);
-        item.setName("<white>" + getPatternDisplayName(pattern));
+        item.setName(GUIFile.getString("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-NAME")
+                .replace("%pattern%", getPatternDisplayName(pattern)));
 
         ItemStack stack = item.get();
         // Apply the pattern using a contrasting colour so it is visible
@@ -204,15 +211,17 @@ public class ShieldPatternPickerGui extends GUI {
             bm.addPattern(new Pattern(contrast, pattern));
             bm.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            lore.add(tc("<gray>Color: <white>" + fmt(chosenColor.name())));
-            lore.add(tc("<yellow>Click to apply."));
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-LORE")) {
+                lore.add(tc(line.replace("%color%", fmt(chosenColor.name()))));
+            }
             bm.lore(Common.noItalic(lore));
             stack.setItemMeta(bm);
         } else if (stack.hasItemMeta()) {
             ItemMeta meta = stack.getItemMeta();
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            lore.add(tc("<gray>Color: <white>" + fmt(chosenColor.name())));
-            lore.add(tc("<yellow>Click to apply."));
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-LORE")) {
+                lore.add(tc(line.replace("%color%", fmt(chosenColor.name()))));
+            }
             meta.lore(Common.noItalic(lore));
             stack.setItemMeta(meta);
         }

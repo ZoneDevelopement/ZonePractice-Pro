@@ -1,4 +1,4 @@
-VERSION: 68
+VERSION: 69
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -4023,9 +4023,31 @@ GUIS:
       - "<gray>Left-click: <red>Previous tier"
       - "<gray>Right-click: <green>Next tier"
     SUB-TITLE: "<dark_gray>Customize %armor% Cosmetics"
+    # Main GUI Texts
+    MAIN-TEXT:
+      # Set a lore line to "" to hide it.
+      TIER-TOGGLE-NAME: "<aqua>Armor Tier: <yellow>%tier%"
+      PATTERN-NONE: "<red>None"
+      PATTERN-VALUE: "<aqua>%name%"
+      MATERIAL-NONE: "<red>None"
+      MATERIAL-VALUE: "<gold>%name%"
+      APPLY-ALL-TIERS-DEFAULT-NAME: "<green>Apply Current Tier To All Tiers"
+      APPLY-ALL-TIERS-DEFAULT-LORE-HEADER:
+        - "<gray>Copies the active tier trim setup"
+        - "<gray>to every armor tier."
+      APPLY-ALL-TIERS-DEFAULT-LORE-MAPPING:
+        - "<yellow>Helmet -> Helmet"
+        - "<yellow>Chestplate -> Chestplate"
+        - "<yellow>Leggings -> Leggings"
+        - "<yellow>Boots -> Boots"
+      APPLY-ALL-TIERS-DEFAULT-LORE-FOOTER:
+        - "<green>Click to apply"
     # Armor Piece Hub Configuration
     ARMOR-PIECE-HUB:
       INVENTORY-ROWS: 4
+      # Set a lore line to "" to hide it.
+      TITLE: "<dark_gray>%armor% Cosmetics"
+      CLICK-TO-OPEN-LORE: "<yellow>Click to open."
       SLOTS:
         BACK: 27
         PREVIEW: 13
@@ -4051,6 +4073,11 @@ GUIS:
       BACK-SLOT: 36
       START-SLOT: 10
       INVENTORY-TITLE: "<dark_gray>Select Pattern - %armor%"
+      # Set a lore line to "" to hide it.
+      STATE-ACTIVE: "<green>Active"
+      STATE-INACTIVE: "<red>Inactive"
+      ACCESS-UNLOCKED: "<green>Unlocked"
+      ACCESS-LOCKED: "<red>Locked"
       PATTERN-ITEM:
         NAME: "<aqua>%pattern_name% Pattern"
         LORE:
@@ -4062,6 +4089,11 @@ GUIS:
       BACK-SLOT: 36
       START-SLOT: 10
       INVENTORY-TITLE: "<dark_gray>Select Material - %armor%"
+      # Set a lore line to "" to hide it.
+      STATE-ACTIVE: "<green>Active"
+      STATE-INACTIVE: "<red>Inactive"
+      ACCESS-UNLOCKED: "<green>Unlocked"
+      ACCESS-LOCKED: "<red>Locked"
       MATERIAL-ITEM:
         NAME: "<gold>%material_name% Material"
         LORE:
@@ -4120,9 +4152,26 @@ GUIS:
             - "<gray>plays when you kill someone."
             - ""
             - "<yellow>Click to open."
+      # Set a lore line to "" to hide it.
+      TEXT:
+        ACTIVE-LAYOUT: "<gray>Active layout: <yellow>%layout%"
+        ACTIVE-LAYOUT-NONE: "<red>None"
+        SAVED-LAYOUTS: "<gray>Saved layouts: <yellow>%count%"
+        ACTIVE-EFFECT: "<gray>Active effect: <yellow>%effect%"
+        ACTIVE-EFFECT-NONE: "<red>None"
+        ACTIVE-ITEM: "<gray>Active item: <yellow>%item%"
+        NONE: "None"
     LOBBY-ITEMS:
       TITLE: "<dark_gray>✦ Lobby Items"
       NO-PERMISSION-MESSAGE: "<red>You don't have permission for this lobby cosmetic item!"
+      # Set a lore line to "" to hide it.
+      STATUS-SELECTED: "<green>Selected"
+      STATUS-UNLOCKED: "<yellow>Unlocked"
+      STATUS-LOCKED: "<red>Locked"
+      PERMISSION-NONE: "none"
+      CLICK-TO-DISABLE: "<gray>Click to disable."
+      CLICK-TO-SELECT: "<yellow>Click to select."
+      NO-PERMISSION-CLICK: "<red>You do not have permission."
       ENTRIES:
         NONE:
           NAME: "<gray>None"
@@ -4211,6 +4260,16 @@ GUIS:
       CLICK-TO-SELECT: "<yellow>Click to select."
       CLICK-TO-DESELECT: "<gray>Click to deselect."
       NO-PERMISSION-LORE: "<red>Requires: <gray>%permission%"
+      # Set a lore line to "" to hide it.
+      NAME-PREFIX-SELECTED: "<green><bold>Selected <dark_gray>| <white>"
+      NAME-PREFIX-UNLOCKED: "<yellow><bold>Unlocked <dark_gray>| <white>"
+      NAME-PREFIX-LOCKED: "<red><bold>Locked <dark_gray>| <white>"
+      STATUS-SELECTED: "<green>Selected"
+      STATUS-UNLOCKED: "<yellow>Unlocked"
+      STATUS-LOCKED: "<red>Locked"
+      STATUS-LORE: "<dark_gray>Status: %status%"
+      PREVIEW-LORE: "<gray>A preview will play for you."
+      NO-PERMISSION-CLICK: "<red>You do not have permission for this effect."
       DEFAULT-LORE:
         - ""
         - "<gray>Status: %status%"
@@ -4344,6 +4403,24 @@ GUIS:
         DELETED-MESSAGE: "<green>Layout deleted."
         NEW-BUTTON:
           NAME: "<green>New Layout"
+          # Set a lore line to "" to hide it.
+          SAVED-LORE: "<gray>Saved: <yellow>%saved%<gray>/<yellow>%max%"
+          CREATE-LORE: "<yellow>Click to create a new layout."
+          LIMIT-LORE: "<red>Get a higher rank for more slots."
+        DEFAULT-NAME: "Layout %number%"
+        NAME-INPUT: "My Layout"
+        NAME-PREFIX-ACTIVE: "<green>✔ "
+        NAME-PREFIX-INACTIVE: "<yellow>"
+        INFO-LORE:
+          - "<gray>Base color: <white>%color%"
+          - "<gray>Layers: <white>%layers%<gray>/<white>%max%"
+        SEPARATOR-LORE: "<dark_gray>─────────────────"
+        LAYER-LORE: "<gray>%number%. <white>%color% <dark_gray>│ <white>%pattern%"
+        ACTIVE-LORE: "<green><bold>Currently Active"
+        ACTIONS-LORE:
+          - "<yellow>Left-click <gray>to edit"
+          - "<aqua>Shift-click <gray>to rename"
+          - "<red>Right-click <gray>to delete"
       # Editor GUI
       EDITOR:
         TITLE: "<dark_gray>Editing: <yellow>%name%"
@@ -4351,19 +4428,60 @@ GUIS:
         UNAPPLIED-MESSAGE: "<gray>Shield cosmetic removed."
         ADD-LAYER:
           NAME: "<green>Add Layer"
+          # Set a lore line to "" to hide it.
+          LAYERS-LORE: "<gray>Layers: <white>%layers%<gray>/<white>%max%"
+          HINT-LORE:
+            - "<yellow>Click to add a new layer."
+            - "<gray>Step 1: choose color, Step 2: choose pattern."
         MAX-LAYERS:
           NAME: "<red>Max Layers Reached"
           MESSAGE: "<red>Maximum of 6 layers reached!"
         REMOVE-LAYER:
           NAME: "<red>Remove Top Layer"
+          NO-LAYERS-NAME: "<dark_gray>No layers to remove"
+          LORE:
+            - "<gray>Removes the most recently added layer."
+            - "<red>Click to remove."
+        FALLBACK-NAME: "Shield"
+        PREVIEW-NAME: "<yellow>Shield Preview"
+        PREVIEW-LORE:
+          - "<gray>Base: <white>%base%"
+          - "<gray>Layers: <white>%layers%<gray>/<white>%max%"
+        BASE-COLOR-NAME: "<aqua>Base Color: <white>%color%"
+        BASE-COLOR-LORE:
+          - "<gray>The background color of your shield."
+          - "<yellow>Click to change."
+        APPLY-NAME: "<yellow>Apply This Layout"
+        APPLY-ACTIVE-NAME: "<green><bold>Layout Active <gray>(Click to unapply)"
+        APPLY-LORE: "<gray>Apply this design to your shield."
+        APPLY-ACTIVE-LORE: "<gray>This design is on your shield."
+        LAYER-NAME: "<white>Layer %number%: <yellow>%pattern%"
+        LAYER-INFO-LORE:
+          - "<gray>Color: <white>%color%"
+          - "<gray>Pattern: <white>%pattern%"
+        LAYER-HINT-LORE:
+          - "<yellow>Click to edit this layer."
+          - "<gray>Use Add Layer for a new slot."
       # Color picker GUI
       COLOR-PICKER:
         BASE-TITLE: "<dark_gray>Pick Base Color"
         LAYER-TITLE: "<dark_gray>Pick Layer Color"
+        # Set a lore line to "" to hide it.
+        SELECTED-LORE: "<gray>Currently selected."
+        SELECT-LORE: "<yellow>Click to select."
+        NAME-PREFIX-SELECTED: "<green>✔ "
+        NAME-PREFIX-UNSELECTED: "<white>"
       # Pattern picker GUI
       PATTERN-PICKER:
         TITLE: "<dark_gray>Pick Pattern"
         APPLIED-MESSAGE: "<green>Layer applied!"
+        # Set a lore line to "" to hide it.
+        PREVIOUS-PAGE-NAME: "<yellow>Previous Page <dark_gray>(%page%/%total%)"
+        NEXT-PAGE-NAME: "<yellow>Next Page <dark_gray>(%page%/%total%)"
+        PATTERN-NAME: "<white>%pattern%"
+        PATTERN-LORE:
+          - "<gray>Color: <white>%color%"
+          - "<yellow>Click to apply."
   MATCH-HISTORY:
     # GUI title. %player% = the target player's name.
     TITLE: "<dark_gray>Match History <gray>- <gold>%player%"

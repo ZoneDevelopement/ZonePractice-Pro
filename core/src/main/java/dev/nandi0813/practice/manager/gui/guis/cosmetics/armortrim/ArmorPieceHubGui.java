@@ -56,7 +56,9 @@ public class ArmorPieceHubGui extends GUI {
         this.gui.put(
                 1,
                 InventoryUtil.createInventory(
-                        "<dark_gray>" + armorSlot.getDisplayName() + " Cosmetics", INVENTORY_ROWS));
+                        GUIFile.getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.TITLE")
+                                .replace("%armor%", armorSlot.getDisplayName()),
+                        INVENTORY_ROWS));
         build();
     }
 
@@ -133,7 +135,10 @@ public class ArmorPieceHubGui extends GUI {
 
         List<String> lore = new ArrayList<>();
         lore.add(loreLine);
-        lore.add("<yellow>Click to open.");
+        String clickLine = GUIFile.getString("GUIS.COSMETICS.ARMOR-PIECE-HUB.CLICK-TO-OPEN-LORE");
+        if (clickLine != null && !clickLine.isEmpty()) {
+            lore.add(clickLine);
+        }
         item.setLore(lore);
 
         return item.get();
