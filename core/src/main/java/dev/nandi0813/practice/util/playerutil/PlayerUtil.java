@@ -6,7 +6,6 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.ChatFormatUtil;
-import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -109,12 +108,8 @@ public final class PlayerUtil {
                 : LanguageManager.getString("GENERAL-CHAT.STAFF-CHAT")
                         .replace("%%player%%", LanguageManager.getString("CONSOLE-NAME"));
 
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!online.hasPermission("zpp.staffmode.chat")) {
-                continue;
-            }
-
-            Common.send(online, ChatFormatUtil.formatChatMessage(online, format, message));
+        for (Player online : ChatFormatUtil.getStaffRecipients()) {
+            ChatFormatUtil.sendMessage(online, format, message);
         }
     }
 

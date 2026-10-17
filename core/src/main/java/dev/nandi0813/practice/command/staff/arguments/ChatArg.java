@@ -28,9 +28,7 @@ public final class ChatArg {
             if (profile.isStaffChat()) Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-ENABLED");
             else Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-DISABLED");
         } else {
-            String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-
-            PlayerUtil.sendStaffMessage(player, message);
+            PlayerUtil.sendStaffMessage(player, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
         }
     }
 
@@ -42,9 +40,7 @@ public final class ChatArg {
 
         if (args.length == 1) Common.sendConsoleMMMessage("<red>Use: /staff chat <message>");
         else {
-            String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-
-            PlayerUtil.sendStaffMessage(null, message);
+            PlayerUtil.sendStaffMessage(null, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
         }
     }
 }

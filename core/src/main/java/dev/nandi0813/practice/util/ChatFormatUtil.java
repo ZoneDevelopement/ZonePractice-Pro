@@ -13,15 +13,52 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.Nullable;
 
 public final class ChatFormatUtil {
 
-    public static final String MESSAGE_PLACEHOLDER = "<zpp-message>";
+    private static final String MESSAGE_PLACEHOLDER = "<zpp-message>";
 
     private ChatFormatUtil() {}
+
+    /**
+     * Parses the format for one viewer (PlaceholderAPI applied when enabled) and inserts the message
+     * as literal text where %%message%% / %message% stands, so the message itself is never parsed.
+     *
+     * @param viewer the receiver of the message, null for non-player viewers
+     */
+    public static Component renderMessage(Player viewer, String format, String message) {
+        if (format == null) return Component.empty();
+        if (message == null) message = "";
+
+        String prepared = format.replace("%%message%%", MESSAGE_PLACEHOLDER).replace("%message%", MESSAGE_PLACEHOLDER);
+
+        Component component = viewer != null
+                ? PAPIUtil.runThroughFormat(viewer, prepared)
+                : ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(prepared));
+
+        return component.replaceText(TextReplacementConfig.builder()
+                .matchLiteral(MESSAGE_PLACEHOLDER)
+                .replacement(Component.text(message))
+                .build());
+    }
+
+    public static void sendMessage(Player receiver, String format, String message) {
+        if (format == null) return;
+
+        Common.send(receiver, renderMessage(receiver, format, message));
+    }
+
+    /** Sends the language format with %sender%/%receiver% filled in and the message inserted as literal text. */
+    public static void sendPrivateMessage(Player receiver, String key, Player sender, Player target, String message) {
+        String format = LanguageManager.getString(key);
+        if (format == null) return;
+
+        sendMessage(
+                receiver,
+                format.replace("%sender%", sender.getName()).replace("%receiver%", target.getName()),
+                message);
+    }
 
     private static String normalizeStaticSpacing(String text) {
         if (text == null || text.isEmpty()) {
@@ -96,29 +133,5 @@ public final class ChatFormatUtil {
         }
 
         return staff;
-    }
-
-    /** Parses the format for the viewer, then inserts the message as-is, so player text is never parsed as MiniMessage or placeholders. */
-    public static Component formatChatMessage(@Nullable CommandSender viewer, String formatString, Component message) {
-        if (formatString == null) return message != null ? message : Component.empty();
-
-        String format =
-                formatString.replace("%%message%%", MESSAGE_PLACEHOLDER).replace("%message%", MESSAGE_PLACEHOLDER);
-
-        Component component;
-        if (SoftDependUtil.isPAPI_ENABLED && viewer instanceof Player viewerPlayer) {
-            component = PAPIUtil.runThroughFormat(viewerPlayer, format);
-        } else {
-            component = ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(format));
-        }
-
-        return component.replaceText(TextReplacementConfig.builder()
-                .matchLiteral(MESSAGE_PLACEHOLDER)
-                .replacement(message != null ? message : Component.empty())
-                .build());
-    }
-
-    public static Component formatChatMessage(@Nullable CommandSender viewer, String formatString, String rawMessage) {
-        return formatChatMessage(viewer, formatString, Component.text(rawMessage != null ? rawMessage : ""));
     }
 }

@@ -43,7 +43,7 @@ public final class PartyChatArg {
 
         String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
         String format = ChatFormatUtil.buildPartyChatMessage(player);
-        for (Player member : party.getMembers())
-            Common.send(member, ChatFormatUtil.formatChatMessage(member, format, message));
+
+        for (Player member : party.getMembers()) ChatFormatUtil.sendMessage(member, format, message);
     }
 }

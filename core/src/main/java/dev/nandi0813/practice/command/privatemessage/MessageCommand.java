@@ -60,24 +60,11 @@ public class MessageCommand extends PrivateMessageCommand {
         }
 
         String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-        String senderFormat = LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.SENDER-MESSAGE");
-        String receiverFormat = LanguageManager.getString("COMMAND.PRIVATE-MESSAGE.MESSAGE.RECEIVER-MESSAGE");
-        if (senderFormat != null)
-            Common.send(
-                    player,
-                    ChatFormatUtil.formatChatMessage(
-                            player,
-                            senderFormat.replace("%sender%", player.getName()).replace("%receiver%", target.getName()),
-                            message));
-        if (receiverFormat != null)
-            Common.send(
-                    target,
-                    ChatFormatUtil.formatChatMessage(
-                            target,
-                            receiverFormat
-                                    .replace("%sender%", player.getName())
-                                    .replace("%receiver%", target.getName()),
-                            message));
+
+        ChatFormatUtil.sendPrivateMessage(
+                player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.SENDER-MESSAGE", player, target, message);
+        ChatFormatUtil.sendPrivateMessage(
+                target, "COMMAND.PRIVATE-MESSAGE.MESSAGE.RECEIVER-MESSAGE", player, target, message);
 
         latestMessage.put(target, player);
         latestMessage.put(player, target);

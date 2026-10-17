@@ -17,10 +17,8 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Collection;
 import java.util.Set;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -53,7 +51,7 @@ public class PlayerChatListener implements Listener {
 
                 setViewers(e, party.getMembers());
 
-                applyRenderer(e, Component.text(partyChatMessage), ChatFormatUtil.buildPartyChatMessage(player));
+                applyRenderer(e, partyChatMessage, ChatFormatUtil.buildPartyChatMessage(player));
 
             } else {
                 e.setCancelled(true);
@@ -89,7 +87,7 @@ public class PlayerChatListener implements Listener {
 
             applyMatchChatIsolation(e, player);
 
-            applyRenderer(e, Component.text(rawMessage), ChatFormatUtil.buildServerChatMessage(profile, player));
+            applyRenderer(e, rawMessage, ChatFormatUtil.buildServerChatMessage(profile, player));
         }
     }
 
@@ -97,13 +95,13 @@ public class PlayerChatListener implements Listener {
 
         setViewers(e, ChatFormatUtil.getStaffRecipients());
 
-        applyRenderer(e, Component.text(message), ChatFormatUtil.buildStaffChatMessage(player));
+        applyRenderer(e, message, ChatFormatUtil.buildStaffChatMessage(player));
     }
 
-    private void applyRenderer(AsyncChatEvent e, Component message, String formatString) {
+    private void applyRenderer(AsyncChatEvent e, String message, String formatString) {
 
-        e.renderer((_, _, _, viewer) -> ChatFormatUtil.formatChatMessage(
-                viewer instanceof CommandSender sender ? sender : null, formatString, message));
+        e.renderer((_, _, _, viewer) ->
+                ChatFormatUtil.renderMessage(viewer instanceof Player p ? p : null, formatString, message));
     }
 
     private void applyMatchChatIsolation(AsyncChatEvent e, Player sender) {
