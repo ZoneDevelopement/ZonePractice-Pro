@@ -30,6 +30,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -286,6 +287,30 @@ public class CustomLadderEditorGui extends GUI {
                 || (47 <= slot && slot <= 53)) {
             if (item != null && !item.getType().equals(Material.AIR) && !item.equals(fillerItem))
                 player.setItemOnCursor(item);
+        }
+    }
+
+    @Override
+    public void handleDragEvent(InventoryDragEvent e) {
+        if (!ladder.isEnabled() || !ladder.isEditable() || ladder.isFrozen()) {
+            e.setCancelled(true);
+            return;
+        }
+
+        int topSize = e.getView().getTopInventory().getSize();
+        String type = e.getOldCursor().getType().name();
+        for (int slot : e.getRawSlots()) {
+            if (slot >= topSize) continue;
+
+            boolean allowed = slot == 14
+                    || (slot == 45 && type.endsWith("_BOOTS"))
+                    || (slot == 36 && type.endsWith("_LEGGINGS"))
+                    || (slot == 27 && type.endsWith("_CHESTPLATE"))
+                    || (slot == 18 && type.endsWith("_HELMET"));
+            if (!allowed) {
+                e.setCancelled(true);
+                return;
+            }
         }
     }
 

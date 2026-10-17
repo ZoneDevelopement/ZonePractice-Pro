@@ -864,7 +864,10 @@ public class LadderTypeListener implements Listener {
                         }
                     }
                 }
-                case EDITOR -> e.setCancelled(true);
+                case EDITOR -> {
+                    // Kit storage lives in the player's own inventory; swaps into the editor GUI stay blocked.
+                    if (e.getClickedInventory() != e.getView().getBottomInventory()) e.setCancelled(true);
+                }
             }
         }
     }
