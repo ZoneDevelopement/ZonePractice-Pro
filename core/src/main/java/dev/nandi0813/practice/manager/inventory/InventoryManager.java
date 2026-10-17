@@ -19,6 +19,7 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 @Getter
 public class InventoryManager extends ConfigFile {
@@ -158,13 +159,19 @@ public class InventoryManager extends ConfigFile {
 
         for (String key : Objects.requireNonNull(BackendManager.getConfig().getConfigurationSection("INV-ARMORS"))
                 .getKeys(false)) {
-            Inventory inventory = this.inventories.get(Inventory.InventoryType.valueOf(key));
+            Inventory.InventoryType type;
+            try {
+                type = Inventory.InventoryType.valueOf(key);
+            } catch (IllegalArgumentException ignored) {
+                continue;
+            }
+
+            Inventory inventory = this.inventories.get(type);
             if (inventory == null) continue;
 
-            inventory
-                    .getInvArmor()
-                    .setArmorContent(Objects.requireNonNull(ItemSerializationUtil.itemStackArrayFromBase64(
-                            BackendManager.getConfig().getString("INV-ARMORS." + key))));
+            ItemStack[] items = ItemSerializationUtil.itemStackArrayFromBase64(
+                    BackendManager.getConfig().getString("INV-ARMORS." + key));
+            if (items != null) inventory.getInvArmor().setArmorContent(items);
         }
     }
 }
