@@ -22,6 +22,7 @@ public final class InventoryTransitionService {
     }
 
     public void setLobbyInventory(Player player, boolean teleport) {
+        // The player is already in a (newer) match, a stale cleanup must not reset them.
         if (MatchManager.getInstance().getPlayerMatches().containsKey(player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);

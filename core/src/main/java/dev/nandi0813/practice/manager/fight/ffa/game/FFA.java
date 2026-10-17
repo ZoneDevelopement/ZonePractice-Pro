@@ -202,6 +202,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     public void playerSelectKit(Player player, int slot) {
         FFAFightPlayer ffaFightPlayer = fightPlayers.get(player);
         if (ffaFightPlayer == null) return;
+
         ffaFightPlayer.selectKit(slot);
     }
 
