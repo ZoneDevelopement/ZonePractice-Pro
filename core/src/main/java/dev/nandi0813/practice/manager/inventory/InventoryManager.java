@@ -162,16 +162,23 @@ public class InventoryManager extends ConfigFile {
             Inventory.InventoryType type;
             try {
                 type = Inventory.InventoryType.valueOf(key);
-            } catch (IllegalArgumentException ignored) {
+            } catch (IllegalArgumentException e) {
                 continue;
             }
 
             Inventory inventory = this.inventories.get(type);
             if (inventory == null) continue;
 
-            ItemStack[] items = ItemSerializationUtil.itemStackArrayFromBase64(
-                    BackendManager.getConfig().getString("INV-ARMORS." + key));
-            if (items != null) inventory.getInvArmor().setArmorContent(items);
+            ItemStack[] armorContent;
+            try {
+                armorContent = ItemSerializationUtil.itemStackArrayFromBase64(
+                        BackendManager.getConfig().getString("INV-ARMORS." + key));
+            } catch (Exception e) {
+                continue;
+            }
+            if (armorContent == null) continue;
+
+            inventory.getInvArmor().setArmorContent(armorContent);
         }
     }
 }
