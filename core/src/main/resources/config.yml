@@ -1,4 +1,4 @@
-VERSION: 88
+VERSION: 89
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -37,6 +37,10 @@ SETUP:
   MAX-LADDERS: 0 # Set to 0 or -1 for unlimited ladders.
   ALLOW-ICON-EDIT-WHILE-ENABLED: false # If true, admins can use /arena set icon and /ladder set icon even while enabled.
   PRESERVE-CUSTOM-KITS-ON-LADDER-DISABLE: false # If true, disabling a ladder keeps player custom kits for that ladder.
+#
+# Kit editor
+KIT-EDITOR:
+  EDITABLE-ARMOR: false # If false, players can't change the ladder's armor in the kit editor and custom kits always use the ladder's armor.
 #
 # Queue settings
 QUEUE:

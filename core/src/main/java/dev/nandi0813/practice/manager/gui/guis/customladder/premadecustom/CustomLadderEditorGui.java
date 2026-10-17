@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.fight.match.util.CustomKit;
@@ -158,7 +159,7 @@ public class CustomLadderEditorGui extends GUI {
         inventory.remove(GUIManager.getDUMMY_ITEM());
 
         // Load armor BEFORE filler logic to prevent filler items from overwriting armor slots
-        ItemStack[] customKitArmor = customKit.getArmor();
+        ItemStack[] customKitArmor = isArmorEditable() ? customKit.getArmor() : null;
 
         if (customKitArmor == null) {
             customKitArmor = ladder.getKitData().getArmor();
@@ -226,6 +227,11 @@ public class CustomLadderEditorGui extends GUI {
             e.setCancelled(false);
             // Second hand item
         } else if (slot == 18 || slot == 27 || slot == 36 || slot == 45) {
+            if (!isArmorEditable()) {
+                e.setCancelled(true);
+                return;
+            }
+
             // Armor slots - allow editing based on armor type
             ItemStack cursorItem = e.getCursor();
 
@@ -299,14 +305,15 @@ public class CustomLadderEditorGui extends GUI {
 
         int topSize = e.getView().getTopInventory().getSize();
         String type = e.getOldCursor().getType().name();
+        boolean armorEditable = isArmorEditable();
         for (int slot : e.getRawSlots()) {
             if (slot >= topSize) continue;
 
             boolean allowed = slot == 14
-                    || (slot == 45 && type.endsWith("_BOOTS"))
-                    || (slot == 36 && type.endsWith("_LEGGINGS"))
-                    || (slot == 27 && type.endsWith("_CHESTPLATE"))
-                    || (slot == 18 && type.endsWith("_HELMET"));
+                    || (armorEditable && slot == 45 && type.endsWith("_BOOTS"))
+                    || (armorEditable && slot == 36 && type.endsWith("_LEGGINGS"))
+                    || (armorEditable && slot == 27 && type.endsWith("_CHESTPLATE"))
+                    || (armorEditable && slot == 18 && type.endsWith("_HELMET"));
             if (!allowed) {
                 e.setCancelled(true);
                 return;
@@ -351,7 +358,7 @@ public class CustomLadderEditorGui extends GUI {
                             || helmet.equals(GUIManager.getDUMMY_ITEM())
                             || helmet.equals(fillerItem))) helmet = null;
 
-            customKit.setArmor(new ItemStack[] {boots, leggings, chestplate, helmet});
+            customKit.setArmor(isArmorEditable() ? new ItemStack[] {boots, leggings, chestplate, helmet} : null);
 
             // Save offhand/extra item from GUI slot 14
             ItemStack extraItem = guiInventory.getItem(14);
@@ -461,6 +468,10 @@ public class CustomLadderEditorGui extends GUI {
             return GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.NO-EFFECT")
                     .get();
         }
+    }
+
+    private static boolean isArmorEditable() {
+        return ConfigManager.getBoolean("KIT-EDITOR.EDITABLE-ARMOR");
     }
 
     private @Nullable ItemStack getDefaultArmorItem(ItemStack[] defaultArmor, int index) {
