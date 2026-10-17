@@ -5,14 +5,18 @@
 -dontnote
 -dontusemixedcaseclassnames
 
--keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*,SourceFile,LineNumberTable,MethodParameters,Record,PermittedSubclasses,NestHost,NestMembers
+-keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*,SourceFile,LineNumberTable,Record,PermittedSubclasses,NestHost,NestMembers
 -renamesourcefileattribute SourceFile
 
 # Plugin entry point referenced by plugin.yml
--keep class dev.nandi0813.practice.ZonePractice { *; }
+-keep class dev.nandi0813.practice.ZonePractice
 
 # Stored by class name in yml files
--keep class * implements org.bukkit.configuration.serialization.ConfigurationSerializable { *; }
+-keep class * implements org.bukkit.configuration.serialization.ConfigurationSerializable {
+    public <init>(java.util.Map);
+    public static ** deserialize(java.util.Map);
+    public static ** valueOf(java.util.Map);
+}
 
 # Enum constants are read from and written to config files by name
 -keepclassmembers enum * {
