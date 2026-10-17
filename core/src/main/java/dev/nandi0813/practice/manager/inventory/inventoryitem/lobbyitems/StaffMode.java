@@ -15,7 +15,7 @@ public class StaffMode extends InvItem {
     @Override
     public void handleClickEvent(Player player) {
         ProfileManager.getInstance().getProfile(player).setStaffMode(true);
-        InventoryManager.getInstance().setLobbyInventory(player, false);
         PlayerHider.getInstance().toggleStaffVisibility(player);
+        InventoryManager.getInstance().setLobbyInventory(player, false);
     }
 }

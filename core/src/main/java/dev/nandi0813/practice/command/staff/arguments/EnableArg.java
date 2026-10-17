@@ -27,7 +27,7 @@ public final class EnableArg {
         }
 
         profile.setStaffMode(true);
-        InventoryManager.getInstance().setLobbyInventory(player, false);
         PlayerHider.getInstance().toggleStaffVisibility(player);
+        InventoryManager.getInstance().setLobbyInventory(player, false);
     }
 }

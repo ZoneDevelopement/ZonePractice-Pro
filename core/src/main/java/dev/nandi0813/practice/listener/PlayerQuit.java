@@ -47,10 +47,10 @@ public class PlayerQuit implements Listener {
 
         if (profile != null) {
             profile.getActionBar().resetForReconnect();
-            profile.setStaffMode(false);
-            profile.setHideFromPlayers(false);
 
             profile.setLastJoin(System.currentTimeMillis());
+            profile.setStaffMode(false);
+            profile.setHideFromPlayers(false);
 
             // Check how many custom kits the player is allowed to save.
             int customKitPerm = profile.getCustomKitPerm();
@@ -93,9 +93,9 @@ public class PlayerQuit implements Listener {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile != null) {
             profile.getActionBar().resetForReconnect();
+            profile.setLastJoin(System.currentTimeMillis());
             profile.setStaffMode(false);
             profile.setHideFromPlayers(false);
-            profile.setLastJoin(System.currentTimeMillis());
 
             if (ZonePractice.getInstance().isEnabled()) {
                 UUID uuid = player.getUniqueId();
