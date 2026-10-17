@@ -41,6 +41,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -341,7 +342,13 @@ public class InventoryListener implements Listener, PacketListener {
 
         ItemStack currentItem = e.getCurrentItem();
         ItemStack cursorItem = e.getCursor();
-        if (isProtectedItem(currentItem) || isProtectedItem(cursorItem)) {
+        // A number key moves the hotbar item without it ever being on the cursor.
+        ItemStack hotbarItem = e.getClick() == ClickType.NUMBER_KEY && e.getHotbarButton() >= 0
+                ? player.getInventory().getItem(e.getHotbarButton())
+                : null;
+        if (isProtectedItem(currentItem)
+                || isProtectedItem(cursorItem)
+                || (hotbarItem != null && isProtectedItem(hotbarItem))) {
             e.setCancelled(true);
             return;
         }

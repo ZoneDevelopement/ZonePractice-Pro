@@ -121,6 +121,14 @@ public class InventoryGui extends GUI {
                             if (slot == 52 && !ArmorUtil.isChestplate(player.getItemOnCursor())) e.setCancelled(true);
                             if (slot == 53 && !ArmorUtil.isHelmet(player.getItemOnCursor())) e.setCancelled(true);
                         }
+                    } else if (click.equals(ClickType.NUMBER_KEY)) {
+                        ItemStack hotbarItem = player.getInventory().getItem(e.getHotbarButton());
+                        if (hotbarItem != null && !hotbarItem.getType().equals(Material.AIR)) {
+                            if (slot == 50 && !ArmorUtil.isBoots(hotbarItem)) e.setCancelled(true);
+                            if (slot == 51 && !ArmorUtil.isLeggings(hotbarItem)) e.setCancelled(true);
+                            if (slot == 52 && !ArmorUtil.isChestplate(hotbarItem)) e.setCancelled(true);
+                            if (slot == 53 && !ArmorUtil.isHelmet(hotbarItem)) e.setCancelled(true);
+                        }
                     } else e.setCancelled(true);
                 } else {
                     e.setCancelled(true);
