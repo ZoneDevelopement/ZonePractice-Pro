@@ -1,4 +1,4 @@
-VERSION: 60
+VERSION: 61
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -988,7 +988,12 @@ COMMAND:
   SPECTATE:
     COMMAND-HELP: "<red>/%label% <player>"
     NO-SPECTATE: "<red>You don't have permission."
-    CANT-SPECTATE: "<red>You can't spectate anyone right now."
+    CANT-SPECTATE: "<red>You can't spectate right now."
+    IN-STAFF-MODE: "<red>You can't use /spectate while in staff mode. Disable staff mode first."
+    IN-PARTY: "<red>You can't spectate while in a party. Leave your party first."
+    IN-QUEUE: "<red>You can't spectate while in a queue. Leave the queue first."
+    IN-FIGHT: "<red>You can't spectate while you are in a match, event or FFA."
+    IN-EDITOR: "<red>You can't spectate while editing a kit."
     TARGET-OFFLINE: "<red>%target% is not online."
     TARGET-NOT-PLAYING: "<red>%target% is not playing right now. Try again later."
     CANT-SPECTATE2: "<red>You can't spectate yourself."
