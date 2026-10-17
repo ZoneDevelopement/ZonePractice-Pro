@@ -1,4 +1,4 @@
-VERSION: 67
+VERSION: 68
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3319,10 +3319,16 @@ GUIS:
               - "<yellow>Click here <gray>to <green>enable %matchType%"
               - "<gray>match type for the ladder."
       SKYWARS-LOOT:
-        TITLE: "<dark_blue>%ladder% <dark_gray>- SkyWars loot"
+        TITLE: "<dark_blue>%ladder% <dark_gray>- SkyWars loot (%page%)"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
             MATERIAL: ARROW
       PILLARS-ITEMS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Pillars items"

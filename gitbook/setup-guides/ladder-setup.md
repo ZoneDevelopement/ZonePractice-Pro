@@ -169,7 +169,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
 
-**Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.
+**Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. The SkyWars loot GUI has 5 pages of 45 slots. Each opened chest gets 4 to 9 random items from the loot you put there. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.
 
 ### TNT auto-ignite
 
