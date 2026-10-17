@@ -46,26 +46,28 @@ public class OtherPartiesGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
-            inventory.clear();
-            partySlots.clear();
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
+        inventory.clear();
+        partySlots.clear();
 
-            if (PartyManager.getInstance() == null) return;
+        if (PartyManager.getInstance() == null) return;
 
-            for (Party party : PartyManager.getInstance().getParties()) {
-                int slot = inventory.firstEmpty();
+        for (Party party : PartyManager.getInstance().getParties()) {
+            int slot = inventory.firstEmpty();
 
-                if (slot < inventory.getSize()) {
-                    inventory.setItem(slot, getPartyItem(party));
-                    partySlots.put(slot, party);
-                }
+            if (slot < inventory.getSize()) {
+                inventory.setItem(slot, getPartyItem(party));
+                partySlots.put(slot, party);
             }
+        }
 
-            InventoryUtil.fillEmptySlots(inventory, FILLER_ITEM);
+        InventoryUtil.fillEmptySlots(inventory, FILLER_ITEM);
 
-            updatePlayers();
-        });
+        updatePlayers();
     }
 
     @Override

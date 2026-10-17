@@ -114,10 +114,12 @@ public class SpectatorMenuGui extends GUI {
     public void update() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            build();
-            updatePlayers();
-        });
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        build();
+        updatePlayers();
     }
 
     @Override

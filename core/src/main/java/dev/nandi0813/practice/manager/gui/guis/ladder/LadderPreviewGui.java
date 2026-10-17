@@ -45,36 +45,38 @@ public class LadderPreviewGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
-            inventory.clear();
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
+        inventory.clear();
 
-            // Set filler items
-            for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49})
-                gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
+        // Set filler items
+        for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47, 48, 49})
+            gui.get(1).setItem(i, GUIManager.getFILLER_ITEM());
 
-            gui.get(1).setItem(45, getEffectItem());
+        gui.get(1).setItem(45, getEffectItem());
 
-            // Inventory Content
-            if (kitData.getStorage() != null) {
-                List<ItemStack> inventoryContent = Arrays.asList(kitData.getStorage());
-                List<ItemStack> firstLine = new ArrayList<>();
-                for (int i = 0; i < 36; i++) {
-                    if (i < 9) firstLine.add(inventoryContent.get(i));
+        // Inventory Content
+        if (kitData.getStorage() != null) {
+            List<ItemStack> inventoryContent = Arrays.asList(kitData.getStorage());
+            List<ItemStack> firstLine = new ArrayList<>();
+            for (int i = 0; i < 36; i++) {
+                if (i < 9) firstLine.add(inventoryContent.get(i));
 
-                    if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
-                    else inventory.setItem(i, firstLine.get(i - 27));
-                }
+                if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
+                else inventory.setItem(i, firstLine.get(i - 27));
             }
+        }
 
-            if (kitData.getArmor() != null) {
-                // Armor content
-                List<ItemStack> armorContent = new ArrayList<>(Arrays.asList(kitData.getArmor()));
-                for (int i = 50; i < 54; i++) gui.get(1).setItem(i, armorContent.get(i - 50));
-            }
+        if (kitData.getArmor() != null) {
+            // Armor content
+            List<ItemStack> armorContent = new ArrayList<>(Arrays.asList(kitData.getArmor()));
+            for (int i = 50; i < 54; i++) gui.get(1).setItem(i, armorContent.get(i - 50));
+        }
 
-            updatePlayers();
-        });
+        updatePlayers();
     }
 
     @Override

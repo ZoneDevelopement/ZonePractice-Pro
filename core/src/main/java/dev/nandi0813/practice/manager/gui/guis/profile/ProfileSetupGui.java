@@ -61,28 +61,29 @@ public class ProfileSetupGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
 
-            for (int i : new int[] {27, 28, 29, 30, 31, 32, 33, 34, 35})
-                inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {27, 28, 29, 30, 31, 32, 33, 34, 35}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-            inventory.setItem(10, getBasicInfoItem(profile));
-            inventory.setItem(11, getOnlineItem(profile));
-            inventory.setItem(13, getPartyItem(profile));
-            inventory.setItem(14, getGameItem(profile));
-            inventory.setItem(
-                    16,
-                    GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.STATISTICS")
-                            .get());
-            inventory.setItem(19, getRankedBanItem(profile));
-            inventory.setItem(
-                    31,
-                    GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.REFRESH")
-                            .get());
+        inventory.setItem(10, getBasicInfoItem(profile));
+        inventory.setItem(11, getOnlineItem(profile));
+        inventory.setItem(13, getPartyItem(profile));
+        inventory.setItem(14, getGameItem(profile));
+        inventory.setItem(
+                16,
+                GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.STATISTICS")
+                        .get());
+        inventory.setItem(19, getRankedBanItem(profile));
+        inventory.setItem(
+                31,
+                GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.REFRESH")
+                        .get());
 
-            updatePlayers();
-        });
+        updatePlayers();
     }
 
     @Override

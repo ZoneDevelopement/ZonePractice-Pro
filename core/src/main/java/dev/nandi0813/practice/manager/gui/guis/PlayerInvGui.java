@@ -40,29 +40,31 @@ public class PlayerInvGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
 
-            List<ItemStack> inventoryContent =
-                    Arrays.asList(target.getInventory().getContents());
-            List<ItemStack> firstLine = new ArrayList<>();
-            for (int i = 0; i < 36; i++) {
-                if (i < 9) firstLine.add(inventoryContent.get(i));
+        List<ItemStack> inventoryContent = Arrays.asList(target.getInventory().getContents());
+        List<ItemStack> firstLine = new ArrayList<>();
+        for (int i = 0; i < 36; i++) {
+            if (i < 9) firstLine.add(inventoryContent.get(i));
 
-                if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
-                else inventory.setItem(i, firstLine.get(i - 27));
-            }
+            if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
+            else inventory.setItem(i, firstLine.get(i - 27));
+        }
 
-            List<ItemStack> armorContent = Arrays.asList(target.getInventory().getArmorContents());
-            for (int i = 36; i < 40; i++) inventory.setItem(i, armorContent.get(i - 36));
+        List<ItemStack> armorContent = Arrays.asList(target.getInventory().getArmorContents());
+        for (int i = 36; i < 40; i++) inventory.setItem(i, armorContent.get(i - 36));
 
-            if (!target.getActivePotionEffects().isEmpty()) inventory.setItem(42, getEffectItem());
-            inventory.setItem(43, getHealthItem());
-            inventory.setItem(44, getHungerItem());
+        if (!target.getActivePotionEffects().isEmpty()) inventory.setItem(42, getEffectItem());
+        inventory.setItem(43, getHealthItem());
+        inventory.setItem(44, getHungerItem());
 
-            InventoryUtil.fillEmptySlots(
-                    inventory, GUIFile.getGuiItem("GUIS.PLAYER-INVENTORY.ICONS.FILLER-ITEM").get());
-        });
+        InventoryUtil.fillEmptySlots(
+                inventory,
+                GUIFile.getGuiItem("GUIS.PLAYER-INVENTORY.ICONS.FILLER-ITEM").get());
     }
 
     @Override

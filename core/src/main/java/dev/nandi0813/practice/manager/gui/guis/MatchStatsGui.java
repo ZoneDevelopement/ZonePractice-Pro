@@ -55,56 +55,58 @@ public class MatchStatsGui extends GUI {
     public void update() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            int round = 1;
-            while (stats.containsKey(round)) {
-                String title;
-                if (match.getLadder().getRounds() == 1)
-                    title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.SINGLE-ROUND")
-                            .replace("%player%", Objects.requireNonNull(player.getName()));
-                else
-                    title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.MULTIPLE-ROUND")
-                            .replace("%player%", Objects.requireNonNull(player.getName()))
-                            .replace("%round%", String.valueOf(round));
-                gui.put(round, InventoryUtil.createInventory(title, 6));
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        int round = 1;
+        while (stats.containsKey(round)) {
+            String title;
+            if (match.getLadder().getRounds() == 1)
+                title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.SINGLE-ROUND")
+                        .replace("%player%", Objects.requireNonNull(player.getName()));
+            else
+                title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.MULTIPLE-ROUND")
+                        .replace("%player%", Objects.requireNonNull(player.getName()))
+                        .replace("%round%", String.valueOf(round));
+            gui.put(round, InventoryUtil.createInventory(title, 6));
 
-                Statistic roundStatistic = stats.get(round);
-                Inventory inventory = gui.get(round);
+            Statistic roundStatistic = stats.get(round);
+            Inventory inventory = gui.get(round);
 
-                // Inventory Content
-                ItemStack[] endInv = roundStatistic.getEndInventory();
-                List<ItemStack> inventoryContent = endInv != null ? Arrays.asList(endInv) : Collections.emptyList();
-                List<ItemStack> firstLine = new ArrayList<>();
-                int healthPotionsLeft = 0;
-                for (int i = 0; i < 36 && i < inventoryContent.size(); i++) {
-                    if (i < 9) firstLine.add(inventoryContent.get(i));
+            // Inventory Content
+            ItemStack[] endInv = roundStatistic.getEndInventory();
+            List<ItemStack> inventoryContent = endInv != null ? Arrays.asList(endInv) : Collections.emptyList();
+            List<ItemStack> firstLine = new ArrayList<>();
+            int healthPotionsLeft = 0;
+            for (int i = 0; i < 36 && i < inventoryContent.size(); i++) {
+                if (i < 9) firstLine.add(inventoryContent.get(i));
 
-                    if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
-                    else inventory.setItem(i, firstLine.get(i - 27));
+                if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
+                else inventory.setItem(i, firstLine.get(i - 27));
 
-                    if (isHealthPotion(inventoryContent.get(i))) healthPotionsLeft++;
-                }
-
-                // Armor Content
-                ItemStack[] endArmorArray = roundStatistic.getEndArmor();
-                List<ItemStack> armor = endArmorArray != null ? Arrays.asList(endArmorArray) : Collections.emptyList();
-                for (int i = 36; i <= 39 && (i - 36) < armor.size(); i++) inventory.setItem(i, armor.get(i - 36));
-
-                if (roundStatistic.getPotionThrown() != 0)
-                    inventory.setItem(47, getPotionItem(roundStatistic, healthPotionsLeft));
-                inventory.setItem(48, getHealthItem(roundStatistic.getEndHeart()));
-                inventory.setItem(49, getFoodItem(roundStatistic.getEndHunger()));
-                inventory.setItem(50, getEffectItem(roundStatistic));
-                inventory.setItem(51, getStatsItem(roundStatistic));
-
-                if (match.getLadder().getRounds() != 1)
-                    inventory.setItem(53, getNextRoundItem(stats.containsKey(round + 1) ? round + 1 : 1));
-
-                round++;
+                if (isHealthPotion(inventoryContent.get(i))) healthPotionsLeft++;
             }
 
-            updatePlayers();
-        });
+            // Armor Content
+            ItemStack[] endArmorArray = roundStatistic.getEndArmor();
+            List<ItemStack> armor = endArmorArray != null ? Arrays.asList(endArmorArray) : Collections.emptyList();
+            for (int i = 36; i <= 39 && (i - 36) < armor.size(); i++) inventory.setItem(i, armor.get(i - 36));
+
+            if (roundStatistic.getPotionThrown() != 0)
+                inventory.setItem(47, getPotionItem(roundStatistic, healthPotionsLeft));
+            inventory.setItem(48, getHealthItem(roundStatistic.getEndHeart()));
+            inventory.setItem(49, getFoodItem(roundStatistic.getEndHunger()));
+            inventory.setItem(50, getEffectItem(roundStatistic));
+            inventory.setItem(51, getStatsItem(roundStatistic));
+
+            if (match.getLadder().getRounds() != 1)
+                inventory.setItem(53, getNextRoundItem(stats.containsKey(round + 1) ? round + 1 : 1));
+
+            round++;
+        }
+
+        updatePlayers();
     }
 
     @Override
