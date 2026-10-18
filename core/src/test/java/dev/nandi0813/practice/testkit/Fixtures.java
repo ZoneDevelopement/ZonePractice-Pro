@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.duel.sumo.SumoData;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -40,6 +41,7 @@ public final class Fixtures {
         ladder.getKitData().setStorage(storage);
         ladder.getKitData().setArmor(new ItemStack[4]);
         ladder.getKitData().setExtra(new ItemStack[1]);
+        ladder.getMatchTypes().add(MatchType.DUEL);
         ladder.setEnabled(true);
         return ladder;
     }

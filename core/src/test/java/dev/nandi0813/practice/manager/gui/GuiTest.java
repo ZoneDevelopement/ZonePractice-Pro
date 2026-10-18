@@ -1,0 +1,123 @@
+package dev.nandi0813.practice.manager.gui;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.nandi0813.practice.manager.gui.guis.queue.QueueSelectorGui;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.queue.Queue;
+import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.testkit.Fixtures;
+import dev.nandi0813.practice.testkit.PluginTestBase;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import org.bukkit.Material;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+final class GuiTest extends PluginTestBase {
+
+    static NormalLadder ladder;
+
+    @BeforeAll
+    static void setUp() {
+        ladder = Fixtures.ladder("SWORD", LadderType.BASIC, WeightClassType.UNRANKED);
+        ladder.setIcon(new ItemStack(Material.GOLDEN_SWORD));
+        Fixtures.arena("GArena", ladder);
+        GUIManager.getInstance().searchGUI(GUIType.Queue_Unranked).update(true);
+    }
+
+    private static int counter = 0;
+
+    private static void run(List<String> failures, String label, Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable t) {
+            Throwable root = t;
+            while (root.getCause() != null) root = root.getCause();
+            String at = Arrays.stream(root.getStackTrace())
+                    .filter(f -> f.getClassName().startsWith("dev.nandi0813"))
+                    .findFirst()
+                    .map(StackTraceElement::toString)
+                    .orElse("?");
+            failures.add(label + " -> " + root + " at " + at);
+        }
+    }
+
+    @Test
+    void everyGuiOpensAndEverySlotClicks() {
+        List<String> failures = new ArrayList<>();
+        List<Map.Entry<GUIType, GUI>> entries =
+                new ArrayList<>(GUIManager.getInstance().getGuis().entrySet());
+        entries.sort(Comparator.comparing(entry -> entry.getKey().name()));
+        for (Map.Entry<GUIType, GUI> entry : entries) {
+            String name = entry.getKey().name();
+            GUI gui = entry.getValue();
+            PlayerMock player = join("Gui" + counter++);
+            player.setOp(true);
+            run(failures, name + " open", () -> gui.open(player));
+            tick(3);
+            if (GUIManager.getInstance().getOpenGUI().get(player) != gui) {
+                failures.add(name + " -> did not open");
+                quit(player);
+                continue;
+            }
+            int size = player.getOpenInventory().getTopInventory().getSize();
+            for (int slot = 0; slot < size; slot++) {
+                if (GUIManager.getInstance().getOpenGUI().get(player) != gui) {
+                    run(failures, name + " reopen", () -> gui.open(player));
+                    tick(3);
+                    if (GUIManager.getInstance().getOpenGUI().get(player) != gui) break;
+                }
+                InventoryView view = player.getOpenInventory();
+                ItemStack item = view.getTopInventory().getItem(slot);
+                if (item == null || item.getType().isAir()) continue;
+                int clicked = slot;
+                run(
+                        failures,
+                        name + " slot " + slot,
+                        () -> player.simulateInventoryClick(view, ClickType.LEFT, clicked));
+                tick(3);
+            }
+            player.closeInventory();
+            quit(player);
+        }
+        assertTrue(failures.isEmpty(), String.join("\n", failures));
+    }
+
+    @Test
+    void unrankedSelectorJoinsTheQueue() {
+        PlayerMock player = join("GuiQ1");
+        player.performCommand("unranked");
+        tick(3);
+        assertTrue(GUIManager.getInstance().getOpenGUI().get(player) instanceof QueueSelectorGui, "selector open");
+        InventoryView view = player.getOpenInventory();
+        int slot = -1;
+        for (int i = 0; i < view.getTopInventory().getSize(); i++) {
+            ItemStack item = view.getTopInventory().getItem(i);
+            if (item != null && item.getType() == Material.GOLDEN_SWORD) {
+                slot = i;
+                break;
+            }
+        }
+        assertTrue(slot >= 0, "ladder icon shown");
+        player.simulateInventoryClick(view, ClickType.LEFT, slot);
+        tick(2);
+        Queue queue = QueueManager.getInstance().getQueue(player);
+        assertNotNull(queue, "queued");
+        assertEquals(ladder, queue.getLadder());
+        quit(player);
+        assertNull(QueueManager.getInstance().getQueue(player), "queue left on quit");
+    }
+}
