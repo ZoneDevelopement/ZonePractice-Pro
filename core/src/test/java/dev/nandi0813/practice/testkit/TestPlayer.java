@@ -3,6 +3,7 @@ package dev.nandi0813.practice.testkit;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
+import org.bukkit.GameMode;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryView;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -36,5 +37,12 @@ public class TestPlayer extends PlayerMock {
     @Override
     public float getAttackCooldown() {
         return 1.0f;
+    }
+
+    // Vanilla grants flight in creative and spectator; MockBukkit doesn't.
+    @Override
+    public void setGameMode(GameMode mode) {
+        super.setGameMode(mode);
+        setAllowFlight(mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR);
     }
 }

@@ -27,6 +27,11 @@ public class TestServer extends ServerMock {
     }
 
     @Override
+    public double[] getTPS() {
+        return new double[] {20.0, 20.0, 20.0};
+    }
+
+    @Override
     public World createWorld(WorldCreator creator) {
         TestWorld world = new TestWorld(creator);
         addWorld(world);
