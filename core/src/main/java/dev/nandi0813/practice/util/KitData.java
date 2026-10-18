@@ -139,14 +139,15 @@ public class KitData {
     }
 
     public void loadStorage(Player player) {
-        player.getInventory().setContents(this.storage.clone());
+        if (this.storage == null) player.getInventory().clear();
+        else player.getInventory().setContents(this.storage.clone());
     }
 
     public void loadArmor(Player player) {
-        player.getInventory().setArmorContents(this.armor.clone());
+        player.getInventory().setArmorContents(this.armor == null ? new ItemStack[4] : this.armor.clone());
     }
 
     public void loadExtra(Player player) {
-        player.getInventory().setExtraContents(this.extra.clone());
+        player.getInventory().setExtraContents(this.extra == null ? new ItemStack[1] : this.extra.clone());
     }
 }
