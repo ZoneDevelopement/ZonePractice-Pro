@@ -176,7 +176,7 @@ Gates are cages or walls around the spawns. They hold the players during the sta
 4. Left-click one corner block of the gate.
 5. Right-click the opposite corner block. The gate and its blocks are saved, and a `Gate #1` label appears above it.
 6. Repeat for every spawn. A duel arena usually needs 2 gates.
-7. Pick the animation with the **Gates** item in the arena main GUI (left-click = next, right-click = previous).
+7. Pick the animation with the **Gates** item in the arena settings (arena main GUI → **Settings**; left-click = next, right-click = previous).
 
 > **Build and non-build arenas work differently. The plugin handles both for you:**
 >
@@ -217,7 +217,7 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 
 ### Static border
 
-Arena main GUI → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
+Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
 
 - The border is square. Its size is the longer side of the arena region, centered on the region.
 - It shows from the start of the live round and never shrinks. Players cannot walk or ride a boat, horse or minecart through it, liquids do not flow out through it, and ender pearls cannot land outside the arena.
@@ -227,7 +227,7 @@ Arena main GUI → **Static Border** (iron bars): toggle a world border around t
 
 ### Time and weather
 
-Arena main GUI (also for FFA arenas) → **Time** (clock) and **Weather** (water bucket). Left-click goes to the next option, right-click to the previous one.
+Arena main GUI → **Settings** → **Time** (clock) and **Weather** (water bucket); FFA arenas have them in their **Settings** too. They can be changed while the arena is enabled. Left-click goes to the next option, right-click to the previous one.
 
 - Time: `DEFAULT`, `SUNRISE`, `DAY`, `SUNSET`, `NIGHT`. `DEFAULT` keeps each player's own world time setting.
 - Weather: `DEFAULT`, `CLEAR`, `RAIN`. `DEFAULT` keeps the world's weather.
@@ -316,6 +316,7 @@ Open the arena main GUI, then **Copies** (slot 14).
 - Arena main GUI:
   - Slot 10: left-click = info, right-click = setup wand
   - Slot 11: enable/disable
+  - Slot 12: settings (static border, gates, time, weather)
   - Slot 14: copies (build arenas) or settings (FFA arenas)
   - Slot 15: ladders
   - Slot 16: location info

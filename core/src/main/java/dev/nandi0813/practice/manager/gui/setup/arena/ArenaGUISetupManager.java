@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.ArenaMainGui;
+import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.ArenaSettingsGui;
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.CopyGui;
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.LadderSingleGui;
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.LadderTypeGui;
@@ -71,6 +72,7 @@ public class ArenaGUISetupManager implements Listener {
                             (FFAArena) arena));
         } else {
             guis.put(GUIType.Arena_Main, new ArenaMainGui((Arena) arena));
+            guis.put(GUIType.Arena_Settings, new ArenaSettingsGui((Arena) arena));
             guis.put(GUIType.Arena_Ladders_Single, new LadderSingleGui((Arena) arena));
             guis.put(GUIType.Arena_Ladders_Type, new LadderTypeGui((Arena) arena));
             if (arena.isBuild()) guis.put(GUIType.Arena_Copy, new CopyGui((Arena) arena));

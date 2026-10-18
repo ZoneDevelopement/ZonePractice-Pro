@@ -24,6 +24,7 @@ public enum GUIType {
 
     Arena_Summary,
     Arena_Main,
+    Arena_Settings,
     Arena_Copy,
     Arena_Ladders_Type,
     Arena_Ladders_Single,

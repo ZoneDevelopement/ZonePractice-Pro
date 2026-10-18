@@ -4,6 +4,7 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.gui.setup.arena.ArenaSetupUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import org.bukkit.entity.Player;
@@ -136,6 +137,9 @@ public class FFASettingsGui extends GUI {
             inventory.setItem(17, ALLOW_DROP_DISABLED_ITEM);
         }
 
+        inventory.setItem(21, ArenaSetupUtil.getTimeItem(ffaArena));
+        inventory.setItem(23, ArenaSetupUtil.getWeatherItem(ffaArena));
+
         this.updatePlayers();
     }
 
@@ -173,6 +177,20 @@ public class FFASettingsGui extends GUI {
                     break;
                 case 17:
                     ffaArena.setAllowDropItems(!ffaArena.isAllowDropItems());
+                    this.update();
+                    break;
+                case 21:
+                    ffaArena.setArenaTime(
+                            e.getClick().isRightClick()
+                                    ? ffaArena.getArenaTime().previous()
+                                    : ffaArena.getArenaTime().next());
+                    this.update();
+                    break;
+                case 23:
+                    ffaArena.setArenaWeather(
+                            e.getClick().isRightClick()
+                                    ? ffaArena.getArenaWeather().previous()
+                                    : ffaArena.getArenaWeather().next());
                     this.update();
                     break;
                 case 27:
