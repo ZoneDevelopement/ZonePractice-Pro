@@ -29,6 +29,7 @@ dependencies {
     testImplementation(libs.mockbukkit)
     testImplementation(libs.paper.api)
     testImplementation(libs.packetevents.spigot)
+    testImplementation(libs.placeholderapi)
     testRuntimeOnly(libs.commons.lang2)
 }
 
