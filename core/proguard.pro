@@ -2,6 +2,7 @@
 -dontshrink
 -dontoptimize
 -repackageclasses 'dev.nandi0813.practice.o'
+-allowaccessmodification
 -dontnote
 -dontusemixedcaseclassnames
 
