@@ -31,4 +31,10 @@ public class TestPlayer extends PlayerMock {
         if (view.getTopInventory() != null) return view;
         return new PlayerInventoryViewMock(this, new InventoryMock(null, 5, InventoryType.CRAFTING));
     }
+
+    // MockBukkit doesn't implement attack cooldown; treat every hit as fully charged.
+    @Override
+    public float getAttackCooldown() {
+        return 1.0f;
+    }
 }

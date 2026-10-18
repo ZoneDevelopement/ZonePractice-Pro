@@ -3,6 +3,7 @@ package dev.nandi0813.practice.testkit;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -57,6 +58,25 @@ public final class Fixtures {
             arena.getAssignedLadders().add(ladder);
         }
         arena.setEnabled(true);
+        return arena;
+    }
+
+    public static FFAArena ffaArena(String name, NormalLadder... ladders) {
+        World world = ArenaWorldUtil.getArenasWorld();
+        FFAArena arena = new FFAArena(name);
+        arena.setData();
+        ArenaManager.getInstance().getArenaList().add(arena);
+        int x = ArenaManager.getInstance().getArenaList().size() * 100;
+        arena.setCorner1(new Location(world, x - 20, 60, -20));
+        arena.setCorner2(new Location(world, x + 20, 80, 20));
+        arena.createCuboid();
+        arena.getFfaPositions().add(new Location(world, x, 64, 0));
+        arena.setIcon(new ItemStack(Material.GRASS_BLOCK));
+        for (NormalLadder ladder : ladders) {
+            arena.getAssignedLadders().add(ladder);
+        }
+        arena.setEnabled(true);
+        arena.getFfa().open();
         return arena;
     }
 }
