@@ -56,8 +56,8 @@ public final class PartyInviteArg {
             return;
         }
 
-        if (party.getInvites().containsKey(player)
-                && (party.getInvites().get(player) + PartyManager.INVITE_COOLDOWN > System.currentTimeMillis())) {
+        if (party.getInvites().containsKey(target)
+                && (party.getInvites().get(target) + PartyManager.INVITE_COOLDOWN > System.currentTimeMillis())) {
             Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INVITE.ALREADY-INVITED", "%target%", target.getName());
             return;
         }
