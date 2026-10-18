@@ -1,7 +1,7 @@
-# Name obfuscation only. No shrinking or optimization; package names stay readable.
+# Name obfuscation only. No shrinking or optimization; renamed classes are repackaged into one package.
 -dontshrink
 -dontoptimize
--keeppackagenames
+-repackageclasses 'dev.nandi0813.practice.o'
 -dontnote
 -dontusemixedcaseclassnames
 
