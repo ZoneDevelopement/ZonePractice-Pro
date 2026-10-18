@@ -200,6 +200,7 @@ public final class ZonePractice extends JavaPlugin {
             startUpProgress.replace(StartUpTypes.EVENT_LOADING, true);
         });
 
+        MatchManager.getInstance();
         FFAManager.getInstance();
         EntityHiderListener.getInstance();
     }
