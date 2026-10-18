@@ -61,9 +61,9 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
 
     private static final String TNT_SUMO_CONFIG_PATH = "MATCH-SETTINGS.TNT-SUMO.EXPLOSION.";
     private static final double TNT_SUMO_EXPLOSION_HORIZONTAL_RADIUS =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION-HORIZONTAL-RADIUS", 4.0);
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "HORIZONTAL-RADIUS", 4.0);
     private static final double TNT_SUMO_EXPLOSION_VERTICAL_RADIUS =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION-VERTICAL-RADIUS", 2.5);
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "VERTICAL-RADIUS", 2.5);
     private static final double TNT_SUMO_HORIZONTAL_MULTIPLIER =
             getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "HORIZONTAL-MULTIPLIER", 1.6);
     private static final double TNT_SUMO_VERTICAL_MULTIPLIER =
@@ -250,6 +250,14 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         List<Block> destroyedBlocks = destroyPlacedBlocksWithoutDrops(e.blockList());
         e.blockList().clear();
         returnDestroyedBlocksToOwners(destroyedBlocks, match);
+
+        if (!(entity instanceof TNTPrimed tnt)) return;
+        for (Player player : match.getPlayers()) {
+            if (!player.getWorld().equals(tnt.getWorld())) continue;
+            if (match.getCurrentStat(player) == null
+                    || match.getCurrentStat(player).isSet()) continue;
+            applyTntSumoKnockback(player, tnt);
+        }
     }
 
     private static void onBlockExplode(@NotNull org.bukkit.event.block.BlockExplodeEvent e, @NotNull Match match) {
@@ -348,7 +356,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
             }
 
             e.setCancelled(true);
-            applyTntSumoKnockback(player, tnt);
             e.setDamage(0);
             return;
         }
