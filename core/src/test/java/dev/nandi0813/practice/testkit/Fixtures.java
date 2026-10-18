@@ -1,0 +1,62 @@
+package dev.nandi0813.practice.testkit;
+
+import dev.nandi0813.practice.manager.arena.ArenaManager;
+import dev.nandi0813.practice.manager.arena.ArenaType;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
+import dev.nandi0813.practice.manager.ladder.LadderManager;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.inventory.ItemStack;
+
+public final class Fixtures {
+
+    private Fixtures() {}
+
+    public static NormalLadder ladder(String name, LadderType type, WeightClassType weightClass) {
+        NormalLadder ladder;
+        try {
+            ladder = (NormalLadder) type.getClassInstance()
+                    .getConstructor(String.class, LadderType.class)
+                    .newInstance(name, type);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        ladder.setData();
+        ladder.setWeightClass(weightClass);
+        LadderManager.getInstance().getLadders().add(ladder);
+        ladder.setIcon(new ItemStack(Material.DIAMOND_SWORD));
+        ItemStack[] storage = new ItemStack[36];
+        storage[0] = new ItemStack(Material.DIAMOND_SWORD);
+        ladder.getKitData().setStorage(storage);
+        ladder.getKitData().setArmor(new ItemStack[4]);
+        ladder.getKitData().setExtra(new ItemStack[1]);
+        ladder.setEnabled(true);
+        return ladder;
+    }
+
+    public static Arena arena(String name, NormalLadder... ladders) {
+        World world = ArenaWorldUtil.getArenasWorld();
+        Arena arena = new Arena(name, ArenaType.BASIC);
+        arena.setData();
+        ArenaManager.getInstance().getArenaList().add(arena);
+        // Each arena gets its own area so their cuboids don't overlap.
+        int x = ArenaManager.getInstance().getArenaList().size() * 100;
+        arena.setCorner1(new Location(world, x - 20, 60, -20));
+        arena.setCorner2(new Location(world, x + 20, 80, 20));
+        arena.createCuboid();
+        arena.setPosition1(new Location(world, x - 5, 64, 0));
+        arena.setPosition2(new Location(world, x + 5, 64, 0));
+        arena.setIcon(new ItemStack(Material.GRASS_BLOCK));
+        for (NormalLadder ladder : ladders) {
+            arena.getAssignedLadderTypes().add(ladder.getType());
+            arena.getAssignedLadders().add(ladder);
+        }
+        arena.setEnabled(true);
+        return arena;
+    }
+}

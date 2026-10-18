@@ -2,6 +2,7 @@ package dev.nandi0813.practice.testkit;
 
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryView;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -18,6 +19,10 @@ public class TestPlayer extends PlayerMock {
     public TestPlayer(ServerMock server, String name, UUID uuid) {
         super(server, name, uuid);
     }
+
+    // The sidebar renders player heads; MockBukkit doesn't implement skins.
+    @Override
+    public void applySkinToPlayerHeadContents(PlayerHeadObjectContents.Builder builder) {}
 
     // MockBukkit's default view has no top inventory; a real player has the 2x2 crafting grid.
     @Override

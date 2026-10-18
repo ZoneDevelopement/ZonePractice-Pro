@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -22,6 +24,13 @@ public class TestServer extends ServerMock {
     @Override
     public File getWorldContainer() {
         return worldContainer;
+    }
+
+    @Override
+    public World createWorld(WorldCreator creator) {
+        TestWorld world = new TestWorld(creator);
+        addWorld(world);
+        return world;
     }
 
     @Override

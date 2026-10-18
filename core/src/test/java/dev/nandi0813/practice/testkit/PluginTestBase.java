@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.testkit;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.github.retrooper.packetevents.PacketEvents;
@@ -8,7 +9,12 @@ import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -58,6 +64,22 @@ public abstract class PluginTestBase {
 
     protected static void tick(int ticks) {
         for (int i = 0; i < ticks; i++) server.getScheduler().performOneTick();
+    }
+
+    protected static void tickUntil(BooleanSupplier condition, int maxTicks, String description) {
+        for (int i = 0; i < maxTicks; i++) {
+            if (condition.getAsBoolean()) return;
+            tick(1);
+        }
+        assertTrue(condition.getAsBoolean(), description + " within " + maxTicks + " ticks");
+    }
+
+    protected static List<String> messages(PlayerMock player) {
+        List<String> messages = new ArrayList<>();
+        Component message;
+        while ((message = player.nextComponentMessage()) != null)
+            messages.add(PlainTextComponentSerializer.plainText().serialize(message));
+        return messages;
     }
 
     protected static PlayerMock join(String name) {
