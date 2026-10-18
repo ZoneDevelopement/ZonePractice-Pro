@@ -51,7 +51,7 @@ Run:
 
 This is required before most player features work correctly.
 
-The lobby cannot be set in the `arenas` or `arenas_copy` worlds.
+The lobby cannot be set in an arena world: `arenas`, a copy world (`arenas_copy`, `<world>_copy`), or any world that holds an arena or event map.
 
 ## Step 3: Give players their permissions
 

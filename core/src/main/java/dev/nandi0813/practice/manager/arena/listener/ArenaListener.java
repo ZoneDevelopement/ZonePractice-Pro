@@ -37,10 +37,16 @@ public class ArenaListener implements Listener {
         Player player = e.getPlayer();
         World world = player.getWorld();
 
-        if (world.equals(ArenaWorldUtil.getArenasCopyWorld())) {
+        if (world.equals(ArenaWorldUtil.getArenasWorld()) || ArenaWorldUtil.isCopyWorld(world)) {
             e.setCancelled(true);
-        } else if (world.equals(ArenaWorldUtil.getArenasWorld())) {
-            e.setCancelled(true);
+            return;
+        }
+
+        for (Cuboid cuboid : ArenaManager.getInstance().getArenaCuboids().keySet()) {
+            if (cuboid.contains(player.getLocation())) {
+                e.setCancelled(true);
+                return;
+            }
         }
     }
 
@@ -80,10 +86,10 @@ public class ArenaListener implements Listener {
 
         World playerWorld = player.getWorld();
 
-        if (playerWorld.equals(ArenaWorldUtil.getArenasCopyWorld())) {
+        if (ArenaWorldUtil.isCopyWorld(playerWorld)) {
             Common.sendLang(player, "ARENA.CANT-EDIT-COPIES");
             event.setCancelled(true);
-        } else if (playerWorld.equals(ArenaWorldUtil.getArenasWorld())) {
+        } else {
             for (Cuboid cuboid : ArenaManager.getInstance().getArenaCuboids().keySet()) {
                 if (cuboid.contains(blockLoc)) {
                     BasicArena arena =
@@ -122,12 +128,7 @@ public class ArenaListener implements Listener {
 
     @EventHandler
     public void onWorldUnload(WorldUnloadEvent e) {
-        if (e.getWorld() == ArenaWorldUtil.getArenasWorld()) {
-            e.setCancelled(true);
-            return;
-        }
-
-        if (e.getWorld() == ArenaWorldUtil.getArenasCopyWorld()) {
+        if (ArenaWorldUtil.isArenaWorld(e.getWorld())) {
             e.setCancelled(true);
             return;
         }

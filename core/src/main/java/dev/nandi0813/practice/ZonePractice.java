@@ -157,10 +157,15 @@ public final class ZonePractice extends JavaPlugin {
                 startUpProgress.replace(StartUpTypes.ARENA_LOADING, true);
 
                 // Clean up any orphaned marker armor stands from previous server sessions
-                org.bukkit.World arenasWorld = ArenaWorldUtil.getArenasWorld();
-                if (arenasWorld != null) {
-                    SpawnMarkerManager.getInstance().cleanupOrphanedMarkers(arenasWorld);
+                java.util.Set<org.bukkit.World> markerWorlds = new java.util.HashSet<>();
+                if (ArenaWorldUtil.getArenasWorld() != null) markerWorlds.add(ArenaWorldUtil.getArenasWorld());
+                for (dev.nandi0813.practice.util.Cuboid cuboid :
+                        ArenaManager.getInstance().getArenaCuboids().keySet()) {
+                    org.bukkit.World world = cuboid.getWorld();
+                    if (world != null && !ArenaWorldUtil.isCopyWorld(world)) markerWorlds.add(world);
                 }
+                for (org.bukkit.World world : markerWorlds)
+                    SpawnMarkerManager.getInstance().cleanupOrphanedMarkers(world);
             });
 
             ProfileManager.getInstance().loadProfiles(() -> {

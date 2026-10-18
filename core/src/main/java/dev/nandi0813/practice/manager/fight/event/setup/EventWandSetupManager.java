@@ -66,7 +66,7 @@ public class EventWandSetupManager {
                 player.setFlying(true);
                 player.setGameMode(GameMode.CREATIVE);
             }
-        } else if (!player.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
+        } else if (!ArenaWorldUtil.isValidSourceWorld(player.getWorld())) {
             player.setAllowFlight(true);
             player.setFlying(true);
             player.setGameMode(GameMode.CREATIVE);

@@ -212,7 +212,7 @@ public class ServerManager implements Listener {
             }
 
             inWorld.put(player, WorldEnum.LOBBY);
-        } else if (to.equals(ArenaWorldUtil.getArenasWorld()) || to.equals(ArenaWorldUtil.getArenasCopyWorld())) {
+        } else if (ArenaWorldUtil.isArenaWorld(to)) {
             inWorld.put(player, WorldEnum.ARENA);
         } else {
             if (from != null && !from.equals(WorldEnum.OTHER)) {

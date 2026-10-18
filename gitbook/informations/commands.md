@@ -69,7 +69,7 @@ These are registered only when enabled in `config.yml`:
 | Subcommand | Description |
 | --- | --- |
 | `lobby` | Teleport to the lobby |
-| `lobby set` | Set the lobby spawn location. Refused in the `arenas` and `arenas_copy` worlds |
+| `lobby set` | Set the lobby spawn location. Refused in arena worlds (`arenas`, copy worlds, and worlds that hold an arena or event map) |
 | `lobby load` | Load lobby inventory items |
 | `arenas` | Teleport to arenas world |
 | `teleport <world>` | Teleport to a world (`zpp.setup`) |

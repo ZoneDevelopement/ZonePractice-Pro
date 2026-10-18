@@ -264,12 +264,18 @@ public class ArenaSetupListener implements Listener {
         }
 
         Location cornerLocation = targetBlock.getLocation();
-        if (!cornerLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.CORNER-WORLD");
+        if (!ArenaWorldUtil.isValidSourceWorld(cornerLocation.getWorld())) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.INVALID-WORLD");
             return;
         }
 
         int cornerId = (action == Action.LEFT_CLICK_BLOCK) ? 1 : 2;
+        Location otherCorner = cornerId == 1 ? arena.getCorner2() : arena.getCorner1();
+        if (otherCorner != null && !cornerLocation.getWorld().equals(otherCorner.getWorld())) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.DIFFERENT-WORLD");
+            return;
+        }
+
         if (cornerId == 1) {
             arena.setCorner1(cornerLocation);
         } else {

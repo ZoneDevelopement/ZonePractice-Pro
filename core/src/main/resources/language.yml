@@ -1,4 +1,4 @@
-VERSION: 62
+VERSION: 63
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -195,7 +195,8 @@ COMMAND:
         CANT-EDIT: "<red>You can't edit arenas that have copies. (%arena%<red>)"
         CANT-EDIT2: "<red>You can't edit a enabled arena."
         NO-BLOCK: "<red>Block location can not be found!"
-        CORNER-WORLD: "<red>The corner must be located in the arenas world."
+        INVALID-WORLD: "<red>The corner can't be in the lobby world or an arena copy world."
+        DIFFERENT-WORLD: "<red>Both corners must be in the same world."
         INVALID-NUMBER: "<red>Invalid corner number!"
         SAVED-CORNER: "<green>You saved the <yellow>%corner% <green>corner for arena <gold>%arena%<green>."
         POSITION-REMOVED: "<red>Position <yellow>%position% <red>got removed from arena %arena% <red>because it was out of the arena cube."
@@ -969,7 +970,8 @@ COMMAND:
       CANT-EDIT-ENABLED: "<red>You can't edit an enabled event."
       NO-ITEM-ON-CURSOR: "<red>You have to hold the icon item in your cursor."
       NO-LOCATION: "<red>Event doesn't have any available location."
-      ARENAS-WORLD: "<red>You must be in the arenas world to set up the event."
+      INVALID-WORLD: "<red>You can't set up the event in the lobby world or an arena copy world."
+      DIFFERENT-WORLD: "<red>Both corners must be in the same world."
       SET-FIRST-CORNER: "<yellow>You set the <green>first <yellow>corner for the <red>%event% <yellow>event."
       SET-SECOND-CORNER: "<yellow>You set the <green>seconds <yellow>corner for the <red>%event% <yellow>event."
       MAP-SET: "<green>You have successfully selected the area for the <yellow>%event% event<green>."
@@ -1082,6 +1084,7 @@ ARENA:
     CANT-DISABLE1: "<red>You can't disable an arena that currently has a match in it."
     CANT-DISABLE2: "<red>You can't disable an arena while it is copying."
   NO-AVAILABLE-LOCATION: "<red>Arena has no available location."
+  COPY-WORLD-TAKEN: "<red>Can't generate copies of %arena%<red>: the world %world% already exists and isn't an arena copy world."
   CREATE:
     ARENA-CREATED: "<yellow>%arena% <green>arena has been created."
     NO-NAME: "<red>Please type the name in the second line."

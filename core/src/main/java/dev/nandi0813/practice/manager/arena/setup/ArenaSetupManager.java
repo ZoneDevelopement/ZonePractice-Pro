@@ -63,7 +63,7 @@ public class ArenaSetupManager {
 
         if (arena.getCuboid() != null && !arena.getCuboid().contains(player.getLocation())) {
             arena.teleport(player);
-        } else if (!player.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
+        } else if (!ArenaWorldUtil.isValidSourceWorld(player.getWorld())) {
             player.setAllowFlight(true);
             player.setFlying(true);
             player.teleport(ArenaWorldUtil.getArenasWorld().getSpawnLocation());

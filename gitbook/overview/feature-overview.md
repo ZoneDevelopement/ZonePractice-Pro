@@ -6,6 +6,7 @@
 - Ladders with ranked/unranked support and per-ladder settings (hearts, cooldowns, effects, match types)
 - Per-ladder build options: destroyable blocks, break-all-blocks and TNT auto-ignite
 - Arenas with build/non-build logic and async arena copy handling (FAWE supported)
+- Arenas and event maps can be built in any world, except the lobby world and arena copy worlds
 - Arena rollback for matches, events and FFA build arenas, plus a fast copy mode
 - Arena gates: map-built cages around the spawns that open with an animation (sink, rise, shrink, doors, shatter, wave, instant or random) when the round starts; in shared non-build arenas every match sees only its own gates
 - Optional shrinking border in duel and party matches, configurable per ladder (start delay, shrink time, final size, damage); each match gets its own border, even in shared non-build arenas; arenas can also have a static, non-shrinking border players cannot pass

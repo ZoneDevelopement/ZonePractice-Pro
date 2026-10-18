@@ -48,9 +48,11 @@ The arena must be disabled, unless `SETUP.ALLOW-ICON-EDIT-WHILE-ENABLED: true` i
 
 If `ARENA.DEFAULT-ICON.ENABLED: true`, an icon is not required.
 
-## Step 3: Build or paste the map into the `arenas` world
+## Step 3: Build or paste the map
 
-Use your build tool (FAWE recommended) to build or paste the map in the `arenas` world.
+Use your build tool (FAWE recommended) to build or paste the map in any world except the lobby world and arena copy worlds. The empty `arenas` world is made for this.
+
+Use a world dedicated to arenas. A world that holds an arena cannot hold the lobby, and it cannot be unloaded while the server runs.
 
 ## Step 4: Use the setup wand
 
@@ -76,7 +78,7 @@ FFA Spawns → Dead Zone → Spectator Position → (build only: Build Height Li
 
 Mode details:
 
-- **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the `arenas` world. The whole map must be inside the two corners.
+- **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the same world, and that world can't be the lobby world or an arena copy world. The whole map must be inside the two corners.
   - Moving corners removes spawns, the spectator position, beds, portals, gates and the dead zone that end up outside the new region.
 
 <div align="left"><figure><img src="../.gitbook/assets/68747470733a2f2f776f726c64656469742e656e67696e656875622e6f72672f656e2f6c61746573742f5f696d616765732f6375626f69642e706e67.webp" alt="Cuboid corner selection"><figcaption><p>Corner selection example</p></figcaption></figure></div>
@@ -286,7 +288,7 @@ Then run test matches.
 
 ## Build arena copies
 
-Build arenas use async copy generation. Copies are saved in `arenas_copy`.
+Build arenas use async copy generation. Copies are saved in `<world>_copy`, a void world created next to the arena's world (copies of arenas in `arenas` go to `arenas_copy`). If a world with that name already exists and wasn't created by ZonePractice, copy generation is refused.
 
 Open the arena main GUI, then **Copies** (slot 14).
 
