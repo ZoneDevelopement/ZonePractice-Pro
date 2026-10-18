@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
@@ -127,6 +128,26 @@ final class DivisionTest extends PluginTestBase {
         assertFalse(DivisionManager.getInstance().meetsMinimumForRanked(profile));
         setStats(profile, 2000, 20, 0);
         assertTrue(DivisionManager.getInstance().meetsMinimumForRanked(profile));
+        quit(p);
+    }
+
+    @Test
+    void togglingALadderRefreshesStoredDivisions() {
+        NormalLadder gap = Fixtures.ladder("DGap", LadderType.BASIC, WeightClassType.UNRANKED_AND_RANKED);
+        PlayerMock p = join("DivGap");
+        Profile profile = profile(p);
+        profile.getStats().setExperience(1000);
+        profile.getStats().getLadderStat(gap).setUnRankedWins(10);
+        profile.getStats().getLadderStat(gap).setElo(1100);
+        ProfileManager.getInstance().loadProfileInfo(profile);
+        assertEquals("SILVER1", profile.getStats().getDivision().getConfigName());
+
+        LadderUtil.disableLadder(gap);
+        assertEquals("RECRUIT", profile.getStats().getDivision().getConfigName());
+
+        LadderUtil.enableLadder(gap);
+        assertEquals("SILVER1", profile.getStats().getDivision().getConfigName());
+        LadderUtil.disableLadder(gap);
         quit(p);
     }
 

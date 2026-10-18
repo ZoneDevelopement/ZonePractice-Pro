@@ -60,11 +60,9 @@ public class DivisionManager extends ConfigFile implements Listener {
     }
 
     public void setDivisions() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
-                profile.getStats().setDivision(this.getDivision(profile));
-            }
-        });
+        for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+            profile.getStats().setDivision(this.getDivision(profile));
+        }
     }
 
     public Division getDivision(final Profile profile) {
