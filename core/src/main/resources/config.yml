@@ -437,7 +437,7 @@ FFA:
 SPECTATOR-SETTINGS:
   SPECTATOR-MODE: true # If false, player can't use spectator mode, only watch single matches.
   SPECTATOR-MENU: true # Turn on/off the spectator menu.
-  SPECTATOR-MENU-FFA: true # If false, FFA arenas are hidden from the spectator menu and lines with %spectators% are removed from the FFA game sidebars.
+  SPECTATOR-MENU-FFA: true # If false, FFA arenas are hidden from the spectator menu and skipped by the random spectate item, and lines with %spectators% are removed from the FFA game sidebars.
   SPECTATOR-MENU-EVENTS: true # If false, events are hidden from the spectator menu.
   VANISH-COOLDOWN: 5 # Between vanish toggles this many seconds has to pass.
   RANDOM-MATCH-COOLDOWN: 10 # Between random match searches, this many seconds has to pass.

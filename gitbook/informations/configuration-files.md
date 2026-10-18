@@ -202,7 +202,7 @@ Each default event winner command gives 3 extra ranked matches (`practice ranked
 `SPECTATOR-SETTINGS` in config.yml controls what the spectator menu lists:
 
 - `SPECTATOR-MENU`: turns the spectator menu on or off.
-- `SPECTATOR-MENU-FFA` (default `true`): when `false`, FFA arenas are not listed. Lines that contain `%spectators%` are also removed from the FFA game sidebars (`FFA.GAME` in sidebar.yml).
+- `SPECTATOR-MENU-FFA` (default `true`): when `false`, FFA arenas are not listed and the random spectate item never picks one. Lines that contain `%spectators%` are also removed from the FFA game sidebars (`FFA.GAME` in sidebar.yml).
 - `SPECTATOR-MENU-EVENTS` (default `true`): when `false`, events are not listed.
 
 With both off, the menu lists only matches.

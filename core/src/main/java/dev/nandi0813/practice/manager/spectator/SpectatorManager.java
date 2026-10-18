@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.guis.SpectatorMenuGui;
+import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
@@ -76,7 +77,9 @@ public class SpectatorManager {
     public static void spectateRandomMatch(Player player) {
         List<Spectatable> spectatables =
                 new ArrayList<>(MatchManager.getInstance().getLiveMatches());
-        spectatables.addAll(FFAManager.getInstance().getOpenFFAs());
+        if (InventoryManager.SPECTATOR_MENU_FFA) {
+            spectatables.addAll(FFAManager.getInstance().getOpenFFAs());
+        }
 
         if (spectatables.isEmpty()) {
             Common.sendLang(player, "SPECTATE.NO-MATCH");
