@@ -278,7 +278,7 @@ These placeholders are available in `sidebar.yml`:
 | `%division%` / `%division_short%` | Your division (full / short) | ❌ |
 | `%maxMember%` / `%members%` | Party max members / current members | ❌ |
 | `%arena%` | Arena display name | ❌ |
-| `%ladder%` | Ladder display name | ❌ |
+| `%ladder%` | Ladder display name (FFA spectator sidebar: the arena's ladders, comma-separated) | ❌ |
 | `%duration%` / `%roundDuration%` / `%matchDuration%` | Match/round duration | ❌ |
 | `%ping%` | Your ping | ❌ |
 | `%kills%` / `%deaths%` | Your kills/deaths (FFA) | ❌ |
