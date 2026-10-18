@@ -267,7 +267,7 @@ public class DivisionManager extends ConfigFile implements Listener {
             if (oldDivision != newDivision) {
                 profile.getStats().setDivision(newDivision);
 
-                if (this.newDivisionMessageEnabled) {
+                if (this.newDivisionMessageEnabled && oldDivision != null && newDivision != null) {
                     Common.sendLang(
                             player,
                             "MATCH.REACHED-NEW-DIVISION",

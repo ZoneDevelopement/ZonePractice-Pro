@@ -2,6 +2,7 @@ package dev.nandi0813.practice.command.practice.arguments;
 
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -54,6 +55,7 @@ public final class ResetArg {
                 target.getRankedCustomKits().get(ladder).clear();
         }
         target.getStats().setExperience(0);
+        target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
 
         Common.sendLang(
                 player,
@@ -85,6 +87,7 @@ public final class ResetArg {
                 target.getRankedCustomKits().get(ladder).clear();
         }
         target.getStats().setExperience(0);
+        target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
 
         Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RESET.RESET-PLAYER")
                 .replace("%target%", target.getPlayer().getName()));

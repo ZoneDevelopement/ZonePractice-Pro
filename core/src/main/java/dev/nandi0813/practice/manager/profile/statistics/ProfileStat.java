@@ -151,9 +151,7 @@ public class ProfileStat {
         LadderStats ladderStat = getLadderStat(ladder);
         ladderStat.reset();
 
-        if (ladder.isRanked()) {
-            this.setDivision(DivisionManager.getInstance().getDivision(profile));
-        }
+        this.setDivision(DivisionManager.getInstance().getDivision(profile));
     }
 
     public double getLadderRatio(NormalLadder ladder, boolean ranked) {

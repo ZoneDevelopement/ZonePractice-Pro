@@ -35,6 +35,7 @@ public class PlayerJoin implements Listener {
         if (!ConfigManager.getBoolean("PLAYER.JOIN-MESSAGE")) e.joinMessage(Component.empty());
 
         if (profile == null) profile = ProfileManager.getInstance().newProfile(player, uuid);
+        ProfileManager.getInstance().loadProfileInfo(profile);
 
         // Ensure action-bar state from any previous session is fully reset before new queue/status flows start.
         profile.getActionBar().resetForReconnect();

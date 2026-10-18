@@ -3,6 +3,7 @@ package dev.nandi0813.practice.command.practice.arguments;
 import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -305,6 +306,7 @@ public final class EloArg {
         LadderStats stats = target.getStats().getLadderStat(ladder);
         int oldElo = stats.getElo();
         stats.setElo(newElo);
+        target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
         ApiEventUtil.callEloChange(target, ladder.getName(), oldElo, newElo, null);
     }
 }
