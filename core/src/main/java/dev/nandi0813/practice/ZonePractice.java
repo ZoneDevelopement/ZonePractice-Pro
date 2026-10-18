@@ -66,7 +66,10 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class ZonePractice extends JavaPlugin {
+public class ZonePractice extends JavaPlugin {
+
+    // Set by the pluginTest task: skips PacketEvents, metrics and the update check.
+    public static final boolean TEST_MODE = Boolean.getBoolean("zpp.test");
 
     @Getter
     private final Map<StartUpTypes, Boolean> startUpProgress = new EnumMap<>(StartUpTypes.class);
@@ -95,6 +98,7 @@ public final class ZonePractice extends JavaPlugin {
     @Override
     public void onLoad() {
         instance = this;
+        if (TEST_MODE) return;
 
         PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
         PacketEvents.getAPI().load();
@@ -108,13 +112,15 @@ public final class ZonePractice extends JavaPlugin {
         entityHider = new EntityHider(this, EntityHider.Policy.BLACKLIST);
         arenaCopyUtilListener = new ArenaCopyUtilListener();
 
-        PacketEvents.getAPI().init();
-        metrics = new Metrics(this, 16055);
-        faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
-                .errorTrackerService(ERROR_TRACKER)
-                .metrics(dev.faststats.Metrics.Factory::create)
-                .create();
-        faststats_context.ready();
+        if (!TEST_MODE) {
+            PacketEvents.getAPI().init();
+            metrics = new Metrics(this, 16055);
+            faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
+                    .errorTrackerService(ERROR_TRACKER)
+                    .metrics(dev.faststats.Metrics.Factory::create)
+                    .create();
+            faststats_context.ready();
+        }
 
         if (VersionChecker.getBukkitVersion() == null) {
             Common.sendConsoleMMMessage("<red>Unsupported server version! Please use 1.21.11 or 26.1.2");
@@ -190,7 +196,7 @@ public final class ZonePractice extends JavaPlugin {
                     Bukkit.getPluginManager().callEvent(new ZonePracticeReadyEvent());
 
                     // Check for updates asynchronously and log to console
-                    UpdateChecker.checkAsync(ZonePractice.this);
+                    if (!TEST_MODE) UpdateChecker.checkAsync(ZonePractice.this);
                 });
             });
         });
@@ -207,7 +213,7 @@ public final class ZonePractice extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        PacketEvents.getAPI().terminate();
+        if (!TEST_MODE) PacketEvents.getAPI().terminate();
 
         // Shutdown nametag manager and unregister packet blocker
         NametagManager.getInstance().shutdown();

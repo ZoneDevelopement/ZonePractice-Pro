@@ -1,0 +1,73 @@
+package dev.nandi0813.practice.testkit;
+
+import static org.junit.jupiter.api.Assertions.fail;
+
+import com.github.retrooper.packetevents.PacketEvents;
+import dev.nandi0813.practice.ZonePractice;
+import java.io.InputStream;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.stream.Collectors;
+import org.bukkit.plugin.PluginDescriptionFile;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+@Tag("plugin")
+public abstract class PluginTestBase {
+
+    protected static TestServer server;
+    protected static ZonePractice plugin;
+
+    @BeforeAll
+    static void bootPlugin() throws Exception {
+        PacketEvents.setAPI(new StubPacketEvents());
+        server = MockBukkit.mock(new TestServer());
+        plugin = (ZonePractice) server.getPluginManager().loadPlugin(ZonePractice.class, description(), new Object[0]);
+        // An existing ladders folder stops the bundled ladders from being copied; MockBukkit can't read their item
+        // format.
+        Files.createDirectories(plugin.getDataFolder().toPath().resolve("ladders"));
+        server.getPluginManager().enablePlugin(plugin);
+        long deadline = System.currentTimeMillis() + 30_000;
+        while (!ZonePractice.isFullyLoaded()) {
+            if (System.currentTimeMillis() > deadline)
+                fail("Plugin did not finish loading: " + plugin.getStartUpProgress());
+            server.getScheduler().performOneTick();
+            Thread.sleep(5);
+        }
+    }
+
+    @AfterAll
+    static void shutdown() {
+        MockBukkit.unmock();
+    }
+
+    // The real plugin.yml without depend: [packetevents], which isn't installed here.
+    private static PluginDescriptionFile description() throws Exception {
+        String text;
+        try (InputStream in = PluginTestBase.class.getClassLoader().getResourceAsStream("plugin.yml")) {
+            text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        String withoutDepend =
+                text.lines().filter(line -> !line.startsWith("depend:")).collect(Collectors.joining("\n"));
+        return new PluginDescriptionFile(new StringReader(withoutDepend));
+    }
+
+    protected static void tick(int ticks) {
+        for (int i = 0; i < ticks; i++) server.getScheduler().performOneTick();
+    }
+
+    protected static PlayerMock join(String name) {
+        PlayerMock player = server.addPlayer(name);
+        tick(2);
+        return player;
+    }
+
+    protected static void quit(PlayerMock player) {
+        player.disconnect();
+        tick(10);
+    }
+}

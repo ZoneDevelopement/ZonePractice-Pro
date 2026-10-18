@@ -65,10 +65,13 @@ Rules:
 ./gradlew deployToTestServers           # build + copy jar and addons/* jars into test_servers/*/plugins
 ./gradlew spotlessApply                 # format Java files changed vs origin/dev (Palantir Java Format)
 ./gradlew spotlessApply -PspotlessAll   # format every Java file (ignores the origin/dev ratchet)
+./gradlew :core:test                    # fast JVM tests (resources, keys, migrations, Elo, helpers)
+./gradlew :core:pluginTest              # tests that boot the plugin in MockBukkit (one JVM per class)
+./gradlew :core:test -PupdateSnapshots  # accept yml key changes after a VERSION bump
 ```
 
 - Formatting: Spotless with Palantir Java Format, ratcheted from `origin/dev` (only changed files are formatted; `-PspotlessAll` formats everything). `spotlessCheck` is not part of `build`. Wrap code that must keep its layout in `// spotless:off` / `// spotless:on`.
-- No unit tests exist. Verification = compile + manual test on a server in `test_servers/` (1.21.11, 26.1).
+- Tests: JUnit 6 + MockBukkit in `core/src/test` (both test tasks run in `build`). Tests that boot the plugin extend `testkit/PluginTestBase` (tag `plugin`); they run with `zpp.test=true`, so `ZonePractice.TEST_MODE` skips PacketEvents, metrics, the update check and the real scoreboard library. MockBukkit has no NMS, packets or physics: those still need a manual test on a server in `test_servers/` (1.21.11, 26.1).
 - PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 - Release builds are obfuscated with ProGuard (name obfuscation only; rules in `core/proguard.pro`, enabled with `-Pobfuscate=true`). Code that depends on class or member names (reflection, `ConfigurationSerializable`, names stored in config) needs a keep rule there. CI uploads `core/build/obfuscated/mapping.txt` to decode obfuscated stack traces. Test with `./gradlew deployToTestServers -Pobfuscate=true`.

@@ -28,7 +28,8 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.mockbukkit)
     testImplementation(libs.paper.api)
-    testRuntimeOnly(libs.packetevents.spigot)
+    testImplementation(libs.packetevents.spigot)
+    testRuntimeOnly(libs.commons.lang2)
 }
 
 tasks.processResources {
@@ -40,12 +41,26 @@ tasks.processResources {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags("plugin") }
     inputs.dir("src/main/java")
     systemProperty(
         "zpp.updateSnapshots",
         providers.gradleProperty("updateSnapshots").map { "true" }.getOrElse("false"))
 }
+
+// Tests that boot the plugin in MockBukkit. Plugin state is static, so each test class gets its own JVM.
+val pluginTest = tasks.register<Test>("pluginTest") {
+    description = "Runs the tests that boot the plugin in MockBukkit."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("plugin") }
+    forkEvery = 1
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+    systemProperty("zpp.test", "true")
+}
+
+tasks.check { dependsOn(pluginTest) }
 
 // ProGuard name obfuscation of the plugin classes. Enabled with -Pobfuscate=true (CI does this when publishing).
 val proguard: Configuration = configurations.create("proguard")

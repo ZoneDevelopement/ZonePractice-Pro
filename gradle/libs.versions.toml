@@ -21,6 +21,7 @@ spotless = "8.10.3"
 palantir-java-format = "2.99.0"
 junit = "6.1.2"
 mockbukkit = "4.115.0"
+commons-lang2 = "2.6"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -45,6 +46,7 @@ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v26.1.2", version.ref = "mockbukkit" }
+commons-lang2 = { module = "commons-lang:commons-lang", version.ref = "commons-lang2" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

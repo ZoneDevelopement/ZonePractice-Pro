@@ -1,0 +1,29 @@
+package dev.nandi0813.practice.testkit;
+
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.InventoryView;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.inventory.InventoryMock;
+import org.mockbukkit.mockbukkit.inventory.PlayerInventoryViewMock;
+
+public class TestPlayer extends PlayerMock {
+
+    public TestPlayer(ServerMock server, String name) {
+        this(server, name, UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8)));
+    }
+
+    public TestPlayer(ServerMock server, String name, UUID uuid) {
+        super(server, name, uuid);
+    }
+
+    // MockBukkit's default view has no top inventory; a real player has the 2x2 crafting grid.
+    @Override
+    public InventoryView getOpenInventory() {
+        InventoryView view = super.getOpenInventory();
+        if (view.getTopInventory() != null) return view;
+        return new PlayerInventoryViewMock(this, new InventoryMock(null, 5, InventoryType.CRAFTING));
+    }
+}

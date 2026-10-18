@@ -67,6 +67,11 @@ public class SidebarManager extends ConfigFile implements Listener {
             return scoreboardLibrary;
         }
 
+        if (ZonePractice.TEST_MODE) {
+            scoreboardLibrary = new NoopScoreboardLibrary();
+            return scoreboardLibrary;
+        }
+
         try {
             scoreboardLibrary = ScoreboardLibrary.loadScoreboardLibrary(ZonePractice.getInstance());
         } catch (NoPacketAdapterAvailableException e) {
