@@ -5,8 +5,12 @@ import { sleep } from './lib/util.js';
 import join from './scenarios/join.js';
 import unranked from './scenarios/unranked.js';
 import quitMidMatch from './scenarios/quit-mid-match.js';
+import duel from './scenarios/duel.js';
+import ranked from './scenarios/ranked.js';
+import spectate from './scenarios/spectate.js';
+import party from './scenarios/party.js';
 
-const scenarios = [join, unranked, quitMidMatch];
+const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party];
 const root = path.dirname(fileURLToPath(import.meta.url));
 const pluginJar = process.env.ZPP_JAR;
 const packetEventsVersion = process.env.ZPP_PACKETEVENTS;
@@ -21,7 +25,7 @@ const server = new Server(root);
 const results = [];
 
 try {
-  await server.prepare({ pluginJar, packetEventsVersion, ops: ['E2EOp'] });
+  await server.prepare({ pluginJar, packetEventsVersion, ops: ['E2EOp', 'E2EDuA', 'E2EDuB', 'E2ERkA', 'E2ERkB', 'E2ESpC', 'E2EPaA'] });
   console.log('Starting Paper 1.21.11...');
   await server.start();
   server.command('execute in minecraft:arenas run forceload add 0 0 30 30');

@@ -20,6 +20,17 @@ export async function waitForChat(bot, regex, timeoutMs) {
   return found;
 }
 
+export async function clickItem(bot, itemName, timeoutMs = 10000) {
+  let slot = -1;
+  await waitFor(() => {
+    const window = bot.currentWindow;
+    if (!window) return false;
+    slot = window.slots.findIndex((item, i) => i < window.inventoryStart && item && item.name === itemName);
+    return slot >= 0;
+  }, timeoutMs, `${bot.username} window with ${itemName}`);
+  await bot.clickWindow(slot, 0, 0);
+}
+
 export const inArena = (bot) => bot.entity && bot.entity.position.y > 50;
 export const inLobby = (bot) => bot.entity && bot.entity.position.y < 0;
 
