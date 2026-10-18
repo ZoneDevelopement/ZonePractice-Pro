@@ -908,6 +908,7 @@ public class LadderTypeListener implements Listener {
         }
 
         LadderType ladderType = match.getLadder().getType();
+        if (ladderType == LadderType.BEDWARS) return damager instanceof TNTPrimed;
         return ladderType == LadderType.FIREBALL_FIGHT || ladderType == LadderType.TNT_SUMO;
     }
 }

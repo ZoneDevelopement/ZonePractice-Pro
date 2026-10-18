@@ -1,4 +1,4 @@
-VERSION: 90
+VERSION: 91
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -390,6 +390,12 @@ MATCH-SETTINGS:
       AIRBORNE-STACK-WINDOW-MILLIS: 55
       AIRBORNE-OVERFLOW-PER-EXTRA-HIT: 0.08
       AIRBORNE-OVERFLOW-MAX: 0.24
+  BEDWARS:
+    TNT-JUMP: # Multipliers like FIREBALL-FIGHT. Test small changes.
+      HORIZONTAL: 1.2
+      VERTICAL: 1.1
+      SELF-DAMAGE: 1.0 # Damage from your own TNT (TNT jumping).
+      OTHER-DAMAGE: 8.0 # Damage from other players' TNT. -1 keeps vanilla damage.
   BOXING:
     CUSTOM-ATTACK-COOLDOWN:
       ENABLED: true

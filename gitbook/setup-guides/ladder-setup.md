@@ -167,6 +167,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 - `MATCH-SETTINGS.LADDER-SETTINGS.BRIDGE.REGENERATING-ARROW`: BRIDGES regenerating arrow.
 - `MATCH-SETTINGS.TNT-SUMO.EXPLOSION`: TNT Sumo explosion radius, multipliers and falloff.
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
+- `MATCH-SETTINGS.BEDWARS.TNT-JUMP`: Bedwars TNT jump knockback, and damage from your own and other players' TNT.
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
 
 **Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. The SkyWars loot GUI has 5 pages of 45 slots. Each opened chest gets 4 to 9 random items from the loot you put there. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.
