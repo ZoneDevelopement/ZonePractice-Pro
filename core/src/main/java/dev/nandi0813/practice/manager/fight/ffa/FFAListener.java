@@ -207,11 +207,9 @@ public class FFAListener implements Listener {
         ffa.removePlayer(player);
     }
 
-    private static final boolean DISPLAY_ARROW_HIT = ConfigManager.getBoolean("FFA.DISPLAY-ARROW-HIT-HEALTH");
-
     protected static void arrowDisplayHearth(
             Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
-        if (!DISPLAY_ARROW_HIT) return;
+        if (!ConfigManager.getBoolean("FFA.DISPLAY-ARROW-HIT-HEALTH")) return;
         if (shooter == null || target == null) return;
         if (event.isCancelled()) return;
 

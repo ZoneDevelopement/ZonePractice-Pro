@@ -35,7 +35,6 @@ import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.NumberUtil;
-import dev.nandi0813.practice.util.PermanentConfig;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import io.papermc.paper.event.entity.EntityKnockbackEvent;
@@ -162,7 +161,7 @@ public class LadderTypeListener implements Listener {
 
     protected static void arrowDisplayHearth(
             Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
-        if (!PermanentConfig.DISPLAY_ARROW_HIT) return;
+        if (!ConfigManager.getBoolean("MATCH-SETTINGS.DISPLAY-ARROW-HIT-HEALTH")) return;
         if (shooter == null || target == null) return;
         if (event.isCancelled()) return;
 
@@ -735,10 +734,6 @@ public class LadderTypeListener implements Listener {
         } else if (e.getDamager() instanceof Projectile projectile) {
             if (projectile.getShooter() instanceof Player) {
                 attacker = (Player) projectile.getShooter();
-
-                if (projectile instanceof Arrow) {
-                    arrowDisplayHearth(attacker, target, e.getFinalDamage(), e);
-                }
             }
         }
 
@@ -786,6 +781,10 @@ public class LadderTypeListener implements Listener {
         // Always record the attacker for void-kill attribution,
         // regardless of whether the event was cancelled by a ladder handler.
         match.recordAttack(target, attacker);
+
+        if (e.getDamager() instanceof Arrow) {
+            arrowDisplayHearth(attacker, target, e.getFinalDamage(), e);
+        }
 
         boolean shieldBlocked = isShieldBlockedHit(e, target);
 

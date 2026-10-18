@@ -90,7 +90,7 @@ All text in the cosmetics menus (hub, lobby items, death effects, armor trims, s
 
 `/practice reload` reloads `config.yml`, `language.yml`, `guis.yml`, `inventories.yml`, `divisions.yml`, `backend.yml`, `sidebar.yml`, the Golden Head and the nametags. It does not reload `groups.yml`, `playerkit.yml`, `cosmetic-presets.yml`, ladders or the MySQL connection. Restart the server after changing those.
 
-These keys are read only at startup, so restart after changing them: `ARENA.FAST-COPY.ENABLED`, `ARENA.FAST-COPY.USE-FAWE`, `ARENA.FAST-COPY.MULTIPLIER`, `MATCH-SETTINGS.ROLLBACK.MULTIPLIER`, `PLAYER.JOIN-TELEPORT-LOBBY`, `PLAYER.NAMETAG-MANAGEMENT.ENABLED`, `MATCH-SETTINGS.DISPLAY-ARROW-HIT-HEALTH`, `MATCH-SETTINGS.PARTY.SPLIT-TEAM-DAMAGE` and `MATCH-SETTINGS.PARTY.PARTY-VS-PARTY-TEAM-DAMAGE`. All `KNOCKBACK.*` values, the `MYSQL-DATABASE`, `AUTO-SAVE` and `PLAYER.DELETE-INACTIVE-USER` settings also need a restart.
+These keys are read only at startup, so restart after changing them: `ARENA.FAST-COPY.ENABLED`, `ARENA.FAST-COPY.USE-FAWE`, `ARENA.FAST-COPY.MULTIPLIER`, `MATCH-SETTINGS.ROLLBACK.MULTIPLIER`, `PLAYER.JOIN-TELEPORT-LOBBY`, `PLAYER.NAMETAG-MANAGEMENT.ENABLED`, `MATCH-SETTINGS.PARTY.SPLIT-TEAM-DAMAGE` and `MATCH-SETTINGS.PARTY.PARTY-VS-PARTY-TEAM-DAMAGE`. All `KNOCKBACK.*` values, the `MYSQL-DATABASE`, `AUTO-SAVE` and `PLAYER.DELETE-INACTIVE-USER` settings also need a restart.
 
 ## MySQL
 

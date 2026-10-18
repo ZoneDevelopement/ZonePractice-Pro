@@ -18,7 +18,6 @@ public final class PermanentConfig {
     public static final boolean NAMETAG_MANAGEMENT_ENABLED =
             ConfigManager.getBoolean("PLAYER.NAMETAG-MANAGEMENT.ENABLED");
 
-    public static final boolean DISPLAY_ARROW_HIT = ConfigManager.getBoolean("MATCH-SETTINGS.DISPLAY-ARROW-HIT-HEALTH");
     public static final boolean PARTY_SPLIT_TEAM_DAMAGE =
             ConfigManager.getBoolean("MATCH-SETTINGS.PARTY.SPLIT-TEAM-DAMAGE");
     public static final boolean PARTY_VS_PARTY_TEAM_DAMAGE =
