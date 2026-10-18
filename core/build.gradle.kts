@@ -30,6 +30,7 @@ dependencies {
     testImplementation(libs.paper.api)
     testImplementation(libs.packetevents.spigot)
     testImplementation(libs.placeholderapi)
+    testImplementation(libs.testcontainers.mariadb)
     testRuntimeOnly(libs.commons.lang2)
 }
 
@@ -55,9 +56,19 @@ val pluginTest = tasks.register<Test>("pluginTest") {
     group = "verification"
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
-    useJUnitPlatform { includeTags("plugin") }
+    useJUnitPlatform { includeTags("plugin"); excludeTags("mysql") }
     forkEvery = 1
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+    systemProperty("zpp.test", "true")
+}
+
+tasks.register<Test>("mysqlTest") {
+    description = "Runs the MySQL tests against a MariaDB container (needs Docker)."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("mysql") }
+    forkEvery = 1
     systemProperty("zpp.test", "true")
 }
 

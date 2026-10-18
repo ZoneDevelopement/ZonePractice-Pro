@@ -67,6 +67,7 @@ Rules:
 ./gradlew spotlessApply -PspotlessAll   # format every Java file (ignores the origin/dev ratchet)
 ./gradlew :core:test                    # fast JVM tests (resources, keys, migrations, Elo, helpers)
 ./gradlew :core:pluginTest              # tests that boot the plugin in MockBukkit (one JVM per class)
+./gradlew :core:mysqlTest                # MySQL tests against a MariaDB container (needs Docker; not part of build)
 ./gradlew :core:test -PupdateSnapshots  # accept yml key changes after a VERSION bump
 ```
 
