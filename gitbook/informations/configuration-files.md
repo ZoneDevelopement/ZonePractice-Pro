@@ -347,6 +347,12 @@ Admins with `zpp.practice.preset` can add presets in-game with `/practice preset
 
 With `PARTY.LEAVE-CONFIRMATION: true` (default), the party leave item opens an Approve/Cancel menu before the player leaves, so a misclick doesn't drop them from the party. Set it to `false` to leave instantly. `/party leave` always leaves instantly. The menu uses `GUIS.VALIDATION-GUI` in `guis.yml`.
 
+## Arena reset
+
+While a build arena resets (matches between rounds and FFA arenas every `FFA.ROLLBACK.SECONDS`), players and spectators see a "Resetting" title with the progress. Turn it off with `MATCH-SETTINGS.ROLLBACK.PROGRESS-TITLE: false`. The text is `ARENA-RESET` in language.yml. In matches, spectators are moved to the arena's spectator location and frozen until the reset is done.
+
+With `FFA.ROLLBACK.FREEZE-DURING-RESET: true` (default `false`), an FFA reset teleports players to the spawn points and spectators to the spectator location. Everyone is frozen until the reset is done, players are hidden from each other, and they can't take damage, build or throw projectiles. `FFA.ROLLBACK.TELEPORT-TO-SPAWN` still teleports players to spawn once it is done.
+
 ## FFA kit switching
 
 Players switch kits in an FFA arena with `/ffa kit`. `FFA.KIT-SWITCH-COOLDOWN` (seconds, default `0` = off) makes them wait that long after a switch before switching again. While combat-tagged, `/ffa kit` is blocked as well when `FFA.COMBAT-LOG.BLOCK-KIT` is `true`.

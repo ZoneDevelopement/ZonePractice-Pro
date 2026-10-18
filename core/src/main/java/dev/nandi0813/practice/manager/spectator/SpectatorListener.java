@@ -214,6 +214,13 @@ public class SpectatorListener implements Listener {
             Spectatable spectatable =
                     SpectatorManager.getInstance().getSpectators().get(player);
             if (spectatable != null) {
+                if (spectatable.isResetting()
+                        && (e.getTo().getX() != e.getFrom().getX()
+                                || e.getTo().getZ() != e.getFrom().getZ())) {
+                    e.setCancelled(true);
+                    return;
+                }
+
                 Cuboid cuboid = spectatable.getCuboid();
 
                 if (!cuboid.contains(e.getTo())) player.teleport(spectatable.getSpectatorLocation());

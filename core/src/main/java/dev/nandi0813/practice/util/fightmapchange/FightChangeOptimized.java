@@ -405,6 +405,19 @@ public class FightChangeOptimized {
         rollbackTask.start();
     }
 
+    /** True when there are recorded block changes to roll back. */
+    public boolean hasBlockChanges() {
+        return !blocks.isEmpty();
+    }
+
+    /** Restore progress of the running rollback in percent, 100 when none is running. */
+    public int getRollbackProgress() {
+        if (!rollingBack || rollbackTask == null) return 100;
+        int done = rollbackTask.processedBlocks;
+        int total = done + blocks.size();
+        return total == 0 ? 100 : (int) Math.min(100, done * 100L / total);
+    }
+
     /**
      * Removes all entities efficiently.
      * Strategy: Remove tracked entities first, then cleanup any remaining cuboid entities.

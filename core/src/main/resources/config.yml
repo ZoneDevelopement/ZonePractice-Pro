@@ -1,4 +1,4 @@
-VERSION: 94
+VERSION: 95
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -312,6 +312,7 @@ MATCH-SETTINGS:
   AFTER-COUNTDOWN: 3 # After the match is over this countdown start, and when it's over, the players teleport back to the lobby.
   ROLLBACK:
     MULTIPLIER: 1 # Multiplies rollback speed/work per tick for match/event/ffa rollback. Increase carefully.
+    PROGRESS-TITLE: true # Shows a "Resetting" title with the progress to players and spectators while a build arena resets (matches between rounds and FFA).
   GOLDEN-HEAD: # Golden head settings.
     TEXTURE: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGUzNGM1MGZkY2E4ZTM2YzFlMDUwYjk2M2YyZTZlMWY3MGU0NjVlNTVjNDQzZjY4OTQ3NDQzNDA5Y2M2YTMzOCJ9fX0=" # Optional: direct skin URL or Base64 texture value. If set, item renders as a custom player head.
     COOLDOWN: 10 # Cooldown in seconds between Golden Head uses.
@@ -416,6 +417,7 @@ FFA:
   ROLLBACK:
     SECONDS: 300 # After the seconds, the arena will be reseted back to its original state (only on build arenas).
     TELEPORT-TO-SPAWN: false # If true, players are teleported back to the arena's spawn points once the reset has finished.
+    FREEZE-DURING-RESET: false # If true, when the reset starts players are teleported to the spawn points and spectators to the spectator location. Everyone is frozen and players are hidden from each other, can't take damage, build or throw projectiles until the reset is done.
   HEALTH-RESET-ON-KILL: false # Default for newly created FFA arenas. If enabled, killers are fully healed on kill.
   HEALTH-BELOW-NAME: false # Default for newly created FFA arenas. If enabled, players see heart indicators below names.
   DISPLAY-ARROW-HIT-HEALTH: true # If true, the player will see the health of the player they hit.

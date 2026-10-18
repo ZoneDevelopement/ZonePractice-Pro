@@ -25,6 +25,7 @@ import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.DeathCause;
+import dev.nandi0813.practice.manager.fight.util.RollbackTitle;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.guis.MatchStatsGui;
@@ -601,6 +602,11 @@ public abstract class Match extends BukkitRunnable
     }
 
     @Override
+    public boolean isResetting() {
+        return rollingBack && isBuild();
+    }
+
+    @Override
     public void addBlockChange(ChangedBlock changedBlock) {
         fightChange.addBlockChange(changedBlock);
     }
@@ -648,6 +654,11 @@ public abstract class Match extends BukkitRunnable
         if (this.isBuild()) {
             // Inform everyone that they must wait for the arena to regenerate.
             sendMessage(LanguageManager.getString("MATCH.ARENA-ROLLING-BACK"), true);
+
+            for (Player spectator : new ArrayList<>(this.spectators)) {
+                spectator.teleport(arena.getSpectatorLocation());
+            }
+            RollbackTitle.start(fightChange, this::getPeople);
         }
 
         Runnable onRollbackComplete = () -> {

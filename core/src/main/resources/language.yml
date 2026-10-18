@@ -1,4 +1,4 @@
-VERSION: 64
+VERSION: 65
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1519,6 +1519,10 @@ QUEUES:
   ELO-RANGE: "<red>Elo range: <yellow>%from% <red>-> <yellow>%to%"
   NO-AVAILABLE-ARENA: "<red>Can't find available arena!"
   NO-MATCH-IN-TIME: "<red>We couldn't find a match in %maxTime% minutes."
+ARENA-RESET: # Title shown while a build arena resets. %progress% is 0-100.
+  TITLE: "<gold><bold>Resetting"
+  SUBTITLE: "<gray>%progress%%"
+
 MATCH:
   RANDOMIZER-KIT: "<gray>Your random kit: <gold>%kit%"
   START-TITLES:

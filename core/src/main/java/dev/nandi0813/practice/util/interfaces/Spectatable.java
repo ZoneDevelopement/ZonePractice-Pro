@@ -36,6 +36,11 @@ public interface Spectatable {
 
     FightChangeOptimized getFightChange();
 
+    /** True while the arena is resetting and spectators must stay where they are. */
+    default boolean isResetting() {
+        return false;
+    }
+
     /**
      * Returns true if this fight context has build mechanics enabled.
      * Block tracking and rollback only apply when this returns true.
