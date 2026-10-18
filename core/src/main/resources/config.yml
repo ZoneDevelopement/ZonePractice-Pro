@@ -1,4 +1,4 @@
-VERSION: 91
+VERSION: 92
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -362,34 +362,15 @@ MATCH-SETTINGS:
         HORIZONTAL: 1.6
         VERTICAL: 1.4
   TNT-SUMO:
-    EXPLOSION:
-      # --- Radius Settings ---
-      HORIZONTAL-RADIUS: 4.0
-      VERTICAL-RADIUS: 2.5
-
-      # --- Multipliers (Base) ---
-      HORIZONTAL-MULTIPLIER: 1.6
-      VERTICAL-MULTIPLIER: 0.75
-      SWEET-SPOT-Y-BOOST: 0.85
-
-      # --- Grounded Physics ---
-      # Controls how players behave when they are touching the block/ground
-      GROUNDED-HORIZONTAL-MULTIPLIER: 0.08
-      GROUNDED-VERTICAL-MULTIPLIER: 0.08
-      GROUNDED-CHAIN-LIFT: 0.12
-
-      # --- Distance & Falloff ---
-      # Defines how knockback scales as you move away from the TNT center
-      NEAR-FULL-FORCE-DISTANCE: 1.5
-      SHARP-FALLOFF-START-DISTANCE: 3.5
-      MID-FORCE-AT-FALLOFF-START: 0.35
-
-      # --- Airborne & Juggling Logic ---
-      # Logic for stacking hits while a player is already in the air
-      AIRBORNE-JUGGLE-MULTIPLIER: 1.08
-      AIRBORNE-STACK-WINDOW-MILLIS: 55
-      AIRBORNE-OVERFLOW-PER-EXTRA-HIT: 0.08
-      AIRBORNE-OVERFLOW-MAX: 0.24
+    FUSE-TICKS: 0 # 0 = TNT explodes the moment it is placed. Vanilla TNT uses 80 (4 seconds).
+    DEBUG: false # Logs every TNT explosion's knockback per player to the console. For tuning only.
+    EXPLOSION: # Vanilla-based defaults, not measured against any server. Tune after a playtest.
+      RADIUS: 8.0 # Knockback reaches this far from the TNT. Vanilla TNT: 8.
+      KNOCKBACK-MULTIPLIER: 1.0 # 1.0 = vanilla explosion strength.
+      SELF-MULTIPLIER: 1.0 # Extra multiplier for your own TNT.
+      ENEMY-MULTIPLIER: 1.0 # Extra multiplier for opponents' TNT.
+      TEAMMATE-MULTIPLIER: 1.0 # Extra multiplier for teammates' TNT.
+      USE-EXPOSURE: true # Blocks between the TNT and a player reduce knockback, like vanilla.
   BEDWARS:
     TNT-JUMP: # Multipliers like FIREBALL-FIGHT. Test small changes.
       HORIZONTAL: 1.2

@@ -3,13 +3,14 @@ package dev.nandi0813.practice.manager.ladder.type;
 import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.DeathCause;
@@ -21,13 +22,18 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
 import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -41,6 +47,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,49 +66,26 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
     private static final String TNT_SUMO_BLOCK_MATERIAL = "ZONEPRACTICE_PRO_TNT_SUMO_BLOCK_MATERIAL";
     private static final String TNT_SUMO_BLOCK_ITEM = "ZONEPRACTICE_PRO_TNT_SUMO_BLOCK_ITEM";
 
-    private static final String TNT_SUMO_CONFIG_PATH = "MATCH-SETTINGS.TNT-SUMO.EXPLOSION.";
-    private static final double TNT_SUMO_EXPLOSION_HORIZONTAL_RADIUS =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "HORIZONTAL-RADIUS", 4.0);
-    private static final double TNT_SUMO_EXPLOSION_VERTICAL_RADIUS =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "VERTICAL-RADIUS", 2.5);
-    private static final double TNT_SUMO_HORIZONTAL_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "HORIZONTAL-MULTIPLIER", 1.6);
-    private static final double TNT_SUMO_VERTICAL_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "VERTICAL-MULTIPLIER", 0.75);
-    private static final double TNT_SUMO_SWEET_SPOT_Y_BOOST =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "SWEET-SPOT-Y-BOOST", 0.85);
-    private static final double TNT_SUMO_GROUNDED_HORIZONTAL_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "GROUNDED-HORIZONTAL-MULTIPLIER", 0.08);
-    private static final double TNT_SUMO_GROUNDED_VERTICAL_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "GROUNDED-VERTICAL-MULTIPLIER", 0.08);
-    private static final double TNT_SUMO_GROUNDED_CHAIN_LIFT =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "GROUNDED-CHAIN-LIFT", 0.12);
-    private static final double TNT_SUMO_NEAR_FULL_FORCE_DISTANCE =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "NEAR-FULL-FORCE-DISTANCE", 1.5);
-    private static final double TNT_SUMO_SHARP_FALLOFF_START_DISTANCE =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "SHARP-FALLOFF-START-DISTANCE", 3.5);
-    private static final double TNT_SUMO_MID_FORCE_AT_FALLOFF_START =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "MID-FORCE-AT-FALLOFF-START", 0.35);
-    private static final double TNT_SUMO_AIRBORNE_JUGGLE_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "AIRBORNE-JUGGLE-MULTIPLIER", 1.08);
-    private static final long TNT_SUMO_AIRBORNE_STACK_WINDOW_MILLIS =
-            (long) getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "AIRBORNE-STACK-WINDOW-MILLIS", 55.0);
-    private static final double TNT_SUMO_AIRBORNE_OVERFLOW_PER_EXTRA_HIT =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "AIRBORNE-OVERFLOW-PER-EXTRA-HIT", 0.08);
-    private static final double TNT_SUMO_AIRBORNE_OVERFLOW_MAX =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "AIRBORNE-OVERFLOW-MAX", 0.24);
-
-    private static final double TNT_SUMO_SWEET_SPOT_MAX_Y_DIFF = 1.25;
-    private static final long TNT_SUMO_CHAIN_WINDOW_MILLIS = 850L;
-    private static final int TNT_SUMO_CHAIN_LIFT_START_HIT = 2;
-    private static final double TNT_SUMO_EFFECTIVE_GROUNDED_Y_VELOCITY_THRESHOLD = 0.15;
-
-    // Increased ceilings to allow the SWEET SPOT boost to actually launch the player
-    private static final double TNT_SUMO_MAX_HORIZONTAL_VELOCITY = 1.85;
-    private static final double TNT_SUMO_MAX_UPWARD_VELOCITY = 2.2;
-
-    private static final Map<UUID, ChainState> TNT_SUMO_CHAIN_STATES = new HashMap<>();
-    private static final Map<UUID, AirborneStackState> TNT_SUMO_AIRBORNE_STACK_STATES = new HashMap<>();
+    private static final String TNT_SUMO_CONFIG_PATH = "MATCH-SETTINGS.TNT-SUMO.";
+    // Vanilla-based defaults; not measured against any reference server.
+    private static final int TNT_SUMO_FUSE_TICKS = (int) getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "FUSE-TICKS", 0);
+    private static final boolean TNT_SUMO_DEBUG =
+            ConfigManager.getConfig().getBoolean(TNT_SUMO_CONFIG_PATH + "DEBUG", false);
+    private static final double TNT_SUMO_EXPLOSION_RADIUS =
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.RADIUS", 8.0);
+    private static final double TNT_SUMO_KNOCKBACK_MULTIPLIER =
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.KNOCKBACK-MULTIPLIER", 1.0);
+    private static final double TNT_SUMO_SELF_MULTIPLIER =
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.SELF-MULTIPLIER", 1.0);
+    private static final double TNT_SUMO_ENEMY_MULTIPLIER =
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.ENEMY-MULTIPLIER", 1.0);
+    private static final double TNT_SUMO_TEAMMATE_MULTIPLIER =
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.TEAMMATE-MULTIPLIER", 1.0);
+    private static final boolean TNT_SUMO_USE_EXPOSURE =
+            ConfigManager.getConfig().getBoolean(TNT_SUMO_CONFIG_PATH + "EXPLOSION.USE-EXPOSURE", true);
+    // Vanilla explodes TNT 1/16 block above its position.
+    private static final double TNT_EXPLOSION_Y_OFFSET = 0.0625;
+    private static final String TNT_SUMO_TNT_ROUND = "ZONEPRACTICE_PRO_TNT_SUMO_TNT_ROUND";
 
     @Getter
     @Setter
@@ -183,13 +167,14 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         block.setType(Material.AIR, false);
 
         TNTPrimed tntPrimed = block.getWorld().spawn(tntLocation.clone().add(0.5, 0.0, 0.5), TNTPrimed.class);
-        tntPrimed.setFuseTicks(0);
+        tntPrimed.setFuseTicks(Math.max(0, TNT_SUMO_FUSE_TICKS));
         tntPrimed.setIsIncendiary(false);
         tntPrimed.setSource(player);
 
         BlockUtil.setMetadata(tntPrimed, FIGHT_ENTITY, match);
         BlockUtil.setMetadata(tntPrimed, TNT_SUMO_TNT, match);
         BlockUtil.setMetadata(tntPrimed, TNT_SUMO_TNT_OWNER, player.getUniqueId());
+        BlockUtil.setMetadata(tntPrimed, TNT_SUMO_TNT_ROUND, match.getCurrentRound());
     }
 
     private static void onBlockBreak(@NotNull BlockBreakEvent e, @NotNull Match match) {
@@ -241,7 +226,10 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         }
 
         Match metadataMatch = BlockUtil.getMetadata(entity, TNT_SUMO_TNT, Match.class);
-        if (metadataMatch != match || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
+        Round metadataRound = BlockUtil.getMetadata(entity, TNT_SUMO_TNT_ROUND, Round.class);
+        if (metadataMatch != match
+                || metadataRound != match.getCurrentRound()
+                || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
             e.blockList().clear();
             return;
         }
@@ -252,11 +240,16 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         returnDestroyedBlocksToOwners(destroyedBlocks, match);
 
         if (!(entity instanceof TNTPrimed tnt)) return;
+
+        Location center = tnt.getLocation().add(0.0, TNT_EXPLOSION_Y_OFFSET, 0.0);
+        UUID ownerId = BlockUtil.getMetadata(tnt, TNT_SUMO_TNT_OWNER, UUID.class);
+        Player owner = ownerId != null ? Bukkit.getPlayer(ownerId) : null;
+
         for (Player player : match.getPlayers()) {
-            if (!player.getWorld().equals(tnt.getWorld())) continue;
+            if (!player.getWorld().equals(center.getWorld())) continue;
             if (match.getCurrentStat(player) == null
                     || match.getCurrentStat(player).isSet()) continue;
-            applyTntSumoKnockback(player, tnt);
+            applyExplosionKnockback(player, tnt, center, owner);
         }
     }
 
@@ -423,237 +416,100 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         TempBuild.onBucketEmpty(e, match, ((TntSumo) match.getLadder()).getTempBuildReturnDelaySeconds());
     }
 
-    private static void applyTntSumoKnockback(Player player, TNTPrimed tnt) {
-        final Location tntCenter = tnt.getLocation().clone();
+    private static void applyExplosionKnockback(
+            @NotNull Player player, @NotNull TNTPrimed tnt, @NotNull Location center, Player owner) {
+        if (TNT_SUMO_EXPLOSION_RADIUS <= 0.0) return;
 
-        Bukkit.getScheduler()
-                .runTaskLater(
-                        ZonePractice.getInstance(),
-                        () -> {
-                            Location currentPlayerLocation = player.getLocation();
-                            Vector currentVelocity = player.getVelocity().clone();
-                            double horizontalRadius = Math.max(0.0, TNT_SUMO_EXPLOSION_HORIZONTAL_RADIUS);
-                            double verticalRadius = Math.max(0.0, TNT_SUMO_EXPLOSION_VERTICAL_RADIUS);
+        double distance = player.getLocation().distance(center);
+        double distanceFactor = 1.0 - distance / TNT_SUMO_EXPLOSION_RADIUS;
+        if (distanceFactor <= 0.0) return;
 
-                            if (horizontalRadius <= 0.0 || verticalRadius <= 0.0) {
-                                return;
-                            }
+        Vector direction = player.getEyeLocation().toVector().subtract(center.toVector());
+        if (direction.lengthSquared() < 1.0E-8) return;
+        direction.normalize();
 
-                            double yDifference = currentPlayerLocation.getY() - tntCenter.getY();
-                            if (Math.abs(yDifference) > verticalRadius) {
-                                return;
-                            }
+        double exposure = TNT_SUMO_USE_EXPOSURE ? getExposure(player, center) : 1.0;
+        if (exposure <= 0.0) return;
 
-                            double dx = currentPlayerLocation.getX() - tntCenter.getX();
-                            double dz = currentPlayerLocation.getZ() - tntCenter.getZ();
-                            double horizontalDistanceSquared = (dx * dx) + (dz * dz);
-                            double horizontalRadiusSquared = horizontalRadius * horizontalRadius;
+        AttributeInstance resistanceAttribute = player.getAttribute(Attribute.EXPLOSION_KNOCKBACK_RESISTANCE);
+        double resistance = resistanceAttribute != null ? Math.clamp(resistanceAttribute.getValue(), 0.0, 1.0) : 0.0;
 
-                            if (horizontalDistanceSquared > horizontalRadiusSquared) {
-                                return;
-                            }
+        double magnitude = distanceFactor
+                * exposure
+                * TNT_SUMO_KNOCKBACK_MULTIPLIER
+                * getOwnerMultiplier(player, owner)
+                * (1.0 - resistance);
 
-                            Vector explosionToPlayer =
-                                    currentPlayerLocation.toVector().subtract(tntCenter.toVector());
-                            if (explosionToPlayer.lengthSquared() <= 0.000001) {
-                                return;
-                            }
+        Vector before = player.getVelocity();
+        Vector after = before.clone().add(direction.multiply(magnitude));
+        if (!Double.isFinite(after.getX()) || !Double.isFinite(after.getY()) || !Double.isFinite(after.getZ())) return;
+        player.setVelocity(after);
 
-                            double horizontalDistance = Math.sqrt(horizontalDistanceSquared);
-                            double forceFactor = calculateForceFactor(
-                                    horizontalDistance, horizontalRadius, yDifference, verticalRadius);
-                            if (forceFactor <= 0.0) {
-                                return;
-                            }
-
-                            Vector direction = explosionToPlayer.clone().normalize();
-                            UUID playerId = player.getUniqueId();
-                            boolean isEffectivelyGrounded =
-                                    isEffectivelyGrounded(player, currentPlayerLocation, currentVelocity);
-                            boolean isOwner = isTntOwner(player, tnt);
-
-                            if (isEffectivelyGrounded) {
-                                int chainHits = updateChainHits(playerId);
-                                double groundedHorizontalX =
-                                        direction.getX() * TNT_SUMO_GROUNDED_HORIZONTAL_MULTIPLIER * forceFactor;
-                                double groundedHorizontalZ =
-                                        direction.getZ() * TNT_SUMO_GROUNDED_HORIZONTAL_MULTIPLIER * forceFactor;
-                                double groundedVerticalY = 0.0;
-
-                                if (isOwner) {
-                                    Vector lookDir = player.getLocation().getDirection();
-                                    lookDir.setY(0);
-                                    if (lookDir.lengthSquared() > 0) {
-                                        lookDir.normalize().multiply(0.12);
-                                        groundedHorizontalX = lookDir.getX();
-                                        groundedHorizontalZ = lookDir.getZ();
-                                    } else {
-                                        groundedHorizontalX = 0.0;
-                                        groundedHorizontalZ = 0.0;
-                                    }
-                                    groundedVerticalY = 0.05;
-                                } else {
-                                    double baseGroundedVerticalY =
-                                            Math.max(0.0, TNT_SUMO_GROUNDED_VERTICAL_MULTIPLIER * forceFactor);
-                                    double chainLiftBonus = calculateGroundedChainLiftBonus(chainHits, forceFactor);
-                                    groundedVerticalY = Math.max(0.0, baseGroundedVerticalY + chainLiftBonus);
-                                }
-
-                                Vector groundedVelocity =
-                                        new Vector(groundedHorizontalX, groundedVerticalY, groundedHorizontalZ);
-                                Vector newVelocity = currentVelocity.add(groundedVelocity);
-
-                                if (newVelocity.getY() < groundedVerticalY) {
-                                    newVelocity.setY(groundedVerticalY);
-                                }
-
-                                player.setVelocity(limitVelocity(newVelocity, 1.0));
-                                return;
-                            }
-
-                            clearChainHits(playerId);
-
-                            double horizontalX = direction.getX() * TNT_SUMO_HORIZONTAL_MULTIPLIER * forceFactor;
-                            double horizontalZ = direction.getZ() * TNT_SUMO_HORIZONTAL_MULTIPLIER * forceFactor;
-                            double verticalY = direction.getY() * TNT_SUMO_VERTICAL_MULTIPLIER * forceFactor;
-
-                            if (yDifference > 0.0 && yDifference <= TNT_SUMO_SWEET_SPOT_MAX_Y_DIFF) {
-                                verticalY = Math.max(0.0, verticalY) + (TNT_SUMO_SWEET_SPOT_Y_BOOST * forceFactor);
-                            } else if (yDifference <= 0.0) {
-                                verticalY = Math.max(0.05, verticalY * 0.2);
-                            }
-
-                            boolean isFalling = currentVelocity.getY() < 0.0;
-                            boolean isTntBelowPlayer = yDifference > 0.0;
-                            if (isFalling && isTntBelowPlayer) {
-                                currentVelocity.setY(0.0);
-                            }
-
-                            if (currentVelocity.getY() > 0.0 && isTntBelowPlayer) {
-                                currentVelocity.setY(currentVelocity.getY() * TNT_SUMO_AIRBORNE_JUGGLE_MULTIPLIER);
-                            }
-
-                            Vector explosionVelocity = new Vector(horizontalX, verticalY, horizontalZ);
-                            Vector newVelocity = currentVelocity.add(explosionVelocity);
-                            int airborneStackHits = updateAirborneStackHits(playerId);
-                            double overflowMultiplier = calculateAirborneOverflowMultiplier(airborneStackHits);
-                            player.setVelocity(limitVelocity(newVelocity, overflowMultiplier));
-                        },
-                        1L);
+        if (TNT_SUMO_DEBUG) {
+            Common.sendConsoleMMMessage("<gray>[TNT Sumo] tnt=" + tnt.getEntityId()
+                    + " owner=" + (owner != null ? owner.getName() : "none")
+                    + " player=" + player.getName()
+                    + " center=" + formatVector(center.toVector())
+                    + " pos=" + formatVector(player.getLocation().toVector())
+                    + " distance=" + String.format("%.2f", distance)
+                    + " exposure=" + String.format("%.2f", exposure)
+                    + " magnitude=" + String.format("%.3f", magnitude)
+                    + " direction=" + formatVector(direction)
+                    + " before=" + formatVector(before)
+                    + " after=" + formatVector(after));
+        }
     }
 
-    private static double calculateForceFactor(
-            double horizontalDistance, double horizontalRadius, double yDifference, double verticalRadius) {
-        double nearFullDistance = Math.clamp(horizontalRadius, 0.0, TNT_SUMO_NEAR_FULL_FORCE_DISTANCE);
-        double sharpFalloffStart =
-                Math.clamp(horizontalRadius, nearFullDistance, TNT_SUMO_SHARP_FALLOFF_START_DISTANCE);
-
-        double horizontalFactor;
-        if (horizontalDistance <= nearFullDistance) {
-            horizontalFactor = 1.0;
-        } else if (horizontalDistance <= sharpFalloffStart) {
-            double midRange = Math.max(0.0001, sharpFalloffStart - nearFullDistance);
-            double t = (horizontalDistance - nearFullDistance) / midRange;
-            double targetAtFalloffStart = Math.clamp(TNT_SUMO_MID_FORCE_AT_FALLOFF_START, 0.0, 1.0);
-            horizontalFactor = 1.0 - ((1.0 - targetAtFalloffStart) * t);
-        } else {
-            double sharpRange = Math.max(0.0001, horizontalRadius - sharpFalloffStart);
-            double t = Math.clamp((horizontalDistance - sharpFalloffStart) / sharpRange, 0.0, 1.0);
-            double targetAtFalloffStart = Math.clamp(TNT_SUMO_MID_FORCE_AT_FALLOFF_START, 0.0, 1.0);
-            double sharpDrop = 1.0 - (t * t * t);
-            horizontalFactor = targetAtFalloffStart * Math.max(0.0, sharpDrop);
-        }
-
-        double verticalFactor = Math.max(0.0, 1.0 - (Math.abs(yDifference) / verticalRadius));
-        return Math.max(0.0, horizontalFactor * verticalFactor);
+    private static double getOwnerMultiplier(@NotNull Player player, Player owner) {
+        if (owner == null) return TNT_SUMO_ENEMY_MULTIPLIER;
+        if (owner.equals(player)) return TNT_SUMO_SELF_MULTIPLIER;
+        return TeamUtil.isInSameTeam(owner, player) ? TNT_SUMO_TEAMMATE_MULTIPLIER : TNT_SUMO_ENEMY_MULTIPLIER;
     }
 
-    private static boolean isEffectivelyGrounded(
-            @NotNull Player player, @NotNull Location playerLocation, @NotNull Vector currentVelocity) {
-        if (player.isOnGround()) {
-            return true;
+    // Share of sample points on the player's hitbox with a clear line to the explosion, sampled like vanilla.
+    private static double getExposure(@NotNull Player player, @NotNull Location center) {
+        BoundingBox box = player.getBoundingBox();
+        double stepX = 1.0 / (box.getWidthX() * 2.0 + 1.0);
+        double stepY = 1.0 / (box.getHeight() * 2.0 + 1.0);
+        double stepZ = 1.0 / (box.getWidthZ() * 2.0 + 1.0);
+        double offsetX = (1.0 - Math.floor(1.0 / stepX) * stepX) / 2.0;
+        double offsetZ = (1.0 - Math.floor(1.0 / stepZ) * stepZ) / 2.0;
+
+        World world = center.getWorld();
+        Vector target = center.toVector();
+        int seen = 0;
+        int total = 0;
+
+        for (double x = 0.0; x <= 1.0; x += stepX) {
+            for (double y = 0.0; y <= 1.0; y += stepY) {
+                for (double z = 0.0; z <= 1.0; z += stepZ) {
+                    Vector sample = new Vector(
+                            box.getMinX() + x * box.getWidthX() + offsetX,
+                            box.getMinY() + y * box.getHeight(),
+                            box.getMinZ() + z * box.getWidthZ() + offsetZ);
+                    Vector toCenter = target.clone().subtract(sample);
+                    double length = toCenter.length();
+                    total++;
+
+                    if (length < 1.0E-6
+                            || world.rayTraceBlocks(
+                                            sample.toLocation(world),
+                                            toCenter.normalize(),
+                                            length,
+                                            FluidCollisionMode.NEVER,
+                                            true)
+                                    == null) {
+                        seen++;
+                    }
+                }
+            }
         }
 
-        // Slight buffer allows chained logic to stack correctly without instantly losing grounded status
-        if (Math.abs(currentVelocity.getY()) > TNT_SUMO_EFFECTIVE_GROUNDED_Y_VELOCITY_THRESHOLD) {
-            return false;
-        }
-
-        Block blockBelow = playerLocation.clone().subtract(0.0, 0.2, 0.0).getBlock();
-        return blockBelow.getType().isSolid();
+        return total == 0 ? 0.0 : (double) seen / total;
     }
 
-    private static int updateChainHits(@NotNull UUID playerId) {
-        long now = System.currentTimeMillis();
-        ChainState state = TNT_SUMO_CHAIN_STATES.get(playerId);
-
-        if (state == null || now - state.lastHitMillis > TNT_SUMO_CHAIN_WINDOW_MILLIS) {
-            state = new ChainState(1, now);
-            TNT_SUMO_CHAIN_STATES.put(playerId, state);
-            return 1;
-        }
-
-        state.chainHits += 1;
-        state.lastHitMillis = now;
-        return state.chainHits;
-    }
-
-    private static double calculateGroundedChainLiftBonus(int chainHits, double forceFactor) {
-        if (chainHits < TNT_SUMO_CHAIN_LIFT_START_HIT) {
-            return 0.0;
-        }
-        int extraHits = chainHits - TNT_SUMO_CHAIN_LIFT_START_HIT + 1;
-        double rawBonus = extraHits * Math.max(0.0, TNT_SUMO_GROUNDED_CHAIN_LIFT) * forceFactor;
-        return Math.min(0.85, rawBonus);
-    }
-
-    private static void clearChainHits(@NotNull UUID playerId) {
-        TNT_SUMO_CHAIN_STATES.remove(playerId);
-    }
-
-    private static int updateAirborneStackHits(@NotNull UUID playerId) {
-        long now = System.currentTimeMillis();
-        AirborneStackState state = TNT_SUMO_AIRBORNE_STACK_STATES.get(playerId);
-
-        if (state == null || now - state.lastHitMillis > TNT_SUMO_AIRBORNE_STACK_WINDOW_MILLIS) {
-            state = new AirborneStackState(1, now);
-            TNT_SUMO_AIRBORNE_STACK_STATES.put(playerId, state);
-            return 1;
-        }
-
-        state.hits += 1;
-        state.lastHitMillis = now;
-        return state.hits;
-    }
-
-    private static double calculateAirborneOverflowMultiplier(int airborneStackHits) {
-        if (airborneStackHits <= 1) {
-            return 1.0;
-        }
-
-        double extra = (airborneStackHits - 1) * Math.max(0.0, TNT_SUMO_AIRBORNE_OVERFLOW_PER_EXTRA_HIT);
-        double cappedExtra = Math.clamp(TNT_SUMO_AIRBORNE_OVERFLOW_MAX, 0.0, extra);
-        return 1.0 + cappedExtra;
-    }
-
-    private static @NotNull Vector limitVelocity(@NotNull Vector velocity, double overflowMultiplier) {
-        double overflow = Math.max(1.0, overflowMultiplier);
-        double maxHorizontal = Math.max(0.0, TNT_SUMO_MAX_HORIZONTAL_VELOCITY) * overflow;
-        double x = velocity.getX();
-        double z = velocity.getZ();
-        double horizontalLength = Math.sqrt((x * x) + (z * z));
-
-        if (horizontalLength > maxHorizontal) {
-            double scale = maxHorizontal / horizontalLength;
-            x *= scale;
-            z *= scale;
-        }
-
-        double maxUpward = Math.max(0.0, TNT_SUMO_MAX_UPWARD_VELOCITY) * overflow;
-        double y = velocity.getY();
-        y = Math.min(y, maxUpward);
-
-        return new Vector(x, y, z);
+    private static String formatVector(@NotNull Vector vector) {
+        return String.format("(%.3f, %.3f, %.3f)", vector.getX(), vector.getY(), vector.getZ());
     }
 
     private static double getDoubleOrDefault(String path, double defaultValue) {
@@ -662,17 +518,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
             return ConfigManager.getDouble(path);
         }
         return defaultValue;
-    }
-
-    private static boolean isTntOwner(@NotNull Player player, @NotNull TNTPrimed tnt) {
-        UUID ownerId = BlockUtil.getMetadata(tnt, TNT_SUMO_TNT_OWNER, UUID.class);
-        if (ownerId != null) {
-            return ownerId.equals(player.getUniqueId());
-        }
-
-        Entity source = tnt.getSource();
-        return source instanceof Player sourcePlayer
-                && sourcePlayer.getUniqueId().equals(player.getUniqueId());
     }
 
     private static void rewardTntForMeleeHit(@NotNull Player attacker) {
@@ -719,28 +564,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
 
     public void cleanup(Player player) {
         UUID uuid = player.getUniqueId();
-        TNT_SUMO_CHAIN_STATES.remove(uuid);
-        TNT_SUMO_AIRBORNE_STACK_STATES.remove(uuid);
         TNT_SUMO_PLAYER_TNT_CACHE.remove(uuid);
-    }
-
-    private static final class ChainState {
-        private int chainHits;
-        private long lastHitMillis;
-
-        private ChainState(int chainHits, long lastHitMillis) {
-            this.chainHits = chainHits;
-            this.lastHitMillis = lastHitMillis;
-        }
-    }
-
-    private static final class AirborneStackState {
-        private int hits;
-        private long lastHitMillis;
-
-        private AirborneStackState(int hits, long lastHitMillis) {
-            this.hits = hits;
-            this.lastHitMillis = lastHitMillis;
-        }
     }
 }

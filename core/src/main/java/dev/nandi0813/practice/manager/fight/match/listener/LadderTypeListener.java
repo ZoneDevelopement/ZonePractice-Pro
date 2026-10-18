@@ -26,6 +26,7 @@ import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Bridges;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.TntSumo;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -37,6 +38,7 @@ import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.PermanentConfig;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -656,6 +658,16 @@ public class LadderTypeListener implements Listener {
         if (match.getLadder() instanceof LadderHandle ladderHandle) {
             ladderHandle.handleEvents(e, match);
         }
+    }
+
+    // TNT Sumo applies its own explosion knockback; drop vanilla's so it never stacks.
+    @EventHandler(ignoreCancelled = true)
+    public void onExplosionKnockback(EntityKnockbackEvent e) {
+        if (e.getCause() != EntityKnockbackEvent.Cause.EXPLOSION) return;
+        if (!(e.getEntity() instanceof Player player)) return;
+
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+        if (match != null && match.getLadder() instanceof TntSumo) e.setCancelled(true);
     }
 
     @EventHandler

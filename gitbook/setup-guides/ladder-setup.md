@@ -165,7 +165,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 Some options apply to every ladder of a type. They are set in config.yml:
 
 - `MATCH-SETTINGS.LADDER-SETTINGS.BRIDGE.REGENERATING-ARROW`: BRIDGES regenerating arrow.
-- `MATCH-SETTINGS.TNT-SUMO.EXPLOSION`: TNT Sumo explosion radius, multipliers and falloff.
+- `MATCH-SETTINGS.TNT-SUMO`: TNT fuse, a debug log, and explosion knockback (radius, strength, your own/enemy/teammate multipliers, and whether blocks shield players). Defaults follow vanilla TNT; they are not measured against other servers.
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
 - `MATCH-SETTINGS.BEDWARS.TNT-JUMP`: Bedwars TNT jump knockback, and damage from your own and other players' TNT.
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
