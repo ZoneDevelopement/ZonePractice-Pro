@@ -367,7 +367,7 @@ MATCH-SETTINGS:
     EXPLOSION: # Vanilla-based defaults, not measured against any server. Tune after a playtest.
       RADIUS: 8.0 # Knockback reaches this far from the TNT. Vanilla TNT: 8.
       KNOCKBACK-MULTIPLIER: 1.0 # 1.0 = vanilla explosion strength.
-      SELF-MULTIPLIER: 1.0 # Extra multiplier for your own TNT.
+      SELF-MULTIPLIER: 0.1 # Your own TNT barely pushes you. 1.0 = same as enemies.
       ENEMY-MULTIPLIER: 1.0 # Extra multiplier for opponents' TNT.
       TEAMMATE-MULTIPLIER: 1.0 # Extra multiplier for teammates' TNT.
       USE-EXPOSURE: true # Blocks between the TNT and a player reduce knockback, like vanilla.

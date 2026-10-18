@@ -76,7 +76,7 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
     private static final double TNT_SUMO_KNOCKBACK_MULTIPLIER =
             getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.KNOCKBACK-MULTIPLIER", 1.0);
     private static final double TNT_SUMO_SELF_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.SELF-MULTIPLIER", 1.0);
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.SELF-MULTIPLIER", 0.1);
     private static final double TNT_SUMO_ENEMY_MULTIPLIER =
             getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.ENEMY-MULTIPLIER", 1.0);
     private static final double TNT_SUMO_TEAMMATE_MULTIPLIER =
