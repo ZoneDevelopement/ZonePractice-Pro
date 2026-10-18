@@ -1,4 +1,4 @@
-VERSION: 65
+VERSION: 66
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1373,6 +1373,7 @@ EVENT:
   ONLY-ONE-EVENT: "<red>There can only be one event happening at a time."
   CANT-HOST-EVENT: "<red>You don't have permission to host <yellow>%event% <red>event."
   CANT-HOST-EVENT-TODAY: "<red>You can't host any more events today."
+  ENDERPEARL-COOLDOWN: "<red>You cannot use this for another <yellow>%seconds% <red>%secondName%."
   MAP-SCAN:
     NO-EVENT-MAP: "<red>You have to select the <yellow>%event% event <red>map."
     SCAN-STARTED: "<gold>%event% <yellow>event map scanning process has been started. Depends on the size of the map, but it could take a while..."
@@ -1380,7 +1381,6 @@ EVENT:
     SCAN-DONE: "<yellow>%event% <green>event map scan is done. Found: <gold>%spawnPositionSize% <yellow>player spawn positions."
     POSITION-MARKERS-DELETED: "<red>The position markers have been deleted!"
     ALREADY-SCANNING: "<red>The <yellow>%event% <red>event's map is already being scanned."
-    ENDERPEARL-COOLDOWN: "<red>You cannot use this for another <yellow>%seconds% <red>%secondName%."
 PARTY:
   NO-PERMISSION: "<red>You don't have permission."
   ALREADY-PARTY: "<red>You are already in a different party."
