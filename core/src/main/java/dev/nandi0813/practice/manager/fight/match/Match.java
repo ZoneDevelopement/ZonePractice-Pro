@@ -52,6 +52,7 @@ import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
@@ -486,6 +487,7 @@ public abstract class Match extends BukkitRunnable
         } else {
             InventoryManager.getInstance().setInventory(player, Inventory.InventoryType.SPECTATE_MATCH);
         }
+        if (player.getGameMode() == GameMode.SPECTATOR) Common.sendLang(player, "SPECTATE.MATCH.SPECTATOR-MODE-HINT");
 
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
@@ -787,8 +789,8 @@ public abstract class Match extends BukkitRunnable
         return arena.getSpectatorLocation();
     }
 
-    @Override
-    public Collection<Player> getBorderTargets() {
+    /** Players still fighting in the current round: not eliminated and not waiting to respawn. */
+    public List<Player> getLivingPlayers() {
         List<Player> targets = new ArrayList<>();
         Round round = getCurrentRound();
         if (round == null) return targets;
@@ -800,6 +802,11 @@ public abstract class Match extends BukkitRunnable
             targets.add(player);
         }
         return targets;
+    }
+
+    @Override
+    public Collection<Player> getBorderTargets() {
+        return getLivingPlayers();
     }
 
     @Override

@@ -207,6 +207,10 @@ Each default event winner command gives 3 extra ranked matches (`practice ranked
 
 With both off, the menu lists only matches.
 
+`SPECTATOR-SETTINGS.MATCH-GAMEMODE` (default `SURVIVAL`) sets the game mode of match spectators. With `SPECTATOR`, they use Minecraft's spectator mode and can fly through blocks. Their hotbar items can't be used directly there, so double-tapping sneak opens them as a menu. Spectator mode's own teleport menu only teleports inside the watched arena.
+
+The Fighters menu lists only fighters who are still alive. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+
 ## Sidebar configuration
 
 ### `SIDEBAR-NAME-FORMAT`

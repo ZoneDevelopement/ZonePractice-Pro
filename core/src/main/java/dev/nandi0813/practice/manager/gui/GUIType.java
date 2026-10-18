@@ -65,6 +65,7 @@ public enum GUIType {
 
     Spectator_Menu,
     Spectator_Targets,
+    Spectator_Items,
 
     // Custom ladders
     CustomLadder_EditorMenu,

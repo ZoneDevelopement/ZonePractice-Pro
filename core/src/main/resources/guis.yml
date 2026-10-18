@@ -1,4 +1,4 @@
-VERSION: 70
+VERSION: 71
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -1691,6 +1691,8 @@ GUIS:
           - "<gray>Health: <white>%health%"
           - ""
           - "<green>» Click to teleport «"
+  SPECTATOR-ITEMS:
+    TITLE: "<dark_gray>Spectator Menu"
   SETUP:
     HUB:
       TITLE: "<red>Server Manager"

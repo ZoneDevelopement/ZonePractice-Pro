@@ -1,4 +1,4 @@
-VERSION: 93
+VERSION: 94
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -442,6 +442,7 @@ SPECTATOR-SETTINGS:
   VANISH-COOLDOWN: 5 # Between vanish toggles this many seconds has to pass.
   RANDOM-MATCH-COOLDOWN: 10 # Between random match searches, this many seconds has to pass.
   SPECTATOR-SPEED: 2 # The spectators flying speed. Between 1 and 10
+  MATCH-GAMEMODE: SURVIVAL # Game mode of match spectators. SURVIVAL: flying in survival, hotbar items work. SPECTATOR: Minecraft's spectator mode, they fly through blocks and double-tap sneak to open their hotbar items as a menu.
 #
 # Party settings
 PARTY:

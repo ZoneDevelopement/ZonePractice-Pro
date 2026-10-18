@@ -1,4 +1,4 @@
-VERSION: 6
+VERSION: 7
 
 #
 # Spawn inventories
@@ -223,6 +223,9 @@ SPECTATOR:
         ITEM:
           NAME: "<red>Stop Spectating <gray>(Right-Click)"
           MATERIAL: RED_DYE
+    ELIMINATED-TARGETS: # Players eliminated from a party match that keeps going get the Fighters item (NORMAL.TARGETS.ITEM) to teleport to living fighters.
+      ENABLED: true
+      SLOT: 4
     EXTRA:
     # EXTRA ITEMS LIKE UPPER
   EVENT:

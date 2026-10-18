@@ -64,12 +64,15 @@ public class SpectatorManager {
     }
 
     /**
-     * Teleports a spectator to a single fighter of the match they are watching.
-     * Does nothing if the spectator stopped watching that match in the meantime.
+     * Teleports a spectator, or an eliminated player of the match, to a living fighter. Does nothing if they are no
+     * longer watching or eliminated in that match.
      */
     public void teleportToTarget(Player spectator, Match match, Player target) {
-        if (this.spectators.get(spectator) != match) return;
-        if (!match.getPlayers().contains(target)) return;
+        boolean watching = this.spectators.get(spectator) == match;
+        boolean eliminated = match.getPlayers().contains(spectator)
+                && !match.getLivingPlayers().contains(spectator);
+        if (!watching && !eliminated) return;
+        if (!match.getLivingPlayers().contains(target)) return;
 
         spectator.teleport(target);
     }

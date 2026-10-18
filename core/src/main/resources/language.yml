@@ -1,4 +1,4 @@
-VERSION: 63
+VERSION: 64
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1444,6 +1444,7 @@ SPECTATE:
     MATCH-ENDED: "<red>Match is already ended."
     CANT-SPECTATE: "<red>You can't spectate this match, because not every player has spectate enabled."
     SPECTATE-START: "<gold>%player% <yellow>started spectating the match."
+    SPECTATOR-MODE-HINT: "<gray>Double-tap <yellow>sneak <gray>to open the spectator menu."
 LEADERBOARD:
   REFRESH-COOLDOWN: "<red>You have to wait another <yellow>%seconds% <red>%secondName%."
 PROFILE:

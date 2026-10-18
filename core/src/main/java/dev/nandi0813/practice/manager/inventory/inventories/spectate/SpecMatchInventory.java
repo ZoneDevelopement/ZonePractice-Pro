@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.PlayerInventory;
 
@@ -59,6 +60,10 @@ public class SpecMatchInventory extends Inventory {
             }
 
             playerInventory.setItem(slot, invItem.getItem());
+        }
+
+        if (ConfigManager.getString("SPECTATOR-SETTINGS.MATCH-GAMEMODE").equalsIgnoreCase("SPECTATOR")) {
+            player.setGameMode(GameMode.SPECTATOR);
         }
     }
 }
