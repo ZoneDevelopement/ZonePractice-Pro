@@ -8,6 +8,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Getter;
@@ -50,14 +51,24 @@ public enum ArenaWorldUtil {
         if (folders == null) return;
 
         for (File folder : folders) {
-            if (!new File(folder, COPY_MARKER).isFile()) continue;
+            File marker = new File(folder, COPY_MARKER);
+            if (!marker.isFile()) continue;
 
             World world = Bukkit.getWorld(folder.getName());
             if (world == null) {
-                world = ArenaUtil.createEmptyWorld(folder.getName());
+                world = ArenaUtil.createEmptyWorld(folder.getName(), readEnvironment(marker));
                 ArenaUtil.setGamerules(world);
             }
             copyWorlds.add(world);
+        }
+    }
+
+    // The marker holds the copy world's dimension; empty or unreadable means NORMAL.
+    private static World.Environment readEnvironment(File marker) {
+        try {
+            return World.Environment.valueOf(Files.readString(marker.toPath()).trim());
+        } catch (IOException | IllegalArgumentException e) {
+            return World.Environment.NORMAL;
         }
     }
 
@@ -72,10 +83,12 @@ public enum ArenaWorldUtil {
         File folder = new File(Bukkit.getWorldContainer(), name);
         if (folder.exists() && !new File(folder, COPY_MARKER).isFile()) return null;
 
-        world = ArenaUtil.createEmptyWorld(name);
+        world = ArenaUtil.createEmptyWorld(name, sourceWorld.getEnvironment());
         ArenaUtil.setGamerules(world);
         try {
-            new File(world.getWorldFolder(), COPY_MARKER).createNewFile();
+            Files.writeString(
+                    new File(world.getWorldFolder(), COPY_MARKER).toPath(),
+                    sourceWorld.getEnvironment().name());
         } catch (IOException e) {
             Common.sendConsoleMMMessage("<red>Could not mark " + name + " as an arena copy world: " + e.getMessage());
         }

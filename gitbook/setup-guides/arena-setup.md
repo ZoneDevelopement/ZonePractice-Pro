@@ -52,7 +52,7 @@ If `ARENA.DEFAULT-ICON.ENABLED: true`, an icon is not required.
 
 Use your build tool (FAWE recommended) to build or paste the map in any world except the lobby world and arena copy worlds. The empty `arenas` world is made for this.
 
-Use a world dedicated to arenas. A world that holds an arena cannot hold the lobby, and it cannot be unloaded while the server runs.
+Use a world dedicated to arenas. A world that holds an arena cannot hold the lobby, and it cannot be unloaded while the server runs. For a Nether or End atmosphere, create a Nether or End world with your world manager (for example `/mv create arenas_nether nether -t flat`) and build there. Vanilla rules still apply: water evaporates in the Nether.
 
 ## Step 4: Use the setup wand
 
@@ -288,7 +288,7 @@ Then run test matches.
 
 ## Build arena copies
 
-Build arenas use async copy generation. Copies are saved in `<world>_copy`, a void world created next to the arena's world (copies of arenas in `arenas` go to `arenas_copy`). If a world with that name already exists and wasn't created by ZonePractice, copy generation is refused.
+Build arenas use async copy generation. Copies are saved in `<world>_copy`, a void world created next to the arena's world (copies of arenas in `arenas` go to `arenas_copy`). If a world with that name already exists and wasn't created by ZonePractice, copy generation is refused. The copy world uses the same dimension as the arena's world (Overworld, Nether or End), so the sky and fog match.
 
 Open the arena main GUI, then **Copies** (slot 14).
 

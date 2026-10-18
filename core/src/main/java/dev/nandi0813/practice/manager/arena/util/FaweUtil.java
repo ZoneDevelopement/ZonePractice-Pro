@@ -45,6 +45,7 @@ public enum FaweUtil {
                     BukkitAdapter.adapt(destination).toBlockPoint());
 
             forwardExtentCopy.setCopyingEntities(true);
+            forwardExtentCopy.setCopyingBiomes(true);
 
             Operations.complete(forwardExtentCopy);
             return true;
