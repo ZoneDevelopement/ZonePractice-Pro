@@ -9,8 +9,10 @@ import duel from './scenarios/duel.js';
 import ranked from './scenarios/ranked.js';
 import spectate from './scenarios/spectate.js';
 import party from './scenarios/party.js';
+import ffa from './scenarios/ffa.js';
+import sumo from './scenarios/sumo.js';
 
-const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party];
+const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party, ffa, sumo];
 const root = path.dirname(fileURLToPath(import.meta.url));
 const pluginJar = process.env.ZPP_JAR;
 const packetEventsVersion = process.env.ZPP_PACKETEVENTS;
@@ -25,11 +27,16 @@ const server = new Server(root);
 const results = [];
 
 try {
-  await server.prepare({ pluginJar, packetEventsVersion, ops: ['E2EOp', 'E2EDuA', 'E2EDuB', 'E2ERkA', 'E2ERkB', 'E2ESpC', 'E2EPaA'] });
+  await server.prepare({ pluginJar, packetEventsVersion, ops: ['E2EOp', 'E2EDuA', 'E2EDuB', 'E2ERkA', 'E2ERkB', 'E2ESpC', 'E2EPaA', 'E2EEvH', 'E2EEvB'] });
   console.log('Starting Paper 1.21.11...');
   await server.start();
   server.command('execute in minecraft:arenas run forceload add 0 0 30 30');
   server.command('execute in minecraft:arenas run fill 0 60 0 30 60 30 minecraft:smooth_stone');
+  server.command('execute in minecraft:arenas run forceload add 40 0 70 30');
+  server.command('execute in minecraft:arenas run fill 40 60 0 70 60 30 minecraft:smooth_stone');
+  server.command('execute in minecraft:arenas run forceload add 100 0 120 20');
+  server.command('execute in minecraft:arenas run fill 100 60 0 120 60 20 minecraft:water');
+  server.command('execute in minecraft:arenas run fill 106 60 6 114 60 14 minecraft:smooth_stone');
   await sleep(2000);
 
   for (const scenario of selected) {

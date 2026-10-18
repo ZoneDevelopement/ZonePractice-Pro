@@ -1,0 +1,50 @@
+name: E2EFfa
+type: FFA
+enabled: true
+build: false
+reKitAfterKill: true
+lobbyAfterDeath: false
+ladders:
+- Sword
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4671
+  id: minecraft:iron_sword
+  count: 1
+  schema_version: 1
+corner:
+  '1':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 40.0
+    y: 60.0
+    z: 0.0
+    pitch: 0.0
+    yaw: 0.0
+  '2':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 70.0
+    y: 75.0
+    z: 30.0
+    pitch: 0.0
+    yaw: 0.0
+ffa-positions:
+- ==: org.bukkit.Location
+  world: arenas
+  x: 52.5
+  y: 61.0
+  z: 15.5
+  pitch: 0.0
+  yaw: -90.0
+- ==: org.bukkit.Location
+  world: arenas
+  x: 58.5
+  y: 61.0
+  z: 15.5
+  pitch: 0.0
+  yaw: 90.0
+healthResetOnKill: true
+healthBelowName: false
+mapBlowable: false
+allowDropItems: false
