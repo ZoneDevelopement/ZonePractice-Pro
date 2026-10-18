@@ -13,6 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
+import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Player;
@@ -119,6 +120,12 @@ public class ShrinkingBorder {
     public boolean blocksMove(Location from, Location to) {
         if (!staticBorder || stopped || to == null || !world.equals(to.getWorld())) return false;
         return isInside(from) && !isInside(to);
+    }
+
+    /** True when the block lies outside the static border. */
+    public boolean isOutsideStatic(Block block) {
+        if (!staticBorder || stopped || !world.equals(block.getWorld())) return false;
+        return !isInside(block.getLocation().add(0.5, 0, 0.5));
     }
 
     private boolean isInside(Location location) {

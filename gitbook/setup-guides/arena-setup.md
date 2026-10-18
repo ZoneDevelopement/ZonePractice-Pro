@@ -220,7 +220,7 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 Arena main GUI → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
 
 - The border is square. Its size is the longer side of the arena region, centered on the region.
-- It shows from the start of the live round and never shrinks. Players cannot walk through it, and ender pearls cannot land outside the arena.
+- It shows from the start of the live round and never shrinks. Players cannot walk or ride a boat, horse or minecart through it, liquids do not flow out through it, and ender pearls cannot land outside the arena.
 - It works with every ladder type, also bed ladders.
 - If the ladder also has a [shrinking border](ladder-setup.md#shrinking-border), the static border shows first, then the shrinking border takes over when it starts.
 - Arena copies use the setting of the main arena.

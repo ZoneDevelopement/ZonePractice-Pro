@@ -39,6 +39,7 @@ import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.damage.DamageSource;
@@ -50,9 +51,11 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
+import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.inventory.EnchantingInventory;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 public class LadderTypeListener implements Listener {
 
@@ -412,7 +415,7 @@ public class LadderTypeListener implements Listener {
         }
 
         ShrinkingBorder border = match.getCurrentRound().getBorder();
-        if (border != null && border.blocksMove(e.getFrom(), e.getTo())) {
+        if (border != null && !player.isInsideVehicle() && border.blocksMove(e.getFrom(), e.getTo())) {
             e.setCancelled(true);
             return;
         }
@@ -465,6 +468,31 @@ public class LadderTypeListener implements Listener {
         }
 
         delegateToLadderHandle(e, match);
+    }
+
+    // Vehicles move without a cancellable player move, so pull rider and vehicle back inside.
+    @EventHandler
+    public void onVehicleMove(VehicleMoveEvent e) {
+        Vehicle vehicle = e.getVehicle();
+        for (Entity passenger : vehicle.getPassengers()) {
+            if (!(passenger instanceof Player player)) continue;
+
+            Match match = getPlayerMatch(player);
+            if (match == null || match.getCurrentRound() == null) continue;
+
+            ShrinkingBorder border = match.getCurrentRound().getBorder();
+            if (border == null || !border.blocksMove(e.getFrom(), e.getTo())) continue;
+
+            Location back = e.getFrom().clone();
+            vehicle.eject();
+            vehicle.setVelocity(new Vector());
+            vehicle.teleport(back);
+
+            back.setYaw(player.getLocation().getYaw());
+            back.setPitch(player.getLocation().getPitch());
+            player.teleport(back);
+            return;
+        }
     }
 
     @EventHandler
