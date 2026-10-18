@@ -47,6 +47,11 @@ public class CustomLadderSelectorGui extends PagedLadderGui {
     }
 
     @Override
+    protected boolean usesCategories() {
+        return true;
+    }
+
+    @Override
     protected ItemStack getFirstPageLeftItem() {
         return GUIManager.getFILLER_ITEM();
     }

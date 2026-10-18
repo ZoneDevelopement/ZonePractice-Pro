@@ -77,7 +77,7 @@ When a new plugin version changes a bundled file, the file updates itself on the
   - `divisions.yml`: `DIVISIONS`
   - `sidebar.yml`: `GROUP-EXTENSIONS`
   - `config.yml`: `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES`, `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORY-SELECTOR-SLOTS` and the same two under `QUEUE.RANKED.SELECTOR-GUI`
-  - `guis.yml`: `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS`, `GUIS.COSMETICS.HUB.ADDON-SLOTS`, `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS`
+  - `guis.yml`: `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS`, `GUIS.COSMETICS.HUB.ADDON-SLOTS`, `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS`, `GUIS.KIT-EDITOR.LADDER-SELECTOR.CATEGORIES`
   - `inventories.yml`: every `EXTRA` section
   - `playerkit.yml`: `GUI.MAIN-ARMOR.ICONS.HELMETS`, `CHESTPLATES`, `LEGGINGS`, `BOOTS` and `DISABLED-ENCHANTS`
 - Custom keys you add anywhere else are removed on the next update. Keep your own additions inside the sections above.
@@ -350,6 +350,8 @@ Players switch kits in an FFA arena with `/ffa kit`. `FFA.KIT-SWITCH-COOLDOWN` (
 ## Kit editor
 
 `KIT-EDITOR.EDITABLE-ARMOR` (default `false`): when `false`, players can't move or replace the armor shown in the kit editor, and their custom kits always use the ladder's armor (also kits saved before). Set it to `true` to let players change armor pieces.
+
+The `/editor` ladder list can be split into category tabs. Add categories under `GUIS.KIT-EDITOR.LADDER-SELECTOR.CATEGORIES` in `guis.yml`. Each one needs `SLOT` (0-8, the top row) and `LADDERS` (ladder names, shown in that order), and can set `DISPLAY-NAME`, `ICON-MATERIAL` and `SELECTED-ICON-MATERIAL`. Editable ladders that aren't in any category go to the `OTHER-CATEGORY` tab (turn it off with `ENABLED: false`). Categories without an editable ladder are hidden. With `CATEGORIES: {}` (default) the menu lists every ladder on plain pages. The tab icons use `ICONS.CATEGORY` and `ICONS.SELECTED-CATEGORY` (`%category%`, `%ladders%`), and the title can use `%category%`. Your categories are kept when `guis.yml` auto-updates.
 
 ## Shrinking border
 

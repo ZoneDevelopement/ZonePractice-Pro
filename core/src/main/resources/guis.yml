@@ -1,4 +1,4 @@
-VERSION: 69
+VERSION: 70
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -59,7 +59,26 @@ GUIS:
             - "<white>play with it by dueling other"
             - "<white>players or play in parties."
     LADDER-SELECTOR:
-      TITLE: "<blue><bold>Select a kit to edit."
+      TITLE: "<blue><bold>Select a kit to edit." # %page%, and %category% when categories are used
+      # Category tabs in the top row. Leave empty ({}) to list every ladder on plain pages.
+      # Each category needs SLOT (0-8, top row) and LADDERS (ladder names, in display order). Example:
+      #   PVP:
+      #     DISPLAY-NAME: "<gold>PvP"
+      #     SLOT: 3
+      #     ICON-MATERIAL: DIAMOND_SWORD
+      #     SELECTED-ICON-MATERIAL: NETHERITE_SWORD
+      #     LADDERS:
+      #       - "Sword"
+      #       - "BuildUHC"
+      # Categories without any editable ladder are hidden.
+      CATEGORIES: {}
+      # Tab for editable ladders that aren't in any category. Hidden when empty or when CATEGORIES is empty.
+      OTHER-CATEGORY:
+        ENABLED: true
+        DISPLAY-NAME: "<gray>Other"
+        SLOT: 8
+        ICON-MATERIAL: CHEST
+        SELECTED-ICON-MATERIAL: ENDER_CHEST
       ICONS:
         NAME: "%ladder%"
         LORE:
@@ -71,6 +90,20 @@ GUIS:
         PAGE-RIGHT:
           NAME: "<gold>Go to Page %page%"
           MATERIAL: ARROW
+        CATEGORY: # %category%, %ladders% (ladder count). MATERIAL is overridden by the category's ICON-MATERIAL.
+          NAME: "<gray>%category%"
+          MATERIAL: BOOK
+          LORE:
+            - "<gray>Ladders: <white>%ladders%"
+            - ""
+            - "<yellow>Click to view this category"
+        SELECTED-CATEGORY:
+          NAME: "<aqua>%category%"
+          MATERIAL: ENCHANTED_BOOK
+          LORE:
+            - "<gray>Ladders: <white>%ladders%"
+            - ""
+            - "<red>Already selected"
     DUEL-ROUND-SELECTOR:
       TITLE: "<dark_gray>Select the amount of rounds"
       ICONS:
