@@ -174,7 +174,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 
 ### TNT auto-ignite
 
-- Off by default for new ladders.
+- Off by default for new ladders, except Fireball Fight ladders.
 - Only shown for build ladders.
 - When on, placed TNT is lit right away, but only while the round is live. The fuse uses the TNT fuse time setting.
 - The bundled `bedwars`, `fireball` and `creeper` ladders have it on.

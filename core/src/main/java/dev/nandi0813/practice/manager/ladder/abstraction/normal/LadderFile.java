@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableL
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
+import dev.nandi0813.practice.manager.ladder.type.FireballFight;
 import dev.nandi0813.practice.manager.ladder.util.LadderFileUtil;
 import dev.nandi0813.practice.util.BasicItem;
 import dev.nandi0813.practice.util.Common;
@@ -171,7 +172,7 @@ public class LadderFile extends ConfigFile {
         ladder.setStartCountdown(readInt("settings.startcountdown", 2, 5, 3));
         ladder.setTntFuseTime(readInt("settings.tntfusetime", 1, 10, 4));
 
-        ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", false));
+        ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", ladder instanceof FireballFight));
         ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
 
         if (ladder instanceof Creeper creeper) {
