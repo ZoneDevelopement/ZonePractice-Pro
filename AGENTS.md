@@ -23,30 +23,33 @@ GOAL: <one line>
 STEPS:
 1. <path>:<line or symbol> — <precise change: signatures, fields, config keys + defaults>
 2. ...
+TESTS: <test class + method + behavior asserted, per layer; "none" only for docs/config-only changes>
 CONFIG/LANG: <yml files + keys + VERSION bumps, or "none">
-VERIFY: ./gradlew -q :core:compileJava
+VERIFY: ./gradlew -q :core:compileJava && ./gradlew :core:test
 ```
 For agent, configuration, or documentation changes, set `VERIFY` to TOML parsing and Codex configuration loading as appropriate; Gradle compilation and graphify updates are required only for plugin code/build changes.
+Behavior changes add or update tests; bug fixes add a regression test that fails without the fix. Use the lowest layer that reproduces it: `:core:test` (no boot), `:core:pluginTest` (MockBukkit, add `--tests '<Class>'` to VERIFY), `:core:mysqlTest` (database), `e2e/scenarios` (packets, physics, real client flows). Mineflayer bots do not take server knockback, so knockback still needs a manual test.
 Steps must leave no design decisions: exact files, symbols, code shapes. Read every file before planning a change to it. Resolve open questions with the user before delegating.
 
 ### Architect: review checklist
 
-After the implementer reports, run `git diff` and the planned verification. For source, resource, or build changes, also run `./gradlew -q :core:compileJava`, then check in order:
+After the implementer reports, run `git diff` and the planned verification. For source, resource, or build changes, also run `./gradlew -q :core:compileJava` and the planned test tasks, then check in order:
 1. Correctness: logic, nulls (offline players, missing profiles/arenas/ladders), event priority / `ignoreCancelled`.
 2. Threading: Bukkit API off main thread; blocking DB/IO on main thread; tasks not cancelled on match end / disable.
 3. Leaks: Player/UUID maps not cleared on quit or match end; listeners not unregistered.
 4. Plan conformance: every step done, nothing extra.
 5. Config & docs: yml key changes without `VERSION` bump; hardcoded player text; legacy `&` colors; user-visible changes (permissions, commands, config keys, placeholders, features) missing from `gitbook/`.
 6. Compat: APIs missing on 1.21.11 or 26.1.
+7. Tests: behavior change without a test; bug fix without a regression test; planned test tasks not run or failing.
 
 Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix loops, then report to the user.
 
 ### Scenarios
 
 - **Feature / behavior change:** plan → user confirms if non-trivial → `implementer` → review → fix loop → report.
-- **Bug, cause known:** small plan → `implementer` → review.
+- **Bug, cause known:** small plan with a regression test → `implementer` → review.
 - **Bug, cause unknown:** investigate inline with `graphify query`; use `debugger` only when the search is large → plan → `implementer` → review.
-- **Refactor:** plan states behavior to preserve → `implementer` → review confirms behavior unchanged.
+- **Refactor:** plan states behavior to preserve; existing tests pass unchanged → `implementer` → review confirms behavior unchanged.
 - **Config / language-only:** plan → `implementer` → review (focus: `VERSION` bump, MiniMessage).
 - **Question about the code:** answer directly with `graphify query`; no subagents.
 - **PR / branch review:** architect reviews directly; no subagents.
