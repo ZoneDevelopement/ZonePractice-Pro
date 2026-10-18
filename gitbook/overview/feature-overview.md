@@ -36,7 +36,7 @@
 - Groups (`groups.yml`) with per-group daily ranked/unranked limits, event and party limits, kit counts, and chat, nametag and sidebar formats
 - Ranked bans (`/practice ranked ban`) and daily limits per group
 - Match history (`/matchhistory`) — last 5 matches per player
-- Rivalry record: each 1v1 duel starts with your lifetime match wins and losses against that opponent (`MATCH.DUEL.RIVALRY` in `language.yml`)
+- Rivalry record: each 1v1 duel starts with your lifetime match wins and losses against that opponent (`MATCH.DUEL.RIVALRY` in `language.yml`). Toggle it with `MATCH-SETTINGS.RIVALRY-MESSAGE` in `config.yml`.
 - Per-ladder and global statistics (wins, losses, elo, streaks, kills)
 - Optional MySQL/MariaDB support with HikariCP connection pooling
 - Leaderboard holograms (global, ladder static, ladder dynamic)

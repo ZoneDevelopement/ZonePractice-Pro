@@ -1,4 +1,4 @@
-VERSION: 92
+VERSION: 93
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -239,6 +239,7 @@ MATCH-SETTINGS:
   SHOW-PLAYERS-IN-TAB: false # If true, all online players remain visible in the tab list even when their entities are hidden.
   SHOW-PLAYERS-IN-LOBBY-TAB: false # Keep hidden players in the tab list for lobby players.
   SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
+  RIVALRY-MESSAGE: true # Show your lifetime 1v1 record against the opponent when a duel starts. Text: MATCH.DUEL.RIVALRY in language.yml.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
   TEAMS:
     TEAM1:

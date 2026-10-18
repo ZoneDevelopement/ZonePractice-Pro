@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.profile.rivalry;
 
 import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -28,6 +29,8 @@ public class RivalryManager implements Listener {
 
     /** Tells the player their lifetime record against the opponent; an empty message disables it. */
     public void sendStartMessage(Player player, Player opponent) {
+        if (!ConfigManager.getBoolean("MATCH-SETTINGS.RIVALRY-MESSAGE", true)) return;
+
         Profile profile = ProfileManager.getInstance().getProfile(player.getUniqueId());
         if (profile == null) return;
 
