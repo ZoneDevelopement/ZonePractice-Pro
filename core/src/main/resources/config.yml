@@ -369,7 +369,7 @@ MATCH-SETTINGS:
       KNOCKBACK-MULTIPLIER: 1.0 # 1.0 = vanilla explosion strength.
       SELF-MULTIPLIER: 0.1 # Your own TNT barely pushes you. 1.0 = same as enemies.
       ENEMY-MULTIPLIER: 1.0 # Extra multiplier for opponents' TNT.
-      TEAMMATE-MULTIPLIER: 1.0 # Extra multiplier for teammates' TNT.
+      TEAMMATE-MULTIPLIER: 0.1 # Teammates' TNT barely pushes you. 1.0 = same as enemies.
       USE-EXPOSURE: true # Blocks between the TNT and a player reduce knockback, like vanilla.
   BEDWARS:
     TNT-JUMP: # Multipliers like FIREBALL-FIGHT. Test small changes.

@@ -80,7 +80,7 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
     private static final double TNT_SUMO_ENEMY_MULTIPLIER =
             getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.ENEMY-MULTIPLIER", 1.0);
     private static final double TNT_SUMO_TEAMMATE_MULTIPLIER =
-            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.TEAMMATE-MULTIPLIER", 1.0);
+            getDoubleOrDefault(TNT_SUMO_CONFIG_PATH + "EXPLOSION.TEAMMATE-MULTIPLIER", 0.1);
     private static final boolean TNT_SUMO_USE_EXPOSURE =
             ConfigManager.getConfig().getBoolean(TNT_SUMO_CONFIG_PATH + "EXPLOSION.USE-EXPOSURE", true);
     // Vanilla explodes TNT 1/16 block above its position.
