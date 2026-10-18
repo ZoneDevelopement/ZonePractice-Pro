@@ -5,10 +5,14 @@ import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
+import dev.nandi0813.practice.manager.fight.event.EventManager;
+import dev.nandi0813.practice.manager.fight.event.enums.EventType;
+import dev.nandi0813.practice.manager.fight.event.events.duel.sumo.SumoData;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import java.io.IOException;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -78,5 +82,21 @@ public final class Fixtures {
         arena.setEnabled(true);
         arena.getFfa().open();
         return arena;
+    }
+
+    public static SumoData sumoEvent() throws IOException {
+        World world = ArenaWorldUtil.getArenasWorld();
+        SumoData data = (SumoData) EventManager.getInstance().getEventData().get(EventType.SUMO);
+        data.setCuboidLoc1(new Location(world, 4980, 50, -20));
+        data.setCuboidLoc2(new Location(world, 5020, 80, 20));
+        data.addSpawn(new Location(world, 4997, 64, 0));
+        data.addSpawn(new Location(world, 5003, 64, 0));
+        data.getKitData().setStorage(new ItemStack[36]);
+        data.getKitData().setArmor(new ItemStack[4]);
+        data.getKitData().setExtra(new ItemStack[1]);
+        data.setMinPlayer(2);
+        data.setWaitBeforeStart(3);
+        data.setEnabled(true);
+        return data;
     }
 }
