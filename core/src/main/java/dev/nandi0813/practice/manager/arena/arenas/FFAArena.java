@@ -3,6 +3,8 @@ package dev.nandi0813.practice.manager.arena.arenas;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
+import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
@@ -67,6 +69,8 @@ public class FFAArena extends DisplayArena {
         config.set("healthBelowName", this.healthBelowName);
         config.set("mapBlowable", this.mapBlowable);
         config.set("allowDropItems", this.allowDropItems);
+        config.set("time", this.arenaTime.name());
+        config.set("weather", this.arenaWeather.name());
 
         config.set("ladders", ArenaUtil.getLadderNames(this));
 
@@ -94,6 +98,9 @@ public class FFAArena extends DisplayArena {
         if (config.isBoolean("mapBlowable")) this.setMapBlowable(config.getBoolean("mapBlowable"));
 
         if (config.isBoolean("allowDropItems")) this.setAllowDropItems(config.getBoolean("allowDropItems"));
+
+        this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
+        this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
 
         if (config.isList("ladders")) {
             for (String ladderName : config.getStringList("ladders")) {

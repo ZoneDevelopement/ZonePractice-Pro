@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.inventory.service;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
@@ -30,6 +31,7 @@ public final class InventoryTransitionService {
         dev.nandi0813.practice.manager.fight.util.PlayerUtil.resetAttackSpeed(player);
 
         PlayerUtil.clearPlayer(player, false, profile.isFlying(), true);
+        ArenaEnvironment.reset(player);
 
         if (ZonePractice.getInstance().isEnabled()) {
             Bukkit.getScheduler()

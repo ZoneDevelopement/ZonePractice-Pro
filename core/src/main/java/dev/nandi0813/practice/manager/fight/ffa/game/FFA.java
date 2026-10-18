@@ -9,6 +9,7 @@ import dev.nandi0813.api.Event.Spectate.End.FFASpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.FFASpectateStartEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -172,6 +173,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         }
 
         teleportPlayer(player);
+        ArenaEnvironment.apply(player, this.arena);
         this.sendMessage(LanguageManager.getString("FFA.GAME.PLAYER-JOIN").replace("%player%", player.getName()), true);
 
         PlayerUtil.setFightPlayer(player, ladder);
@@ -614,6 +616,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         this.spectators.add(player);
+        ArenaEnvironment.apply(player, this.arena);
         SpectatorManager.getInstance().getSpectators().put(player, this);
         profile.setStatus(ProfileStatus.SPECTATE);
         this.addPlayerToBelowName(player);

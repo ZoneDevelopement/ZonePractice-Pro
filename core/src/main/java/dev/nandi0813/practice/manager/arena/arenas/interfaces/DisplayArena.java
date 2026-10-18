@@ -6,6 +6,8 @@ import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
+import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.setup.SpawnMarkerManager;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -41,6 +43,12 @@ public abstract class DisplayArena extends NormalArena {
 
     @Setter
     protected boolean build;
+
+    @Setter
+    protected ArenaTime arenaTime = ArenaTime.DEFAULT;
+
+    @Setter
+    protected ArenaWeather arenaWeather = ArenaWeather.DEFAULT;
 
     @Setter
     protected Set<NormalLadder> assignedLadders = new HashSet<>();

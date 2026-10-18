@@ -67,6 +67,8 @@ public class ArenaMainGui extends GUI {
             inventory.setItem(10, ArenaSetupUtil.getNameItem(arena));
             inventory.setItem(11, ArenaSetupUtil.getStatusItem(arena));
             inventory.setItem(12, ArenaSetupUtil.getStaticBorderItem(arena));
+            inventory.setItem(21, ArenaSetupUtil.getTimeItem(arena));
+            inventory.setItem(23, ArenaSetupUtil.getWeatherItem(arena));
             inventory.setItem(13, ArenaSetupUtil.getGatesItem(arena));
             inventory.setItem(16, ArenaSetupUtil.getLocationItem(arena));
             if (arena.isBuild()) inventory.setItem(14, ArenaSetupUtil.getArenaCopiesItem(arena));
@@ -116,6 +118,20 @@ public class ArenaMainGui extends GUI {
                         clickType.isRightClick()
                                 ? arena.getGateAnimation().previous()
                                 : arena.getGateAnimation().next());
+                update();
+                break;
+            case 21:
+                arena.setArenaTime(
+                        clickType.isRightClick()
+                                ? arena.getArenaTime().previous()
+                                : arena.getArenaTime().next());
+                update();
+                break;
+            case 23:
+                arena.setArenaWeather(
+                        clickType.isRightClick()
+                                ? arena.getArenaWeather().previous()
+                                : arena.getArenaWeather().next());
                 update();
                 break;
             case 14:

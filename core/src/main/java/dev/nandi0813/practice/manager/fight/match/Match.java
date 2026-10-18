@@ -13,6 +13,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.RoundInventoryImpl;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.arena.gate.GateController;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -159,6 +160,7 @@ public abstract class Match extends BukkitRunnable
             }
 
             PlayerUtil.setFightPlayer(player, this.ladder);
+            ArenaEnvironment.apply(player, this.arena);
 
             for (Player online : Bukkit.getOnlinePlayers()) {
                 if (!this.players.contains(online)) {
@@ -478,6 +480,7 @@ public abstract class Match extends BukkitRunnable
         } else {
             player.teleport(players.get(random.nextInt(players.size())));
         }
+        ArenaEnvironment.apply(player, this.arena);
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         profile.setStatus(ProfileStatus.SPECTATE);

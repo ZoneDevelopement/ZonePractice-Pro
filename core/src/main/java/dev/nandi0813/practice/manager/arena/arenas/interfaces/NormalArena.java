@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 
+import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
+import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
@@ -41,6 +43,14 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
 
     public boolean isStaticBorder() {
         return false;
+    }
+
+    public ArenaTime getArenaTime() {
+        return ArenaTime.DEFAULT;
+    }
+
+    public ArenaWeather getArenaWeather() {
+        return ArenaWeather.DEFAULT;
     }
 
     @Override

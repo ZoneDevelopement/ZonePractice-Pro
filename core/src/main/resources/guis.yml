@@ -1,4 +1,4 @@
-VERSION: 71
+VERSION: 72
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2059,6 +2059,26 @@ GUIS:
                   - ""
                   - "<green><bold>Left-Click <green>to open arena settings."
                   - "<aqua><bold>Right-Click <aqua>to to teleport to arena."
+      ENVIRONMENT: # Time and weather buttons of the arena and FFA arena main GUIs.
+        TIME:
+          NAME: "<yellow>Time: <aqua>%time%"
+          MATERIAL: CLOCK
+          LORE:
+            - ""
+            - "<gray>Time of day players see in this arena."
+            - "<gray>DEFAULT keeps each player's own setting."
+            - ""
+            - "<yellow>Left-Click <gray>next, <yellow>Right-Click <gray>previous."
+        WEATHER:
+          NAME: "<yellow>Weather: <aqua>%weather%"
+          MATERIAL: WATER_BUCKET
+          LORE:
+            - ""
+            - "<gray>Weather players see in this arena."
+            - "<gray>It is only visual: Riptide tridents and"
+            - "<gray>lightning rods need the world's weather."
+            - ""
+            - "<yellow>Left-Click <gray>next, <yellow>Right-Click <gray>previous."
       ARENA-MAIN:
         TITLE: "<dark_red>%arenaName% <dark_gray>- Arena"
         ICONS:

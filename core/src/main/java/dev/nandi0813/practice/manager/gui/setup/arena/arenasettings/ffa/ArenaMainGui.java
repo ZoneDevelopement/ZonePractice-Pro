@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.confirmgui.ConfirmGuiType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
+import dev.nandi0813.practice.manager.gui.setup.arena.ArenaSetupUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import org.bukkit.entity.Player;
@@ -113,6 +114,8 @@ public class ArenaMainGui extends GUI {
                                 String.valueOf(ffaArena.getFfaPositions().size()))
                         .get());
 
+        inventory.setItem(21, ArenaSetupUtil.getTimeItem(ffaArena));
+        inventory.setItem(23, ArenaSetupUtil.getWeatherItem(ffaArena));
         inventory.setItem(31, ffaArena.getFfa().isOpen() ? FFA_OPEN_ITEM : FFA_CLOSE_ITEM);
 
         this.updatePlayers();
@@ -158,6 +161,20 @@ public class ArenaMainGui extends GUI {
                 break;
             case 15:
                 ArenaGUISetupManager.open(ffaArena, GUIType.Arena_Ladders_Single, player);
+                break;
+            case 21:
+                ffaArena.setArenaTime(
+                        clickType.isRightClick()
+                                ? ffaArena.getArenaTime().previous()
+                                : ffaArena.getArenaTime().next());
+                this.update();
+                break;
+            case 23:
+                ffaArena.setArenaWeather(
+                        clickType.isRightClick()
+                                ? ffaArena.getArenaWeather().previous()
+                                : ffaArena.getArenaWeather().next());
+                this.update();
                 break;
             case 27:
                 GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).open(player);

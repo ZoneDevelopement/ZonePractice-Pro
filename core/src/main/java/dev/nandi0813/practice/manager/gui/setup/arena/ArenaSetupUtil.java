@@ -141,6 +141,18 @@ public enum ArenaSetupUtil {
                     .get();
     }
 
+    public static ItemStack getTimeItem(DisplayArena arena) {
+        return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ENVIRONMENT.TIME")
+                .replace("%time%", arena.getArenaTime().name())
+                .get();
+    }
+
+    public static ItemStack getWeatherItem(DisplayArena arena) {
+        return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ENVIRONMENT.WEATHER")
+                .replace("%weather%", arena.getArenaWeather().name())
+                .get();
+    }
+
     public static ItemStack getGatesItem(Arena arena) {
         return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GATES")
                 .replace("%gates%", String.valueOf(arena.getGates().size()))

@@ -225,6 +225,16 @@ Arena main GUI → **Static Border** (iron bars): toggle a world border around t
 - If the ladder also has a [shrinking border](ladder-setup.md#shrinking-border), the static border shows first, then the shrinking border takes over when it starts.
 - Arena copies use the setting of the main arena.
 
+### Time and weather
+
+Arena main GUI (also for FFA arenas) → **Time** (clock) and **Weather** (water bucket). Left-click goes to the next option, right-click to the previous one.
+
+- Time: `DEFAULT`, `SUNRISE`, `DAY`, `SUNSET`, `NIGHT`. `DEFAULT` keeps each player's own world time setting.
+- Weather: `DEFAULT`, `CLEAR`, `RAIN`. `DEFAULT` keeps the world's weather.
+- Fighters and spectators see the arena's time and weather. Back in the lobby they get their own setting again.
+- Both are only visual. Riptide tridents and lightning rods need real rain or thunder: put the arena in its own world and set the weather there with `/weather`, and turn off the weather cycle with `/gamerule doWeatherCycle false`.
+- Arena copies use the setting of the main arena.
+
 ### FFA arena settings
 
 Open the arena main GUI, then **Settings**. The arena must be disabled.
