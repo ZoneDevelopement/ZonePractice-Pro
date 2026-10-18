@@ -101,7 +101,7 @@ public class ServerManager implements Listener {
             };
             runnable.runTaskTimer(ZonePractice.getInstance(), 0, 20L * 5);
         }
-        if (ConfigManager.getBoolean("RANKED.LIMIT.ENABLED")) profileLimitRunnable.begin();
+        if (ConfigManager.getBoolean("ADMIN-SETTINGS.DAILY-LIMIT-RESET")) profileLimitRunnable.begin();
         if (ConfigManager.getBoolean("MYSQL-DATABASE.ENABLED")) mysqlSaveRunnable.begin();
 
         loadOfflinePlayers();

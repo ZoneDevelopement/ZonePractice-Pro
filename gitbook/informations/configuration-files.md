@@ -114,7 +114,7 @@ A player gets the group with the highest `WEIGHT` for which they have the permis
 
 Each group sets:
 
-- `UNRANKED-PER-DAY` and `RANKED-PER-DAY`: daily unranked and ranked match limits. They reset every day.
+- `UNRANKED-PER-DAY` and `RANKED-PER-DAY`: daily unranked and ranked match limits. They reset every day at 23:59:59 server time while `ADMIN-SETTINGS.DAILY-LIMIT-RESET` is `true` (default).
 - `EVENT-START-PER-DAY` and `PARTY-BROADCAST-PER-DAY`: events the player can start and party broadcasts the player can send per day.
 - `PARTY-MEMBER-LIMIT`: maximum party size.
 - `CUSTOM-KIT` and `MODIFIABLE-KIT-PER-LADDER`: custom kit counts. `CUSTOM-KIT: 0` disables `/editor`. Values above 5 (`CUSTOM-KIT`) or 4 (`MODIFIABLE-KIT-PER-LADDER`) are set to 0.
@@ -150,6 +150,8 @@ The `ADMIN-SETTINGS.OP-BYPASS-*` keys protect ops from changes made by other sta
 - `OP-BYPASS-EXP-CHANGE`: `/practice exp` cannot change an op's experience.
 - `OP-BYPASS-INFOGUI`: an op's info GUI can only be opened by the op.
 - `OP-BYPASS-FULL-RESET`: `/practice reset` on an op only works on the op themselves.
+
+`ADMIN-SETTINGS.DAILY-LIMIT-RESET` (default `true`) resets every player's daily ranked, unranked, event start and party broadcast limits at 23:59:59 server time. Set it to `false` to keep limits until they are reset with commands.
 
 The command stops with a message saying the target is an op. Ops can still change their own values. To test these commands on an op, set the key to `false` or use a non-op account.
 

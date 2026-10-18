@@ -1,4 +1,4 @@
-VERSION: 95
+VERSION: 96
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -225,6 +225,7 @@ ADMIN-SETTINGS:
   OP-BYPASS-EXP-CHANGE: true # If true, commands cannot change op players' experience.
   OP-BYPASS-INFOGUI: true # If true, op players info gui can only be opened by themselves.
   OP-BYPASS-FULL-RESET: true # If true, they can only reset op players themselves.
+  DAILY-LIMIT-RESET: true # Reset every player's daily ranked, unranked, event start and party broadcast limits at 23:59:59 server time.
 #
 # Auto save settings
 #

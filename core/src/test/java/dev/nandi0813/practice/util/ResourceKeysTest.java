@@ -26,11 +26,7 @@ final class ResourceKeysTest {
 
     // Read with a code default or as a legacy fallback.
     private static final Map<String, Set<String>> ALLOWED_MISSING = Map.of(
-            "config.yml",
-            Set.of(
-                    "MYSQL-DATABASE.CONNECTION.POOL-SIZE",
-                    "QUEUE.UNRANKED.CUSTOM-KIT-QUEUE-ENABLED",
-                    "RANKED.LIMIT.ENABLED"));
+            "config.yml", Set.of("MYSQL-DATABASE.CONNECTION.POOL-SIZE", "QUEUE.UNRANKED.CUSTOM-KIT-QUEUE-ENABLED"));
 
     @BeforeAll
     static void readSource() throws IOException {
