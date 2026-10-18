@@ -1185,9 +1185,9 @@ public class BuildListener implements Listener {
                 + loc.getBlockZ();
     }
 
-    /** In an FFA, TNT may only prime when the FFA is build and the map is blowable. */
+    /** In an FFA, TNT may only prime when the FFA is build. */
     private boolean isTntBlockedInFfa(Spectatable spectatable) {
-        return spectatable instanceof FFA ffa && !(ffa.isBuild() && ffa.isMapBlowable());
+        return spectatable instanceof FFA ffa && !ffa.isBuild();
     }
 
     @EventHandler

@@ -240,7 +240,7 @@ Arena main GUI → **Settings** → **Time** (clock) and **Weather** (water buck
 Open the arena main GUI, then **Settings**. The arena must be disabled.
 
 - Build
-- Map Blowable (TNT)
+- Map Blowable (explosions break arena blocks; TNT works whenever Build is on)
 - Re-kit After Kill
 - Lobby After Death
 - Health Below Name
