@@ -193,6 +193,7 @@ public class ZonePractice extends JavaPlugin {
 
                     // Mark plugin as fully loaded
                     fullyLoaded = true;
+                    Common.sendConsoleMMMessage("<green>ZonePractice Pro is ready.");
                     Bukkit.getPluginManager().callEvent(new ZonePracticeReadyEvent());
 
                     // Check for updates asynchronously and log to console

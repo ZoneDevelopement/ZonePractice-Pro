@@ -130,3 +130,24 @@ hangarPublish {
         }
     }
 }
+
+// End-to-end scenarios with Mineflayer bots against a real Paper server (needs Node.js and network on first run).
+val e2eInstall = tasks.register<Exec>("e2eInstall") {
+    group = "verification"
+    description = "Installs the E2E Node dependencies."
+    workingDir = rootProject.file("e2e")
+    commandLine("npm", "ci")
+    inputs.file(rootProject.file("e2e/package-lock.json"))
+    outputs.dir(rootProject.file("e2e/node_modules"))
+}
+
+tasks.register<Exec>("e2eTest") {
+    group = "verification"
+    description = "Runs the Mineflayer end-to-end scenarios against a fresh Paper 1.21.11 server."
+    dependsOn(tasks.shadowJar, e2eInstall)
+    doNotTrackState("Starts a live server")
+    workingDir = rootProject.file("e2e")
+    commandLine("node", "run.js")
+    environment("ZPP_JAR", tasks.shadowJar.get().archiveFile.get().asFile.absolutePath)
+    environment("ZPP_PACKETEVENTS", libs.versions.packetevents.get())
+}

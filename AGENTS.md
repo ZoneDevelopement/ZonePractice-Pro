@@ -68,6 +68,7 @@ Rules:
 ./gradlew :core:test                    # fast JVM tests (resources, keys, migrations, Elo, helpers)
 ./gradlew :core:pluginTest              # tests that boot the plugin in MockBukkit (one JVM per class)
 ./gradlew :core:mysqlTest                # MySQL tests against a MariaDB container (needs Docker; not part of build)
+./gradlew e2eTest                        # Mineflayer bot scenarios on a fresh Paper 1.21.11 server in e2e/server (needs Node.js)
 ./gradlew :core:test -PupdateSnapshots  # accept yml key changes after a VERSION bump
 ```
 

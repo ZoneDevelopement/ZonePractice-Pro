@@ -122,3 +122,8 @@ reset-dev.sh
 
 # Agentic (generated knowledge graph)
 graphify-out/
+
+# E2E
+/e2e/server/
+/e2e/.cache/
+/e2e/node_modules/

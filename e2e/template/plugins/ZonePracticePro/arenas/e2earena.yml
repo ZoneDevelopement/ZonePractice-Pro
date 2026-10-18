@@ -1,0 +1,49 @@
+name: E2EArena
+type: BASIC
+enabled: true
+ladderTypes:
+- BASIC
+ladders:
+- Sword
+allowCustomKitOnMap: false
+sideBuildLimit: 0
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4671
+  id: minecraft:grass_block
+  count: 1
+  schema_version: 1
+corner:
+  '1':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 0.0
+    y: 60.0
+    z: 0.0
+    pitch: 0.0
+    yaw: 0.0
+  '2':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 30.0
+    y: 75.0
+    z: 30.0
+    pitch: 0.0
+    yaw: 0.0
+position:
+  '1':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 12.5
+    y: 61.0
+    z: 15.5
+    pitch: 0.0
+    yaw: -90.0
+  '2':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 18.5
+    y: 61.0
+    z: 15.5
+    pitch: 0.0
+    yaw: 90.0
