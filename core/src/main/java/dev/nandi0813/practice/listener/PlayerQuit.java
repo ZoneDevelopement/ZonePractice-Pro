@@ -2,6 +2,7 @@ package dev.nandi0813.practice.listener;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.command.privatemessage.MessageCommand;
+import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.party.Party;
@@ -37,6 +38,9 @@ public class PlayerQuit implements Listener {
 
         MessageCommand.latestMessage.remove(player);
         MessageCommand.latestMessage.values().removeIf(target -> target.equals(player));
+
+        DuelManager.getInstance().getPendingRequestTarget().remove(player);
+        DuelManager.getInstance().getPendingRequestTarget().values().removeIf(target -> target.equals(player));
 
         final Profile profile = ProfileManager.getInstance().getProfile(player);
         final Party party = PartyManager.getInstance().getParty(player);
