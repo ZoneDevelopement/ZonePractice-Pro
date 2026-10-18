@@ -21,6 +21,14 @@ dependencies {
     implementation(libs.scoreboard.library.api)
     runtimeOnly(libs.scoreboard.library.implementation)
     implementation(libs.zonepractice.api)
+
+    // Tests
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(libs.mockbukkit)
+    testImplementation(libs.paper.api)
+    testRuntimeOnly(libs.packetevents.spigot)
 }
 
 tasks.processResources {
@@ -29,6 +37,14 @@ tasks.processResources {
     filesMatching("plugin.yml") {
         filter { line -> line.replace("\${project.version}", pluginVersion) }
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
+    inputs.dir("src/main/java")
+    systemProperty(
+        "zpp.updateSnapshots",
+        providers.gradleProperty("updateSnapshots").map { "true" }.getOrElse("false"))
 }
 
 // ProGuard name obfuscation of the plugin classes. Enabled with -Pobfuscate=true (CI does this when publishing).

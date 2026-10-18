@@ -21,7 +21,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 public class SaveResource {
 
-    private static final String[] ROOT_FILES = {
+    static final String[] ROOT_FILES = {
         "language.yml",
         "sidebar.yml",
         "groups.yml",
@@ -32,7 +32,7 @@ public class SaveResource {
         "playerkit.yml"
     };
 
-    private static final String[] LADDER_FILES = {
+    static final String[] LADDER_FILES = {
         "archer.yml",
         "axe.yml",
         "battlerush.yml",
@@ -127,16 +127,8 @@ public class SaveResource {
             }
         }
 
-        UpdaterSettings.Builder updater = UpdaterSettings.builder().setVersioning(new BasicVersioning("VERSION"));
-        ConfigMigrations.apply(fileName, bundledVersion, updater);
         try {
-            YamlDocument.create(
-                    document,
-                    new ByteArrayInputStream(bytes),
-                    GeneralSettings.DEFAULT,
-                    LoaderSettings.builder().setAutoUpdate(true).build(),
-                    DumperSettings.DEFAULT,
-                    updater.build());
+            update(document, bytes, fileName, bundledVersion);
         } catch (IOException e) {
             Common.sendConsoleMMMessage("<red>Couldn't load " + fileName + ".");
             return;
@@ -169,6 +161,18 @@ public class SaveResource {
         }
     }
 
+    static void update(File document, byte[] bundled, String fileName, String bundledVersion) throws IOException {
+        UpdaterSettings.Builder updater = UpdaterSettings.builder().setVersioning(new BasicVersioning("VERSION"));
+        ConfigMigrations.apply(fileName, bundledVersion, updater);
+        YamlDocument.create(
+                document,
+                new ByteArrayInputStream(bundled),
+                GeneralSettings.DEFAULT,
+                LoaderSettings.builder().setAutoUpdate(true).build(),
+                DumperSettings.DEFAULT,
+                updater.build());
+    }
+
     private YamlConfiguration load(File file) {
         YamlConfiguration config = new YamlConfiguration();
         try {
@@ -179,7 +183,7 @@ public class SaveResource {
         }
     }
 
-    private Set<String> leafKeys(YamlConfiguration config, String fileName) {
+    static Set<String> leafKeys(YamlConfiguration config, String fileName) {
         Set<String> protectedRoutes = ConfigMigrations.getProtected(fileName);
         Set<String> keys = new TreeSet<>();
         for (String key : config.getKeys(true)) {
