@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.fight.match;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -12,6 +13,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
+import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersVsPlayers;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partysplit.PartySplit;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partyvsparty.PartyVsParty;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -342,5 +344,30 @@ final class TeamMatchTest extends PluginTestBase {
         assertTrue(arena.isAvailable(), "arena available again");
         assertNull(PartyManager.getInstance().getParty(pa2), "first party disbanded");
         quitAll(pa2, pb1, pb2);
+    }
+
+    @Test
+    void teamListsTolerateChangesWhileIterating() {
+        PlayerMock a1 = join("TmA20");
+        PlayerMock a2 = join("TmA21");
+        PlayerMock a3 = join("TmA22");
+        PlayerMock b1 = join("TmB20");
+        PlayerMock b2 = join("TmB21");
+        PlayerMock b3 = join("TmB22");
+        Party party = party(a1, a2, a3, b1, b2, b3);
+        PlayersVsPlayers m = (PlayersVsPlayers) startSplit(party, List.of(a1, a2, a3), List.of(b1, b2, b3), 1);
+
+        assertDoesNotThrow(() -> {
+            for (Player p : m.getTeamPlayers(TeamEnum.TEAM1))
+                m.getTeamPlayers(TeamEnum.TEAM1).remove(p);
+        });
+        assertDoesNotThrow(() -> {
+            for (Player p : m.getTeamPlayers(TeamEnum.TEAM2)) {
+                m.getTeamAlivePlayers(TeamEnum.TEAM2);
+                m.getTeamPlayers(TeamEnum.TEAM2).remove(p);
+            }
+        });
+        quitAll(a1, a2, a3, b1, b2, b3);
+        awaitEnd(m);
     }
 }
