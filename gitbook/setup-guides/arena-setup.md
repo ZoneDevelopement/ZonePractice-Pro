@@ -14,6 +14,8 @@ Set up and enable your ladders first. Arena ladder assignment only adds ENABLED 
 
 A normal (BASIC/BUILD) arena only accepts ladder types with the same build flag.
 
+XP bottles and wind charges work in non-build matches, including several matches sharing the same arena. Bottles, orbs and charges are hidden from other matches; only the throwing match can collect the XP, and a wind burst only pushes that match's fighters, never triggers arena blocks and is only shown to that match and its spectators. Leftover orbs are removed when the arena resets.
+
 Beds and portals are not arena types. They are set up by the ladder types you assign:
 
 - BEDWARS, FIREBALL_FIGHT or MLG_RUSH: both bed locations are required.

@@ -4,7 +4,6 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import dev.nandi0813.practice.ZonePractice;
-import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -111,9 +110,7 @@ public class EntityHider implements Listener {
     protected void removeEntity(Entity entity) {
         int entityID = entity.getEntityId();
 
-        for (Map<Integer, Boolean> maps : observerEntityMap.rowMap().values()) {
-            maps.remove(entityID);
-        }
+        observerEntityMap.column(entityID).clear();
     }
 
     /**

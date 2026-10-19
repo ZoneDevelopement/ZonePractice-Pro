@@ -197,21 +197,6 @@ public class LadderTypeListener implements Listener {
 
     @EventHandler
     public void onProjectileLaunch(ProjectileLaunchEvent e) {
-        if (e.getEntity() instanceof ThrownExpBottle expBottle) {
-            if (expBottle.getShooter() instanceof Player player) {
-                Profile profile = ProfileManager.getInstance().getProfile(player);
-                if (profile.getStatus().equals(ProfileStatus.MATCH)) {
-                    Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
-                    if (match != null) {
-                        if (!match.getLadder().isBuild()) {
-                            Common.sendLang(player, "MATCH.ONLY-THROW-EXP-BOTTLES");
-                            e.setCancelled(true);
-                        }
-                    }
-                }
-            }
-        }
-
         // Tag snowballs launched in a Spleef-snowball-mode match so onProjectileHit
         // can route them to Spleef.handleEvents for snow-block destruction.
         if (e.getEntity() instanceof org.bukkit.entity.Snowball snowball) {
@@ -923,13 +908,6 @@ public class LadderTypeListener implements Listener {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         switch (profile.getStatus()) {
-            case MATCH -> {
-                Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
-                if (match != null && !match.getLadder().isBuild()) {
-                    Common.sendLang(player, "MATCH.ONLY-CHARGE-WIND");
-                    e.setCancelled(true);
-                }
-            }
             case EVENT -> {
                 Event event = EventManager.getInstance().getEventByPlayer(player);
                 if (event instanceof Brackets) {

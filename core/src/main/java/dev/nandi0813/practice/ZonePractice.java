@@ -34,6 +34,7 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.util.EloMode;
 import dev.nandi0813.practice.manager.fight.util.EntityHider;
 import dev.nandi0813.practice.manager.fight.util.EntityHiderListener;
+import dev.nandi0813.practice.manager.fight.util.MatchItemIsolationListener;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -323,6 +324,7 @@ public class ZonePractice extends JavaPlugin {
         pm.registerEvents(new StatisticListener(), this);
         pm.registerEvents(arenaCopyUtilListener, this);
         pm.registerEvents(new BuildListener(), this);
+        pm.registerEvents(new MatchItemIsolationListener(), this);
         pm.registerEvents(new CreeperListener(), this);
         pm.registerEvents(new FFAListener(), this);
         pm.registerEvents(new EPCountdownListener(), this);
