@@ -66,7 +66,7 @@ val pluginTest = tasks.register<Test>("pluginTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform { includeTags("plugin"); excludeTags("mysql") }
     forkEvery = 1
-    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
+    maxParallelForks = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
     systemProperty("zpp.test", "true")
 }
 
@@ -81,6 +81,11 @@ tasks.register<Test>("mysqlTest") {
 }
 
 tasks.check { dependsOn(pluginTest) }
+
+// Byte Buddy (used by MockBukkit) calls sun.misc.Unsafe, which Java 25 warns about in every test JVM.
+tasks.withType<Test>().configureEach {
+    jvmArgs("--sun-misc-unsafe-memory-access=allow")
+}
 
 // Merged coverage of every test task that has run; mysqlTest is included when run first.
 tasks.register<JacocoReport>("coverageReport") {
