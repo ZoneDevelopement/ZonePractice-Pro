@@ -149,8 +149,9 @@ public abstract class PlayersVsPlayers extends Match implements Team {
     public void removePlayer(Player player, boolean quit) {
         if (!players.contains(player)) return;
 
+        TeamEnum team = this.getTeam(player);
         this.players.remove(player);
-        this.getTeamPlayers(getTeam(player)).remove(player);
+        this.getTeamPlayers(team).remove(player);
         MatchManager.getInstance().getPlayerMatches().remove(player, this);
 
         // Only process quit logic if the match hasn't ended yet
@@ -161,9 +162,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
             if (this.getLanguagePath() != null) {
                 this.sendMessage(
                         TeamUtil.replaceTeamNames(
-                                LanguageManager.getString(this.getLanguagePath() + ".PLAYER-LEFT"),
-                                player,
-                                this.getTeam(player)),
+                                LanguageManager.getString(this.getLanguagePath() + ".PLAYER-LEFT"), player, team),
                         true);
             }
 
