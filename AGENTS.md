@@ -72,6 +72,7 @@ Rules:
 ./gradlew :core:pluginTest              # tests that boot the plugin in MockBukkit (one JVM per class)
 ./gradlew :core:mysqlTest                # MySQL tests against a MariaDB container (needs Docker; not part of build)
 ./gradlew e2eTest                        # Mineflayer bot scenarios on a fresh Paper 1.21.11 server in e2e/server (needs Node.js)
+./gradlew :core:coverageReport           # JaCoCo over test + pluginTest (+ mysqlTest if run first); HTML in core/build/reports/jacoco/coverageReport/html/
 ./gradlew :core:test -PupdateSnapshots  # accept yml key changes after a VERSION bump
 ```
 

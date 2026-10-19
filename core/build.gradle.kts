@@ -1,3 +1,11 @@
+plugins {
+    jacoco
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
 dependencies {
     // Provided by the server or other plugins at runtime
     compileOnly(libs.paper.api)
@@ -73,6 +81,19 @@ tasks.register<Test>("mysqlTest") {
 }
 
 tasks.check { dependsOn(pluginTest) }
+
+// Merged coverage of every test task that has run; mysqlTest is included when run first.
+tasks.register<JacocoReport>("coverageReport") {
+    description = "Builds a JaCoCo report from the test, pluginTest and mysqlTest runs."
+    group = "verification"
+    dependsOn(tasks.test, pluginTest)
+    executionData(fileTree(layout.buildDirectory.dir("jacoco")).include("*.exec"))
+    sourceSets(sourceSets.main.get())
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
 
 // ProGuard name obfuscation of the plugin classes. Enabled with -Pobfuscate=true (CI does this when publishing).
 val proguard: Configuration = configurations.create("proguard")

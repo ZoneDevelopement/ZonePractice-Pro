@@ -23,6 +23,7 @@ junit = "6.1.2"
 mockbukkit = "4.115.0"
 testcontainers = "2.0.5"
 commons-lang2 = "2.6"
+jacoco = "0.8.15"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
