@@ -42,6 +42,7 @@ jobs:
   build:
     runs-on: ${{ inputs.runner }}
     permissions:
+      actions: read
       contents: write
       pull-requests: read
 
@@ -130,6 +131,8 @@ jobs:
       - name: Resolve Dev Changelog Args
         if: ${{ !inputs.is-release-build }}
         id: changelog_args
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BEFORE="${{ github.event.before }}"
           AFTER="${{ github.event.after }}"
@@ -138,17 +141,30 @@ jobs:
             AFTER="${{ github.sha }}"
           fi
 
-          # Use push range when both SHAs exist and before is not the all-zero sentinel.
-          if [[ -n "$BEFORE" && -n "$AFTER" && "$BEFORE" != "0000000000000000000000000000000000000000" ]] \
+          # Start from the last successful dev build so commits from failed runs are not lost.
+          LAST_OK=$(gh run list --repo "${{ github.repository }}" --workflow dev_build.yml --branch dev --status success --limit 1 --json headSha -q '.[0].headSha' 2>/dev/null || true)
+
+          # Otherwise fall back to the push range, then the last commit.
+          if [[ -n "$LAST_OK" ]] \
+            && git cat-file -e "$LAST_OK^{commit}" 2>/dev/null \
+            && git merge-base --is-ancestor "$LAST_OK" "$AFTER" 2>/dev/null \
+            && [[ "$LAST_OK" != "$AFTER" ]]; then
+            ARGS="--verbose ${LAST_OK}..${AFTER}"
+            echo "Changelog base: last successful dev build ($LAST_OK)"
+          elif [[ -n "$BEFORE" && -n "$AFTER" && "$BEFORE" != "0000000000000000000000000000000000000000" ]] \
             && git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
             && git cat-file -e "$AFTER^{commit}" 2>/dev/null; then
             ARGS="--verbose ${BEFORE}..${AFTER}"
+            echo "Changelog base: push range (before)"
           elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
             ARGS="--verbose HEAD^..HEAD"
+            echo "Changelog base: HEAD^"
           else
             ARGS="--verbose --unreleased"
+            echo "Changelog base: unreleased"
           fi
 
+          echo "Changelog range: $ARGS"
           echo "args=$ARGS" >> "$GITHUB_OUTPUT"
 
       - name: Generate Dev Changelog
