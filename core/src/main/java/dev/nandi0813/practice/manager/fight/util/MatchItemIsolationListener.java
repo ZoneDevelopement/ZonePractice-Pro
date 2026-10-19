@@ -2,10 +2,12 @@ package dev.nandi0813.practice.manager.fight.util;
 
 import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
+import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent;
 import com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent;
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -21,7 +23,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.ExpBottleEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
@@ -115,12 +116,21 @@ public class MatchItemIsolationListener implements Listener {
                         allowed);
     }
 
-    // Only the Bukkit event exposes the wind charge itself; Paper's variant reports the thrower.
-    @SuppressWarnings("removal")
+    // Explosions caused by a non-build match only push that match's fighters (shared arenas).
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onWindKnockback(EntityKnockbackByEntityEvent e) {
-        if (!(e.getSourceEntity() instanceof WindCharge)) return;
-        Match match = basicMatch(e.getSourceEntity());
+    public void onExplosionKnockback(EntityKnockbackByEntityEvent e) {
+        if (e.getCause() != EntityKnockbackEvent.Cause.EXPLOSION) return;
+
+        Entity source = e.getHitBy();
+        Match match;
+        if (source instanceof WindCharge) {
+            match = basicMatch(source);
+        } else if (source instanceof Player shooter) {
+            Match shooterMatch = MatchManager.getInstance().getLiveMatchByPlayer(shooter);
+            match = shooterMatch != null && !shooterMatch.getLadder().isBuild() ? shooterMatch : null;
+        } else {
+            return;
+        }
         if (match == null) return;
 
         if (!(e.getEntity() instanceof Player player && match.getPlayers().contains(player))) {

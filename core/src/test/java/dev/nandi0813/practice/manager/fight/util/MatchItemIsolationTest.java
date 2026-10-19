@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent;
 import com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent;
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
@@ -17,6 +18,7 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.ExplosionResult;
@@ -30,8 +32,6 @@ import org.bukkit.entity.ThrownExpBottle;
 import org.bukkit.entity.WindCharge;
 import org.bukkit.event.Event;
 import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.entity.EntityKnockbackByEntityEvent;
-import org.bukkit.event.entity.EntityKnockbackEvent.KnockbackCause;
 import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.entity.ExpBottleEvent;
@@ -173,14 +173,26 @@ final class MatchItemIsolationTest extends PluginTestBase {
     @Test
     void windKnockbackOnlyHitsOwnMatch() {
         WindCharge wind = launch(WindCharge.class, a);
-        EntityKnockbackByEntityEvent foreign = new EntityKnockbackByEntityEvent(
-                c, wind, KnockbackCause.EXPLOSION, 1.0, new Vector(0, 1, 0), new Vector(0, 1, 0));
-        fire(foreign);
-        assertTrue(foreign.isCancelled(), "foreign player is not pushed");
-        EntityKnockbackByEntityEvent own = new EntityKnockbackByEntityEvent(
-                a, wind, KnockbackCause.EXPLOSION, 1.0, new Vector(0, 1, 0), new Vector(0, 1, 0));
-        fire(own);
-        assertFalse(own.isCancelled(), "own player is pushed");
+        EntityKnockbackByEntityEvent shooterForeign =
+                new EntityKnockbackByEntityEvent(c, a, EntityKnockbackEvent.Cause.EXPLOSION, 1.0F, new Vector(0, 1, 0));
+        fire(shooterForeign);
+        assertTrue(shooterForeign.isCancelled(), "foreign player is not pushed by shooter's explosion");
+        EntityKnockbackByEntityEvent shooterOwn =
+                new EntityKnockbackByEntityEvent(b, a, EntityKnockbackEvent.Cause.EXPLOSION, 1.0F, new Vector(0, 1, 0));
+        fire(shooterOwn);
+        assertFalse(shooterOwn.isCancelled(), "own match player is pushed by shooter's explosion");
+        EntityKnockbackByEntityEvent windForeign = new EntityKnockbackByEntityEvent(
+                c, wind, EntityKnockbackEvent.Cause.EXPLOSION, 1.0F, new Vector(0, 1, 0));
+        fire(windForeign);
+        assertTrue(windForeign.isCancelled(), "foreign player is not pushed by the wind charge");
+        EntityKnockbackByEntityEvent windOwn = new EntityKnockbackByEntityEvent(
+                a, wind, EntityKnockbackEvent.Cause.EXPLOSION, 1.0F, new Vector(0, 1, 0));
+        fire(windOwn);
+        assertFalse(windOwn.isCancelled(), "own player is pushed by the wind charge");
+        EntityKnockbackByEntityEvent attack = new EntityKnockbackByEntityEvent(
+                c, a, EntityKnockbackEvent.Cause.ENTITY_ATTACK, 1.0F, new Vector(0, 1, 0));
+        fire(attack);
+        assertFalse(attack.isCancelled(), "non-explosion knockback is left alone");
     }
 
     @Test
@@ -200,7 +212,7 @@ final class MatchItemIsolationTest extends PluginTestBase {
             Match buildMatch = new Duel(buildLadder, buildArena, List.<Player>of(e, f), false, 2);
             WindCharge wind = spawnTagged(WindCharge.class, buildMatch);
             EntityKnockbackByEntityEvent event = new EntityKnockbackByEntityEvent(
-                    c, wind, KnockbackCause.EXPLOSION, 1.0, new Vector(0, 1, 0), new Vector(0, 1, 0));
+                    c, wind, EntityKnockbackEvent.Cause.EXPLOSION, 1.0F, new Vector(0, 1, 0));
             fire(event);
             assertFalse(event.isCancelled(), "build match wind is left to vanilla behaviour");
         } finally {
