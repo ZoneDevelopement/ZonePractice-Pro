@@ -106,7 +106,7 @@ Open the ladder main GUI and click **Settings** (slot 15). Left-click lowers a n
 
 ### Settings menu layout
 
-The Settings menu groups related options into sub-menus. Each group icon lists the settings it contains.
+Open `/setup`, choose **Ladders**, select a ladder, then click **Settings** in the ladder's main GUI. The Settings page groups related options into automatically generated category buttons. Each category icon lists the settings it contains. Click a category to open its settings submenu. A submenu appears only when that ladder type supports at least two settings in the category; when it supports zero or one, any supported setting stays on the main Settings page.
 
 | Group | What it contains |
 | --- | --- |
@@ -114,8 +114,11 @@ The Settings menu groups related options into sub-menus. Each group icon lists t
 | Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
 | Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod |
 | Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
+| Pillars | Item interval, items per drop, Everything Mode, Pillars item pool, fall damage and crafting |
 
-A group only appears when the ladder type has at least two of its settings. Otherwise the setting stays on the main Settings page, together with Editable, drop inventory, weight class, Shrinking Border and type-specific options.
+The category names, titles, and icons can be customized in `guis.yml`. Set category title text under `GUIS.SETUP.LADDER.SETTINGS.CATEGORY-TITLES`; the available keys are `COOLDOWNS`, `ROUNDS-TIMING`, `HEALTH-COMBAT`, `BUILDING`, and `PILLARS`. Set each category button's icon under `GUIS.SETUP.LADDER.SETTINGS.ICONS.CATEGORY.<KEY>` using the corresponding key. These are built-in categories chosen automatically from the ladder's supported settings; server owners do not create categories by adding settings or category entries.
+
+Click **Go Back** in a category submenu to return to the ladder's main Settings page. Click **Go Back** there to return to the ladder main GUI. Settings that do not have a category submenu, including Editable, drop inventory, weight class, Shrinking Border and type-specific options, remain on the main Settings page.
 
 ### Common settings
 
@@ -182,7 +185,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 
 ### Shrinking border
 
-Settings → Shrinking Border: toggle it and set the start delay, shrink time, final size, damage and damage interval. See [Configuration Files](../informations/configuration-files.md#shrinking-border).
+Settings → Shrinking Border: toggle it and set the start delay, shrink time, final size, damage and damage interval. See [Configuration Files](../informations/configuration/matches-and-arenas.md#shrinking-border).
 
 It is available for `BASIC`, `BUILD`, `SKYWARS`, `BRIDGES`, `BATTLE_RUSH` and `CREEPER` ladders. It is not available for bed ladders (BedWars, Fireball Fight, MLG Rush), where a bed could end up outside the border.
 

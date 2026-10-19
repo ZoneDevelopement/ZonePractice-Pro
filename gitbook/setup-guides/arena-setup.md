@@ -196,7 +196,7 @@ Gates are cages or walls around the spawns. They hold the players during the sta
 | `WAVE` | The gate disappears row by row, from the top down. |
 | `RANDOM` | A random animation from the list above, every round. |
 
-Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from config.yml. Animation length, particles and sound are also set in config.yml (see [Configuration files](../informations/configuration-files.md)).
+Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from config.yml. Animation length, particles and sound are also set in config.yml (see [Configuration files](../informations/configuration/matches-and-arenas.md#arena-gates)).
 
 **Edit or remove a gate:**
 

@@ -74,7 +74,7 @@ This opens the main setup GUI where you manage ladders, arenas, events, hologram
 Use this order to avoid confusion:
 
 1. Lobby (Step 2 above)
-2. Ladders: create and enable each ladder in the ladder setup GUI. Then add the ladder name to a category's `LADDERS` list under `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES` and/or `QUEUE.RANKED.SELECTOR-GUI.CATEGORIES` in `config.yml`. See [Ladder Setup](../setup-guides/ladder-setup.md).
+2. Ladders: create and enable each ladder in the ladder setup GUI. Then add the ladder name to a category's `LADDERS` list under `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES` and/or `QUEUE.RANKED.SELECTOR-GUI.CATEGORIES` in `config.yml`. See [Ladder Setup](../setup-guides/ladder-setup.md) and the [queue selector categories guide](../informations/configuration/players-and-queues.md#queue-selector-categories).
 3. Arenas: assign ladder types to each arena. See [Arena Setup](../setup-guides/arena-setup.md).
 4. Events. See [Event Setup](../setup-guides/event-setup.md).
 5. Holograms. See [Hologram Setup](../setup-guides/hologram-setup.md).

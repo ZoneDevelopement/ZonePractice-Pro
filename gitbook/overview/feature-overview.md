@@ -2,7 +2,7 @@
 
 ## Core gameplay systems
 
-- **16 ladder types**: BASIC, BUILD, SUMO, TNT_SUMO, BOXING, PEARL_FIGHT, SPLEEF, SKYWARS, BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH, CREEPER, PILLARS, RANDOMIZER
+- **16 ladder types**: BASIC, BUILD, SUMO, TNT_SUMO, BOXING, PEARL_FIGHT, SPLEEF, SKYWARS, BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH, CREEPER, PILLARS, RANDOMIZER. The 26 bundled ladder files are named configurations built from these types, not 26 additional types.
 - Ladders with ranked/unranked support and per-ladder settings (hearts, cooldowns, effects, match types)
 - Per-ladder build options: destroyable blocks, break-all-blocks and TNT auto-ignite
 - Arenas with build/non-build logic and async arena copy handling (FAWE supported)
