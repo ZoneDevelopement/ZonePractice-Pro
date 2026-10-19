@@ -4,112 +4,154 @@ description: PlaceholderAPI placeholders provided by ZonePractice.
 
 # Placeholder API
 
-ZonePractice registers both identifiers:
+ZonePractice registers two PlaceholderAPI identifiers: `zpp` and `zppro`. They expose the same placeholders, so either form works. For example, `%zpp_wins_global%` and `%zppro_wins_global%` both return a player's global win count.
 
-* `zpp`
-* `zppro`
+## Install and use
 
-So `%zpp_x%` and `%zppro_x%` both work.
+1. Install [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) on the server.
+2. Install ZonePractice and start the server with both plugins enabled. PlaceholderAPI must be available when ZonePractice registers its expansions.
+3. Put the placeholders below into a PlaceholderAPI-compatible scoreboard, tab list, chat format, or other plugin setting. Use the `%...%` form shown in the tables.
 
-## General placeholders
+The ordinary placeholders are requested with a player context: PlaceholderAPI supplies the player whose values should be shown. This includes player statistics and the placeholders in **General**. Queue and match counts are server-wide values, but ZonePractice still looks up the requesting player's profile before resolving them; they may stay unresolved when that profile is unavailable. `%zpp_ping%` and `%zpp_nametag_color%` are handled before that profile lookup, with their own conditions described below.
 
-| Placeholder               | Description                                                      |
-| ------------------------- | ---------------------------------------------------------------- |
-| `%zpp_in_queue%`          | Total players currently in queue                                 |
-| `%zpp_in_queue_<ladder>%` | Queue size for a specific ladder                                 |
-| `%zpp_in_fight%`          | Total players currently in matches                               |
-| `%zpp_in_fight_<ladder>%` | Players currently in matches for a specific ladder               |
-| `%zpp_ping%`              | Player's ping in milliseconds (`N/A` when the player is offline) |
+Use the relational form `%rel_zpp_nametag_color%` in a PlaceholderAPI feature that supports relational placeholders. The relational request returns the color for the **second** player in the pair; the first player is not used. The `rel_` prefix is supplied by PlaceholderAPI, so keep it outside the expansion identifier.
 
-## Group placeholders
+## Placeholder syntax
 
-| Placeholder           | Description                   |
-| --------------------- | ----------------------------- |
-| `%zpp_group_name%`    | Player's group name           |
-| `%zpp_group_prefix%`  | Player's group prefix         |
-| `%zpp_group_suffix%`  | Player's group suffix         |
-| `%zpp_group_limit_u%` | Player's daily unranked limit |
-| `%zpp_group_limit_r%` | Player's daily ranked limit   |
+- Replace `<ladder>` with the ladder's name as ZonePractice recognizes it. Replace `<arena>` with the FFA arena name.
+- Ladder and arena names cannot contain underscores in these placeholders. The expansion splits parameters on `_`, so an underscore makes the name ambiguous and the lookup will not resolve correctly.
+- Keep the fixed placeholder keywords and suffixes lowercase as shown. Replace `<ladder>` and `<arena>` with their configured names; ladder and FFA arena lookups are case-insensitive. `<1-10>` is a leaderboard position from 1 through 10, inclusive.
+- In ladder win/loss placeholders, `_u` means unranked and `_r` means ranked. They are mode selectors, not part of the ladder name.
+- For leaderboard placeholders, `_k` returns the player name at that position and `_v` returns that entry's numeric value (wins or Elo, depending on the leaderboard).
 
-## Division placeholders
+Examples:
 
-| Placeholder             | Description                                                  |
-| ----------------------- | ------------------------------------------------------------ |
-| `%zpp_division_short%`  | Short division name (e.g. B1, S2)                            |
-| `%zpp_division_full%`   | Full division name (e.g. Bronze I, Silver II)                |
-| `%zpp_division_weight%` | Division numerical weight for tablist sorting (e.g. 1, 2, 3) |
+```text
+%zpp_wins_ladder_NoDebuff_u%
+%zpp_elo_ladder_NoDebuff%
+%zpp_lb_ladder_NoDebuff_wins_1_k%
+%zpp_lb_ladder_NoDebuff_wins_1_v%
+%zpp_ffa_Soup_players%
+```
 
-## Win/loss placeholders
+The names in these examples are illustrative; use names configured on your server.
 
-| Placeholder                             | Description                                                                      |
-| --------------------------------------- | -------------------------------------------------------------------------------- |
-| `%zpp_kills_global%`                    | Total global kills                                                               |
-| `%zpp_deaths_global%`                   | Total global deaths                                                              |
-| `%zpp_killstreak%`                      | Current FFA kill streak (resets on death, leaving FFA or changing ladder)        |
-| `%zpp_killstreak_best_global%`          | Best FFA kill streak across all ladders                                          |
-| `%zpp_killstreak_best_ladder_<ladder>%` | Best FFA kill streak on a specific ladder                                        |
-| `%zpp_wins_global%`                     | Total global wins                                                                |
-| `%zpp_wins_ranked%`                     | Total ranked wins                                                                |
-| `%zpp_wins_unranked%`                   | Total unranked wins                                                              |
-| `%zpp_wins_global_u%`                   | Global unranked wins                                                             |
-| `%zpp_wins_global_r%`                   | Global ranked wins                                                               |
-| `%zpp_wins_ladder_<ladder>_u%`          | Unranked wins on a specific ladder                                               |
-| `%zpp_wins_ladder_<ladder>_r%`          | Ranked wins on a specific ladder                                                 |
-| `%zpp_losses_global%`                   | Total global losses                                                              |
-| `%zpp_losses_ranked%`                   | Total ranked losses                                                              |
-| `%zpp_losses_unranked%`                 | Total unranked losses                                                            |
-| `%zpp_losses_global_u%`                 | Global unranked losses                                                           |
-| `%zpp_losses_global_r%`                 | Global ranked losses                                                             |
-| `%zpp_losses_ladder_<ladder>_u%`        | Unranked losses on a specific ladder                                             |
-| `%zpp_losses_ladder_<ladder>_r%`        | Ranked losses on a specific ladder                                               |
-| `%zpp_kdr_global%`                      | Global kills/deaths ratio; kills when deaths are zero, 0 when there are no stats |
-| `%zpp_winrate_global%`                  | Global win rate as a percentage from 0–100 (0 when there are no stats)           |
-| `%zpp_winrate_ranked%`                  | Ranked win rate as a percentage from 0–100 (0 when there are no stats)           |
-| `%zpp_winrate_unranked%`                | Unranked win rate as a percentage from 0–100 (0 when there are no stats)         |
+## General
 
-## Elo placeholders
+| Placeholder | What it returns | Resolution details |
+| --- | --- | --- |
+| `%zpp_in_queue%` | Number of players currently queued across all queues. | Server-wide count; still requires the requesting player's profile to be available. |
+| `%zpp_in_queue_<ladder>%` | Number of players queued for the named ladder. | Unresolved if the ladder name is not recognized. |
+| `%zpp_in_fight%` | Number of players currently in live matches. | Server-wide count; still requires the requesting player's profile to be available. |
+| `%zpp_in_fight_<ladder>%` | Number of players currently in live matches on the named ladder. | Unresolved if the ladder name is not recognized. |
+| `%zpp_ping%` | Requesting online player's ping in milliseconds. | Returns `N/A` when the player is offline. This placeholder does not require a profile. |
 
-| Placeholder                 | Description                                           |
-| --------------------------- | ----------------------------------------------------- |
-| `%zpp_elo_global%`          | Global elo rating (sum of all enabled ranked ladders) |
-| `%zpp_elo_ladder_<ladder>%` | Elo rating on a specific ranked ladder                |
+## Group
 
-## Leaderboard placeholders
+These values come from the requesting player's current profile and group. The name is the group's configured display name; prefix and suffix are serialized as MiniMessage. They can contain markup such as `<gold>` rather than plain text, so the plugin displaying them must support MiniMessage or otherwise parse that format.
 
-Global leaderboards:
+| Placeholder | What it returns | When it is unresolved |
+| --- | --- | --- |
+| `%zpp_group_name%` | Group display name. | The player's profile or group is unavailable. |
+| `%zpp_group_prefix%` | Group prefix as MiniMessage text. | The player's profile or group is unavailable. |
+| `%zpp_group_suffix%` | Group suffix as MiniMessage text. | The player's profile or group is unavailable. |
+| `%zpp_group_limit_u%` | Group's configured daily unranked limit. | The player's profile or group is unavailable. |
+| `%zpp_group_limit_r%` | Group's configured daily ranked limit. | The player's profile or group is unavailable. |
 
-* `%zpp_lb_global_wins_<1-10>_k%` — player name at position
-* `%zpp_lb_global_wins_<1-10>_v%` — win count at position
-* `%zpp_lb_global_elo_<1-10>_k%` — player name at position
-* `%zpp_lb_global_elo_<1-10>_v%` — elo at position
+## Division
 
-Per ladder:
+Division placeholders use the division stored in the requesting player's stats. All three are unresolved when the profile or division is missing.
 
-* `%zpp_lb_ladder_<ladder>_wins_<1-10>_k%` — player name at position
-* `%zpp_lb_ladder_<ladder>_wins_<1-10>_v%` — win count at position
-* `%zpp_lb_ladder_<ladder>_elo_<1-10>_k%` — player name at position
-* `%zpp_lb_ladder_<ladder>_elo_<1-10>_v%` — elo at position
+| Placeholder | What it returns |
+| --- | --- |
+| `%zpp_division_short%` | Short division name, for example `B1` or `S2`. |
+| `%zpp_division_full%` | Full division name, for example `Bronze I` or `Silver II`. |
+| `%zpp_division_weight%` | Numeric division weight used for sorting, as configured by the division system. |
 
-## FFA placeholders
+## Statistics
 
-| Placeholder                    | Description                     |
-| ------------------------------ | ------------------------------- |
-| `%zpp_ffa_<arena>_players%`    | Player count in an FFA arena    |
-| `%zpp_ffa_<arena>_spectators%` | Spectator count in an FFA arena |
+Global statistics are calculated from the player's enabled ladders. Ranked and unranked totals include enabled ladders in the corresponding mode. These placeholders need a requesting player with a profile.
 
-## Nametag color placeholders
+### Kills, deaths, and streaks
 
-| Placeholder               | Description                                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `%zpp_nametag_color%`     | MiniMessage color tag (e.g. `<red>`) based on match team or lobby nametag                          |
-| `%rel_zpp_nametag_color%` | Relational version of `%zpp_nametag_color%` (PlaceholderAPI `rel_` prefix); uses the second player |
+| Placeholder | What it returns | Resolution details |
+| --- | --- | --- |
+| `%zpp_kills_global%` | Total kills across enabled ladders. | Returns `0` when there are no kills. |
+| `%zpp_deaths_global%` | Total deaths across enabled ladders. | Returns `0` when there are no deaths. |
+| `%zpp_killstreak%` | Current FFA kill streak. | The plugin's current profile statistic; it is reset on death, leaving FFA, or changing ladder. |
+| `%zpp_killstreak_best_global%` | Best FFA kill streak across ladders. | Returns the stored best streak. |
+| `%zpp_killstreak_best_ladder_<ladder>%` | Best FFA kill streak for the named ladder. | Unresolved if the ladder name is not recognized. |
 
-## Notes
+### Wins and losses
 
-* Group `name`, `prefix` and `suffix` return MiniMessage text (e.g. `<red>Premium`), not plain text.
-* Ladder and FFA arena names that contain `_` do not work in placeholders, because the placeholder is split on `_`.
-* Ranked placeholders (`_r` win/loss and `elo_ladder`) have no value for unranked ladders.
-* Division placeholders have no value when the player has no division.
-* FFA placeholders have no value unless the FFA arena is open.
-* `lb_*` placeholders have no value when that leaderboard position is empty. Positions are `1` to `10`.
-* When a placeholder has no value, PlaceholderAPI leaves the placeholder text unchanged.
+The `_global_u` and `_global_r` forms return global unranked and ranked totals respectively. The shorter `_ranked` and `_unranked` forms return those same mode totals. Per-ladder forms select the mode with `_u` or `_r`.
+
+| Placeholder | What it returns | When it is unresolved |
+| --- | --- | --- |
+| `%zpp_wins_global%` | Total wins across ranked and unranked modes. | — |
+| `%zpp_wins_ranked%` | Total ranked wins. | — |
+| `%zpp_wins_unranked%` | Total unranked wins. | — |
+| `%zpp_wins_global_u%` | Total unranked wins. | — |
+| `%zpp_wins_global_r%` | Total ranked wins. | — |
+| `%zpp_wins_ladder_<ladder>_u%` | Unranked wins on the named ladder. | Ladder is not recognized. |
+| `%zpp_wins_ladder_<ladder>_r%` | Ranked wins on the named ladder. | Ladder is not recognized or is not ranked. |
+| `%zpp_losses_global%` | Total losses across ranked and unranked modes. | — |
+| `%zpp_losses_ranked%` | Total ranked losses. | — |
+| `%zpp_losses_unranked%` | Total unranked losses. | — |
+| `%zpp_losses_global_u%` | Total unranked losses. | — |
+| `%zpp_losses_global_r%` | Total ranked losses. | — |
+| `%zpp_losses_ladder_<ladder>_u%` | Unranked losses on the named ladder. | Ladder is not recognized. |
+| `%zpp_losses_ladder_<ladder>_r%` | Ranked losses on the named ladder. | Ladder is not recognized or is not ranked. |
+
+An unranked ladder has no ranked win/loss value, so its `_r` placeholders are unresolved. An unrecognized ladder name is unresolved for either mode.
+
+### Ratios and win rates
+
+| Placeholder | What it returns | Resolution details |
+| --- | --- | --- |
+| `%zpp_kdr_global%` | Global kills-to-deaths ratio. | Rounded ratio; if deaths are zero, returns the kill count (including `0` when both are zero). |
+| `%zpp_winrate_global%` | Global win rate as a percentage from 0 to 100. | Returns `0` when there are no wins or losses. |
+| `%zpp_winrate_ranked%` | Ranked win rate as a percentage from 0 to 100. | Returns `0` when there are no ranked wins or losses. |
+| `%zpp_winrate_unranked%` | Unranked win rate as a percentage from 0 to 100. | Returns `0` when there are no unranked wins or losses. |
+
+### Elo
+
+| Placeholder | What it returns | When it is unresolved |
+| --- | --- | --- |
+| `%zpp_elo_global%` | Average Elo across the player's enabled ranked ladders, using integer division. | Returns `0` when the player has no enabled ranked ladders. |
+| `%zpp_elo_ladder_<ladder>%` | Elo for the named ranked ladder. | Ladder is not recognized or is not ranked. |
+
+## Leaderboards
+
+Leaderboards expose positions 1 through 10. Global placeholders select the global wins or Elo leaderboard; ladder placeholders select that ladder's wins or Elo leaderboard.
+
+| Placeholder form | `_k` returns | `_v` returns |
+| --- | --- | --- |
+| `%zpp_lb_global_wins_<1-10>_<k-or-v>%` | Player name at the position. | Win count at the position. |
+| `%zpp_lb_global_elo_<1-10>_<k-or-v>%` | Player name at the position. | Elo value at the position. |
+| `%zpp_lb_ladder_<ladder>_wins_<1-10>_<k-or-v>%` | Player name at the position. | Win count at the position. |
+| `%zpp_lb_ladder_<ladder>_elo_<1-10>_<k-or-v>%` | Player name at the position. | Elo value at the position. |
+
+For example, `%zpp_lb_global_wins_1_k%` returns the first player's name and `%zpp_lb_global_wins_1_v%` returns that player's win count. A position beyond the current leaderboard size is unresolved. Positions outside 1–10, an unknown ladder, or an unsupported leaderboard type are also unresolved. Ladder leaderboard placeholders require a player context/profile, as do the other ordinary expansion requests.
+
+## FFA
+
+Replace `<arena>` with an FFA arena name. These counts are for the named arena, independent of the requesting player's own FFA state.
+
+| Placeholder | What it returns | When it is unresolved |
+| --- | --- | --- |
+| `%zpp_ffa_<arena>_players%` | Number of players in that arena's FFA. | Arena is unknown, its FFA is not running/open, or the player profile needed for the request is unavailable. |
+| `%zpp_ffa_<arena>_spectators%` | Number of spectators in that arena's FFA. | Arena is unknown, its FFA is not running/open, or the player profile needed for the request is unavailable. |
+
+## Nametag color
+
+| Placeholder | What it returns | Resolution details |
+| --- | --- | --- |
+| `%zpp_nametag_color%` | MiniMessage color tag for the requesting player, such as `<red>`. | Uses the player's team color while they are in a non-FFA team match; otherwise uses their lobby nametag color. If no profile is available for the lobby fallback, it is unresolved. |
+| `%rel_zpp_nametag_color%` | MiniMessage color tag for the second player in a relational request. | Requires PlaceholderAPI relational-placeholder support and a non-null second player. The first player is not used. |
+
+Both forms return a MiniMessage color tag, not a rendered color code. `%zpp_nametag_color%` is handled separately from the other profile placeholders; an offline player may still resolve through the lobby color if ZonePractice has a profile available. The relational form uses the second, target player and follows the same team-color/lobby-color selection.
+
+## If a placeholder stays visible
+
+For placeholders that return no value, the expansion returns `null`; PlaceholderAPI generally leaves the original token visible. Check that PlaceholderAPI and ZonePractice are installed and enabled, that the request has the needed player context/profile, and that ladder, arena, rank, and position parameters match the forms above. Common unresolved cases are a missing profile or division, a ladder without ranked mode for a ranked-only value, a closed FFA, an empty leaderboard position, an underscore in a ladder or arena name, and a leaderboard position outside 1–10. Ping is the exception: an offline player receives the literal `N/A`.
