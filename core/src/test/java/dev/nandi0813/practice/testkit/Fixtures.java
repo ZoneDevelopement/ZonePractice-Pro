@@ -5,6 +5,8 @@ import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
+import dev.nandi0813.practice.manager.arena.util.BedLocation;
+import dev.nandi0813.practice.manager.arena.util.PortalLocation;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.duel.sumo.SumoData;
@@ -17,6 +19,7 @@ import java.io.IOException;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
 public final class Fixtures {
@@ -52,6 +55,21 @@ public final class Fixtures {
 
     public static Arena buildArena(String name, NormalLadder... ladders) {
         return arena(name, ArenaType.BUILD, ladders);
+    }
+
+    // Bed and portal data for the bed and portal ladders; beds face the arena centre, portals sit behind each spawn.
+    public static Arena ladderArena(String name, NormalLadder ladder) {
+        Arena arena = ladder.isBuild() ? buildArena(name, ladder) : arena(name, ladder);
+        World world = ArenaWorldUtil.getArenasWorld();
+        Location position1 = arena.getPosition1();
+        Location position2 = arena.getPosition2();
+        arena.setBedLoc1(
+                new BedLocation(world, position1.getX() - 3, position1.getY(), position1.getZ(), BlockFace.EAST));
+        arena.setBedLoc2(
+                new BedLocation(world, position2.getX() + 3, position2.getY(), position2.getZ(), BlockFace.WEST));
+        arena.setPortalLoc1(new PortalLocation(world, position1.getX() - 8, position1.getY(), position1.getZ()));
+        arena.setPortalLoc2(new PortalLocation(world, position2.getX() + 8, position2.getY(), position2.getZ()));
+        return arena;
     }
 
     private static Arena arena(String name, ArenaType type, NormalLadder... ladders) {
