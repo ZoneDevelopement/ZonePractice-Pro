@@ -78,6 +78,7 @@ Rules:
 
 - Formatting: Spotless with Palantir Java Format, ratcheted from `origin/dev` (only changed files are formatted; `-PspotlessAll` formats everything). `spotlessCheck` is not part of `build`. Wrap code that must keep its layout in `// spotless:off` / `// spotless:on`.
 - Tests: JUnit 6 + MockBukkit in `core/src/test` (both test tasks run in `build`). Tests that boot the plugin extend `testkit/PluginTestBase` (tag `plugin`); they run with `zpp.test=true`, so `ZonePractice.TEST_MODE` skips PacketEvents, metrics, the update check and the real scoreboard library. MockBukkit has no NMS, packets or physics: those still need a manual test on a server in `test_servers/` (1.21.11, 26.1).
+- CI (`reusable_build.yml`) runs `build` (fast + plugin tests), then `:core:mysqlTest` and `e2eTest` against the same (obfuscated when publishing) jar, before any upload. A failing test blocks dev builds and releases.
 - PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 - Release builds are obfuscated with ProGuard (name obfuscation only; rules in `core/proguard.pro`, enabled with `-Pobfuscate=true`). Code that depends on class or member names (reflection, `ConfigurationSerializable`, names stored in config) needs a keep rule there. CI uploads `core/build/obfuscated/mapping.txt` to decode obfuscated stack traces. Test with `./gradlew deployToTestServers -Pobfuscate=true`.

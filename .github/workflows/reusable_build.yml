@@ -69,6 +69,13 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
       - name: Set Dynamic Version
         id: set_version
         run: |
@@ -87,6 +94,17 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew clean build -Pversion="${BUILD_VERSION}" -Pobfuscate=${{ inputs.publish-artifacts }} --no-daemon --no-configuration-cache
+
+      - name: Run MySQL and end-to-end tests
+        run: ./gradlew :core:mysqlTest e2eTest -Pversion="${BUILD_VERSION}" -Pobfuscate=${{ inputs.publish-artifacts }} --no-daemon --no-configuration-cache
+
+      - name: Upload e2e server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-server-log
+          path: e2e/server/logs/
+          if-no-files-found: ignore
 
       - name: Rename Jar File
         run: |
