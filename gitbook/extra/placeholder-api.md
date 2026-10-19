@@ -155,3 +155,120 @@ Both forms return a MiniMessage color tag, not a rendered color code. `%zpp_name
 ## If a placeholder stays visible
 
 For placeholders that return no value, the expansion returns `null`; PlaceholderAPI generally leaves the original token visible. Check that PlaceholderAPI and ZonePractice are installed and enabled, that the request has the needed player context/profile, and that ladder, arena, rank, and position parameters match the forms above. Common unresolved cases are a missing profile or division, a ladder without ranked mode for a ranked-only value, a closed FFA, an empty leaderboard position, an underscore in a ladder or arena name, and a leaderboard position outside 1–10. Ping is the exception: an offline player receives the literal `N/A`.
+
+## Sidebar and message placeholders
+
+These placeholders are built into ZonePractice, so PlaceholderAPI is not needed. They only work inside ZonePractice's own files: `sidebar.yml`, `language.yml`, and `inventories.yml`. Other plugins (scoreboards, tab lists, chat formats) do not resolve them. Use the PlaceholderAPI placeholders above there.
+
+Head placeholders render the player's head inside the text. Like other head tags, they need a 1.21.9+ client.
+
+### Lobby and queue
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%onlinePlayers%` | Players online on the server. |
+| `%inFightPlayers%` | Players currently in matches. |
+| `%inQueuePlayer%` | Number of players in queue. A player queued for several ladders (multi-queue) counts once per ladder. |
+| `%division%` / `%division_short%` | Your division, full or short name. |
+| `%weightClass%` | Ranked or unranked, for the queue you are in. |
+| `%ladderDisplayName%` | Display name of the ladder you are queued for. |
+| `%multiQueueLabel%` / `%multiQueueCurrentLadder%` | Multi-ladder queue label and the ladder currently shown. |
+| `%elapsedTime%` | Time spent in the queue. |
+| `%partyLeaderNameOnly%` | Party leader's name, without prefix or suffix. |
+| `%members%` / `%maxMember%` | Party member count and party size limit. |
+| `%eventName%` / `%maxPlayer%` | Event name and its player cap. |
+| `%player%` / `%timeLeft%` | Players in the event queue and the start countdown. `%timeLeft%` shows `0` when no countdown runs. |
+
+### Duel
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%enemyName%` / `%enemyNameOnly%` | Opponent's name, with or without prefix and suffix. |
+| `%your_player_head%` | Your head, rendered inline. |
+| `%enemy_player_head%` | Opponent's head, rendered inline. Empty if there is no opponent. |
+| `%ping%` / `%enemyPing%` | Your ping and your opponent's ping in ms. `%enemyPing%` shows `N/A` when the opponent is offline. |
+| `%roundDuration%` | Time of the current round. |
+| `%rounds%` / `%roundsNumber%` | Your won rounds as symbols, or as a number. |
+| `%enemyRounds%` / `%enemyRoundsNumber%` | Opponent's won rounds as symbols, or as a number. |
+| `%playerTeamColor%` / `%enemyTeamColor%` | Team color tag. Put it before a name or count, e.g. `%enemyTeamColor%%enemyRounds%`. |
+| `%ladder%` / `%arena%` | Ladder and arena display names. |
+
+Ladder-specific duel lines (Boxing, Bedwars and similar) can also use:
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%hits%` / `%enemyHits%` / `%overAllHits%` | Your hits, opponent's hits, and the total hits of both. |
+| `%playerBedStatus%` / `%enemyBedStatus%` | Bed status for you and your opponent, using the `BED-STATUS` symbols. |
+
+### Party Split, Party vs Party and Party FFA
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%team1name%` / `%team2name%` | Team name (Party Split). |
+| `%team1color%` / `%team2color%` | Team color tag (Party Split). |
+| `%team1players%` / `%team1alivePlayers%` | Players on the team and players still alive. Same for `team2`. |
+| `%team1rounds%` / `%team1roundsNumber%` | Team's won rounds as symbols, or as a number. Same for `team2`. |
+| `%partyTeamName%` / `%partyTeamColor%` | Your party's name and color tag (Party vs Party). |
+| `%partyTeamPlayers%` / `%partyTeamAlivePlayers%` | Players in your party and players still alive. |
+| `%partyTeamRounds%` / `%partyTeamRoundsNumber%` | Your party's won rounds as symbols, or as a number. |
+| `%enemyTeamName%` / `%enemyTeamColor%` | Opponent party's name and color tag (Party vs Party). |
+| `%enemyTeamPlayers%` / `%enemyTeamAlivePlayers%` | Opponent party's players and players still alive. |
+| `%enemyTeamRounds%` / `%enemyTeamRoundsNumber%` | Opponent party's won rounds as symbols, or as a number. |
+| `%partyLeader%` / `%partyLeaderNameOnly%` | Your party leader's name, with or without prefix and suffix. |
+| `%enemyPartyLeader%` / `%enemyPartyLeaderNameOnly%` | Opponent party leader's name, with or without prefix and suffix. |
+| `%players%` / `%alivePlayers%` | Players in a Party FFA, and players still alive. |
+| `%player1%` to `%player3%` | Top three players in a Party FFA, ranked by won rounds. `%player1rounds%` and `%player1roundsNumber%` give their rounds. |
+
+Party Split and Party vs Party ladder lines can also use `%team1BedStatus%`, `%team2BedStatus%`, `%partyTeamBedStatus%`, `%enemyTeamBedStatus%`, `%team1boxingHits%`, `%team2boxingHits%`, `%partyTeamBoxingHits%` and `%enemyTeamBoxingHits%`.
+
+### FFA
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%players%` / `%spectators%` | Players and spectators in the FFA. The spectator line is hidden when the spectator menu is disabled. |
+| `%nextReset%` | Time until the arena resets. `N/A` when the arena has no build rollback. |
+| `%ladder%` / `%arena%` | Ladder and arena display names. |
+| `%kills%` / `%deaths%` | Your kills and deaths in the FFA. |
+| `%ping%` | Your ping in ms. |
+
+### Event
+
+| Placeholder | Events | What it shows |
+| --- | --- | --- |
+| `%players%` | All | Players at the start of the event. |
+| `%alivePlayers%` | All | Players still in the event. |
+| `%duration%` | LMS, OITC, Juggernaut | Event timer. |
+| `%timeLeft%` | Brackets, Sumo, Splegg | Time left in the event. |
+| `%round%` | Brackets, Sumo | Current round number. |
+| `%enemy%` | Brackets, Sumo | Your current opponent's name. |
+| `%topPlayer%` / `%topScore%` | OITC | Player with the highest points and their points. |
+| `%lives%` | OITC | Your remaining lives. |
+| `%explosionTime%` | TNT Tag | Time until the next explosion. |
+| `%firedEggs%` / `%brokenBlocks%` | Splegg | Eggs you fired and blocks you broke. |
+
+### Spectator
+
+Spectator sidebars use the match and event placeholders above where they apply. The `SPECTATE` section of `sidebar.yml` shows which ones each situation uses. Spectator duel lines also have:
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%player1%` / `%player2%` | Duel players' names. `%player1NameOnly%` and `%player2NameOnly%` omit prefix and suffix. |
+| `%player1rounds%` / `%player2rounds%` | Each duel player's won rounds as symbols. |
+| `%player1ping%` / `%player2ping%` | Each duel player's ping in ms. |
+
+### Admin extension
+
+These lines show only to players with the `zpp.admin.scoreboard` permission.
+
+| Placeholder | What it shows |
+| --- | --- |
+| `%tps%` | Server TPS over the last minute. |
+| `%arenas%` | Number of arenas. |
+| `%enabledArenas%` | Number of enabled arenas, regular and FFA. |
+
+### Messages and menus
+
+- Duel start messages in `language.yml` support `%your_player_head%` and `%enemy_player_head%`. The head is shown per viewer.
+- The rematch item in `inventories.yml` supports `%opponent%` and `%opponent_head%` in its `NAME` and `LORE`.
+
+PlaceholderAPI has no enemy head, your head, or party-match placeholders. Team, party and opponent values above exist only in ZonePractice's own files.
