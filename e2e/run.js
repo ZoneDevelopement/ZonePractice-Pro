@@ -11,8 +11,9 @@ import spectate from './scenarios/spectate.js';
 import party from './scenarios/party.js';
 import ffa from './scenarios/ffa.js';
 import sumo from './scenarios/sumo.js';
+import regen from './scenarios/regen.js';
 
-const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party, ffa, sumo];
+const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party, ffa, sumo, regen];
 const root = path.dirname(fileURLToPath(import.meta.url));
 const pluginJar = process.env.ZPP_JAR;
 const packetEventsVersion = process.env.ZPP_PACKETEVENTS;
@@ -37,6 +38,8 @@ try {
   server.command('execute in minecraft:arenas run forceload add 100 0 120 20');
   server.command('execute in minecraft:arenas run fill 100 60 0 120 60 20 minecraft:water');
   server.command('execute in minecraft:arenas run fill 106 60 6 114 60 14 minecraft:smooth_stone');
+  server.command('execute in minecraft:arenas run forceload add 140 0 170 30');
+  server.command('execute in minecraft:arenas run fill 140 60 0 170 60 30 minecraft:smooth_stone');
   await sleep(2000);
 
   for (const scenario of selected) {

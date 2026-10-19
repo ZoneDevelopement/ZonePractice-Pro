@@ -47,8 +47,16 @@ public final class Fixtures {
     }
 
     public static Arena arena(String name, NormalLadder... ladders) {
+        return arena(name, ArenaType.BASIC, ladders);
+    }
+
+    public static Arena buildArena(String name, NormalLadder... ladders) {
+        return arena(name, ArenaType.BUILD, ladders);
+    }
+
+    private static Arena arena(String name, ArenaType type, NormalLadder... ladders) {
         World world = ArenaWorldUtil.getArenasWorld();
-        Arena arena = new Arena(name, ArenaType.BASIC);
+        Arena arena = new Arena(name, type);
         arena.setData();
         ArenaManager.getInstance().getArenaList().add(arena);
         // Each arena gets its own area so their cuboids don't overlap.
