@@ -68,6 +68,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class ZonePractice extends JavaPlugin {
 
+    static final String SUPPORTED_SERVER_VERSIONS = "1.21.11, 26.1, 26.2, or 26.3";
+
     // Set by the pluginTest task: skips PacketEvents, metrics and the update check.
     public static final boolean TEST_MODE = Boolean.getBoolean("zpp.test");
 
@@ -123,7 +125,7 @@ public class ZonePractice extends JavaPlugin {
         }
 
         if (VersionChecker.getBukkitVersion() == null) {
-            Common.sendConsoleMMMessage("<red>Unsupported server version! Please use 1.21.11 or 26.1.2");
+            Common.sendConsoleMMMessage("<red>Unsupported server version! Please use " + SUPPORTED_SERVER_VERSIONS);
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
