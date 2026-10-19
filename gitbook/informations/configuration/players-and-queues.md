@@ -33,33 +33,109 @@ Ranked and unranked queue selectors have separate category configuration in `con
 
 Each path has `CATEGORY-SELECTOR-SLOTS`, which maps each category key to the inventory slot for its category button, and `CATEGORIES`, which defines the categories. A category's `LADDERS` list controls which ladders appear in it and their order. Names match ladder names without regard to case. A ladder must also have the `DUEL` match type to appear in queues.
 
-For example, add a category under the unranked selector like this:
+`PVP` and `MINIGAMES` are editable defaults, not fixed category types. Use any category keys you want. The first configured category opens directly, so it can contain the main ladder buttons while category tabs open additional pages. There is no separate category-only landing screen.
+
+The following opt-in layout puts the ranked/unranked switch in the top row, direct queues in rows 2 and 3, and extra category tabs in row 4. Merge these settings into your existing `config.yml`; do not replace the whole file. Keep or adapt existing category definitions and ladder names as needed. Configure **both** queue modes; the example repeats the layout so switching modes keeps the same pages.
 
 ```yaml
 QUEUE:
+  COMBINED:
+    ENABLED: true
+    DEFAULT-GUI: UNRANKED
+    SWITCH-ENABLED: true
   UNRANKED:
     SELECTOR-GUI:
+      SIZE: 6
+      QUICK-MATCH-ENABLED: true
+      QUICK-MATCH-SLOT: 45
+      SWITCH-MODE-SLOT: 4
+      LADDER-SLOTS: [10, 11, 19, 20]
       CATEGORY-SELECTOR-SLOTS:
-        PVP: 3
+        HOME: 0
+        COMPETITIVE: 27
+        FUN: 28
       CATEGORIES:
-        PVP:
-          DISPLAY-NAME: "PVP"
-          ICON-MATERIAL: DIAMOND_SWORD
-          SELECTED-ICON-MATERIAL: NETHERITE_SWORD
+        HOME:
+          DISPLAY-NAME: "Home"
+          ICON-MATERIAL: BOOK
+          SELECTED-ICON-MATERIAL: ENCHANTED_BOOK
           ICON-DISABLED: false
-          LADDERS:
-            - "SWORD"
-            - "BUILDUHC"
-          LADDER-SLOTS:
-            - 20
-            - 21
+          LADDERS: [SWORD, AXE, NETHERITEPOTION, DIAMONDPOTION]
+          LADDER-SLOTS: [10, 11, 19, 20]
+        COMPETITIVE:
+          DISPLAY-NAME: "Competitive"
+          ICON-MATERIAL: BOOK
+          SELECTED-ICON-MATERIAL: ENCHANTED_BOOK
+          ICON-DISABLED: false
+          LADDERS: [BUILDUHC, ARCHER]
+          LADDER-SLOTS: [21, 22]
+        FUN:
+          DISPLAY-NAME: "Fun"
+          ICON-MATERIAL: BOOK
+          SELECTED-ICON-MATERIAL: ENCHANTED_BOOK
+          ICON-DISABLED: false
+          LADDERS: [SUMO, SPLEEF]
+          LADDER-SLOTS: [30, 31]
+  RANKED:
+    SELECTOR-GUI:
+      SIZE: 6
+      QUICK-MATCH-ENABLED: true
+      QUICK-MATCH-SLOT: 45
+      SWITCH-MODE-SLOT: 4
+      LADDER-SLOTS: [10, 11, 19, 20]
+      CATEGORY-SELECTOR-SLOTS:
+        HOME: 0
+        COMPETITIVE: 27
+        FUN: 28
+      CATEGORIES:
+        HOME:
+          DISPLAY-NAME: "Home"
+          ICON-MATERIAL: BOOK
+          SELECTED-ICON-MATERIAL: ENCHANTED_BOOK
+          ICON-DISABLED: false
+          LADDERS: [SWORD, AXE, NETHERITEPOTION, DIAMONDPOTION]
+          LADDER-SLOTS: [10, 11, 19, 20]
+        COMPETITIVE:
+          DISPLAY-NAME: "Competitive"
+          ICON-MATERIAL: BOOK
+          SELECTED-ICON-MATERIAL: ENCHANTED_BOOK
+          ICON-DISABLED: false
+          LADDERS: [BUILDUHC, ARCHER]
+          LADDER-SLOTS: [21, 22]
+        FUN:
+          DISPLAY-NAME: "Fun"
+          ICON-MATERIAL: BOOK
+          SELECTED-ICON-MATERIAL: ENCHANTED_BOOK
+          ICON-DISABLED: false
+          LADDERS: [SUMO, SPLEEF]
+          LADDER-SLOTS: [30, 31]
 ```
 
-`DISPLAY-NAME` is shown on the category button. `ICON-MATERIAL` and `SELECTED-ICON-MATERIAL` set its normal and selected icons; `ICON-DISABLED: true` hides that category's selector button. The optional category `LADDER-SLOTS` list sets the inventory positions for ladders in that category. If it is omitted, the selector's shared `SELECTOR-GUI.LADDER-SLOTS` list is used. The number of ladders that can be displayed is limited by the available ladder slots, even if `LADDERS` contains more names.
+To use ender pearls for the switch, merge this into `guis.yml`, keeping any existing lore or other icon settings:
 
-Every category needs a matching entry in `CATEGORY-SELECTOR-SLOTS`, and its category button and ladder buttons need available, non-overlapping inventory slots. To offer a category in both queue types, repeat its slot mapping and category definition under both the `UNRANKED` and `RANKED` paths. To offer a ladder in both, list it in both category definitions.
+```yaml
+GUIS:
+  UNRANKED-GUI:
+    ICONS:
+      SWITCH-TO-RANKED:
+        NAME: "<red>Switch to Ranked"
+        MATERIAL: ENDER_PEARL
+  RANKED-GUI:
+    ICONS:
+      SWITCH-TO-UNRANKED:
+        NAME: "<green>Switch to Unranked"
+        MATERIAL: ENDER_PEARL
+```
 
-Category button text and lore are customizable in `guis.yml` at `GUIS.QUEUE.UNRANKED-GUI.ICONS.CATEGORY-SELECTOR` and `...SELECTED-CATEGORY-SELECTOR`, with corresponding paths under `GUIS.QUEUE.RANKED-GUI`. These templates support `%category%`, `%category_ladders%` (the category's ladder names), and `%weight_class%`. The queue window title templates, `GUIS.QUEUE.UNRANKED-GUI.TITLE` and `GUIS.QUEUE.RANKED-GUI.TITLE`, also support `%category%`.
+Slots are zero-based: the top row is `0–8`, row 2 is `9–17`, and so on. `SIZE` is the number of rows (1–6). Keep category selectors, ladder slots, the enabled mode switch, and quick match in separate slots. Quick match reserves its configured slot even when disabled. The final slot is always reserved for the custom-kit entry or its filler (`53` with six rows). Navigation controls take priority over conflicting ladder slots, so conflicting ladders are omitted. Avoid placing controls on top of each other too.
+
+`DISPLAY-NAME` is shown on the category button. `ICON-MATERIAL` and `SELECTED-ICON-MATERIAL` override its normal and selected icon materials. The `BOOK` / `ENCHANTED_BOOK` materials in the example make the category buttons books even if older category settings used swords or other icons. The book for **Custom Kit Queue** is a separate entry and does not open these categories.
+
+`ICON-DISABLED: true` hides only that category's selector and does not reserve its slot against ladder clicks. Its page still exists; keep a visible `HOME` selector if players need to return to the first page. Every category needs a matching entry in `CATEGORY-SELECTOR-SLOTS`. The optional category `LADDER-SLOTS` overrides the selector's shared `LADDER-SLOTS`; the number of displayed ladders is limited by the available slots.
+
+A ladder must support `DUEL` and the relevant ranked/unranked mode. It must be enabled and unfrozen to queue; `SHOW-DISABLED-LADDERS` can show disabled entries without making them queueable. Listing a ladder in both selectors does not enable both modes on that ladder automatically.
+
+Category text and lore are in `guis.yml` at `GUIS.UNRANKED-GUI.ICONS.CATEGORY-SELECTOR` and `GUIS.UNRANKED-GUI.ICONS.SELECTED-CATEGORY-SELECTOR`, with corresponding paths under `GUIS.RANKED-GUI`. These templates support `%category%`, `%category_ladders%` (the category's ladder names), and `%weight_class%`. Window titles at `GUIS.UNRANKED-GUI.TITLE` and `GUIS.RANKED-GUI.TITLE` also support `%category%`. Restart after editing these configuration files.
 
 - **Elo system:** `QUEUE.RANKED.ELO-SYSTEM.MODE` is `SKILL` (default), which uses the Elo formula with `K-FACTOR` (default `32`) as the most points at stake in one match. Beating a higher-rated player gives more points. `RANDOM` gives both players the same random change from `QUEUE.RANKED.ELO-CHANGE` (default `5-12`).
 - **Elo cap:** `QUEUE.RANKED.ELO-SYSTEM.MAX-CHANGE` (default `25`) is the most Elo a player can gain or lose in one ranked match. `0` disables the cap.

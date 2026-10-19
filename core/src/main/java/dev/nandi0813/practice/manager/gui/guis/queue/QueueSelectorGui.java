@@ -73,6 +73,10 @@ public abstract class QueueSelectorGui extends GUI {
 
     protected void decoratePage(int pageId, Inventory inventory) {}
 
+    protected boolean isReservedSlot(int slot, int inventorySize) {
+        return selectorSlotToPage.containsKey(slot) || slot == getQuickMatchSlot();
+    }
+
     protected boolean handleCustomTopInventoryClick(
             Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
         return false;
@@ -135,7 +139,9 @@ public abstract class QueueSelectorGui extends GUI {
         for (int i = 0; i < categories.size(); i++) {
             int pageId = i + 1;
             CategoryConfig category = categories.get(i);
-            selectorSlotToPage.put(category.selectorSlot(), pageId);
+            if (!category.iconDisabled() && category.selectorSlot() >= 0 && category.selectorSlot() < rows * 9) {
+                selectorSlotToPage.put(category.selectorSlot(), pageId);
+            }
         }
 
         for (int i = 0; i < categories.size(); i++) {
@@ -312,7 +318,7 @@ public abstract class QueueSelectorGui extends GUI {
                 continue;
             }
 
-            if (slot == getQuickMatchSlot()) {
+            if (isReservedSlot(slot, actualSize)) {
                 continue;
             }
 
