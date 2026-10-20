@@ -122,6 +122,17 @@ final class PartyTest extends PluginTestBase {
     }
 
     @Test
+    void broadcastMessageShowsMemberCountAndLimit() {
+        PlayerMock l = leader("PtyBc1");
+        Party party = getParty(l);
+        String msg = BroadcastTask.formatMessage(party);
+        assertTrue(msg.contains("(1/" + party.getMaxPlayerLimit() + ")"));
+        assertFalse(msg.contains("%memberSize%"));
+        assertFalse(msg.contains("%maxPlayerLimit%"));
+        quit(l);
+    }
+
+    @Test
     void memberQuitLeavesTheParty() {
         PlayerMock l = leader("PtyL8");
         PlayerMock m = join("PtyM8");
