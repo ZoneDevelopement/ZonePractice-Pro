@@ -13,6 +13,7 @@
 - Optional shrinking border in duel and party matches, configurable per ladder (start delay, shrink time, final size, damage); each match gets its own border, even in shared non-build arenas; arenas can also have a static, non-shrinking border players cannot pass
 - Rematch item after duels, optionally shown as the opponent's player head
 - Bot practice host: one player against a PvP bot from a bot addon (such as ZPP-Bots) on BASIC sword ladders, with rounds, per-round player and bot inventory links, results, rematch, sidebar and spectators; training only, no stats change (see [Bot Practice](../setup-guides/bot-practice.md))
+- ZPP-Bots navigation supports one-block climbs and descents, stairs, slabs and gaps up to two blocks wide; sealed walls, complex parkour and over-budget routes remain limits.
 - **7 event modes**: LMS, OITC, TNTTag, Brackets, Sumo, Splegg, Juggernaut
 - **3 party modes**: Party FFA, Party Split, Party vs Party
 - FFA arenas with join/leave/kit/spectate flows
