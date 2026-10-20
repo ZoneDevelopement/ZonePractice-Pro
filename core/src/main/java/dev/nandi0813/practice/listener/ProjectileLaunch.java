@@ -5,7 +5,9 @@ import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
+import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.PermanentConfig;
+import org.bukkit.Location;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -37,10 +39,10 @@ public class ProjectileLaunch implements Listener {
             }
         }
 
-        // Arrows that belong to a fight (match or FFA) are managed by the fight system:
-        // they persist on the ground for up to 5 minutes (vanilla behaviour) and are
-        // cleaned up automatically when the arena rolls back.
-        // Only remove arrows that are NOT part of any fight (e.g. shot by a lobby player).
-        arrow.remove();
+        // Arrows outside fights only get cleaned up in the lobby world; other worlds keep vanilla behaviour.
+        Location lobby = ServerManager.getLobby();
+        if (lobby != null && arrow.getWorld().equals(lobby.getWorld())) {
+            arrow.remove();
+        }
     }
 }
