@@ -1,4 +1,4 @@
-VERSION: 76
+VERSION: 77
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1932,6 +1932,7 @@ BOT-PRACTICE:
   LIVE: "<green>Bot practice round started."
   ROUND-END: "<yellow>Round complete. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
   ROUND-DRAW: "<yellow>Round drawn. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+  ROUND-INVENTORIES: "<gray>Inventories: <click:run_command:'/matchinv %matchId% %human_uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%human%]</aqua></hover></click> <click:run_command:'/matchinv %matchId% %bot_uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%bot%]</aqua></hover></click>"
   SETUP-EXPIRED: "<red>Your bot practice choice expired. Open bot practice again."
   NO-REMATCH: "<red>You have no recent bot match to play again."
   # Rematch item %opponent% for bot matches.

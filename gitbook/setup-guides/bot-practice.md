@@ -41,6 +41,8 @@ With ZPP-Bots, players run `/botpractice` (alias `/bots`, permission `zppbots.us
 
 After the match the player gets a result in chat with **[Rematch]** and **[Change difficulty]** buttons. When `MATCH-SETTINGS.REMATCH.ENABLED` is on, the lobby rematch item also starts the same bot match for 60 seconds.
 
+After every completed round, chat offers inventory links for the player and bot. They open that round's page in the existing `/matchinv` viewer. The links remain available after the match for `MATCH-SETTINGS.MATCH-STATISTIC.REMOVE-AFTER` seconds.
+
 There is no default lobby item for bot practice. To add one, put an entry under `LOBBY-BASIC.EXTRA` in `inventories.yml`:
 
 ```yaml
@@ -67,7 +69,7 @@ LOBBY-BASIC:
 
 A value of the wrong type or outside its range disables bot practice, and the console says so.
 
-Messages are under `BOT-PRACTICE` in `language.yml`. Eligibility details are customizable under `BOT-PRACTICE.REASONS.*`; `%items%` lists kit contents the bot addon rejects, `%ladder%` and `%arena%` identify entries, and `%reasons%` lists arena denial details. Legacy API error keys remain available, including `NO-ARENA` and `UNSUPPORTED-KIT`. The result message is `BOT-PRACTICE.RESULT`. The sidebar uses `MATCH.BOT` and `SPECTATE.MATCH.BOT` in `sidebar.yml`, with `%botName%` and `%botDifficulty%`.
+Messages are under `BOT-PRACTICE` in `language.yml`. Eligibility details are customizable under `BOT-PRACTICE.REASONS.*`; `%items%` lists kit contents the bot addon rejects, `%ladder%` and `%arena%` identify entries, and `%reasons%` lists arena denial details. Legacy API error keys remain available, including `NO-ARENA` and `UNSUPPORTED-KIT`. The result message is `BOT-PRACTICE.RESULT`. `BOT-PRACTICE.ROUND-INVENTORIES` formats the per-round inventory links and supports `%matchId%`, `%human_uuid%`, `%bot_uuid%`, `%round%`, `%human%` and `%bot%`. The sidebar uses `MATCH.BOT` and `SPECTATE.MATCH.BOT` in `sidebar.yml`, with `%botName%` and `%botDifficulty%`.
 
 ## Capacity
 
@@ -86,5 +88,6 @@ The bots' decisions cost about 0.1–0.3 ms per bot per tick once the server has
 ## Limits
 
 - Bots fight with swords, bows, armor, shields, food, ender pearls and the potions above. Build, rod, debuff-potion and minigame ladders are not supported.
+- ZPP-Bots routes around columns and walls through safe, level walking corridors using a bounded search and replanning. It does not use stairs, parkour or paths across holes, so some targets may remain unreachable. Navigation first searches the opponent's remembered starting position, then their last seen position; it does not track movement while they are unseen.
 - One player fights one bot. There are no party bot matches.
 - Bots are server-side players. Packet-level anticheats do not see their inputs, so they cannot check them.

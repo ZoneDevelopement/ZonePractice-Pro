@@ -957,7 +957,13 @@ public final class BotManager implements Listener, AutoCloseable {
         BotMatch match = getCombatMatch(player);
         if (match != null
                 && event.getInventory().getType() != InventoryType.CRAFTING
-                && event.getInventory().getType() != InventoryType.PLAYER) event.setCancelled(true);
+                && event.getInventory().getType() != InventoryType.PLAYER) {
+            boolean matchStatisticsInventory = player.equals(match.getHuman())
+                    && match.getMatchStatsGuis().values().stream()
+                            .flatMap(gui -> gui.getGui().values().stream())
+                            .anyMatch(inventory -> inventory == event.getInventory());
+            if (!matchStatisticsInventory) event.setCancelled(true);
+        }
     }
 
     @Override

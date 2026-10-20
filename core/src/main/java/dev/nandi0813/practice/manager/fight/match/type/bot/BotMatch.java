@@ -25,9 +25,11 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.match.util.DeleteRunnable;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.gui.guis.MatchStatsGui;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -117,6 +119,7 @@ public final class BotMatch extends Match {
     private boolean quit;
     private BukkitTask ticker;
     private final FightView fightView = new FightView();
+    private boolean statisticsExpiryScheduled;
 
     public BotMatch(
             BotManager manager,
@@ -459,15 +462,37 @@ public final class BotMatch extends Match {
         state = State.ROUND_END;
         clearPendingDeaths();
         currentRound.setRoundStatus(RoundStatus.END);
-        currentRound.closeAllStatistics();
+        currentRound.closeStatistics(outcome != RoundOutcome.HUMAN_WIN, outcome != RoundOutcome.BOT_WIN);
         switch (outcome) {
             case HUMAN_WIN -> humanWins++;
             case BOT_WIN -> botWins++;
             case DRAW -> drawRounds++;
         }
         status = MatchStatus.END;
+        initMatchStatsGuis();
+        MatchStatsGui humanGui =
+                matchStatsGuis.get(ProfileManager.getInstance().getUuids().get(human));
+        MatchStatsGui botGui = matchStatsGuis.get(sessionId);
         if (actor != null) actor.pause();
         sendLanguage(outcome == RoundOutcome.DRAW ? "ROUND-DRAW" : "ROUND-END", scoreTokens());
+        if (humanGui != null
+                && botGui != null
+                && humanGui.getGui().containsKey(currentRound.getRoundNumber())
+                && botGui.getGui().containsKey(currentRound.getRoundNumber())) {
+            sendLanguage(
+                    "ROUND-INVENTORIES",
+                    Map.of(
+                            "%matchId%", id.toString(),
+                            "%human_uuid%",
+                                    ProfileManager.getInstance()
+                                            .getUuids()
+                                            .get(human)
+                                            .toString(),
+                            "%bot_uuid%", sessionId.toString(),
+                            "%round%", String.valueOf(currentRound.getRoundNumber()),
+                            "%human%", human.getName(),
+                            "%bot%", getOpponentName()));
+        }
         roundEndTicks = Math.clamp(ladder.getRoundEndDelay(), 0, 30) * 20;
         return true;
     }
@@ -476,6 +501,27 @@ public final class BotMatch extends Match {
         pendingHumanDeath = false;
         pendingBotDeath = false;
         pendingDeathGeneration = -1L;
+    }
+
+    @Override
+    public void initMatchStatsGuis() {
+        if (!ZonePractice.getInstance().isEnabled()
+                || currentRound == null
+                || currentRound.getRoundStatus() != RoundStatus.END) return;
+        UUID humanUuid = ProfileManager.getInstance().getUuids().get(human);
+        Statistic humanStatistic = currentRound.getStatistics().get(humanUuid);
+        Statistic botStatistic = currentRound.getStatistics().get(sessionId);
+        if (humanUuid == null
+                || humanStatistic == null
+                || !humanStatistic.isSet()
+                || humanStatistic.getEndInventory() == null
+                || botStatistic == null
+                || !botStatistic.isSet()
+                || botStatistic.getEndInventory() == null) return;
+        matchStatsGuis.computeIfAbsent(humanUuid, uuid -> new MatchStatsGui(this, uuid, human.getName()));
+        matchStatsGuis.computeIfAbsent(sessionId, uuid -> new MatchStatsGui(this, uuid, getOpponentName()));
+        matchStatsGuis.get(humanUuid).update();
+        matchStatsGuis.get(sessionId).update();
     }
 
     public void recordAcceptedDamage(UUID attackerId, double amount) {
@@ -753,12 +799,21 @@ public final class BotMatch extends Match {
             }
             if (matches.getPlayerMatches().get(human) == this)
                 matches.getPlayerMatches().remove(human, this);
-            matches.getMatches().remove(id, this);
+            boolean retainStatistics = ZonePractice.getInstance().isEnabled() && !matchStatsGuis.isEmpty();
+            if (retainStatistics) {
+                rounds.entrySet().removeIf(entry -> entry.getValue().getRoundStatus() != RoundStatus.END);
+                if (!statisticsExpiryScheduled) {
+                    statisticsExpiryScheduled = true;
+                    DeleteRunnable.start(this);
+                }
+            } else {
+                matches.getMatches().remove(id, this);
+                matchStatsGuis.clear();
+                rounds.clear();
+            }
             matches.getLiveMatches().remove(this);
             players.clear();
             matchPlayers.clear();
-            matchStatsGuis.clear();
-            rounds.clear();
             ArenaManager.getInstance().releaseBotArena(arena, sessionId);
             manager.closed(this);
             state = State.CLOSED;
