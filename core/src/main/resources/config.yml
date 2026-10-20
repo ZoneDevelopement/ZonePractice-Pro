@@ -1,4 +1,9 @@
-VERSION: 98
+VERSION: 99
+
+BOT-PRACTICE:
+  MAX-ACTIVE-MATCHES: 16
+  START-TIMEOUT-TICKS: 200
+  MAX-MATCH-DURATION-SECONDS: 600
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -264,6 +269,7 @@ MATCH-SETTINGS:
     PARTY_FFA: "<yellow><bold>Party FFA"
     PARTY_SPLIT: "<yellow><bold>Party Split"
     PARTY_VS_PARTY: "<yellow><bold>Party Vs Party"
+    BOT: "<aqua><bold>Bot Practice"
   WEIGHT-CLASS:
     UNRANKED: "<green>Unranked"
     RANKED: "<red>Ranked"

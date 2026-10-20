@@ -24,10 +24,14 @@ public class RematchInvItem extends InvItem {
     }
 
     public ItemStack createItem(Player opponent) {
-        String opponentName = opponent != null ? opponent.getName() : "";
+        return createItem(opponent, opponent != null ? opponent.getName() : "");
+    }
+
+    /** The rematch item for an opponent name; {@code opponent} may be null, for example for a bot. */
+    public ItemStack createItem(Player opponent, String opponentName) {
         GUIItem guiItem = InventoryManager.getInstance()
                 .getGuiItem(PATH + ".ITEM")
-                .replace("%opponent_head%", opponent != null ? "<head:" + opponentName + ">" : "")
+                .replace("%opponent_head%", opponent != null ? "<head:" + opponent.getName() + ">" : "")
                 .replace("%opponent%", opponentName);
 
         if (opponent != null && InventoryManager.getInstance().getConfig().getBoolean(PATH + ".OPPONENT-HEAD")) {
@@ -55,5 +59,7 @@ public class RematchInvItem extends InvItem {
         RematchRequest rematchRequest = MatchManager.getInstance().getRematchRequest(player);
 
         if (rematchRequest != null) rematchRequest.sendRematchRequest(player);
+        else if (ZonePractice.getInstance().getBotManager() != null)
+            ZonePractice.getInstance().getBotManager().rematch(player);
     }
 }

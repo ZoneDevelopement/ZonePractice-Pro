@@ -22,6 +22,7 @@ import dev.nandi0813.practice.manager.arena.listener.ArenaListener;
 import dev.nandi0813.practice.manager.arena.setup.SpawnMarkerManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.backend.*;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAListener;
@@ -98,6 +99,9 @@ public class ZonePractice extends JavaPlugin {
     public static final ErrorTracker ERROR_TRACKER = ErrorTracker.contextAware();
     private BukkitContext faststats_context;
 
+    @Getter
+    private BotManager botManager;
+
     @Override
     public void onLoad() {
         instance = this;
@@ -138,6 +142,7 @@ public class ZonePractice extends JavaPlugin {
         BackendManager.createFile(this);
         LanguageManager.createFile(this);
         GUIFile.createFile(this);
+        botManager = new BotManager(this);
         MysqlManager.openConnection();
         MatchHistoryManager.getInstance(); // eagerly initialise singleton
         RivalryManager.getInstance();
@@ -217,6 +222,13 @@ public class ZonePractice extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (botManager != null) {
+            try {
+                botManager.close();
+            } catch (RuntimeException | LinkageError failure) {
+                getLogger().log(java.util.logging.Level.SEVERE, "Could not close bot matches", failure);
+            }
+        }
         if (!TEST_MODE) PacketEvents.getAPI().terminate();
 
         // Shutdown nametag manager and unregister packet blocker

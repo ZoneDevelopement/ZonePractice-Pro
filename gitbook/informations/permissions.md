@@ -112,8 +112,8 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 
 | Permission | Description |
 | --- | --- |
-| `zpp.duel.selectarena` | Choose arena for duel |
-| `zpp.duel.selectrounds` | Choose rounds for duel |
+| `zpp.duel.selectarena` | Choose arena for duel and bot practice |
+| `zpp.duel.selectrounds` | Choose rounds for duel and bot practice |
 | `zpp.duel.infiniteinvite` | No limit on duel invitations |
 
 ## Party permissions

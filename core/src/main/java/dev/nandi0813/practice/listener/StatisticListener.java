@@ -2,6 +2,8 @@ package dev.nandi0813.practice.listener;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -76,10 +78,20 @@ public class StatisticListener implements Listener {
                         20L);
     }
 
+    private boolean isBotParticipant(Player player) {
+        if (player == null) return false;
+        if (BotIdentity.isManaged(player.getUniqueId())) return true;
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager manager = plugin == null ? null : plugin.getBotManager();
+        return manager != null && manager.getCombatMatch(player) != null;
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onClick(PlayerInteractEvent e) {
         Player player = e.getPlayer();
+        if (isBotParticipant(player)) return;
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         if (PlayerUtil.getItemInUse(player, Material.FISHING_ROD) != null) {
             return;
@@ -171,10 +183,13 @@ public class StatisticListener implements Listener {
         if (!(e.getDamager() instanceof Player attacker)) return;
         Float swingStrength = ATTACK_STRENGTH.remove(attacker.getUniqueId());
         float attackStrength = swingStrength != null ? swingStrength : attacker.getAttackCooldown();
-        Profile attackerProfile = ProfileManager.getInstance().getProfile(attacker);
 
         if (!(e.getEntity() instanceof Player defender)) return;
+        if (isBotParticipant(attacker) || isBotParticipant(defender)) return;
+
+        Profile attackerProfile = ProfileManager.getInstance().getProfile(attacker);
         Profile defenderProfile = ProfileManager.getInstance().getProfile(defender);
+        if (attackerProfile == null || defenderProfile == null) return;
 
         Statistic attackerStats = null;
         Statistic defenderStats = null;
@@ -225,8 +240,10 @@ public class StatisticListener implements Listener {
         if (!(potion.getShooter() instanceof Player player)) {
             return;
         }
+        if (isBotParticipant(player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         Statistic statistic = null;
         switch (profile.getStatus()) {

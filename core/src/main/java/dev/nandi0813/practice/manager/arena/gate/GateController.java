@@ -33,6 +33,7 @@ public class GateController {
     private final List<BukkitTask> tasks = new ArrayList<>();
     private List<Gate> gates = List.of();
     private boolean closed = false;
+    private boolean opening = false;
 
     public GateController(Match match) {
         this.match = match;
@@ -113,6 +114,10 @@ public class GateController {
 
         SoundManager.getInstance().getSound(SoundType.ARENA_GATE_OPEN).play(viewers);
         if (!displays.isEmpty()) schedule(this::removeDisplays, longest + 3L);
+        if (animation != GateAnimation.INSTANT && gates.stream().anyMatch(gate -> gate.getSolidCount() > 0)) {
+            opening = true;
+            schedule(() -> opening = false, longest);
+        }
     }
 
     /** True while fake gates are closed and the player's feet or head would be inside a gate block. */
@@ -129,9 +134,14 @@ public class GateController {
         return false;
     }
 
+    public boolean isOpening() {
+        return opening;
+    }
+
     /** Cancels the running animation and removes its display entities. */
     public void stop() {
         closed = false;
+        opening = false;
         for (BukkitTask task : tasks) task.cancel();
         tasks.clear();
         removeDisplays();

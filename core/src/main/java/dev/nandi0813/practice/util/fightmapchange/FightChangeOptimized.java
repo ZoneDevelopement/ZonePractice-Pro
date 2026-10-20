@@ -3,6 +3,7 @@ package dev.nandi0813.practice.util.fightmapchange;
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
@@ -112,6 +113,51 @@ public class FightChangeOptimized {
         this.spectatable = null;
         this.cuboid = cuboid;
         this.world = cuboid.getWorld();
+    }
+
+    public void rollbackOwnedChangesNow() {
+        BotIdentity.requireMainThread();
+        if (tempBlockTicker != null) {
+            tempBlockTicker.cancel();
+            tempBlockTicker = null;
+        }
+        if (rollbackTask != null) {
+            if (rollbackTask.isRunning) {
+                rollbackTask.cancel();
+                rollbackTask.isRunning = false;
+            }
+            rollbackTask = null;
+        }
+
+        rollingBack = true;
+        try {
+            for (Entity entity : trackedEntities) {
+                if (entity == null || entity instanceof Player || isHologramTextDisplay(entity) || !entity.isValid())
+                    continue;
+                BlockUtil.clearAllMetadata(entity);
+                if (entity instanceof InventoryHolder holder)
+                    holder.getInventory().clear();
+                entity.remove();
+            }
+            trackedEntities.clear();
+
+            List<Map.Entry<Long, BlockChangeEntry>> sorted = new ArrayList<>(blocks.entrySet());
+            sorted.sort(rollbackComparator());
+            for (Map.Entry<Long, BlockChangeEntry> entry : sorted) {
+                entry.getValue().changedBlock.reset();
+                Block block = BlockPosition.getBlock(world, entry.getKey());
+                BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
+                blocks.remove(entry.getKey(), entry.getValue());
+            }
+
+            extinguishFire();
+        } finally {
+            try {
+                removeRollbackChunkTickets();
+            } finally {
+                rollingBack = false;
+            }
+        }
     }
 
     /**

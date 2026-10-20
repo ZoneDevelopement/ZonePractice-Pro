@@ -9,7 +9,8 @@ public enum MatchType {
     PARTY_FFA(ConfigManager.getConfig().getString("MATCH-SETTINGS.MATCH-TYPE-NAMES.PARTY_FFA"), "PARTY-FFA"),
     PARTY_SPLIT(ConfigManager.getConfig().getString("MATCH-SETTINGS.MATCH-TYPE-NAMES.PARTY_SPLIT"), "PARTY-SPLIT"),
     PARTY_VS_PARTY(
-            ConfigManager.getConfig().getString("MATCH-SETTINGS.MATCH-TYPE-NAMES.PARTY_VS_PARTY"), "PARTY-VS-PARTY");
+            ConfigManager.getConfig().getString("MATCH-SETTINGS.MATCH-TYPE-NAMES.PARTY_VS_PARTY"), "PARTY-VS-PARTY"),
+    BOT(ConfigManager.getConfig().getString("MATCH-SETTINGS.MATCH-TYPE-NAMES.BOT"), "BOT");
 
     private final String name;
 

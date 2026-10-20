@@ -133,11 +133,14 @@ public class SpectatorMenuGui extends GUI {
 
         e.setCancelled(true);
 
+        if (profile == null) return;
+
         if (item == null) return;
         if (item.getType().equals(Material.AIR)) return;
 
         if (inventory.getSize() > slot) {
-            int page = inGuiPlayers.get(player);
+            Integer page = inGuiPlayers.get(player);
+            if (page == null) return;
 
             switch (slot) {
                 case 36:

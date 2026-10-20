@@ -93,7 +93,7 @@ public class SidebarManager extends ConfigFile implements Listener {
         }
 
         updateTask = Bukkit.getScheduler()
-                .runTaskTimerAsynchronously(
+                .runTaskTimer(
                         ZonePractice.getInstance(),
                         () -> {
                             for (PracticeSidebar practiceSidebar : new ArrayList<>(boards.values())) {

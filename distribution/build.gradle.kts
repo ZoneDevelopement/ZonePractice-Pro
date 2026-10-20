@@ -14,6 +14,7 @@ tasks.jar {
 tasks.shadowJar {
     archiveFileName = "ZonePracticePro-${project.version}.jar"
     mergeServiceFiles()
+    manifest.attributes["paperweight-mappings-namespace"] = "mojang"
 
     exclude(
         "META-INF/maven/**",
@@ -93,7 +94,7 @@ tasks.register<Copy>("deployToTestServers") {
         addonDirs.forEach { addonDir ->
             into("${server.name}/plugins") {
                 from(addonDir.resolve("build/libs")) {
-                    include("*.jar")
+                    include("${addonDir.name}-*.jar")
                     exclude("*-sources.jar", "*-javadoc.jar", "*-plain.jar")
                 }
                 rename { "${addonDir.name}.jar" }

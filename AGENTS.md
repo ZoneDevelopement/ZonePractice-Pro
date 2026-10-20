@@ -9,11 +9,11 @@ The main session is the **architect**: planner and reviewer in one context, so t
 | Role | Who | Model | Writes code? | Job |
 |---|---|---|---|---|
 | Architect (plan + review) | main session | opus (Claude) / session model (Codex) | **No** | Talk to user, plan, delegate, review diff, approve |
-| Implementer | `implementer` subagent | haiku (Claude) / inherited (Codex) | Yes | Execute the plan exactly; compile; report |
+| Implementer | `implementer` subagent | haiku (Claude) / gpt-6-luna, low effort (Codex) | Yes | Execute the plan exactly; compile; report |
 | Debugger (optional) | `debugger` subagent | sonnet (Claude) / inherited (Codex) | **No** | Root-cause hunts too large for the main context |
 
 Claude subagent definitions live in `.claude/agents/`. Codex equivalents live in `.codex/agents/` and are registered in `.codex/config.toml`.
-For Codex, select the matching custom agent role when available. If the active delegation tool cannot select custom roles, read the corresponding TOML `developer_instructions` and include them with the full plan. Codex agents inherit the session model; do not pass Claude model names.
+For Codex, select the matching custom agent role when available. If the active delegation tool cannot select custom roles, read the corresponding TOML `developer_instructions` and include them with the full plan. Codex implementers use `gpt-6-luna` with `low` reasoning effort. Spawn implementers with `fork_turns="none"`, `model="gpt-6-luna"`, and `reasoning_effort="low"`, and pass only the full concrete handoff, file ownership, required rules, and task-specific context. The architect keeps planning and review in the main session. Debugger settings remain unchanged; do not pass Claude model names.
 
 ### Architect: plan format
 
@@ -57,8 +57,10 @@ Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix 
 
 Rules:
 - Pass the full plan to the implementer verbatim.
+- Keep one detailed Markdown plan per implementation chunk and an index linking them. The architect resolves all implementation choices before handing a chunk or its bounded batch to the implementer.
 - If the implementer returns `BLOCKED`, revise the plan. Do not let it improvise, and do not fix the code yourself.
 - Do not commit or push unless the user asks. Claude: use `/commit-commands:commit`. Codex: use the `commit-commands-commit` skill.
+- When separate per-chunk commits are authorized, the architect commits each reviewed implementation chunk separately with its plan/status update after required checks pass. Keep general planning/agent setup in a separate commit. Implementers never commit, and partial batches remain uncommitted until their chunk is reviewed.
 
 ## Build & verify
 

@@ -11,8 +11,11 @@ import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -49,10 +52,12 @@ public class PlayerHider implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void playerJoin(PlayerJoinEvent e) {
+        if (BotIdentity.isManaged(e.getPlayer().getUniqueId())) return;
         if (checkInvalidLobby()) return;
 
         final Player player = e.getPlayer();
         final Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         Bukkit.getScheduler()
                 .runTaskLater(
@@ -102,6 +107,7 @@ public class PlayerHider implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void playerTeleport(PlayerTeleportEvent e) {
+        if (BotIdentity.isManaged(e.getPlayer().getUniqueId())) return;
         if (checkInvalidLobby()) return;
         if (e.getFrom().getWorld().equals(e.getTo().getWorld())) return;
 
@@ -164,6 +170,7 @@ public class PlayerHider implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent e) {
+        if (BotIdentity.isManaged(e.getPlayer().getUniqueId())) return;
         if (!ConfigManager.isShowPlayersInTab() && !ConfigManager.isShowSpectatorsInTab()) return;
 
         final UUID uuid = e.getPlayer().getUniqueId();
@@ -190,9 +197,15 @@ public class PlayerHider implements Listener {
      */
     @EventHandler
     public void onSpectatingStart(MatchSpectateStartEvent e) {
+        if (e.getMatch() instanceof BotMatch) return;
+        if (e.isCancelled()) return;
         Player player = e.getPlayer();
+        showSpectatingMatch(player, e.getMatch());
+    }
+
+    public void showSpectatingMatch(Player player, dev.nandi0813.api.Interface.Match match) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        dev.nandi0813.api.Interface.Match match = e.getMatch();
+        if (profile == null) return;
 
         for (Player online : match.getSpectators()) {
             if (player == online) continue;
@@ -207,7 +220,7 @@ public class PlayerHider implements Listener {
 
         // Show the spectator in the tab list of the fighters, with the configured prefix in front of the
         // name. Sent per viewer, because the tab list name of a player is global.
-        if (!e.isCancelled() && ConfigManager.isShowSpectatorsInTab()) {
+        if (ConfigManager.isShowSpectatorsInTab()) {
             Component tabName = NametagManager.getInstance().getTabListName(player);
             String prefix = ConfigManager.getSpectatorTabPrefix();
 
@@ -337,6 +350,13 @@ public class PlayerHider implements Listener {
     }
 
     public void hidePlayer(Player observer, Player target, boolean keepInLobbyTab) {
+        if (BotIdentity.isManaged(observer.getUniqueId())) return;
+        if (BotIdentity.isManaged(target.getUniqueId())) {
+            BotMatch match = getOwnedBotMatch(target);
+            if (match != null && match.getActor() != null) match.getActor().hide(observer);
+            else observer.hideEntity(ZonePractice.getInstance(), target);
+            return;
+        }
         boolean inLobby = keepInLobbyTab && ConfigManager.isShowPlayersInLobbyTab();
         boolean showPlayersInTab = ConfigManager.isShowPlayersInTab() || inLobby;
 
@@ -369,6 +389,7 @@ public class PlayerHider implements Listener {
      * entity visibility, so the caller stays in charge of who can see the player.
      */
     public void removeTabEntry(Player observer, Player target) {
+        if (BotIdentity.isManaged(observer.getUniqueId()) || BotIdentity.isManaged(target.getUniqueId())) return;
         WrapperPlayServerPlayerInfoUpdate.PlayerInfo playerInfo =
                 new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(target.getUniqueId());
         playerInfo.setListed(false);
@@ -380,7 +401,23 @@ public class PlayerHider implements Listener {
     }
 
     public void showPlayer(Player observer, Player target) {
+        if (BotIdentity.isManaged(observer.getUniqueId())) return;
+        if (BotIdentity.isManaged(target.getUniqueId())) {
+            BotMatch match = getOwnedBotMatch(target);
+            if (match != null
+                    && match.getActor() != null
+                    && match.ownsBody(target.getUniqueId())
+                    && (observer == match.getHuman() || match.getSpectators().contains(observer)))
+                match.getActor().show(observer);
+            return;
+        }
         observer.showPlayer(ZonePractice.getInstance(), target);
+    }
+
+    private BotMatch getOwnedBotMatch(Player target) {
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager manager = plugin == null ? null : plugin.getBotManager();
+        return manager == null ? null : manager.getCombatMatch(target);
     }
 
     /**
@@ -398,6 +435,7 @@ public class PlayerHider implements Listener {
      * tab list name other viewers see.
      */
     public void showTabEntry(Player observer, Player target, Component tabName) {
+        if (BotIdentity.isManaged(observer.getUniqueId()) || BotIdentity.isManaged(target.getUniqueId())) return;
         if (!observer.isOnline() || !target.isOnline()) return;
 
         List<TextureProperty> properties = target.getPlayerProfile().getProperties().stream()

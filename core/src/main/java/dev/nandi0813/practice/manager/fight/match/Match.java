@@ -11,7 +11,9 @@ import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
 import dev.nandi0813.api.Interface.RoundInventory;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.RoundInventoryImpl;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.arena.gate.GateController;
@@ -115,7 +117,10 @@ public abstract class Match extends BukkitRunnable
     protected MatchStatus status;
 
     protected Match(final Ladder ladder, final Arena arena, final List<Player> players, final int winsNeeded) {
-        this.id = MatchUtil.getMatchID();
+        this(ladder, resolveArena(ladder, arena), players, winsNeeded, null);
+    }
+
+    private static NormalArena resolveArena(Ladder ladder, Arena arena) {
         NormalArena resolvedArena = arena != null ? arena.getAvailableArena() : null;
         if (resolvedArena == null) {
             String ladderName = ladder != null ? ladder.getName() : "unknown";
@@ -123,58 +128,91 @@ public abstract class Match extends BukkitRunnable
             throw new IllegalStateException(
                     "Cannot create match without available arena (ladder=" + ladderName + ", arena=" + arenaName + ")");
         }
+        return resolvedArena;
+    }
 
-        this.arena = resolvedArena;
+    protected Match(
+            final Ladder ladder,
+            final NormalArena arena,
+            final List<Player> players,
+            final int winsNeeded,
+            final MatchType type) {
+        this.id = MatchUtil.getMatchID();
+        if (arena == null || arena.getCuboid() == null)
+            throw new IllegalStateException("Cannot create match without arena cuboid");
+        this.arena = arena;
         this.ladder = ladder;
         this.winsNeeded = winsNeeded;
+        this.type = type;
         this.players = new ArrayList<>(players);
+        this.fightChange = new FightChangeOptimized(this);
         for (Player player : players) {
             this.matchPlayers.put(player, new MatchFightPlayer(player, this));
-            this.addPlayerToBelowName(player);
+            if (type != MatchType.BOT) this.addPlayerToBelowName(player);
         }
-        this.fightChange = new FightChangeOptimized(this);
         this.gateController = new GateController(this);
 
-        if (arena.getSideBuildLimit() > 0)
+        Arena mainArena = arena instanceof Arena arenaInstance
+                ? arenaInstance
+                : arena instanceof ArenaCopy arenaCopy ? arenaCopy.getMainArena() : null;
+        if (mainArena != null && mainArena.getSideBuildLimit() > 0)
             this.sideBuildLimit =
-                    MatchUtil.getSideBuildLimitCube(this.arena.getCuboid().clone(), arena.getSideBuildLimit());
+                    MatchUtil.getSideBuildLimitCube(this.arena.getCuboid().clone(), mainArena.getSideBuildLimit());
         else this.sideBuildLimit = null;
     }
 
     public void startMatch() {
-        MatchStartEvent matchStartEvent = new MatchStartEvent(this);
-        Bukkit.getPluginManager().callEvent(matchStartEvent);
-        if (matchStartEvent.isCancelled()) return;
-
-        if (this.ladder.isBuild()) {
-            this.arena.setAvailable(false);
+        var botManager = ZonePractice.getInstance().getBotManager();
+        boolean botOwnsParticipant = botManager != null
+                && players.stream().anyMatch(player -> botManager.getMatch(player.getUniqueId()) != null);
+        if (botOwnsParticipant || !ArenaManager.getInstance().beginHumanStart(arena)) {
+            status = MatchStatus.OVER;
+            String message = LanguageManager.getString("COMMAND.DUEL.NO-AVAILABLE-ARENA");
+            for (Player player : players) {
+                if (player.isOnline()) Common.sendMMMessage(player, message);
+                if (botManager == null || botManager.getMatch(player.getUniqueId()) == null)
+                    removePlayerFromBelowName(player);
+            }
+            return;
         }
 
-        for (Player player : this.players) {
-            Profile profile = ProfileManager.getInstance().getProfile(player);
+        try {
+            MatchStartEvent matchStartEvent = new MatchStartEvent(this);
+            Bukkit.getPluginManager().callEvent(matchStartEvent);
+            if (matchStartEvent.isCancelled()) return;
 
-            profile.setStatus(ProfileStatus.MATCH);
-
-            if (!profile.isAllowSpectate() && this.allowSpectators) {
-                this.allowSpectators = false;
+            if (this.ladder.isBuild()) {
+                this.arena.setAvailable(false);
             }
 
-            PlayerUtil.setFightPlayer(player, this.ladder);
-            ArenaEnvironment.apply(player, this.arena);
+            for (Player player : this.players) {
+                Profile profile = ProfileManager.getInstance().getProfile(player);
 
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (!this.players.contains(online)) {
-                    PlayerHider.getInstance().hidePlayer(player, online, false);
-                    PlayerHider.getInstance().hidePlayer(online, player);
+                profile.setStatus(ProfileStatus.MATCH);
+
+                if (!profile.isAllowSpectate() && this.allowSpectators) {
+                    this.allowSpectators = false;
                 }
+
+                PlayerUtil.setFightPlayer(player, this.ladder);
+                ArenaEnvironment.apply(player, this.arena);
+
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    if (!this.players.contains(online)) {
+                        PlayerHider.getInstance().hidePlayer(player, online, false);
+                        PlayerHider.getInstance().hidePlayer(online, player);
+                    }
+                }
+
+                this.entityVanish(player);
             }
 
-            this.entityVanish(player);
+            this.status = MatchStatus.START;
+            this.startNextRound();
+            this.runTaskTimerAsynchronously(ZonePractice.getInstance(), 0, 20L);
+        } finally {
+            ArenaManager.getInstance().endHumanStart(arena);
         }
-
-        this.status = MatchStatus.START;
-        this.startNextRound();
-        this.runTaskTimerAsynchronously(ZonePractice.getInstance(), 0, 20L);
     }
 
     public void sendMessage(String message, boolean spectator) {
@@ -553,6 +591,7 @@ public abstract class Match extends BukkitRunnable
             case PARTY_FFA -> dev.nandi0813.api.Enum.MatchType.PARTY_FFA;
             case PARTY_SPLIT -> dev.nandi0813.api.Enum.MatchType.PARTY_SPLIT;
             case PARTY_VS_PARTY -> dev.nandi0813.api.Enum.MatchType.PARTY_VS_PARTY;
+            case BOT -> dev.nandi0813.api.Enum.MatchType.BOT;
         };
     }
 

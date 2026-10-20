@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -42,21 +44,27 @@ public class MatchTypeGui extends GUI {
     public void build() {
         LadderType ladderType = ladder.getType();
         Inventory inventory = gui.get(1);
+        inventory.clear();
+        matchTypeSlots.clear();
+        boolean showBot = ladderType == LadderType.BASIC && botAvailable();
 
         inventory.setItem(
                 0,
                 GUIFile.getGuiItem("GUIS.SETUP.LADDER.MATCH-TYPE.ICONS.GO-BACK").get());
 
-        for (int i : new int[] {1, 2, 3, 4}) inventory.setItem(i, GUIManager.getDUMMY_ITEM());
+        for (int i : showBot ? new int[] {1, 2, 3} : new int[] {1, 2, 3, 4})
+            inventory.setItem(i, GUIManager.getDUMMY_ITEM());
 
         if (!ladderType.isPartyFFASupported()) inventory.setItem(5, GUIManager.getDUMMY_ITEM());
 
         for (MatchType matchType : MatchType.values()) {
+            if (matchType == MatchType.BOT && !showBot) continue;
             if (!ladderType.isPartyFFASupported() && (matchType.equals(MatchType.PARTY_FFA))) continue;
             if (!ladderType.isTeamModesSupported()
                     && (matchType == MatchType.PARTY_SPLIT || matchType == MatchType.PARTY_VS_PARTY)) continue;
 
             int slot = inventory.firstEmpty();
+            if (slot < 0) break;
             inventory.setItem(slot, GUIManager.getDUMMY_ITEM());
             matchTypeSlots.put(slot, matchType);
         }
@@ -64,6 +72,18 @@ public class MatchTypeGui extends GUI {
         inventory.remove(GUIManager.getDUMMY_ITEM());
 
         update();
+    }
+
+    /** Rebuilds first, because a bot addon can register after this menu was created. */
+    @Override
+    public void open(Player player, int page) {
+        build();
+        super.open(player, page);
+    }
+
+    private static boolean botAvailable() {
+        BotManager manager = ZonePractice.getInstance().getBotManager();
+        return manager != null && manager.isAvailable();
     }
 
     @Override
@@ -99,7 +119,7 @@ public class MatchTypeGui extends GUI {
         MatchType matchType = matchTypeSlots.get(slot);
         if (matchType == null) return;
 
-        if (ladder.getWeightClass().equals(WeightClassType.RANKED)) {
+        if (matchType != MatchType.BOT && ladder.getWeightClass().equals(WeightClassType.RANKED)) {
             Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-RANKED-WEIGHTCLASS-MATCHTYPE");
             return;
         }

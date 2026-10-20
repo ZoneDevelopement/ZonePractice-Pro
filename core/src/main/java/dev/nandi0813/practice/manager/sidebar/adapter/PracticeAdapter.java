@@ -533,6 +533,11 @@ public class PracticeAdapter implements SidebarAdapter {
                 case PARTY_FFA -> buildPartyFFAMatchLines(player, config, sidebar, match, ladderType);
                 case PARTY_SPLIT -> buildPartySplitMatchLines(player, config, sidebar, match, ladderType);
                 case PARTY_VS_PARTY -> buildPartyVsPartyMatchLines(player, config, sidebar, match, ladderType);
+                case BOT -> {
+                    for (String line : configLines)
+                        sidebar.add(AdapterUtil.replaceMatchPlaceholders(
+                                player, PAPIUtil.runThroughFormat(player, line), match));
+                }
             }
         } else {
             for (String line : config.getStringList("MATCH." + match.getType().name())) {
@@ -1169,6 +1174,11 @@ public class PracticeAdapter implements SidebarAdapter {
                         sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
                                 PAPIUtil.runThroughFormat(player, line), partyVsParty));
                     }
+                }
+                case BOT -> {
+                    for (String line : configLines)
+                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
+                                PAPIUtil.runThroughFormat(player, line), match));
                 }
             }
         } else {

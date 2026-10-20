@@ -6,8 +6,12 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
+import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
+import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -18,6 +22,7 @@ import java.io.File;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -40,9 +45,71 @@ public class ArenaManager implements Listener {
     private final List<DisplayArena> arenaList = new CopyOnWriteArrayList<>();
     private final Map<Cuboid, BasicArena> arenaCuboids = new HashMap<>();
 
+    @Getter(AccessLevel.NONE)
+    private final Map<NormalArena, UUID> botArenaLeases = new ConcurrentHashMap<>();
+
+    @Getter(AccessLevel.NONE)
+    private final Map<NormalArena, Integer> humanStarts = new HashMap<>();
+
     private final File folder = new File(ZonePractice.getInstance().getDataFolder() + "/arenas");
 
     private ArenaManager() {}
+
+    public boolean isBotLeased(NormalArena arena) {
+        if (arena == null || arena.getCuboid() == null) return false;
+        return botArenaLeases.keySet().stream().anyMatch(leased -> overlaps(arena, leased));
+    }
+
+    public boolean tryAcquireBotArena(NormalArena arena, UUID sessionId) {
+        BotIdentity.requireMainThread();
+        if (arena == null || sessionId == null || !arena.isAvailable() || arena.getCuboid() == null) return false;
+        if (isBotLeased(arena)) return false;
+        for (NormalArena started : humanStarts.keySet())
+            if (humanStarts.get(started) > 0 && overlaps(arena, started)) return false;
+        for (Match match : MatchManager.getInstance().getLiveMatches())
+            if (overlaps(arena, match.getArena())) return false;
+        botArenaLeases.put(arena, sessionId);
+        return true;
+    }
+
+    public void releaseBotArena(NormalArena arena, UUID sessionId) {
+        BotIdentity.requireMainThread();
+        if (arena != null && sessionId != null) botArenaLeases.remove(arena, sessionId);
+    }
+
+    public boolean beginHumanStart(NormalArena arena) {
+        BotIdentity.requireMainThread();
+        if (arena == null || arena.getCuboid() == null || isBotLeased(arena)) return false;
+        humanStarts.merge(arena, 1, Integer::sum);
+        return true;
+    }
+
+    public void endHumanStart(NormalArena arena) {
+        BotIdentity.requireMainThread();
+        if (arena == null) return;
+        humanStarts.computeIfPresent(arena, (ignored, count) -> count <= 1 ? null : count - 1);
+    }
+
+    public int getBotLeaseCount() {
+        return botArenaLeases.size();
+    }
+
+    private boolean overlaps(NormalArena first, NormalArena second) {
+        if (first == second) return true;
+        Cuboid a = first.getCuboid();
+        Cuboid b = second.getCuboid();
+        if (a == null
+                || b == null
+                || a.getWorld() == null
+                || b.getWorld() == null
+                || !a.getWorld().getUID().equals(b.getWorld().getUID())) return false;
+        return a.getLowerX() <= b.getUpperX()
+                && a.getUpperX() >= b.getLowerX()
+                && a.getLowerY() <= b.getUpperY()
+                && a.getUpperY() >= b.getLowerY()
+                && a.getLowerZ() <= b.getUpperZ()
+                && a.getUpperZ() >= b.getLowerZ();
+    }
 
     public DisplayArena getArena(String arenaName) {
         for (DisplayArena arena : this.arenaList) if (arena.getName().equalsIgnoreCase(arenaName)) return arena;

@@ -1,10 +1,12 @@
 package dev.nandi0813.practice.manager.fight.listener;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import io.papermc.paper.event.player.PlayerItemCooldownEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.EnderPearl;
@@ -35,6 +37,17 @@ public class EPCountdownListener implements Listener {
         }
 
         Player player = e.getPlayer();
+
+        BotMatch botMatch = ZonePractice.getInstance().getBotManager().getCombatMatch(player);
+        if (botMatch != null) {
+            if (botMatch.getState() != BotMatch.State.LIVE
+                    || botMatch.getLadder().getEnderPearlCooldown() <= 0) {
+                e.setCancelled(true);
+            } else {
+                e.setCooldown((int) (botMatch.getLadder().getEnderPearlCooldown() * 20));
+            }
+            return;
+        }
 
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
         if (match != null) {
@@ -90,6 +103,12 @@ public class EPCountdownListener implements Listener {
         }
 
         if (!(e.getEntity().getShooter() instanceof Player player)) {
+            return;
+        }
+
+        BotMatch botMatch = ZonePractice.getInstance().getBotManager().getCombatMatch(player);
+        if (botMatch != null) {
+            if (botMatch.getState() != BotMatch.State.LIVE) e.setCancelled(true);
             return;
         }
 

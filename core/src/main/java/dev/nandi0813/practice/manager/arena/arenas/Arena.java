@@ -115,8 +115,6 @@ public class Arena extends DisplayArena {
             if (this.getSideBuildLimit() < 0 || this.getSideBuildLimit() > 10) this.setSideBuildLimit(0);
         }
 
-        if (config.isBoolean("enabled")) this.setEnabled(config.getBoolean("enabled"));
-
         if (config.isList("ladderTypes")) {
             for (String ladderTypeName : config.getStringList("ladderTypes")) {
                 assignedLadderTypes.add(LadderType.valueOf(ladderTypeName));
@@ -155,6 +153,8 @@ public class Arena extends DisplayArena {
         this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
 
         super.getBasicData(config, "");
+
+        if (config.isBoolean("enabled")) this.setEnabled(config.getBoolean("enabled"));
 
         if (this.isEnabled() && !this.isReadyToEnable()) this.setEnabled(false);
     }
@@ -206,11 +206,11 @@ public class Arena extends DisplayArena {
 
     public NormalArena getAvailableArena() {
         if (!enabled || frozen) return null;
-        if (available) return this;
+        if (available && !ArenaManager.getInstance().isBotLeased(this)) return this;
 
         if (build) {
             for (ArenaCopy arenaCopy : copies) {
-                if (arenaCopy.isAvailable()) {
+                if (arenaCopy.isAvailable() && !ArenaManager.getInstance().isBotLeased(arenaCopy)) {
                     return arenaCopy;
                 }
             }

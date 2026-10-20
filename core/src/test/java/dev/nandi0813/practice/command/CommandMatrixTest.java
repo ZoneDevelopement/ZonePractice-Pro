@@ -49,7 +49,8 @@ final class CommandMatrixTest extends PluginTestBase {
                 failures.add(label + " -> tab completion returned null");
                 return List.of();
             }
-            if (result.contains(null)) failures.add(label + " -> tab completion contains null");
+            if (result.stream().anyMatch(java.util.Objects::isNull))
+                failures.add(label + " -> tab completion contains null");
             return result;
         } catch (Throwable t) {
             Throwable root = t;

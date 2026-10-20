@@ -1,13 +1,61 @@
 package dev.nandi0813.practice.testkit;
 
+import java.util.UUID;
+import java.util.function.Consumer;
+import org.bukkit.Location;
 import org.bukkit.WorldCreator;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.plugin.Plugin;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.BlockDisplayMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 public class TestWorld extends WorldMock {
 
+    public static final class TestBlockDisplay extends BlockDisplayMock {
+
+        private boolean visibleByDefault = true;
+
+        public TestBlockDisplay(ServerMock server, UUID uuid) {
+            super(server, uuid);
+        }
+
+        // MockBukkit lacks display visibility, which gate animations set.
+        @Override
+        public void setVisibleByDefault(boolean visible) {
+            visibleByDefault = visible;
+        }
+
+        public boolean isVisibleByDefault() {
+            return visibleByDefault;
+        }
+    }
+
     public TestWorld(WorldCreator creator) {
         super(creator);
+    }
+
+    @Override
+    public <T extends Entity> T spawn(
+            Location location,
+            Class<T> clazz,
+            Consumer<? super T> function,
+            CreatureSpawnEvent.SpawnReason reason,
+            boolean randomizeData,
+            boolean callSpawnEvent) {
+        if (clazz == BlockDisplay.class)
+            return clazz.cast(super.spawn(
+                    location,
+                    TestBlockDisplay.class,
+                    entity -> {
+                        if (function != null) function.accept(clazz.cast(entity));
+                    },
+                    reason,
+                    randomizeData,
+                    callSpawnEvent));
+        return super.spawn(location, clazz, function, reason, randomizeData, callSpawnEvent);
     }
 
     // MockBukkit doesn't implement chunk tickets; arenas add them when enabled.

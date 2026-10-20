@@ -2,6 +2,7 @@ package dev.nandi0813.practice.util.playerutil;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -17,6 +18,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.util.Vector;
 
 public final class PlayerUtil {
 
@@ -77,6 +79,24 @@ public final class PlayerUtil {
             player.setAllowFlight(false);
             setEntityCollision(player, true);
         });
+    }
+
+    public static void setFightPlayerImmediately(Player player, Ladder ladder) {
+        BotIdentity.requireMainThread();
+        clearPotionEffects(player);
+        applyFightHealth(player, ladder);
+        player.setFireTicks(0);
+        player.setFallDistance(0);
+        player.setAbsorptionAmount(0);
+        player.setExhaustion(0);
+        player.setVelocity(new Vector());
+        player.setFoodLevel(20);
+        player.setSaturation(0.0F);
+        player.setWalkSpeed(0.2F);
+        player.setGameMode(GameMode.SURVIVAL);
+        player.setFlying(false);
+        player.setAllowFlight(false);
+        setEntityCollision(player, true);
     }
 
     public static void healToMaxHealth(Player player) {

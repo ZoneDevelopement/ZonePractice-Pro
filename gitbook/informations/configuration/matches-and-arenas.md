@@ -6,6 +6,10 @@ description: Configuration for matches, events, arenas, spectators, and sidebars
 
 Use this page for match behavior, event defaults, spectator options, arena features, and match-related commands.
 
+## Bot practice
+
+`BOT-PRACTICE.MAX-ACTIVE-MATCHES` (default `16`, 1–64), `BOT-PRACTICE.START-TIMEOUT-TICKS` (default `200`, 20–1200) and `BOT-PRACTICE.MAX-MATCH-DURATION-SECONDS` (default `600`, 30–3600) limit bot matches. An invalid value disables bot practice. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
+
 ## Match commands
 
 - `MATCH-SETTINGS.START-COMMAND.<LADDER>` runs console commands for that ladder. Write the ladder name in uppercase (e.g. `GAPPLE`). The `MATCH` list runs when a match starts and the `ROUND` list runs at the start of each round. `%player%` is replaced with each fighter's name.

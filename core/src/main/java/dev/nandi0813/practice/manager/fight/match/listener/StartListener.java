@@ -4,6 +4,7 @@ import dev.nandi0813.api.Event.Match.MatchRoundStartEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import java.util.List;
@@ -15,6 +16,7 @@ public class StartListener implements Listener {
     @EventHandler
     public void onMatchStart(MatchStartEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         if (!(match.getLadder() instanceof NormalLadder ladder)) {
             return;
@@ -35,6 +37,7 @@ public class StartListener implements Listener {
     @EventHandler
     public void onMatchRoundStart(MatchRoundStartEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         if (!(match.getLadder() instanceof NormalLadder ladder)) {
             return;

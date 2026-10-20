@@ -1,4 +1,4 @@
-VERSION: 7
+VERSION: 9
 
 TITLE: "<gold><b>PRACTICE"
 
@@ -116,6 +116,19 @@ MATCH:
   BED-STATUS:
     NOT-DESTROYED: "<green>✓"
     DESTROYED: "<red>✗"
+  BOT:
+    - "<gray><st>---------------------"
+    - "<gold><b>Bot Practice"
+    - "<white>Opponent: <yellow>%botName%"
+    - "<white>Difficulty: <yellow>%botDifficulty%"
+    - "<white>Score: <green>%humanWins% <gray>- <red>%botWins%"
+    - "<white>First to: <yellow>%winsNeeded%"
+    - "<white>Draws: <yellow>%draws%"
+    - "<white>Round: <yellow>%roundDuration%"
+    - "<white>Kit: <yellow>%ladder%"
+    - "<white>Arena: <yellow>%arena%"
+    - "<white>Ping: <green>%ping% ms"
+    - "<gray><st>---------------------"
   # Basic sidebars if the ladder doesn't have a special one
   # Duel lines also support %your_player_head% and %enemy_player_head%.
   DUEL:
@@ -571,6 +584,18 @@ FFA:
 
 SPECTATE:
   MATCH:
+    BOT:
+      - "<gray><st>---------------------"
+      - "<gold><b>Bot Practice"
+      - "<yellow>%humanName% <gray>vs <yellow>%botName%"
+      - "<white>Difficulty: <yellow>%botDifficulty%"
+      - "<white>Score: <green>%humanWins% <gray>- <red>%botWins%"
+      - "<white>First to: <yellow>%winsNeeded%"
+      - "<white>Draws: <yellow>%draws%"
+      - "<white>Round: <yellow>%roundDuration%"
+      - "<white>Kit: <yellow>%ladder%"
+      - "<white>Arena: <yellow>%arena%"
+      - "<gray><st>---------------------"
     DUEL:
       - "<gray><st>---------------------"
       - "<gold><b>Info"

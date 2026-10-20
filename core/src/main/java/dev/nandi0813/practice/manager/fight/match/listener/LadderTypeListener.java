@@ -7,6 +7,7 @@ import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.Brackets;
@@ -59,6 +60,12 @@ import org.bukkit.util.Vector;
 
 public class LadderTypeListener implements Listener {
 
+    private static boolean isOwnedBot(Entity entity) {
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager manager = plugin == null ? null : plugin.getBotManager();
+        return manager != null && manager.getCombatMatch(entity) != null;
+    }
+
     @EventHandler
     public void onPlayerFish(PlayerFishEvent event) {
         if (!(event.getCaught() instanceof Player)) return;
@@ -79,6 +86,7 @@ public class LadderTypeListener implements Listener {
      */
     protected Match getPlayerMatch(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return null;
         if (!profile.getStatus().equals(ProfileStatus.MATCH)) return null;
         return MatchManager.getInstance().getLiveMatchByPlayer(player);
     }
@@ -386,6 +394,7 @@ public class LadderTypeListener implements Listener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent e) {
         Player player = e.getPlayer();
+        if (isOwnedBot(player)) return;
         Match match = getPlayerMatch(player);
         if (match == null) return;
 
@@ -646,6 +655,9 @@ public class LadderTypeListener implements Listener {
 
     @EventHandler
     public void onPlayerDamage(EntityDamageEvent e) {
+        if (isOwnedBot(e.getEntity())
+                || e instanceof EntityDamageByEntityEvent byEntity
+                        && isOwnedBot(BotManager.resolveDamager(byEntity.getDamager()))) return;
         if (!(e.getEntity() instanceof Player player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
@@ -690,6 +702,7 @@ public class LadderTypeListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent e) {
         Player player = e.getEntity();
+        if (isOwnedBot(player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
@@ -800,6 +813,11 @@ public class LadderTypeListener implements Listener {
         // regardless of whether the event was cancelled by a ladder handler.
         match.recordAttack(target, attacker);
 
+        applyCombatPolicy(e, match, attacker, target);
+    }
+
+    public static void applyCombatPolicy(EntityDamageByEntityEvent e, Match match, Player attacker, Player target) {
+        if (e.isCancelled()) return;
         if (e.getDamager() instanceof Arrow) {
             arrowDisplayHearth(attacker, target, e.getFinalDamage(), e);
         }
@@ -846,6 +864,7 @@ public class LadderTypeListener implements Listener {
     public void onPlayerSwapHandItemsEvent(PlayerSwapHandItemsEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         if (profile.getStatus() == ProfileStatus.MATCH) {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
@@ -868,6 +887,7 @@ public class LadderTypeListener implements Listener {
             return;
         }
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         if (profile.getStatus() == ProfileStatus.MATCH) {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
@@ -912,6 +932,7 @@ public class LadderTypeListener implements Listener {
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         switch (profile.getStatus()) {
             case EVENT -> {
                 Event event = EventManager.getInstance().getEventByPlayer(player);

@@ -13,6 +13,7 @@
 - [Arena Setup](setup-guides/arena-setup.md)
 - [Event Setup](setup-guides/event-setup.md)
 - [Hologram Setup](setup-guides/hologram-setup.md)
+- [Bot Practice](setup-guides/bot-practice.md)
 
 ## Information
 

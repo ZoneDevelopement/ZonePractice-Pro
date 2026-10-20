@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.inventory.service;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
+import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
@@ -23,8 +24,13 @@ public final class InventoryTransitionService {
     }
 
     public void setLobbyInventory(Player player, boolean teleport) {
+        setLobbyInventory(player, teleport, null);
+    }
+
+    public void setLobbyInventory(Player player, boolean teleport, Match expectedMatch) {
         // The player is already in a (newer) match, a stale cleanup must not reset them.
-        if (MatchManager.getInstance().getPlayerMatches().containsKey(player)) return;
+        Match registered = MatchManager.getInstance().getPlayerMatches().get(player);
+        if (registered != null && registered != expectedMatch) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         profile.setStatus(ProfileStatus.LOBBY);
