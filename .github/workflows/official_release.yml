@@ -20,6 +20,7 @@ on:
 jobs:
   call_build:
     permissions:
+      actions: read
       contents: write
       packages: write
       pull-requests: read
