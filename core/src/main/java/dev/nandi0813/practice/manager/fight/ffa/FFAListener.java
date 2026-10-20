@@ -427,6 +427,11 @@ public class FFAListener implements Listener {
             return;
         }
 
+        if (!ffa.getArena().isAllowPickupItems()) {
+            e.setCancelled(true);
+            return;
+        }
+
         e.setCancelled(false);
     }
 

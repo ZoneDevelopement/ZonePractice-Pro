@@ -576,6 +576,11 @@ public class LadderTypeListener implements Listener {
             return;
         }
 
+        if (!match.getLadder().isItemPickup()) {
+            e.setCancelled(true);
+            return;
+        }
+
         delegateToLadderHandle(e, match);
     }
 

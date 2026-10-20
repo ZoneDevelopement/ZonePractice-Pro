@@ -517,6 +517,10 @@ public class SettingsGui extends GUI {
                             ladder::setPullPlayersWithRod)
                     .glowing());
 
+        if (settingTypes.contains(SettingType.ITEM_PICKUP))
+            settingItems.add(toggle(SettingType.ITEM_PICKUP, "ITEM-PICKUP", ladder::isItemPickup, ladder::setItemPickup)
+                    .glowing());
+
         if (settingTypes.contains(SettingType.CREEPER_EXPLOSION_DELAY))
             settingItems.add(doubleSetting(
                     SettingType.CREEPER_EXPLOSION_DELAY,

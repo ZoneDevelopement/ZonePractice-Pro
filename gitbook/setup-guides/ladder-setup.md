@@ -136,6 +136,7 @@ Click **Go Back** in a category submenu to return to the ladder's main Settings 
 | Firework rocket cooldown | 0-30 s, steps of 0.5 (config.yml value, 1 s) |
 | Hit delay (attack cooldown) | 0.0-3.0, steps of 0.1 (1.0) |
 | Pull players with rod | On/off (on) |
+| Item pickup (pick up items from the ground) | On/off (on) |
 | Multi-round start countdown | On/off (on) |
 | Start moving | On/off (on) |
 | Regeneration, hunger | On/off (on) |

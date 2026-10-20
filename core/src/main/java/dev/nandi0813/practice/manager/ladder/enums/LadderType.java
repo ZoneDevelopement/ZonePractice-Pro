@@ -251,7 +251,8 @@ public enum LadderType {
                     SettingType.ROUND_END_DELAY,
                     SettingType.ROUND_STATUS_TITLES,
                     SettingType.COUNTDOWN_TITLES,
-                    SettingType.PULL_PLAYERS_WITH_ROD)
+                    SettingType.PULL_PLAYERS_WITH_ROD,
+                    SettingType.ITEM_PICKUP)
             .withPearlSettings()
             .withBuildSettings()
             .withSettings(SettingType.RANDOMIZER_SHARED_KIT, SettingType.RANDOMIZER_POOL)

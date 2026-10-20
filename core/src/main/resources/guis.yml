@@ -1,4 +1,4 @@
-VERSION: 73
+VERSION: 74
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -1908,6 +1908,27 @@ GUIS:
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable <gray>the"
                 - "<dark_green>allow drop items <gray>in the arena."
+          ALLOW-PICKUP-ITEMS:
+            ENABLED:
+              NAME: "<gray>Allow Pickup Items: <green>Enabled"
+              MATERIAL: HOPPER
+              LORE:
+                - ""
+                - "<yellow>Players can pick up items"
+                - "<yellow>from the ground."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable <gray>the"
+                - "<dark_green>allow pickup items <gray>in the arena."
+            DISABLED:
+              NAME: "<gray>Allow Pickup Items: <red>Disabled"
+              MATERIAL: RED_STAINED_GLASS_PANE
+              LORE:
+                - ""
+                - "<yellow>Players can pick up items"
+                - "<yellow>from the ground."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable <gray>the"
+                - "<dark_green>allow pickup items <gray>in the arena."
           HEALTH-RESET-ON-KILL:
             ENABLED:
               NAME: "<gray>Health Reset On Kill: <green>Enabled"
@@ -2516,6 +2537,7 @@ GUIS:
           KNOCKBACK: "Knockback Modifier"
           HEALTH_BELOW_NAME: "Health Below Name"
           PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
+          ITEM_PICKUP: "Item Pickup"
           TNT_FUSE_TIME: "TNT Fuse Time"
           TNT_AUTO_IGNITE: "TNT Auto Ignite"
           BREAK_ALL_BLOCKS: "Break All Blocks"
@@ -2734,6 +2756,18 @@ GUIS:
               MATERIAL: FISHING_ROD
               LORE:
                 - "<gray>Fishing rods cannot pull opponents."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          ITEM-PICKUP:
+            ENABLED:
+              NAME: "<gray>Item Pickup: <green>Enabled"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players can pick up items from the ground."
+            DISABLED:
+              NAME: "<gray>Item Pickup: <red>Disabled"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players cannot pick up items from the ground."
                 - "<green><bold>LEFT-CLICK <green>to toggle."
           CREEPER-EXPLOSION-DELAY:
             NAME: "<gray>Creeper Explosion Delay: <gold>%creeperExplosionDelay% sec"

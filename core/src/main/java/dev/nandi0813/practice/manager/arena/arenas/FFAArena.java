@@ -25,6 +25,7 @@ public class FFAArena extends DisplayArena {
     private static final boolean DEFAULT_HEALTH_RESET_ON_KILL = ConfigManager.getBoolean("FFA.HEALTH-RESET-ON-KILL");
     private static final boolean DEFAULT_HEALTH_BELOW_NAME = ConfigManager.getBoolean("FFA.HEALTH-BELOW-NAME");
     private static final boolean DEFAULT_ALLOW_DROP_ITEMS = ConfigManager.getBoolean("FFA.ALLOW-DROP-ITEMS");
+    private static final boolean DEFAULT_ALLOW_PICKUP_ITEMS = ConfigManager.getBoolean("FFA.ALLOW-PICKUP-ITEMS");
 
     private final FFA ffa;
     private boolean reKitAfterKill;
@@ -33,6 +34,7 @@ public class FFAArena extends DisplayArena {
     private boolean healthBelowName;
     private boolean mapBlowable;
     private boolean allowDropItems;
+    private boolean allowPickupItems;
 
     public FFAArena(String name) {
         super(name, ArenaType.FFA);
@@ -45,6 +47,7 @@ public class FFAArena extends DisplayArena {
         this.healthResetOnKill = DEFAULT_HEALTH_RESET_ON_KILL;
         this.healthBelowName = DEFAULT_HEALTH_BELOW_NAME;
         this.allowDropItems = DEFAULT_ALLOW_DROP_ITEMS;
+        this.allowPickupItems = DEFAULT_ALLOW_PICKUP_ITEMS;
 
         this.getData();
 
@@ -69,6 +72,7 @@ public class FFAArena extends DisplayArena {
         config.set("healthBelowName", this.healthBelowName);
         config.set("mapBlowable", this.mapBlowable);
         config.set("allowDropItems", this.allowDropItems);
+        config.set("allowPickupItems", this.allowPickupItems);
         config.set("time", this.arenaTime.name());
         config.set("weather", this.arenaWeather.name());
 
@@ -98,6 +102,8 @@ public class FFAArena extends DisplayArena {
         if (config.isBoolean("mapBlowable")) this.setMapBlowable(config.getBoolean("mapBlowable"));
 
         if (config.isBoolean("allowDropItems")) this.setAllowDropItems(config.getBoolean("allowDropItems"));
+
+        if (config.isBoolean("allowPickupItems")) this.setAllowPickupItems(config.getBoolean("allowPickupItems"));
 
         this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
         this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
@@ -190,6 +196,14 @@ public class FFAArena extends DisplayArena {
         }
 
         this.allowDropItems = allowDropItems;
+    }
+
+    public void setAllowPickupItems(boolean allowPickupItems) throws IllegalStateException {
+        if (this.enabled) {
+            throw new IllegalStateException("Cannot edit while arena is enabled.");
+        }
+
+        this.allowPickupItems = allowPickupItems;
     }
 
     public void setBuild(boolean build) {

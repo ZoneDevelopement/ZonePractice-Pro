@@ -55,6 +55,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.tntfusetime", ladder.getTntFuseTime());
         config.set("settings.tntautoignite", ladder.isTntAutoIgnite());
         config.set("settings.pullplayerswithrod", ladder.isPullPlayersWithRod());
+        config.set("settings.itempickup", ladder.isItemPickup());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
@@ -174,6 +175,7 @@ public class LadderFile extends ConfigFile {
 
         ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", ladder instanceof FireballFight));
         ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
+        ladder.setItemPickup(config.getBoolean("settings.itempickup", true));
 
         if (ladder instanceof Creeper creeper) {
             creeper.setCreeperExplosionDelay(readDouble("settings.creeper-explosion-delay", 0.5, 10.0, 2.0));

@@ -248,8 +248,9 @@ Open the arena main GUI, then **Settings**. The arena must be disabled.
 - Health Below Name
 - Health Reset On Kill
 - Allow Drop Items
+- Allow Pickup Items
 
-Defaults come from `FFA.HEALTH-RESET-ON-KILL`, `FFA.HEALTH-BELOW-NAME` and `FFA.ALLOW-DROP-ITEMS`.
+Defaults come from `FFA.HEALTH-RESET-ON-KILL`, `FFA.HEALTH-BELOW-NAME`, `FFA.ALLOW-DROP-ITEMS` and `FFA.ALLOW-PICKUP-ITEMS`.
 
 Slot 31 opens or closes the FFA.
 

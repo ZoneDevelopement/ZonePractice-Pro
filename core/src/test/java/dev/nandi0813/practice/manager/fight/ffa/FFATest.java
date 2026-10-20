@@ -16,6 +16,9 @@ import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.util.Arrays;
 import org.bukkit.Material;
+import org.bukkit.entity.Item;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -108,5 +111,23 @@ final class FFATest extends PluginTestBase {
         assertTrue(ffa.getPlayers().containsKey(b), "leave blocked while in combat");
         quit(a);
         quit(b);
+    }
+
+    @Test
+    void pickupBlockedWhenArenaDisallows() {
+        FFAArena pickArena = Fixtures.ffaArena("FArenaPick", ladder);
+        pickArena.setEnabled(false);
+        pickArena.setAllowPickupItems(false);
+        pickArena.setEnabled(true);
+        pickArena.getFfa().open();
+
+        PlayerMock p = join("FfaP1");
+        p.performCommand("ffa join FArenaPick");
+        tick(2);
+        Item item = p.getWorld().dropItem(p.getLocation(), new ItemStack(Material.STONE));
+        EntityPickupItemEvent event = new EntityPickupItemEvent(p, item, 0);
+        server.getPluginManager().callEvent(event);
+        assertTrue(event.isCancelled(), "pickup blocked by the arena setting");
+        quit(p);
     }
 }
