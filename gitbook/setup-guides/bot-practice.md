@@ -88,6 +88,5 @@ The bots' decisions cost about 0.1–0.3 ms per bot per tick once the server has
 ## Limits
 
 - Bots fight with swords, bows, armor, shields, food, ender pearls and the potions above. Build, rod, debuff-potion and minigame ladders are not supported.
-- ZPP-Bots routes around columns and walls through safe, level walking corridors using a bounded search and replanning. It does not use stairs, parkour or paths across holes, so some targets may remain unreachable. Navigation first searches the opponent's remembered starting position, then their last seen position; it does not track movement while they are unseen.
 - One player fights one bot. There are no party bot matches.
 - Bots are server-side players. Packet-level anticheats do not see their inputs, so they cannot check them.
