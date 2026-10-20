@@ -289,12 +289,18 @@ public class EventSetupListener implements Listener {
         }
 
         Location cornerLocation = targetBlock.getLocation();
-        if (!cornerLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendLang(player, "COMMAND.SETUP.EVENT.ARENAS-WORLD");
+        if (!ArenaWorldUtil.isValidSourceWorld(cornerLocation.getWorld())) {
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.INVALID-WORLD");
             return;
         }
 
         int cornerId = (action == Action.LEFT_CLICK_BLOCK) ? 1 : 2;
+        Location otherCorner = cornerId == 1 ? eventData.getCuboidLoc2() : eventData.getCuboidLoc1();
+        if (otherCorner != null && !cornerLocation.getWorld().equals(otherCorner.getWorld())) {
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.DIFFERENT-WORLD");
+            return;
+        }
+
         if (cornerId == 1) {
             eventData.setCuboidLoc1(cornerLocation);
             Common.sendLang(

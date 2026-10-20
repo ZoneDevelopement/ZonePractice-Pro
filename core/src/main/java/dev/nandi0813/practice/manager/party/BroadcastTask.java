@@ -45,6 +45,15 @@ public class BroadcastTask extends BukkitRunnable {
         }
     }
 
+    static String formatMessage(Party party) {
+        int memberSize = party.getMembers().size();
+        return LanguageManager.getString("PARTY.BROADCAST-MSG")
+                .replace("%player%", party.getLeader().getName())
+                .replace("%memberSize%", String.valueOf(memberSize))
+                .replace("%maxPlayerLimit%", String.valueOf(party.getMaxPlayerLimit()))
+                .replace("%slotsLeft%", String.valueOf(Math.max(0, party.getMaxPlayerLimit() - memberSize)));
+    }
+
     @Override
     public void run() {
         if (count > ConfigManager.getInt("PARTY.BROADCAST-TIMES")) {
@@ -52,11 +61,12 @@ public class BroadcastTask extends BukkitRunnable {
             return;
         }
 
-        String broadcastMSG = LanguageManager.getString("PARTY.BROADCAST-MSG")
-                .replace("%player%", party.getLeader().getName());
+        String broadcastMSG = formatMessage(party);
 
         for (Player online : Bukkit.getOnlinePlayers()) {
             Profile profile = ProfileManager.getInstance().getProfile(online);
+            if (profile == null) continue;
+
             switch (profile.getStatus()) {
                 case MATCH:
                 case FFA:
@@ -68,7 +78,7 @@ public class BroadcastTask extends BukkitRunnable {
 
             if (playerParty != null
                     && playerParty.equals(party)
-                    && !playerParty.getLeader().equals(online)) return;
+                    && !playerParty.getLeader().equals(online)) continue;
 
             Common.sendMMMessage(online, broadcastMSG);
         }

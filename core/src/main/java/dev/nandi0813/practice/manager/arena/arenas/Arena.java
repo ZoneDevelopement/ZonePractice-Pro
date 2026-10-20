@@ -4,6 +4,8 @@ import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
+import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
@@ -44,6 +46,9 @@ public class Arena extends DisplayArena {
     @Setter
     private GateAnimation gateAnimation; // null = ARENA.GATES.DEFAULT-ANIMATION
 
+    @Setter
+    private boolean staticBorder = false;
+
     public Arena(String name, ArenaType type) {
         super(name, type);
 
@@ -61,6 +66,11 @@ public class Arena extends DisplayArena {
     @Override
     public GateAnimation getGateAnimation() {
         return gateAnimation != null ? gateAnimation : GateAnimation.getDefault();
+    }
+
+    @Override
+    public boolean isStaticBorder() {
+        return staticBorder;
     }
 
     @Override
@@ -84,6 +94,9 @@ public class Arena extends DisplayArena {
         config.set("gates", null);
         for (int i = 0; i < gates.size(); i++) gates.get(i).save(config, "gates." + i + ".");
         config.set("gate-animation", gateAnimation != null ? gateAnimation.name() : null);
+        config.set("static-border", this.staticBorder);
+        config.set("time", this.arenaTime.name());
+        config.set("weather", this.arenaWeather.name());
 
         super.setBasicData(config, "");
 
@@ -135,6 +148,11 @@ public class Arena extends DisplayArena {
 
         if (config.isString("gate-animation"))
             gateAnimation = GateAnimation.parse(config.getString("gate-animation"), null);
+
+        if (config.isBoolean("static-border")) this.staticBorder = config.getBoolean("static-border");
+
+        this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
+        this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
 
         super.getBasicData(config, "");
 

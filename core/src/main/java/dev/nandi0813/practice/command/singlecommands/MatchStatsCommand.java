@@ -24,7 +24,11 @@ public class MatchStatsCommand implements CommandExecutor {
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
-        if (profile.getStatus().equals(ProfileStatus.MATCH)) return false;
+        if (profile.getStatus().equals(ProfileStatus.MATCH)) {
+            // Allowed once the player's own match is decided and its inventories exist.
+            Match current = MatchManager.getInstance().getLiveMatchByPlayer(player);
+            if (current == null || current.getMatchStatsGuis().isEmpty()) return false;
+        }
 
         if (args.length != 3) {
             Common.sendLang(player, "COMMAND.MATCH-STAT.COMMAND-HELP");

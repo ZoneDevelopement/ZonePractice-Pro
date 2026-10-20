@@ -132,6 +132,27 @@ public enum ArenaSetupUtil {
                     .get();
     }
 
+    public static ItemStack getStaticBorderItem(Arena arena) {
+        if (arena.isStaticBorder())
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATIC-BORDER.ENABLED")
+                    .get();
+        else
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATIC-BORDER.DISABLED")
+                    .get();
+    }
+
+    public static ItemStack getTimeItem(DisplayArena arena) {
+        return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ENVIRONMENT.TIME")
+                .replace("%time%", arena.getArenaTime().name())
+                .get();
+    }
+
+    public static ItemStack getWeatherItem(DisplayArena arena) {
+        return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ENVIRONMENT.WEATHER")
+                .replace("%weather%", arena.getArenaWeather().name())
+                .get();
+    }
+
     public static ItemStack getGatesItem(Arena arena) {
         return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GATES")
                 .replace("%gates%", String.valueOf(arena.getGates().size()))

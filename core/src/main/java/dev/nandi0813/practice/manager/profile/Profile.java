@@ -16,10 +16,12 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.enums.ProfileWorldTime;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.group.GroupManager;
+import dev.nandi0813.practice.manager.profile.rivalry.RivalryRecord;
 import dev.nandi0813.practice.manager.profile.statistics.ProfileStat;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.actionbar.ActionBar;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
@@ -85,6 +87,9 @@ public class Profile {
     private int rankedLeft;
     private int eventStartLeft;
     private int partyBroadcastLeft;
+
+    // Lifetime 1v1 match record against each opponent
+    private final Map<UUID, RivalryRecord> rivalries = new ConcurrentHashMap<>();
 
     // Misc
     private RankedBan rankedBan = new RankedBan();

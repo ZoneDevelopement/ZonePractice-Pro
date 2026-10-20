@@ -211,8 +211,9 @@ public class CosmeticPresetGui extends GUI {
 
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.deserializeMiniMessage(name));
-            meta.lore(lore.stream().map(Common::deserializeMiniMessage).toList());
+            meta.displayName(Common.noItalic(Common.deserializeMiniMessage(name)));
+            meta.lore(Common.noItalic(
+                    lore.stream().map(Common::deserializeMiniMessage).toList()));
             meta.setEnchantmentGlintOverride(active);
             item.setItemMeta(meta);
         }

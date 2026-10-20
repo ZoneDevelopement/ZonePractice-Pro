@@ -131,10 +131,17 @@ public class ShieldColorPickerGui extends GUI {
         GUIItem item = new GUIItem(wool);
         boolean active = (color == preselected);
 
-        String prefix = active ? "<green>✔ " : "<white>";
+        String prefix = GUIFile.getString(
+                active
+                        ? "GUIS.COSMETICS.SHIELD.COLOR-PICKER.NAME-PREFIX-SELECTED"
+                        : "GUIS.COSMETICS.SHIELD.COLOR-PICKER.NAME-PREFIX-UNSELECTED");
         item.setName(prefix + fmt(color.name()));
         List<String> lore = new ArrayList<>();
-        lore.add(active ? "<gray>Currently selected." : "<yellow>Click to select.");
+        String stateLine = GUIFile.getString(
+                active
+                        ? "GUIS.COSMETICS.SHIELD.COLOR-PICKER.SELECTED-LORE"
+                        : "GUIS.COSMETICS.SHIELD.COLOR-PICKER.SELECT-LORE");
+        if (stateLine != null && !stateLine.isEmpty()) lore.add(stateLine);
         item.setLore(lore);
         if (active) item.setGlowing(true);
         return item.get();

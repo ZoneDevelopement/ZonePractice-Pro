@@ -9,6 +9,7 @@ import dev.nandi0813.api.Event.Spectate.End.FFASpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.FFASpectateStartEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -16,6 +17,7 @@ import dev.nandi0813.practice.manager.fight.ffa.FFAFightPlayer;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
+import dev.nandi0813.practice.manager.fight.util.RollbackTitle;
 import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.GUIItem;
@@ -68,6 +70,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     private BuildRollback buildRollback;
 
     private boolean open;
+    private boolean resetting;
 
     // Last player to damage this player (used for void kill credit)
     private final LastAttackerTracker lastAttackerTracker = new LastAttackerTracker();
@@ -94,7 +97,8 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         this.open = true;
 
         if (this.build) {
-            this.buildRollback = new BuildRollback(new FightChangeOptimized(this), this::handleRollbackComplete);
+            this.buildRollback = new BuildRollback(
+                    new FightChangeOptimized(this), this::handleRollbackStart, this::handleRollbackComplete);
             this.buildRollback.begin();
         }
 
@@ -159,7 +163,17 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             }
         }
 
+        // Players stay hidden from each other while the arena resets.
+        if (this.resetting) {
+            for (Player ffaPlayer : this.players.keySet()) {
+                if (ffaPlayer.equals(player)) continue;
+                PlayerHider.getInstance().hidePlayer(ffaPlayer, player, false);
+                PlayerHider.getInstance().hidePlayer(player, ffaPlayer, false);
+            }
+        }
+
         teleportPlayer(player);
+        ArenaEnvironment.apply(player, this.arena);
         this.sendMessage(LanguageManager.getString("FFA.GAME.PLAYER-JOIN").replace("%player%", player.getName()), true);
 
         PlayerUtil.setFightPlayer(player, ladder);
@@ -202,6 +216,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     public void playerSelectKit(Player player, int slot) {
         FFAFightPlayer ffaFightPlayer = fightPlayers.get(player);
         if (ffaFightPlayer == null) return;
+
         ffaFightPlayer.selectKit(slot);
     }
 
@@ -237,6 +252,12 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         }
 
         players.remove(player);
+        if (this.resetting) {
+            for (Player ffaPlayer : this.players.keySet()) {
+                PlayerHider.getInstance().showPlayer(ffaPlayer, player);
+                PlayerHider.getInstance().showPlayer(player, ffaPlayer);
+            }
+        }
         fightPlayers.remove(player);
         statistics.remove(player);
         this.removePlayerFromBelowName(player);
@@ -471,7 +492,45 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         Common.sendMessage(players.keySet(), spectators, message, spectator);
     }
 
+    private void handleRollbackStart() {
+        if (!this.open || !this.build) return;
+
+        FightChangeOptimized fightChange = getFightChange();
+        if (fightChange == null || !fightChange.hasBlockChanges()) return;
+
+        RollbackTitle.start(fightChange, this::getResetViewers);
+        if (!ConfigManager.getBoolean("FFA.ROLLBACK.FREEZE-DURING-RESET")) return;
+
+        this.resetting = true;
+        List<Player> fighters = new ArrayList<>(this.players.keySet());
+        for (Player player : fighters) {
+            teleportPlayer(player);
+            for (Player other : fighters) {
+                if (!other.equals(player)) PlayerHider.getInstance().hidePlayer(player, other, false);
+            }
+        }
+        for (Player spectator : new ArrayList<>(this.spectators)) {
+            spectator.teleport(this.arena.getSpectatorLocation());
+        }
+    }
+
+    private Collection<Player> getResetViewers() {
+        List<Player> viewers = new ArrayList<>(this.players.keySet());
+        viewers.addAll(this.spectators);
+        return viewers;
+    }
+
     private void handleRollbackComplete() {
+        if (this.resetting) {
+            this.resetting = false;
+            List<Player> fighters = new ArrayList<>(this.players.keySet());
+            for (Player player : fighters) {
+                for (Player other : fighters) {
+                    if (!other.equals(player)) PlayerHider.getInstance().showPlayer(player, other);
+                }
+            }
+        }
+
         if (!this.open || !this.build) {
             return;
         }
@@ -509,7 +568,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             } else if (!this.arena.getFfaPositions().isEmpty()) {
                 spectator.teleport(spawnRotation.next(this.arena.getFfaPositions()));
             } else {
-                spectator.teleport(this.arena.getCuboid().getCenter().add(0, 1, 0));
+                spectator.teleport(this.arena.getSpectatorLocation());
             }
         }
 
@@ -557,6 +616,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         this.spectators.add(player);
+        ArenaEnvironment.apply(player, this.arena);
         SpectatorManager.getInstance().getSpectators().put(player, this);
         profile.setStatus(ProfileStatus.SPECTATE);
         this.addPlayerToBelowName(player);
@@ -656,6 +716,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     @Override
     public Cuboid getCuboid() {
         return arena.getCuboid();
+    }
+
+    @Override
+    public Location getSpectatorLocation() {
+        return arena.getSpectatorLocation();
     }
 
     private void addPlayerToBelowName(Player player) {

@@ -28,12 +28,16 @@ public class Pillars extends NormalLadder implements CustomConfig, LadderHandle 
     private static final String PER_DROP_PATH = "settings.pillars.items-per-drop";
     private static final String EVERYTHING_PATH = "settings.pillars.everything-mode";
     private static final String FALL_DAMAGE_PATH = "settings.pillars.fall-damage";
+    private static final String CRAFTING_PATH = "settings.pillars.crafting";
     private static final String ITEMS_PATH = "pillars-items";
 
-    private int itemInterval = 5;
-    private int itemsPerDrop = 1;
-    private boolean everythingMode = true;
-    private boolean fallDamage = true;
+    // No field initializers: NormalLadder's constructor loads the config before they would run.
+    // Defaults live in getCustomConfig.
+    private int itemInterval;
+    private int itemsPerDrop;
+    private boolean everythingMode;
+    private boolean fallDamage;
+    private boolean crafting;
     private ItemStack[] pillarsItems;
 
     public Pillars(String name, LadderType type) {
@@ -62,6 +66,7 @@ public class Pillars extends NormalLadder implements CustomConfig, LadderHandle 
         config.set(PER_DROP_PATH, itemsPerDrop);
         config.set(EVERYTHING_PATH, everythingMode);
         config.set(FALL_DAMAGE_PATH, fallDamage);
+        config.set(CRAFTING_PATH, crafting);
         config.set(
                 ITEMS_PATH, pillarsItems == null ? null : ItemSerializationUtil.itemStackArrayToBase64(pillarsItems));
     }
@@ -72,6 +77,7 @@ public class Pillars extends NormalLadder implements CustomConfig, LadderHandle 
         itemsPerDrop = Math.min(10, Math.max(1, config.getInt(PER_DROP_PATH, 1)));
         everythingMode = config.getBoolean(EVERYTHING_PATH, true);
         fallDamage = config.getBoolean(FALL_DAMAGE_PATH, true);
+        crafting = config.getBoolean(CRAFTING_PATH, true);
         if (config.isString(ITEMS_PATH))
             pillarsItems = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(ITEMS_PATH));
     }

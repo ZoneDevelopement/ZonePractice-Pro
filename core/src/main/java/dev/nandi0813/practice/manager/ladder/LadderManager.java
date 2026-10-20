@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.manager.ladder;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
+import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.guis.customladder.EditorMenuGui;
@@ -8,13 +10,16 @@ import dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom.Custom
 import dev.nandi0813.practice.manager.gui.guis.queue.CustomKit.ChooseQueueTypeGui;
 import dev.nandi0813.practice.manager.gui.guis.queue.WeightClassQueueGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StartUpCallback;
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
@@ -49,6 +54,31 @@ public class LadderManager {
         List<NormalLadder> list = new ArrayList<>();
         for (NormalLadder ladder : ladders) if (ladder.isEnabled()) list.add(ladder);
         return list;
+    }
+
+    /** Copies the source ladder's file under a new name and loads it as a new, disabled ladder. */
+    public NormalLadder cloneLadder(NormalLadder source, String name) throws IOException, ReflectiveOperationException {
+        source.setData();
+        YamlConfiguration config =
+                YamlConfiguration.loadConfiguration(source.getLadderFile().getFile());
+        config.set("name", name);
+        config.set("enabled", false);
+        config.save(new File(folder, name.toLowerCase() + ".yml"));
+
+        NormalLadder clone = (NormalLadder) source.getType()
+                .getClassInstance()
+                .getConstructor(String.class, LadderType.class)
+                .newInstance(name, source.getType());
+
+        // Restored by LadderUtil.enableLadder once the clone is enabled.
+        clone.getPreviouslyAssignedArenas().addAll(source.getPreviouslyAssignedArenas());
+        for (DisplayArena arena : ArenaManager.getInstance().getArenaList())
+            if (arena.getAssignedLadders().contains(source))
+                clone.getPreviouslyAssignedArenas().add(arena.getName());
+
+        ladders.add(clone);
+        ladders.sort(Comparator.comparing(Ladder::getName));
+        return clone;
     }
 
     public void loadLadders(final StartUpCallback startUpCallback) {

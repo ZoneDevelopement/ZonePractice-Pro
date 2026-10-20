@@ -17,6 +17,10 @@
 ## Information
 
 - [Configuration Files](informations/configuration-files.md)
+  - [File Management](informations/configuration/file-management.md)
+  - [Players and Queues](informations/configuration/players-and-queues.md)
+  - [Matches and Arenas](informations/configuration/matches-and-arenas.md)
+  - [GUIs and Cosmetics](informations/configuration/guis-and-cosmetics.md)
 - [Commands](informations/commands.md)
 - [Permissions](informations/permissions.md)
 

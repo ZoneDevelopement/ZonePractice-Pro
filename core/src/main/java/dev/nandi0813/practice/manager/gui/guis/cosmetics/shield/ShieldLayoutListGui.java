@@ -98,9 +98,17 @@ public class ShieldLayoutListGui extends GUI {
                                 canCreate ? "<green>New Layout" : "<red>Layout limit reached"),
                 canCreate ? Material.LIME_DYE : Material.RED_DYE);
         List<String> newLore = new ArrayList<>();
-        newLore.add("<gray>Saved: <yellow>" + layouts.size() + "<gray>/<yellow>" + maxLayouts);
-        if (canCreate) newLore.add("<yellow>Click to create a new layout.");
-        else newLore.add("<red>Get a higher rank for more slots.");
+        String savedLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.NEW-BUTTON.SAVED-LORE");
+        if (savedLine != null && !savedLine.isEmpty()) {
+            newLore.add(savedLine
+                    .replace("%saved%", String.valueOf(layouts.size()))
+                    .replace("%max%", String.valueOf(maxLayouts)));
+        }
+        String stateLine = GUIFile.getString(
+                canCreate
+                        ? "GUIS.COSMETICS.SHIELD.LAYOUTS.NEW-BUTTON.CREATE-LORE"
+                        : "GUIS.COSMETICS.SHIELD.LAYOUTS.NEW-BUTTON.LIMIT-LORE");
+        if (stateLine != null && !stateLine.isEmpty()) newLore.add(stateLine);
         newItem.setLore(newLore);
         inv.setItem(NEW_SLOT, newItem.get());
 
@@ -201,7 +209,10 @@ public class ShieldLayoutListGui extends GUI {
                 .onClick((anvilSlot, state) -> {
                     if (anvilSlot != AnvilGUI.Slot.OUTPUT) return List.of();
                     String name = state.getText().trim();
-                    if (name.isEmpty()) name = "Layout " + (layouts.size() + 1);
+                    if (name.isEmpty()) {
+                        name = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.DEFAULT-NAME")
+                                .replace("%number%", String.valueOf(layouts.size() + 1));
+                    }
                     if (name.length() > 24) name = name.substring(0, 24);
                     ShieldLayout newLayout = new ShieldLayout(name, DyeColor.WHITE);
                     profile.getCosmeticsData().getShieldLayouts().add(newLayout);
@@ -214,7 +225,7 @@ public class ShieldLayoutListGui extends GUI {
                                     () -> new ShieldEditorGui(profile, finalIndex, this).open(player));
                     return List.of(AnvilGUI.ResponseAction.close());
                 })
-                .text("My Layout")
+                .text(GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.NAME-INPUT"))
                 .title(GUIFile.getConfig().getString("GUIS.COSMETICS.SHIELD.LAYOUTS.NAME-TITLE", "Layout Name"))
                 .plugin(ZonePractice.getInstance())
                 .open(player);
@@ -270,33 +281,46 @@ public class ShieldLayoutListGui extends GUI {
 
         var meta = shield.getItemMeta();
         if (meta != null) {
-            String nameColor = active ? "<green>✔ " : "<yellow>";
-            meta.displayName(dev.nandi0813.practice.util.Common.deserializeMiniMessage(nameColor + layout.getName()));
+            String nameColor = GUIFile.getString(
+                    active
+                            ? "GUIS.COSMETICS.SHIELD.LAYOUTS.NAME-PREFIX-ACTIVE"
+                            : "GUIS.COSMETICS.SHIELD.LAYOUTS.NAME-PREFIX-INACTIVE");
+            meta.displayName(dev.nandi0813.practice.util.Common.noItalic(
+                    dev.nandi0813.practice.util.Common.deserializeMiniMessage(nameColor + layout.getName())));
 
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             String base = layout.getBaseColor() != null
                     ? formatName(layout.getBaseColor().name())
                     : "White";
-            lore.add(tc("<gray>Base color: <white>" + base));
-            lore.add(tc(
-                    "<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.LAYOUTS.INFO-LORE")) {
+                lore.add(tc(line.replace("%color%", base)
+                        .replace("%layers%", String.valueOf(layout.getLayers().size()))
+                        .replace("%max%", String.valueOf(ShieldLayout.MAX_LAYERS))));
+            }
             if (!layout.getLayers().isEmpty()) {
-                lore.add(tc("<dark_gray>─────────────────"));
+                String separatorLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.SEPARATOR-LORE");
+                if (separatorLine != null && !separatorLine.isEmpty()) lore.add(tc(separatorLine));
                 for (int i = 0; i < layout.getLayers().size(); i++) {
                     ShieldLayout.PatternLayer layer = layout.getLayers().get(i);
-                    lore.add(tc("<gray>" + (i + 1) + ". <white>"
-                            + formatName(layer.color().name()) + " <dark_gray>│ <white>"
-                            + getPatternDisplayName(layer.pattern())));
+                    String layerLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.LAYER-LORE");
+                    if (layerLine != null && !layerLine.isEmpty()) {
+                        lore.add(tc(layerLine
+                                .replace("%number%", String.valueOf(i + 1))
+                                .replace("%color%", formatName(layer.color().name()))
+                                .replace("%pattern%", getPatternDisplayName(layer.pattern()))));
+                    }
                 }
             }
-            lore.add(tc("<dark_gray>─────────────────"));
+            String separatorLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.SEPARATOR-LORE");
+            if (separatorLine != null && !separatorLine.isEmpty()) lore.add(tc(separatorLine));
             if (active) {
-                lore.add(tc("<green><bold>Currently Active"));
+                String activeLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.ACTIVE-LORE");
+                if (activeLine != null && !activeLine.isEmpty()) lore.add(tc(activeLine));
             }
-            lore.add(tc("<yellow>Left-click <gray>to edit"));
-            lore.add(tc("<aqua>Shift-click <gray>to rename"));
-            lore.add(tc("<red>Right-click <gray>to delete"));
-            meta.lore(lore);
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.LAYOUTS.ACTIONS-LORE")) {
+                lore.add(tc(line));
+            }
+            meta.lore(dev.nandi0813.practice.util.Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             shield.setItemMeta(meta);
         }

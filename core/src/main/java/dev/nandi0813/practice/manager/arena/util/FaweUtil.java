@@ -33,18 +33,19 @@ public enum FaweUtil {
         int targetX = copyFrom.getLowerX() - reference.getBlockX() + newLocation.getBlockX();
         int targetY = copyFrom.getLowerY() - reference.getBlockY() + newLocation.getBlockY();
         int targetZ = copyFrom.getLowerZ() - reference.getBlockZ() + newLocation.getBlockZ();
-        Location destination = new Location(ArenaWorldUtil.getArenasCopyWorld(), targetX, targetY, targetZ);
+        Location destination = new Location(newLocation.getWorld(), targetX, targetY, targetZ);
 
         try {
             ForwardExtentCopy forwardExtentCopy = new ForwardExtentCopy(
-                    BukkitAdapter.adapt(ArenaWorldUtil.getArenasWorld()),
+                    BukkitAdapter.adapt(copyFrom.getWorld()),
                     new CuboidRegion(
                             BukkitAdapter.adapt(copyFrom.getLowerNE()).toBlockPoint(),
                             BukkitAdapter.adapt(copyFrom.getUpperSW()).toBlockPoint()),
-                    BukkitAdapter.adapt(ArenaWorldUtil.getArenasCopyWorld()),
+                    BukkitAdapter.adapt(newLocation.getWorld()),
                     BukkitAdapter.adapt(destination).toBlockPoint());
 
             forwardExtentCopy.setCopyingEntities(true);
+            forwardExtentCopy.setCopyingBiomes(true);
 
             Operations.complete(forwardExtentCopy);
             return true;

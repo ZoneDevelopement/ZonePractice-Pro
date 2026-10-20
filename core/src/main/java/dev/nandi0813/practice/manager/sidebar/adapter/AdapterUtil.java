@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NameFormatUtil;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
@@ -362,6 +363,13 @@ public enum AdapterUtil {
                 .replaceText(replace(
                         "%nextReset%",
                         ffa.getBuildRollback() != null ? ffa.getBuildRollback().getFormattedTime() : "N/A"))
+                .replaceText(replace(
+                        "%ladder%",
+                        Component.join(
+                                JoinConfiguration.commas(true),
+                                ffa.getArena().getAssignedLadders().stream()
+                                        .map(ladder -> Common.deserializeMiniMessage(ladder.getDisplayName()))
+                                        .toList())))
                 .replaceText(replace(
                         "%arena%", Common.deserializeMiniMessage(ffa.getArena().getDisplayName())));
     }

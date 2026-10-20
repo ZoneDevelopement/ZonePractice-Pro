@@ -74,9 +74,17 @@ public class PartyRequest {
         new BukkitRunnable() {
             @Override
             public void run() {
-                requestManager.getRequests().get(target).remove(partyRequest);
+                removeFromTarget();
             }
-        }.runTaskLaterAsynchronously(ZonePractice.getInstance(), 20L * ConfigManager.getInt("PARTY.REQUEST-EXPIRY"));
+        }.runTaskLater(ZonePractice.getInstance(), 20L * ConfigManager.getInt("PARTY.REQUEST-EXPIRY"));
+    }
+
+    private void removeFromTarget() {
+        List<PartyRequest> partyRequests = requestManager.getRequests().get(target);
+        if (partyRequests == null) return;
+
+        partyRequests.remove(this);
+        if (partyRequests.isEmpty()) requestManager.getRequests().remove(target);
     }
 
     public void sendRequestMessage() {
@@ -121,7 +129,7 @@ public class PartyRequest {
             return;
         }
 
-        requestManager.getRequests().get(target).remove(this);
+        removeFromTarget();
 
         Arena arena;
         if (this.getArena() != null) {

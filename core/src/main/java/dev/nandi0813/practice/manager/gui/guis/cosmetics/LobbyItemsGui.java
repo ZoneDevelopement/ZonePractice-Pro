@@ -132,18 +132,25 @@ public class LobbyItemsGui extends GUI {
             lore = new ArrayList<>(lore);
         }
 
-        String status = active ? "<green>Selected" : (unlocked ? "<yellow>Unlocked" : "<red>Locked");
-        String permission = type == CosmeticsData.LobbyItemType.NONE ? "none" : type.getPermissionNode();
+        String status = active
+                ? GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.STATUS-SELECTED")
+                : (unlocked
+                        ? GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.STATUS-UNLOCKED")
+                        : GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.STATUS-LOCKED"));
+        String permission = type == CosmeticsData.LobbyItemType.NONE
+                ? GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.PERMISSION-NONE")
+                : type.getPermissionNode();
         lore.replaceAll(line -> line.replace("%status%", status)
                 .replace("%permission%", permission)
                 .replace("%type%", formatName(type)));
 
-        if (active) {
-            lore.add("<gray>Click to disable.");
-        } else if (unlocked) {
-            lore.add("<yellow>Click to select.");
-        } else {
-            lore.add("<red>You do not have permission.");
+        String hint = active
+                ? GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.CLICK-TO-DISABLE")
+                : unlocked
+                        ? GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.CLICK-TO-SELECT")
+                        : GUIFile.getString("GUIS.COSMETICS.LOBBY-ITEMS.NO-PERMISSION-CLICK");
+        if (hint != null && !hint.isEmpty()) {
+            lore.add(hint);
         }
 
         GUIItem item = new GUIItem(name, material, lore);

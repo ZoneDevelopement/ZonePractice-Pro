@@ -35,7 +35,7 @@ public class SpectatorTargetsGui extends GUI {
     }
 
     private static int getRows(Match match) {
-        int rows = (int) Math.ceil(match.getPlayers().size() / 9.0);
+        int rows = (int) Math.ceil(match.getLivingPlayers().size() / 9.0);
         return Math.clamp(rows, 1, 6);
     }
 
@@ -47,7 +47,7 @@ public class SpectatorTargetsGui extends GUI {
         headSlots.clear();
 
         int slot = 0;
-        for (Player target : match.getPlayers()) {
+        for (Player target : match.getLivingPlayers()) {
             if (slot >= inventory.getSize()) break;
 
             headSlots.put(slot, target);

@@ -72,9 +72,9 @@ public class LadderCreateGui extends GUI {
 
             ItemStack item = ItemCreateUtil.createItem("<yellow>" + type.getName(), type.getIcon());
             ItemMeta itemMeta = item.getItemMeta();
-            itemMeta.lore(StringUtil.CC(type.getDescription()).stream()
+            itemMeta.lore(Common.noItalic(StringUtil.CC(type.getDescription()).stream()
                     .map(Common::legacyToComponent)
-                    .toList());
+                    .toList()));
             item.setItemMeta(itemMeta);
 
             int slot = CONTENT_SLOTS[index++];

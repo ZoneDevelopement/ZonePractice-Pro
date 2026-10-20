@@ -12,9 +12,8 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -35,7 +34,7 @@ public class QueueManager implements Listener {
         return instance;
     }
 
-    private final List<Queue> queues = Collections.synchronizedList(new ArrayList<>());
+    private final List<Queue> queues = new CopyOnWriteArrayList<>();
 
     private QueueManager() {
         Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
@@ -160,6 +159,43 @@ public class QueueManager implements Listener {
         if (queue != null) {
             queue.endQueue(foundMatch, message);
         }
+    }
+
+    /** Ends the regular queue, custom-kit join search or hosted custom-kit queue of the player. */
+    public void leaveAllQueues(Player player) {
+        Queue queue = getQueue(player);
+        if (queue != null) {
+            endAllQueuesForPlayer(player, false, null);
+            return;
+        }
+
+        if (CustomKitQueueManager.getInstance().cancelJoinSearch(player, true, true)) {
+            return;
+        }
+
+        CustomKitQueueManager.getInstance().cancelHostedQueue(player, true, true);
+    }
+
+    public void leaveQueue(Player player, NormalLadder ladder) {
+        Queue queue = getQueue(player);
+        if (queue == null || !queue.isQueued(ladder)) {
+            return;
+        }
+
+        String weightClass = queue.isRanked() ? WeightClass.RANKED.getMMName() : WeightClass.UNRANKED.getMMName();
+        if (queue.getQueuedLadders().size() <= 1) {
+            endAllQueuesForPlayer(
+                    player,
+                    false,
+                    LanguageManager.getString("QUEUES.QUEUE-STOPPED")
+                            .replace("%weightClass%", weightClass)
+                            .replace("%ladder%", ladder.getDisplayName()));
+            return;
+        }
+
+        queue.removeLadder(ladder);
+        Common.sendLang(
+                player, "QUEUES.QUEUE-STOPPED", "%weightClass%", weightClass, "%ladder%", ladder.getDisplayName());
     }
 
     public boolean isMultiQueueAllowed(Player player) {

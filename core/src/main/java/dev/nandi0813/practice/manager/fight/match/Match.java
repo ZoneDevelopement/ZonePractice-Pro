@@ -13,6 +13,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.RoundInventoryImpl;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.arena.gate.GateController;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -25,6 +26,7 @@ import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.DeathCause;
+import dev.nandi0813.practice.manager.fight.util.RollbackTitle;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.guis.MatchStatsGui;
@@ -52,6 +54,7 @@ import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
@@ -157,6 +160,7 @@ public abstract class Match extends BukkitRunnable
             }
 
             PlayerUtil.setFightPlayer(player, this.ladder);
+            ArenaEnvironment.apply(player, this.arena);
 
             for (Player online : Bukkit.getOnlinePlayers()) {
                 if (!this.players.contains(online)) {
@@ -349,13 +353,21 @@ public abstract class Match extends BukkitRunnable
 
         this.cancel();
 
-        if (ZonePractice.getInstance().isEnabled()) {
-            for (UUID uuid : rounds.get(1).getStatistics().keySet()) {
-                matchStatsGuis.put(uuid, new MatchStatsGui(this, uuid));
-            }
-        }
+        initMatchStatsGuis();
 
         // Availability is flipped in the reset callback above.
+    }
+
+    /** Builds the /matchinv inventories once the match is decided; safe to call more than once. */
+    public void initMatchStatsGuis() {
+        if (!ZonePractice.getInstance().isEnabled()) return;
+
+        Round firstRound = rounds.get(1);
+        if (firstRound == null) return;
+
+        for (UUID uuid : firstRound.getStatistics().keySet()) {
+            matchStatsGuis.computeIfAbsent(uuid, id -> new MatchStatsGui(this, id));
+        }
     }
 
     /*
@@ -468,6 +480,7 @@ public abstract class Match extends BukkitRunnable
         } else {
             player.teleport(players.get(random.nextInt(players.size())));
         }
+        ArenaEnvironment.apply(player, this.arena);
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         profile.setStatus(ProfileStatus.SPECTATE);
@@ -478,6 +491,7 @@ public abstract class Match extends BukkitRunnable
         } else {
             InventoryManager.getInstance().setInventory(player, Inventory.InventoryType.SPECTATE_MATCH);
         }
+        if (player.getGameMode() == GameMode.SPECTATOR) Common.sendLang(player, "SPECTATE.MATCH.SPECTATOR-MODE-HINT");
 
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
@@ -591,6 +605,11 @@ public abstract class Match extends BukkitRunnable
     }
 
     @Override
+    public boolean isResetting() {
+        return rollingBack && isBuild();
+    }
+
+    @Override
     public void addBlockChange(ChangedBlock changedBlock) {
         fightChange.addBlockChange(changedBlock);
     }
@@ -638,6 +657,11 @@ public abstract class Match extends BukkitRunnable
         if (this.isBuild()) {
             // Inform everyone that they must wait for the arena to regenerate.
             sendMessage(LanguageManager.getString("MATCH.ARENA-ROLLING-BACK"), true);
+
+            for (Player spectator : new ArrayList<>(this.spectators)) {
+                spectator.teleport(arena.getSpectatorLocation());
+            }
+            RollbackTitle.start(fightChange, this::getPeople);
         }
 
         Runnable onRollbackComplete = () -> {
@@ -692,7 +716,7 @@ public abstract class Match extends BukkitRunnable
             if (!standingLocations.isEmpty()) {
                 spectator.teleport(standingLocations.get(random.nextInt(standingLocations.size())));
             } else {
-                spectator.teleport(this.arena.getCuboid().getCenter().add(0, 1, 0));
+                spectator.teleport(this.arena.getSpectatorLocation());
             }
         }
     }
@@ -775,7 +799,12 @@ public abstract class Match extends BukkitRunnable
     }
 
     @Override
-    public Collection<Player> getBorderTargets() {
+    public Location getSpectatorLocation() {
+        return arena.getSpectatorLocation();
+    }
+
+    /** Players still fighting in the current round: not eliminated and not waiting to respawn. */
+    public List<Player> getLivingPlayers() {
         List<Player> targets = new ArrayList<>();
         Round round = getCurrentRound();
         if (round == null) return targets;
@@ -787,6 +816,11 @@ public abstract class Match extends BukkitRunnable
             targets.add(player);
         }
         return targets;
+    }
+
+    @Override
+    public Collection<Player> getBorderTargets() {
+        return getLivingPlayers();
     }
 
     @Override

@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.guis.SpectatorMenuGui;
+import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
@@ -63,12 +64,15 @@ public class SpectatorManager {
     }
 
     /**
-     * Teleports a spectator to a single fighter of the match they are watching.
-     * Does nothing if the spectator stopped watching that match in the meantime.
+     * Teleports a spectator, or an eliminated player of the match, to a living fighter. Does nothing if they are no
+     * longer watching or eliminated in that match.
      */
     public void teleportToTarget(Player spectator, Match match, Player target) {
-        if (this.spectators.get(spectator) != match) return;
-        if (!match.getPlayers().contains(target)) return;
+        boolean watching = this.spectators.get(spectator) == match;
+        boolean eliminated = match.getPlayers().contains(spectator)
+                && !match.getLivingPlayers().contains(spectator);
+        if (!watching && !eliminated) return;
+        if (!match.getLivingPlayers().contains(target)) return;
 
         spectator.teleport(target);
     }
@@ -76,7 +80,9 @@ public class SpectatorManager {
     public static void spectateRandomMatch(Player player) {
         List<Spectatable> spectatables =
                 new ArrayList<>(MatchManager.getInstance().getLiveMatches());
-        spectatables.addAll(FFAManager.getInstance().getOpenFFAs());
+        if (InventoryManager.SPECTATOR_MENU_FFA) {
+            spectatables.addAll(FFAManager.getInstance().getOpenFFAs());
+        }
 
         if (spectatables.isEmpty()) {
             Common.sendLang(player, "SPECTATE.NO-MATCH");

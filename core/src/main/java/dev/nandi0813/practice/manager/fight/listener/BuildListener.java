@@ -4,6 +4,7 @@ import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
@@ -657,7 +658,7 @@ public class BuildListener implements Listener {
         Spectatable spectatable = getByLocation(e.getLocation());
         if (spectatable == null) return;
 
-        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+        if (isTntBlockedInFfa(spectatable)) {
             e.setCancelled(true);
             return;
         }
@@ -903,6 +904,19 @@ public class BuildListener implements Listener {
         if (!isWaterloggableBlock(block)) return;
 
         fightChange.addArenaBlockChange(new ChangedBlock(block));
+    }
+
+    // Liquids must not flow out through a match's static border.
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBlockFromToBorder(BlockFromToEvent e) {
+        Block fromBlock = e.getBlock();
+        Spectatable spectatable = BlockUtil.hasMetadata(fromBlock, PLACED_IN_FIGHT)
+                ? BlockUtil.getMetadata(fromBlock, PLACED_IN_FIGHT, Spectatable.class)
+                : getByBlock(fromBlock);
+        if (!(spectatable instanceof Match match) || match.getCurrentRound() == null) return;
+
+        ShrinkingBorder border = match.getCurrentRound().getBorder();
+        if (border != null && border.isOutsideStatic(e.getToBlock())) e.setCancelled(true);
     }
 
     /**
@@ -1171,12 +1185,17 @@ public class BuildListener implements Listener {
                 + loc.getBlockZ();
     }
 
+    /** In an FFA, TNT may only prime when the FFA is build. */
+    private boolean isTntBlockedInFfa(Spectatable spectatable) {
+        return spectatable instanceof FFA ffa && !ffa.isBuild();
+    }
+
     @EventHandler
     public void onTntPrimeEvent(TNTPrimeEvent e) {
         Spectatable spectatable = getByBlock(e.getBlock());
         if (spectatable == null) return;
 
-        if (spectatable instanceof FFA ffa && (!ffa.isBuild() || !ffa.isMapBlowable())) {
+        if (isTntBlockedInFfa(spectatable)) {
             e.setCancelled(true);
             return;
         }

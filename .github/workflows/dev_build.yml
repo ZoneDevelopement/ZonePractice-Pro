@@ -8,6 +8,7 @@ on:
 jobs:
   call_build:
     permissions:
+      actions: read
       contents: write
       pull-requests: read
     uses: ./.github/workflows/reusable_build.yml

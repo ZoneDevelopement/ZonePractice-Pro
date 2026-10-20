@@ -1,0 +1,173 @@
+---
+description: Configuration for matches, events, arenas, spectators, and sidebars.
+---
+
+# Matches and Arenas
+
+Use this page for match behavior, event defaults, spectator options, arena features, and match-related commands.
+
+## Match commands
+
+- `MATCH-SETTINGS.START-COMMAND.<LADDER>` runs console commands for that ladder. Write the ladder name in uppercase (e.g. `GAPPLE`). The `MATCH` list runs when a match starts and the `ROUND` list runs at the start of each round. `%player%` is replaced with each fighter's name.
+- `MATCH-SETTINGS.END-COMMAND.DUEL.UNRANKED` and `MATCH-SETTINGS.END-COMMAND.DUEL.RANKED` have `WINNER-COMMANDS` and `LOSER-COMMANDS` lists, run from console when a duel ends. In `WINNER-COMMANDS`, `%player%` is the winner. In `LOSER-COMMANDS`, `%player%` is the loser. `%opponent%` is the other player.
+## Command filter
+
+`COMMAND-FILTER` limits which commands players can use while in a match, FFA or event. It is off by default (`ENABLED: false`).
+
+- `MODE: WHITELIST` allows only ZonePractice commands and the commands in `COMMANDS`.
+- `MODE: BLACKLIST` blocks only the commands in `COMMANDS`.
+- List command names without `/`. Aliases must be listed separately. Namespaced commands (`plugin:command`) are matched by the part after the colon.
+- Players with `zpp.bypass.commands` are not filtered. Spectators are not filtered.
+## Event defaults
+
+`EVENT.AUTO-EVENTS` (default `true`) turns scheduled events on or off. Each event type has an `AUTO-EVENTS` list of start times in 24-hour `HH:mm` format. By default an LMS event starts at `18:30` every day (`EVENT.LMS.AUTO-EVENTS`).
+
+Each default event winner command gives 3 extra ranked matches (`practice ranked add %player% 3`). OITC also runs `eco give %player% 10`, which needs an economy plugin that provides the `eco` command. See the [event setup guide](../../setup-guides/event-setup.md).
+## Spectator menu
+
+`SPECTATOR-SETTINGS` in config.yml controls what the spectator menu lists:
+
+- `SPECTATOR-MENU`: turns the spectator menu on or off.
+- `SPECTATOR-MENU-FFA` (default `true`): when `false`, FFA arenas are not listed and the random spectate item never picks one. Lines that contain `%spectators%` are also removed from the FFA game sidebars (`FFA.GAME` in sidebar.yml).
+- `SPECTATOR-MENU-EVENTS` (default `true`): when `false`, events are not listed.
+
+With both off, the menu lists only matches.
+
+`SPECTATOR-SETTINGS.MATCH-GAMEMODE` (default `SURVIVAL`) sets the game mode of match spectators. With `SPECTATOR`, they use Minecraft's spectator mode and can fly through blocks. Their hotbar items can't be used directly there, so double-tapping sneak opens them as a menu. Spectator mode's own teleport menu only teleports inside the watched arena.
+
+The Fighters menu lists only fighters who are still alive. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+## Sidebar configuration
+
+### `SIDEBAR-NAME-FORMAT`
+
+Controls how player names are rendered in all sidebar placeholders. Set this in `sidebar.yml`:
+
+```yaml
+# Options:
+#   NAME_ONLY            - Just the player name (no prefix, no suffix)
+#   PREFIX_NAME          - Prefix + Name (no suffix)
+#   NAME_SUFFIX          - Name + Suffix (no prefix)
+#   PREFIX_NAME_SUFFIX   - Full format: Prefix + Name + Suffix (default)
+SIDEBAR-NAME-FORMAT: PREFIX_NAME_SUFFIX
+```
+
+This setting applies globally to all sidebar name placeholders. It does **not** affect chat, tab, or nametag formatting, which are controlled by the player's `/settings` prefix visibility option.
+
+### Centering lines
+
+Add `<center>` to the start of a line to center it on the sidebar:
+
+```yaml
+LOBBY:
+  NORMAL:
+    - "<center><gold>%player%"
+```
+
+The padding is calculated after placeholders are replaced, so lines with variable-length values such as player names stay centered. Lines are centered relative to the widest line on the board. It also works in `guis.yml`: in a GUI title, `<center>` centers the title across the chest; in an item's `NAME` and `LORE`, it centers that line on the widest line of the item's tooltip.
+
+```yaml
+NAME: "<center><gold>Unranked Queue"
+LORE:
+  - "<center><gray>Click to join"
+```
+
+### Placeholders
+
+These placeholders are available in `sidebar.yml`:
+
+| Placeholder | Description | Respects `SIDEBAR-NAME-FORMAT` |
+| --- | --- | :-: |
+| `%player%` | Your name | ✅ |
+| `%playerNameOnly%` | Your name (always prefix/suffix-free) | ❌ |
+| `%enemyName%` | Enemy name | ✅ |
+| `%enemyNameOnly%` | Enemy name (always prefix/suffix-free) | ❌ |
+| `%your_player_head%` / `%enemy_player_head%` | Your / enemy player head (duel sidebar only) | ❌ |
+| `%partyLeader%` | Party leader name (lobby party sidebar; your party in party vs party) | ✅ |
+| `%partyLeaderNameOnly%` | Party leader name (always prefix/suffix-free; lobby party sidebar and party vs party) | ❌ |
+| `%enemyPartyLeader%` | Enemy party leader name (party vs party) | ✅ |
+| `%enemyPartyLeaderNameOnly%` | Enemy party leader name (always prefix/suffix-free, party vs party) | ❌ |
+| `%team1Leader%` / `%team2Leader%` | Party leader of team 1 / team 2 (party vs party spectator sidebar) | ✅ |
+| `%team1LeaderNameOnly%` / `%team2LeaderNameOnly%` | Same, always prefix/suffix-free | ❌ |
+| `%player1%` | Player 1 name | ✅ |
+| `%player1NameOnly%` | Player 1 name (always prefix/suffix-free) | ❌ |
+| `%player2%` | Player 2 name | ✅ |
+| `%player2NameOnly%` | Player 2 name (always prefix/suffix-free) | ❌ |
+| `%player1boxing%` / `%player2boxing%` / `%player3boxing%` | Boxing top player names | ✅ |
+| `%topPlayer%` | Event highest-point player (OITC) | ✅ |
+| `%enemy%` | Event opponent (Brackets/Sumo) | ✅ |
+| `%playerTeamName%` / `%playerTeamColor%` | Your team display name / color | ❌ |
+| `%enemyTeamName%` / `%enemyTeamColor%` | Enemy team display name / color | ❌ |
+| `%team%` / `%teamColor%` | Your team name / color | ❌ |
+| `%rounds%` / `%roundsNumber%` | Your round progress / won count | ❌ |
+| `%enemyRounds%` / `%enemyRoundsNumber%` | Enemy round progress / won count | ❌ |
+| `%enemyPing%` | Enemy ping | ❌ |
+| `%onlinePlayers%` | Total online players | ❌ |
+| `%inFightPlayers%` | Players in matches | ❌ |
+| `%inQueuePlayer%` | Players in queue | ❌ |
+| `%division%` / `%division_short%` | Your division (full / short) | ❌ |
+| `%maxMember%` / `%members%` | Party max members / current members | ❌ |
+| `%arena%` | Arena display name | ❌ |
+| `%ladder%` | Ladder display name (FFA spectator sidebar: the arena's ladders, comma-separated) | ❌ |
+| `%duration%` / `%roundDuration%` / `%matchDuration%` | Match/round duration | ❌ |
+| `%ping%` | Your ping | ❌ |
+| `%kills%` / `%deaths%` | Your kills/deaths (FFA) | ❌ |
+| `%players%` / `%alivePlayers%` / `%spectators%` | Player counts | ❌ |
+| `%hits%` / `%enemyHits%` / `%overAllHits%` | Boxing hit counts | ❌ |
+## Pillars of Fortune
+
+`PILLARS.EVERYTHING` in config.yml sets the item pool of Pillars ladders with Everything Mode on. `BLOCK-AMOUNT` (default `1`) is the stack size for blocks. `BLACKLIST` lists items that are never given: material names, with `*` as a wildcard (for example `*_SPAWN_EGG`). Item interval and items per drop are set per ladder in the ladder Settings GUI.
+## Randomizer
+
+Randomizer ladders have no config.yml keys. Their pool is stored in the ladder file as `randomizer-pool` (ladder name → weight, edited in the Randomizer Kit Pool GUI). `settings.randomizer.shared-kit` holds the Same Kit For Everyone toggle.
+
+Messages are in `language.yml`: `MATCH.RANDOMIZER-KIT` (`%kit%`, the kit name sent to each player at the start of a round), `LADDER.STATUS-CHANGE.RANDOMIZER.NO-POOL` and `LADDER.LADDER-TYPES.RANDOMIZER`.
+## Arena gates
+
+`ARENA.GATES` in config.yml controls the gate animations. Gates themselves are marked per arena with the setup wand (see [Arena setup](../../setup-guides/arena-setup.md#gates)).
+
+- `DEFAULT-ANIMATION` (default `SINK`): animation for arenas without their own. `INSTANT`, `SINK`, `RISE`, `SHRINK`, `DOORS`, `SHATTER`, `WAVE` or `RANDOM`.
+- `DURATION` (default `20`): animation length in ticks (20 ticks = 1 second), 5-100.
+- `PARTICLES` (default `true`): block particles for `INSTANT`, `SHATTER` and `WAVE`.
+- `MAX-BLOCKS` (default `256`): maximum blocks in one gate.
+
+The opening sound is `SOUNDS.ARENA_GATE_OPEN`.
+## Party leave confirmation
+
+With `PARTY.LEAVE-CONFIRMATION: true` (default), the party leave item opens an Approve/Cancel menu before the player leaves, so a misclick doesn't drop them from the party. Set it to `false` to leave instantly. `/party leave` always leaves instantly. The menu uses `GUIS.VALIDATION-GUI` in `guis.yml`.
+## Arena reset
+
+While a build arena resets (matches between rounds and FFA arenas every `FFA.ROLLBACK.SECONDS`), players and spectators see a "Resetting" title with the progress. Turn it off with `MATCH-SETTINGS.ROLLBACK.PROGRESS-TITLE: false`. The text is `ARENA-RESET` in language.yml. In matches, spectators are moved to the arena's spectator location and frozen until the reset is done.
+
+With `FFA.ROLLBACK.FREEZE-DURING-RESET: true` (default `false`), an FFA reset teleports players to the spawn points and spectators to the spectator location. Everyone is frozen until the reset is done, players are hidden from each other, and they can't take damage, build or throw projectiles. `FFA.ROLLBACK.TELEPORT-TO-SPAWN` still teleports players to spawn once it is done.
+## FFA kit switching
+
+Players switch kits in an FFA arena with `/ffa kit`. `FFA.KIT-SWITCH-COOLDOWN` (seconds, default `0` = off) makes them wait that long after a switch before switching again. While combat-tagged, `/ffa kit` is blocked as well when `FFA.COMBAT-LOG.BLOCK-KIT` is `true`.
+## Shrinking border
+
+In duel and party matches (Party FFA, Party Split, Party vs Party), each match can get its own world border around its arena. It stays hidden until it starts shrinking (after the start delay), then shrinks from the arena's size to the final size. Only the match's living fighters see it; spectators and eliminated players don't see it, can move freely and never take border damage, so matches sharing a non-build arena each have their own border. Fighters outside it take damage that ignores armor. A border death credits the last player who hit them, like a void kill. The border resets every round.
+
+```yaml
+SHRINKING-BORDER:
+  ENABLED: true
+  WARNING-DISTANCE: 5
+  ANNOUNCE-BEFORE: 10
+  DEFAULTS:
+    START-DELAY: 120
+    SHRINK-DURATION: 120
+    FINAL-SIZE: 10
+    DAMAGE: 1.0
+    DAMAGE-INTERVAL: 1
+```
+
+- `ENABLED`: master switch. `false` turns the shrinking border off everywhere.
+- `WARNING-DISTANCE`: distance in blocks from the border at which the screen turns red.
+- `ANNOUNCE-BEFORE`: seconds before the border starts moving that the warning is sent. `0` disables the warning.
+- `DEFAULTS.START-DELAY`: seconds to wait before the border starts shrinking.
+- `DEFAULTS.SHRINK-DURATION`: seconds the border takes to shrink to the final size.
+- `DEFAULTS.FINAL-SIZE`: size of the border in blocks once it has finished shrinking.
+- `DEFAULTS.DAMAGE`: damage dealt to players outside the border each interval, ignoring armor (`2.0` is one heart).
+- `DEFAULTS.DAMAGE-INTERVAL`: seconds between damage ticks for players outside the border.
+
+`DEFAULTS` only seed ladders that have no border settings yet. Per-ladder values are edited in the ladder Settings GUI and stored under `settings.border` in the ladder file.
+
+Messages are in `language.yml`: `FIGHT.SHRINKING-BORDER.STARTING-SOON` (`%seconds%`), `FIGHT.SHRINKING-BORDER.STARTED`, `FIGHT.DEATH-MESSAGES.BORDER` and `FIGHT.DEATH-MESSAGES.BORDER-BY-PLAYER` (`%killer%`).

@@ -9,8 +9,8 @@ import dev.nandi0813.practice.manager.sidebar.adapter.PracticeAdapter;
 import dev.nandi0813.practice.manager.sidebar.adapter.SidebarAdapter;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
@@ -35,7 +35,7 @@ public class SidebarManager extends ConfigFile implements Listener {
     @Getter
     private ScoreboardLibrary scoreboardLibrary;
 
-    private final Map<Player, PracticeSidebar> boards = new HashMap<>();
+    private final Map<Player, PracticeSidebar> boards = new ConcurrentHashMap<>();
 
     @Getter
     private final SidebarAdapter sidebarAdapter;
@@ -54,7 +54,7 @@ public class SidebarManager extends ConfigFile implements Listener {
             return;
         }
 
-        ensureScoreboardLibrary();
+        getOrLoadScoreboardLibrary();
         startUpdateTask();
     }
 
@@ -62,9 +62,14 @@ public class SidebarManager extends ConfigFile implements Listener {
         return ConfigManager.getBoolean("SIDEBAR.ENABLED");
     }
 
-    private void ensureScoreboardLibrary() {
+    public ScoreboardLibrary getOrLoadScoreboardLibrary() {
         if (scoreboardLibrary != null) {
-            return;
+            return scoreboardLibrary;
+        }
+
+        if (ZonePractice.TEST_MODE) {
+            scoreboardLibrary = new NoopScoreboardLibrary();
+            return scoreboardLibrary;
         }
 
         try {
@@ -74,6 +79,7 @@ public class SidebarManager extends ConfigFile implements Listener {
             scoreboardLibrary = new NoopScoreboardLibrary();
             Common.sendConsoleMMMessage("<red>No scoreboard packet adapter available!");
         }
+        return scoreboardLibrary;
     }
 
     private void startUpdateTask() {
@@ -165,7 +171,7 @@ public class SidebarManager extends ConfigFile implements Listener {
             boards.remove(player);
         }
 
-        ensureScoreboardLibrary();
+        getOrLoadScoreboardLibrary();
 
         boards.put(player, new PracticeSidebar(this, scoreboardLibrary.createSidebar(), player));
     }
@@ -223,7 +229,7 @@ public class SidebarManager extends ConfigFile implements Listener {
                 return;
             }
 
-            ensureScoreboardLibrary();
+            getOrLoadScoreboardLibrary();
             startUpdateTask();
 
             for (Player player : Bukkit.getOnlinePlayers()) {

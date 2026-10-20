@@ -19,6 +19,7 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 @Getter
 public class InventoryManager extends ConfigFile {
@@ -32,6 +33,9 @@ public class InventoryManager extends ConfigFile {
 
     public static final boolean SPECTATOR_MODE_ENABLED = ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MODE");
     public static final boolean SPECTATOR_MENU_ENABLED = ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MENU");
+    public static final boolean SPECTATOR_MENU_FFA = ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MENU-FFA");
+    public static final boolean SPECTATOR_MENU_EVENTS =
+            ConfigManager.getBoolean("SPECTATOR-SETTINGS.SPECTATOR-MENU-EVENTS");
     public static final double STAFF_SPECTATOR_SPEED = ConfigManager.getDouble("STAFF-MODE.STAFF-SPECTATOR-SPEED");
 
     private final Map<Inventory.InventoryType, Inventory> inventories = new HashMap<>();
@@ -155,13 +159,26 @@ public class InventoryManager extends ConfigFile {
 
         for (String key : Objects.requireNonNull(BackendManager.getConfig().getConfigurationSection("INV-ARMORS"))
                 .getKeys(false)) {
-            Inventory inventory = this.inventories.get(Inventory.InventoryType.valueOf(key));
+            Inventory.InventoryType type;
+            try {
+                type = Inventory.InventoryType.valueOf(key);
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+
+            Inventory inventory = this.inventories.get(type);
             if (inventory == null) continue;
 
-            inventory
-                    .getInvArmor()
-                    .setArmorContent(Objects.requireNonNull(ItemSerializationUtil.itemStackArrayFromBase64(
-                            BackendManager.getConfig().getString("INV-ARMORS." + key))));
+            ItemStack[] armorContent;
+            try {
+                armorContent = ItemSerializationUtil.itemStackArrayFromBase64(
+                        BackendManager.getConfig().getString("INV-ARMORS." + key));
+            } catch (Exception e) {
+                continue;
+            }
+            if (armorContent == null) continue;
+
+            inventory.getInvArmor().setArmorContent(armorContent);
         }
     }
 }

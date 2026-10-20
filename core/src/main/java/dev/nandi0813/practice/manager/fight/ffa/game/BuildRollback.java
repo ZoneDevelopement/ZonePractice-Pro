@@ -14,11 +14,16 @@ public class BuildRollback extends Runnable {
     private static final int ROLLBACK_SECONDS = ConfigManager.getInt("FFA.ROLLBACK.SECONDS");
 
     private final FightChangeOptimized fightChange;
+    private final java.lang.Runnable onRollbackStart;
     private final java.lang.Runnable onRollbackComplete;
 
-    public BuildRollback(FightChangeOptimized fightChange, java.lang.Runnable onRollbackComplete) {
+    public BuildRollback(
+            FightChangeOptimized fightChange,
+            java.lang.Runnable onRollbackStart,
+            java.lang.Runnable onRollbackComplete) {
         super(20L, 20L, false);
         this.fightChange = fightChange;
+        this.onRollbackStart = onRollbackStart;
         this.onRollbackComplete = onRollbackComplete;
         this.seconds = ROLLBACK_SECONDS;
     }
@@ -39,13 +44,19 @@ public class BuildRollback extends Runnable {
         running = false;
         Bukkit.getScheduler().cancelTask(this.getTaskId());
 
-        this.rollback();
+        this.rollback(false);
     }
 
     public void rollback() {
+        rollback(true);
+    }
+
+    private void rollback(boolean notifyStart) {
         this.seconds = ROLLBACK_SECONDS;
 
         if (ZonePractice.getInstance().isEnabled()) {
+            if (notifyStart && onRollbackStart != null) onRollbackStart.run();
+
             fightChange.rollback(
                     PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
                     PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,

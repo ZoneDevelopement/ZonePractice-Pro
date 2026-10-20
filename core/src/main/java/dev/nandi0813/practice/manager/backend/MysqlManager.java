@@ -75,7 +75,12 @@ public enum MysqlManager {
 
         try {
             // Explicitly load the MariaDB driver to ensure it's available for JDBC DriverManager
-            Class.forName("dev.nandi0813.practice.dependencies.mariadb.Driver");
+            try {
+                Class.forName("dev.nandi0813.practice.dependencies.mariadb.Driver");
+            } catch (ClassNotFoundException e) {
+                // Unrelocated name when running from the core module (tests).
+                Class.forName("org.mariadb.jdbc.Driver");
+            }
 
             HikariConfig config = new HikariConfig();
             config.setJdbcUrl(url);

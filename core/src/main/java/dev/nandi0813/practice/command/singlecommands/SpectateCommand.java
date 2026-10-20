@@ -34,11 +34,24 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
         if (!Common.checkPermission(player, "zpp.spectate", "COMMAND.SPECTATE.NO-SPECTATE")) return false;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
-                        && !profile.getStatus().equals(ProfileStatus.SPECTATE))
-                || profile.isParty()
-                || profile.isStaffMode()) {
-            Common.sendLang(player, "COMMAND.SPECTATE.CANT-SPECTATE");
+        if (profile.isStaffMode() || profile.getStatus() == ProfileStatus.STAFF_MODE) {
+            Common.sendLang(player, "COMMAND.SPECTATE.IN-STAFF-MODE");
+            return false;
+        }
+
+        if (profile.isParty()) {
+            Common.sendLang(player, "COMMAND.SPECTATE.IN-PARTY");
+            return false;
+        }
+
+        if (profile.getStatus() != ProfileStatus.LOBBY && profile.getStatus() != ProfileStatus.SPECTATE) {
+            String key = switch (profile.getStatus()) {
+                case QUEUE -> "COMMAND.SPECTATE.IN-QUEUE";
+                case MATCH, FFA, EVENT -> "COMMAND.SPECTATE.IN-FIGHT";
+                case EDITOR, CUSTOM_EDITOR -> "COMMAND.SPECTATE.IN-EDITOR";
+                default -> "COMMAND.SPECTATE.CANT-SPECTATE";
+            };
+            Common.sendLang(player, key);
             return false;
         }
 
@@ -63,14 +76,17 @@ public class SpectateCommand implements CommandExecutor, TabCompleter {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(target);
 
             if (match != null) match.addSpectator(player, target, true, true);
+            else Common.sendLang(player, "COMMAND.SPECTATE.PLAYER-INACTIVE");
         } else if (targetProfile.getStatus().equals(ProfileStatus.EVENT)) {
             Event event = EventManager.getInstance().getEventByPlayer(target);
 
             if (event != null) event.addSpectator(player, target, true, true);
+            else Common.sendLang(player, "COMMAND.SPECTATE.PLAYER-INACTIVE");
         } else if (targetProfile.getStatus().equals(ProfileStatus.FFA)) {
             FFA ffa = FFAManager.getInstance().getFFAByPlayer(target);
 
             if (ffa != null) ffa.addSpectator(player, target, true, true);
+            else Common.sendLang(player, "COMMAND.SPECTATE.PLAYER-INACTIVE");
         } else Common.sendLang(player, "COMMAND.SPECTATE.PLAYER-INACTIVE");
 
         return true;

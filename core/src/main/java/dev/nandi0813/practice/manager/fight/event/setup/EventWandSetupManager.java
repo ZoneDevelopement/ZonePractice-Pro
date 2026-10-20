@@ -66,7 +66,7 @@ public class EventWandSetupManager {
                 player.setFlying(true);
                 player.setGameMode(GameMode.CREATIVE);
             }
-        } else if (!player.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
+        } else if (!ArenaWorldUtil.isValidSourceWorld(player.getWorld())) {
             player.setAllowFlight(true);
             player.setFlying(true);
             player.setGameMode(GameMode.CREATIVE);
@@ -159,8 +159,8 @@ public class EventWandSetupManager {
         ItemMeta meta = wand.getItemMeta();
         EventSetupMode mode = session.getCurrentMode();
 
-        meta.displayName(Common.legacyToComponent(
-                Common.colorize("<gold>Event Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
+        meta.displayName(Common.noItalic(Common.legacyToComponent(
+                Common.colorize("<gold>Event Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)"))));
 
         List<String> lore = new ArrayList<>();
         lore.add(Common.colorize("<gray>Editing: <green>" + eventData.getType().getName()));
@@ -179,7 +179,7 @@ public class EventWandSetupManager {
         lore.add("");
         lore.add(Common.colorize("<red>Drop (Q): <gray>Exit Setup"));
 
-        meta.lore(lore.stream().map(Common::legacyToComponent).collect(Collectors.toList()));
+        meta.lore(Common.noItalic(lore.stream().map(Common::legacyToComponent).collect(Collectors.toList())));
         wand.setItemMeta(meta);
 
         player.getInventory().setItemInMainHand(wand);

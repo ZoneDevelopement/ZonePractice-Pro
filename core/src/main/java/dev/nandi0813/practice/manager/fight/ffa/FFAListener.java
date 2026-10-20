@@ -16,6 +16,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -160,6 +161,11 @@ public class FFAListener implements Listener {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null) return;
 
+        if (ffa.isResetting()) {
+            e.setCancelled(true);
+            return;
+        }
+
         // Prevent projectile launch while waiting for kit selection
         if (ffa.isPlayerWaitingForKitSelection(player)) {
             e.setCancelled(true);
@@ -207,11 +213,9 @@ public class FFAListener implements Listener {
         ffa.removePlayer(player);
     }
 
-    private static final boolean DISPLAY_ARROW_HIT = ConfigManager.getBoolean("FFA.DISPLAY-ARROW-HIT-HEALTH");
-
     protected static void arrowDisplayHearth(
             Player shooter, Player target, double finalDamage, EntityDamageByEntityEvent event) {
-        if (!DISPLAY_ARROW_HIT) return;
+        if (!ConfigManager.getBoolean("FFA.DISPLAY-ARROW-HIT-HEALTH")) return;
         if (shooter == null || target == null) return;
         if (event.isCancelled()) return;
 
@@ -237,6 +241,11 @@ public class FFAListener implements Listener {
 
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null) return;
+
+        if (ffa.isResetting()) {
+            e.setCancelled(true);
+            return;
+        }
 
         if (!ffa.isBuild()) {
             e.setCancelled(true);
@@ -287,6 +296,11 @@ public class FFAListener implements Listener {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null) return;
 
+        if (ffa.isResetting()) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (!ffa.isBuild()) {
             e.setCancelled(true);
             return;
@@ -324,6 +338,11 @@ public class FFAListener implements Listener {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null) return;
 
+        if (ffa.isResetting()) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (!ffa.isBuild()) {
             e.setCancelled(true);
             return;
@@ -351,6 +370,16 @@ public class FFAListener implements Listener {
 
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
         if (ffa == null) return;
+
+        if (ffa.isResetting()
+                && (e.getTo().getX() != e.getFrom().getX()
+                        || e.getTo().getZ() != e.getFrom().getZ())) {
+            Location back = e.getFrom().clone();
+            back.setYaw(e.getTo().getYaw());
+            back.setPitch(e.getTo().getPitch());
+            e.setTo(back);
+            return;
+        }
 
         Cuboid cuboid = ffa.getArena().getCuboid();
         if (!cuboid.contains(e.getTo())) {
@@ -394,6 +423,11 @@ public class FFAListener implements Listener {
 
         // Prevent picking up items (e.g. arrows) that have been hidden from this player
         if (!ZonePractice.getEntityHider().canSee(player, e.getItem())) {
+            e.setCancelled(true);
+            return;
+        }
+
+        if (!ffa.getArena().isAllowPickupItems()) {
             e.setCancelled(true);
             return;
         }
@@ -550,6 +584,10 @@ public class FFAListener implements Listener {
         if (ffa.isPlayerWaitingForKitSelection(target)) {
             e.setCancelled(true);
             return;
+        }
+
+        if (ffa.isResetting()) {
+            e.setCancelled(true);
         }
     }
 

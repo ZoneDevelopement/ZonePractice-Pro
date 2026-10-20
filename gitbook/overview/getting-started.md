@@ -37,7 +37,7 @@ If startup succeeds, ZonePractice creates:
   - `playerkit.yml`
   - `backend.yml`
   - `cosmetic-presets.yml` (created once, if it is missing)
-  - `ladders/*.yml` (default ladder files; only created on 26.2+ when no `ladders/` folder exists)
+  - `ladders/*.yml` (default ladder files; only created when no `ladders/` folder exists)
 - Folders:
   - `arenas/` (one file per arena)
   - `profiles/` (player data)
@@ -51,7 +51,7 @@ Run:
 
 This is required before most player features work correctly.
 
-The lobby cannot be set in the `arenas` or `arenas_copy` worlds.
+The lobby cannot be set in an arena world: `arenas`, a copy world (`arenas_copy`, `<world>_copy`), or any world that holds an arena or event map.
 
 ## Step 3: Give players their permissions
 
@@ -74,7 +74,7 @@ This opens the main setup GUI where you manage ladders, arenas, events, hologram
 Use this order to avoid confusion:
 
 1. Lobby (Step 2 above)
-2. Ladders: create and enable each ladder in the ladder setup GUI. Then add the ladder name to a category's `LADDERS` list under `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES` and/or `QUEUE.RANKED.SELECTOR-GUI.CATEGORIES` in `config.yml`. See [Ladder Setup](../setup-guides/ladder-setup.md).
+2. Ladders: create and enable each ladder in the ladder setup GUI. Then add the ladder name to a category's `LADDERS` list under `QUEUE.UNRANKED.SELECTOR-GUI.CATEGORIES` and/or `QUEUE.RANKED.SELECTOR-GUI.CATEGORIES` in `config.yml`. See [Ladder Setup](../setup-guides/ladder-setup.md) and the [queue selector categories guide](../informations/configuration/players-and-queues.md#queue-selector-categories).
 3. Arenas: assign ladder types to each arena. See [Arena Setup](../setup-guides/arena-setup.md).
 4. Events. See [Event Setup](../setup-guides/event-setup.md).
 5. Holograms. See [Hologram Setup](../setup-guides/hologram-setup.md).

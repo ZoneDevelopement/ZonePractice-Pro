@@ -60,11 +60,9 @@ public class DivisionManager extends ConfigFile implements Listener {
     }
 
     public void setDivisions() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
-                profile.getStats().setDivision(this.getDivision(profile));
-            }
-        });
+        for (Profile profile : ProfileManager.getInstance().getProfiles().values()) {
+            profile.getStats().setDivision(this.getDivision(profile));
+        }
     }
 
     public Division getDivision(final Profile profile) {
@@ -267,7 +265,7 @@ public class DivisionManager extends ConfigFile implements Listener {
             if (oldDivision != newDivision) {
                 profile.getStats().setDivision(newDivision);
 
-                if (this.newDivisionMessageEnabled) {
+                if (this.newDivisionMessageEnabled && oldDivision != null && newDivision != null) {
                     Common.sendLang(
                             player,
                             "MATCH.REACHED-NEW-DIVISION",

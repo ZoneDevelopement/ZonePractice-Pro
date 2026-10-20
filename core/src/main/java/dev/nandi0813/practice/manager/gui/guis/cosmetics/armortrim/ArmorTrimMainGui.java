@@ -212,10 +212,16 @@ public class ArmorTrimMainGui extends GUI {
             String processedLine = line.replace("%tier%", tier.getDisplayName())
                     .replace(
                             "%pattern%",
-                            activePattern == null ? "<red>None" : "<aqua>" + formatDisplayName(activePattern))
+                            activePattern == null
+                                    ? GUIFile.getString("GUIS.COSMETICS.MAIN-TEXT.PATTERN-NONE")
+                                    : GUIFile.getString("GUIS.COSMETICS.MAIN-TEXT.PATTERN-VALUE")
+                                            .replace("%name%", formatDisplayName(activePattern)))
                     .replace(
                             "%material%",
-                            activeMaterial == null ? "<red>None" : "<gold>" + formatDisplayName(activeMaterial));
+                            activeMaterial == null
+                                    ? GUIFile.getString("GUIS.COSMETICS.MAIN-TEXT.MATERIAL-NONE")
+                                    : GUIFile.getString("GUIS.COSMETICS.MAIN-TEXT.MATERIAL-VALUE")
+                                            .replace("%name%", formatDisplayName(activeMaterial)));
             lore.add(processedLine);
         }
         guiItem.setLore(lore);
@@ -259,7 +265,8 @@ public class ArmorTrimMainGui extends GUI {
         guiItem.replace("%pattern_total%", String.valueOf(totalPatternPermissions));
         guiItem.replace("%material_unlocked%", String.valueOf(playerMaterialPermissions));
         guiItem.replace("%material_total%", String.valueOf(totalMaterialPermissions));
-        guiItem.setName("<aqua>Armor Tier: <yellow>" + activeTier.getDisplayName());
+        guiItem.setName(GUIFile.getString("GUIS.COSMETICS.MAIN-TEXT.TIER-TOGGLE-NAME")
+                .replace("%tier%", activeTier.getDisplayName()));
 
         List<String> lore = guiItem.getLore() == null ? new ArrayList<>() : new ArrayList<>(guiItem.getLore());
 
@@ -278,20 +285,16 @@ public class ArmorTrimMainGui extends GUI {
         guiItem.setMaterial(guiItem.getMaterial() == null ? Material.SMITHING_TABLE : guiItem.getMaterial());
 
         if (guiItem.getName() == null || guiItem.getName().isEmpty()) {
-            guiItem.setName("<green>Apply Current Tier To All Tiers");
+            guiItem.setName(GUIFile.getString("GUIS.COSMETICS.MAIN-TEXT.APPLY-ALL-TIERS-DEFAULT-NAME"));
         }
 
         if (guiItem.getLore() == null || guiItem.getLore().isEmpty()) {
             List<String> lore = new ArrayList<>();
-            lore.add("<gray>Copies the active tier trim setup");
-            lore.add("<gray>to every armor tier.");
+            lore.addAll(GUIFile.getStringList("GUIS.COSMETICS.MAIN-TEXT.APPLY-ALL-TIERS-DEFAULT-LORE-HEADER"));
             lore.add("");
-            lore.add("<yellow>Helmet -> Helmet");
-            lore.add("<yellow>Chestplate -> Chestplate");
-            lore.add("<yellow>Leggings -> Leggings");
-            lore.add("<yellow>Boots -> Boots");
+            lore.addAll(GUIFile.getStringList("GUIS.COSMETICS.MAIN-TEXT.APPLY-ALL-TIERS-DEFAULT-LORE-MAPPING"));
             lore.add("");
-            lore.add("<green>Click to apply");
+            lore.addAll(GUIFile.getStringList("GUIS.COSMETICS.MAIN-TEXT.APPLY-ALL-TIERS-DEFAULT-LORE-FOOTER"));
             guiItem.setLore(lore);
         }
 

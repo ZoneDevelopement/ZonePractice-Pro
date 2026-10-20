@@ -1,0 +1,133 @@
+package dev.nandi0813.practice.manager.fight.ffa;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.testkit.Fixtures;
+import dev.nandi0813.practice.testkit.PluginTestBase;
+import java.util.Arrays;
+import org.bukkit.Material;
+import org.bukkit.entity.Item;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+final class FFATest extends PluginTestBase {
+
+    static NormalLadder ladder;
+    static FFAArena arena;
+    static FFA ffa;
+
+    @BeforeAll
+    static void setUpArena() {
+        ladder = Fixtures.ladder("FSword", LadderType.BASIC, WeightClassType.UNRANKED);
+        arena = Fixtures.ffaArena("FArena", ladder);
+        ffa = arena.getFfa();
+    }
+
+    private static PlayerMock joinFfa(String name) {
+        PlayerMock p = join(name);
+        p.performCommand("ffa join FArena");
+        tick(2);
+        return p;
+    }
+
+    private static Profile profile(PlayerMock p) {
+        return ProfileManager.getInstance().getProfile(p);
+    }
+
+    @Test
+    void joinPutsThePlayerInTheArenaWithTheKit() {
+        PlayerMock p = joinFfa("FfaA1");
+        assertTrue(ffa.getPlayers().containsKey(p));
+        assertEquals(ProfileStatus.FFA, profile(p).getStatus());
+        assertTrue(arena.getCuboid().contains(p.getLocation()), "teleported into arena");
+        assertTrue(
+                Arrays.stream(p.getInventory().getContents())
+                        .anyMatch(i -> i != null && i.getType() == Material.DIAMOND_SWORD),
+                "kit given");
+        quit(p);
+    }
+
+    @Test
+    void killCountsForTheKillerAndTheVictimStays() {
+        PlayerMock a = joinFfa("FfaA2");
+        PlayerMock b = joinFfa("FfaB2");
+        b.simulateDamage(1000, a);
+        tick(5);
+        assertEquals(1, profile(a).getStats().getLadderStat(ladder).getKills());
+        assertEquals(1, profile(b).getStats().getLadderStat(ladder).getDeaths());
+        assertTrue(ffa.getPlayers().containsKey(b), "victim respawns in FFA");
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void leaveReturnsToTheLobbyAndClearsState() {
+        PlayerMock p = joinFfa("FfaA3");
+        p.performCommand("ffa leave");
+        tick(2);
+        assertFalse(ffa.getPlayers().containsKey(p));
+        assertFalse(ffa.getFightPlayers().containsKey(p));
+        assertFalse(ffa.getStatistics().containsKey(p));
+        assertEquals(ProfileStatus.LOBBY, profile(p).getStatus());
+        quit(p);
+    }
+
+    @Test
+    void quitInCombatCountsAsAKill() {
+        PlayerMock a = joinFfa("FfaA4");
+        PlayerMock b = joinFfa("FfaB4");
+        b.simulateDamage(1, a);
+        tick(1);
+        assertTrue(ffa.isFfaInCombat(b), "combat tagged");
+        quit(b);
+        assertEquals(1, profile(a).getStats().getLadderStat(ladder).getKills());
+        assertFalse(ffa.getPlayers().containsKey(b));
+        assertFalse(ffa.getFightPlayers().containsKey(b));
+        assertFalse(ffa.getStatistics().containsKey(b));
+        quit(a);
+    }
+
+    @Test
+    void leaveIsBlockedInCombat() {
+        PlayerMock a = joinFfa("FfaA5");
+        PlayerMock b = joinFfa("FfaB5");
+        b.simulateDamage(1, a);
+        tick(1);
+        b.performCommand("ffa leave");
+        tick(2);
+        assertTrue(ffa.getPlayers().containsKey(b), "leave blocked while in combat");
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void pickupBlockedWhenArenaDisallows() {
+        FFAArena pickArena = Fixtures.ffaArena("FArenaPick", ladder);
+        pickArena.setEnabled(false);
+        pickArena.setAllowPickupItems(false);
+        pickArena.setEnabled(true);
+        pickArena.getFfa().open();
+
+        PlayerMock p = join("FfaP1");
+        p.performCommand("ffa join FArenaPick");
+        tick(2);
+        Item item = p.getWorld().dropItem(p.getLocation(), new ItemStack(Material.STONE));
+        EntityPickupItemEvent event = new EntityPickupItemEvent(p, item, 0);
+        server.getPluginManager().callEvent(event);
+        assertTrue(event.isCancelled(), "pickup blocked by the arena setting");
+        quit(p);
+    }
+}

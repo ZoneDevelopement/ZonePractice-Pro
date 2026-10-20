@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -71,6 +73,9 @@ public class FightChangeOptimized {
 
     // Fire positions tracked during the fight so rollback doesn't scan the full arena volume.
     private final java.util.HashSet<Long> trackedFirePositions = new java.util.HashSet<>();
+
+    // Chests already filled with SkyWars loot this round.
+    private final java.util.Set<Long> lootedChests = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
      * True while a rollback is in progress. Used by block spread/burn listeners to
@@ -129,6 +134,22 @@ public class FightChangeOptimized {
             Block block = change.getLocation().getBlock();
             BlockUtil.setMetadata(block, PLACED_IN_FIGHT, spectatable);
         }
+    }
+
+    /** True if the block at this location is already tracked for rollback in this fight. */
+    public boolean containsBlock(Location location) {
+        return blocks.containsKey(BlockPosition.encode(location));
+    }
+
+    /** Material the block at this location had before this fight changed it, or null if it is not tracked. */
+    public @Nullable Material getOriginalMaterial(Location location) {
+        BlockChangeEntry entry = blocks.get(BlockPosition.encode(location));
+        return entry == null ? null : entry.changedBlock.getMaterial();
+    }
+
+    /** Marks the chest at this location as looted. Returns false if it was already looted since the last rollback. */
+    public boolean markChestLooted(Location location) {
+        return lootedChests.add(BlockPosition.encode(location));
     }
 
     /**
@@ -340,6 +361,7 @@ public class FightChangeOptimized {
      */
     public void rollback(int maxCheck, int maxChange, @Nullable Runnable onComplete) {
         rollingBack = true;
+        lootedChests.clear();
 
         if (ZonePractice.getInstance().isEnabled()) {
             addRollbackChunkTickets();
@@ -381,6 +403,19 @@ public class FightChangeOptimized {
         // Start new rollback task
         rollbackTask = new RollbackTask(maxCheck, maxChange, onComplete);
         rollbackTask.start();
+    }
+
+    /** True when there are recorded block changes to roll back. */
+    public boolean hasBlockChanges() {
+        return !blocks.isEmpty();
+    }
+
+    /** Restore progress of the running rollback in percent, 100 when none is running. */
+    public int getRollbackProgress() {
+        if (!rollingBack || rollbackTask == null) return 100;
+        int done = rollbackTask.processedBlocks;
+        int total = done + blocks.size();
+        return total == 0 ? 100 : (int) Math.min(100, done * 100L / total);
     }
 
     /**

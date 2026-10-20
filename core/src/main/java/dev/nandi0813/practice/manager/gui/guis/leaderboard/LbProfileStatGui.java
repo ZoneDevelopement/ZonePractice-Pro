@@ -43,36 +43,38 @@ public class LbProfileStatGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
-            inventory.clear();
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
+        inventory.clear();
 
-            for (int i = 45; i < 54; i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i = 45; i < 54; i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-            for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
-                if (!ladder.isEnabled()) continue;
+        for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
+            if (!ladder.isEnabled()) continue;
 
-                int slot = inventory.firstEmpty();
-                if (slot == -1) break;
-                inventory.setItem(
-                        slot, LbGuiUtil.createLadderStatItem(profile, ladder).get());
-            }
-
-            ItemStack fillerItem = GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.FILLER-ITEM")
-                    .get();
-            for (int i = 0; i < 45; i++) {
-                ItemStack current = inventory.getItem(i);
-                if (current == null || current.getType().equals(Material.AIR)) inventory.setItem(i, fillerItem);
-            }
-
+            int slot = inventory.firstEmpty();
+            if (slot == -1) break;
             inventory.setItem(
-                    45,
-                    GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.BACK-TO-HUB")
-                            .get());
-            inventory.setItem(49, LbGuiUtil.createProfileAllStatItem(profile));
+                    slot, LbGuiUtil.createLadderStatItem(profile, ladder).get());
+        }
 
-            updatePlayers();
-        });
+        ItemStack fillerItem = GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.FILLER-ITEM")
+                .get();
+        for (int i = 0; i < 45; i++) {
+            ItemStack current = inventory.getItem(i);
+            if (current == null || current.getType().equals(Material.AIR)) inventory.setItem(i, fillerItem);
+        }
+
+        inventory.setItem(
+                45,
+                GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.BACK-TO-HUB")
+                        .get());
+        inventory.setItem(49, LbGuiUtil.createProfileAllStatItem(profile));
+
+        updatePlayers();
     }
 
     @Override

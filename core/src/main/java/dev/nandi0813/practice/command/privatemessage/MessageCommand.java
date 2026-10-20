@@ -3,8 +3,10 @@ package dev.nandi0813.practice.command.privatemessage;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.util.ChatFormatUtil;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import lombok.Getter;
@@ -57,27 +59,12 @@ public class MessageCommand extends PrivateMessageCommand {
             return;
         }
 
-        StringBuilder message = new StringBuilder();
-        for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
+        String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
 
-        Common.sendLang(
-                player,
-                "COMMAND.PRIVATE-MESSAGE.MESSAGE.SENDER-MESSAGE",
-                "%sender%",
-                player.getName(),
-                "%receiver%",
-                target.getName(),
-                "%message%",
-                message.toString());
-        Common.sendLang(
-                target,
-                "COMMAND.PRIVATE-MESSAGE.MESSAGE.RECEIVER-MESSAGE",
-                "%sender%",
-                player.getName(),
-                "%receiver%",
-                target.getName(),
-                "%message%",
-                message.toString());
+        ChatFormatUtil.sendPrivateMessage(
+                player, "COMMAND.PRIVATE-MESSAGE.MESSAGE.SENDER-MESSAGE", player, target, message);
+        ChatFormatUtil.sendPrivateMessage(
+                target, "COMMAND.PRIVATE-MESSAGE.MESSAGE.RECEIVER-MESSAGE", player, target, message);
 
         latestMessage.put(target, player);
         latestMessage.put(player, target);

@@ -4,7 +4,7 @@ description: Official documentation for ZonePractice Pro.
 
 # ZonePractice Pro
 
-ZonePractice Pro is a modular Minecraft practice plugin built for modern Paper servers. It features 13 ladder types, ranked/unranked queues, 7 event modes, FFA arenas, party modes (FFA/Split/PvP), match history, cosmetics (armor trims, death effects, shields), custom player kits, hologram leaderboards, staff mode, nick formatting, and full PlaceholderAPI support.
+ZonePractice Pro is a modular Minecraft practice plugin built for modern Paper servers. It features 16 selectable ladder types and 26 bundled ladder configurations, ranked/unranked queues, 7 event modes, FFA arenas, party modes (FFA/Split/PvP), match history, cosmetics (armor trims, death effects, shields), custom player kits, hologram leaderboards, staff mode, nick formatting, and full PlaceholderAPI support. Ladder types are behavior archetypes; bundled configurations are named presets built from those types.
 
 <figure><img src=".gitbook/assets/zonepractice-features.jpg" alt="ZonePractice features"><figcaption><p>Main systems overview</p></figcaption></figure>
 

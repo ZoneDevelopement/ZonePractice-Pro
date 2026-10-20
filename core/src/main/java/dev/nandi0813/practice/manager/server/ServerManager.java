@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -100,7 +101,7 @@ public class ServerManager implements Listener {
             };
             runnable.runTaskTimer(ZonePractice.getInstance(), 0, 20L * 5);
         }
-        if (ConfigManager.getBoolean("RANKED.LIMIT.ENABLED")) profileLimitRunnable.begin();
+        if (ConfigManager.getBoolean("ADMIN-SETTINGS.DAILY-LIMIT-RESET")) profileLimitRunnable.begin();
         if (ConfigManager.getBoolean("MYSQL-DATABASE.ENABLED")) mysqlSaveRunnable.begin();
 
         loadOfflinePlayers();
@@ -211,7 +212,7 @@ public class ServerManager implements Listener {
             }
 
             inWorld.put(player, WorldEnum.LOBBY);
-        } else if (to.equals(ArenaWorldUtil.getArenasWorld()) || to.equals(ArenaWorldUtil.getArenasCopyWorld())) {
+        } else if (ArenaWorldUtil.isArenaWorld(to)) {
             inWorld.put(player, WorldEnum.ARENA);
         } else {
             if (from != null && !from.equals(WorldEnum.OTHER)) {
@@ -238,13 +239,10 @@ public class ServerManager implements Listener {
             if (player.isOp()) Common.sendLang(player, "SET-SERVER-LOBBY");
         }
 
-        // Add player to the offline players list if they aren't in it.
-        if (!offlinePlayers.containsKey(player.getName())) {
-            offlinePlayers.put(player.getName(), player);
-        }
-
         if (lobby == null) {
             inWorld.put(player, WorldEnum.OTHER);
+        } else if (player.getWorld().equals(lobby.getWorld())) {
+            inWorld.put(player, WorldEnum.LOBBY);
         }
     }
 
@@ -276,6 +274,15 @@ public class ServerManager implements Listener {
 
         inWorld.remove(player);
         onlineStaffs.remove(player);
+
+        if (ZonePractice.getInstance().isEnabled()) {
+            String name = player.getName();
+            UUID uuid = player.getUniqueId();
+            // Next tick the player is no longer online, so this resolves to a lightweight OfflinePlayer instead of the
+            // CraftPlayer.
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> offlinePlayers.put(name, Bukkit.getOfflinePlayer(uuid)));
+        }
     }
 
     public void alertPlayers(String permission, String message) {

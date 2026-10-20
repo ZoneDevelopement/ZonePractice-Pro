@@ -37,7 +37,7 @@ public final class RenameArg {
 
         ItemStack item = player.getInventory().getItemInMainHand();
         ItemMeta itemMeta = item.getItemMeta();
-        itemMeta.displayName(Common.legacyToComponent(StringUtil.CC(builder.toString())));
+        itemMeta.displayName(Common.noItalic(Common.legacyToComponent(StringUtil.CC(builder.toString()))));
         item.setItemMeta(itemMeta);
         player.getInventory().setItemInMainHand(item);
     }

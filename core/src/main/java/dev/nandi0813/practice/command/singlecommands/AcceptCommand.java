@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.party.matchrequest.PartyRequest;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
@@ -39,6 +40,7 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         }
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.QUEUE)
                 && !profile.getStatus().equals(ProfileStatus.SPECTATE))) {
             Common.sendLang(player, "command.accept.cant-accept");
             return false;
@@ -88,6 +90,7 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                     if (!request.getSender().equals(target)) continue;
 
                     if ((targetProfile.getStatus().equals(ProfileStatus.LOBBY)
+                                    || targetProfile.getStatus().equals(ProfileStatus.QUEUE)
                                     || targetProfile.getStatus().equals(ProfileStatus.EDITOR))
                             && !targetProfile.isParty()) {
                         if (profile.getStatus().equals(ProfileStatus.SPECTATE)) {
@@ -96,6 +99,11 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
                                     .get(player)
                                     .removeSpectator(player);
                         }
+
+                        if (profile.getStatus().equals(ProfileStatus.QUEUE))
+                            QueueManager.getInstance().leaveAllQueues(player);
+                        if (targetProfile.getStatus().equals(ProfileStatus.QUEUE))
+                            QueueManager.getInstance().leaveAllQueues(target);
 
                         // Update sender reference to the current online Player instance
                         // in case the original sender disconnected and rejoined since the request was sent.
@@ -121,6 +129,7 @@ public class AcceptCommand implements CommandExecutor, TabCompleter {
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         if ((!profile.getStatus().equals(ProfileStatus.LOBBY)
+                && !profile.getStatus().equals(ProfileStatus.QUEUE)
                 && !profile.getStatus().equals(ProfileStatus.SPECTATE))) return arguments;
 
         if (args.length == 1) {

@@ -2,9 +2,12 @@ package dev.nandi0813.practice.manager.gui.guis;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
+import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.util.FightUtil;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.InventoryUtil;
@@ -39,6 +42,8 @@ public class SpectatorMenuGui extends GUI {
         icons.clear();
 
         for (Spectatable spectatable : FightUtil.getSpectatables()) {
+            if (spectatable instanceof FFA && !InventoryManager.SPECTATOR_MENU_FFA) continue;
+            if (spectatable instanceof Event && !InventoryManager.SPECTATOR_MENU_EVENTS) continue;
             if (spectatable.canDisplay())
                 icons.put(spectatable.getSpectatorMenuItem().get(), spectatable);
         }
@@ -109,10 +114,12 @@ public class SpectatorMenuGui extends GUI {
     public void update() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            build();
-            updatePlayers();
-        });
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        build();
+        updatePlayers();
     }
 
     @Override

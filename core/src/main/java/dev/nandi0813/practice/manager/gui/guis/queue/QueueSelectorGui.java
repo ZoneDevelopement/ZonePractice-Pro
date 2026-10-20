@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -71,6 +72,10 @@ public abstract class QueueSelectorGui extends GUI {
     protected abstract void onLadderClick(Player player, NormalLadder ladder);
 
     protected void decoratePage(int pageId, Inventory inventory) {}
+
+    protected boolean isReservedSlot(int slot, int inventorySize) {
+        return selectorSlotToPage.containsKey(slot) || slot == getQuickMatchSlot();
+    }
 
     protected boolean handleCustomTopInventoryClick(
             Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
@@ -134,7 +139,9 @@ public abstract class QueueSelectorGui extends GUI {
         for (int i = 0; i < categories.size(); i++) {
             int pageId = i + 1;
             CategoryConfig category = categories.get(i);
-            selectorSlotToPage.put(category.selectorSlot(), pageId);
+            if (!category.iconDisabled() && category.selectorSlot() >= 0 && category.selectorSlot() < rows * 9) {
+                selectorSlotToPage.put(category.selectorSlot(), pageId);
+            }
         }
 
         for (int i = 0; i < categories.size(); i++) {
@@ -215,9 +222,9 @@ public abstract class QueueSelectorGui extends GUI {
                 // Replace dynamic placeholders in lore
                 List<net.kyori.adventure.text.Component> lore = meta.lore();
                 if (lore != null) {
-                    meta.lore(lore.stream()
+                    meta.lore(Common.noItalic(lore.stream()
                             .map(line -> replacePlaceholders(line, inQueue, inFight))
-                            .toList());
+                            .toList()));
                 }
 
                 updated.setItemMeta(meta);
@@ -311,7 +318,7 @@ public abstract class QueueSelectorGui extends GUI {
                 continue;
             }
 
-            if (slot == getQuickMatchSlot()) {
+            if (isReservedSlot(slot, actualSize)) {
                 continue;
             }
 

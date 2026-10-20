@@ -54,12 +54,25 @@ val addonDirs: List<File> = rootProject.layout.projectDirectory.dir("addons").as
 
 val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
+val testServersDir: File = rootProject.layout.projectDirectory.dir("test_servers").asFile
+
 val addonBuildTasks = addonDirs.map { addonDir ->
-    tasks.register<Exec>("buildAddon${addonDir.name.filter { it.isLetterOrDigit() }}") {
+    val addonName = addonDir.name
+    val testServers = testServersDir
+    tasks.register<Exec>("buildAddon${addonName.filter { it.isLetterOrDigit() }}") {
         group = "distribution"
-        description = "Builds the ${addonDir.name} addon."
+        description = "Builds the $addonName addon."
         workingDir = addonDir
         commandLine(if (isWindows) listOf("cmd", "/c", "gradlew.bat", "build", "-q") else listOf("./gradlew", "build", "-q"))
+        // An addon that does not build against the current API is skipped, not deployed stale.
+        isIgnoreExitValue = true
+        doLast {
+            if (executionResult.get().exitValue != 0) {
+                logger.warn("Skipping $addonName: its build failed. Run ./gradlew build in addons/$addonName for details.")
+                addonDir.resolve("build/libs").listFiles { file -> file.extension == "jar" }?.forEach { it.delete() }
+                testServers.listFiles()?.forEach { it.resolve("plugins/$addonName.jar").delete() }
+            }
+        }
     }
 }
 
@@ -70,7 +83,7 @@ tasks.register<Copy>("deployToTestServers") {
     doNotTrackState("Copies into live server directories")
     dependsOn(addonBuildTasks)
 
-    val serversDir = rootProject.layout.projectDirectory.dir("test_servers").asFile
+    val serversDir = testServersDir
     destinationDir = serversDir
     serversDir.listFiles { file -> file.resolve("plugins").isDirectory }.orEmpty().forEach { server ->
         into("${server.name}/plugins") {
@@ -116,4 +129,25 @@ hangarPublish {
             }
         }
     }
+}
+
+// End-to-end scenarios with Mineflayer bots against a real Paper server (needs Node.js and network on first run).
+val e2eInstall = tasks.register<Exec>("e2eInstall") {
+    group = "verification"
+    description = "Installs the E2E Node dependencies."
+    workingDir = rootProject.file("e2e")
+    commandLine("npm", "ci")
+    inputs.file(rootProject.file("e2e/package-lock.json"))
+    outputs.dir(rootProject.file("e2e/node_modules"))
+}
+
+tasks.register<Exec>("e2eTest") {
+    group = "verification"
+    description = "Runs the Mineflayer end-to-end scenarios against a fresh Paper 1.21.11 server."
+    dependsOn(tasks.shadowJar, e2eInstall)
+    doNotTrackState("Starts a live server")
+    workingDir = rootProject.file("e2e")
+    commandLine("node", "run.js")
+    environment("ZPP_JAR", tasks.shadowJar.get().archiveFile.get().asFile.absolutePath)
+    environment("ZPP_PACKETEVENTS", libs.versions.packetevents.get())
 }

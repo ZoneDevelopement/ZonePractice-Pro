@@ -1,0 +1,51 @@
+enabled: true
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4671
+  id: minecraft:slime_ball
+  count: 1
+  schema_version: 1
+settings:
+  broadcastInterval: 15
+  waitBeforeStart: 5
+  maxQueueTime: 120
+  duration: 180
+  startTime: 3
+  minPlayer: 2
+  maxPlayer: 10
+cuboid:
+  '1':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 100.0
+    y: 55.0
+    z: 0.0
+    pitch: 0.0
+    yaw: 0.0
+  '2':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 120.0
+    y: 70.0
+    z: 20.0
+    pitch: 0.0
+    yaw: 0.0
+spawns:
+- ==: org.bukkit.Location
+  world: arenas
+  x: 108.5
+  y: 61.0
+  z: 10.5
+  pitch: 0.0
+  yaw: -90.0
+- ==: org.bukkit.Location
+  world: arenas
+  x: 112.5
+  y: 61.0
+  z: 10.5
+  pitch: 0.0
+  yaw: 90.0
+kit:
+  inventory: AQAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  armor: AQAAAAQAAAAAAAAAAAAAAAAAAAAA
+  extra: AQAAAAEAAAAA

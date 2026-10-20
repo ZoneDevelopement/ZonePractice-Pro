@@ -13,12 +13,17 @@ anvilgui = "1.10.13-SNAPSHOT"
 bstats = "3.2.1"
 faststats = "0.30.2"
 scoreboard-library = "2.8.3"
-zonepractice-api = "2.6.0"
+zonepractice-api = "2.7.0"
 shadow = "9.6.1"
 proguard = "7.10.0"
 hangar-publish = "0.1.4"
 spotless = "8.10.3"
 palantir-java-format = "2.99.0"
+junit = "6.1.2"
+mockbukkit = "4.115.0"
+testcontainers = "2.0.5"
+commons-lang2 = "2.6"
+jacoco = "0.8.15"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -39,6 +44,12 @@ scoreboard-library-api = { module = "net.megavex:scoreboard-library-api", versio
 scoreboard-library-implementation = { module = "net.megavex:scoreboard-library-implementation", version.ref = "scoreboard-library" }
 zonepractice-api = { module = "com.github.ZoneDevelopement:ZonePracticePro-Api", version.ref = "zonepractice-api" }
 proguard-base = { module = "com.guardsquare:proguard-base", version.ref = "proguard" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockbukkit = { module = "org.mockbukkit.mockbukkit:mockbukkit-v26.1.2", version.ref = "mockbukkit" }
+testcontainers-mariadb = { module = "org.testcontainers:testcontainers-mariadb", version.ref = "testcontainers" }
+commons-lang2 = { module = "commons-lang:commons-lang", version.ref = "commons-lang2" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

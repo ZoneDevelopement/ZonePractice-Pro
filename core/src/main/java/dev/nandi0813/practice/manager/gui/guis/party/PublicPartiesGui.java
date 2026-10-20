@@ -202,11 +202,13 @@ public class PublicPartiesGui extends GUI {
                                 .replace("%maxsize%", String.valueOf(party.getMaxPlayerLimit())));
         }
 
-        itemMeta.displayName(Common.legacyToComponent(GUIFile.getString(GUI_PATH + ".ICONS.PARTY-ITEM.NAME")
+        itemMeta.displayName(Common.noItalic(Common.legacyToComponent(GUIFile.getString(
+                        GUI_PATH + ".ICONS.PARTY-ITEM.NAME")
                 .replace("%leader%", party.getLeader().getName())
                 .replace("%partySize%", String.valueOf(party.getMembers().size()))
-                .replace("%maxPartySize%", String.valueOf(party.getMaxPlayerLimit()))));
-        itemMeta.lore(lore.stream().map(Common::legacyToComponent).toList());
+                .replace("%maxPartySize%", String.valueOf(party.getMaxPlayerLimit())))));
+        itemMeta.lore(
+                Common.noItalic(lore.stream().map(Common::legacyToComponent).toList()));
 
         ItemCreateUtil.hideItemFlags(itemMeta);
         itemStack.setItemMeta(itemMeta);

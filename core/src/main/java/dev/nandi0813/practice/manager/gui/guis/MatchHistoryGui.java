@@ -164,8 +164,8 @@ public class MatchHistoryGui extends GUI {
 
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.legacyToComponent(StringUtil.CC(displayName)));
-            meta.lore(lore);
+            meta.displayName(Common.noItalic(Common.legacyToComponent(StringUtil.CC(displayName))));
+            meta.lore(Common.noItalic(lore));
             if (glowOnWin && won) {
                 org.bukkit.NamespacedKey glowKey = org.bukkit.NamespacedKey.minecraft("unbreaking");
                 org.bukkit.enchantments.Enchantment glowEnchant = org.bukkit.Registry.ENCHANTMENT.get(glowKey);
@@ -197,7 +197,7 @@ public class MatchHistoryGui extends GUI {
         ItemStack item = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(Component.text(" "));
+            meta.displayName(Common.noItalic(Component.text(" ")));
             item.setItemMeta(meta);
         }
         return item;

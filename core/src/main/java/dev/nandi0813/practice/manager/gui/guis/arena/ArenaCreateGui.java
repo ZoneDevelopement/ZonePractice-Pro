@@ -64,9 +64,9 @@ public class ArenaCreateGui extends GUI {
         for (ArenaType type : ArenaType.values()) {
             ItemStack item = ItemCreateUtil.createItem("<yellow>" + type.getName(), type.getIcon());
             ItemMeta itemMeta = item.getItemMeta();
-            itemMeta.lore(type.getDescription().stream()
+            itemMeta.lore(Common.noItalic(type.getDescription().stream()
                     .map(Common::legacyToComponent)
-                    .toList());
+                    .toList()));
             item.setItemMeta(itemMeta);
 
             int slot = inventory.firstEmpty();

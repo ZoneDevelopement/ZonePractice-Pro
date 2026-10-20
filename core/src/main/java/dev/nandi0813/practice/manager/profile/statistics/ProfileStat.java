@@ -7,8 +7,8 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileFile;
 import dev.nandi0813.practice.util.NumberUtil;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -20,7 +20,7 @@ public class ProfileStat {
     private final YamlConfiguration config;
 
     @Getter
-    private final Map<NormalLadder, LadderStats> ladderStats = new HashMap<>();
+    private final Map<NormalLadder, LadderStats> ladderStats = new ConcurrentHashMap<>();
 
     @Getter
     @Setter
@@ -60,14 +60,12 @@ public class ProfileStat {
     }
 
     public LadderStats getLadderStat(NormalLadder ladder) {
-        this.createLadderStat(ladder);
-        return ladderStats.get(ladder);
+        if (ladder == null) return new LadderStats(config);
+        return ladderStats.computeIfAbsent(ladder, l -> new LadderStats(config));
     }
 
     public void createLadderStat(NormalLadder ladder) {
-        if (!ladderStats.containsKey(ladder)) {
-            ladderStats.put(ladder, new LadderStats(config));
-        }
+        if (ladder != null) ladderStats.computeIfAbsent(ladder, l -> new LadderStats(config));
     }
 
     public void increaseWinStreak(NormalLadder ladder, boolean ranked) {
@@ -151,9 +149,7 @@ public class ProfileStat {
         LadderStats ladderStat = getLadderStat(ladder);
         ladderStat.reset();
 
-        if (ladder.isRanked()) {
-            this.setDivision(DivisionManager.getInstance().getDivision(profile));
-        }
+        this.setDivision(DivisionManager.getInstance().getDivision(profile));
     }
 
     public double getLadderRatio(NormalLadder ladder, boolean ranked) {

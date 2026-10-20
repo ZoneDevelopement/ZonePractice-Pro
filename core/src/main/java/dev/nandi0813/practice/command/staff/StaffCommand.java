@@ -66,7 +66,7 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
         if (!(sender instanceof Player player)) return arguments;
 
         if (args.length == 1) {
-            if (player.hasPermission("zpp.staffmode.chat") && ConfigManager.getBoolean("chat.staff-chat.enabled"))
+            if (player.hasPermission("zpp.staffmode.chat") && ConfigManager.getBoolean("CHAT.STAFF-CHAT.ENABLED"))
                 arguments.add("chat");
             if (player.hasPermission("zpp.staff")) {
                 arguments.add("enable");

@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -89,8 +90,15 @@ public class EventSetupManager implements Listener {
             return;
         }
 
-        if (!player.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendLang(player, "COMMAND.SETUP.EVENT.ARENAS-WORLD");
+        if (!ArenaWorldUtil.isValidSourceWorld(block.getWorld())) {
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.INVALID-WORLD");
+            return;
+        }
+
+        Location otherCorner =
+                action.equals(Action.LEFT_CLICK_BLOCK) ? eventData.getCuboidLoc2() : eventData.getCuboidLoc1();
+        if (otherCorner != null && !block.getWorld().equals(otherCorner.getWorld())) {
+            Common.sendLang(player, "COMMAND.SETUP.EVENT.DIFFERENT-WORLD");
             return;
         }
 

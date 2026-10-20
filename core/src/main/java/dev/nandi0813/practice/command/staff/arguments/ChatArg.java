@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
+import java.util.Arrays;
 import org.bukkit.entity.Player;
 
 public final class ChatArg {
@@ -27,10 +28,7 @@ public final class ChatArg {
             if (profile.isStaffChat()) Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-ENABLED");
             else Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.CHAT.CHAT-DISABLED");
         } else {
-            StringBuilder message = new StringBuilder();
-            for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
-
-            PlayerUtil.sendStaffMessage(player, message.toString());
+            PlayerUtil.sendStaffMessage(player, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
         }
     }
 
@@ -42,10 +40,7 @@ public final class ChatArg {
 
         if (args.length == 1) Common.sendConsoleMMMessage("<red>Use: /staff chat <message>");
         else {
-            StringBuilder message = new StringBuilder();
-            for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
-
-            PlayerUtil.sendStaffMessage(null, message.toString());
+            PlayerUtil.sendStaffMessage(null, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
         }
     }
 }

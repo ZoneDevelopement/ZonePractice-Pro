@@ -9,7 +9,8 @@ import lombok.Setter;
 @Setter
 public class Creeper extends NormalLadder {
 
-    private double creeperExplosionDelay = 2.0;
+    // No initializer: it would run after NormalLadder's constructor loads the value. LadderFile defaults it to 2.0.
+    private double creeperExplosionDelay;
 
     public Creeper(String name, LadderType type) {
         super(name, type);

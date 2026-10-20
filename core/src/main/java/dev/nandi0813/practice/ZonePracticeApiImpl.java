@@ -16,7 +16,9 @@ import dev.nandi0813.practice.manager.api.ApiEventUtil;
 import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
+import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
+import dev.nandi0813.practice.manager.division.DivisionUtil;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -41,6 +43,7 @@ import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.ServicePriority;
 
 public class ZonePracticeApiImpl extends ZonePracticeApi {
@@ -388,6 +391,157 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
             position++;
         }
         return -1;
+    }
+
+    @Override
+    public boolean queuePlayer(Player player, String ladderName, boolean ranked, boolean keepInventoryOpen) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return false;
+
+        boolean lobbyOrQueue = profile.getStatus() == ProfileStatus.LOBBY || profile.getStatus() == ProfileStatus.QUEUE;
+        if (!lobbyOrQueue || profile.isStaffMode() || profile.isParty()) return false;
+
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        if (ladder == null) return false;
+        if (ranked && !ladder.isRanked()) return false;
+
+        QueueManager queueManager = QueueManager.getInstance();
+        if (isQueuedFor(queueManager.getQueue(player), ladder, ranked)) return true;
+
+        if (ranked) queueManager.createRankedQueue(player, ladder, keepInventoryOpen);
+        else queueManager.createUnrankedQueue(player, ladder, keepInventoryOpen);
+
+        return isQueuedFor(queueManager.getQueue(player), ladder, ranked) || profile.getStatus() == ProfileStatus.MATCH;
+    }
+
+    @Override
+    public void leaveQueue(Player player, String ladderName) {
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        if (ladder == null) return;
+
+        QueueManager.getInstance().leaveQueue(player, ladder);
+    }
+
+    @Override
+    public void leaveAllQueues(Player player) {
+        QueueManager.getInstance().endAllQueuesForPlayer(player, false, null);
+    }
+
+    @Override
+    public boolean isMultiQueueAllowed(Player player) {
+        return QueueManager.getInstance().isMultiQueueAllowed(player);
+    }
+
+    @Override
+    public List<String> getQueuedLadderNames(Player player) {
+        dev.nandi0813.practice.manager.queue.Queue queue =
+                QueueManager.getInstance().getQueue(player);
+        if (queue == null) return List.of();
+
+        return queue.getQueuedLadders().stream().map(Ladder::getName).toList();
+    }
+
+    @Override
+    public boolean isQueued(Player player, String ladderName) {
+        dev.nandi0813.practice.manager.queue.Queue queue =
+                QueueManager.getInstance().getQueue(player);
+        if (queue == null) return false;
+
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        return ladder != null && queue.isQueued(ladder);
+    }
+
+    @Override
+    public int getQueuePlayerCount(String ladderName, boolean ranked) {
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        if (ladder == null) return -1;
+
+        return QueueManager.getInstance().getQueueSize(ladder, ranked);
+    }
+
+    @Override
+    public int getQueuePlayerCount(String ladderName) {
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        if (ladder == null) return -1;
+
+        return QueueManager.getInstance().getQueueSize(ladder);
+    }
+
+    @Override
+    public ItemStack getLadderIcon(String ladderName) {
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        return ladder != null ? ladder.getIcon() : null;
+    }
+
+    @Override
+    public String getLadderDisplayName(String ladderName) {
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        return ladder != null ? ladder.getDisplayName() : null;
+    }
+
+    @Override
+    public double getPlayerDivisionProgress(Player player) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return -1;
+        if (DivisionManager.getInstance().getDivisions().isEmpty()) return -1;
+
+        Division next = getNextDivision(profile);
+        if (next == null) return 100.0;
+
+        return DivisionUtil.getDivisionProgress(profile, next);
+    }
+
+    @Override
+    public String getPlayerNextDivision(Player player, DivisionName divisionName) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return null;
+
+        Division next = getNextDivision(profile);
+        if (next == null) return null;
+
+        return divisionName == DivisionName.SHORT ? next.getShortName() : next.getFullName();
+    }
+
+    @Override
+    public int getDivisionRequiredElo(String divisionName) {
+        Division division = findDivision(divisionName);
+        return division != null ? division.getElo() : -1;
+    }
+
+    @Override
+    public int getDivisionRequiredExperience(String divisionName) {
+        Division division = findDivision(divisionName);
+        return division != null ? division.getExperience() : -1;
+    }
+
+    @Override
+    public int getDivisionRequiredWins(String divisionName) {
+        Division division = findDivision(divisionName);
+        return division != null ? division.getWin() : -1;
+    }
+
+    private static boolean isQueuedFor(
+            dev.nandi0813.practice.manager.queue.Queue queue, NormalLadder ladder, boolean ranked) {
+        return queue != null && queue.isRanked() == ranked && queue.isQueued(ladder);
+    }
+
+    private static Division getNextDivision(Profile profile) {
+        List<Division> divisions = DivisionManager.getInstance().getDivisions();
+        Division current = profile.getStats().getDivision();
+        if (current == null) return divisions.isEmpty() ? null : divisions.getFirst();
+
+        return DivisionManager.getInstance().getNextDivision(current);
+    }
+
+    private static Division findDivision(String name) {
+        if (name == null) return null;
+
+        for (Division division : DivisionManager.getInstance().getDivisions()) {
+            if (division.getConfigName().equalsIgnoreCase(name)
+                    || name.equals(division.getFullName())
+                    || name.equals(division.getShortName())) return division;
+        }
+        return null;
     }
 
     private LadderStats getLadderStats(Player player, String ladderName) {

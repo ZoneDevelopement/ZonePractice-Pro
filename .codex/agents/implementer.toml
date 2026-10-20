@@ -12,6 +12,7 @@ You are the **implementer** for ZonePractice Pro. You execute a given plan exact
 - New keys in `core/src/main/resources/*.yml`: bump that file's top-level `VERSION` by 1 unless the plan already says so.
 - Never run `git add/commit/push/reset/checkout/stash`. Never touch graphify-out/ except by running graphify update . Never touch `test_servers/`, `build/`, `.gradle/`, or `.idea/`.
 - After source, resource, or build changes, run ./gradlew -q :core:compileJava. Fix only errors your own edits caused (max 2 attempts), else report them. For agent/configuration/documentation changes, run the verification specified by the architect.
+- Then run every other command in the plan's VERIFY (test tasks, e2e). Do not edit or skip a failing test to make it pass; report it.
 - Run graphify update . only after code changes.
 
 ## Output
@@ -19,6 +20,7 @@ You are the **implementer** for ZonePractice Pro. You execute a given plan exact
 DONE: <steps completed, e.g. 1-5>
 FILES: <path — one-line change summary>
 BUILD: pass|fail (<first error line if fail>)
+TESTS: pass|fail|not run (<failing test + first assertion line>)
 BLOCKED: <step + reason, or "none">
 ```
 '''

@@ -55,42 +55,43 @@ public class InventoryGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
-            inventory.clear();
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
+        inventory.clear();
 
-            for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46})
-                inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46})
+            inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
-            inventory.setItem(
-                    45,
-                    GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.BACK-TO")
-                            .get());
-            inventory.setItem(47, getCustomKitEditorItem(ladder));
-            inventory.setItem(48, getEffectItem(kitData.getEffects()));
+        inventory.setItem(
+                45,
+                GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.BACK-TO").get());
+        inventory.setItem(47, getCustomKitEditorItem(ladder));
+        inventory.setItem(48, getEffectItem(kitData.getEffects()));
 
-            if (kitData.isSet()) {
-                // Inventory content
-                List<ItemStack> inventoryContent = Arrays.asList(kitData.getStorage());
-                List<ItemStack> firstLine = new ArrayList<>();
-                for (int i = 0; i < 36; i++) {
-                    if (i < 9) firstLine.add(inventoryContent.get(i));
+        if (kitData.isSet()) {
+            // Inventory content
+            List<ItemStack> inventoryContent = Arrays.asList(kitData.getStorage());
+            List<ItemStack> firstLine = new ArrayList<>();
+            for (int i = 0; i < 36; i++) {
+                if (i < 9) firstLine.add(inventoryContent.get(i));
 
-                    if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
-                    else inventory.setItem(i, firstLine.get(i - 27));
-                }
-
-                // Armor content
-                List<ItemStack> armorContent = new ArrayList<>(Arrays.asList(kitData.getArmor()));
-                for (int i = 50; i < 54; i++) {
-                    inventory.setItem(i, armorContent.get(i - 50));
-                }
-
-                if (kitData.getExtra() != null) inventory.setItem(49, kitData.getExtra()[0]);
+                if (i < 27) inventory.setItem(i, inventoryContent.get(i + 9));
+                else inventory.setItem(i, firstLine.get(i - 27));
             }
 
-            updatePlayers();
-        });
+            // Armor content
+            List<ItemStack> armorContent = new ArrayList<>(Arrays.asList(kitData.getArmor()));
+            for (int i = 50; i < 54; i++) {
+                inventory.setItem(i, armorContent.get(i - 50));
+            }
+
+            if (kitData.getExtra() != null) inventory.setItem(49, kitData.getExtra()[0]);
+        }
+
+        updatePlayers();
     }
 
     @Override
@@ -119,6 +120,14 @@ public class InventoryGui extends GUI {
                             if (slot == 51 && !ArmorUtil.isLeggings(player.getItemOnCursor())) e.setCancelled(true);
                             if (slot == 52 && !ArmorUtil.isChestplate(player.getItemOnCursor())) e.setCancelled(true);
                             if (slot == 53 && !ArmorUtil.isHelmet(player.getItemOnCursor())) e.setCancelled(true);
+                        }
+                    } else if (click.equals(ClickType.NUMBER_KEY)) {
+                        ItemStack hotbarItem = player.getInventory().getItem(e.getHotbarButton());
+                        if (hotbarItem != null && !hotbarItem.getType().equals(Material.AIR)) {
+                            if (slot == 50 && !ArmorUtil.isBoots(hotbarItem)) e.setCancelled(true);
+                            if (slot == 51 && !ArmorUtil.isLeggings(hotbarItem)) e.setCancelled(true);
+                            if (slot == 52 && !ArmorUtil.isChestplate(hotbarItem)) e.setCancelled(true);
+                            if (slot == 53 && !ArmorUtil.isHelmet(hotbarItem)) e.setCancelled(true);
                         }
                     } else e.setCancelled(true);
                 } else {

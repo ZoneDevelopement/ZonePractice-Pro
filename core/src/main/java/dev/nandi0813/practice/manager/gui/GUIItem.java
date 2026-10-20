@@ -5,10 +5,12 @@ import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
+import dev.nandi0813.practice.util.TextCenterUtil;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
@@ -174,13 +176,15 @@ public class GUIItem {
                 itemMeta = damageable;
             }
 
-            if (name != null) {
-                itemMeta.displayName(parseColor(name));
-            }
+            List<Component> lines = new ArrayList<>();
+            if (name != null) lines.add(parseColor(name));
+            if (lore != null) lore.stream().map(GUIItem::parseColor).forEach(lines::add);
 
-            if (lore != null) {
-                itemMeta.lore(lore.stream().map(GUIItem::parseColor).collect(Collectors.toList()));
-            }
+            // Name and lore lines with the center tag are centered on the widest line of the tooltip.
+            if (lines.stream().anyMatch(TextCenterUtil::hasCenterTag)) lines = TextCenterUtil.center(lines);
+
+            if (name != null) itemMeta.displayName(lines.getFirst());
+            if (lore != null) itemMeta.lore(new ArrayList<>(lines.subList(name != null ? 1 : 0, lines.size())));
 
             if (glowing && enchantments.isEmpty()) {
                 itemMeta.addEnchant(Enchantment.UNBREAKING, 1, true);

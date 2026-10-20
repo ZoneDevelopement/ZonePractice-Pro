@@ -1,18 +1,23 @@
-# Name obfuscation only. No shrinking or optimization; package names stay readable.
+# Name obfuscation only. No shrinking or optimization; renamed classes are repackaged into one package.
 -dontshrink
 -dontoptimize
--keeppackagenames
+-repackageclasses 'dev.nandi0813.practice.o'
+-allowaccessmodification
 -dontnote
 -dontusemixedcaseclassnames
 
--keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*,SourceFile,LineNumberTable,MethodParameters,Record,PermittedSubclasses,NestHost,NestMembers
+-keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*,SourceFile,LineNumberTable,Record,PermittedSubclasses,NestHost,NestMembers
 -renamesourcefileattribute SourceFile
 
 # Plugin entry point referenced by plugin.yml
--keep class dev.nandi0813.practice.ZonePractice { *; }
+-keep class dev.nandi0813.practice.ZonePractice
 
 # Stored by class name in yml files
--keep class * implements org.bukkit.configuration.serialization.ConfigurationSerializable { *; }
+-keep class * implements org.bukkit.configuration.serialization.ConfigurationSerializable {
+    public <init>(java.util.Map);
+    public static ** deserialize(java.util.Map);
+    public static ** valueOf(java.util.Map);
+}
 
 # Enum constants are read from and written to config files by name
 -keepclassmembers enum * {

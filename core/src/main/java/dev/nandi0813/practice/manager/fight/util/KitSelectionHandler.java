@@ -69,7 +69,9 @@ public class KitSelectionHandler {
                         new CustomKit(
                                 createKitBook(customKit.getKey()),
                                 customKit.getValue().getInventory(),
-                                customKit.getValue().getArmor(),
+                                ConfigManager.getBoolean("KIT-EDITOR.EDITABLE-ARMOR")
+                                        ? customKit.getValue().getArmor()
+                                        : ladder.getKitData().getArmor(),
                                 customKit.getValue().getExtra()));
             }
 

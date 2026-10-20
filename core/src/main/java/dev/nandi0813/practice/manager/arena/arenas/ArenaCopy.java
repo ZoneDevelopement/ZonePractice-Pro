@@ -2,6 +2,8 @@ package dev.nandi0813.practice.manager.arena.arenas;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
+import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.util.Common;
@@ -49,6 +51,21 @@ public class ArenaCopy extends NormalArena {
     @Override
     public GateAnimation getGateAnimation() {
         return mainArena.getGateAnimation();
+    }
+
+    @Override
+    public boolean isStaticBorder() {
+        return mainArena.isStaticBorder();
+    }
+
+    @Override
+    public ArenaTime getArenaTime() {
+        return mainArena.getArenaTime();
+    }
+
+    @Override
+    public ArenaWeather getArenaWeather() {
+        return mainArena.getArenaWeather();
     }
 
     private static int getCopyNumber(final String name) {

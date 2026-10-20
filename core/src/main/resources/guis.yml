@@ -1,4 +1,4 @@
-VERSION: 62
+VERSION: 74
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -59,7 +59,26 @@ GUIS:
             - "<white>play with it by dueling other"
             - "<white>players or play in parties."
     LADDER-SELECTOR:
-      TITLE: "<blue><bold>Select a kit to edit."
+      TITLE: "<blue><bold>Select a kit to edit." # %page%, and %category% when categories are used
+      # Category tabs in the top row. Leave empty ({}) to list every ladder on plain pages.
+      # Each category needs SLOT (0-8, top row) and LADDERS (ladder names, in display order). Example:
+      #   PVP:
+      #     DISPLAY-NAME: "<gold>PvP"
+      #     SLOT: 3
+      #     ICON-MATERIAL: DIAMOND_SWORD
+      #     SELECTED-ICON-MATERIAL: NETHERITE_SWORD
+      #     LADDERS:
+      #       - "Sword"
+      #       - "BuildUHC"
+      # Categories without any editable ladder are hidden.
+      CATEGORIES: {}
+      # Tab for editable ladders that aren't in any category. Hidden when empty or when CATEGORIES is empty.
+      OTHER-CATEGORY:
+        ENABLED: true
+        DISPLAY-NAME: "<gray>Other"
+        SLOT: 8
+        ICON-MATERIAL: CHEST
+        SELECTED-ICON-MATERIAL: ENDER_CHEST
       ICONS:
         NAME: "%ladder%"
         LORE:
@@ -71,6 +90,20 @@ GUIS:
         PAGE-RIGHT:
           NAME: "<gold>Go to Page %page%"
           MATERIAL: ARROW
+        CATEGORY: # %category%, %ladders% (ladder count). MATERIAL is overridden by the category's ICON-MATERIAL.
+          NAME: "<gray>%category%"
+          MATERIAL: BOOK
+          LORE:
+            - "<gray>Ladders: <white>%ladders%"
+            - ""
+            - "<yellow>Click to view this category"
+        SELECTED-CATEGORY:
+          NAME: "<aqua>%category%"
+          MATERIAL: ENCHANTED_BOOK
+          LORE:
+            - "<gray>Ladders: <white>%ladders%"
+            - ""
+            - "<red>Already selected"
     DUEL-ROUND-SELECTOR:
       TITLE: "<dark_gray>Select the amount of rounds"
       ICONS:
@@ -1658,6 +1691,8 @@ GUIS:
           - "<gray>Health: <white>%health%"
           - ""
           - "<green>» Click to teleport «"
+  SPECTATOR-ITEMS:
+    TITLE: "<dark_gray>Spectator Menu"
   SETUP:
     HUB:
       TITLE: "<red>Server Manager"
@@ -1873,6 +1908,27 @@ GUIS:
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable <gray>the"
                 - "<dark_green>allow drop items <gray>in the arena."
+          ALLOW-PICKUP-ITEMS:
+            ENABLED:
+              NAME: "<gray>Allow Pickup Items: <green>Enabled"
+              MATERIAL: HOPPER
+              LORE:
+                - ""
+                - "<yellow>Players can pick up items"
+                - "<yellow>from the ground."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable <gray>the"
+                - "<dark_green>allow pickup items <gray>in the arena."
+            DISABLED:
+              NAME: "<gray>Allow Pickup Items: <red>Disabled"
+              MATERIAL: RED_STAINED_GLASS_PANE
+              LORE:
+                - ""
+                - "<yellow>Players can pick up items"
+                - "<yellow>from the ground."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable <gray>the"
+                - "<dark_green>allow pickup items <gray>in the arena."
           HEALTH-RESET-ON-KILL:
             ENABLED:
               NAME: "<gray>Health Reset On Kill: <green>Enabled"
@@ -2024,6 +2080,26 @@ GUIS:
                   - ""
                   - "<green><bold>Left-Click <green>to open arena settings."
                   - "<aqua><bold>Right-Click <aqua>to to teleport to arena."
+      ENVIRONMENT: # Time and weather buttons of the arena and FFA arena main GUIs.
+        TIME:
+          NAME: "<yellow>Time: <aqua>%time%"
+          MATERIAL: CLOCK
+          LORE:
+            - ""
+            - "<gray>Time of day players see in this arena."
+            - "<gray>DEFAULT keeps each player's own setting."
+            - ""
+            - "<yellow>Left-Click <gray>next, <yellow>Right-Click <gray>previous."
+        WEATHER:
+          NAME: "<yellow>Weather: <aqua>%weather%"
+          MATERIAL: WATER_BUCKET
+          LORE:
+            - ""
+            - "<gray>Weather players see in this arena."
+            - "<gray>It is only visual: Riptide tridents and"
+            - "<gray>lightning rods need the world's weather."
+            - ""
+            - "<yellow>Left-Click <gray>next, <yellow>Right-Click <gray>previous."
       ARENA-MAIN:
         TITLE: "<dark_red>%arenaName% <dark_gray>- Arena"
         ICONS:
@@ -2124,6 +2200,14 @@ GUIS:
               - " <dark_gray>» <gray>Delete"
               - " <dark_gray>» <gray>Look through"
               - " <dark_gray>» <gray>Teleport"
+          SETTINGS:
+            NAME: "<gold>Settings"
+            MATERIAL: COMPARATOR
+            LORE:
+              - ""
+              - "<gray>Static border, gates, time and weather."
+              - ""
+              - "<yellow>Click here to open the arena settings."
           GATES:
             NAME: "<gold>Gates"
             MATERIAL: IRON_BARS
@@ -2155,6 +2239,31 @@ GUIS:
                 - ""
                 - "<gray>This means that the players won't be"
                 - "<gray>able to start a new match in this arena."
+          STATIC-BORDER:
+            ENABLED:
+              NAME: "<yellow>Static Border: <green>On"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>Matches show a world border around"
+                - "<gray>the arena that players can't pass."
+                - "<gray>It does not shrink. The ladder's"
+                - "<gray>shrinking border still works on top."
+                - ""
+                - "<yellow>Click here to <red>disable <yellow>it."
+            DISABLED:
+              NAME: "<yellow>Static Border: <red>Off"
+              MATERIAL: IRON_BARS
+              LORE:
+                - ""
+                - "<gray>Matches show a world border around"
+                - "<gray>the arena that players can't pass."
+                - "<gray>It does not shrink. The ladder's"
+                - "<gray>shrinking border still works on top."
+                - ""
+                - "<yellow>Click here to <green>enable <yellow>it."
+      ARENA-SETTINGS:
+        TITLE: "<dark_red>%arenaName% <dark_gray>- Settings"
       ARENA-COPY:
         TITLE: "<dark_red>%arenaName% <dark_gray>- Copies, Page %page%"
         ICONS:
@@ -2428,6 +2537,7 @@ GUIS:
           KNOCKBACK: "Knockback Modifier"
           HEALTH_BELOW_NAME: "Health Below Name"
           PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
+          ITEM_PICKUP: "Item Pickup"
           TNT_FUSE_TIME: "TNT Fuse Time"
           TNT_AUTO_IGNITE: "TNT Auto Ignite"
           BREAK_ALL_BLOCKS: "Break All Blocks"
@@ -2441,6 +2551,7 @@ GUIS:
           PILLARS_EVERYTHING_MODE: "Everything Mode"
           PILLARS_ITEMS: "Item Pool"
           PILLARS_FALL_DAMAGE: "Fall Damage"
+          PILLARS_CRAFTING: "Crafting"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
@@ -2646,6 +2757,18 @@ GUIS:
               LORE:
                 - "<gray>Fishing rods cannot pull opponents."
                 - "<green><bold>LEFT-CLICK <green>to toggle."
+          ITEM-PICKUP:
+            ENABLED:
+              NAME: "<gray>Item Pickup: <green>Enabled"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players can pick up items from the ground."
+            DISABLED:
+              NAME: "<gray>Item Pickup: <red>Disabled"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players cannot pick up items from the ground."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
           CREEPER-EXPLOSION-DELAY:
             NAME: "<gray>Creeper Explosion Delay: <gold>%creeperExplosionDelay% sec"
             MATERIAL: CREEPER_HEAD
@@ -2711,8 +2834,53 @@ GUIS:
                 - ""
                 - "<gray>Players take no fall damage. Falling"
                 - "<gray>into the dead zone still kills them."
+          PILLARS-CRAFTING:
+            ENABLED:
+              NAME: "<gray>Crafting: <green>Enabled"
+              MATERIAL: CRAFTING_TABLE
+              LORE:
+                - ""
+                - "<gray>Players can craft during the round."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Crafting: <red>Disabled"
+              MATERIAL: CRAFTING_TABLE
+              LORE:
+                - ""
+                - "<gray>Players can't craft."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          RANDOMIZER-SHARED-KIT:
+            ENABLED:
+              NAME: "<gray>Same Kit For Everyone: <green>Enabled"
+              MATERIAL: ENDER_CHEST
+              LORE:
+                - ""
+                - "<gray>One kit is rolled each round"
+                - "<gray>and every player gets it."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Same Kit For Everyone: <red>Disabled"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<gray>Every player rolls their own"
+                - "<gray>kit each round."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          RANDOMIZER-POOL:
+            NAME: "<gold>Randomizer Kit Pool"
+            MATERIAL: BOOKSHELF
+            LORE:
+              - ""
+              - "<yellow><bold>Click here <gray>to choose which ladder"
+              - "<gray>kits can be rolled and their chances."
+              - "<gray>Only Basic and Build ladders with"
+              - "<gray>a kit can be added."
           EDITABLE:
             ENABLED:
               NAME: "<gray>Editable: <green>Enabled"
@@ -2862,6 +3030,28 @@ GUIS:
                 - "<gray>snowballs that destroy snow blocks."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          BATTLE-RUSH-RESET-ON-VOID-DEATH:
+            ENABLED:
+              NAME: "<gray>Reset On Void Death: <green>Enabled"
+              MATERIAL: RECOVERY_COMPASS
+              LORE:
+                - ""
+                - "<gray>When a player dies to the void,"
+                - "<gray>every other player is sent back"
+                - "<gray>to their spawn, so nobody can"
+                - "<gray>camp the respawn point."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Reset On Void Death: <red>Disabled"
+              MATERIAL: RECOVERY_COMPASS
+              LORE:
+                - ""
+                - "<gray>Enable to send every other player"
+                - "<gray>back to their spawn when a player"
+                - "<gray>dies to the void."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           ENDERPEARL-COOLDOWN:
             NAME: "<gray>EnderPearl Cooldown: <gold>%epCooldown% sec"
             MATERIAL: ENDER_PEARL
@@ -2964,6 +3154,26 @@ GUIS:
               - "<yellow><bold>Click here <gray>to edit the"
               - "<gray>loot which the players get when"
               - "<gray>they open chests during the game."
+          SKYWARS-FILL-CHESTS:
+            ENABLED:
+              NAME: "<gray>Chest Loot Mode: <green>Fill Chest"
+              MATERIAL: CHEST
+              LORE:
+                - ""
+                - "<gray>Opening a chest fills it with random"
+                - "<gray>loot, scattered in the chest. Players"
+                - "<gray>take only what they need."
+                - ""
+                - "<yellow><bold>Click here <gray>to switch to <yellow>Drop on Ground<gray>."
+            DISABLED:
+              NAME: "<gray>Chest Loot Mode: <yellow>Drop on Ground"
+              MATERIAL: HOPPER
+              LORE:
+                - ""
+                - "<gray>Opening a chest drops its loot on the"
+                - "<gray>ground and removes the chest."
+                - ""
+                - "<yellow><bold>Click here <gray>to switch to <green>Fill Chest<gray>."
           BLOCK-RETURN-DELAY:
             NAME: "<gray>%blockReturnDelayTarget% Return Delay: <gold>%blockReturnDelay%"
             MATERIAL: BLUE_TERRACOTTA
@@ -3208,10 +3418,16 @@ GUIS:
               - "<yellow>Click here <gray>to <green>enable %matchType%"
               - "<gray>match type for the ladder."
       SKYWARS-LOOT:
-        TITLE: "<dark_blue>%ladder% <dark_gray>- SkyWars loot"
+        TITLE: "<dark_blue>%ladder% <dark_gray>- SkyWars loot (%page%)"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
             MATERIAL: ARROW
       PILLARS-ITEMS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Pillars items"
@@ -3219,6 +3435,40 @@ GUIS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+      RANDOMIZER-POOL:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Kit pool (%page%)"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          PAGE-LEFT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          PAGE-RIGHT:
+            NAME: "<gold>Go to Page %page%"
+            MATERIAL: ARROW
+          IN-POOL:
+            NAME: "<green>%ladder%"
+            MATERIAL: BEDROCK
+            LORE:
+              - ""
+              - " <gray>» <yellow>Type: <aqua>%type%"
+              - " <gray>» <yellow>Weight: <green>%weight%"
+              - " <gray>» <yellow>Chance: <green>%chance%%"
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to add 1 weight."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to remove 1 weight."
+              - "<gray>Hold <bold>SHIFT</bold> to change it by 10."
+          NOT-IN-POOL:
+            NAME: "<red>%ladder%"
+            MATERIAL: BEDROCK
+            LORE:
+              - ""
+              - " <gray>» <yellow>Type: <aqua>%type%"
+              - " <gray>» <red>Not in the pool"
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to add it to the pool."
+              - "<gray>Hold <bold>SHIFT</bold> to add 10 weight."
       SHRINKING-BORDER:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Shrinking Border"
         ICONS:
@@ -3872,9 +4122,31 @@ GUIS:
       - "<gray>Left-click: <red>Previous tier"
       - "<gray>Right-click: <green>Next tier"
     SUB-TITLE: "<dark_gray>Customize %armor% Cosmetics"
+    # Main GUI Texts
+    MAIN-TEXT:
+      # Set a lore line to "" to hide it.
+      TIER-TOGGLE-NAME: "<aqua>Armor Tier: <yellow>%tier%"
+      PATTERN-NONE: "<red>None"
+      PATTERN-VALUE: "<aqua>%name%"
+      MATERIAL-NONE: "<red>None"
+      MATERIAL-VALUE: "<gold>%name%"
+      APPLY-ALL-TIERS-DEFAULT-NAME: "<green>Apply Current Tier To All Tiers"
+      APPLY-ALL-TIERS-DEFAULT-LORE-HEADER:
+        - "<gray>Copies the active tier trim setup"
+        - "<gray>to every armor tier."
+      APPLY-ALL-TIERS-DEFAULT-LORE-MAPPING:
+        - "<yellow>Helmet -> Helmet"
+        - "<yellow>Chestplate -> Chestplate"
+        - "<yellow>Leggings -> Leggings"
+        - "<yellow>Boots -> Boots"
+      APPLY-ALL-TIERS-DEFAULT-LORE-FOOTER:
+        - "<green>Click to apply"
     # Armor Piece Hub Configuration
     ARMOR-PIECE-HUB:
       INVENTORY-ROWS: 4
+      # Set a lore line to "" to hide it.
+      TITLE: "<dark_gray>%armor% Cosmetics"
+      CLICK-TO-OPEN-LORE: "<yellow>Click to open."
       SLOTS:
         BACK: 27
         PREVIEW: 13
@@ -3900,6 +4172,11 @@ GUIS:
       BACK-SLOT: 36
       START-SLOT: 10
       INVENTORY-TITLE: "<dark_gray>Select Pattern - %armor%"
+      # Set a lore line to "" to hide it.
+      STATE-ACTIVE: "<green>Active"
+      STATE-INACTIVE: "<red>Inactive"
+      ACCESS-UNLOCKED: "<green>Unlocked"
+      ACCESS-LOCKED: "<red>Locked"
       PATTERN-ITEM:
         NAME: "<aqua>%pattern_name% Pattern"
         LORE:
@@ -3911,6 +4188,11 @@ GUIS:
       BACK-SLOT: 36
       START-SLOT: 10
       INVENTORY-TITLE: "<dark_gray>Select Material - %armor%"
+      # Set a lore line to "" to hide it.
+      STATE-ACTIVE: "<green>Active"
+      STATE-INACTIVE: "<red>Inactive"
+      ACCESS-UNLOCKED: "<green>Unlocked"
+      ACCESS-LOCKED: "<red>Locked"
       MATERIAL-ITEM:
         NAME: "<gold>%material_name% Material"
         LORE:
@@ -3969,9 +4251,26 @@ GUIS:
             - "<gray>plays when you kill someone."
             - ""
             - "<yellow>Click to open."
+      # Set a lore line to "" to hide it.
+      TEXT:
+        ACTIVE-LAYOUT: "<gray>Active layout: <yellow>%layout%"
+        ACTIVE-LAYOUT-NONE: "<red>None"
+        SAVED-LAYOUTS: "<gray>Saved layouts: <yellow>%count%"
+        ACTIVE-EFFECT: "<gray>Active effect: <yellow>%effect%"
+        ACTIVE-EFFECT-NONE: "<red>None"
+        ACTIVE-ITEM: "<gray>Active item: <yellow>%item%"
+        NONE: "None"
     LOBBY-ITEMS:
       TITLE: "<dark_gray>✦ Lobby Items"
       NO-PERMISSION-MESSAGE: "<red>You don't have permission for this lobby cosmetic item!"
+      # Set a lore line to "" to hide it.
+      STATUS-SELECTED: "<green>Selected"
+      STATUS-UNLOCKED: "<yellow>Unlocked"
+      STATUS-LOCKED: "<red>Locked"
+      PERMISSION-NONE: "none"
+      CLICK-TO-DISABLE: "<gray>Click to disable."
+      CLICK-TO-SELECT: "<yellow>Click to select."
+      NO-PERMISSION-CLICK: "<red>You do not have permission."
       ENTRIES:
         NONE:
           NAME: "<gray>None"
@@ -4060,6 +4359,16 @@ GUIS:
       CLICK-TO-SELECT: "<yellow>Click to select."
       CLICK-TO-DESELECT: "<gray>Click to deselect."
       NO-PERMISSION-LORE: "<red>Requires: <gray>%permission%"
+      # Set a lore line to "" to hide it.
+      NAME-PREFIX-SELECTED: "<green><bold>Selected <dark_gray>| <white>"
+      NAME-PREFIX-UNLOCKED: "<yellow><bold>Unlocked <dark_gray>| <white>"
+      NAME-PREFIX-LOCKED: "<red><bold>Locked <dark_gray>| <white>"
+      STATUS-SELECTED: "<green>Selected"
+      STATUS-UNLOCKED: "<yellow>Unlocked"
+      STATUS-LOCKED: "<red>Locked"
+      STATUS-LORE: "<dark_gray>Status: %status%"
+      PREVIEW-LORE: "<gray>A preview will play for you."
+      NO-PERMISSION-CLICK: "<red>You do not have permission for this effect."
       DEFAULT-LORE:
         - ""
         - "<gray>Status: %status%"
@@ -4193,6 +4502,24 @@ GUIS:
         DELETED-MESSAGE: "<green>Layout deleted."
         NEW-BUTTON:
           NAME: "<green>New Layout"
+          # Set a lore line to "" to hide it.
+          SAVED-LORE: "<gray>Saved: <yellow>%saved%<gray>/<yellow>%max%"
+          CREATE-LORE: "<yellow>Click to create a new layout."
+          LIMIT-LORE: "<red>Get a higher rank for more slots."
+        DEFAULT-NAME: "Layout %number%"
+        NAME-INPUT: "My Layout"
+        NAME-PREFIX-ACTIVE: "<green>✔ "
+        NAME-PREFIX-INACTIVE: "<yellow>"
+        INFO-LORE:
+          - "<gray>Base color: <white>%color%"
+          - "<gray>Layers: <white>%layers%<gray>/<white>%max%"
+        SEPARATOR-LORE: "<dark_gray>─────────────────"
+        LAYER-LORE: "<gray>%number%. <white>%color% <dark_gray>│ <white>%pattern%"
+        ACTIVE-LORE: "<green><bold>Currently Active"
+        ACTIONS-LORE:
+          - "<yellow>Left-click <gray>to edit"
+          - "<aqua>Shift-click <gray>to rename"
+          - "<red>Right-click <gray>to delete"
       # Editor GUI
       EDITOR:
         TITLE: "<dark_gray>Editing: <yellow>%name%"
@@ -4200,19 +4527,60 @@ GUIS:
         UNAPPLIED-MESSAGE: "<gray>Shield cosmetic removed."
         ADD-LAYER:
           NAME: "<green>Add Layer"
+          # Set a lore line to "" to hide it.
+          LAYERS-LORE: "<gray>Layers: <white>%layers%<gray>/<white>%max%"
+          HINT-LORE:
+            - "<yellow>Click to add a new layer."
+            - "<gray>Step 1: choose color, Step 2: choose pattern."
         MAX-LAYERS:
           NAME: "<red>Max Layers Reached"
           MESSAGE: "<red>Maximum of 6 layers reached!"
         REMOVE-LAYER:
           NAME: "<red>Remove Top Layer"
+          NO-LAYERS-NAME: "<dark_gray>No layers to remove"
+          LORE:
+            - "<gray>Removes the most recently added layer."
+            - "<red>Click to remove."
+        FALLBACK-NAME: "Shield"
+        PREVIEW-NAME: "<yellow>Shield Preview"
+        PREVIEW-LORE:
+          - "<gray>Base: <white>%base%"
+          - "<gray>Layers: <white>%layers%<gray>/<white>%max%"
+        BASE-COLOR-NAME: "<aqua>Base Color: <white>%color%"
+        BASE-COLOR-LORE:
+          - "<gray>The background color of your shield."
+          - "<yellow>Click to change."
+        APPLY-NAME: "<yellow>Apply This Layout"
+        APPLY-ACTIVE-NAME: "<green><bold>Layout Active <gray>(Click to unapply)"
+        APPLY-LORE: "<gray>Apply this design to your shield."
+        APPLY-ACTIVE-LORE: "<gray>This design is on your shield."
+        LAYER-NAME: "<white>Layer %number%: <yellow>%pattern%"
+        LAYER-INFO-LORE:
+          - "<gray>Color: <white>%color%"
+          - "<gray>Pattern: <white>%pattern%"
+        LAYER-HINT-LORE:
+          - "<yellow>Click to edit this layer."
+          - "<gray>Use Add Layer for a new slot."
       # Color picker GUI
       COLOR-PICKER:
         BASE-TITLE: "<dark_gray>Pick Base Color"
         LAYER-TITLE: "<dark_gray>Pick Layer Color"
+        # Set a lore line to "" to hide it.
+        SELECTED-LORE: "<gray>Currently selected."
+        SELECT-LORE: "<yellow>Click to select."
+        NAME-PREFIX-SELECTED: "<green>✔ "
+        NAME-PREFIX-UNSELECTED: "<white>"
       # Pattern picker GUI
       PATTERN-PICKER:
         TITLE: "<dark_gray>Pick Pattern"
         APPLIED-MESSAGE: "<green>Layer applied!"
+        # Set a lore line to "" to hide it.
+        PREVIOUS-PAGE-NAME: "<yellow>Previous Page <dark_gray>(%page%/%total%)"
+        NEXT-PAGE-NAME: "<yellow>Next Page <dark_gray>(%page%/%total%)"
+        PATTERN-NAME: "<white>%pattern%"
+        PATTERN-LORE:
+          - "<gray>Color: <white>%color%"
+          - "<yellow>Click to apply."
   MATCH-HISTORY:
     # GUI title. %player% = the target player's name.
     TITLE: "<dark_gray>Match History <gray>- <gold>%player%"

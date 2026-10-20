@@ -2,8 +2,10 @@ package dev.nandi0813.practice.manager.inventory.inventoryitem.staffitems;
 
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
+import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
+import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import org.bukkit.entity.Player;
 
 public class ModeOffInvItem extends InvItem {
@@ -14,7 +16,10 @@ public class ModeOffInvItem extends InvItem {
 
     @Override
     public void handleClickEvent(Player player) {
-        ProfileManager.getInstance().getProfile(player).setStaffMode(false);
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        profile.setStaffMode(false);
+        profile.setHideFromPlayers(false);
+        PlayerHider.getInstance().toggleStaffVisibility(player);
 
         if (SpectatorManager.getInstance().getSpectators().containsKey(player)) {
             SpectatorManager.getInstance().getSpectators().get(player).removeSpectator(player);

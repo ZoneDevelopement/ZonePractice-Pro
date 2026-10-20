@@ -56,11 +56,6 @@ public final class VersionChecker {
         return bukkitVersion;
     }
 
-    public static boolean isAtLeast(BukkitVersion minimum) {
-        BukkitVersion current = getBukkitVersion();
-        return current != null && minimum != null && current.ordinal() >= minimum.ordinal();
-    }
-
     private static String extractMcVersion(final String bukkitVersionString) {
         if (bukkitVersionString == null) return null;
         final Matcher m = MC_VERSION_PATTERN.matcher(bukkitVersionString);

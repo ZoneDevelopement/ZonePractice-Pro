@@ -16,6 +16,7 @@ import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.Pair;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -53,15 +54,13 @@ public final class MatchUtil {
     public static List<ItemStack> getRandomSkyWarsLoot(SkyWars ladder) {
         if (ladder.getSkyWarsLoot() == null) return Collections.emptyList();
 
-        List<ItemStack> allLoot =
-                new ArrayList<>(Arrays.asList(ladder.getSkyWarsLoot().clone()));
-        Collections.shuffle(allLoot);
-        int random = (int) ((Math.random() * (10 - 4)) + 4);
+        List<ItemStack> pool = new ArrayList<>();
+        for (ItemStack item : ladder.getSkyWarsLoot())
+            if (item != null && !item.getType().isAir()) pool.add(item);
+        Collections.shuffle(pool);
 
-        List<ItemStack> actualLoot = new ArrayList<>();
-        for (int i = 0; i < random; i++) if (allLoot.get(i) != null) actualLoot.add(allLoot.get(i));
-
-        return actualLoot;
+        int amount = Math.min(pool.size(), ThreadLocalRandom.current().nextInt(4, 10));
+        return new ArrayList<>(pool.subList(0, amount));
     }
 
     /**

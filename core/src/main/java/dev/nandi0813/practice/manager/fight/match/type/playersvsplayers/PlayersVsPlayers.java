@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.EliminatedTargetsItem;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.DeathResult;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 
@@ -37,10 +39,10 @@ public abstract class PlayersVsPlayers extends Match implements Team {
     protected PlayersVsPlayers(Ladder ladder, Arena arena, List<Player> players, int winsNeeded) {
         super(ladder, arena, players, winsNeeded);
 
-        this.teams.put(TeamEnum.TEAM1, new ArrayList<>());
-        this.teams.put(TeamEnum.TEAM2, new ArrayList<>());
-        this.originalTeams.put(TeamEnum.TEAM1, new ArrayList<>());
-        this.originalTeams.put(TeamEnum.TEAM2, new ArrayList<>());
+        this.teams.put(TeamEnum.TEAM1, new CopyOnWriteArrayList<>());
+        this.teams.put(TeamEnum.TEAM2, new CopyOnWriteArrayList<>());
+        this.originalTeams.put(TeamEnum.TEAM1, new CopyOnWriteArrayList<>());
+        this.originalTeams.put(TeamEnum.TEAM2, new CopyOnWriteArrayList<>());
     }
 
     @Override
@@ -89,6 +91,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
                     else MatchPlayerUtil.hidePlayerPartyGames(player, this.players);
 
                     dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+                    EliminatedTargetsItem.give(player);
                     PlayerUtil.healToMaxHealth(player);
                 } else if (isScoringLadder()) {
                     // Scoring ladder (like Boxing) - death doesn't end round
@@ -106,6 +109,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
                         addEntityChange(
                                 dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
                     else dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+                    EliminatedTargetsItem.give(player);
 
                     if (this.getLanguagePath() != null) {
                         String teamDeathMSG = LanguageManager.getString(this.getLanguagePath() + ".PLAYER-DIE");
@@ -146,8 +150,9 @@ public abstract class PlayersVsPlayers extends Match implements Team {
     public void removePlayer(Player player, boolean quit) {
         if (!players.contains(player)) return;
 
+        TeamEnum team = this.getTeam(player);
         this.players.remove(player);
-        this.getTeamPlayers(getTeam(player)).remove(player);
+        this.getTeamPlayers(team).remove(player);
         MatchManager.getInstance().getPlayerMatches().remove(player, this);
 
         // Only process quit logic if the match hasn't ended yet
@@ -158,9 +163,7 @@ public abstract class PlayersVsPlayers extends Match implements Team {
             if (this.getLanguagePath() != null) {
                 this.sendMessage(
                         TeamUtil.replaceTeamNames(
-                                LanguageManager.getString(this.getLanguagePath() + ".PLAYER-LEFT"),
-                                player,
-                                this.getTeam(player)),
+                                LanguageManager.getString(this.getLanguagePath() + ".PLAYER-LEFT"), player, team),
                         true);
             }
 

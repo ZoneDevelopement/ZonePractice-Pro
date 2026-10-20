@@ -68,22 +68,24 @@ public class LbSelectorGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+        Inventory inventory = gui.get(1);
 
-            inventory.setItem(13, LbGuiUtil.createProfileStatItem(profile, opener));
-            inventory.setItem(
-                    20,
-                    GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.ELO-LEADERBOARD")
-                            .get());
-            inventory.setItem(22, getDivisionItem(profile));
-            inventory.setItem(
-                    24,
-                    GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.TOP-WIN-LEADERBOARD")
-                            .get());
+        inventory.setItem(13, LbGuiUtil.createProfileStatItem(profile, opener));
+        inventory.setItem(
+                20,
+                GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.ELO-LEADERBOARD")
+                        .get());
+        inventory.setItem(22, getDivisionItem(profile));
+        inventory.setItem(
+                24,
+                GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.TOP-WIN-LEADERBOARD")
+                        .get());
 
-            updatePlayers();
-        });
+        updatePlayers();
     }
 
     @Override

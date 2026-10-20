@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.ChatFormatUtil;
 import dev.nandi0813.practice.util.Common;
+import java.util.Arrays;
 import org.bukkit.entity.Player;
 
 public final class PartyChatArg {
@@ -40,9 +41,9 @@ public final class PartyChatArg {
             return;
         }
 
-        StringBuilder message = new StringBuilder();
-        for (int i = 1; i < args.length; i++) message.append(args[i]).append(" ");
+        String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+        String format = ChatFormatUtil.buildPartyChatMessage(player);
 
-        party.sendMessage(ChatFormatUtil.buildPartyChatMessage(player).replace("%%message%%", message.toString()));
+        for (Player member : party.getMembers()) ChatFormatUtil.sendMessage(member, format, message);
     }
 }

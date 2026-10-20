@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
+import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -16,6 +17,7 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
@@ -47,7 +49,7 @@ public enum LadderUtil {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-ICON");
                 return;
             }
-            if (!ladder.getKitData().isSet()) {
+            if (!(ladder instanceof Randomizer) && !ladder.getKitData().isSet()) {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.NO-CONTENT");
                 return;
             }
@@ -57,6 +59,11 @@ public enum LadderUtil {
             }
             if (ladder instanceof Pillars pillars && !pillars.isEverythingMode() && !pillars.hasCustomItems()) {
                 Common.sendLang(player, "LADDER.STATUS-CHANGE.PILLARS.NO-ITEMS");
+                return;
+            }
+            if (ladder instanceof Randomizer randomizer
+                    && randomizer.getPoolLadders().isEmpty()) {
+                Common.sendLang(player, "LADDER.STATUS-CHANGE.RANDOMIZER.NO-POOL");
                 return;
             }
 
@@ -74,6 +81,7 @@ public enum LadderUtil {
     public static void disableLadder(NormalLadder ladder) {
         ladder.setEnabled(false);
         ladder.setFrozen(false);
+        DivisionManager.getInstance().setDivisions();
 
         // Remove the ladder from the arenas and holograms.
         ArenaManager.getInstance().removeLadder(ladder);
@@ -109,6 +117,7 @@ public enum LadderUtil {
 
     public static void enableLadder(NormalLadder ladder) {
         ladder.setEnabled(true);
+        DivisionManager.getInstance().setDivisions();
 
         if (!ladder.getPreviouslyAssignedArenas().isEmpty()) {
             for (String arenaName : new HashSet<>(ladder.getPreviouslyAssignedArenas())) {

@@ -80,9 +80,21 @@ public class ArenaCopyUtilListener implements Listener {
     }
 
     public Location createCopy(Profile profile, Arena arena) {
-        final World copyWorld = ArenaWorldUtil.getArenasCopyWorld();
         final Cuboid sourceCuboid = arena.getCuboid();
-        final Location newLocation = getAvailableLocation(sourceCuboid);
+        final World copyWorld = ArenaWorldUtil.getCopyWorld(sourceCuboid.getWorld());
+        if (copyWorld == null) {
+            for (Player player : Bukkit.getOnlinePlayers())
+                if (player.hasPermission("zpp.setup"))
+                    Common.sendLang(
+                            player,
+                            "ARENA.COPY-WORLD-TAKEN",
+                            "%arena%",
+                            Common.serializeNormalToMMString(arena.getDisplayName()),
+                            "%world%",
+                            sourceCuboid.getWorld().getName() + "_copy");
+            return null;
+        }
+        final Location newLocation = getAvailableLocation(copyWorld, sourceCuboid);
 
         Location reference = sourceCuboid.getLowerNE();
 
@@ -123,16 +135,23 @@ public class ArenaCopyUtilListener implements Listener {
                 arenaCopy.getFfaPositions().add(translateLocation(ffaPosCopy, reference, newLocation));
             }
 
+            if (arena.getSpectatorPosition() != null) {
+                Location spectatorCopy = arena.getSpectatorPosition().clone();
+                spectatorCopy.setWorld(copyWorld);
+                arenaCopy.setSpectatorPosition(translateLocation(spectatorCopy, reference, newLocation));
+            }
+
+            // Shift Y limits by the same offset as every other location (lower corner to lower corner).
+            int yOffset = newLocation.getBlockY() - reference.getBlockY();
+
             if (arena.isBuildMax()) {
-                int difference = arena.getCorner1().getBlockY() - arena.getBuildMaxValue();
                 arenaCopy.setBuildMax(true);
-                arenaCopy.setBuildMaxValue(arenaCopy.getCorner1().getBlockY() + Math.abs(difference));
+                arenaCopy.setBuildMaxValue(arena.getBuildMaxValue() + yOffset);
             }
 
             if (arena.isDeadZone()) {
-                int difference = arena.getCorner1().getBlockY() - arena.getDeadZoneValue();
                 arenaCopy.setDeadZone(true);
-                arenaCopy.setDeadZoneValue(arenaCopy.getCorner1().getBlockY() + Math.abs(difference));
+                arenaCopy.setDeadZoneValue(arena.getDeadZoneValue() + yOffset);
             }
 
             if (arena.getBedLoc1() != null) {
@@ -189,8 +208,7 @@ public class ArenaCopyUtilListener implements Listener {
                 original.getPitch());
     }
 
-    protected static Location getAvailableLocation(Cuboid sourceCuboid) {
-        final World copyWorld = ArenaWorldUtil.getArenasCopyWorld();
+    protected static Location getAvailableLocation(World copyWorld, Cuboid sourceCuboid) {
         final int maxX = sourceCuboid.getSizeX() - 1;
         final int maxY = sourceCuboid.getSizeY() - 1;
         final int maxZ = sourceCuboid.getSizeZ() - 1;
@@ -236,7 +254,7 @@ public class ArenaCopyUtilListener implements Listener {
 
     protected void copyNormal(
             Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
-        final World copyWorld = ArenaWorldUtil.getArenasCopyWorld();
+        final World copyWorld = newLocation.getWorld();
 
         final Iterator<Block> blockIterator = copyFrom.iterator();
         final int maxSize = copyFrom.getSizeX() * copyFrom.getSizeY() * copyFrom.getSizeZ();

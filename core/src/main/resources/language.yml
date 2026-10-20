@@ -1,8 +1,9 @@
-VERSION: 57
+VERSION: 67
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
 RELOAD-DISABLED: "<red>Reload is disabled. Please completely restart the server."
+COMMAND-BLOCKED-IN-FIGHT: "<red>You can't use this command right now."
 STARTUP-NOT-READY: "<red>ZonePractice has not yet loaded all the necessary data."
 PLUGIN-LOADING-MESSAGE: "<red>The server is still loading, please wait..."
 DUPLICATE-USERNAME-KICK: "<red>A player with your username is already logged in on this server!"
@@ -194,7 +195,8 @@ COMMAND:
         CANT-EDIT: "<red>You can't edit arenas that have copies. (%arena%<red>)"
         CANT-EDIT2: "<red>You can't edit a enabled arena."
         NO-BLOCK: "<red>Block location can not be found!"
-        CORNER-WORLD: "<red>The corner must be located in the arenas world."
+        INVALID-WORLD: "<red>The corner can't be in the lobby world or an arena copy world."
+        DIFFERENT-WORLD: "<red>Both corners must be in the same world."
         INVALID-NUMBER: "<red>Invalid corner number!"
         SAVED-CORNER: "<green>You saved the <yellow>%corner% <green>corner for arena <gold>%arena%<green>."
         POSITION-REMOVED: "<red>Position <yellow>%position% <red>got removed from arena %arena% <red>because it was out of the arena cube."
@@ -203,6 +205,7 @@ COMMAND:
         DEAD-ZONE-REMOVED: "<red>DeadZone Y level has been removed from arena %arena% because it was no longer inside the arena cube."
         BED-REMOVED: "<red>Bed location %bed% got removed from arena %arena% <red>because it was out of the arena cube."
         GATES-REMOVED: "<red>%count% gate(s) got removed from arena %arena% <red>because they were out of the arena cube."
+        SPECTATOR-POSITION-REMOVED: "<red>The spectator position got removed from arena %arena% <red>because it was out of the arena cube."
       POSITION:
         COMMAND-HELP: "<red>/%label% set %label2% <arena> <1/2>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."
@@ -213,6 +216,9 @@ COMMAND:
         POS-OUTSIDE-REGION: "<red>The position must be inside the arena cube."
         DEADZONE-TO-HIGH: "<red>Arena DeadZone's Y level was higher than the new spawn position so it got removed."
         SAVED-POSITION: "<green>You saved the %position% <yellow>position <green>for arena <gold>%arena%<green>."
+      SPECTATOR-POSITION:
+        SET: "<green>You saved the <yellow>spectator position <green>for arena <gold>%arena%<green>."
+        REMOVED: "<red>You removed the spectator position from arena <gold>%arena%<red>."
       FFA-POSITIONS:
         COMMAND-HELP:
           - "<red>/%label% set ffapos <arena> add - Add a FFA spawn position."
@@ -346,6 +352,7 @@ COMMAND:
           - "<red><st>------------------------------------------"
           - " <red>» <click:suggest_command:'/%label% info '><hover:show_text:'<gray>Detailed information of the ladder.'>/%label% info <ladder>"
           - " <red>» <click:suggest_command:'/%label% create '><hover:show_text:'<gray>Create a new ladder.'>/%label% create <name>"
+          - " <red>» <click:suggest_command:'/%label% clone '><hover:show_text:'<gray>Clone a ladder with a new name.'>/%label% clone <ladder> <name>"
           - " <red>» <click:suggest_command:'/%label% delete '><hover:show_text:'<gray>Delete a ladder.'>/%label% delete <ladder>"
           - " <red>» <click:suggest_command:'/%label% set '><hover:show_text:'<gray>Set up various details of the ladder.'>/%label% set <sub_command>"
           - " <red>» <click:suggest_command:'/%label% freeze '><hover:show_text:'<gray>Freeze an ladder.'>/%label% freeze <ladder>"
@@ -360,6 +367,11 @@ COMMAND:
       CREATE:
         COMMAND-HELP: "<red>/%label% create <name>"
         REACHED-MAX: "<red>The server has reached the maximum number of ladders. (%max%/%max%)"
+      CLONE:
+        COMMAND-HELP: "<red>/%label% clone <ladder> <name>"
+        NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
+        FAILED: "<red>Could not clone the %ladder% ladder. Check the console for details."
+        CLONE-SUCCESS: "<green>You cloned <gold>%ladder% <green>as <gold>%clone%<green>. The new ladder is disabled until you enable it."
       DELETE:
         COMMAND-HELP: "<red>/%label% delete <ladder>"
         NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
@@ -964,7 +976,8 @@ COMMAND:
       CANT-EDIT-ENABLED: "<red>You can't edit an enabled event."
       NO-ITEM-ON-CURSOR: "<red>You have to hold the icon item in your cursor."
       NO-LOCATION: "<red>Event doesn't have any available location."
-      ARENAS-WORLD: "<red>You must be in the arenas world to set up the event."
+      INVALID-WORLD: "<red>You can't set up the event in the lobby world or an arena copy world."
+      DIFFERENT-WORLD: "<red>Both corners must be in the same world."
       SET-FIRST-CORNER: "<yellow>You set the <green>first <yellow>corner for the <red>%event% <yellow>event."
       SET-SECOND-CORNER: "<yellow>You set the <green>seconds <yellow>corner for the <red>%event% <yellow>event."
       MAP-SET: "<green>You have successfully selected the area for the <yellow>%event% event<green>."
@@ -984,7 +997,12 @@ COMMAND:
   SPECTATE:
     COMMAND-HELP: "<red>/%label% <player>"
     NO-SPECTATE: "<red>You don't have permission."
-    CANT-SPECTATE: "<red>You can't spectate anyone right now."
+    CANT-SPECTATE: "<red>You can't spectate right now."
+    IN-STAFF-MODE: "<red>You can't use /spectate while in staff mode. Disable staff mode first."
+    IN-PARTY: "<red>You can't spectate while in a party. Leave your party first."
+    IN-QUEUE: "<red>You can't spectate while in a queue. Leave the queue first."
+    IN-FIGHT: "<red>You can't spectate while you are in a match, event or FFA."
+    IN-EDITOR: "<red>You can't spectate while editing a kit."
     TARGET-OFFLINE: "<red>%target% is not online."
     TARGET-NOT-PLAYING: "<red>%target% is not playing right now. Try again later."
     CANT-SPECTATE2: "<red>You can't spectate yourself."
@@ -1072,6 +1090,7 @@ ARENA:
     CANT-DISABLE1: "<red>You can't disable an arena that currently has a match in it."
     CANT-DISABLE2: "<red>You can't disable an arena while it is copying."
   NO-AVAILABLE-LOCATION: "<red>Arena has no available location."
+  COPY-WORLD-TAKEN: "<red>Can't generate copies of %arena%<red>: the world %world% already exists and isn't an arena copy world."
   CREATE:
     ARENA-CREATED: "<yellow>%arena% <green>arena has been created."
     NO-NAME: "<red>Please type the name in the second line."
@@ -1142,6 +1161,8 @@ LADDER:
       NO-LOOT: "<red>You must set the SkyWars chest loot content before enabling the ladder."
     PILLARS:
       NO-ITEMS: "<red>Turn on Everything Mode or set the Pillars item pool before enabling the ladder."
+    RANDOMIZER:
+      NO-POOL: "<red>Add at least one Basic or Build ladder with a kit to the Randomizer kit pool before enabling the ladder."
     CANT-DISABLE: "<red>You can't disable a ladder that is currently used in a match. <newline>You should freeze it so the players can't start new matches with it."
   SELECTOR:
     LADDER-NOT-AVAILABLE: "<red>This ladder is not available anymore."
@@ -1301,6 +1322,15 @@ LADDER:
         - "<gray>Items and timing are set in the ladder"
         - "<gray>settings."
         - "<dark_gray><st>----------------------------------"
+    RANDOMIZER:
+      NAME: "Randomizer"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>Every round each player gets a random"
+        - "<gray>kit from a pool of Basic and Build"
+        - "<gray>ladders. The match uses this ladder's"
+        - "<gray>settings, not the rolled ladder's."
+        - "<dark_gray><st>----------------------------------"
   KIT-EDITOR:
     LADDER-SELECTOR:
       NOT-AVAILABLE: "<red>%ladder% ladder is no longer available to edit."
@@ -1349,6 +1379,7 @@ EVENT:
   ONLY-ONE-EVENT: "<red>There can only be one event happening at a time."
   CANT-HOST-EVENT: "<red>You don't have permission to host <yellow>%event% <red>event."
   CANT-HOST-EVENT-TODAY: "<red>You can't host any more events today."
+  ENDERPEARL-COOLDOWN: "<red>You cannot use this for another <yellow>%seconds% <red>%secondName%."
   MAP-SCAN:
     NO-EVENT-MAP: "<red>You have to select the <yellow>%event% event <red>map."
     SCAN-STARTED: "<gold>%event% <yellow>event map scanning process has been started. Depends on the size of the map, but it could take a while..."
@@ -1356,7 +1387,6 @@ EVENT:
     SCAN-DONE: "<yellow>%event% <green>event map scan is done. Found: <gold>%spawnPositionSize% <yellow>player spawn positions."
     POSITION-MARKERS-DELETED: "<red>The position markers have been deleted!"
     ALREADY-SCANNING: "<red>The <yellow>%event% <red>event's map is already being scanned."
-    ENDERPEARL-COOLDOWN: "<red>You cannot use this for another <yellow>%seconds% <red>%secondName%."
 PARTY:
   NO-PERMISSION: "<red>You don't have permission."
   ALREADY-PARTY: "<red>You are already in a different party."
@@ -1368,7 +1398,7 @@ PARTY:
   PLAYER-LEFT: "<dark_gray>[<dark_aqua>Party<dark_gray>] <red>%player% <gray>has left the party."
   PARTY-DISBANDED: "<dark_gray>[<dark_aqua>Party<dark_gray>] <red>The party has been disbanded."
   MATCH-END: "<red>The fight was forced to end because the party has been disbanded!"
-  BROADCAST-MSG: "<gold>%player%'s <gray>party is <green>public<gray>. <hover:show_text:'<yellow>Click here to <green>join <yellow>the party.'><click:run_command:/party join %player%><yellow><u>Click here</click></hover> <gray>to join."
+  BROADCAST-MSG: "<gold>%player%'s <gray>party is <green>public <gray>(%memberSize%/%maxPlayerLimit%)<gray>. <hover:show_text:'<yellow>Click here to <green>join <yellow>the party.'><click:run_command:/party join %player%><yellow><u>Click here</click></hover> <gray>to join."
   NOT-ENOUGH-PLAYER-FOR-GAME: "<red>The party needs at least two players to be able to start a game."
   CANT-START-MATCH: "<red>Wait for the current party match to end and for all members to return to the lobby."
   NOT-LEADER: "<red>You are not the leader of the party."
@@ -1420,6 +1450,7 @@ SPECTATE:
     MATCH-ENDED: "<red>Match is already ended."
     CANT-SPECTATE: "<red>You can't spectate this match, because not every player has spectate enabled."
     SPECTATE-START: "<gold>%player% <yellow>started spectating the match."
+    SPECTATOR-MODE-HINT: "<gray>Double-tap <yellow>sneak <gray>to open the spectator menu."
 LEADERBOARD:
   REFRESH-COOLDOWN: "<red>You have to wait another <yellow>%seconds% <red>%secondName%."
 PROFILE:
@@ -1494,7 +1525,12 @@ QUEUES:
   ELO-RANGE: "<red>Elo range: <yellow>%from% <red>-> <yellow>%to%"
   NO-AVAILABLE-ARENA: "<red>Can't find available arena!"
   NO-MATCH-IN-TIME: "<red>We couldn't find a match in %maxTime% minutes."
+ARENA-RESET: # Title shown while a build arena resets. %progress% is 0-100.
+  TITLE: "<gold><bold>Resetting"
+  SUBTITLE: "<gray>%progress%%"
+
 MATCH:
+  RANDOMIZER-KIT: "<gray>Your random kit: <gold>%kit%"
   START-TITLES:
     COUNTDOWN: "<red><bold>%remaining%"
     FIGHT: "<gold><bold>Fight!"
@@ -1579,6 +1615,8 @@ MATCH:
       - "<gold>%player1%'s elo: <white>%player1elo%"
       - "<gold>%player2%'s elo: <white>%player2elo%"
       - "<gray><st>----------------------------------------"
+    RIVALRY: "<gray>Rivalry vs <white>%opponent%<gray>: <green>%wins%W <dark_gray>- <red>%losses%L" # Lifetime 1v1 match record vs this opponent. %opponent%, %wins%, %losses%. Set to "" to disable.
+    RIVALRY-FIRST: "<gray>First match against <white>%opponent%<gray>." # Shown when the two players never finished a 1v1 match. Set to "" to disable.
     MATCH-END-ROUND-DRAW:
       - "<gray><st>----------------------------------------"
       - "<red>The round has ended with a tie."

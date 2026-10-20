@@ -143,15 +143,17 @@ public class ProfileSettingsGui extends GUI {
 
     @Override
     public void build() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Inventory inventory = gui.get(1);
-            ItemStack fillerItem =
-                    GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.FILLER-ITEM").get();
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> build());
+            return;
+        }
+        Inventory inventory = gui.get(1);
+        ItemStack fillerItem =
+                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.FILLER-ITEM").get();
 
-            for (int i = 0; i < inventory.getSize(); i++) inventory.setItem(i, fillerItem);
+        for (int i = 0; i < inventory.getSize(); i++) inventory.setItem(i, fillerItem);
 
-            update();
-        });
+        update();
     }
 
     @Override

@@ -28,8 +28,7 @@ public final class LobbyArg {
         } else if (args.length == 2 && args[1].equalsIgnoreCase("set")) {
             Location lobbyLocation = player.getLocation();
 
-            if (!lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())
-                    && !lobbyLocation.getWorld().equals(ArenaWorldUtil.getArenasCopyWorld())) {
+            if (!ArenaWorldUtil.isArenaWorld(lobbyLocation.getWorld())) {
                 ServerManager.getInstance().setLobby(player, lobbyLocation);
 
                 Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.LOBBY.LOBBY-SET");

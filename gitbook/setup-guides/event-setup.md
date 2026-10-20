@@ -33,7 +33,9 @@ Nothing can be edited while the event is enabled.
 
 ## Step 2: Map and spawns (Event Wand)
 
-Build or paste the map in the `arenas` world.
+Build or paste the map in any world except the lobby world and arena copy worlds. The empty `arenas` world is made for this.
+
+Use a world dedicated to arenas. A world that holds an event map cannot hold the lobby, and it cannot be unloaded while the server runs.
 
 Get the Event Wand from slot 16 of the event main GUI. The wand (a blaze rod) switches you to creative/fly mode.
 
@@ -47,7 +49,7 @@ Wand controls:
 
 Modes:
 
-- **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the `arenas` world. Select the 2 corners so the full map is enclosed.
+- **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the same world, and that world can't be the lobby world or an arena copy world. Select the 2 corners so the full map is enclosed.
 
 <div align="left"><figure><img src="../.gitbook/assets/68747470733a2f2f776f726c64656469742e656e67696e656875622e6f72672f656e2f6c61746573742f5f696d616765732f6375626f69642e706e67.webp" alt="Event map corner selection"><figcaption><p>Corner selection</p></figcaption></figure></div>
 

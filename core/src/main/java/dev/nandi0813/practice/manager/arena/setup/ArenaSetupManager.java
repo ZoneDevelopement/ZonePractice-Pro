@@ -40,6 +40,7 @@ public class ArenaSetupManager {
         private final DisplayArena arena;
         private SetupMode currentMode;
         private Location pendingGateCorner;
+        private int gateSavedTick = -10;
 
         public SetupSession(DisplayArena arenaName) {
             this.arena = arenaName;
@@ -62,7 +63,7 @@ public class ArenaSetupManager {
 
         if (arena.getCuboid() != null && !arena.getCuboid().contains(player.getLocation())) {
             arena.teleport(player);
-        } else if (!player.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
+        } else if (!ArenaWorldUtil.isValidSourceWorld(player.getWorld())) {
             player.setAllowFlight(true);
             player.setFlying(true);
             player.teleport(ArenaWorldUtil.getArenasWorld().getSpawnLocation());
@@ -149,6 +150,7 @@ public class ArenaSetupManager {
         if (arena instanceof FFAArena a) {
             modes.add(SetupMode.FFA_POSITIONS);
             modes.add(SetupMode.DEAD_ZONE);
+            modes.add(SetupMode.SPECTATOR_POSITION);
 
             if (a.isBuild()) {
                 modes.add(SetupMode.BUILD_MAX);
@@ -157,6 +159,7 @@ public class ArenaSetupManager {
             modes.add(SetupMode.POSITIONS);
             modes.add(SetupMode.PARTY_FFA_POSITIONS);
             modes.add(SetupMode.DEAD_ZONE);
+            modes.add(SetupMode.SPECTATOR_POSITION);
             modes.add(SetupMode.GATES);
 
             if (a.isBuild()) {
@@ -183,8 +186,8 @@ public class ArenaSetupManager {
         ItemMeta meta = wand.getItemMeta();
         SetupMode mode = session.getCurrentMode();
 
-        meta.displayName(Common.legacyToComponent(
-                Common.colorize("<gold>Arena Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)")));
+        meta.displayName(Common.noItalic(Common.legacyToComponent(
+                Common.colorize("<gold>Arena Wand <gray>(<yellow>" + mode.getDisplayName() + "<gray>)"))));
 
         List<String> lore = new ArrayList<>();
         lore.add(Common.colorize("<gray>Editing: <green>" + arena.getName()));
@@ -204,7 +207,7 @@ public class ArenaSetupManager {
         lore.add("");
         lore.add(Common.colorize("<red>Drop (Q): <gray>Exit Setup"));
 
-        meta.lore(lore.stream().map(Common::legacyToComponent).collect(Collectors.toList()));
+        meta.lore(Common.noItalic(lore.stream().map(Common::legacyToComponent).collect(Collectors.toList())));
         wand.setItemMeta(meta);
 
         player.getInventory().setItemInMainHand(wand);

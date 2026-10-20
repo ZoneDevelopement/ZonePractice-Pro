@@ -13,15 +13,10 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.ChatFormatUtil;
 import dev.nandi0813.practice.util.Common;
-import dev.nandi0813.practice.util.PAPIUtil;
-import dev.nandi0813.practice.util.SoftDependUtil;
-import dev.nandi0813.practice.util.StringUtil;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Collection;
 import java.util.Set;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -30,8 +25,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 public class PlayerChatListener implements Listener {
-
-    private static final String MESSAGE_PLACEHOLDER = "<zpp-message>";
 
     @EventHandler(priority = EventPriority.NORMAL)
     public void onPlayerChat(AsyncChatEvent e) {
@@ -58,7 +51,7 @@ public class PlayerChatListener implements Listener {
 
                 setViewers(e, party.getMembers());
 
-                applyRenderer(e, Component.text(partyChatMessage), ChatFormatUtil.buildPartyChatMessage(player));
+                applyRenderer(e, partyChatMessage, ChatFormatUtil.buildPartyChatMessage(player));
 
             } else {
                 e.setCancelled(true);
@@ -94,7 +87,7 @@ public class PlayerChatListener implements Listener {
 
             applyMatchChatIsolation(e, player);
 
-            applyRenderer(e, Component.text(rawMessage), ChatFormatUtil.buildServerChatMessage(profile, player));
+            applyRenderer(e, rawMessage, ChatFormatUtil.buildServerChatMessage(profile, player));
         }
     }
 
@@ -102,30 +95,13 @@ public class PlayerChatListener implements Listener {
 
         setViewers(e, ChatFormatUtil.getStaffRecipients());
 
-        applyRenderer(e, Component.text(message), ChatFormatUtil.buildStaffChatMessage(player));
+        applyRenderer(e, message, ChatFormatUtil.buildStaffChatMessage(player));
     }
 
-    private void applyRenderer(AsyncChatEvent e, Component message, String formatString) {
+    private void applyRenderer(AsyncChatEvent e, String message, String formatString) {
 
-        e.renderer((_, _, _, viewer) -> {
-            String format = formatString.replace("%%message%%", MESSAGE_PLACEHOLDER);
-
-            Component component;
-
-            if (SoftDependUtil.isPAPI_ENABLED && viewer instanceof Player viewerPlayer) {
-
-                component = PAPIUtil.runThroughFormat(viewerPlayer, format);
-
-            } else {
-
-                component = ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(format));
-            }
-
-            return component.replaceText(TextReplacementConfig.builder()
-                    .matchLiteral(MESSAGE_PLACEHOLDER)
-                    .replacement(message)
-                    .build());
-        });
+        e.renderer((_, _, _, viewer) ->
+                ChatFormatUtil.renderMessage(viewer instanceof Player p ? p : null, formatString, message));
     }
 
     private void applyMatchChatIsolation(AsyncChatEvent e, Player sender) {

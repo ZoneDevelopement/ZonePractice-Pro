@@ -34,6 +34,7 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.util.EloMode;
 import dev.nandi0813.practice.manager.fight.util.EntityHider;
 import dev.nandi0813.practice.manager.fight.util.EntityHiderListener;
+import dev.nandi0813.practice.manager.fight.util.MatchItemIsolationListener;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -46,6 +47,7 @@ import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
+import dev.nandi0813.practice.manager.profile.rivalry.RivalryManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.*;
@@ -65,7 +67,12 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class ZonePractice extends JavaPlugin {
+public class ZonePractice extends JavaPlugin {
+
+    static final String SUPPORTED_SERVER_VERSIONS = "1.21.11, 26.1, 26.2, or 26.3";
+
+    // Set by the pluginTest task: skips PacketEvents, metrics and the update check.
+    public static final boolean TEST_MODE = Boolean.getBoolean("zpp.test");
 
     @Getter
     private final Map<StartUpTypes, Boolean> startUpProgress = new EnumMap<>(StartUpTypes.class);
@@ -94,6 +101,7 @@ public final class ZonePractice extends JavaPlugin {
     @Override
     public void onLoad() {
         instance = this;
+        if (TEST_MODE) return;
 
         PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
         PacketEvents.getAPI().load();
@@ -103,20 +111,22 @@ public final class ZonePractice extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        miniMessage = MiniMessageTagResolver.createMiniMessage();
+        miniMessage = HeadTagResolver.createMiniMessage();
         entityHider = new EntityHider(this, EntityHider.Policy.BLACKLIST);
         arenaCopyUtilListener = new ArenaCopyUtilListener();
 
-        PacketEvents.getAPI().init();
-        metrics = new Metrics(this, 16055);
-        faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
-                .errorTrackerService(ERROR_TRACKER)
-                .metrics(dev.faststats.Metrics.Factory::create)
-                .create();
-        faststats_context.ready();
+        if (!TEST_MODE) {
+            PacketEvents.getAPI().init();
+            metrics = new Metrics(this, 16055);
+            faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
+                    .errorTrackerService(ERROR_TRACKER)
+                    .metrics(dev.faststats.Metrics.Factory::create)
+                    .create();
+            faststats_context.ready();
+        }
 
         if (VersionChecker.getBukkitVersion() == null) {
-            Common.sendConsoleMMMessage("<red>Unsupported server version! Please use 1.21.11 or 26.1.2");
+            Common.sendConsoleMMMessage("<red>Unsupported server version! Please use " + SUPPORTED_SERVER_VERSIONS);
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
@@ -130,6 +140,7 @@ public final class ZonePractice extends JavaPlugin {
         GUIFile.createFile(this);
         MysqlManager.openConnection();
         MatchHistoryManager.getInstance(); // eagerly initialise singleton
+        RivalryManager.getInstance();
         DivisionManager.getInstance().getData();
         ArenaWorldUtil.createArenaWorld();
         CosmeticsPermissionManager.registerAllPermissions();
@@ -155,10 +166,15 @@ public final class ZonePractice extends JavaPlugin {
                 startUpProgress.replace(StartUpTypes.ARENA_LOADING, true);
 
                 // Clean up any orphaned marker armor stands from previous server sessions
-                org.bukkit.World arenasWorld = ArenaWorldUtil.getArenasWorld();
-                if (arenasWorld != null) {
-                    SpawnMarkerManager.getInstance().cleanupOrphanedMarkers(arenasWorld);
+                java.util.Set<org.bukkit.World> markerWorlds = new java.util.HashSet<>();
+                if (ArenaWorldUtil.getArenasWorld() != null) markerWorlds.add(ArenaWorldUtil.getArenasWorld());
+                for (dev.nandi0813.practice.util.Cuboid cuboid :
+                        ArenaManager.getInstance().getArenaCuboids().keySet()) {
+                    org.bukkit.World world = cuboid.getWorld();
+                    if (world != null && !ArenaWorldUtil.isCopyWorld(world)) markerWorlds.add(world);
                 }
+                for (org.bukkit.World world : markerWorlds)
+                    SpawnMarkerManager.getInstance().cleanupOrphanedMarkers(world);
             });
 
             ProfileManager.getInstance().loadProfiles(() -> {
@@ -180,10 +196,11 @@ public final class ZonePractice extends JavaPlugin {
 
                     // Mark plugin as fully loaded
                     fullyLoaded = true;
+                    Common.sendConsoleMMMessage("<green>ZonePractice Pro is ready.");
                     Bukkit.getPluginManager().callEvent(new ZonePracticeReadyEvent());
 
                     // Check for updates asynchronously and log to console
-                    UpdateChecker.checkAsync(ZonePractice.this);
+                    if (!TEST_MODE) UpdateChecker.checkAsync(ZonePractice.this);
                 });
             });
         });
@@ -193,13 +210,14 @@ public final class ZonePractice extends JavaPlugin {
             startUpProgress.replace(StartUpTypes.EVENT_LOADING, true);
         });
 
+        MatchManager.getInstance();
         FFAManager.getInstance();
         EntityHiderListener.getInstance();
     }
 
     @Override
     public void onDisable() {
-        PacketEvents.getAPI().terminate();
+        if (!TEST_MODE) PacketEvents.getAPI().terminate();
 
         // Shutdown nametag manager and unregister packet blocker
         NametagManager.getInstance().shutdown();
@@ -306,6 +324,7 @@ public final class ZonePractice extends JavaPlugin {
         pm.registerEvents(new StatisticListener(), this);
         pm.registerEvents(arenaCopyUtilListener, this);
         pm.registerEvents(new BuildListener(), this);
+        pm.registerEvents(new MatchItemIsolationListener(), this);
         pm.registerEvents(new CreeperListener(), this);
         pm.registerEvents(new FFAListener(), this);
         pm.registerEvents(new EPCountdownListener(), this);

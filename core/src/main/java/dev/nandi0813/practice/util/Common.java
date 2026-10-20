@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.NamespacedKey;
@@ -120,6 +121,17 @@ public final class Common {
             return Component.empty();
         }
         return ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(message));
+    }
+
+    /** Item names and lore are italic by default in Minecraft; turn that off unless the text sets italic itself. */
+    public static Component noItalic(Component component) {
+        return component == null
+                ? null
+                : component.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
+    public static List<Component> noItalic(List<Component> lines) {
+        return lines == null ? null : lines.stream().map(Common::noItalic).toList();
     }
 
     public static String stripLegacyColor(String message) {

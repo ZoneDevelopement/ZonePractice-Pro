@@ -11,7 +11,8 @@ public final class InventoryUtil {
     private InventoryUtil() {}
 
     public static Inventory createInventory(String title, int row) {
-        Component component = ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(title));
+        Component component = TextCenterUtil.centerTitle(
+                ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(title)));
         return Bukkit.getServer().createInventory(null, row * 9, component);
     }
 

@@ -15,7 +15,7 @@ Make sure:
 
 ## Default ladders
 
-On servers running 26.2 or newer, the bundled ladder files are copied to `plugins/ZonePracticePro/ladders/` when the plugin starts, but only if that folder does not exist yet. On 1.21.x and 26.1, no default ladders are created. You create your ladders yourself.
+When the plugin starts, the bundled ladder files are copied to `plugins/ZonePracticePro/ladders/`, but only if that folder does not exist yet.
 
 The bundled ladders are:
 
@@ -58,6 +58,7 @@ Available types:
 - `BATTLE_RUSH`
 - `CREEPER` (build ladder with a Creeper Explosion Delay setting and the shrinking border)
 - `PILLARS` (Pillars of Fortune: build ladder where players get random items on a timer. Duel and Party FFA only)
+- `RANDOMIZER` (Randomizer: each player gets a random kit from a pool of Basic and Build ladders; this ladder's settings run the match)
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-5.gif" alt="Ladder setup main GUI"><figcaption><p>Ladder setup GUI</p></figcaption></figure>
 
@@ -105,7 +106,7 @@ Open the ladder main GUI and click **Settings** (slot 15). Left-click lowers a n
 
 ### Settings menu layout
 
-The Settings menu groups related options into sub-menus. Each group icon lists the settings it contains.
+Open `/setup`, choose **Ladders**, select a ladder, then click **Settings** in the ladder's main GUI. The Settings page groups related options into automatically generated category buttons. Each category icon lists the settings it contains. Click a category to open its settings submenu. A submenu appears only when that ladder type supports at least two settings in the category; when it supports zero or one, any supported setting stays on the main Settings page.
 
 | Group | What it contains |
 | --- | --- |
@@ -113,8 +114,11 @@ The Settings menu groups related options into sub-menus. Each group icon lists t
 | Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
 | Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod |
 | Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
+| Pillars | Item interval, items per drop, Everything Mode, Pillars item pool, fall damage and crafting |
 
-A group only appears when the ladder type has at least two of its settings. Otherwise the setting stays on the main Settings page, together with Editable, drop inventory, weight class, Shrinking Border and type-specific options.
+The category names, titles, and icons can be customized in `guis.yml`. Set category title text under `GUIS.SETUP.LADDER.SETTINGS.CATEGORY-TITLES`; the available keys are `COOLDOWNS`, `ROUNDS-TIMING`, `HEALTH-COMBAT`, `BUILDING`, and `PILLARS`. Set each category button's icon under `GUIS.SETUP.LADDER.SETTINGS.ICONS.CATEGORY.<KEY>` using the corresponding key. These are built-in categories chosen automatically from the ladder's supported settings; server owners do not create categories by adding settings or category entries.
+
+Click **Go Back** in a category submenu to return to the ladder's main Settings page. Click **Go Back** there to return to the ladder main GUI. Settings that do not have a category submenu, including Editable, drop inventory, weight class, Shrinking Border and type-specific options, remain on the main Settings page.
 
 ### Common settings
 
@@ -132,6 +136,7 @@ A group only appears when the ladder type has at least two of its settings. Othe
 | Firework rocket cooldown | 0-30 s, steps of 0.5 (config.yml value, 1 s) |
 | Hit delay (attack cooldown) | 0.0-3.0, steps of 0.1 (1.0) |
 | Pull players with rod | On/off (on) |
+| Item pickup (pick up items from the ground) | On/off (on) |
 | Multi-round start countdown | On/off (on) |
 | Start moving | On/off (on) |
 | Regeneration, hunger | On/off (on) |
@@ -153,23 +158,27 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | BOXING | Boxing Strokes to Win: 40-600 (step 20) |
 | FIREBALL_FIGHT | Fireball Cooldown: 0.5-15 s. Fireball Block Destroy: on/off |
 | SPLEEF | Snowball Mode: on/off |
+| BATTLE_RUSH | Reset On Void Death: on/off (default off). When a player dies to the void, every other living player is sent back to their spawn right away. |
 | CREEPER | Creeper Explosion Delay: 0.5-10 s |
 | BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH | Respawn Time: 0-10 s |
 | MLG_RUSH | Block Return Delay |
 | TNT_SUMO, PEARL_FIGHT, BATTLE_RUSH | Temporary Block Return Delay: -1 to 30 s (-1 = off) |
-| SKYWARS | Chest loot GUI |
-| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off |
+| SKYWARS | Chest loot GUI. Chest Loot Mode: Drop on Ground / Fill Chest |
+| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off. Crafting: on/off. Start Moving: on/off |
 
 Some options apply to every ladder of a type. They are set in config.yml:
 
 - `MATCH-SETTINGS.LADDER-SETTINGS.BRIDGE.REGENERATING-ARROW`: BRIDGES regenerating arrow.
-- `MATCH-SETTINGS.TNT-SUMO.EXPLOSION`: TNT Sumo explosion radius, multipliers and falloff.
+- `MATCH-SETTINGS.TNT-SUMO`: TNT fuse, a debug log, and explosion knockback (radius, strength, your own/enemy/teammate multipliers, and whether blocks shield players). Defaults follow vanilla TNT; they are not measured against other servers.
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
+- `MATCH-SETTINGS.BEDWARS.TNT-JUMP`: Bedwars TNT jump knockback, and damage from your own and other players' TNT.
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
+
+**Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. The SkyWars loot GUI has 5 pages of 45 slots. Each opened chest gets 4 to 9 random items from the loot you put there. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.
 
 ### TNT auto-ignite
 
-- Off by default for new ladders.
+- Off by default for new ladders, except Fireball Fight ladders.
 - Only shown for build ladders.
 - When on, placed TNT is lit right away, but only while the round is live. The fuse uses the TNT fuse time setting.
 - The bundled `bedwars`, `fireball` and `creeper` ladders have it on.
@@ -177,7 +186,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 
 ### Shrinking border
 
-Settings → Shrinking Border: toggle it and set the start delay, shrink time, final size, damage and damage interval. See [Configuration Files](../informations/configuration-files.md#shrinking-border).
+Settings → Shrinking Border: toggle it and set the start delay, shrink time, final size, damage and damage interval. See [Configuration Files](../informations/configuration/matches-and-arenas.md#shrinking-border).
 
 It is available for `BASIC`, `BUILD`, `SKYWARS`, `BRIDGES`, `BATTLE_RUSH` and `CREEPER` ladders. It is not available for bed ladders (BedWars, Fireball Fight, MLG Rush), where a bed could end up outside the border.
 
@@ -212,7 +221,29 @@ With Everything Mode off, players get items from the **Pillars Item Pool** GUI i
 
 **Fall Damage** (on by default) turns vanilla fall damage on or off. Falling into the arena's dead zone kills the player either way.
 
+**Crafting** (on by default) lets players craft during a live round. When off, crafting is blocked.
+
+**Start Moving** (on by default, in the Rounds & Timing category) lets players move during the start countdown. Turn it off to freeze players on their pillars until the round starts.
+
 Pillars ladders support the Duel and Party FFA match types only.
+
+### Randomizer
+
+Assign the Randomizer ladder to a build arena. Its own settings (hearts, regeneration, hunger, knockback, rounds, build settings and so on) run the match. A Randomizer ladder has no kit of its own, and its kit cannot be edited. Custom kits are not used.
+
+Instead, open **Randomizer Kit Pool** in the ladder Settings GUI. It lists every Basic and Build ladder that has a kit, one page at a time. Each entry has a weight from 0 to 100:
+
+- Left-click adds 1 weight, right-click removes 1.
+- Hold Shift to change the weight by 10 instead.
+- A weight of 0 means the ladder is not in the pool.
+
+The item lore shows each ladder's chance: its weight divided by the total weight of the pool.
+
+At the start of every round, each player rolls one ladder from the pool. They get that ladder's default kit and effects, and a chat message names the kit they got. Only the default kits are used.
+
+With **Same Kit For Everyone** on (off by default), one ladder is rolled per round and every player gets the same kit.
+
+If no ladder in the pool is valid when a round starts, players start with an empty inventory.
 
 ## Step 9: Enable and test
 
@@ -223,9 +254,10 @@ Click **Status** (slot 11) in the ladder main GUI to enable or disable the ladde
 To enable, the ladder needs:
 
 - An icon
-- Kit content (set the inventory first)
+- Kit content (set the inventory first; not needed for Randomizer)
 - SkyWars only: chest loot set in the SkyWars loot GUI
 - Pillars only: Everything Mode on, or items in the Pillars item pool
+- Randomizer only: at least one Basic or Build ladder with a kit in the kit pool
 
 Match types are not required to enable a ladder. Queues only list ladders that have the `DUEL` match type. See below.
 
@@ -248,6 +280,7 @@ While a ladder is enabled, you cannot change:
 - Custom kit editor items
 - SkyWars loot
 - Pillars item pool
+- Randomizer kit pool
 
 These commands are also blocked while enabled: `/ladder set inventory`, `/ladder set effect` and `/ladder delete`.
 

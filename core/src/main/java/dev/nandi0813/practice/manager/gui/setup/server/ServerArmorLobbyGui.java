@@ -132,6 +132,14 @@ public class ServerArmorLobbyGui extends GUI {
                         e.setCancelled(true);
                     if (bootsSlots.contains(slot) && !ArmorUtil.isBoots(player.getItemOnCursor())) e.setCancelled(true);
                 }
+            } else if (clickType.equals(ClickType.NUMBER_KEY)) {
+                ItemStack hotbarItem = player.getInventory().getItem(e.getHotbarButton());
+                if (hotbarItem != null && !hotbarItem.getType().equals(Material.AIR)) {
+                    if (helmetSlots.contains(slot) && !ArmorUtil.isHelmet(hotbarItem)) e.setCancelled(true);
+                    if (chestplateSlots.contains(slot) && !ArmorUtil.isChestplate(hotbarItem)) e.setCancelled(true);
+                    if (leggingsSlots.contains(slot) && !ArmorUtil.isLeggings(hotbarItem)) e.setCancelled(true);
+                    if (bootsSlots.contains(slot) && !ArmorUtil.isBoots(hotbarItem)) e.setCancelled(true);
+                }
             } else e.setCancelled(true);
         }
     }

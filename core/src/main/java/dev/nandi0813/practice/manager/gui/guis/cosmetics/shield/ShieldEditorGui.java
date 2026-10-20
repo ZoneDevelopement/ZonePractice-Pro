@@ -57,7 +57,8 @@ public class ShieldEditorGui extends GUI {
         this.backToGui = backToGui;
 
         ShieldLayout layout = getLayout();
-        String layoutName = layout != null ? layout.getName() : "Shield";
+        String layoutName =
+                layout != null ? layout.getName() : GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.FALLBACK-NAME");
         String title = GUIFile.getConfig()
                 .getString("GUIS.COSMETICS.SHIELD.EDITOR.TITLE", "<dark_gray>Editing: <yellow>%name%")
                 .replace("%name%", layoutName);
@@ -113,11 +114,13 @@ public class ShieldEditorGui extends GUI {
                         : GUIFile.getConfig()
                                 .getString("GUIS.COSMETICS.SHIELD.EDITOR.MAX-LAYERS.NAME", "<red>Max Layers Reached"));
         List<String> addLore = new ArrayList<>();
-        addLore.add("<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS);
-        if (canAdd) {
-            addLore.add("<yellow>Click to add a new layer.");
-            addLore.add("<gray>Step 1: choose color, Step 2: choose pattern.");
+        String layersLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.ADD-LAYER.LAYERS-LORE");
+        if (layersLine != null && !layersLine.isEmpty()) {
+            addLore.add(layersLine
+                    .replace("%layers%", String.valueOf(layout.getLayers().size()))
+                    .replace("%max%", String.valueOf(ShieldLayout.MAX_LAYERS)));
         }
+        if (canAdd) addLore.addAll(GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.ADD-LAYER.HINT-LORE"));
         addBtn.setLore(addLore);
         inv.setItem(ADD_LAYER_SLOT, addBtn.get());
 
@@ -129,11 +132,10 @@ public class ShieldEditorGui extends GUI {
                 canRemove
                         ? GUIFile.getConfig()
                                 .getString("GUIS.COSMETICS.SHIELD.EDITOR.REMOVE-LAYER.NAME", "<red>Remove Top Layer")
-                        : "<dark_gray>No layers to remove");
+                        : GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.REMOVE-LAYER.NO-LAYERS-NAME"));
         if (canRemove) {
-            List<String> remLore = new ArrayList<>();
-            remLore.add("<gray>Removes the most recently added layer.");
-            remLore.add("<red>Click to remove.");
+            List<String> remLore =
+                    new ArrayList<>(GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.REMOVE-LAYER.LORE"));
             removeBtn.setLore(remLore);
         }
         inv.setItem(REMOVE_LAYER_SLOT, removeBtn.get());
@@ -241,13 +243,16 @@ public class ShieldEditorGui extends GUI {
         ShieldCosmeticsUtil.applyLayoutToItem(shield, layout);
         ItemMeta meta = shield.getItemMeta();
         if (meta != null) {
-            meta.displayName(tc("<yellow>Shield Preview"));
+            meta.displayName(Common.noItalic(tc(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.PREVIEW-NAME"))));
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            lore.add(tc("<gray>Base: <white>"
-                    + (layout.getBaseColor() != null ? fmt(layout.getBaseColor().name()) : "White")));
-            lore.add(tc(
-                    "<gray>Layers: <white>" + layout.getLayers().size() + "<gray>/<white>" + ShieldLayout.MAX_LAYERS));
-            meta.lore(lore);
+            String base =
+                    layout.getBaseColor() != null ? fmt(layout.getBaseColor().name()) : "White";
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.PREVIEW-LORE")) {
+                lore.add(tc(line.replace("%base%", base)
+                        .replace("%layers%", String.valueOf(layout.getLayers().size()))
+                        .replace("%max%", String.valueOf(ShieldLayout.MAX_LAYERS))));
+            }
+            meta.lore(Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             shield.setItemMeta(meta);
         }
@@ -258,10 +263,9 @@ public class ShieldEditorGui extends GUI {
         DyeColor base = layout.getBaseColor() != null ? layout.getBaseColor() : DyeColor.WHITE;
         Material wool = dyeToWool(base);
         GUIItem item = new GUIItem(wool);
-        item.setName("<aqua>Base Color: <white>" + fmt(base.name()));
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>The background color of your shield.");
-        lore.add("<yellow>Click to change.");
+        item.setName(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.BASE-COLOR-NAME")
+                .replace("%color%", fmt(base.name())));
+        List<String> lore = new ArrayList<>(GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.BASE-COLOR-LORE"));
         item.setLore(lore);
         return item.get();
     }
@@ -269,9 +273,16 @@ public class ShieldEditorGui extends GUI {
     private ItemStack buildApplyButton(boolean isActive) {
         Material mat = isActive ? Material.LIME_WOOL : Material.GRAY_WOOL;
         GUIItem item = new GUIItem(mat);
-        item.setName(isActive ? "<green><bold>Layout Active <gray>(Click to unapply)" : "<yellow>Apply This Layout");
+        item.setName(GUIFile.getString(
+                isActive
+                        ? "GUIS.COSMETICS.SHIELD.EDITOR.APPLY-ACTIVE-NAME"
+                        : "GUIS.COSMETICS.SHIELD.EDITOR.APPLY-NAME"));
         List<String> lore = new ArrayList<>();
-        lore.add(isActive ? "<gray>This design is on your shield." : "<gray>Apply this design to your shield.");
+        String applyLine = GUIFile.getString(
+                isActive
+                        ? "GUIS.COSMETICS.SHIELD.EDITOR.APPLY-ACTIVE-LORE"
+                        : "GUIS.COSMETICS.SHIELD.EDITOR.APPLY-LORE");
+        if (applyLine != null && !applyLine.isEmpty()) lore.add(applyLine);
         item.setLore(lore);
         if (isActive) item.setGlowing(true);
         return item.get();
@@ -280,7 +291,9 @@ public class ShieldEditorGui extends GUI {
     private ItemStack buildLayerItem(ShieldLayout.PatternLayer layer, int index) {
         Material banner = dyeToBanner(layer.color());
         GUIItem item = new GUIItem(banner);
-        item.setName("<white>Layer " + (index + 1) + ": <yellow>" + getPatternDisplayName(layer.pattern()));
+        item.setName(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.LAYER-NAME")
+                .replace("%number%", String.valueOf(index + 1))
+                .replace("%pattern%", getPatternDisplayName(layer.pattern())));
 
         // Apply pattern to the banner icon
         ItemStack stack = item.get();
@@ -292,12 +305,15 @@ public class ShieldEditorGui extends GUI {
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            lore.add(tc("<gray>Color: <white>" + fmt(layer.color().name())));
-            lore.add(tc("<gray>Pattern: <white>" + getPatternDisplayName(layer.pattern())));
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.LAYER-INFO-LORE")) {
+                lore.add(tc(line.replace("%color%", fmt(layer.color().name()))
+                        .replace("%pattern%", getPatternDisplayName(layer.pattern()))));
+            }
             lore.add(tc(""));
-            lore.add(tc("<yellow>Click to edit this layer."));
-            lore.add(tc("<gray>Use Add Layer for a new slot."));
-            meta.lore(lore);
+            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.LAYER-HINT-LORE")) {
+                lore.add(tc(line));
+            }
+            meta.lore(Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             stack.setItemMeta(meta);
         }

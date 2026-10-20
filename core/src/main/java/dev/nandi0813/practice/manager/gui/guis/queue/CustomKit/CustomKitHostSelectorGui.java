@@ -119,7 +119,8 @@ public class CustomKitHostSelectorGui extends GUI {
                 icon = icon.clone();
                 ItemMeta itemMeta = icon.getItemMeta();
                 if (itemMeta != null) {
-                    itemMeta.displayName(Common.legacyToComponent("<yellow>" + customLadder.getDisplayName()));
+                    itemMeta.displayName(
+                            Common.noItalic(Common.legacyToComponent("<yellow>" + customLadder.getDisplayName())));
                     icon.setItemMeta(itemMeta);
                 }
             }

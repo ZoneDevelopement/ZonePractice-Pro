@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import java.util.List;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -26,9 +27,19 @@ public interface Spectatable {
 
     Cuboid getCuboid();
 
+    /** Where spectators are sent back when they leave the area. */
+    default Location getSpectatorLocation() {
+        return getCuboid().getCenter();
+    }
+
     void sendMessage(String message, boolean spectate);
 
     FightChangeOptimized getFightChange();
+
+    /** True while the arena is resetting and spectators must stay where they are. */
+    default boolean isResetting() {
+        return false;
+    }
 
     /**
      * Returns true if this fight context has build mechanics enabled.

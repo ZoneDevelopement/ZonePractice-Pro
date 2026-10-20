@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 
+import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
+import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
@@ -39,6 +41,18 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         return GateAnimation.getDefault();
     }
 
+    public boolean isStaticBorder() {
+        return false;
+    }
+
+    public ArenaTime getArenaTime() {
+        return ArenaTime.DEFAULT;
+    }
+
+    public ArenaWeather getArenaWeather() {
+        return ArenaWeather.DEFAULT;
+    }
+
     @Override
     public Location getAvailableLocation() {
         if (position1 != null) return position1;
@@ -68,6 +82,9 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
 
         if (!ffaPositions.isEmpty()) config.set(path + "ffa-positions", ffaPositions);
         else config.set(path + "ffa-positions", null);
+
+        if (spectatorPosition != null) config.set(path + "spectator-position", spectatorPosition);
+        else config.set(path + "spectator-position", null);
 
         if (isBuildMax()) config.set(path + "buildmax", buildMaxValue);
         else config.set(path + "buildmax", null);
@@ -103,6 +120,9 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
 
         if (config.get(path + "ffa-positions") != null)
             ffaPositions = new ArrayList<>((List<Location>) config.getList(path + "ffa-positions"));
+
+        if (config.get(path + "spectator-position") instanceof Location spectatorLocation)
+            spectatorPosition = spectatorLocation;
 
         if (config.isInt(path + "buildmax")) {
             setBuildMax(true);

@@ -8,6 +8,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEffect;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerExplosion;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerParticle;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSoundEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
@@ -63,6 +64,7 @@ public class EntityHiderListener implements PacketListener, Listener {
     private final ConcurrentHashMap<java.util.UUID, AtomicInteger> allowedParticlePackets = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<java.util.UUID, CopyOnWriteArrayList<ParticleBurstPermit>> allowedParticleBursts =
             new ConcurrentHashMap<>();
+    private final CopyOnWriteArrayList<PrivateExplosion> privateExplosions = new CopyOnWriteArrayList<>();
 
     private final ConcurrentHashMap<Integer, Location> entityLocations = new ConcurrentHashMap<>();
 
@@ -86,6 +88,12 @@ public class EntityHiderListener implements PacketListener, Listener {
                 .computeIfAbsent(player.getUniqueId(), ignored -> new CopyOnWriteArrayList<>())
                 .add(new ParticleBurstPermit(
                         x, y, z, radius * radius, System.currentTimeMillis() + ttlMillis, packetCount));
+    }
+
+    public void addPrivateExplosion(double x, double y, double z, Set<java.util.UUID> allowed) {
+        long now = System.currentTimeMillis();
+        privateExplosions.removeIf(permit -> permit.expiresAtMillis() < now);
+        privateExplosions.add(new PrivateExplosion(x, y, z, Set.copyOf(allowed), now + 1000L));
     }
 
     private boolean consumeAllowedParticlePacket(Player player) {
@@ -206,6 +214,26 @@ public class EntityHiderListener implements PacketListener, Listener {
             return;
         }
 
+        if (e.getPacketType() == PacketType.Play.Server.EXPLOSION) {
+            WrapperPlayServerExplosion explosionWrapper = new WrapperPlayServerExplosion(e);
+            Vector3d position = explosionWrapper.getPosition();
+            long now = System.currentTimeMillis();
+
+            for (PrivateExplosion permit : privateExplosions) {
+                if (permit.expiresAtMillis() < now) continue;
+
+                double dx = position.getX() - permit.x();
+                double dy = position.getY() - permit.y();
+                double dz = position.getZ() - permit.z();
+                if ((dx * dx) + (dy * dy) + (dz * dz) <= 4.0D
+                        && !permit.allowed().contains(player.getUniqueId())) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            return;
+        }
+
         if (!this.checkPlayer(player)) {
             effectTo.remove(player);
             entityLocations.remove(player.getEntityId());
@@ -315,6 +343,8 @@ public class EntityHiderListener implements PacketListener, Listener {
             return remaining.get() <= 0;
         }
     }
+
+    private record PrivateExplosion(double x, double y, double z, Set<java.util.UUID> allowed, long expiresAtMillis) {}
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onPotionSplash(PotionSplashEvent e) {

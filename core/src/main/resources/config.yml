@@ -1,4 +1,4 @@
-VERSION: 86
+VERSION: 97
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -37,6 +37,10 @@ SETUP:
   MAX-LADDERS: 0 # Set to 0 or -1 for unlimited ladders.
   ALLOW-ICON-EDIT-WHILE-ENABLED: false # If true, admins can use /arena set icon and /ladder set icon even while enabled.
   PRESERVE-CUSTOM-KITS-ON-LADDER-DISABLE: false # If true, disabling a ladder keeps player custom kits for that ladder.
+#
+# Kit editor
+KIT-EDITOR:
+  EDITABLE-ARMOR: false # If false, players can't change the ladder's armor in the kit editor and custom kits always use the ladder's armor.
 #
 # Queue settings
 QUEUE:
@@ -221,6 +225,7 @@ ADMIN-SETTINGS:
   OP-BYPASS-EXP-CHANGE: true # If true, commands cannot change op players' experience.
   OP-BYPASS-INFOGUI: true # If true, op players info gui can only be opened by themselves.
   OP-BYPASS-FULL-RESET: true # If true, they can only reset op players themselves.
+  DAILY-LIMIT-RESET: true # Reset every player's daily ranked, unranked, event start and party broadcast limits at 23:59:59 server time.
 #
 # Auto save settings
 #
@@ -235,6 +240,7 @@ MATCH-SETTINGS:
   SHOW-PLAYERS-IN-TAB: false # If true, all online players remain visible in the tab list even when their entities are hidden.
   SHOW-PLAYERS-IN-LOBBY-TAB: false # Keep hidden players in the tab list for lobby players.
   SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
+  RIVALRY-MESSAGE: true # Show your lifetime 1v1 record against the opponent when a duel starts. Text: MATCH.DUEL.RIVALRY in language.yml.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
   TEAMS:
     TEAM1:
@@ -307,6 +313,7 @@ MATCH-SETTINGS:
   AFTER-COUNTDOWN: 3 # After the match is over this countdown start, and when it's over, the players teleport back to the lobby.
   ROLLBACK:
     MULTIPLIER: 1 # Multiplies rollback speed/work per tick for match/event/ffa rollback. Increase carefully.
+    PROGRESS-TITLE: true # Shows a "Resetting" title with the progress to players and spectators while a build arena resets (matches between rounds and FFA).
   GOLDEN-HEAD: # Golden head settings.
     TEXTURE: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGUzNGM1MGZkY2E4ZTM2YzFlMDUwYjk2M2YyZTZlMWY3MGU0NjVlNTVjNDQzZjY4OTQ3NDQzNDA5Y2M2YTMzOCJ9fX0=" # Optional: direct skin URL or Base64 texture value. If set, item renders as a custom player head.
     COOLDOWN: 10 # Cooldown in seconds between Golden Head uses.
@@ -358,34 +365,21 @@ MATCH-SETTINGS:
         HORIZONTAL: 1.6
         VERTICAL: 1.4
   TNT-SUMO:
-    EXPLOSION:
-      # --- Radius Settings ---
-      HORIZONTAL-RADIUS: 4.0
-      VERTICAL-RADIUS: 2.5
-
-      # --- Multipliers (Base) ---
-      HORIZONTAL-MULTIPLIER: 1.6
-      VERTICAL-MULTIPLIER: 0.75
-      SWEET-SPOT-Y-BOOST: 0.85
-
-      # --- Grounded Physics ---
-      # Controls how players behave when they are touching the block/ground
-      GROUNDED-HORIZONTAL-MULTIPLIER: 0.08
-      GROUNDED-VERTICAL-MULTIPLIER: 0.08
-      GROUNDED-CHAIN-LIFT: 0.12
-
-      # --- Distance & Falloff ---
-      # Defines how knockback scales as you move away from the TNT center
-      NEAR-FULL-FORCE-DISTANCE: 1.5
-      SHARP-FALLOFF-START-DISTANCE: 3.5
-      MID-FORCE-AT-FALLOFF-START: 0.35
-
-      # --- Airborne & Juggling Logic ---
-      # Logic for stacking hits while a player is already in the air
-      AIRBORNE-JUGGLE-MULTIPLIER: 1.08
-      AIRBORNE-STACK-WINDOW-MILLIS: 55
-      AIRBORNE-OVERFLOW-PER-EXTRA-HIT: 0.08
-      AIRBORNE-OVERFLOW-MAX: 0.24
+    FUSE-TICKS: 0 # 0 = TNT explodes the moment it is placed. Vanilla TNT uses 80 (4 seconds).
+    DEBUG: false # Logs every TNT explosion's knockback per player to the console. For tuning only.
+    EXPLOSION: # Vanilla-based defaults, not measured against any server. Tune after a playtest.
+      RADIUS: 8.0 # Knockback reaches this far from the TNT. Vanilla TNT: 8.
+      KNOCKBACK-MULTIPLIER: 1.0 # 1.0 = vanilla explosion strength.
+      SELF-MULTIPLIER: 0.1 # Your own TNT barely pushes you. 1.0 = same as enemies.
+      ENEMY-MULTIPLIER: 1.0 # Extra multiplier for opponents' TNT.
+      TEAMMATE-MULTIPLIER: 0.1 # Teammates' TNT barely pushes you. 1.0 = same as enemies.
+      USE-EXPOSURE: true # Blocks between the TNT and a player reduce knockback, like vanilla.
+  BEDWARS:
+    TNT-JUMP: # Multipliers like FIREBALL-FIGHT. Test small changes.
+      HORIZONTAL: 1.2
+      VERTICAL: 1.1
+      SELF-DAMAGE: 1.0 # Damage from your own TNT (TNT jumping).
+      OTHER-DAMAGE: 8.0 # Damage from other players' TNT. -1 keeps vanilla damage.
   BOXING:
     CUSTOM-ATTACK-COOLDOWN:
       ENABLED: true
@@ -424,11 +418,13 @@ FFA:
   ROLLBACK:
     SECONDS: 300 # After the seconds, the arena will be reseted back to its original state (only on build arenas).
     TELEPORT-TO-SPAWN: false # If true, players are teleported back to the arena's spawn points once the reset has finished.
+    FREEZE-DURING-RESET: false # If true, when the reset starts players are teleported to the spawn points and spectators to the spectator location. Everyone is frozen and players are hidden from each other, can't take damage, build or throw projectiles until the reset is done.
   HEALTH-RESET-ON-KILL: false # Default for newly created FFA arenas. If enabled, killers are fully healed on kill.
   HEALTH-BELOW-NAME: false # Default for newly created FFA arenas. If enabled, players see heart indicators below names.
   DISPLAY-ARROW-HIT-HEALTH: true # If true, the player will see the health of the player they hit.
   ALLOW-DESTROYABLE-BLOCK: true # If true, player can destroy the fixed blocks in the arena that their ladder has.
   ALLOW-DROP-ITEMS: false # Default for newly created FFA arenas. If true, players can drop items from their inventory.
+  ALLOW-PICKUP-ITEMS: true # Default for newly created FFA arenas. If true, players can pick up items from the ground.
   CUSTOM-KIT-SELECTION-TIME: 10 # In seconds. Only applies to players with custom kits. If a player doesn't select a custom kit within this time, the default kit is applied (prevents staying invincible forever).
   KIT-SWITCH-COOLDOWN: 0 # In seconds. Time players must wait between switching kits with /ffa kit. 0 disables the cooldown.
   COMBAT-LOG:
@@ -445,9 +441,12 @@ FFA:
 SPECTATOR-SETTINGS:
   SPECTATOR-MODE: true # If false, player can't use spectator mode, only watch single matches.
   SPECTATOR-MENU: true # Turn on/off the spectator menu.
+  SPECTATOR-MENU-FFA: true # If false, FFA arenas are hidden from the spectator menu and skipped by the random spectate item, and lines with %spectators% are removed from the FFA game sidebars.
+  SPECTATOR-MENU-EVENTS: true # If false, events are hidden from the spectator menu.
   VANISH-COOLDOWN: 5 # Between vanish toggles this many seconds has to pass.
   RANDOM-MATCH-COOLDOWN: 10 # Between random match searches, this many seconds has to pass.
   SPECTATOR-SPEED: 2 # The spectators flying speed. Between 1 and 10
+  MATCH-GAMEMODE: SURVIVAL # Game mode of match spectators. SURVIVAL: flying in survival, hotbar items work. SPECTATOR: Minecraft's spectator mode, they fly through blocks and double-tap sneak to open their hotbar items as a menu.
 #
 # Party settings
 PARTY:
@@ -470,6 +469,14 @@ PARTY:
 STAFF-MODE:
   JOIN-HIDE-FROM-PLAYERS: false # When a staff joins, the server instantly hides them from other players.
   STAFF-SPECTATOR-SPEED: 2 # Staff mode spectation flying speed.
+#
+# Command filter for players in a match, FFA or event. Players with zpp.bypass.commands are not filtered.
+COMMAND-FILTER:
+  ENABLED: false
+  MODE: WHITELIST # WHITELIST: only ZonePractice commands and the listed commands are allowed. BLACKLIST: only the listed commands are blocked.
+  COMMANDS: # Command names without "/", aliases must be listed separately. Example: "msg", "r".
+    - "msg"
+    - "r"
 #
 # Sounds - You can find the sound list here: https://helpch.at/docs/1.20.3/org/bukkit/Sound.html
 SOUNDS:
@@ -853,6 +860,7 @@ PLAYER:
       TRIDENT: OFF_HAND
       SPEAR: OFF_HAND
     PLAYER-SWAP: false # Let players press F (swap hands) to move their lobby cosmetic item between the off hand and the hotbar
+    LEFT-CLICK-TRIGGER: true # Trident and Spear lunge on left-click too. Set to false for right-click only (useful with NPC plugins that react to any click).
   NICKNAME:
     VALIDATION-PATTERN: "^[a-zA-Z0-9_]{3,16}$"
   LOBBY-NAMETAG:

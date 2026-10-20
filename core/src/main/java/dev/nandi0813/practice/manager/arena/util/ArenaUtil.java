@@ -31,7 +31,12 @@ public enum ArenaUtil {
     ;
 
     public static World createEmptyWorld(String worldName) {
+        return createEmptyWorld(worldName, World.Environment.NORMAL);
+    }
+
+    public static World createEmptyWorld(String worldName, World.Environment environment) {
         WorldCreator wc = new WorldCreator(worldName);
+        wc.environment(environment);
         wc.type(WorldType.FLAT);
         wc.generateStructures(false);
         wc.generatorSettings(

@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableL
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
+import dev.nandi0813.practice.manager.ladder.type.FireballFight;
 import dev.nandi0813.practice.manager.ladder.util.LadderFileUtil;
 import dev.nandi0813.practice.util.BasicItem;
 import dev.nandi0813.practice.util.Common;
@@ -54,6 +55,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.tntfusetime", ladder.getTntFuseTime());
         config.set("settings.tntautoignite", ladder.isTntAutoIgnite());
         config.set("settings.pullplayerswithrod", ladder.isPullPlayersWithRod());
+        config.set("settings.itempickup", ladder.isItemPickup());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
@@ -171,8 +173,9 @@ public class LadderFile extends ConfigFile {
         ladder.setStartCountdown(readInt("settings.startcountdown", 2, 5, 3));
         ladder.setTntFuseTime(readInt("settings.tntfusetime", 1, 10, 4));
 
-        ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", false));
+        ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", ladder instanceof FireballFight));
         ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
+        ladder.setItemPickup(config.getBoolean("settings.itempickup", true));
 
         if (ladder instanceof Creeper creeper) {
             creeper.setCreeperExplosionDelay(readDouble("settings.creeper-explosion-delay", 0.5, 10.0, 2.0));

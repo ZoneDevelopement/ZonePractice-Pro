@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.arena.setup;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
@@ -15,7 +16,11 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -35,6 +40,7 @@ import org.bukkit.util.Vector;
 public class ArenaSetupListener implements Listener {
 
     private final ArenaSetupManager setupManager;
+    private final Set<UUID> markerHitThisTick = new HashSet<>();
 
     public ArenaSetupListener(ArenaSetupManager setupManager) {
         this.setupManager = setupManager;
@@ -74,7 +80,8 @@ public class ArenaSetupListener implements Listener {
                 || currentMode == SetupMode.TOGGLE_STATUS
                 || currentMode == SetupMode.FFA_POSITIONS
                 || currentMode == SetupMode.PARTY_FFA_POSITIONS
-                || currentMode == SetupMode.GATES);
+                || currentMode == SetupMode.GATES
+                || currentMode == SetupMode.SPECTATOR_POSITION);
 
         if (!isAirAllowed) {
             if (action != Action.LEFT_CLICK_BLOCK && action != Action.RIGHT_CLICK_BLOCK) return;
@@ -88,6 +95,7 @@ public class ArenaSetupListener implements Listener {
             case FFA_POSITIONS, PARTY_FFA_POSITIONS -> handleFFAPositions(player, displayArena, action, event);
             case BUILD_MAX -> handleBuildMax(player, displayArena, action);
             case DEAD_ZONE -> handleDeadZone(player, displayArena, action);
+            case SPECTATOR_POSITION -> handleSpectatorPosition(player, displayArena, action, event);
             case BED_LOCATIONS -> handleBedLocations(player, (Arena) displayArena, action, event);
             case PORTALS -> handlePortals(player, (Arena) displayArena, action, event);
             case GATES -> handleGates(player, (Arena) displayArena, action, event, session);
@@ -98,6 +106,7 @@ public class ArenaSetupListener implements Listener {
     @EventHandler
     public void onPlayerLeave(PlayerQuitEvent e) {
         Player player = e.getPlayer();
+        markerHitThisTick.remove(e.getPlayer().getUniqueId());
 
         if (setupManager.isSettingUp(player)) {
             setupManager.stopSetup(player);
@@ -223,7 +232,11 @@ public class ArenaSetupListener implements Listener {
                     String.valueOf(arena.getFfaPositions().size()));
 
         } else if (action == Action.LEFT_CLICK_BLOCK || action == Action.LEFT_CLICK_AIR) {
-            // Left-click anywhere: Remove last spawn
+            // Left-click anywhere else: Remove last spawn
+            // A hit on a spawn marker is handled by onMarkerDamage; skip the swing it also fires.
+            if (markerHitThisTick.contains(player.getUniqueId())) return;
+            if (player.getTargetEntity(6) instanceof Mannequin targeted
+                    && SpawnMarkerManager.getInstance().isMarker(targeted)) return;
             removeLastSpawn(player, arena);
         }
     }
@@ -251,12 +264,18 @@ public class ArenaSetupListener implements Listener {
         }
 
         Location cornerLocation = targetBlock.getLocation();
-        if (!cornerLocation.getWorld().equals(ArenaWorldUtil.getArenasWorld())) {
-            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.CORNER-WORLD");
+        if (!ArenaWorldUtil.isValidSourceWorld(cornerLocation.getWorld())) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.INVALID-WORLD");
             return;
         }
 
         int cornerId = (action == Action.LEFT_CLICK_BLOCK) ? 1 : 2;
+        Location otherCorner = cornerId == 1 ? arena.getCorner2() : arena.getCorner1();
+        if (otherCorner != null && !cornerLocation.getWorld().equals(otherCorner.getWorld())) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.DIFFERENT-WORLD");
+            return;
+        }
+
         if (cornerId == 1) {
             arena.setCorner1(cornerLocation);
         } else {
@@ -411,6 +430,8 @@ public class ArenaSetupListener implements Listener {
 
         // Without a first corner, right-click removes the gate the player looks at.
         // A ray is used because non-build gates have no blocks left to click.
+        // Saving a non-build gate clears its blocks, so the same click's use-item packet would remove the new gate.
+        if (Bukkit.getCurrentTick() - session.getGateSavedTick() <= 1) return;
         int index = findLookedAtGate(player, arena);
         if (index != -1) removeGate(player, arena, index);
         else Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.GATE.NO-FIRST-CORNER");
@@ -464,6 +485,7 @@ public class ArenaSetupListener implements Listener {
         }
 
         arena.getGates().add(gate);
+        session.setGateSavedTick(Bukkit.getCurrentTick());
         session.setPendingGateCorner(null);
         Common.sendLang(
                 player,
@@ -612,6 +634,27 @@ public class ArenaSetupListener implements Listener {
                 String.valueOf(deadZoneY));
     }
 
+    private void handleSpectatorPosition(Player player, DisplayArena arena, Action action, PlayerInteractEvent event) {
+        if (isEditBlocked(player, arena)) return;
+
+        if (action.name().contains("LEFT")) {
+            arena.setSpectatorPosition(null);
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SPECTATOR-POSITION.REMOVED", "%arena%", arena.getName());
+            updateGui(arena);
+            return;
+        }
+
+        if (action != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
+        if (isRegionMissing(player, arena)) return;
+
+        Location loc = getSnappedLocation(event.getClickedBlock(), player);
+        if (isOutsideRegion(player, arena, loc)) return;
+
+        arena.setSpectatorPosition(loc);
+        Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SPECTATOR-POSITION.SET", "%arena%", arena.getName());
+        updateGui(arena);
+    }
+
     private void handleToggleStatus(Player player, DisplayArena arena, Action action) {
         if (action.name().contains("RIGHT")) {
             if (arena.isEnabled()) {
@@ -705,6 +748,12 @@ public class ArenaSetupListener implements Listener {
         // Clean FFA Positions
         if (!arena.getFfaPositions().isEmpty()) {
             arena.getFfaPositions().removeIf(location -> !cuboid.contains(location));
+        }
+        // Clean Spectator Position
+        if (arena.getSpectatorPosition() != null && !cuboid.contains(arena.getSpectatorPosition())) {
+            arena.setSpectatorPosition(null);
+            Common.sendLang(
+                    player, "COMMAND.ARENA.ARGUMENTS.CORNER.SPECTATOR-POSITION-REMOVED", "%arena%", arena.getName());
         }
         // Adjust BuildMax if outside cuboid bounds
         if (arena.isBuildMax()) {
@@ -876,7 +925,21 @@ public class ArenaSetupListener implements Listener {
         // Check if in correct mode
         if (session.getCurrentMode() != getSpawnListMode(arena)) return;
 
-        // Left-click on mannequin marker = Remove last spawn (same as left-click on block)
-        removeLastSpawn(player, arena);
+        UUID uuid = player.getUniqueId();
+        if (!markerHitThisTick.add(uuid)) return;
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> markerHitThisTick.remove(uuid));
+
+        // Left-click on a spawn marker = remove that spawn; on a label stand fall back to the last spawn
+        SpawnMarkerManager markerManager = SpawnMarkerManager.getInstance();
+        if (markerManager.removeMarker(mannequin, arena)) {
+            markerManager.updateMarkers(arena);
+            updateGui(arena);
+            Common.sendMMMessage(
+                    player,
+                    "<red>Removed spawn point. Remaining: "
+                            + arena.getFfaPositions().size());
+        } else {
+            removeLastSpawn(player, arena);
+        }
     }
 }

@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
 import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.EliminatedTargetsItem;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.DeathResult;
 import dev.nandi0813.practice.manager.party.Party;
@@ -130,6 +131,7 @@ public class PartyFFA extends Match {
                 if (ladder.isDropInventory())
                     addEntityChange(dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
                 else dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+                EliminatedTargetsItem.give(player);
 
                 // Send a death notification message
                 String playerDieMsg = LanguageManager.getString("MATCH.PARTY-FFA.PLAYER-DIE");

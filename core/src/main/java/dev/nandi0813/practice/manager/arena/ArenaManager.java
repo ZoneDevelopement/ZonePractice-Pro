@@ -91,7 +91,11 @@ public class ArenaManager implements Listener {
                         YamlConfiguration config = YamlConfiguration.loadConfiguration(arenaFile);
 
                         String name = config.getString("name");
-                        if (name != null && CreateArg.checkName(name) == null) {
+                        String nameError = name == null ? "missing name" : CreateArg.checkName(name);
+                        if (nameError != null) {
+                            Common.sendConsoleMMMessage(
+                                    "<red>Can't load arena file " + arenaFile.getName() + ": " + nameError);
+                        } else {
                             try {
                                 ArenaType type = ArenaType.valueOf(config.getString("type"));
 

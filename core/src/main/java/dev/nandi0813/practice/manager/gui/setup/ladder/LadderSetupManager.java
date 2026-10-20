@@ -12,6 +12,7 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -71,6 +72,8 @@ public class LadderSetupManager implements Listener {
 
         if (ladder instanceof SkyWars) guis.put(GUIType.Ladder_SkyWarsLoot, new SkyWarsLootGui((SkyWars) ladder));
         if (ladder instanceof Pillars) guis.put(GUIType.Ladder_PillarsItems, new PillarsItemsGui((Pillars) ladder));
+        if (ladder instanceof Randomizer randomizer)
+            guis.put(GUIType.Ladder_RandomizerPool, new RandomizerPoolGui(randomizer));
 
         ladderSetupGUIs.put(ladder, guis);
     }

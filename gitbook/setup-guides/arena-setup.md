@@ -14,6 +14,8 @@ Set up and enable your ladders first. Arena ladder assignment only adds ENABLED 
 
 A normal (BASIC/BUILD) arena only accepts ladder types with the same build flag.
 
+XP bottles and wind charges work in non-build matches, including several matches sharing the same arena. Bottles, orbs and charges are hidden from other matches; only the throwing match can collect the XP, and a wind burst only pushes that match's fighters, never triggers arena blocks and is only shown to that match and its spectators. Leftover orbs are removed when the arena resets.
+
 Beds and portals are not arena types. They are set up by the ladder types you assign:
 
 - BEDWARS, FIREBALL_FIGHT or MLG_RUSH: both bed locations are required.
@@ -48,9 +50,11 @@ The arena must be disabled, unless `SETUP.ALLOW-ICON-EDIT-WHILE-ENABLED: true` i
 
 If `ARENA.DEFAULT-ICON.ENABLED: true`, an icon is not required.
 
-## Step 3: Build or paste the map into the `arenas` world
+## Step 3: Build or paste the map
 
-Use your build tool (FAWE recommended) to build or paste the map in the `arenas` world.
+Use your build tool (FAWE recommended) to build or paste the map in any world except the lobby world and arena copy worlds. The empty `arenas` world is made for this.
+
+Use a world dedicated to arenas. A world that holds an arena cannot hold the lobby, and it cannot be unloaded while the server runs. For a Nether or End atmosphere, create a Nether or End world with your world manager (for example `/mv create arenas_nether nether -t flat`) and build there. Vanilla rules still apply: water evaporates in the Nether.
 
 ## Step 4: Use the setup wand
 
@@ -68,16 +72,16 @@ Wand controls:
 
 Mode order for normal arenas:
 
-Spawn Points → Party FFA Spawns → Dead Zone → Gates → (build only: Build Height Limit → Bed Locations → Portal Setup) → Arena Status → Corners
+Spawn Points → Party FFA Spawns → Dead Zone → Spectator Position → Gates → (build only: Build Height Limit → Bed Locations → Portal Setup) → Arena Status → Corners
 
 Mode order for FFA arenas:
 
-FFA Spawns → Dead Zone → (build only: Build Height Limit) → Arena Status → Corners
+FFA Spawns → Dead Zone → Spectator Position → (build only: Build Height Limit) → Arena Status → Corners
 
 Mode details:
 
-- **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the `arenas` world. The whole map must be inside the two corners.
-  - Moving corners removes spawns, beds, portals, gates and the dead zone that end up outside the new region.
+- **Corners**: left-click a block = corner 1, right-click = corner 2. Both must be in the same world, and that world can't be the lobby world or an arena copy world. The whole map must be inside the two corners.
+  - Moving corners removes spawns, the spectator position, beds, portals, gates and the dead zone that end up outside the new region.
 
 <div align="left"><figure><img src="../.gitbook/assets/68747470733a2f2f776f726c64656469742e656e67696e656875622e6f72672f656e2f6c61746573742f5f696d616765732f6375626f69642e706e67.webp" alt="Cuboid corner selection"><figcaption><p>Corner selection example</p></figcaption></figure></div>
 
@@ -92,6 +96,10 @@ Mode details:
   - It must be below every spawn. Players at or below it die.
   - Without a dead zone, the region's lowest Y is used.
   - Not used in FFA arenas. FFA only kills players who leave the region.
+- **Spectator Position**: right-click a block to set it (on top of the block centre, facing snapped to 45°). Left-click removes it.
+  - Players who leave the region while dead or respawning, and spectators who leave the region or get stuck, are sent here.
+  - It must be inside the region. Arena copies get it shifted with the copy.
+  - Without it, the plugin uses the point just above the region centre, which can be inside blocks.
 - **Build Height Limit** (build arenas): right-click sets it at your current Y. You must be inside the region. Left-click removes it.
   - Without a limit, no height limit is checked.
 - **Bed Locations** (build arenas): left-click a bed block = bed 1, right-click = bed 2.
@@ -170,7 +178,7 @@ Gates are cages or walls around the spawns. They hold the players during the sta
 4. Left-click one corner block of the gate.
 5. Right-click the opposite corner block. The gate and its blocks are saved, and a `Gate #1` label appears above it.
 6. Repeat for every spawn. A duel arena usually needs 2 gates.
-7. Pick the animation with the **Gates** item in the arena main GUI (left-click = next, right-click = previous).
+7. Pick the animation with the **Gates** item in the arena settings (arena main GUI → **Settings**; left-click = next, right-click = previous).
 
 > **Build and non-build arenas work differently. The plugin handles both for you:**
 >
@@ -190,7 +198,7 @@ Gates are cages or walls around the spawns. They hold the players during the sta
 | `WAVE` | The gate disappears row by row, from the top down. |
 | `RANDOM` | A random animation from the list above, every round. |
 
-Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from config.yml. Animation length, particles and sound are also set in config.yml (see [Configuration files](../informations/configuration-files.md)).
+Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from config.yml. Animation length, particles and sound are also set in config.yml (see [Configuration files](../informations/configuration/matches-and-arenas.md#arena-gates)).
 
 **Edit or remove a gate:**
 
@@ -209,19 +217,40 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 - The ladder's **Start Move** setting still decides if players can walk inside the cage during the countdown.
 - Rounds without a start countdown open the gates right away.
 
+### Static border
+
+Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
+
+- The border is square. Its size is the longer side of the arena region, centered on the region.
+- It shows from the start of the live round and never shrinks. Players cannot walk or ride a boat, horse or minecart through it, liquids do not flow out through it, and ender pearls cannot land outside the arena.
+- It works with every ladder type, also bed ladders.
+- If the ladder also has a [shrinking border](ladder-setup.md#shrinking-border), the static border shows first, then the shrinking border takes over when it starts.
+- Arena copies use the setting of the main arena.
+
+### Time and weather
+
+Arena main GUI → **Settings** → **Time** (clock) and **Weather** (water bucket); FFA arenas have them in their **Settings** too. They can be changed while the arena is enabled. Left-click goes to the next option, right-click to the previous one.
+
+- Time: `DEFAULT`, `SUNRISE`, `DAY`, `SUNSET`, `NIGHT`. `DEFAULT` keeps each player's own world time setting.
+- Weather: `DEFAULT`, `CLEAR`, `RAIN`. `DEFAULT` keeps the world's weather.
+- Fighters and spectators see the arena's time and weather. Back in the lobby they get their own setting again.
+- Both are only visual. Riptide tridents and lightning rods need real rain or thunder: put the arena in its own world and set the weather there with `/weather`, and turn off the weather cycle with `/gamerule doWeatherCycle false`.
+- Arena copies use the setting of the main arena.
+
 ### FFA arena settings
 
 Open the arena main GUI, then **Settings**. The arena must be disabled.
 
 - Build
-- Map Blowable (TNT)
+- Map Blowable (explosions break arena blocks; TNT works whenever Build is on)
 - Re-kit After Kill
 - Lobby After Death
 - Health Below Name
 - Health Reset On Kill
 - Allow Drop Items
+- Allow Pickup Items
 
-Defaults come from `FFA.HEALTH-RESET-ON-KILL`, `FFA.HEALTH-BELOW-NAME` and `FFA.ALLOW-DROP-ITEMS`.
+Defaults come from `FFA.HEALTH-RESET-ON-KILL`, `FFA.HEALTH-BELOW-NAME`, `FFA.ALLOW-DROP-ITEMS` and `FFA.ALLOW-PICKUP-ITEMS`.
 
 Slot 31 opens or closes the FFA.
 
@@ -272,7 +301,7 @@ Then run test matches.
 
 ## Build arena copies
 
-Build arenas use async copy generation. Copies are saved in `arenas_copy`.
+Build arenas use async copy generation. Copies are saved in `<world>_copy`, a void world created next to the arena's world (copies of arenas in `arenas` go to `arenas_copy`). If a world with that name already exists and wasn't created by ZonePractice, copy generation is refused. The copy world uses the same dimension as the arena's world (Overworld, Nether or End), so the sky and fog match.
 
 Open the arena main GUI, then **Copies** (slot 14).
 
@@ -290,6 +319,7 @@ Open the arena main GUI, then **Copies** (slot 14).
 - Arena main GUI:
   - Slot 10: left-click = info, right-click = setup wand
   - Slot 11: enable/disable
+  - Slot 12: settings (static border, gates, time, weather)
   - Slot 14: copies (build arenas) or settings (FFA arenas)
   - Slot 15: ladders
   - Slot 16: location info

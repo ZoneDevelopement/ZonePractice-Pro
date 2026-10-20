@@ -39,7 +39,7 @@ public enum TeamUtil {
         return false;
     }
 
-    private static boolean isInSameTeam(Player player1, Player player2) {
+    public static boolean isInSameTeam(Player player1, Player player2) {
         Profile attackerProfile = ProfileManager.getInstance().getProfile(player1);
         if (!attackerProfile.getStatus().equals(ProfileStatus.MATCH)) {
             return false;

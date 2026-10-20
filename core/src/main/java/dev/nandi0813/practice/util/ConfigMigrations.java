@@ -22,7 +22,8 @@ public final class ConfigMigrations {
                     Set.of(
                             "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS",
                             "GUIS.COSMETICS.HUB.ADDON-SLOTS",
-                            "GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS"),
+                            "GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS",
+                            "GUIS.KIT-EDITOR.LADDER-SELECTOR.CATEGORIES"),
             "inventories.yml",
                     Set.of(
                             "LOBBY-BASIC.EXTRA",
@@ -53,6 +54,8 @@ public final class ConfigMigrations {
 
         // Register a change under the VERSION it ships in, e.g. rename(builder, 87, "OLD.KEY", "NEW.KEY").
         switch (fileName) {
+            case "language.yml" ->
+                rename(builder, 66, "EVENT.MAP-SCAN.ENDERPEARL-COOLDOWN", "EVENT.ENDERPEARL-COOLDOWN");
             default -> {}
         }
     }

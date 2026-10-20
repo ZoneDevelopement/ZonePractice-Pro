@@ -11,10 +11,12 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableL
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.type.BattleRush;
 import dev.nandi0813.practice.manager.ladder.type.Boxing;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.type.FireballFight;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
+import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.ladder.type.Spleef;
 import dev.nandi0813.practice.util.Common;
@@ -411,6 +413,11 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.SKYWARS_LOOT))
             settingItems.add(new SkywarsLootItem(this, (SkyWars) ladder));
 
+        if (settingTypes.contains(SettingType.SKYWARS_FILL_CHESTS))
+            settingItems.add(toggle(
+                    SettingType.SKYWARS_FILL_CHESTS, "SKYWARS-FILL-CHESTS", ((SkyWars) ladder)::isFillChests, ((SkyWars)
+                            ladder)::setFillChests));
+
         if (settingTypes.contains(SettingType.PILLARS_ITEM_INTERVAL))
             settingItems.add(intSetting(
                     SettingType.PILLARS_ITEM_INTERVAL,
@@ -444,6 +451,17 @@ public class SettingsGui extends GUI {
         if (settingTypes.contains(SettingType.PILLARS_ITEMS))
             settingItems.add(new PillarsItemsItem(this, (Pillars) ladder));
 
+        if (settingTypes.contains(SettingType.RANDOMIZER_SHARED_KIT))
+            settingItems.add(toggle(
+                            SettingType.RANDOMIZER_SHARED_KIT,
+                            "RANDOMIZER-SHARED-KIT",
+                            ((Randomizer) ladder)::isSharedKit,
+                            ((Randomizer) ladder)::setSharedKit)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.RANDOMIZER_POOL))
+            settingItems.add(new RandomizerPoolItem(this, (Randomizer) ladder));
+
         if (settingTypes.contains(SettingType.PILLARS_FALL_DAMAGE))
             settingItems.add(toggle(
                             SettingType.PILLARS_FALL_DAMAGE,
@@ -451,6 +469,12 @@ public class SettingsGui extends GUI {
                             ((Pillars) ladder)::isFallDamage,
                             ((Pillars) ladder)::setFallDamage)
                     .glowing());
+
+        if (settingTypes.contains(SettingType.PILLARS_CRAFTING))
+            settingItems.add(
+                    toggle(SettingType.PILLARS_CRAFTING, "PILLARS-CRAFTING", ((Pillars) ladder)::isCrafting, ((Pillars)
+                                    ladder)::setCrafting)
+                            .glowing());
 
         if (settingTypes.contains(SettingType.MAX_DURATION))
             settingItems.add(intSetting(
@@ -491,6 +515,10 @@ public class SettingsGui extends GUI {
                             "PULL-PLAYERS-WITH-ROD",
                             ladder::isPullPlayersWithRod,
                             ladder::setPullPlayersWithRod)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.ITEM_PICKUP))
+            settingItems.add(toggle(SettingType.ITEM_PICKUP, "ITEM-PICKUP", ladder::isItemPickup, ladder::setItemPickup)
                     .glowing());
 
         if (settingTypes.contains(SettingType.CREEPER_EXPLOSION_DELAY))
@@ -534,6 +562,14 @@ public class SettingsGui extends GUI {
                             "SPLEEF-SNOWBALL-MODE",
                             ((Spleef) ladder)::isSnowballMode,
                             ((Spleef) ladder)::setSnowballMode)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.BATTLE_RUSH_RESET_ON_VOID_DEATH))
+            settingItems.add(toggle(
+                            SettingType.BATTLE_RUSH_RESET_ON_VOID_DEATH,
+                            "BATTLE-RUSH-RESET-ON-VOID-DEATH",
+                            ((BattleRush) ladder)::isResetPlayersOnVoidDeath,
+                            ((BattleRush) ladder)::setResetPlayersOnVoidDeath)
                     .glowing());
 
         if (settingTypes.contains(SettingType.BLOCK_RETURN_DELAY))

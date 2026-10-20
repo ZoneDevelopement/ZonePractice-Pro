@@ -177,7 +177,7 @@ public class CopyGui extends GUI {
                 }
 
                 Location location = ZonePractice.getArenaCopyUtilListener().createCopy(profile, arena);
-                if (!ConfigManager.getBoolean("ARENA.TELEPORT-TO-COPY")) return;
+                if (location == null || !ConfigManager.getBoolean("ARENA.TELEPORT-TO-COPY")) return;
 
                 player.teleport(location);
                 player.setAllowFlight(true);

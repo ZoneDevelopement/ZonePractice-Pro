@@ -74,7 +74,9 @@ public final class BlockPosition {
      * Decodes the Y coordinate from an encoded position.
      */
     public static int getY(long encoded) {
-        return (int) ((encoded >> Y_SHIFT) & Y_MASK);
+        int value = (int) ((encoded >> Y_SHIFT) & Y_MASK);
+        // Sign extension for negative coordinates
+        return value > (Y_MASK >> 1) ? value - (int) Y_MASK - 1 : value;
     }
 
     /**

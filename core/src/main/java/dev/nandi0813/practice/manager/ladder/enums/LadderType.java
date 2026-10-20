@@ -117,6 +117,7 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.SKYWARS_LOOT)
+            .withSetting(SettingType.SKYWARS_FILL_CHESTS)
             .withSetting(SettingType.SHRINKING_BORDER)),
 
     BEDWARS(LadderTypeConfig.builder(
@@ -191,6 +192,7 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSetting(SettingType.TEMP_BUILD_RETURN_DELAY)
+            .withSetting(SettingType.BATTLE_RUSH_RESET_ON_VOID_DEATH)
             .withSetting(SettingType.SHRINKING_BORDER)),
 
     CREEPER(LadderTypeConfig.builder(
@@ -218,12 +220,42 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
+            .withMovementSettings()
             .withSettings(
                     SettingType.PILLARS_ITEM_INTERVAL,
                     SettingType.PILLARS_ITEMS_PER_DROP,
                     SettingType.PILLARS_EVERYTHING_MODE,
                     SettingType.PILLARS_ITEMS,
-                    SettingType.PILLARS_FALL_DAMAGE)
+                    SettingType.PILLARS_FALL_DAMAGE,
+                    SettingType.PILLARS_CRAFTING)
+            .withSetting(SettingType.SHRINKING_BORDER)),
+
+    RANDOMIZER(LadderTypeConfig.builder(
+                    "LADDER.LADDER-TYPES.RANDOMIZER.NAME",
+                    Material.NETHER_STAR,
+                    "LADDER.LADDER-TYPES.RANDOMIZER.DESCRIPTION",
+                    Randomizer.class)
+            .withBuild()
+            .withMovementSettings()
+            .withTeamSettings()
+            .withRegenSettings()
+            .withSettings(
+                    SettingType.HIT_DELAY,
+                    SettingType.KNOCKBACK,
+                    SettingType.WEIGHT_CLASS,
+                    SettingType.ROUNDS,
+                    SettingType.HEARTS,
+                    SettingType.MAX_DURATION,
+                    SettingType.START_COUNTDOWN,
+                    SettingType.DROP_INVENTORY,
+                    SettingType.ROUND_END_DELAY,
+                    SettingType.ROUND_STATUS_TITLES,
+                    SettingType.COUNTDOWN_TITLES,
+                    SettingType.PULL_PLAYERS_WITH_ROD,
+                    SettingType.ITEM_PICKUP)
+            .withPearlSettings()
+            .withBuildSettings()
+            .withSettings(SettingType.RANDOMIZER_SHARED_KIT, SettingType.RANDOMIZER_POOL)
             .withSetting(SettingType.SHRINKING_BORDER));
 
     private final String name;

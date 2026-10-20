@@ -76,21 +76,28 @@ public class WeightClassQueueGui extends QueueSelectorGui {
     }
 
     @Override
+    protected boolean isReservedSlot(int slot, int inventorySize) {
+        return super.isReservedSlot(slot, inventorySize)
+                || slot == inventorySize - 1
+                || (isQueueGuiSwitchEnabled() && slot == getSwitchModeSlot());
+    }
+
+    @Override
     protected void decoratePage(int pageId, Inventory inventory) {
         int slot = inventory.getSize() - 1;
         placeSwitchItem(inventory);
 
         if (!isCustomKitEntryEnabled()) {
-            ItemStack filler =
-                    GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.FILLER-ITEM").get();
+            ItemStack filler = GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.FILLER-ITEM")
+                    .get();
             if (filler != null) {
                 inventory.setItem(slot, filler);
             }
             return;
         }
 
-        ItemStack customQueueItem =
-                GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.CUSTOM-KIT-QUEUE").get();
+        ItemStack customQueueItem = GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.CUSTOM-KIT-QUEUE")
+                .get();
         if (customQueueItem == null) {
             customQueueItem = ItemCreateUtil.createItem("<gold>Custom Kit Queue", Material.BOOK);
         }

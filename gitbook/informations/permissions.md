@@ -259,3 +259,4 @@ Custom kit counts are not permissions. They come from the group in `groups.yml`:
 | `zpp.bypass.stop` | Cannot be removed from match/event by staff |
 | `zpp.bypass.nametag` | Bypass nametag changes |
 | `zpp.bypass.spectate` | Spectate even when match is not viewable |
+| `zpp.bypass.commands` | Use any command in a match, FFA or event when the command filter is on |

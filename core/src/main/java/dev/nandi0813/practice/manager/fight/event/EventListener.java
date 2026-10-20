@@ -245,6 +245,14 @@ public class EventListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
+            Event event = eventManager.getEventByPlayer(player);
+            if (event != null && event.getStatus().equals(EventStatus.COLLECTING)) {
+                event.removePlayer(player, true);
+            }
+            return;
+        }
+
         if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }

@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Destroyabl
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.InventoryGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.PillarsItemsGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.SkyWarsLootGui;
+import dev.nandi0813.practice.manager.gui.setup.server.ServerArmorLobbyGui;
 import dev.nandi0813.practice.manager.server.sound.SoundEffect;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
@@ -147,6 +148,25 @@ public class GUIManager implements Listener {
             return false;
         }
 
+        if (allowsInventoryMutation(gui)
+                && !(gui instanceof CustomLadderEditorGui)
+                && !gui.getInConfirmationGui().containsKey(e.getWhoClicked())) {
+            // Setup editors validate number-key swaps per slot in their own click handlers.
+            if (clickType == ClickType.NUMBER_KEY
+                    && action == InventoryAction.HOTBAR_SWAP
+                    && e.getHotbarButton() >= 0
+                    && e.getHotbarButton() <= 8) {
+                return false;
+            }
+
+            // The destroyable blocks list checks shift-clicked items itself.
+            if (gui instanceof DestroyableBlocksGui
+                    && action == InventoryAction.MOVE_TO_OTHER_INVENTORY
+                    && (clickType == ClickType.SHIFT_LEFT || clickType == ClickType.SHIFT_RIGHT)) {
+                return false;
+            }
+        }
+
         if (clickedBottomInventory && !allowsInventoryMutation(gui)) {
             return true;
         }
@@ -171,7 +191,8 @@ public class GUIManager implements Listener {
                 || gui instanceof InventoryGui
                 || gui instanceof CustomKitGui
                 || gui instanceof SkyWarsLootGui
-                || gui instanceof PillarsItemsGui;
+                || gui instanceof PillarsItemsGui
+                || gui instanceof ServerArmorLobbyGui;
     }
 
     private GUIClickSoundIntent resolveClickSoundIntent(InventoryClickEvent e, GUI gui, Player player) {

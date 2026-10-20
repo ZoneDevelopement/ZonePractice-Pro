@@ -58,7 +58,6 @@ public class ProfileManager {
         if (profile == null) {
             profile = loadProfileIfExists(uuid, player);
         }
-        loadProfileInfo(profile);
         return profile;
     }
 

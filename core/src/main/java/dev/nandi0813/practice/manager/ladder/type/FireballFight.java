@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.match.util.KnockbackUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.*;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig;
@@ -183,10 +184,8 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
         BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
         match.addBlockChange(new ChangedBlock(e));
 
-        Block underBlock =
-                e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
-        if (ArenaUtil.turnsToDirt(underBlock))
-            match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
+        Block underBlock = e.getBlockPlaced().getLocation().subtract(0, 1, 0).getBlock();
+        if (ArenaUtil.turnsToDirt(underBlock)) match.getFightChange().addArenaBlockChange(new ChangedBlock(underBlock));
     }
 
     private static void onEntityDamageByEntity(final @NotNull EntityDamageByEntityEvent e, final @NotNull Match match) {
@@ -228,7 +227,8 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
             }
 
             if (shooter == player || !TeamUtil.isSaveTeamMate(match, shooter, player)) {
-                applyTntKnockback(player, tnt);
+                KnockbackUtil.applyTntKnockback(
+                        player, tnt, TNT_VELOCITY_HORIZONTAL_MULTIPLICATIVE, TNT_VELOCITY_VERTICAL_MULTIPLICATIVE);
                 e.setDamage(0);
             } else if (TeamUtil.isSaveTeamMate(match, shooter, player)) {
                 e.setCancelled(true);
@@ -399,41 +399,6 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
                                     horizDirX * FB_VELOCITY_HORIZONTAL_MULTIPLICATIVE * factor * airMultiplier,
                                     FB_VELOCITY_VERTICAL_MULTIPLICATIVE * factor,
                                     horizDirZ * FB_VELOCITY_HORIZONTAL_MULTIPLICATIVE * factor * airMultiplier);
-
-                            player.setVelocity(velocity);
-                        },
-                        1L);
-    }
-
-    private static void applyTntKnockback(Player player, TNTPrimed tnt) {
-        final Location playerLoc = player.getLocation();
-        final Location tntLoc = tnt.getLocation();
-        final float yield = tnt.getYield();
-
-        Bukkit.getScheduler()
-                .runTaskLater(
-                        ZonePractice.getInstance(),
-                        () -> {
-                            double distance = playerLoc.distance(tntLoc);
-
-                            double impactRadius = (yield > 0 ? yield : 4.0) * 2.0;
-                            double factor = 1.0 - (distance / impactRadius);
-
-                            if (factor <= 0.1) return;
-                            if (factor > 1) factor = 1;
-
-                            Vector direction = playerLoc.toVector().subtract(tntLoc.toVector());
-
-                            if (direction.lengthSquared() == 0) {
-                                direction = new Vector(0, 0.1, 0);
-                            } else {
-                                direction.normalize();
-                            }
-
-                            Vector velocity = new Vector(
-                                    direction.getX() * TNT_VELOCITY_HORIZONTAL_MULTIPLICATIVE * factor,
-                                    TNT_VELOCITY_VERTICAL_MULTIPLICATIVE * factor,
-                                    direction.getZ() * TNT_VELOCITY_HORIZONTAL_MULTIPLICATIVE * factor);
 
                             player.setVelocity(velocity);
                         },

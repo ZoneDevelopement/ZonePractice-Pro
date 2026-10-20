@@ -29,6 +29,8 @@ public class ArenaMainGui extends GUI {
             GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GO-BACK").get();
     private static final ItemStack LADDER_ITEM =
             GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.LADDER").get();
+    private static final ItemStack SETTINGS_ITEM =
+            GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.SETTINGS").get();
     private static final ItemStack DELETE_ITEM =
             GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.DELETE").get();
 
@@ -53,6 +55,7 @@ public class ArenaMainGui extends GUI {
         inventory.setItem(27, BACK_TO_ITEM);
         for (int i : new int[] {28, 29, 30, 31, 32, 33}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
+        inventory.setItem(12, SETTINGS_ITEM);
         inventory.setItem(15, LADDER_ITEM);
         inventory.setItem(35, DELETE_ITEM);
 
@@ -66,7 +69,6 @@ public class ArenaMainGui extends GUI {
 
             inventory.setItem(10, ArenaSetupUtil.getNameItem(arena));
             inventory.setItem(11, ArenaSetupUtil.getStatusItem(arena));
-            inventory.setItem(13, ArenaSetupUtil.getGatesItem(arena));
             inventory.setItem(16, ArenaSetupUtil.getLocationItem(arena));
             if (arena.isBuild()) inventory.setItem(14, ArenaSetupUtil.getArenaCopiesItem(arena));
             inventory.setItem(34, ArenaSetupUtil.getFreezeItem(arena));
@@ -106,12 +108,8 @@ public class ArenaMainGui extends GUI {
             case 11:
                 ArenaUtil.changeStatus(player, arena);
                 break;
-            case 13:
-                arena.setGateAnimation(
-                        clickType.isRightClick()
-                                ? arena.getGateAnimation().previous()
-                                : arena.getGateAnimation().next());
-                update();
+            case 12:
+                ArenaGUISetupManager.getGUI(arena, GUIType.Arena_Settings).open(player);
                 break;
             case 14:
                 if (arena.isBuild())

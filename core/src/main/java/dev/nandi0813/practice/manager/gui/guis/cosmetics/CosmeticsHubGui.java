@@ -142,9 +142,20 @@ public class CosmeticsHubGui extends GUI {
         ShieldLayout active = profile.getCosmeticsData().getActiveShieldLayout();
         List<String> finalLore = new ArrayList<>(lore);
         finalLore.add("");
-        finalLore.add("<gray>Active layout: <yellow>" + (active != null ? active.getName() : "<red>None"));
-        finalLore.add("<gray>Saved layouts: <yellow>"
-                + profile.getCosmeticsData().getShieldLayouts().size());
+        String activeLayoutLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-LAYOUT");
+        if (activeLayoutLine != null && !activeLayoutLine.isEmpty()) {
+            finalLore.add(activeLayoutLine.replace(
+                    "%layout%",
+                    active != null
+                            ? active.getName()
+                            : GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-LAYOUT-NONE")));
+        }
+        String savedLayoutsLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.SAVED-LAYOUTS");
+        if (savedLayoutsLine != null && !savedLayoutsLine.isEmpty()) {
+            finalLore.add(savedLayoutsLine.replace(
+                    "%count%",
+                    String.valueOf(profile.getCosmeticsData().getShieldLayouts().size())));
+        }
 
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.SHIELD.GLOW", false));
@@ -164,7 +175,14 @@ public class CosmeticsHubGui extends GUI {
         DeathEffect active = profile.getCosmeticsData().getDeathEffect();
         List<String> finalLore = new ArrayList<>(lore);
         finalLore.add("");
-        finalLore.add("<gray>Active effect: <yellow>" + (active != null ? active.getDisplayName() : "<red>None"));
+        String activeEffectLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-EFFECT");
+        if (activeEffectLine != null && !activeEffectLine.isEmpty()) {
+            finalLore.add(activeEffectLine.replace(
+                    "%effect%",
+                    active != null
+                            ? active.getDisplayName()
+                            : GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-EFFECT-NONE")));
+        }
 
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.KILL-EFFECTS.GLOW", false));
@@ -183,7 +201,10 @@ public class CosmeticsHubGui extends GUI {
         CosmeticsData.LobbyItemType active = profile.getCosmeticsData().getLobbyItemType();
         List<String> finalLore = new ArrayList<>(lore);
         finalLore.add("");
-        finalLore.add("<gray>Active item: <yellow>" + formatName(active == null ? "NONE" : active.name()));
+        String activeItemLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-ITEM");
+        if (activeItemLine != null && !activeItemLine.isEmpty()) {
+            finalLore.add(activeItemLine.replace("%item%", formatName(active == null ? "NONE" : active.name())));
+        }
 
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.LOBBY-ITEMS.GLOW", false));
@@ -300,7 +321,7 @@ public class CosmeticsHubGui extends GUI {
     }
 
     private static String formatName(String raw) {
-        if (raw == null) return "None";
+        if (raw == null) return GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.NONE");
         String lower = raw.replace('_', ' ').toLowerCase();
         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }

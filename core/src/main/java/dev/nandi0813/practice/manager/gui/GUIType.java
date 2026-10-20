@@ -17,12 +17,14 @@ public enum GUIType {
     Ladder_MatchType,
     Ladder_SkyWarsLoot,
     Ladder_PillarsItems,
+    Ladder_RandomizerPool,
     Ladder_DestroyableBlock,
     Ladder_ShrinkingBorder,
     Ladder_Create,
 
     Arena_Summary,
     Arena_Main,
+    Arena_Settings,
     Arena_Copy,
     Arena_Ladders_Type,
     Arena_Ladders_Single,
@@ -64,6 +66,7 @@ public enum GUIType {
 
     Spectator_Menu,
     Spectator_Targets,
+    Spectator_Items,
 
     // Custom ladders
     CustomLadder_EditorMenu,

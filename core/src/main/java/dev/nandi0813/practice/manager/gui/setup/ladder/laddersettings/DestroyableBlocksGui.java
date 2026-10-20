@@ -186,8 +186,10 @@ public class DestroyableBlocksGui extends GUI {
                                             itemStack.setAmount(1);
                                             if (itemStack.hasItemMeta()) {
                                                 ItemMeta itemMeta = itemStack.getItemMeta();
-                                                itemMeta.displayName(Component.text(StringUtil.getNormalizedName(
-                                                        itemStack.getType().name())));
+                                                itemMeta.displayName(Common.noItalic(
+                                                        Component.text(StringUtil.getNormalizedName(itemStack
+                                                                .getType()
+                                                                .name()))));
                                                 itemMeta.lore(null);
                                                 itemMeta.getItemFlags().clear();
                                                 itemStack.setItemMeta(itemMeta);

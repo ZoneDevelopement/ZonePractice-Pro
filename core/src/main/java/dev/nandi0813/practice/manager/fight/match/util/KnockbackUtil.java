@@ -1,7 +1,12 @@
 package dev.nandi0813.practice.manager.fight.match.util;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TNTPrimed;
 import org.bukkit.util.Vector;
 
 public enum KnockbackUtil {
@@ -55,5 +60,40 @@ public enum KnockbackUtil {
                 awayFromAttacker.getZ() * appliedHorizontal);
 
         target.setVelocity(adjustedVelocity);
+    }
+
+    public static void applyTntKnockback(Player player, TNTPrimed tnt, double horizontal, double vertical) {
+        final Location playerLoc = player.getLocation();
+        final Location tntLoc = tnt.getLocation();
+        final float yield = tnt.getYield();
+
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            double distance = playerLoc.distance(tntLoc);
+
+                            double impactRadius = (yield > 0 ? yield : 4.0) * 2.0;
+                            double factor = 1.0 - (distance / impactRadius);
+
+                            if (factor <= 0.1) return;
+                            if (factor > 1) factor = 1;
+
+                            Vector direction = playerLoc.toVector().subtract(tntLoc.toVector());
+
+                            if (direction.lengthSquared() == 0) {
+                                direction = new Vector(0, 0.1, 0);
+                            } else {
+                                direction.normalize();
+                            }
+
+                            Vector velocity = new Vector(
+                                    direction.getX() * horizontal * factor,
+                                    vertical * factor,
+                                    direction.getZ() * horizontal * factor);
+
+                            player.setVelocity(velocity);
+                        },
+                        1L);
     }
 }
