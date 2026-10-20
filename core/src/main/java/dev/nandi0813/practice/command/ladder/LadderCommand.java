@@ -30,6 +30,9 @@ public class LadderCommand implements CommandExecutor, TabCompleter {
                 case "create":
                     CreateArg.run(player, label, args);
                     break;
+                case "clone":
+                    CloneArg.run(player, label, args);
+                    break;
                 case "delete":
                     DeleteArg.run(player, label, args);
                     break;
@@ -61,6 +64,7 @@ public class LadderCommand implements CommandExecutor, TabCompleter {
             if (player.hasPermission("zpp.setup")) {
                 arguments.add("info");
                 arguments.add("create");
+                arguments.add("clone");
                 arguments.add("delete");
                 arguments.add("set");
             }
@@ -71,6 +75,9 @@ public class LadderCommand implements CommandExecutor, TabCompleter {
             StringUtil.copyPartialMatches(args[0], arguments, completion);
         } else {
             switch (args[0]) {
+                case "clone":
+                    completion = CloneArg.tabComplete(player, args);
+                    break;
                 case "delete":
                     completion = DeleteArg.tabComplete(player, args);
                     break;

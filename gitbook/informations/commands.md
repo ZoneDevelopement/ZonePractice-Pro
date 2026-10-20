@@ -124,6 +124,7 @@ The console can run only these: `elo`, `ranked`, `unranked`, `exp`, `reset`, `na
 | Subcommand | Description |
 | --- | --- |
 | `create <name>` | Create a new ladder |
+| `clone <ladder> <name>` | Copy a ladder (settings, kit, icon) under a new name; the copy starts disabled |
 | `set icon <ladder>` | Set ladder icon from held item |
 | `set inventory <ladder>` | Record held inventory as ladder kit |
 | `set effect <ladder>` | Record held potion effects as ladder effects |

@@ -12,7 +12,7 @@ public final class CreateArg {
 
     private CreateArg() {}
 
-    private static final int MAX_LADDERS = ConfigManager.getInt("SETUP.MAX-LADDERS");
+    static final int MAX_LADDERS = ConfigManager.getInt("SETUP.MAX-LADDERS");
 
     public static void run(Player player, String label, String[] args) {
         if (!Common.checkPermission(player, "zpp.setup", "COMMAND.LADDER.NO-PERMISSION")) return;
@@ -38,7 +38,7 @@ public final class CreateArg {
         new LadderCreateGui(name).open(player);
     }
 
-    private static String checkName(String input) {
+    static String checkName(String input) {
         if (input.isEmpty()) return LanguageManager.getString("LADDER.CREATE.NO-NAME");
         else if (input.contains(" ")) return LanguageManager.getString("LADDER.CREATE.ONLY-ALPHANUMERIC");
         else if (!Normalizer.isNormalized(input, Normalizer.Form.NFD))

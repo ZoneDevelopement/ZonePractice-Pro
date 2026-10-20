@@ -1,4 +1,4 @@
-VERSION: 66
+VERSION: 67
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -352,6 +352,7 @@ COMMAND:
           - "<red><st>------------------------------------------"
           - " <red>» <click:suggest_command:'/%label% info '><hover:show_text:'<gray>Detailed information of the ladder.'>/%label% info <ladder>"
           - " <red>» <click:suggest_command:'/%label% create '><hover:show_text:'<gray>Create a new ladder.'>/%label% create <name>"
+          - " <red>» <click:suggest_command:'/%label% clone '><hover:show_text:'<gray>Clone a ladder with a new name.'>/%label% clone <ladder> <name>"
           - " <red>» <click:suggest_command:'/%label% delete '><hover:show_text:'<gray>Delete a ladder.'>/%label% delete <ladder>"
           - " <red>» <click:suggest_command:'/%label% set '><hover:show_text:'<gray>Set up various details of the ladder.'>/%label% set <sub_command>"
           - " <red>» <click:suggest_command:'/%label% freeze '><hover:show_text:'<gray>Freeze an ladder.'>/%label% freeze <ladder>"
@@ -366,6 +367,11 @@ COMMAND:
       CREATE:
         COMMAND-HELP: "<red>/%label% create <name>"
         REACHED-MAX: "<red>The server has reached the maximum number of ladders. (%max%/%max%)"
+      CLONE:
+        COMMAND-HELP: "<red>/%label% clone <ladder> <name>"
+        NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
+        FAILED: "<red>Could not clone the %ladder% ladder. Check the console for details."
+        CLONE-SUCCESS: "<green>You cloned <gold>%ladder% <green>as <gold>%clone%<green>. The new ladder is disabled until you enable it."
       DELETE:
         COMMAND-HELP: "<red>/%label% delete <ladder>"
         NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
