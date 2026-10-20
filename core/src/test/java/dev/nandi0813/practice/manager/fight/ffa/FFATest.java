@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.fight.ffa;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
@@ -12,9 +13,11 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.sidebar.adapter.AdapterUtil;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.util.Arrays;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -128,6 +131,16 @@ final class FFATest extends PluginTestBase {
         EntityPickupItemEvent event = new EntityPickupItemEvent(p, item, 0);
         server.getPluginManager().callEvent(event);
         assertTrue(event.isCancelled(), "pickup blocked by the arena setting");
+        quit(p);
+    }
+
+    @Test
+    void sidebarLinesForAPlayerWhoLeftDoNotThrow() {
+        PlayerMock p = joinFfa("FfaSb");
+        p.performCommand("ffa leave");
+        tick(2);
+        Component line = Component.text("%ladder% %kills%");
+        assertSame(line, AdapterUtil.replaceFFAPlaceholders(p, line, ffa));
         quit(p);
     }
 }
