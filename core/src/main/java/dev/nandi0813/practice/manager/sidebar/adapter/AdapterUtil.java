@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partyvsp
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -336,6 +337,9 @@ public enum AdapterUtil {
 
     public static Component replaceFFAPlaceholders(Player player, Component line, FFA ffa) {
         Statistic statistic = ffa.getStatistics().get(player);
+        NormalLadder ladder = ffa.getPlayers().get(player);
+        // The async sidebar update can run after the player left the FFA.
+        if (statistic == null || ladder == null) return line;
 
         return line.replaceText(
                         replace("%players%", String.valueOf(ffa.getPlayers().size())))
@@ -345,10 +349,7 @@ public enum AdapterUtil {
                         "%nextReset%",
                         ffa.getBuildRollback() != null ? ffa.getBuildRollback().getFormattedTime() : "N/A"))
                 .replaceText(replace("%ping%", String.valueOf(PlayerUtil.getPing(player))))
-                .replaceText(replace(
-                        "%ladder%",
-                        Common.deserializeMiniMessage(
-                                ffa.getPlayers().get(player).getDisplayName())))
+                .replaceText(replace("%ladder%", Common.deserializeMiniMessage(ladder.getDisplayName())))
                 .replaceText(replace(
                         "%arena%", Common.deserializeMiniMessage(ffa.getArena().getDisplayName())))
                 .replaceText(replace("%kills%", String.valueOf(statistic.getKills())))
