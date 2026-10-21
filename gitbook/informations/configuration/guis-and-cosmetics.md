@@ -14,6 +14,9 @@ All text in the cosmetics menus (hub, lobby items, death effects, armor trims, s
 Players pick a lobby cosmetic in `/cosmetics` → Lobby Items: None, Elytra (elytra and 64 refilling rockets, usable only while gliding with a 1-second cooldown), Wind Charge (comes with an elytra), Trident or Spear (left- or right-click lunge, once per jump; see `LEFT-CLICK-TRIGGER`). `PLAYER.LOBBY-COSMETICS.DEFAULT-LOBBY-COSMETIC` (default `NONE`) sets the cosmetic for players who never picked one. The default cosmetic needs no permission; every other option needs `zpp.cosmetics.lobby.<type>` (default: op).
 
 `PLAYER.LOBBY-COSMETICS.SLOTS` sets where `ROCKETS`, `WIND_CHARGE`, `TRIDENT` and `SPEAR` go: `OFF_HAND` or a hotbar slot `0`-`8`. With `PLAYER.LOBBY-COSMETICS.PLAYER-SWAP: true`, players can press F to move their cosmetic item between the off hand and the hotbar; the choice is saved. With `PLAYER.LOBBY-COSMETICS.LEFT-CLICK-TRIGGER: false` (default `true`), Trident and Spear lunge on right-click only, so players who left-click an NPC are not launched.
+## Public party lobby item
+
+The Join Public Party item is hidden by default. In `inventories.yml`, `LOBBY-BASIC.NORMAL.PARTY-JOIN.SLOT` defaults to `-1`; set it to a free hotbar slot from `0` to `8` to show it. Players still need `zpp.party.joinpublic` to join a public party. Existing slot choices are preserved when `inventories.yml` updates; set the slot to `-1` manually to hide the item on an existing server.
 ## Rematch item
 
 After a duel, both players get a rematch item in their lobby inventory (`LOBBY-BASIC.NORMAL.REMATCH` in `inventories.yml`). Set `OPPONENT-HEAD: true` to show it as the opponent's player head instead of `MATERIAL`. Its `NAME` and `LORE` support `%opponent%` (the opponent's name) and `%opponent_head%` (the opponent's head shown inside the text).
