@@ -116,6 +116,8 @@ These placeholders are available in `sidebar.yml`:
 ## Pillars of Fortune
 
 `PILLARS.EVERYTHING` in config.yml sets the item pool of Pillars ladders with Everything Mode on. `BLOCK-AMOUNT` (default `1`) is the stack size for blocks. `BLACKLIST` lists items that are never given: material names, with `*` as a wildcard (for example `*_SPAWN_EGG`). Item interval and items per drop are set per ladder in the ladder Settings GUI.
+
+Start Moving is always enabled for Pillars of Fortune: players can move during the start countdown. The toggle is not shown in the ladder Settings GUI, and older `settings.startmove: false` values are ignored.
 ## Randomizer
 
 Randomizer ladders have no config.yml keys. Their pool is stored in the ladder file as `randomizer-pool` (ladder name → weight, edited in the Randomizer Kit Pool GUI). `settings.randomizer.shared-kit` holds the Same Kit For Everyone toggle.
