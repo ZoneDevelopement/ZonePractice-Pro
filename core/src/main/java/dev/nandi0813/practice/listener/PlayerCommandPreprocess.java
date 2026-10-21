@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.listener;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.command.privatemessage.PrivateMessageCommand;
+import dev.nandi0813.practice.command.singlecommands.LeaveCommand;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -73,7 +75,9 @@ public class PlayerCommandPreprocess implements Listener {
 
     private static boolean isZonePracticeCommand(String label) {
         Command command = Bukkit.getCommandMap().getCommand(label);
-        return command instanceof PluginCommand pluginCommand
-                && pluginCommand.getPlugin() == ZonePractice.getInstance();
+        return command instanceof LeaveCommand
+                || command instanceof PrivateMessageCommand
+                || (command instanceof PluginCommand pluginCommand
+                        && pluginCommand.getPlugin() == ZonePractice.getInstance());
     }
 }

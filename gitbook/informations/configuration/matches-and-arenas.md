@@ -18,6 +18,8 @@ Use this page for match behavior, event defaults, spectator options, arena featu
 - `MODE: BLACKLIST` blocks only the commands in `COMMANDS`.
 - List command names without `/`. Aliases must be listed separately. Namespaced commands (`plugin:command`) are matched by the part after the colon.
 - Players with `zpp.bypass.commands` are not filtered. Spectators are not filtered.
+
+The whitelist also includes ZonePractice's dynamically registered `/leave` and private-message commands. `/leave` needs no permission, but requires `MATCH-SETTINGS.LEAVE-COMMAND.ENABLED: true`; duel leave behavior still follows `MATCH-SETTINGS.LEAVE-COMMAND.WEIGHT-CLASS` (`UNRANKED: true` and `RANKED: false` by default). An explicit `BLACKLIST` entry for `leave` can still block it.
 ## Event defaults
 
 `EVENT.AUTO-EVENTS` (default `true`) turns scheduled events on or off. Each event type has an `AUTO-EVENTS` list of start times in 24-hour `HH:mm` format. By default an LMS event starts at `18:30` every day (`EVENT.LMS.AUTO-EVENTS`).
