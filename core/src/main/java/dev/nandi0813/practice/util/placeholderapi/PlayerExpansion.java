@@ -72,6 +72,14 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
         final Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return null;
 
+        if (params.startsWith("match_ladder_")) {
+            return resolveLadderPlaceholder(
+                    profile, getMatchLadder(player), params.substring("match_ladder_".length()));
+        }
+        if (params.startsWith("best_ladder_")) {
+            return resolveLadderPlaceholder(profile, getBestLadder(profile), params.substring("best_ladder_".length()));
+        }
+
         String[] input = params.split("_");
         if (input.length == 0) return null;
 
@@ -439,6 +447,51 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
         }
 
         return null;
+    }
+
+    private String resolveLadderPlaceholder(Profile profile, NormalLadder ladder, String suffix) {
+        if (!suffix.equals("name")
+                && !suffix.equals("elo")
+                && !suffix.equals("division_full")
+                && !suffix.equals("division_short")) return null;
+        if (ladder == null) return "";
+        if (suffix.equals("name")) return ladder.getDisplayName();
+        if (!ladder.isRanked()) return "";
+
+        int elo = profile.getStats().getLadderStat(ladder).getElo();
+        if (suffix.equals("elo")) return String.valueOf(elo);
+
+        var division = DivisionManager.getInstance().getDivisionByElo(elo);
+        if (division == null) return "";
+        return suffix.equals("division_full") ? division.getFullName() : division.getShortName();
+    }
+
+    private NormalLadder getMatchLadder(OfflinePlayer player) {
+        Player onlinePlayer = player.getPlayer();
+        if (onlinePlayer == null || !onlinePlayer.isOnline()) return null;
+
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(onlinePlayer);
+        return match != null && match.getLadder() instanceof NormalLadder normalLadder ? normalLadder : null;
+    }
+
+    private NormalLadder getBestLadder(Profile profile) {
+        NormalLadder bestLadder = null;
+        int bestElo = Integer.MIN_VALUE;
+        for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
+            if (!ladder.isEnabled() || !ladder.isRanked()) continue;
+
+            var stats = profile.getStats().getLadderStat(ladder);
+            if (stats.getRankedWins() <= 0 && stats.getRankedLosses() <= 0) continue;
+
+            int elo = stats.getElo();
+            if (bestLadder == null
+                    || elo > bestElo
+                    || (elo == bestElo && ladder.getName().compareToIgnoreCase(bestLadder.getName()) < 0)) {
+                bestLadder = ladder;
+                bestElo = elo;
+            }
+        }
+        return bestLadder;
     }
 
     @Override

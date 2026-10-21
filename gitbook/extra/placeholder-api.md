@@ -60,13 +60,34 @@ These values come from the requesting player's current profile and group. The na
 
 ## Division
 
-Division placeholders use the division stored in the requesting player's stats. All three are unresolved when the profile or division is missing.
+Division placeholders use the division stored in the requesting player's stats. That global division is calculated from global XP, wins, and Elo according to the division settings. All three are unresolved when the profile or division is missing.
 
 | Placeholder | What it returns |
 | --- | --- |
 | `%zpp_division_short%` | Short division name, for example `B1` or `S2`. |
 | `%zpp_division_full%` | Full division name, for example `Bronze I` or `Silver II`. |
 | `%zpp_division_weight%` | Numeric division weight used for sorting, as configured by the division system. |
+
+## Match and best ladder
+
+These placeholders use the requesting target player's own ladder stats, so they can be used in nametags to show each player's own values. Ladder display names and division names are returned as configured and may contain MiniMessage markup.
+
+| Placeholder | What it returns |
+| --- | --- |
+| `%zpp_match_ladder_name%` | Display name of the target player's current match ladder. |
+| `%zpp_match_ladder_elo%` | Elo for that ladder. |
+| `%zpp_match_ladder_division_full%` | Full division name selected from that ladder's Elo. |
+| `%zpp_match_ladder_division_short%` | Short division name selected from that ladder's Elo. |
+| `%zpp_best_ladder_name%` | Display name of the target player's highest-Elo eligible ladder. |
+| `%zpp_best_ladder_elo%` | Current Elo on that ladder. |
+| `%zpp_best_ladder_division_full%` | Full division name selected from that ladder's Elo. |
+| `%zpp_best_ladder_division_short%` | Short division name selected from that ladder's Elo. |
+
+The match group is available while the target is assigned to a live match, including its countdown and end phase until removed. It works for any match using a normal ladder, including an unranked match on a ladder that supports ranked play. It has no match values in the lobby, when offline or spectating, or in FFA/custom matches. On an unranked-only ladder, only the name is available.
+
+The best ladder is selected from enabled ranked ladders where the target has at least one ranked win or loss. The highest current Elo wins; equal Elo uses the ladder name in case-insensitive alphabetical order. If no ladder qualifies, recognized values are empty. Division values use only the selected ladder's Elo and `divisions.yml` `REQUIREMENTS.ELO`, regardless of the global `REQUIRE.WINS` or `REQUIRE.ELO` settings. This is a derived ladder division, not the stored global division; duplicate Elo thresholds use the later entry in the division system's sorted order, and a missing tier returns an empty value.
+
+Recognized values that are unavailable return an empty string. A missing profile or an unknown/malformed suffix remains unresolved. Both `zpp` and `zppro` identifiers support these placeholders. For example, `%zpp_match_ladder_division_short%` can show each nametag's division in its current match, while `%zpp_best_ladder_name% (%zpp_best_ladder_elo%)` can display the player's best ladder and Elo.
 
 ## Statistics
 

@@ -101,6 +101,16 @@ public class DivisionManager extends ConfigFile implements Listener {
         return null;
     }
 
+    public Division getDivisionByElo(int elo) {
+        Division bestMatch = null;
+        for (Division division : this.divisions) {
+            if (division.getElo() <= elo && (bestMatch == null || division.getElo() >= bestMatch.getElo())) {
+                bestMatch = division;
+            }
+        }
+        return bestMatch;
+    }
+
     public Division getNextDivision(final Profile profile) {
         return getDivision(profile.getStats().getDivision());
     }
