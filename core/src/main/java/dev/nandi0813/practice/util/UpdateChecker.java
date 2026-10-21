@@ -18,7 +18,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Checks for new plugin releases via the GitHub REST API and notifies
+ * Checks for new plugin releases via the Modrinth API and notifies
  * operators / players who hold the {@code zpp.update.notify} permission.
  *
  * <p>The check runs asynchronously so it never blocks the main thread.
@@ -31,15 +31,7 @@ public final class UpdateChecker {
     /** Permission required to receive the update notification on join. */
     public static final String NOTIFY_PERMISSION = "zpp.update.notify";
 
-    /**
-     * GitHub repository in "owner/repo" format.
-     * Change this to the actual repository if it differs.
-     */
-    private static final String GITHUB_REPO = "ZoneDevelopement/ZonePractice-Pro";
-
-    private static final String API_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/releases";
-
-    private static final String TAGS_API_URL = "https://api.github.com/repos/" + GITHUB_REPO + "/tags";
+    private static final String API_URL = "https://api.modrinth.com/v2/project/WzNxcZw4/version";
 
     // ------------------------------------------------------------------ state
 
@@ -64,7 +56,7 @@ public final class UpdateChecker {
     // ------------------------------------------------------------------ API
 
     /**
-     * Runs the GitHub API check on a new async thread. When the check is
+     * Runs the Modrinth API check on a new async thread. When the check is
      * complete, results are stored in the static fields above and the console
      * is notified automatically.
      *
@@ -72,6 +64,7 @@ public final class UpdateChecker {
      */
     public static void checkAsync(ZonePractice plugin) {
         if (!ConfigManager.getBoolean("UPDATE-CHECKER.ENABLED", true)) return;
+        boolean includeDevBuilds = ConfigManager.getBoolean("UPDATE-CHECKER.INCLUDE-DEV-BUILDS", true);
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 currentVersion = plugin.getDescription()
@@ -80,17 +73,17 @@ public final class UpdateChecker {
                         .replace("-snapshot", "")
                         .trim();
 
-                List<String> releaseVersions = fetchReleaseVersions();
+                List<String> releaseVersions = fetchReleaseVersions(includeDevBuilds);
 
                 if (releaseVersions.isEmpty()) {
                     checked = true;
                     Common.sendConsoleMMMessage(
-                            "<gray>[ZonePractice] <yellow>Could not retrieve any releases from GitHub.");
+                            "<gray>[ZonePractice] <yellow>Could not retrieve any releases from Modrinth.");
                     return;
                 }
 
                 latestVersion = releaseVersions.get(0);
-                releaseUrl = "https://github.com/" + GITHUB_REPO + "/releases/latest";
+                releaseUrl = "https://modrinth.com/plugin/zonepractice-pro/versions";
 
                 // Count how many published releases are "newer" than the running version.
                 int behind = 0;
@@ -169,42 +162,27 @@ public final class UpdateChecker {
     }
 
     /**
-     * Fetches the list of release tag names from GitHub, newest-first.
+     * Fetches stable release versions and, optionally, dev builds from Modrinth, newest-first.
      */
-    private static List<String> fetchReleaseVersions() throws Exception {
-        JSONArray releases = fetchJsonArray(API_URL + "?per_page=20&page=1");
+    private static List<String> fetchReleaseVersions(boolean includeDevBuilds) throws Exception {
+        return parseReleaseVersions(fetchJsonArray(API_URL), includeDevBuilds);
+    }
+
+    static List<String> parseReleaseVersions(JSONArray releases, boolean includeDevBuilds) {
         List<String> versions = new ArrayList<>();
         for (int i = 0; i < releases.length(); i++) {
             JSONObject release = releases.getJSONObject(i);
+            String versionType = release.optString("version_type", "");
 
-            // Skip drafts and pre-releases
-            if (release.optBoolean("draft", false)) continue;
-            if (release.optBoolean("prerelease", false)) continue;
-
-            String tag = release.optString("tag_name", "");
-            if (tag.startsWith("v") || tag.startsWith("V")) {
-                tag = tag.substring(1);
+            String version = release.optString("version_number", "").trim();
+            if (version.startsWith("v") || version.startsWith("V")) {
+                version = version.substring(1);
             }
-            if (!tag.isEmpty()) {
-                versions.add(tag);
-            }
+            if (!"release".equals(versionType)
+                    && !(includeDevBuilds && "beta".equals(versionType) && version.contains("-dev-"))) continue;
+            if (!version.isBlank()) versions.add(version);
         }
-
-        // This repository may only publish pre-releases. Fall back to tags in that case.
-        if (versions.isEmpty()) {
-            JSONArray tags = fetchJsonArray(TAGS_API_URL + "?per_page=20&page=1");
-            for (int i = 0; i < tags.length(); i++) {
-                JSONObject tagObj = tags.getJSONObject(i);
-                String tag = tagObj.optString("name", "");
-                if (tag.startsWith("v") || tag.startsWith("V")) {
-                    tag = tag.substring(1);
-                }
-                if (!tag.isEmpty()) {
-                    versions.add(tag);
-                }
-            }
-        }
-
+        versions.sort((a, b) -> isNewerThan(a, b) ? -1 : isNewerThan(b, a) ? 1 : 0);
         return versions;
     }
 
@@ -214,9 +192,10 @@ public final class UpdateChecker {
         conn.setRequestMethod("GET");
         conn.setConnectTimeout(5_000);
         conn.setReadTimeout(5_000);
-        conn.setRequestProperty("Accept", "application/vnd.github+json");
-        conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "ZonePractice-UpdateChecker");
+        conn.setRequestProperty("Accept", "application/json");
+        conn.setRequestProperty(
+                "User-Agent",
+                "ZoneDevelopement/ZonePracticePro-UpdateChecker (https://modrinth.com/plugin/zonepractice-pro)");
 
         if (conn.getResponseCode() != 200) {
             conn.disconnect();
@@ -237,10 +216,9 @@ public final class UpdateChecker {
     }
 
     /**
-     * Returns {@code true} when {@code candidate} is strictly newer than
-     * {@code base}, using semantic versioning (MAJOR.MINOR.PATCH).
+     * Returns {@code true} when {@code candidate} is numerically newer than {@code base}, including dev build counters.
      */
-    private static boolean isNewerThan(String candidate, String base) {
+    static boolean isNewerThan(String candidate, String base) {
         int[] c = parseVersion(candidate);
         int[] b = parseVersion(base);
 
@@ -254,13 +232,21 @@ public final class UpdateChecker {
     }
 
     private static int[] parseVersion(String version) {
-        String[] parts = version.split("[.\\-]");
-        int[] nums = new int[parts.length];
+        String[] devParts = version.split("-dev-", 2);
+        String[] parts = devParts[0].split("[.\\-]");
+        int[] nums = new int[parts.length + 1];
         for (int i = 0; i < parts.length; i++) {
             try {
                 nums[i] = Integer.parseInt(parts[i]);
             } catch (NumberFormatException e) {
                 nums[i] = 0;
+            }
+        }
+        if (devParts.length == 2) {
+            try {
+                nums[nums.length - 1] = Integer.parseInt(devParts[1].split("-", 2)[0]);
+            } catch (NumberFormatException e) {
+                nums[nums.length - 1] = 0;
             }
         }
         return nums;

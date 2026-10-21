@@ -66,6 +66,8 @@ Most configurable GUI/inventory items follow sections like:
 If you want an item hidden from a GUI, keep it in the file and disable/move it using its slot logic instead of deleting unknown keys.
 ## Update behavior
 
+`UPDATE-CHECKER.ENABLED` in `config.yml` defaults to `true` and is the master switch. At startup, the plugin asynchronously checks Modrinth for stable releases, excluding beta and alpha builds. `UPDATE-CHECKER.INCLUDE-DEV-BUILDS` also defaults to `true`; set it to `false` to disable beta dev build checks while keeping stable release checks enabled. Alpha and other beta builds remain excluded. Dev builds from the same base release count as newer according to their build number. Restart the server after changing either setting. The checker notifies the console and joining players with `zpp.update.notify` permission and links to the Modrinth versions page.
+
 When a new plugin version changes a bundled file, the file updates itself on the next start (each file has a `VERSION` key; do not edit it):
 
 - Your edited values are kept. New options are added with their defaults.

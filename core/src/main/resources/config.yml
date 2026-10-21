@@ -1,4 +1,4 @@
-VERSION: 97
+VERSION: 98
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -908,6 +908,7 @@ CHAT:
 
 UPDATE-CHECKER:
   ENABLED: true # Checks for a newer plugin release on startup.
+  INCLUDE-DEV-BUILDS: true # Also checks for newer dev builds on Modrinth when the update checker is enabled.
 
 DEBUG:
   ACTIONBAR:
