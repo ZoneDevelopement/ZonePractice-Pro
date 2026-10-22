@@ -46,7 +46,7 @@ public class MatchTypeGui extends GUI {
         Inventory inventory = gui.get(1);
         inventory.clear();
         matchTypeSlots.clear();
-        boolean showBot = ladderType == LadderType.BASIC && botAvailable();
+        boolean showBot = (ladderType == LadderType.BASIC || ladderType == LadderType.BUILD) && botAvailable();
 
         inventory.setItem(
                 0,

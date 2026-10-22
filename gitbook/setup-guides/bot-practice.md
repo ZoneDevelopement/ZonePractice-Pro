@@ -7,13 +7,13 @@ Bot matches are training only. They never change Elo, ranked or unranked limits,
 ## Requirements
 
 - A bot addon installed next to ZonePractice Pro. ZPP-Bots needs Java 25 and Paper 1.21.11 or 26.x; see its README.
-- A **BASIC** ladder that is enabled, not frozen and not a build ladder, with a saved kit.
-- At least one enabled, non-build arena assigned to that ladder.
+- A **BASIC** or **BUILD** ladder that is enabled and not frozen, with a saved kit.
+- At least one enabled arena assigned to that ladder. Build arenas are supported and use free arena copies.
 
 ## Step 1: Prepare the ladder
 
 1. Disable the ladder (match types can only be changed while it is disabled).
-2. Open the ladder main GUI, click **Match Types** and turn on **Bot Practice**. The button only shows on BASIC ladders while a bot addon is loaded.
+2. Open the ladder main GUI, click **Match Types** and turn on **Bot Practice**. The button only shows on BASIC and BUILD ladders while a bot addon is loaded.
 3. Check the settings bots support:
    - Hit delay (attack cooldown modifier) must be the default `1x`.
    - Start countdown and round end delay must be 0 to 30 seconds.
@@ -27,7 +27,7 @@ These ladder features are not used in bot matches: the shrinking border, start-m
 
 ## Step 2: Arenas
 
-Bot matches use the ladder's normal arenas, one bot match per arena. They need a non-build arena whose spawns are safe: inside the arena region, above the dead zone, with solid ground and room to stand. Arena and ladder selectors show eligible entries with the reason each rejected entry cannot be used. When no safe arena is free, the player sees the available arena denial reasons.
+Bot matches use the ladder's normal arenas, one bot match per arena. They need an arena whose spawns are safe: inside the arena region, above the dead zone, with solid ground and room to stand. Arena and ladder selectors show eligible entries with the reason each rejected entry cannot be used. When no safe arena is free, the player sees the available arena denial reasons.
 
 Bot rounds wait for the configured gate opening animation to finish before either fighter can move. The countdown still allows buff preparation.
 
@@ -97,6 +97,7 @@ Related messages in `language.yml` under `BOT-PRACTICE`: `TEAM-TOO-SMALL`, `PART
 
 ## Limits
 
-- Bots fight with swords, bows, armor, shields, food, ender pearls and the potions above. Build, rod, debuff-potion and minigame ladders are not supported.
+- Bots fight with swords, bows, armor, shields, food, ender pearls and the potions above. Rod, debuff-potion and minigame ladders are not supported.
+- On Build ladders every block placed or broken in the arena, by players or bots, is reset between rounds. Whether bots themselves build depends on the bot addon.
 - A match has at most 4 fighters per team (see Teams).
 - Bots are server-side players. Packet-level anticheats do not see their inputs, so they cannot check them.

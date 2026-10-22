@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -29,7 +30,8 @@ public final class ListenerUtil {
     }
 
     public static boolean cancelEvent(Match match, Player player) {
-        if (match.getCurrentStat(player).isSet()) return true;
+        Statistic statistic = match.getCurrentStat(player);
+        if (statistic != null && statistic.isSet()) return true;
 
         return !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE);
     }

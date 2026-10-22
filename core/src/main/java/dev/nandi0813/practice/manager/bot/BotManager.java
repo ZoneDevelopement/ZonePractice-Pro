@@ -608,7 +608,6 @@ public final class BotManager implements Listener, AutoCloseable {
         for (Arena arena : ladder.getArenas()) {
             if (arena.isEnabled()
                     && !arena.isFrozen()
-                    && !arena.isBuild()
                     && arena.getAssignedLadders().contains(ladder)
                     && legalPair(arena.getAvailableArena())) return arena;
         }
@@ -650,10 +649,10 @@ public final class BotManager implements Listener, AutoCloseable {
 
     public Denial ladderDenial(NormalLadder ladder) {
         if (ladder == null) return new Denial("INVALID-LADDER", "LADDER-MISSING", "");
-        if (ladder.getType() != LadderType.BASIC) return new Denial("INVALID-LADDER", "LADDER-TYPE", "");
+        if (ladder.getType() != LadderType.BASIC && ladder.getType() != LadderType.BUILD)
+            return new Denial("INVALID-LADDER", "LADDER-TYPE", "");
         if (!ladder.isEnabled()) return new Denial("INVALID-LADDER", "LADDER-DISABLED", "");
         if (ladder.isFrozen()) return new Denial("INVALID-LADDER", "LADDER-FROZEN", "");
-        if (ladder.isBuild()) return new Denial("INVALID-LADDER", "LADDER-BUILD", "");
         if (ladder.getKitData() == null || !ladder.getKitData().isSet())
             return new Denial("INVALID-LADDER", "LADDER-NO-KIT", "");
         if (!ladder.getMatchTypes().contains(MatchType.BOT))
@@ -673,7 +672,6 @@ public final class BotManager implements Listener, AutoCloseable {
         if (arena == null) return new Denial("INVALID-ARENA", "ARENA-MISSING", "");
         if (!arena.isEnabled()) return new Denial("INVALID-ARENA", "ARENA-DISABLED", "");
         if (arena.isFrozen()) return new Denial("INVALID-ARENA", "ARENA-FROZEN", "");
-        if (arena.isBuild()) return new Denial("INVALID-ARENA", "ARENA-BUILD", "");
         if (ladder == null || !arena.getAssignedLadders().contains(ladder))
             return new Denial("INVALID-ARENA", "ARENA-UNASSIGNED", "");
         NormalArena available = arena.getAvailableArena();

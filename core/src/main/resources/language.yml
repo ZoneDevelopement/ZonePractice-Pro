@@ -1,4 +1,4 @@
-VERSION: 78
+VERSION: 79
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1898,19 +1898,18 @@ BOT-PRACTICE:
   CAPACITY: "<red>All bot practice slots are in use. Try again shortly."
   INVALID-SETUP: "<red>Check the ladder, arena and number of wins, then try again."
   INVALID-WINS: "<red>Choose 1 to 10 wins."
-  INVALID-LADDER: "<red>Use an enabled, unfrozen basic ladder with a saved kit and no building."
+  INVALID-LADDER: "<red>Use an enabled, unfrozen Basic or Build ladder with a saved kit."
   LADDER-DISABLED-FOR-BOTS: "<red>This ladder does not allow bot matches. Turn on the Bot Practice match type in its ladder settings."
   UNSUPPORTED-LADDER-SETTINGS: "<red>Bot matches need the default hit delay (1x) and a start countdown and round end delay of 0 to 30 seconds."
   BORDER-UNSUPPORTED: "<red>Bot matches do not support ladders with a shrinking border."
   UNSUPPORTED-KIT: "<red>This ladder's kit contains items the bot addon does not support."
-  INVALID-ARENA: "<red>Use an enabled, unfrozen, non-build arena that is assigned to this ladder."
+  INVALID-ARENA: "<red>Use an enabled, unfrozen arena that is assigned to this ladder."
   NO-ARENA: "<red>No safe, loaded arena is available for this bot match."
   REASONS:
     LADDER-MISSING: "<red>The selected ladder could not be found."
-    LADDER-TYPE: "<red>Bot practice only supports Basic ladders."
+    LADDER-TYPE: "<red>Bot practice only supports Basic and Build ladders."
     LADDER-DISABLED: "<red>This ladder is disabled."
     LADDER-FROZEN: "<red>This ladder is frozen."
-    LADDER-BUILD: "<red>Bot practice does not support build ladders."
     LADDER-NO-KIT: "<red>This ladder has no saved kit."
     BOTS-DISABLED: "<red>Bot Practice is disabled in this ladder's match types."
     HIT-DELAY: "<red>Bot practice requires the default 1x hit delay."
@@ -1921,7 +1920,6 @@ BOT-PRACTICE:
     ARENA-MISSING: "<red>The selected arena could not be found."
     ARENA-DISABLED: "<red>Arena <white>%arena%<red> is disabled."
     ARENA-FROZEN: "<red>Arena <white>%arena%<red> is frozen."
-    ARENA-BUILD: "<red>Bot practice does not support build arena <white>%arena%<red>."
     ARENA-UNASSIGNED: "<red>Arena <white>%arena%<red> is not assigned to ladder <white>%ladder%<red>."
     ARENA-BUSY: "<red>Arena <white>%arena%<red> is busy."
     ARENA-REGION: "<red>Arena <white>%arena%<red> has no valid region."

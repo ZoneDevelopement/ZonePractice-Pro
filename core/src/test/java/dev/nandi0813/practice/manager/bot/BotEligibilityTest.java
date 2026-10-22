@@ -124,8 +124,8 @@ class BotEligibilityTest extends PluginTestBase {
                 plugin.getBotManager().arenaDenial(ladder, arena).messageKey());
         arena.setFrozen(false);
         Arena build = Fixtures.buildArena("bot-arena-build", ladder);
-        assertEquals(
-                "ARENA-BUILD", plugin.getBotManager().arenaDenial(ladder, build).messageKey());
+        var buildDenial = plugin.getBotManager().arenaDenial(ladder, build);
+        assertTrue(buildDenial == null || !"ARENA-BUILD".equals(buildDenial.messageKey()));
         arena.setAvailable(false);
         assertEquals(
                 "ARENA-BUSY", plugin.getBotManager().arenaDenial(ladder, arena).messageKey());
@@ -168,6 +168,13 @@ class BotEligibilityTest extends PluginTestBase {
         assertFalse(plugin.getBotManager()
                 .failureMessage("INVALID-ARENA", ladder, arena)
                 .contains("%arena%"));
+    }
+
+    @Test
+    void buildLadderIsEligible() {
+        NormalLadder ladder = Fixtures.ladder("bot-build-ladder", LadderType.BUILD, WeightClassType.UNRANKED);
+        ladder.getMatchTypes().add(MatchType.BOT);
+        assertNull(plugin.getBotManager().validateLadder(ladder));
     }
 
     private static NormalLadder eligibleLadder(String name) {

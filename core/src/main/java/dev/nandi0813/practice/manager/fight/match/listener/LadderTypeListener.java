@@ -66,6 +66,12 @@ public class LadderTypeListener implements Listener {
         return manager != null && manager.getCombatMatch(entity) != null;
     }
 
+    private static Match botCombatMatch(Entity entity) {
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager manager = plugin == null ? null : plugin.getBotManager();
+        return manager == null ? null : manager.getCombatMatch(entity);
+    }
+
     @EventHandler
     public void onPlayerFish(PlayerFishEvent event) {
         if (!(event.getCaught() instanceof Player)) return;
@@ -86,7 +92,7 @@ public class LadderTypeListener implements Listener {
      */
     protected Match getPlayerMatch(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return null;
+        if (profile == null) return botCombatMatch(player);
         if (!profile.getStatus().equals(ProfileStatus.MATCH)) return null;
         return MatchManager.getInstance().getLiveMatchByPlayer(player);
     }
@@ -514,6 +520,7 @@ public class LadderTypeListener implements Listener {
         Player player = e.getPlayer();
 
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+        if (match == null) match = botCombatMatch(player);
         if (match == null) return;
 
         if (ListenerUtil.cancelEvent(match, player)) {
@@ -573,6 +580,7 @@ public class LadderTypeListener implements Listener {
         if (!(e.getEntity() instanceof Player player)) return;
 
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+        if (match == null) match = botCombatMatch(player);
         if (match == null) return;
 
         if (ListenerUtil.cancelEvent(match, player)) {

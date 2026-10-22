@@ -485,12 +485,13 @@ public final class BotMatch extends Match {
         }
         if (Bukkit.getWorld(arena.getCuboid().getWorld().getUID()) == null
                 || normalLadder.isFrozen()
-                || !normalLadder.isEnabled()
-                || normalLadder.isBuild()) return false;
+                || !normalLadder.isEnabled()) return false;
         Arena main = mainArena();
-        if (main == null || !main.isEnabled() || main.isFrozen() || main.isBuild()) return false;
-        if (!BotManager.isLegalSpawn(arena, arena.getPosition1())
-                || !BotManager.isLegalSpawn(arena, arena.getPosition2())) return false;
+        if (main == null || !main.isEnabled() || main.isFrozen()) return false;
+        if (state != State.LIVE
+                && state != State.ROUND_END
+                && (!BotManager.isLegalSpawn(arena, arena.getPosition1())
+                        || !BotManager.isLegalSpawn(arena, arena.getPosition2()))) return false;
         for (BotSlot slot : slots) {
             if (slot.actor != null
                     && (slot.token == null
@@ -1330,17 +1331,25 @@ public final class BotMatch extends Match {
 
     @Override
     public java.util.List<Player> getActivePlayerList() {
-        return players;
+        java.util.List<Player> active = new java.util.ArrayList<>(players);
+        for (BotSlot slot : slots) {
+            if (slot.actor != null && ownsLiveBody(slot.actor.getPlayer().getUniqueId()))
+                active.add(slot.actor.getPlayer());
+        }
+        return active;
+    }
+
+    @Override
+    public Statistic getCurrentStat(Player player) {
+        if (player == null || currentRound == null) return null;
+        BotSlot slot = slotOfBody(player.getUniqueId());
+        if (slot != null) return currentRound.getStatistics().get(slot.statsId);
+        return super.getCurrentStat(player);
     }
 
     @Override
     public dev.nandi0813.practice.util.Cuboid getCuboid() {
         return arena.getCuboid();
-    }
-
-    @Override
-    public boolean isBuild() {
-        return false;
     }
 
     @Override
