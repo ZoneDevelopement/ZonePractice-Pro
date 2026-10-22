@@ -8,6 +8,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate;
 import dev.nandi0813.api.Event.Spectate.End.MatchSpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
+import dev.nandi0813.api.Interface.BotOpponent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -353,7 +354,8 @@ public class PlayerHider implements Listener {
         if (BotIdentity.isManaged(observer.getUniqueId())) return;
         if (BotIdentity.isManaged(target.getUniqueId())) {
             BotMatch match = getOwnedBotMatch(target);
-            if (match != null && match.getActor() != null) match.getActor().hide(observer);
+            BotOpponent actor = match == null ? null : match.getActor(target.getUniqueId());
+            if (actor != null) actor.hide(observer);
             else observer.hideEntity(ZonePractice.getInstance(), target);
             return;
         }
@@ -404,11 +406,9 @@ public class PlayerHider implements Listener {
         if (BotIdentity.isManaged(observer.getUniqueId())) return;
         if (BotIdentity.isManaged(target.getUniqueId())) {
             BotMatch match = getOwnedBotMatch(target);
-            if (match != null
-                    && match.getActor() != null
-                    && match.ownsBody(target.getUniqueId())
-                    && (observer == match.getHuman() || match.getSpectators().contains(observer)))
-                match.getActor().show(observer);
+            BotOpponent actor = match == null ? null : match.getActor(target.getUniqueId());
+            if (actor != null
+                    && (match.isHuman(observer) || match.getSpectators().contains(observer))) actor.show(observer);
             return;
         }
         observer.showPlayer(ZonePractice.getInstance(), target);

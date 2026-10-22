@@ -85,8 +85,18 @@ Each bot match runs one bot. The default of 16 leaves a lot of headroom. On an A
 
 The bots' decisions cost about 0.1–0.3 ms per bot per tick once the server has warmed up. A new bot takes about 3 ms to spawn; the very first one after a restart takes about 230 ms. Players' own connections add load on top of this, and slower CPUs need more time per tick. Raise the limit only after checking your server's tick times (for example with `/mspt` or spark) during busy hours.
 
+## Teams
+
+Parties can fight bots. The party leader starts the match; other party members cannot. The party joins team 1 and bot teammates fill it up to the team size. The other team is all bots. A team has at most 4 fighters, and a party larger than the team size cannot start.
+
+- A player who is eliminated flies as a spectator until the next round. A round ends when a whole team is eliminated.
+- There is no friendly fire between teammates.
+- A team match counts as one match for the active match limit.
+
+Related messages in `language.yml` under `BOT-PRACTICE`: `TEAM-TOO-SMALL`, `PARTY-LEADER-ONLY` and `ELIMINATED`.
+
 ## Limits
 
 - Bots fight with swords, bows, armor, shields, food, ender pearls and the potions above. Build, rod, debuff-potion and minigame ladders are not supported.
-- One player fights one bot. There are no party bot matches.
+- A match has at most 4 fighters per team (see Teams).
 - Bots are server-side players. Packet-level anticheats do not see their inputs, so they cannot check them.

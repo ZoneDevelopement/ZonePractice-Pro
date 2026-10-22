@@ -176,7 +176,7 @@ class BotRoundInventoryTest extends PluginTestBase {
 
     @Test
     void unfinishedRoundWithoutInventoryPagesIsNotRetained() throws ReflectiveOperationException {
-        setField(BotMatch.class, match, "actor", null);
+        setActor(null);
         setField(BotMatch.class, match, "state", BotMatch.State.FINISHING);
         Method retryClose = BotMatch.class.getDeclaredMethod("retryClose");
         retryClose.setAccessible(true);
@@ -188,7 +188,13 @@ class BotRoundInventoryTest extends PluginTestBase {
     }
 
     private void setActor(PlayerMock player) throws ReflectiveOperationException {
-        setField(BotMatch.class, match, "actor", player == null ? null : new TestOpponent(player));
+        Method hook = BotMatch.class.getDeclaredMethod(
+                "setSlotActor",
+                int.class,
+                BotOpponent.class,
+                dev.nandi0813.practice.manager.bot.BotIdentity.Token.class);
+        hook.setAccessible(true);
+        hook.invoke(match, 0, player == null ? null : new TestOpponent(player), null);
     }
 
     private Map<UUID, BotMatch> managerActive() throws ReflectiveOperationException {

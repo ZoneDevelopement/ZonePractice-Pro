@@ -15,6 +15,7 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,9 +44,12 @@ class BotFightViewTest extends PluginTestBase {
         activeMatches().put(player.getUniqueId(), match);
         match.startNextRound();
         setState(BotMatch.State.COUNTDOWN);
-        Field field = BotMatch.class.getDeclaredField("fightView");
-        field.setAccessible(true);
-        fightView = field.get(match);
+        Method slots = BotMatch.class.getDeclaredMethod("getSlots");
+        slots.setAccessible(true);
+        Object slot = ((List<?>) slots.invoke(match)).getFirst();
+        Field view = slot.getClass().getDeclaredField("view");
+        view.setAccessible(true);
+        fightView = view.get(slot);
     }
 
     @AfterEach

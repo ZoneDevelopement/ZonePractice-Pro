@@ -27,6 +27,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.util.DeleteRunnable;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
+import dev.nandi0813.practice.manager.fight.match.util.MatchPlayerUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.guis.MatchStatsGui;
@@ -44,9 +45,11 @@ import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import lombok.Getter;
@@ -79,9 +82,29 @@ public final class BotMatch extends Match {
         DRAW
     }
 
+    static final class BotSlot {
+        final int team; // 0 or 1
+        final int index; // 1-based, unique in the match, team 0 slots first
+        final UUID statsId; // stable across rounds; statistics and stats GUIs use it
+        BotIdentity.Token token; // per round, null between rounds
+        BotOpponent actor; // per round, null between rounds and after death
+        FightView view; // created in the BotMatch constructor
+
+        BotSlot(int team, int index, UUID statsId) {
+            this.team = team;
+            this.index = index;
+            this.statsId = statsId;
+        }
+    }
+
     private final BotManager manager;
     private final Player human;
     private final UUID humanId;
+    private final List<Player> humans;
+    private final int teamSize;
+    private final List<BotSlot> slots;
+    private final Set<UUID> pendingDeaths = new HashSet<>();
+    private final Set<UUID> deadThisRound = new HashSet<>();
     private final UUID sessionId;
     private final BotProvider provider;
     private final BotOptions options;
@@ -90,8 +113,6 @@ public final class BotMatch extends Match {
     private final NormalLadder normalLadder;
     private State state = State.RESERVED;
     private long generation = 1;
-    private BotIdentity.Token actorToken;
-    private BotOpponent actor;
     private BotRound currentRound;
     private int humanWins;
     private int botWins;
@@ -101,8 +122,6 @@ public final class BotMatch extends Match {
     private int countdownSent = Integer.MIN_VALUE;
     private int roundLiveTicks;
     private int roundEndTicks;
-    private boolean pendingHumanDeath;
-    private boolean pendingBotDeath;
     private long pendingDeathGeneration = -1L;
     private int drawRounds;
     private int totalLiveTicks;
@@ -118,7 +137,6 @@ public final class BotMatch extends Match {
     private boolean belowNameInitialized;
     private boolean quit;
     private BukkitTask ticker;
-    private final FightView fightView = new FightView();
     private boolean statisticsExpiryScheduled;
 
     public BotMatch(
@@ -132,16 +150,52 @@ public final class BotMatch extends Match {
             BotOptions options,
             int startTimeoutTicks,
             int maxDurationSeconds) {
-        super(ladder, arena, List.of(human), winsNeeded, MatchType.BOT);
+        this(
+                manager,
+                List.of(human),
+                ladder,
+                arena,
+                sessionId,
+                winsNeeded,
+                1,
+                provider,
+                options,
+                startTimeoutTicks,
+                maxDurationSeconds);
+    }
+
+    public BotMatch(
+            BotManager manager,
+            List<Player> humans,
+            NormalLadder ladder,
+            NormalArena arena,
+            UUID sessionId,
+            int winsNeeded,
+            int teamSize,
+            BotProvider provider,
+            BotOptions options,
+            int startTimeoutTicks,
+            int maxDurationSeconds) {
+        super(ladder, arena, List.copyOf(humans), winsNeeded, MatchType.BOT);
+        if (humans.isEmpty() || teamSize < 1 || teamSize > BotSetup.MAX_TEAM_SIZE || humans.size() > teamSize)
+            throw new IllegalArgumentException("Invalid bot team setup");
         this.manager = manager;
-        this.human = human;
+        this.humans = List.copyOf(humans);
+        this.human = this.humans.getFirst();
         this.humanId = human.getUniqueId();
+        this.teamSize = teamSize;
         this.normalLadder = ladder;
         this.sessionId = sessionId;
         this.provider = provider;
         this.options = options;
         this.startTimeoutTicks = startTimeoutTicks;
         this.maxDurationSeconds = maxDurationSeconds;
+        List<BotSlot> built = new ArrayList<>();
+        int index = 1;
+        for (int i = 0; i < teamSize - humans.size(); i++) built.add(new BotSlot(0, index++, UUID.randomUUID()));
+        for (int i = 0; i < teamSize; i++) built.add(new BotSlot(1, index++, i == 0 ? sessionId : UUID.randomUUID()));
+        for (BotSlot slot : built) slot.view = new FightView(slot);
+        this.slots = List.copyOf(built);
     }
 
     @Override
@@ -163,27 +217,30 @@ public final class BotMatch extends Match {
         matches.getMatches().put(id, this);
         for (Player player : players) matches.getPlayerMatches().put(player, this);
         if (!matches.getLiveMatches().contains(this)) matches.getLiveMatches().add(this);
-        Profile profile = ProfileManager.getInstance().getProfile(human);
-        if (profile == null) {
-            close(false);
-            return;
+        for (Player player : humans) {
+            if (ProfileManager.getInstance().getProfile(player) == null) {
+                close(false);
+                return;
+            }
         }
         profileChangedToMatch = true;
-        profile.setStatus(ProfileStatus.MATCH);
-        if (!isOwned()) {
-            close(false);
-            return;
-        }
         belowNameInitialized = true;
-        addPlayerToBelowName(human);
-        if (!isOwned()) {
-            close(false);
-            return;
-        }
-        PlayerUtil.setFightPlayerImmediately(human, ladder);
-        if (!isOwned()) {
-            close(false);
-            return;
+        for (Player player : humans) {
+            ProfileManager.getInstance().getProfile(player).setStatus(ProfileStatus.MATCH);
+            if (!isOwned()) {
+                close(false);
+                return;
+            }
+            addPlayerToBelowName(player);
+            if (!isOwned()) {
+                close(false);
+                return;
+            }
+            PlayerUtil.setFightPlayerImmediately(player, ladder);
+            if (!isOwned()) {
+                close(false);
+                return;
+            }
         }
         state = State.SPAWNING;
         reservedTick = ownedTicks;
@@ -205,70 +262,85 @@ public final class BotMatch extends Match {
             setupFailed("Arena spawn became illegal");
             return;
         }
-        BotIdentity.Token newToken;
-        try {
-            newToken = BotIdentity.reserve(sessionId, UUID.randomUUID(), generation);
-        } catch (RuntimeException failure) {
-            setupFailed("Could not reserve bot identity", failure);
-            return;
-        }
-        actorToken = newToken;
+        deadThisRound.clear();
+        clearPendingDeaths();
         spawnInProgress = true;
         BotOpponent spawned = null;
+        BotSlot spawning = null;
         try {
-            Location humanSpawn = arena.getPosition1().clone();
-            if (!human.teleport(humanSpawn) || !isOwned()) {
-                if (isOwned()) setupFailed("Human teleport was cancelled");
-                return;
-            }
-            PlayerUtil.setFightPlayerImmediately(human, ladder);
-            if (!isOwned()) return;
-            KitUtil.loadDefaultLadderKit(human, null, ladder);
-            if (!isOwned()) return;
-            human.addPotionEffects(ladder.getKitData().getEffects());
-            if (!isOwned()) return;
-            human.getInventory().setHeldItemSlot(0);
-            if (!isOwned()) return;
-            spawned = provider.spawn(newToken.playerId(), arena.getPosition2().clone(), options);
-            if (spawned == null
-                    || spawned.getPlayer() == null
-                    || !newToken.playerId().equals(spawned.getPlayer().getUniqueId())
-                    || Bukkit.getEntity(newToken.playerId()) != spawned.getPlayer()) {
-                if (spawned != null) spawned.remove();
-                spawned = null;
-                setupFailed("Bot provider returned an invalid body");
-                return;
-            }
-            manager.bodySpawned(newToken.playerId(), this);
-            if (state == State.FINISHING || !isOwned()) {
-                actor = spawned;
-                return;
-            }
-            actor = spawned;
-            Player body = actor.getPlayer();
-            PlayerUtil.setFightPlayerImmediately(body, ladder);
-            if (!isOwned()) return;
-            KitUtil.loadDefaultLadderKit(body, null, ladder);
-            if (!isOwned()) return;
-            body.addPotionEffects(ladder.getKitData().getEffects());
-            if (!isOwned()) return;
-            body.getInventory().setHeldItemSlot(0);
-            if (!isOwned()) return;
-            actor.pause();
-            if (!isOwned()) return;
-            actor.show(human);
-            if (!isOwned()) return;
-            for (Player spectator : new ArrayList<>(spectators)) {
-                if (!spectator.isOnline()
-                        || spectator.getWorld() != body.getWorld()
-                        || SpectatorManager.getInstance().getSpectators().get(spectator) != this) {
-                    removeSpectator(spectator);
-                    continue;
+            for (Player player : humans) {
+                player.setAllowFlight(false);
+                player.setFlying(false);
+                dev.nandi0813.practice.manager.fight.util.PlayerUtil.setCollidesWithEntities(player, true);
+                for (Player other : humans) {
+                    if (other != player) PlayerHider.getInstance().showPlayer(other, player);
                 }
-                actor.show(spectator);
+                Location humanSpawn = arena.getPosition1().clone();
+                if (!player.teleport(humanSpawn) || !isOwned()) {
+                    if (isOwned()) setupFailed("Human teleport was cancelled");
+                    return;
+                }
+                PlayerUtil.setFightPlayerImmediately(player, ladder);
                 if (!isOwned()) return;
-                if (!spectators.contains(spectator)
-                        || SpectatorManager.getInstance().getSpectators().get(spectator) != this) continue;
+                KitUtil.loadDefaultLadderKit(player, null, ladder);
+                if (!isOwned()) return;
+                player.addPotionEffects(ladder.getKitData().getEffects());
+                if (!isOwned()) return;
+                player.getInventory().setHeldItemSlot(0);
+                if (!isOwned()) return;
+            }
+            for (BotSlot slot : slots) {
+                spawning = slot;
+                spawned = null;
+                BotIdentity.Token newToken;
+                try {
+                    newToken = BotIdentity.reserve(sessionId, UUID.randomUUID(), generation);
+                } catch (RuntimeException failure) {
+                    setupFailed("Could not reserve bot identity", failure);
+                    return;
+                }
+                slot.token = newToken;
+                Location spawn = (slot.team == 0 ? arena.getPosition1() : arena.getPosition2()).clone();
+                spawned = provider.spawn(newToken.playerId(), spawn, options);
+                if (spawned == null
+                        || spawned.getPlayer() == null
+                        || !newToken.playerId().equals(spawned.getPlayer().getUniqueId())
+                        || Bukkit.getEntity(newToken.playerId()) != spawned.getPlayer()) {
+                    if (spawned != null) spawned.remove();
+                    spawned = null;
+                    setupFailed("Bot provider returned an invalid body");
+                    return;
+                }
+                manager.bodySpawned(newToken.playerId(), this);
+                slot.actor = spawned;
+                if (state == State.FINISHING || !isOwned()) return;
+                Player body = slot.actor.getPlayer();
+                PlayerUtil.setFightPlayerImmediately(body, ladder);
+                if (!isOwned()) return;
+                KitUtil.loadDefaultLadderKit(body, null, ladder);
+                if (!isOwned()) return;
+                body.addPotionEffects(ladder.getKitData().getEffects());
+                if (!isOwned()) return;
+                body.getInventory().setHeldItemSlot(0);
+                if (!isOwned()) return;
+                slot.actor.pause();
+                if (!isOwned()) return;
+                for (Player player : humans) {
+                    slot.actor.show(player);
+                    if (!isOwned()) return;
+                }
+                for (Player spectator : new ArrayList<>(spectators)) {
+                    if (!spectator.isOnline()
+                            || spectator.getWorld() != body.getWorld()
+                            || SpectatorManager.getInstance().getSpectators().get(spectator) != this) {
+                        removeSpectator(spectator);
+                        continue;
+                    }
+                    slot.actor.show(spectator);
+                    if (!isOwned()) return;
+                    if (!spectators.contains(spectator)
+                            || SpectatorManager.getInstance().getSpectators().get(spectator) != this) continue;
+                }
             }
             getGateController().prepare();
             boolean firstRound = round.getRoundNumber() == 1;
@@ -279,12 +351,15 @@ public final class BotMatch extends Match {
             state = State.COUNTDOWN;
             if (countdownTicks == 0) enterLive();
         } catch (RuntimeException | Error failure) {
-            if (spawned == null && Bukkit.getEntity(newToken.playerId()) == null) releaseToken();
+            if (spawned == null
+                    && spawning != null
+                    && spawning.token != null
+                    && Bukkit.getEntity(spawning.token.playerId()) == null) releaseToken(spawning);
             setupFailed("Bot round setup failed", failure);
         } finally {
             spawnInProgress = false;
             if (state == State.FINISHING) {
-                if (spawned != null) actor = spawned;
+                if (spawned != null && spawning != null && spawning.actor == null) spawning.actor = spawned;
                 retryClose();
             }
         }
@@ -351,11 +426,11 @@ public final class BotMatch extends Match {
                 currentRound.startRound();
             }
             case COUNTDOWN -> {
-                if (actor == null) {
+                if (slots.stream().anyMatch(slot -> slot.actor == null)) {
                     close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
                     return;
                 }
-                actor.tick(fightView);
+                for (BotSlot slot : slots) slot.actor.tick(slot.view);
                 if (countdownTicks > 0) {
                     countdownTicks--;
                     int seconds = (countdownTicks + 19) / 20;
@@ -368,12 +443,12 @@ public final class BotMatch extends Match {
                 if (countdownTicks == 0) enterLive();
             }
             case LIVE -> {
-                if (actor == null) {
-                    close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
-                    return;
+                if (pendingDeathGeneration == generation && !pendingDeaths.isEmpty()) pauseActors();
+                else {
+                    for (BotSlot slot : slots) {
+                        if (slot.actor != null) slot.actor.tick(slot.view);
+                    }
                 }
-                if (pendingDeathGeneration == generation && (pendingHumanDeath || pendingBotDeath)) actor.pause();
-                else actor.tick(fightView);
                 roundLiveTicks++;
                 totalLiveTicks++;
                 if (roundLiveTicks % 20 == 0) {
@@ -382,7 +457,7 @@ public final class BotMatch extends Match {
                 }
             }
             case ROUND_END -> {
-                if (actor != null) actor.pause();
+                pauseActors();
                 if (--roundEndTicks <= 0) {
                     if (humanWins >= winsNeeded || botWins >= winsNeeded) {
                         close(
@@ -402,11 +477,13 @@ public final class BotMatch extends Match {
     }
 
     private boolean validOwnedState() {
-        if (!isOwned() || !human.isOnline()) return false;
-        Profile profile = ProfileManager.getInstance().getProfiles().get(humanId);
-        if (profile == null
-                || profile.getStatus() != ProfileStatus.MATCH
-                || Bukkit.getWorld(arena.getCuboid().getWorld().getUID()) == null
+        if (!isOwned()) return false;
+        for (Player player : humans) {
+            if (!player.isOnline()) return false;
+            Profile profile = ProfileManager.getInstance().getProfiles().get(player.getUniqueId());
+            if (profile == null || profile.getStatus() != ProfileStatus.MATCH) return false;
+        }
+        if (Bukkit.getWorld(arena.getCuboid().getWorld().getUID()) == null
                 || normalLadder.isFrozen()
                 || !normalLadder.isEnabled()
                 || normalLadder.isBuild()) return false;
@@ -414,12 +491,17 @@ public final class BotMatch extends Match {
         if (main == null || !main.isEnabled() || main.isFrozen() || main.isBuild()) return false;
         if (!BotManager.isLegalSpawn(arena, arena.getPosition1())
                 || !BotManager.isLegalSpawn(arena, arena.getPosition2())) return false;
-        if (actor != null
-                && (actorToken == null
-                        || !actor.getPlayer().isValid()
-                        || !BotIdentity.owns(actorToken)
-                        || Bukkit.getEntity(actorToken.playerId()) != actor.getPlayer())) return false;
-        return state == State.SPAWNING || actor != null;
+        for (BotSlot slot : slots) {
+            if (slot.actor != null
+                    && (slot.token == null
+                            || !slot.actor.getPlayer().isValid()
+                            || !BotIdentity.owns(slot.token)
+                            || Bukkit.getEntity(slot.token.playerId()) != slot.actor.getPlayer())) return false;
+        }
+        return state == State.SPAWNING
+                || state == State.LIVE
+                || state == State.ROUND_END
+                || slots.stream().allMatch(slot -> slot.actor != null);
     }
 
     private Arena mainArena() {
@@ -433,7 +515,8 @@ public final class BotMatch extends Match {
         try {
             generation++;
             clearPendingDeaths();
-            removeActorAndToken();
+            removeAllSlotBodies();
+            deadThisRound.clear();
             getFightChange().rollbackOwnedChangesNow();
             if (!isOwned()) return;
             currentRound = new BotRound(this, rounds.size() + 1);
@@ -462,7 +545,19 @@ public final class BotMatch extends Match {
         state = State.ROUND_END;
         clearPendingDeaths();
         currentRound.setRoundStatus(RoundStatus.END);
-        currentRound.closeStatistics(outcome != RoundOutcome.HUMAN_WIN, outcome != RoundOutcome.BOT_WIN);
+        boolean team0Lost = outcome != RoundOutcome.HUMAN_WIN;
+        boolean team1Lost = outcome != RoundOutcome.BOT_WIN;
+        Set<UUID> dead = new HashSet<>();
+        for (Player player : humans) {
+            UUID profileId = ProfileManager.getInstance().getUuids().get(player);
+            if (profileId != null && (team0Lost || deadThisRound.contains(player.getUniqueId()))) dead.add(profileId);
+        }
+        for (BotSlot slot : slots) {
+            if ((slot.team == 0 ? team0Lost : team1Lost)
+                    || slot.actor == null
+                    || deadThisRound.contains(slot.actor.getPlayer().getUniqueId())) dead.add(slot.statsId);
+        }
+        currentRound.closeStatistics(dead);
         switch (outcome) {
             case HUMAN_WIN -> humanWins++;
             case BOT_WIN -> botWins++;
@@ -470,37 +565,41 @@ public final class BotMatch extends Match {
         }
         status = MatchStatus.END;
         initMatchStatsGuis();
-        MatchStatsGui humanGui =
-                matchStatsGuis.get(ProfileManager.getInstance().getUuids().get(human));
-        MatchStatsGui botGui = matchStatsGuis.get(sessionId);
-        if (actor != null) actor.pause();
+        pauseActors();
         sendLanguage(outcome == RoundOutcome.DRAW ? "ROUND-DRAW" : "ROUND-END", scoreTokens());
-        if (humanGui != null
-                && botGui != null
-                && humanGui.getGui().containsKey(currentRound.getRoundNumber())
-                && botGui.getGui().containsKey(currentRound.getRoundNumber())) {
-            sendLanguage(
-                    "ROUND-INVENTORIES",
-                    Map.of(
-                            "%matchId%", id.toString(),
-                            "%human_uuid%",
-                                    ProfileManager.getInstance()
-                                            .getUuids()
-                                            .get(human)
-                                            .toString(),
-                            "%bot_uuid%", sessionId.toString(),
-                            "%round%", String.valueOf(currentRound.getRoundNumber()),
-                            "%human%", human.getName(),
-                            "%bot%", getOpponentName()));
+        if (teamSize == 1 && humans.size() == 1) {
+            BotSlot slot = slots.getFirst();
+            UUID humanUuid = ProfileManager.getInstance().getUuids().get(human);
+            MatchStatsGui humanGui = matchStatsGuis.get(humanUuid);
+            MatchStatsGui botGui = matchStatsGuis.get(slot.statsId);
+            if (humanGui != null
+                    && botGui != null
+                    && humanGui.getGui().containsKey(currentRound.getRoundNumber())
+                    && botGui.getGui().containsKey(currentRound.getRoundNumber())) {
+                sendLanguage(
+                        "ROUND-INVENTORIES",
+                        Map.of(
+                                "%matchId%", id.toString(),
+                                "%human_uuid%", humanUuid.toString(),
+                                "%bot_uuid%", slot.statsId.toString(),
+                                "%round%", String.valueOf(currentRound.getRoundNumber()),
+                                "%human%", human.getName(),
+                                "%bot%", getBotName(slot)));
+            }
         }
         roundEndTicks = Math.clamp(ladder.getRoundEndDelay(), 0, 30) * 20;
         return true;
     }
 
     private void clearPendingDeaths() {
-        pendingHumanDeath = false;
-        pendingBotDeath = false;
+        pendingDeaths.clear();
         pendingDeathGeneration = -1L;
+    }
+
+    private void pauseActors() {
+        for (BotSlot slot : slots) {
+            if (slot.actor != null) slot.actor.pause();
+        }
     }
 
     @Override
@@ -508,30 +607,33 @@ public final class BotMatch extends Match {
         if (!ZonePractice.getInstance().isEnabled()
                 || currentRound == null
                 || currentRound.getRoundStatus() != RoundStatus.END) return;
-        UUID humanUuid = ProfileManager.getInstance().getUuids().get(human);
-        Statistic humanStatistic = currentRound.getStatistics().get(humanUuid);
-        Statistic botStatistic = currentRound.getStatistics().get(sessionId);
-        if (humanUuid == null
-                || humanStatistic == null
-                || !humanStatistic.isSet()
-                || humanStatistic.getEndInventory() == null
-                || botStatistic == null
-                || !botStatistic.isSet()
-                || botStatistic.getEndInventory() == null) return;
-        matchStatsGuis.computeIfAbsent(humanUuid, uuid -> new MatchStatsGui(this, uuid, human.getName()));
-        matchStatsGuis.computeIfAbsent(sessionId, uuid -> new MatchStatsGui(this, uuid, getOpponentName()));
-        matchStatsGuis.get(humanUuid).update();
-        matchStatsGuis.get(sessionId).update();
+        for (Player player : humans) {
+            UUID uuid = ProfileManager.getInstance().getUuids().get(player);
+            if (uuid == null) continue;
+            if (!hasStatistic(currentRound.getStatistics().get(uuid))) continue;
+            matchStatsGuis.computeIfAbsent(uuid, key -> new MatchStatsGui(this, key, player.getName()));
+            matchStatsGuis.get(uuid).update();
+        }
+        for (BotSlot slot : slots) {
+            if (!hasStatistic(currentRound.getStatistics().get(slot.statsId))) continue;
+            matchStatsGuis.computeIfAbsent(slot.statsId, key -> new MatchStatsGui(this, key, getBotName(slot)));
+            matchStatsGuis.get(slot.statsId).update();
+        }
+    }
+
+    private static boolean hasStatistic(Statistic statistic) {
+        return statistic != null && statistic.isSet() && statistic.getEndInventory() != null;
     }
 
     public void recordAcceptedDamage(UUID attackerId, double amount) {
         BotIdentity.requireMainThread();
         if (state != State.LIVE || !isOwned() || attackerId == null || !Double.isFinite(amount) || amount <= 0.0)
             return;
-        if (humanId.equals(attackerId)) {
+        int team = teamOf(attackerId);
+        if (team == 0) {
             humanHits++;
             humanDamage += Math.min(Double.MAX_VALUE - humanDamage, amount);
-        } else if (actorToken != null && actorToken.playerId().equals(attackerId) && BotIdentity.owns(actorToken)) {
+        } else if (team == 1 && ownsLiveBody(attackerId)) {
             botHits++;
             botDamage += Math.min(Double.MAX_VALUE - botDamage, amount);
         }
@@ -547,44 +649,112 @@ public final class BotMatch extends Match {
     public boolean markRoundDeath(UUID participantId) {
         BotIdentity.requireMainThread();
         if (state != State.LIVE || !isOwned() || participantId == null) return false;
-        boolean humanDeath = humanId.equals(participantId);
-        boolean botDeath =
-                actorToken != null && actorToken.playerId().equals(participantId) && BotIdentity.owns(actorToken);
-        if (!humanDeath && !botDeath) return false;
+        if (deadThisRound.contains(participantId)) return false;
+        boolean valid = isHuman(participantId) || (teamOf(participantId) >= 0 && ownsLiveBody(participantId));
+        if (!valid) return false;
         if (pendingDeathGeneration != generation) {
-            pendingHumanDeath = false;
-            pendingBotDeath = false;
+            pendingDeaths.clear();
             pendingDeathGeneration = generation;
         }
-        if (humanDeath) pendingHumanDeath = true;
-        if (botDeath) pendingBotDeath = true;
+        pendingDeaths.add(participantId);
         return true;
     }
 
     public void resolveRoundDeaths() {
         BotIdentity.requireMainThread();
         if (state != State.LIVE || !isOwned()) return;
-        if (actor == null
-                || actorToken == null
-                || !BotIdentity.owns(actorToken)
-                || !actorToken.playerId().equals(actor.getPlayer().getUniqueId())
-                || !actor.getPlayer().isValid()
-                || Bukkit.getEntity(actorToken.playerId()) != actor.getPlayer()) {
-            close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
-            return;
+        for (BotSlot slot : slots) {
+            if (slot.actor == null) continue;
+            if (slot.token == null
+                    || !BotIdentity.owns(slot.token)
+                    || !slot.token.playerId().equals(slot.actor.getPlayer().getUniqueId())
+                    || !slot.actor.getPlayer().isValid()
+                    || Bukkit.getEntity(slot.token.playerId()) != slot.actor.getPlayer()) {
+                close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
+                return;
+            }
         }
 
         var cuboid = arena.getCuboid();
         int deadZone = (arena.isDeadZone() ? arena.getDeadZoneValue() : cuboid.getLowerY());
-        if (!markBoundaryDeath(human, humanId, cuboid, deadZone)
-                || !markBoundaryDeath(actor.getPlayer(), actorToken.playerId(), cuboid, deadZone)) {
-            close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
+        for (Player player : humans) {
+            if (deadThisRound.contains(player.getUniqueId())) continue;
+            if (!markBoundaryDeath(player, player.getUniqueId(), cuboid, deadZone)) {
+                close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
+                return;
+            }
+        }
+        for (BotSlot slot : slots) {
+            if (slot.actor == null
+                    || deadThisRound.contains(slot.actor.getPlayer().getUniqueId())) continue;
+            if (!markBoundaryDeath(slot.actor.getPlayer(), slot.token.playerId(), cuboid, deadZone)) {
+                close(false, BotPracticeResult.Reason.PROVIDER_LOSS);
+                return;
+            }
+        }
+        if (pendingDeathGeneration != generation || pendingDeaths.isEmpty()) return;
+        List<UUID> ordered = new ArrayList<>();
+        for (Player player : humans) {
+            if (pendingDeaths.contains(player.getUniqueId())) ordered.add(player.getUniqueId());
+        }
+        for (BotSlot slot : slots) {
+            if (slot.token != null && pendingDeaths.contains(slot.token.playerId())) ordered.add(slot.token.playerId());
+        }
+        clearPendingDeaths();
+        deadThisRound.addAll(ordered);
+        for (UUID id : ordered) eliminate(id);
+        if (state != State.LIVE) return;
+        boolean team0Out = livingFighters(0, null).isEmpty();
+        boolean team1Out = livingFighters(1, null).isEmpty();
+        if (team0Out && team1Out) finishRound(RoundOutcome.DRAW);
+        else if (team0Out) finishRound(RoundOutcome.BOT_WIN);
+        else if (team1Out) finishRound(RoundOutcome.HUMAN_WIN);
+    }
+
+    private void eliminate(UUID id) {
+        deadThisRound.add(id);
+        Player player = humans.stream()
+                .filter(candidate -> candidate.getUniqueId().equals(id))
+                .findFirst()
+                .orElse(null);
+        if (player != null) {
+            Statistic statistic = currentRound
+                    .getStatistics()
+                    .get(ProfileManager.getInstance().getUuids().get(player));
+            if (statistic != null) statistic.end(player, true);
+            // The round ends right away when the team is out, so the dead player stays as is.
+            if (livingFighters(0, null).isEmpty()) return;
+            dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+            PlayerUtil.healToMaxHealth(player);
+            MatchPlayerUtil.hidePlayerPartyGames(player, players);
+            Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.ELIMINATED"));
             return;
         }
-        if (pendingDeathGeneration != generation) return;
-        if (pendingHumanDeath && pendingBotDeath) finishRound(RoundOutcome.DRAW);
-        else if (pendingHumanDeath) finishRound(RoundOutcome.BOT_WIN);
-        else if (pendingBotDeath) finishRound(RoundOutcome.HUMAN_WIN);
+        for (BotSlot slot : slots) {
+            if (slot.actor == null || !slot.actor.getPlayer().getUniqueId().equals(id)) continue;
+            Statistic statistic = currentRound.getStatistics().get(slot.statsId);
+            if (statistic != null) statistic.end(slot.actor.getPlayer(), true);
+            // Keep the body of a wiped team until the next round, as the round ends right away.
+            if (livingFighters(slot.team, null).isEmpty()) return;
+            slot.actor.pause();
+            removeSlotBody(slot);
+            return;
+        }
+    }
+
+    private List<Player> livingFighters(int team, BotSlot exclude) {
+        List<Player> result = new ArrayList<>();
+        if (team == 0) {
+            for (Player player : humans) {
+                if (player.isOnline() && !deadThisRound.contains(player.getUniqueId())) result.add(player);
+            }
+        }
+        for (BotSlot slot : slots) {
+            if (slot.team != team || slot == exclude || slot.actor == null) continue;
+            Player body = slot.actor.getPlayer();
+            if (!deadThisRound.contains(body.getUniqueId())) result.add(body);
+        }
+        return List.copyOf(result);
     }
 
     private boolean markBoundaryDeath(
@@ -613,7 +783,7 @@ public final class BotMatch extends Match {
         if (failure == null) ZonePractice.getInstance().getLogger().warning(message);
         else ZonePractice.getInstance().getLogger().log(Level.SEVERE, message, failure);
         try {
-            if (human.isOnline() && isOwned()) sendLanguage("FAILED", Map.of());
+            if (humans.stream().anyMatch(Player::isOnline) && isOwned()) sendLanguage("FAILED", Map.of());
         } finally {
             close(false, BotPracticeResult.Reason.SETUP_FAILED);
         }
@@ -622,11 +792,13 @@ public final class BotMatch extends Match {
     private void sendLanguage(String path, Map<String, String> replacements) {
         String message = LanguageManager.getString("BOT-PRACTICE." + path);
         for (var entry : replacements.entrySet()) message = message.replace(entry.getKey(), entry.getValue());
-        Common.sendMMMessage(human, message);
+        for (Player player : humans) {
+            if (player.isOnline()) Common.sendMMMessage(player, message);
+        }
     }
 
     private void sendResult(BotPracticeResult result) {
-        if (quit || !human.isOnline()) return;
+        if (quit || humans.stream().noneMatch(Player::isOnline)) return;
         String outcome = switch (result.reason()) {
             case HUMAN_WIN -> "WIN";
             case BOT_WIN -> "LOSS";
@@ -646,7 +818,9 @@ public final class BotMatch extends Match {
         sendLanguage("RESULT." + outcome, tokens);
         for (String line : LanguageManager.getList("BOT-PRACTICE.RESULT.LINES")) {
             for (var entry : tokens.entrySet()) line = line.replace(entry.getKey(), entry.getValue());
-            Common.sendMMMessage(human, line);
+            for (Player player : humans) {
+                if (player.isOnline()) Common.sendMMMessage(player, line);
+            }
         }
         String command = setupCommand();
         if (command != null) sendLanguage("RESULT.ACTIONS", Map.of("%setupCommand%", command));
@@ -666,19 +840,23 @@ public final class BotMatch extends Match {
         return LanguageManager.getString("BOT-PRACTICE.BOT-NAME");
     }
 
+    public String getBotName(BotSlot slot) {
+        return teamSize == 1 ? getOpponentName() : getOpponentName() + " #" + slot.index;
+    }
+
     @Override
     protected void killPlayer(Player player, String deathMessage) {
-        if (player != null && humanId.equals(player.getUniqueId())) markRoundDeath(humanId);
+        if (player != null && isHuman(player)) markRoundDeath(player.getUniqueId());
     }
 
     @Override
     public void killPlayer(Player player, Player killer, String deathMessage) {
-        if (player != null && humanId.equals(player.getUniqueId())) markRoundDeath(humanId);
+        if (player != null && isHuman(player)) markRoundDeath(player.getUniqueId());
     }
 
     @Override
     public void removePlayer(Player player, boolean ignoredQuit) {
-        if (player != null && humanId.equals(player.getUniqueId())) close(false);
+        if (player != null && isHuman(player)) close(false);
     }
 
     public void close(boolean isQuit) {
@@ -718,7 +896,11 @@ public final class BotMatch extends Match {
                 manager.storeResult(
                         result,
                         new BotSetup(
-                                ladder.getName(), isPlayerSelectedArena() ? arenaName : null, winsNeeded, options));
+                                ladder.getName(),
+                                isPlayerSelectedArena() ? arenaName : null,
+                                winsNeeded,
+                                options,
+                                teamSize));
                 sendResult(result);
             }
         }
@@ -726,9 +908,10 @@ public final class BotMatch extends Match {
             ticker.cancel();
             ticker = null;
         }
-        if (actor != null) {
+        for (BotSlot slot : slots) {
+            if (slot.actor == null) continue;
             try {
-                actor.pause();
+                slot.actor.pause();
             } catch (RuntimeException | Error failure) {
                 ZonePractice.getInstance().getLogger().log(Level.WARNING, "Could not pause bot during close.", failure);
             }
@@ -747,58 +930,51 @@ public final class BotMatch extends Match {
         cleanupInProgress = true;
         try {
             for (Player spectator : new ArrayList<>(spectators)) removeSpectator(spectator);
-            if (actor != null) {
-                BotOpponent disposing = actor;
-                UUID disposingId = actorToken != null
-                        ? actorToken.playerId()
-                        : disposing.getPlayer().getUniqueId();
-                disposing.remove();
-                if (disposing.getPlayer().isValid() || Bukkit.getEntity(disposingId) != null)
-                    throw new IllegalStateException("Bot body remains after native removal");
-                manager.bodyRemoved(disposingId, this);
-                releaseToken();
-                actor = null;
-            } else if (actorToken != null) {
-                if (Bukkit.getEntity(actorToken.playerId()) != null)
-                    throw new IllegalStateException("Reserved bot identity still has a Bukkit entity");
-                releaseToken();
-            }
+            for (BotSlot slot : slots) disposeSlot(slot);
             getFightChange().rollbackOwnedChangesNow();
             MatchManager matches = MatchManager.getInstance();
             boolean ownsEntry = matches.getPlayerMatches().get(human) == this;
-            if (profileChangedToMatch && ownsEntry) {
-                Profile profile = ProfileManager.getInstance().getProfiles().get(humanId);
-                if (profile != null && profile.getStatus() == ProfileStatus.MATCH) {
-                    if (quit || !human.isOnline()) profile.setStatus(ProfileStatus.OFFLINE);
-                    else profile.setStatus(ProfileStatus.LOBBY);
+            for (Player player : humans) {
+                if (profileChangedToMatch && matches.getPlayerMatches().get(player) == this) {
+                    Profile profile = ProfileManager.getInstance().getProfiles().get(player.getUniqueId());
+                    if (profile != null && profile.getStatus() == ProfileStatus.MATCH) {
+                        if (quit || !player.isOnline()) profile.setStatus(ProfileStatus.OFFLINE);
+                        else profile.setStatus(ProfileStatus.LOBBY);
+                    }
                 }
+                if (belowNameInitialized && matches.getPlayerMatches().get(player) == this)
+                    removePlayerFromBelowName(player);
             }
-            ownsEntry = matches.getPlayerMatches().get(human) == this;
-            if (belowNameInitialized && ownsEntry) {
-                removePlayerFromBelowName(human);
-                belowNameInitialized = false;
-            }
+            belowNameInitialized = false;
             ownsEntry = matches.getPlayerMatches().get(human) == this;
             if (ownsEntry && currentRound != null) currentRound.closeAllStatistics();
             if (ownsEntry && matches.getPlayerMatches().get(human) == this) clearStatistics();
-            ownsEntry = matches.getPlayerMatches().get(human) == this;
-            if (ownsEntry
-                    && !quit
-                    && human.isOnline()
-                    && ZonePractice.getInstance().isEnabled()) {
-                InventoryManager.getInstance().setLobbyInventory(human, true, this);
-            } else if (ownsEntry && !quit && human.isOnline()) {
-                Profile profile = ProfileManager.getInstance().getProfiles().get(humanId);
-                if (profile != null) profile.setStatus(ProfileStatus.LOBBY);
-                if (matches.getPlayerMatches().get(human) == this) PlayerUtil.clearPlayer(human, true, false, true);
+            for (Player player : humans) {
+                ownsEntry = matches.getPlayerMatches().get(player) == this;
+                if (ownsEntry && deadThisRound.contains(player.getUniqueId()) && player.isOnline()) {
+                    player.setAllowFlight(false);
+                    player.setFlying(false);
+                    dev.nandi0813.practice.manager.fight.util.PlayerUtil.setCollidesWithEntities(player, true);
+                }
+                if (ownsEntry
+                        && !quit
+                        && player.isOnline()
+                        && ZonePractice.getInstance().isEnabled()) {
+                    InventoryManager.getInstance().setLobbyInventory(player, true, this);
+                } else if (ownsEntry && !quit && player.isOnline()) {
+                    Profile profile = ProfileManager.getInstance().getProfiles().get(player.getUniqueId());
+                    if (profile != null) profile.setStatus(ProfileStatus.LOBBY);
+                    if (matches.getPlayerMatches().get(player) == this)
+                        PlayerUtil.clearPlayer(player, true, false, true);
+                }
+                if (matches.getPlayerMatches().get(player) == this) {
+                    StatisticListener.getCURRENT_CPS().remove(player);
+                    StatisticListener.getCPS().remove(player);
+                    StatisticListener.getCURRENT_COMBO().remove(player);
+                }
+                if (matches.getPlayerMatches().get(player) == this)
+                    matches.getPlayerMatches().remove(player, this);
             }
-            if (matches.getPlayerMatches().get(human) == this) {
-                StatisticListener.getCURRENT_CPS().remove(human);
-                StatisticListener.getCPS().remove(human);
-                StatisticListener.getCURRENT_COMBO().remove(human);
-            }
-            if (matches.getPlayerMatches().get(human) == this)
-                matches.getPlayerMatches().remove(human, this);
             boolean retainStatistics = ZonePractice.getInstance().isEnabled() && !matchStatsGuis.isEmpty();
             if (retainStatistics) {
                 rounds.entrySet().removeIf(entry -> entry.getValue().getRoundStatus() != RoundStatus.END);
@@ -847,25 +1023,48 @@ public final class BotMatch extends Match {
         clearRoundDeathCauses();
     }
 
-    private void removeActorAndToken() {
-        if (actor != null) {
-            BotOpponent removing = actor;
-            UUID removingId = actorToken != null
-                    ? actorToken.playerId()
+    private void removeAllSlotBodies() {
+        for (BotSlot slot : slots) removeSlotBody(slot);
+    }
+
+    private void removeSlotBody(BotSlot slot) {
+        if (slot.actor != null) {
+            BotOpponent removing = slot.actor;
+            UUID removingId = slot.token != null
+                    ? slot.token.playerId()
                     : removing.getPlayer().getUniqueId();
             removing.remove();
             if (removing.getPlayer().isValid() || Bukkit.getEntity(removingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");
             manager.bodyRemoved(removingId, this);
-            actor = null;
-            releaseToken();
+            slot.actor = null;
+            releaseToken(slot);
         }
     }
 
-    private void releaseToken() {
-        if (actorToken != null) {
-            BotIdentity.release(actorToken);
-            actorToken = null;
+    private void disposeSlot(BotSlot slot) {
+        if (slot.actor != null) {
+            BotOpponent disposing = slot.actor;
+            UUID disposingId = slot.token != null
+                    ? slot.token.playerId()
+                    : disposing.getPlayer().getUniqueId();
+            disposing.remove();
+            if (disposing.getPlayer().isValid() || Bukkit.getEntity(disposingId) != null)
+                throw new IllegalStateException("Bot body remains after native removal");
+            manager.bodyRemoved(disposingId, this);
+            releaseToken(slot);
+            slot.actor = null;
+        } else if (slot.token != null) {
+            if (Bukkit.getEntity(slot.token.playerId()) != null)
+                throw new IllegalStateException("Reserved bot identity still has a Bukkit entity");
+            releaseToken(slot);
+        }
+    }
+
+    private void releaseToken(BotSlot slot) {
+        if (slot.token != null) {
+            BotIdentity.release(slot.token);
+            slot.token = null;
         }
     }
 
@@ -882,7 +1081,73 @@ public final class BotMatch extends Match {
     }
 
     public boolean ownsBody(UUID uuid) {
-        return uuid != null && actorToken != null && uuid.equals(actorToken.playerId());
+        return slotOfBody(uuid) != null;
+    }
+
+    public boolean ownsLiveBody(UUID uuid) {
+        BotSlot slot = slotOfBody(uuid);
+        return slot != null && BotIdentity.owns(slot.token);
+    }
+
+    public boolean isEliminated(UUID uuid) {
+        return uuid != null && deadThisRound.contains(uuid);
+    }
+
+    private BotSlot slotOfBody(UUID uuid) {
+        if (uuid == null) return null;
+        for (BotSlot slot : slots) {
+            if (slot.token != null && uuid.equals(slot.token.playerId())) return slot;
+        }
+        return null;
+    }
+
+    public boolean isHuman(Player player) {
+        return player != null && isHuman(player.getUniqueId());
+    }
+
+    public boolean isHuman(UUID id) {
+        return id != null
+                && humans.stream().anyMatch(player -> player.getUniqueId().equals(id));
+    }
+
+    public int teamOf(UUID id) {
+        if (isHuman(id)) return 0;
+        BotSlot slot = slotOfBody(id);
+        return slot == null ? -1 : slot.team;
+    }
+
+    public BotOpponent getActor(UUID bodyId) {
+        BotSlot slot = slotOfBody(bodyId);
+        return slot == null ? null : slot.actor;
+    }
+
+    public List<BotOpponent> getActors() {
+        List<BotOpponent> result = new ArrayList<>();
+        for (BotSlot slot : slots) {
+            if (slot.actor != null) result.add(slot.actor);
+        }
+        return result;
+    }
+
+    List<BotSlot> getSlots() {
+        return slots;
+    }
+
+    void setSlotActor(int slotListIndex, BotOpponent actor, BotIdentity.Token token) {
+        BotSlot slot = slots.get(slotListIndex);
+        slot.actor = actor;
+        slot.token = token;
+    }
+
+    private List<BotOpponent> ownedActors() {
+        List<BotOpponent> result = new ArrayList<>();
+        for (BotSlot slot : slots) {
+            if (slot.actor != null
+                    && slot.token != null
+                    && BotIdentity.owns(slot.token)
+                    && slot.token.playerId().equals(slot.actor.getPlayer().getUniqueId())) result.add(slot.actor);
+        }
+        return result;
     }
 
     @Override
@@ -892,14 +1157,14 @@ public final class BotMatch extends Match {
 
     @Override
     public int getWonRounds(Player player) {
-        return player != null && player.getUniqueId().equals(humanId) ? humanWins : 0;
+        return isHuman(player) ? humanWins : 0;
     }
 
     @Override
     public void teleportPlayer(Player player) {
-        if (player == null || !humanId.equals(player.getUniqueId()))
+        if (player == null || !isHuman(player))
             throw new IllegalArgumentException("Bot matches only teleport the human participant");
-        if (!human.teleport(arena.getPosition1())) throw new IllegalStateException("Human teleport was cancelled");
+        if (!player.teleport(arena.getPosition1())) throw new IllegalStateException("Human teleport was cancelled");
     }
 
     @Override
@@ -925,15 +1190,15 @@ public final class BotMatch extends Match {
             Common.sendMMMessage(player, LanguageManager.getString("SPECTATE.MATCH.ALREADY-SPECTATING"));
             return;
         }
-        if (!canJoinSpectator(player) || (target != null && target != human)) return;
+        if (!canJoinSpectator(player) || (target != null && !isHuman(target))) return;
         MatchSpectateStartEvent event = new MatchSpectateStartEvent(player, this);
         Bukkit.getPluginManager().callEvent(event);
-        if (event.isCancelled() || !canJoinSpectator(player) || (target != null && target != human)) return;
+        if (event.isCancelled() || !canJoinSpectator(player) || (target != null && !isHuman(target))) return;
 
         SpectatorManager spectatorManager = SpectatorManager.getInstance();
         Spectatable previous = spectatorManager.getSpectators().get(player);
         if (previous != null) previous.removeSpectator(player);
-        if (!canJoinSpectator(player) || (target != null && target != human)) return;
+        if (!canJoinSpectator(player) || (target != null && !isHuman(target))) return;
 
         spectators.add(player);
         spectatorManager.getSpectators().put(player, this);
@@ -970,17 +1235,13 @@ public final class BotMatch extends Match {
             if (!spectatorRegistrationOwned(player)) return;
             entityVanish(player);
             if (!spectatorRegistrationOwned(player)) return;
-            BotOpponent visibleActor = actor;
-            if (visibleActor == null
-                    || actorToken == null
-                    || !isOwned()
-                    || !actorToken.playerId().equals(visibleActor.getPlayer().getUniqueId())
-                    || !BotIdentity.owns(actorToken)) {
+            List<BotOpponent> visibleActors = ownedActors();
+            if (visibleActors.isEmpty() || !isOwned()) {
                 if (isOwned() && spectatorManager.getSpectators().get(player) == this) removeSpectator(player);
                 return;
             }
-            visibleActor.show(player);
-            if (!spectatorRegistrationOwned(player) || actor != visibleActor || !isOwned()) return;
+            for (BotOpponent visibleActor : visibleActors) visibleActor.show(player);
+            if (!spectatorRegistrationOwned(player) || !isOwned()) return;
             if (message)
                 sendMessage(
                         LanguageManager.getString("SPECTATE.MATCH.SPECTATE-START")
@@ -1001,8 +1262,8 @@ public final class BotMatch extends Match {
                 || player == null
                 || !player.isOnline()
                 || !(state == State.LIVE || state == State.COUNTDOWN || state == State.ROUND_END)
-                || player == human
-                || (actor != null && player == actor.getPlayer())
+                || isHuman(player)
+                || slots.stream().anyMatch(slot -> slot.actor != null && player == slot.actor.getPlayer())
                 || BotIdentity.isManaged(player.getUniqueId())) return false;
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null
@@ -1027,8 +1288,7 @@ public final class BotMatch extends Match {
         if (!spectators.contains(player)) return;
         SpectatorManager spectatorManager = SpectatorManager.getInstance();
         boolean ownedRegistration = spectatorManager.getSpectators().get(player) == this;
-        BotOpponent currentActor = actor;
-        if (currentActor != null && actorToken != null && BotIdentity.owns(actorToken)) currentActor.hide(player);
+        for (BotOpponent currentActor : ownedActors()) currentActor.hide(player);
         removePlayerFromBelowName(player);
         spectators.remove(player);
         spectatorManager.getSpectators().remove(player, this);
@@ -1088,20 +1348,26 @@ public final class BotMatch extends Match {
         return super.getSpectatorMenuItem();
     }
 
-    private final class FightView implements BotFightView {
+    final class FightView implements BotFightView {
+        private final BotSlot slot;
+
+        FightView(BotSlot slot) {
+            this.slot = slot;
+        }
+
         @Override
         public int getTeam() {
-            return 1;
+            return slot.team;
         }
 
         @Override
         public List<Player> getEnemies() {
-            return human.isOnline() ? List.of(human) : List.of();
+            return livingFighters(1 - slot.team, null);
         }
 
         @Override
         public List<Player> getAllies() {
-            return List.of();
+            return livingFighters(slot.team, slot);
         }
 
         @Override

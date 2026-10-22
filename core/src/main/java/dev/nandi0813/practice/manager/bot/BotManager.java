@@ -24,6 +24,7 @@ import dev.nandi0813.practice.manager.inventory.inventories.LobbyInventory;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -33,6 +34,8 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -91,6 +94,7 @@ public final class BotManager implements Listener, AutoCloseable {
 
     private final ZonePractice plugin;
     private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> pendingLeaders = ConcurrentHashMap.newKeySet();
     private final Map<UUID, BotMatch> active = new ConcurrentHashMap<>();
     private final Map<UUID, BotPracticeResult> latestResults = new HashMap<>();
     private final Map<UUID, BukkitTask> resultExpiry = new HashMap<>();
@@ -148,9 +152,7 @@ public final class BotManager implements Listener, AutoCloseable {
         BotMatch humanMatch = active.get(entityId);
         if (humanMatch != null) return humanMatch;
         BotMatch bodyMatch = bodies.get(entityId);
-        return bodyMatch != null && bodyMatch.ownsBody(entityId) && BotIdentity.owns(bodyMatch.getActorToken())
-                ? bodyMatch
-                : null;
+        return bodyMatch != null && bodyMatch.ownsLiveBody(entityId) ? bodyMatch : null;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -281,10 +283,14 @@ public final class BotManager implements Listener, AutoCloseable {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null
                 || profile.getStatus() != ProfileStatus.LOBBY
-                || profile.isParty()
                 || active.containsKey(uuid)
                 || pending.contains(uuid)) {
             Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.BUSY"));
+            return;
+        }
+        String partyError = partyDenial(player);
+        if (partyError != null) {
+            Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE." + partyError));
             return;
         }
         clearPendingSetup(uuid);
@@ -337,17 +343,56 @@ public final class BotManager implements Listener, AutoCloseable {
             Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.INVALID-SETUP"));
             return "INVALID-SETUP";
         }
-        return startSetup(player, ladder, arena, setup.winsNeeded(), setup.options());
+        return startSetup(
+                player,
+                ladder,
+                arena,
+                setup.winsNeeded(),
+                setup.options(),
+                Math.max(setup.teamSize(), humansOf(player).size()));
+    }
+
+    /** The online players that fight on the human team: the party with the leader first, or just the player. */
+    private static List<Player> humansOf(Player player) {
+        Party party = PartyManager.getInstance().getParty(player);
+        if (party == null) return List.of(player);
+        List<Player> result = new ArrayList<>();
+        result.add(player);
+        for (Player member : party.getMembers()) {
+            if (member != player && member.isOnline()) result.add(member);
+        }
+        return List.copyOf(result);
+    }
+
+    /** Only the leader can start bot practice for a party; null when the player may start it. */
+    public String partyDenial(Player leader) {
+        Party party = PartyManager.getInstance().getParty(leader);
+        return party != null && !leader.equals(party.getLeader()) ? "PARTY-LEADER-ONLY" : null;
     }
 
     /** Starts a match; a null arena picks one automatically. Tells the player why on failure. */
     public String startSetup(
             Player player, NormalLadder ladder, Arena chosenArena, int winsNeeded, BotOptions options) {
+        return startSetup(
+                player,
+                ladder,
+                chosenArena,
+                winsNeeded,
+                options,
+                Math.max(1, humansOf(player).size()));
+    }
+
+    public String startSetup(
+            Player player, NormalLadder ladder, Arena chosenArena, int winsNeeded, BotOptions options, int teamSize) {
         BotIdentity.requireMainThread();
         Arena arena = chosenArena != null ? chosenArena : pickArena(ladder);
-        String error;
+        String error = partyDenial(player);
+        if (error != null) {
+            Common.sendMMMessage(player, failureMessage(error, ladder, chosenArena));
+            return error;
+        }
         if (arena != null)
-            error = start(player, ladder, arena, winsNeeded, options, chosenArena != null)
+            error = start(humansOf(player), ladder, arena, winsNeeded, teamSize, options, chosenArena != null)
                     .errorKey();
         else if (!isAvailable()) error = "UNAVAILABLE";
         else error = validateLadder(ladder) != null ? validateLadder(ladder) : "NO-ARENA";
@@ -444,49 +489,77 @@ public final class BotManager implements Listener, AutoCloseable {
             int winsNeeded,
             BotOptions options,
             boolean arenaChosen) {
+        return start(List.of(human), ladder, requestedArena, winsNeeded, 1, options, arenaChosen);
+    }
+
+    /** Starts a team match; {@code humans} lists the leader first and all of them fight on team 0. */
+    public StartResult start(
+            List<Player> humans,
+            NormalLadder ladder,
+            Arena requestedArena,
+            int winsNeeded,
+            int teamSize,
+            BotOptions options,
+            boolean arenaChosen) {
         BotIdentity.requireMainThread();
-        String validation = validate(human, ladder, requestedArena, winsNeeded);
-        if (validation != null) return new StartResult(null, validation);
+        if (humans == null || humans.isEmpty()) return new StartResult(null, "INVALID-SETUP");
+        Player leader = humans.getFirst();
+        for (Player human : humans) {
+            String validation = validate(human, leader, ladder, requestedArena, winsNeeded);
+            if (validation != null) return new StartResult(null, validation);
+        }
+        if (teamSize < 1 || teamSize > BotSetup.MAX_TEAM_SIZE || teamSize < humans.size())
+            return new StartResult(null, "TEAM-TOO-SMALL");
         if (options == null) return new StartResult(null, "INVALID-SETUP");
         BotProvider provider = provider();
-        UUID uuid = human.getUniqueId();
-        if (active.containsKey(uuid) || !pending.add(uuid)) return new StartResult(null, "BUSY");
-        if (pending.size() + active.size() > maxActiveMatches) {
-            pending.remove(uuid);
+        UUID leaderId = leader.getUniqueId();
+        List<UUID> ids = humans.stream().map(Player::getUniqueId).toList();
+        for (UUID id : ids) {
+            if (active.containsKey(id) || !pending.add(id)) {
+                releasePending(ids, leaderId);
+                return new StartResult(null, "BUSY");
+            }
+        }
+        pendingLeaders.add(leaderId);
+        if (matchCount() > maxActiveMatches) {
+            releasePending(ids, leaderId);
             return new StartResult(null, "CAPACITY");
         }
         NormalArena arena = requestedArena.getAvailableArena();
         loadSpawnChunks(arena);
         if (arena == null || !legalPair(arena)) {
-            pending.remove(uuid);
+            releasePending(ids, leaderId);
             return new StartResult(null, "NO-ARENA");
         }
         UUID sessionId = UUID.randomUUID();
         if (!ArenaManager.getInstance().tryAcquireBotArena(arena, sessionId)) {
-            pending.remove(uuid);
+            releasePending(ids, leaderId);
             return new StartResult(null, "NO-ARENA");
         }
         BotMatch match = null;
         try {
             match = new BotMatch(
                     this,
-                    human,
+                    humans,
                     ladder,
                     arena,
                     sessionId,
                     winsNeeded,
+                    teamSize,
                     provider,
                     options,
                     startTimeoutTicks,
                     maxMatchDurationSeconds);
             match.setPlayerSelectedArena(arenaChosen);
-            active.put(uuid, match);
-            clearResult(uuid);
-            pending.remove(uuid);
+            for (UUID id : ids) {
+                active.put(id, match);
+                clearResult(id);
+            }
+            releasePending(ids, leaderId);
             match.startMatch();
             if (match.getState() == BotMatch.State.CLOSED
                     || match.getState() == BotMatch.State.FINISHING
-                    || active.get(uuid) != match) return new StartResult(null, "FAILED");
+                    || active.get(leaderId) != match) return new StartResult(null, "FAILED");
             return new StartResult(match, null);
         } catch (RuntimeException | Error failure) {
             if (match != null) {
@@ -501,8 +574,22 @@ public final class BotManager implements Listener, AutoCloseable {
             plugin.getLogger().log(Level.SEVERE, "Failed to start bot practice.", failure);
             return new StartResult(null, "FAILED");
         } finally {
-            pending.remove(uuid);
+            releasePending(ids, leaderId);
         }
+    }
+
+    private void releasePending(List<UUID> ids, UUID leaderId) {
+        pending.removeAll(ids);
+        pendingLeaders.remove(leaderId);
+    }
+
+    /** Matches that are running or being started; a team match holds several players. */
+    private int matchCount() {
+        return new HashSet<>(active.values()).size() + pendingLeaders.size();
+    }
+
+    private List<BotMatch> distinctMatches() {
+        return new ArrayList<>(new LinkedHashSet<>(active.values()));
     }
 
     public Arena pickArena(NormalLadder ladder) {
@@ -517,7 +604,7 @@ public final class BotManager implements Listener, AutoCloseable {
         return null;
     }
 
-    private String validate(Player human, NormalLadder ladder, Arena arena, int winsNeeded) {
+    private String validate(Player human, Player leader, NormalLadder ladder, Arena arena, int winsNeeded) {
         if (!isAvailable()) return "UNAVAILABLE";
         if (human == null || ladder == null || arena == null || !human.isOnline() || closing) return "INVALID-SETUP";
         UUID uuid = human.getUniqueId();
@@ -527,13 +614,13 @@ public final class BotManager implements Listener, AutoCloseable {
         Profile profile = ProfileManager.getInstance().getProfile(human);
         if (profile == null
                 || profile.getStatus() != ProfileStatus.LOBBY
-                || profile.isParty()
                 || profile.isStaffMode()
                 || profile.getFollowTarget() != null
-                || PartyManager.getInstance().getParty(human) != null
+                || PartyManager.getInstance().getParty(human)
+                        != PartyManager.getInstance().getParty(leader)
                 || SpectatorManager.getInstance().getSpectators().containsKey(human)
                 || MatchManager.getInstance().getLiveMatchByPlayer(human) != null) return "BUSY";
-        if (active.size() + pending.size() >= maxActiveMatches) return "CAPACITY";
+        if (matchCount() >= maxActiveMatches) return "CAPACITY";
         if (winsNeeded < 1 || winsNeeded > 10) return "INVALID-WINS";
         String ladderError = validateLadder(ladder);
         if (ladderError != null) return ladderError;
@@ -720,7 +807,8 @@ public final class BotManager implements Listener, AutoCloseable {
     }
 
     public void closed(BotMatch match) {
-        if (match != null) active.remove(match.getHumanId(), match);
+        if (match == null) return;
+        for (Player human : match.getHumans()) active.remove(human.getUniqueId(), match);
     }
 
     public boolean owns(BotMatch match) {
@@ -729,7 +817,7 @@ public final class BotManager implements Listener, AutoCloseable {
 
     public void closeAll(BotPracticeResult.Reason reason) {
         BotIdentity.requireMainThread();
-        for (BotMatch match : new ArrayList<>(active.values())) {
+        for (BotMatch match : distinctMatches()) {
             try {
                 match.close(false, reason);
             } catch (RuntimeException | Error failure) {
@@ -787,7 +875,7 @@ public final class BotManager implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onServerTickEnd(ServerTickEndEvent event) {
-        for (BotMatch match : new ArrayList<>(active.values())) {
+        for (BotMatch match : distinctMatches()) {
             try {
                 match.resolveRoundDeaths();
             } catch (RuntimeException | LinkageError failure) {
@@ -803,7 +891,7 @@ public final class BotManager implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onWorldUnload(WorldUnloadEvent event) {
-        for (BotMatch match : new ArrayList<>(active.values())) {
+        for (BotMatch match : distinctMatches()) {
             if (match.getArena().getCuboid().getWorld().equals(event.getWorld())) closeAffected(match, "world unload");
         }
         if (active.values().stream()
@@ -813,7 +901,7 @@ public final class BotManager implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onChunkUnload(ChunkUnloadEvent event) {
-        for (BotMatch match : new ArrayList<>(active.values())) {
+        for (BotMatch match : distinctMatches()) {
             Cuboid cuboid = match.getArena().getCuboid();
             if (!cuboid.getWorld().equals(event.getWorld())) continue;
             int minX = cuboid.getLowerX() >> 4;
@@ -875,6 +963,21 @@ public final class BotManager implements Listener, AutoCloseable {
                                         .equals(event.getEntity().getUniqueId())))) {
             event.setCancelled(true);
             return;
+        }
+
+        if (victimMatch.isEliminated(event.getEntity().getUniqueId())
+                || (attacker != null && victimMatch.isEliminated(attacker.getUniqueId()))) {
+            event.setCancelled(true);
+            return;
+        }
+
+        if (attacker != null && !attacker.getUniqueId().equals(event.getEntity().getUniqueId())) {
+            int attackerTeam = victimMatch.teamOf(attacker.getUniqueId());
+            if (attackerTeam >= 0
+                    && attackerTeam == victimMatch.teamOf(event.getEntity().getUniqueId())) {
+                event.setCancelled(true);
+                return;
+            }
         }
 
         if (!event.isCancelled()
@@ -958,7 +1061,7 @@ public final class BotManager implements Listener, AutoCloseable {
         if (match != null
                 && event.getInventory().getType() != InventoryType.CRAFTING
                 && event.getInventory().getType() != InventoryType.PLAYER) {
-            boolean matchStatisticsInventory = player.equals(match.getHuman())
+            boolean matchStatisticsInventory = match.isHuman(player)
                     && match.getMatchStatsGuis().values().stream()
                             .flatMap(gui -> gui.getGui().values().stream())
                             .anyMatch(inventory -> inventory == event.getInventory());
@@ -970,7 +1073,7 @@ public final class BotManager implements Listener, AutoCloseable {
     public void close() {
         BotIdentity.requireMainThread();
         closing = true;
-        for (BotMatch match : new ArrayList<>(active.values())) {
+        for (BotMatch match : distinctMatches()) {
             try {
                 match.close(false, BotPracticeResult.Reason.SHUTDOWN);
             } catch (RuntimeException | Error failure) {
@@ -985,6 +1088,7 @@ public final class BotManager implements Listener, AutoCloseable {
         pendingExpiry.clear();
         pendingSetups.clear();
         pending.clear();
+        pendingLeaders.clear();
         bodies.clear();
         HandlerList.unregisterAll(this);
     }
