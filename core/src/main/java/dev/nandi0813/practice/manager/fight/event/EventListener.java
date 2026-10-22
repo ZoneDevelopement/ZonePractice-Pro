@@ -83,7 +83,7 @@ public class EventListener implements Listener {
         Player player = e.getPlayer();
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }
 
@@ -95,7 +95,7 @@ public class EventListener implements Listener {
         Player player = e.getPlayer();
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }
 
@@ -245,6 +245,7 @@ public class EventListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
             Event event = eventManager.getEventByPlayer(player);
             if (event != null && event.getStatus().equals(EventStatus.COLLECTING)) {
@@ -269,7 +270,7 @@ public class EventListener implements Listener {
     public void onPlayerMove(PlayerMoveEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }
 
@@ -285,7 +286,7 @@ public class EventListener implements Listener {
     public void onPlayerEggThrow(final PlayerEggThrowEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }
 
@@ -301,7 +302,7 @@ public class EventListener implements Listener {
     public void onPlayerDropItem(final PlayerDropItemEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }
 
@@ -342,7 +343,7 @@ public class EventListener implements Listener {
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
             return;
         }
 
