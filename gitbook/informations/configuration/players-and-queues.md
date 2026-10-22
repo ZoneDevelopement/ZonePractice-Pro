@@ -133,6 +133,8 @@ Slots are zero-based: the top row is `0–8`, row 2 is `9–17`, and so on. `SIZ
 
 `ICON-DISABLED: true` hides only that category's selector and does not reserve its slot against ladder clicks. Its page still exists; keep a visible `HOME` selector if players need to return to the first page. Every category needs a matching entry in `CATEGORY-SELECTOR-SLOTS`. The optional category `LADDER-SLOTS` overrides the selector's shared `LADDER-SLOTS`; the number of displayed ladders is limited by the available slots.
 
+`HIDE-WHEN-SELECTED: true` (optional, default `false`) hides that category's selector while its own page is open, and frees the slot for one of its ladders. Use it for a category button placed inside another page's ladder grid, so it does not stay on screen after opening it.
+
 A ladder must support `DUEL` and the relevant ranked/unranked mode. It must be enabled and unfrozen to queue; `SHOW-DISABLED-LADDERS` can show disabled entries without making them queueable. Listing a ladder in both selectors does not enable both modes on that ladder automatically.
 
 Category text and lore are in `guis.yml` at `GUIS.UNRANKED-GUI.ICONS.CATEGORY-SELECTOR` and `GUIS.UNRANKED-GUI.ICONS.SELECTED-CATEGORY-SELECTOR`, with corresponding paths under `GUIS.RANKED-GUI`. These templates support `%category%`, `%category_ladders%` (the category's ladder names), and `%weight_class%`. Window titles at `GUIS.UNRANKED-GUI.TITLE` and `GUIS.RANKED-GUI.TITLE` also support `%category%`. Restart after editing these configuration files.
