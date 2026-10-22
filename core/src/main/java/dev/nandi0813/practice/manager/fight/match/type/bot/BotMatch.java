@@ -1090,8 +1090,18 @@ public final class BotMatch extends Match {
 
     private final class FightView implements BotFightView {
         @Override
-        public Player getOpponent() {
-            return human;
+        public int getTeam() {
+            return 1;
+        }
+
+        @Override
+        public List<Player> getEnemies() {
+            return human.isOnline() ? List.of(human) : List.of();
+        }
+
+        @Override
+        public List<Player> getAllies() {
+            return List.of();
         }
 
         @Override
