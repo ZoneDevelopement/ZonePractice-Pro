@@ -18,7 +18,7 @@ Bot matches are training only. They never change Elo, ranked or unranked limits,
    - Hit delay (attack cooldown modifier) must be the default `1x`.
    - Start countdown and round end delay must be 0 to 30 seconds.
    - The shrinking border must be off.
-4. With ZPP-Bots, save a kit that contains swords, armor, a shield, a bow with plain arrows, ender pearls, food (cooked beef or porkchops, bread, golden carrots, golden apples, enchanted golden apples), healing, regeneration, speed, strength or fire resistance potions (drinkable or splash), experience bottles and totems. Axes, crossbows, debuff and lingering potions, tipped arrows, blocks and other items are rejected. Bots conservatively chase with hotbar pearls at 12–22 blocks when above 4 hearts, and throw only when a safe, flat landing is available; the ladder's pearl cooldown applies. Human players can use normal pearls, with teleports kept inside the bot arena.
+4. With ZPP-Bots, any kit works. Bots use swords, axes, maces, spears, tridents, shields, bows, crossbows, pearls, wind charges, potions, food, totems, cobwebs, water buckets, blocks, crystals, respawn anchors, TNT minecarts, elytra and rockets when the kit has them. Human players can use normal pearls, with teleports kept inside the bot arena.
 5. Enable the ladder again.
 
 Switching a ladder to Ranked keeps the Bot Practice match type. Bot matches never count as ranked.
@@ -33,7 +33,7 @@ Bot rounds wait for the configured gate opening animation to finish before eithe
 
 ## Step 3: How players start
 
-With ZPP-Bots, players run `/botpractice` (alias `/bots`, permission `zppbots.use`, default for everyone) and pick a difficulty. Then the normal duel menus open:
+With ZPP-Bots, players run `/botpractice` (alias `/bots`, permission `zppbots.use`, default for everyone) and pick a difficulty and a play style. Then the normal duel menus open:
 
 1. The ladder selector shows enabled ladders, including blocked entries; each blocked entry explains its reason in the item lore and chat.
 2. Players with `zpp.duel.selectarena` choose the arena; others get a free arena automatically.
@@ -97,7 +97,7 @@ Related messages in `language.yml` under `BOT-PRACTICE`: `TEAM-TOO-SMALL`, `PART
 
 ## Limits
 
-- Bots fight with swords, bows, armor, shields, food, ender pearls and the potions above. Rod, debuff-potion and minigame ladders are not supported.
-- On Build ladders every block placed or broken in the arena, by players or bots, is reset between rounds. Whether bots themselves build depends on the bot addon.
+- Rod, debuff-potion and minigame ladders (Bridges, BedWars and similar) are not supported.
+- On Build ladders every block placed or broken in the arena, by players or bots, is reset between rounds.
 - A match has at most 4 fighters per team (see Teams).
 - Bots are server-side players. Packet-level anticheats do not see their inputs, so they cannot check them.
