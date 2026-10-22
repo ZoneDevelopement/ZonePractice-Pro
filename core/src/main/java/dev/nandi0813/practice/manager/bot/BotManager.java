@@ -322,13 +322,24 @@ public final class BotManager implements Listener, AutoCloseable {
 
     /** Starts the match chosen in the selectors with the pending options; tells the player why on failure. */
     public String startSelected(Player player, NormalLadder ladder, Arena chosenArena, int winsNeeded) {
+        return startSelected(player, ladder, chosenArena, winsNeeded, 1);
+    }
+
+    /** Like {@link #startSelected(Player, NormalLadder, Arena, int)}; the party size is the minimum team size. */
+    public String startSelected(Player player, NormalLadder ladder, Arena chosenArena, int winsNeeded, int teamSize) {
         BotIdentity.requireMainThread();
         BotOptions options = pendingSetups.get(player.getUniqueId());
         if (options == null) {
             Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.SETUP-EXPIRED"));
             return "INVALID-SETUP";
         }
-        String error = startSetup(player, ladder, chosenArena, winsNeeded, options);
+        String error = startSetup(
+                player,
+                ladder,
+                chosenArena,
+                winsNeeded,
+                options,
+                Math.max(teamSize, humansOf(player).size()));
         if (error == null) clearPendingSetup(player.getUniqueId());
         return error;
     }

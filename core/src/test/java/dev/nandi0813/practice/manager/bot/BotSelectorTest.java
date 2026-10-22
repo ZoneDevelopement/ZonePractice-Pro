@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.guis.selectors.ArenaSelectorGui;
+import dev.nandi0813.practice.manager.gui.guis.selectors.DuelRoundSelectorGui;
 import dev.nandi0813.practice.manager.gui.guis.selectors.LadderSelectorGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -104,6 +105,42 @@ class BotSelectorTest extends PluginTestBase {
                 new LadderSelectorGui(
                         ProfileManager.getInstance().getProfile(join("SelectorArenaDuel")), MatchType.DUEL));
         assertFalse(hasItem(duelGui.getGui().get(1), busy.getDisplayName()));
+    }
+
+    @Test
+    void roundSelectorTeamSizeClampsBetweenOneAndFour() {
+        NormalLadder ladder = ladder("selector-team");
+        PlayerMock clicker = join("SelectorTeam");
+        DuelRoundSelectorGui botGui = new DuelRoundSelectorGui(
+                MatchType.BOT,
+                ladder,
+                null,
+                new LadderSelectorGui(ProfileManager.getInstance().getProfile(clicker), MatchType.BOT),
+                null);
+        clicker.setOp(true);
+        botGui.open(clicker);
+        tick(3);
+        assertTrue(teamSizeName(botGui).contains("Team size: 1"));
+
+        for (int i = 0; i < 5; i++) clicker.simulateInventoryClick(clicker.getOpenInventory(), ClickType.RIGHT, 2);
+        assertTrue(teamSizeName(botGui).contains("Team size: 4"));
+
+        for (int i = 0; i < 5; i++) clicker.simulateInventoryClick(clicker.getOpenInventory(), ClickType.LEFT, 2);
+        assertTrue(teamSizeName(botGui).contains("Team size: 1"));
+
+        DuelRoundSelectorGui duelGui = new DuelRoundSelectorGui(
+                MatchType.DUEL,
+                ladder,
+                null,
+                new LadderSelectorGui(
+                        ProfileManager.getInstance().getProfile(join("SelectorTeamDuel")), MatchType.DUEL),
+                null);
+        ItemStack duelSlot = duelGui.getGui().get(1).getItem(2);
+        assertTrue(duelSlot == null || duelSlot.getType().isAir());
+    }
+
+    private static String teamSizeName(DuelRoundSelectorGui gui) {
+        return gui.getGui().get(1).getItem(2).getItemMeta().getDisplayName().replaceAll("§.", "");
     }
 
     private static NormalLadder ladder(String name) {

@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.gui.guis.selectors;
 
+import dev.nandi0813.api.Interface.BotSetup;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
@@ -42,6 +43,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             .get();
     private static final GUIItem ROUND_SELECTOR =
             GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.ROUND-SELECTOR");
+    private static final GUIItem TEAM_SIZE = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.TEAM-SIZE");
     private static final GUIItem SHOW_LADDER =
             GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-LADDER");
     private static final GUIItem SHOW_ARENA =
@@ -55,6 +57,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
     private final Party party;
     private Arena arena;
     private int rounds;
+    private int teamSize = 1;
 
     public DuelRoundSelectorGui(MatchType matchType, Ladder ladder, Arena arena, GUI backTo, @Nullable Party party) {
         super(GUIType.DuelRound_Selector, matchType, ladder, backTo);
@@ -115,6 +118,15 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                                 .replace("%recommended_rounds%", String.valueOf(ladder.getRounds()))
                                 .get());
 
+        if (matchType == MatchType.BOT)
+            gui.get(1)
+                    .setItem(
+                            2,
+                            TEAM_SIZE
+                                    .cloneItem()
+                                    .replace("%team_size%", String.valueOf(teamSize))
+                                    .get());
+
         this.updatePlayers();
     }
 
@@ -134,6 +146,14 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                 this.update();
             } else if (e.isLeftClick() && rounds > MIN_ROUNDS) {
                 this.rounds--;
+                this.update();
+            }
+        } else if (slot == 2 && matchType == MatchType.BOT) {
+            if (e.isRightClick() && teamSize < BotSetup.MAX_TEAM_SIZE) {
+                this.teamSize++;
+                this.update();
+            } else if (e.isLeftClick() && teamSize > 1) {
+                this.teamSize--;
                 this.update();
             }
         } else if (slot == 8) {
@@ -175,7 +195,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                     Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.UNAVAILABLE"));
                     return;
                 }
-                botManager.startSelected(player, normalLadder, arena, rounds);
+                botManager.startSelected(player, normalLadder, arena, rounds, teamSize);
                 return;
             }
 

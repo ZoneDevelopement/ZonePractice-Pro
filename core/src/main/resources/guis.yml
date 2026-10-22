@@ -1,4 +1,4 @@
-VERSION: 74
+VERSION: 75
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -122,6 +122,17 @@ GUIS:
             - ""
             - "<green><bold>LEFT-CLICK <green>to reduce the rounds."
             - "<aqua><bold>RIGHT-CLICK <aqua>to increase the rounds."
+        TEAM-SIZE:
+          NAME: "<gray>Team size: <gold>%team_size%"
+          MATERIAL: PLAYER_HEAD
+          LORE:
+            - ""
+            - "<gray>Fighters on each team."
+            - "<gray>Bots fill the free places."
+            - "<gray>It never drops below your party size."
+            - ""
+            - "<green><bold>LEFT-CLICK <green>to reduce the team size."
+            - "<aqua><bold>RIGHT-CLICK <aqua>to increase the team size."
         SHOW-ARENA:
           NAME: "<yellow>Selected Arena: %arena%"
           MATERIAL: DIRT # In case the arena doesn't have an icon

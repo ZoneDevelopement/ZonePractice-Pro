@@ -87,13 +87,13 @@ The bots' decisions cost about 0.1–0.3 ms per bot per tick once the server has
 
 ## Teams
 
-Parties can fight bots. The party leader starts the match; other party members cannot. The party joins team 1 and bot teammates fill it up to the team size. The other team is all bots. A team has at most 4 fighters, and a party larger than the team size cannot start.
+Parties can fight bots. The party leader starts the match; other party members cannot. The party joins team 1 and bot teammates fill it up to the team size. The other team is all bots. Pick the team size (1–4) in the round selector. It never drops below the party size, so a party of 3 always plays at least 3v3. A party larger than 4 cannot start.
 
 - A player who is eliminated flies as a spectator until the next round. A round ends when a whole team is eliminated.
 - There is no friendly fire between teammates.
 - A team match counts as one match for the active match limit.
 
-Related messages in `language.yml` under `BOT-PRACTICE`: `TEAM-TOO-SMALL`, `PARTY-LEADER-ONLY` and `ELIMINATED`.
+Related messages in `language.yml` under `BOT-PRACTICE`: `TEAM-TOO-SMALL`, `PARTY-LEADER-ONLY` and `ELIMINATED`. The team size button is `GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.TEAM-SIZE` in `guis.yml` (placeholder `%team_size%`).
 
 ## Limits
 
