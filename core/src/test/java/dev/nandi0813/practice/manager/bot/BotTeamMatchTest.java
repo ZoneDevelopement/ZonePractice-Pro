@@ -265,6 +265,28 @@ class BotTeamMatchTest extends PluginTestBase {
     }
 
     @Test
+    void liveFightersCanBreakCrystalsInsideTheArenaButEliminatedOnesCannot() throws ReflectiveOperationException {
+        EnderCrystal crystal = arena.getPosition1().getWorld().spawn(arena.getPosition1(), EnderCrystal.class);
+        EntityDamageByEntityEvent body =
+                new EntityDamageByEntityEvent(bodies.get(1), crystal, EntityDamageEvent.DamageCause.ENTITY_ATTACK, 1.0);
+        Bukkit.getPluginManager().callEvent(body);
+        assertFalse(body.isCancelled());
+
+        EntityDamageByEntityEvent human =
+                new EntityDamageByEntityEvent(humanB, crystal, EntityDamageEvent.DamageCause.ENTITY_ATTACK, 1.0);
+        Bukkit.getPluginManager().callEvent(human);
+        assertFalse(human.isCancelled());
+
+        assertTrue(match.markRoundDeath(humanA.getUniqueId()));
+        match.resolveRoundDeaths();
+        EntityDamageByEntityEvent eliminated =
+                new EntityDamageByEntityEvent(humanA, crystal, EntityDamageEvent.DamageCause.ENTITY_ATTACK, 1.0);
+        Bukkit.getPluginManager().callEvent(eliminated);
+        assertTrue(eliminated.isCancelled());
+        crystal.remove();
+    }
+
+    @Test
     void eliminatedHumanIsNotKnockedBack() throws ReflectiveOperationException {
         assertTrue(match.markRoundDeath(humanA.getUniqueId()));
         match.resolveRoundDeaths();

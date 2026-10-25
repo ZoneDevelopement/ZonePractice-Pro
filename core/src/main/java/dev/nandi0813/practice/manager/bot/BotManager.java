@@ -51,6 +51,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -976,6 +977,12 @@ public final class BotManager implements Listener, AutoCloseable {
                 : null;
         BotMatch attackerMatch = attacker == null ? null : getCombatMatch(attacker);
         if (victimMatch == null && attackerMatch == null) return;
+        // End crystals belong to no match, so live fighters inside the arena may break them.
+        if (event.getEntity() instanceof EnderCrystal
+                && attackerMatch != null
+                && attackerMatch.getState() == BotMatch.State.LIVE
+                && !attackerMatch.isEliminated(attacker.getUniqueId())
+                && attackerMatch.getCuboid().contains(event.getEntity().getLocation())) return;
 
         if (victimMatch == null
                 || victimMatch.getState() != BotMatch.State.LIVE
