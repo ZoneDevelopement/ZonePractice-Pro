@@ -204,6 +204,24 @@ class BotTeamMatchTest extends PluginTestBase {
     }
 
     @Test
+    void wipedBotTeamLosesBodiesAndSurvivorsIdleAtRoundEnd() throws ReflectiveOperationException {
+        for (int i = 1; i <= 3; i++)
+            assertTrue(match.markRoundDeath(tokens.get(i).playerId()));
+        match.resolveRoundDeaths();
+        assertEquals(BotMatch.State.ROUND_END, match.getState());
+        for (int i = 1; i <= 3; i++) assertNull(slotField(slots().get(i), "actor"));
+
+        TestOpponent survivor = (TestOpponent) slotField(slots().get(0), "actor");
+        setField("roundEndTicks", 100);
+        survivor.ticks = 0;
+        survivor.idles = 0;
+        // Runs the match tick directly: the scheduler would also fire the join tasks of the fixture bodies.
+        for (int i = 0; i < 3; i++) match.run();
+        assertEquals(0, survivor.ticks);
+        assertTrue(survivor.idles > 0);
+    }
+
+    @Test
     void eliminatedHumanCannotDealOrTakeDamage() throws ReflectiveOperationException {
         assertTrue(match.markRoundDeath(humanA.getUniqueId()));
         match.resolveRoundDeaths();
@@ -323,17 +341,32 @@ class BotTeamMatchTest extends PluginTestBase {
         }
     }
 
-    private record TestOpponent(PlayerMock player) implements BotOpponent {
+    private static final class TestOpponent implements BotOpponent {
+        private final PlayerMock player;
+        private int ticks;
+        private int idles;
+
+        private TestOpponent(PlayerMock player) {
+            this.player = player;
+        }
+
         @Override
         public Player getPlayer() {
             return player;
         }
 
         @Override
-        public void tick(BotFightView view) {}
+        public void tick(BotFightView view) {
+            ticks++;
+        }
 
         @Override
         public void pause() {}
+
+        @Override
+        public void idle() {
+            idles++;
+        }
 
         @Override
         public void show(Player viewer) {}

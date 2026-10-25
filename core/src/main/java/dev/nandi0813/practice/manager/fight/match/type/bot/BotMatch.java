@@ -55,6 +55,8 @@ import java.util.logging.Level;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -457,7 +459,9 @@ public final class BotMatch extends Match {
                 }
             }
             case ROUND_END -> {
-                pauseActors();
+                for (BotSlot slot : slots) {
+                    if (slot.actor != null) slot.actor.idle();
+                }
                 if (--roundEndTicks <= 0) {
                     if (humanWins >= winsNeeded || botWins >= winsNeeded) {
                         close(
@@ -735,11 +739,24 @@ public final class BotMatch extends Match {
             if (slot.actor == null || !slot.actor.getPlayer().getUniqueId().equals(id)) continue;
             Statistic statistic = currentRound.getStatistics().get(slot.statsId);
             if (statistic != null) statistic.end(slot.actor.getPlayer(), true);
-            // Keep the body of a wiped team until the next round, as the round ends right away.
-            if (livingFighters(slot.team, null).isEmpty()) return;
+            playBotDeath(slot);
             slot.actor.pause();
             removeSlotBody(slot);
             return;
+        }
+    }
+
+    private void playBotDeath(BotSlot slot) {
+        Player body = slot.actor.getPlayer();
+        Location location = body.getLocation();
+        List<Player> viewers = getPeople();
+        for (Player viewer : viewers) {
+            viewer.spawnParticle(Particle.POOF, location.clone().add(0, 1, 0), 25, 0.3, 0.6, 0.3, 0.03);
+            viewer.playSound(location, Sound.ENTITY_PLAYER_DEATH, 1f, 1f);
+        }
+        Player killer = body.getKiller();
+        if (killer != null && humans.contains(killer)) {
+            Common.playDeathEffect(ProfileManager.getInstance().getProfile(killer), location, viewers);
         }
     }
 
