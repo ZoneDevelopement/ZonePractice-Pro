@@ -1166,6 +1166,11 @@ public final class BotMatch extends Match {
         return result;
     }
 
+    /** Bots this match fields, including the ones not spawned yet. */
+    public int getBotCount() {
+        return slots.size();
+    }
+
     List<BotSlot> getSlots() {
         return slots;
     }

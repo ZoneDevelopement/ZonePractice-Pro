@@ -98,50 +98,18 @@ public final class BotManager implements Listener, AutoCloseable {
     private final ZonePractice plugin;
     private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
     private final Set<UUID> pendingLeaders = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Integer> pendingBots = new ConcurrentHashMap<>();
     private final Map<UUID, BotMatch> active = new ConcurrentHashMap<>();
     private final Map<UUID, BotPracticeResult> latestResults = new HashMap<>();
     private final Map<UUID, BukkitTask> resultExpiry = new HashMap<>();
     private final Map<UUID, BotSetup> latestSetups = new HashMap<>();
     private final Map<UUID, BotOptions> pendingSetups = new HashMap<>();
     private final Map<UUID, BukkitTask> pendingExpiry = new HashMap<>();
-    private final boolean configValid;
-    private final int maxActiveMatches;
-    private final int startTimeoutTicks;
-    private final int maxMatchDurationSeconds;
     private final Map<UUID, BotMatch> bodies = new HashMap<>();
     private volatile boolean closing;
 
     public BotManager(ZonePractice plugin) {
         this.plugin = plugin;
-        Object activeValue = ConfigManager.get("BOT-PRACTICE.MAX-ACTIVE-MATCHES");
-        Object timeoutValue = ConfigManager.get("BOT-PRACTICE.START-TIMEOUT-TICKS");
-        Object durationValue = ConfigManager.get("BOT-PRACTICE.MAX-MATCH-DURATION-SECONDS");
-        Integer activeNumber = strictInteger(activeValue);
-        Integer timeoutNumber = strictInteger(timeoutValue);
-        Integer durationNumber = strictInteger(durationValue);
-        if (activeNumber == null || timeoutNumber == null || durationNumber == null) {
-            plugin.getLogger().severe("Bot practice configuration has invalid types; bot practice is unavailable.");
-            configValid = false;
-            maxActiveMatches = 16;
-            startTimeoutTicks = 200;
-            maxMatchDurationSeconds = 600;
-        } else if (activeNumber < 1
-                || activeNumber > 64
-                || timeoutNumber < 20
-                || timeoutNumber > 1200
-                || durationNumber < 30
-                || durationNumber > 3600) {
-            plugin.getLogger().severe("Bot practice configuration is out of range; bot practice is unavailable.");
-            configValid = false;
-            maxActiveMatches = 16;
-            startTimeoutTicks = 200;
-            maxMatchDurationSeconds = 600;
-        } else {
-            configValid = true;
-            maxActiveMatches = activeNumber;
-            startTimeoutTicks = timeoutNumber;
-            maxMatchDurationSeconds = durationNumber;
-        }
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
 
@@ -460,8 +428,7 @@ public final class BotManager implements Listener, AutoCloseable {
 
     public boolean isAvailable() {
         BotProvider provider = provider();
-        if (!configValid || provider == null || closing || !plugin.isEnabled() || !ZonePractice.isFullyLoaded())
-            return false;
+        if (provider == null || closing || !plugin.isEnabled() || !ZonePractice.isFullyLoaded()) return false;
         try {
             return provider.isAvailable();
         } catch (RuntimeException failure) {
@@ -476,13 +443,6 @@ public final class BotManager implements Listener, AutoCloseable {
 
     public boolean isClosing() {
         return closing;
-    }
-
-    private static Integer strictInteger(Object value) {
-        if (value instanceof Integer integer) return integer;
-        if (value instanceof Long number && number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE)
-            return number.intValue();
-        return null;
     }
 
     public StartResult start(Player human, NormalLadder ladder, Arena requestedArena, int winsNeeded) {
@@ -533,6 +493,9 @@ public final class BotManager implements Listener, AutoCloseable {
             return new StartResult(null, "TEAM-TOO-SMALL");
         if (options == null) return new StartResult(null, "INVALID-SETUP");
         BotProvider provider = provider();
+        int bots = teamSize * 2 - humans.size();
+        if (bots > limit(provider.getMaxBotsPerMatch(), 1, 2 * BotSetup.MAX_TEAM_SIZE - 1))
+            return new StartResult(null, "TOO-MANY-BOTS");
         UUID leaderId = leader.getUniqueId();
         List<UUID> ids = humans.stream().map(Player::getUniqueId).toList();
         for (UUID id : ids) {
@@ -542,7 +505,9 @@ public final class BotManager implements Listener, AutoCloseable {
             }
         }
         pendingLeaders.add(leaderId);
-        if (matchCount() > maxActiveMatches) {
+        pendingBots.put(leaderId, bots);
+        if (matchCount() > limit(provider.getMaxActiveMatches(), 1, 64)
+                || botCount() > limit(provider.getMaxTotalBots(), 1, 256)) {
             releasePending(ids, leaderId);
             return new StartResult(null, "CAPACITY");
         }
@@ -569,8 +534,8 @@ public final class BotManager implements Listener, AutoCloseable {
                     teamSize,
                     provider,
                     options,
-                    startTimeoutTicks,
-                    maxMatchDurationSeconds);
+                    limit(provider.getStartTimeoutTicks(), 20, 1200),
+                    limit(provider.getMaxMatchDurationSeconds(), 30, 3600));
             match.setPlayerSelectedArena(arenaChosen);
             for (UUID id : ids) {
                 active.put(id, match);
@@ -602,11 +567,32 @@ public final class BotManager implements Listener, AutoCloseable {
     private void releasePending(List<UUID> ids, UUID leaderId) {
         pending.removeAll(ids);
         pendingLeaders.remove(leaderId);
+        pendingBots.remove(leaderId);
     }
 
     /** Matches that are running or being started; a team match holds several players. */
     private int matchCount() {
         return new HashSet<>(active.values()).size() + pendingLeaders.size();
+    }
+
+    /** Bots of the running matches plus the bots reserved by matches being started. */
+    private int botCount() {
+        return distinctMatches().stream().mapToInt(BotMatch::getBotCount).sum()
+                + pendingBots.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /** Clamps a provider limit to the range the core supports. */
+    private static int limit(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    /** The largest team size the bots-per-match limit allows with {@code humans} human fighters. */
+    public int maxTeamSize(int humans) {
+        BotProvider provider = provider();
+        int perMatch = provider == null
+                ? 2 * BotSetup.MAX_TEAM_SIZE - 1
+                : limit(provider.getMaxBotsPerMatch(), 1, 2 * BotSetup.MAX_TEAM_SIZE - 1);
+        return Math.max(humans, Math.min(BotSetup.MAX_TEAM_SIZE, (perMatch + humans) / 2));
     }
 
     private List<BotMatch> distinctMatches() {
@@ -640,7 +626,9 @@ public final class BotManager implements Listener, AutoCloseable {
                         != PartyManager.getInstance().getParty(leader)
                 || SpectatorManager.getInstance().getSpectators().containsKey(human)
                 || MatchManager.getInstance().getLiveMatchByPlayer(human) != null) return "BUSY";
-        if (matchCount() >= maxActiveMatches) return "CAPACITY";
+        BotProvider provider = provider();
+        if (matchCount() >= limit(provider.getMaxActiveMatches(), 1, 64)
+                || botCount() >= limit(provider.getMaxTotalBots(), 1, 256)) return "CAPACITY";
         if (winsNeeded < 1 || winsNeeded > 10) return "INVALID-WINS";
         String ladderError = validateLadder(ladder);
         if (ladderError != null) return ladderError;
@@ -1132,6 +1120,7 @@ public final class BotManager implements Listener, AutoCloseable {
         pendingSetups.clear();
         pending.clear();
         pendingLeaders.clear();
+        pendingBots.clear();
         bodies.clear();
         HandlerList.unregisterAll(this);
     }

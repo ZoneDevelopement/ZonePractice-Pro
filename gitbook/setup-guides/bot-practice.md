@@ -23,7 +23,7 @@ Bot matches are training only. They never change Elo, ranked or unranked limits,
 
 Switching a ladder to Ranked keeps the Bot Practice match type. Bot matches never count as ranked.
 
-These ladder features are not used in bot matches: the shrinking border, start-moving, below-name health and the ladder's maximum match duration. Bot matches use `BOT-PRACTICE.MAX-MATCH-DURATION-SECONDS` instead.
+These ladder features are not used in bot matches: the shrinking border, start-moving, below-name health and the ladder's maximum match duration. Bot matches use the match duration limit of the bot addon instead.
 
 ## Step 2: Arenas
 
@@ -62,12 +62,9 @@ LOBBY-BASIC:
 
 | Key | Default | Range | Meaning |
 | --- | --- | --- | --- |
-| `BOT-PRACTICE.MAX-ACTIVE-MATCHES` | `16` | 1–64 | Bot matches that can run at once. Further players get `BOT-PRACTICE.CAPACITY`. |
-| `BOT-PRACTICE.START-TIMEOUT-TICKS` | `200` | 20–1200 | Ticks a reserved match may take to prepare the arena and bot before it is cancelled. |
-| `BOT-PRACTICE.MAX-MATCH-DURATION-SECONDS` | `600` | 30–3600 | Live time after which the match closes with `BOT-PRACTICE.TIMEOUT`. |
 | `MATCH-SETTINGS.MATCH-TYPE-NAMES.BOT` | `Bot Practice` | | Name of the match type in menus. |
 
-A value of the wrong type or outside its range disables bot practice, and the console says so.
+Bot limits (concurrent matches, bots in total and per match, start timeout and match duration) are set in the bot addon's config, not here.
 
 Messages are under `BOT-PRACTICE` in `language.yml`. Eligibility details are customizable under `BOT-PRACTICE.REASONS.*`; `%items%` lists kit contents the bot addon rejects, `%ladder%` and `%arena%` identify entries, and `%reasons%` lists arena denial details. Legacy API error keys remain available, including `NO-ARENA` and `UNSUPPORTED-KIT`. The result message is `BOT-PRACTICE.RESULT`. `BOT-PRACTICE.ROUND-INVENTORIES` formats the per-round inventory links and supports `%matchId%`, `%human_uuid%`, `%bot_uuid%`, `%round%`, `%human%` and `%bot%`. The sidebar uses `MATCH.BOT` and `SPECTATE.MATCH.BOT` in `sidebar.yml`, with `%botName%` and `%botDifficulty%`.
 

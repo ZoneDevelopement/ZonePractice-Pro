@@ -149,7 +149,12 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                 this.update();
             }
         } else if (slot == 2 && matchType == MatchType.BOT) {
-            if (e.isRightClick() && teamSize < BotSetup.MAX_TEAM_SIZE) {
+            BotManager botManager = ZonePractice.getInstance().getBotManager();
+            int maxTeamSize = botManager == null
+                    ? BotSetup.MAX_TEAM_SIZE
+                    : botManager.maxTeamSize(
+                            party == null ? 1 : party.getMembers().size());
+            if (e.isRightClick() && teamSize < maxTeamSize) {
                 this.teamSize++;
                 this.update();
             } else if (e.isLeftClick() && teamSize > 1) {

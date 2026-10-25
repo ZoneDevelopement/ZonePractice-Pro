@@ -1,4 +1,4 @@
-VERSION: 79
+VERSION: 80
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1893,6 +1893,7 @@ BOT-PRACTICE:
   UNAVAILABLE: "<red>Bot practice is disabled, still loading or unavailable on this server. Check the console."
   BUSY: "<red>You cannot start or advance a bot match in your current state."
   TEAM-TOO-SMALL: "<red>Your party has more players than the chosen team size."
+  TOO-MANY-BOTS: "<red>This team size needs more bots than this server allows in one match."
   PARTY-LEADER-ONLY: "<red>Only the party leader can start bot practice."
   ELIMINATED: "<gray>You were eliminated. You fight again next round."
   CAPACITY: "<red>All bot practice slots are in use. Try again shortly."

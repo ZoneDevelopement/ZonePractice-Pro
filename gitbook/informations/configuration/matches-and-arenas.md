@@ -8,7 +8,7 @@ Use this page for match behavior, event defaults, spectator options, arena featu
 
 ## Bot practice
 
-`BOT-PRACTICE.MAX-ACTIVE-MATCHES` (default `16`, 1–64), `BOT-PRACTICE.START-TIMEOUT-TICKS` (default `200`, 20–1200) and `BOT-PRACTICE.MAX-MATCH-DURATION-SECONDS` (default `600`, 30–3600) limit bot matches. An invalid value disables bot practice. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
+Bot limits are set in the bot addon's config, not in this file. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
 
 ## Match commands
 
