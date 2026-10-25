@@ -2,8 +2,11 @@ package dev.nandi0813.practice.manager.ladder.settings;
 
 import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
+import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -34,6 +37,14 @@ public class CentralizedSettingListener implements Listener {
     private void processEvent(org.bukkit.event.Event event, Player player) {
         if (player == null) return;
 
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager botManager = plugin == null ? null : plugin.getBotManager();
+        Match botMatch = botManager == null ? null : botManager.getCombatMatch(player);
+        if (botMatch != null) {
+            SettingHandlerRegistry.processEvent(event, botMatch, player);
+            return;
+        }
+
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null || !profile.getStatus().equals(ProfileStatus.MATCH)) {
             return;
@@ -52,6 +63,7 @@ public class CentralizedSettingListener implements Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     public void onMatchStart(MatchStartEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         // Trigger onMatchStart for all active settings
         for (SettingType settingType : SettingHandlerRegistry.getEffectiveSettingTypes(match)) {
@@ -72,6 +84,7 @@ public class CentralizedSettingListener implements Listener {
     @EventHandler(priority = EventPriority.NORMAL)
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         // Trigger onMatchEnd for all active settings
         for (SettingType settingType : SettingHandlerRegistry.getEffectiveSettingTypes(match)) {

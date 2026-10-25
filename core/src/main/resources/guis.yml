@@ -1,4 +1,4 @@
-VERSION: 74
+VERSION: 76
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -122,6 +122,17 @@ GUIS:
             - ""
             - "<green><bold>LEFT-CLICK <green>to reduce the rounds."
             - "<aqua><bold>RIGHT-CLICK <aqua>to increase the rounds."
+        TEAM-SIZE:
+          NAME: "<gray>Team size: <gold>%team_size%"
+          MATERIAL: PLAYER_HEAD
+          LORE:
+            - ""
+            - "<gray>Fighters on each team."
+            - "<gray>Bots fill the free places."
+            - "<gray>It never drops below your party size."
+            - ""
+            - "<green><bold>LEFT-CLICK <green>to reduce the team size."
+            - "<aqua><bold>RIGHT-CLICK <aqua>to increase the team size."
         SHOW-ARENA:
           NAME: "<yellow>Selected Arena: %arena%"
           MATERIAL: DIRT # In case the arena doesn't have an icon
@@ -1432,6 +1443,16 @@ GUIS:
           - ""
           - "<yellow>Click to open"
           - "<dark_gray><st>------------------------"
+      BOT-PRACTICE:
+        NAME: "<aqua><bold>Bot Practice"
+        MATERIAL: ZOMBIE_HEAD
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Practice any kit against bots"
+          - "<gray>Pick a difficulty and play style"
+          - ""
+          - "<yellow>Click to open"
+          - "<dark_gray><st>------------------------"
       LADDER:
         NAME: "%ladder%"
         LORE: # Options: %elo%, %win%, %kills%, %deaths%, %win_streak%, %best_win_streak%, %lose_streak%, %best_lose_streak%
@@ -1516,6 +1537,16 @@ GUIS:
           - "<dark_gray><st>------------------------"
           - "<gray>Host your own custom kit"
           - "<gray>or join someone else's"
+          - ""
+          - "<yellow>Click to open"
+          - "<dark_gray><st>------------------------"
+      BOT-PRACTICE:
+        NAME: "<aqua><bold>Bot Practice"
+        MATERIAL: ZOMBIE_HEAD
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Practice any kit against bots"
+          - "<gray>Pick a difficulty and play style"
           - ""
           - "<yellow>Click to open"
           - "<dark_gray><st>------------------------"

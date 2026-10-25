@@ -1,7 +1,10 @@
 package dev.nandi0813.practice.manager.gui.guis.selectors;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.duel.DuelRequest;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -71,8 +74,8 @@ public class LadderSelectorGui extends GUI {
         List<NormalLadder> ladders = new ArrayList<>();
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
             if (ladder.isEnabled()
-                    && ladder.isUnranked()
-                    && ladder.getMatchTypes().contains(matchType)) {
+                    && (matchType == MatchType.BOT || ladder.isUnranked())
+                    && (matchType == MatchType.BOT || ladder.getMatchTypes().contains(matchType))) {
                 ladders.add(ladder);
             }
         }
@@ -110,6 +113,12 @@ public class LadderSelectorGui extends GUI {
                 for (String line : GUIFile.getStringList("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.LADDER.LORE"))
                     lore.add(line.replace("%ladder%", ladder.getDisplayName()));
 
+                if (matchType == MatchType.BOT) {
+                    BotManager botManager = ZonePractice.getInstance().getBotManager();
+                    BotManager.Denial denial = botManager == null ? null : botManager.ladderDenial(ladder);
+                    if (denial != null) lore.add(botManager.failureMessage(denial.errorKey(), ladder, null));
+                }
+
                 ItemStack icon = ItemCreateUtil.createItem(
                         ladder.getIcon(),
                         GUIFile.getString("GUIS.SELECTORS.LADDER-SELECTOR.ICONS.LADDER.NAME")
@@ -120,7 +129,8 @@ public class LadderSelectorGui extends GUI {
                 pageSlots.put(slot, ladder);
             }
 
-            if (profile.getSelectedCustomLadder() != null || isPartyCustomKitSelector()) {
+            if (matchType != MatchType.BOT
+                    && (profile.getSelectedCustomLadder() != null || isPartyCustomKitSelector())) {
                 GUIItem customPlayerKitItem = CUSTOM_PLAYER_KIT_ITEM.cloneItem();
                 CustomLadder selectedCustomLadder = profile.getSelectedCustomLadder();
                 ItemStack ladderIcon = selectedCustomLadder != null ? selectedCustomLadder.getIcon() : null;
@@ -191,6 +201,11 @@ public class LadderSelectorGui extends GUI {
             Common.sendLang(player, "LADDER.SELECTOR.PARTY.NO-CUSTOM-KIT-SELECTED");
         } else if (ladderSlots.containsKey(page) && ladderSlots.get(page).containsKey(slot)) {
             Ladder ladder = ladderSlots.get(page).get(slot);
+
+            if (matchType == MatchType.BOT) {
+                handleBotClick(player, ladder);
+                return;
+            }
 
             if (ladder instanceof NormalLadder) {
                 if (!ladder.isEnabled() || !ladder.getMatchTypes().contains(matchType)) {
@@ -307,6 +322,34 @@ public class LadderSelectorGui extends GUI {
             else if (matchType.equals(MatchType.PARTY_SPLIT)) match = new PartySplit(ladder, arena, party, rounds);
         }
         return match;
+    }
+
+    private void handleBotClick(Player player, Ladder ladder) {
+        BotManager botManager = ZonePractice.getInstance().getBotManager();
+        if (botManager == null || !(ladder instanceof NormalLadder normalLadder)) {
+            player.closeInventory();
+            Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.UNAVAILABLE"));
+            return;
+        }
+        if (botManager.getPendingOptions(player.getUniqueId()) == null) {
+            player.closeInventory();
+            Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.SETUP-EXPIRED"));
+            return;
+        }
+        BotManager.Denial denial = botManager.ladderDenial(normalLadder);
+        if (denial != null) {
+            Common.sendMMMessage(player, botManager.failureMessage(denial.errorKey(), normalLadder, null));
+            update();
+            return;
+        }
+        if (player.hasPermission("zpp.duel.selectarena")) {
+            new ArenaSelectorGui(ladder, matchType, this).open(player);
+        } else if (player.hasPermission("zpp.duel.selectrounds")) {
+            new DuelRoundSelectorGui(matchType, ladder, null, this, null).open(player);
+        } else {
+            player.closeInventory();
+            botManager.startSelected(player, normalLadder, null, BotManager.clampWins(ladder.getRounds()));
+        }
     }
 
     private boolean isPartyCustomKitSelector() {

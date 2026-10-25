@@ -1,4 +1,4 @@
-VERSION: 67
+VERSION: 80
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
@@ -1887,3 +1887,66 @@ FIGHT:
   SHRINKING-BORDER:
     STARTING-SOON: "<yellow>The border starts shrinking in <red>%seconds% <yellow>seconds!"
     STARTED: "<red>The border is shrinking! <yellow>Players outside it take damage."
+
+BOT-PRACTICE:
+  BOT-NAME: "Practice Bot"
+  UNAVAILABLE: "<red>Bot practice is disabled, still loading or unavailable on this server. Check the console."
+  BUSY: "<red>You cannot start or advance a bot match in your current state."
+  TEAM-TOO-SMALL: "<red>Your party has more players than the chosen team size."
+  TOO-MANY-BOTS: "<red>This team size needs more bots than this server allows in one match."
+  PARTY-LEADER-ONLY: "<red>Only the party leader can start bot practice."
+  ELIMINATED: "<gray>You were eliminated. You fight again next round."
+  CAPACITY: "<red>All bot practice slots are in use. Try again shortly."
+  INVALID-SETUP: "<red>Check the ladder, arena and number of wins, then try again."
+  INVALID-WINS: "<red>Choose 1 to 10 wins."
+  INVALID-LADDER: "<red>Use an enabled, unfrozen Basic or Build ladder with a saved kit."
+  LADDER-DISABLED-FOR-BOTS: "<red>This ladder does not allow bot matches. Turn on the Bot Practice match type in its ladder settings."
+  UNSUPPORTED-LADDER-SETTINGS: "<red>Bot matches need the default hit delay (1x) and a start countdown and round end delay of 0 to 30 seconds."
+  BORDER-UNSUPPORTED: "<red>Bot matches do not support ladders with a shrinking border."
+  UNSUPPORTED-KIT: "<red>This ladder's kit contains items the bot addon does not support."
+  INVALID-ARENA: "<red>Use an enabled, unfrozen arena that is assigned to this ladder."
+  NO-ARENA: "<red>No safe, loaded arena is available for this bot match."
+  REASONS:
+    LADDER-MISSING: "<red>The selected ladder could not be found."
+    LADDER-TYPE: "<red>Bot practice only supports Basic and Build ladders."
+    LADDER-DISABLED: "<red>This ladder is disabled."
+    LADDER-FROZEN: "<red>This ladder is frozen."
+    LADDER-NO-KIT: "<red>This ladder has no saved kit."
+    BOTS-DISABLED: "<red>Bot Practice is disabled in this ladder's match types."
+    HIT-DELAY: "<red>Bot practice requires the default 1x hit delay."
+    START-COUNTDOWN: "<red>The start countdown must be between 0 and 30 seconds."
+    ROUND-END-DELAY: "<red>The round end delay must be between 0 and 30 seconds."
+    BORDER: "<red>Bot practice does not support a shrinking border."
+    KIT: "<red>This ladder contains items bots do not support: <white>%items%<red>."
+    ARENA-MISSING: "<red>The selected arena could not be found."
+    ARENA-DISABLED: "<red>Arena <white>%arena%<red> is disabled."
+    ARENA-FROZEN: "<red>Arena <white>%arena%<red> is frozen."
+    ARENA-UNASSIGNED: "<red>Arena <white>%arena%<red> is not assigned to ladder <white>%ladder%<red>."
+    ARENA-BUSY: "<red>Arena <white>%arena%<red> is busy."
+    ARENA-REGION: "<red>Arena <white>%arena%<red> has no valid region."
+    ARENA-SPAWN-UNLOADED: "<red>Arena <white>%arena%<red> has missing spawn locations or unloaded spawn chunks."
+    ARENA-SPAWN-UNSAFE: "<red>Arena <white>%arena%<red> spawns need solid ground, headroom, and space inside the region and world border."
+    NO-ASSIGNED-ARENAS: "<red>No arena is assigned to ladder <white>%ladder%<red>."
+    NO-AVAILABLE-ARENAS: "<red>No arena is available for this bot match: %reasons%"
+  FAILED: "<red>The bot match could not start or continue. Check the console."
+  TIMEOUT: "<yellow>Your bot match reached its time limit and is closing."
+  COUNTDOWN: "<yellow>Bot practice starts in <white>%seconds%<yellow>."
+  LIVE: "<green>Bot practice round started."
+  ROUND-END: "<yellow>Round complete. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+  ROUND-DRAW: "<yellow>Round drawn. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+  ROUND-INVENTORIES: "<gray>Inventories: <click:run_command:'/matchinv %matchId% %human_uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%human%]</aqua></hover></click> <click:run_command:'/matchinv %matchId% %bot_uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%bot%]</aqua></hover></click>"
+  SETUP-EXPIRED: "<red>Your bot practice choice expired. Open bot practice again."
+  NO-REMATCH: "<red>You have no recent bot match to play again."
+  # Rematch item %opponent% for bot matches.
+  REMATCH-OPPONENT: "%bot% (%difficulty%)"
+  # Sent when a bot match ends. %difficulty%, %humanWins%, %botWins%, %ladder%, %duration%, %humanHits%,
+  # %botHits%, %humanDamage% (damage you dealt) and %botDamage% (damage you took) work in WIN, LOSS, ENDED and LINES.
+  RESULT:
+    WIN: "<green><bold>Victory!</bold> <gray>You beat the <white>%difficulty%</white> bot <white>%humanWins%-%botWins%</white>."
+    LOSS: "<red><bold>Defeat.</bold> <gray>The <white>%difficulty%</white> bot won <white>%botWins%-%humanWins%</white>."
+    ENDED: "<yellow>Bot practice ended. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+    LINES:
+      - "<gray>Kit: <white>%ladder% <dark_gray>| <gray>Fight time: <white>%duration%"
+      - "<gray>Hits: <green>%humanHits% <gray>dealt, <red>%botHits% <gray>taken <dark_gray>| <gray>Damage: <green>%humanDamage% <gray>dealt, <red>%botDamage% <gray>taken"
+    # %setupCommand% is the bot addon's command, for example botpractice.
+    ACTIONS: "<click:run_command:'/%setupCommand% rematch'><hover:show_text:'<gray>Fight the same bot again'><green><bold>[Rematch]</bold></green></hover></click> <click:run_command:'/%setupCommand%'><hover:show_text:'<gray>Choose another difficulty'><yellow><bold>[Change difficulty]</bold></yellow></hover></click>"

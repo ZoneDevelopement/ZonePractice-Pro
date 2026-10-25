@@ -4,6 +4,7 @@ import dev.nandi0813.api.Enum.DivisionName;
 import dev.nandi0813.api.Enum.LeaderboardType;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Enum.WeightClass;
+import dev.nandi0813.api.Interface.BotRegistry;
 import dev.nandi0813.api.Interface.CosmeticsRegistry;
 import dev.nandi0813.api.Interface.FFA;
 import dev.nandi0813.api.Interface.HotbarItemRegistry;
@@ -13,6 +14,7 @@ import dev.nandi0813.api.Interface.Queue;
 import dev.nandi0813.api.Utilities.PlayerNametag;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.api.ApiEventUtil;
+import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
@@ -285,6 +287,11 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     @Override
     public NameDecorationRegistry getNameDecorationRegistry() {
         return NameDecorationRegistryImpl.getInstance();
+    }
+
+    @Override
+    public BotRegistry getBotRegistry() {
+        return BotRegistryImpl.getInstance();
     }
 
     @Override

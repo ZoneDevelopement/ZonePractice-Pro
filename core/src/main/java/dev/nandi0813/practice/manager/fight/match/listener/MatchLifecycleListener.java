@@ -31,6 +31,7 @@ public class MatchLifecycleListener implements Listener {
     @EventHandler
     public void onMatchStart(MatchStartEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         // Register match in manager
         for (Player player : match.getPlayers())
@@ -48,6 +49,7 @@ public class MatchLifecycleListener implements Listener {
     @EventHandler
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         // Unregister match from manager
         for (Player player : match.getPlayers())

@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.profile;
 import dev.nandi0813.api.Event.NewPlayerJoin;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.gui.guis.profile.ProfileSettingsGui;
 import dev.nandi0813.practice.util.Common;
@@ -36,7 +37,7 @@ public class ProfileManager {
     private final File folder = new File(ZonePractice.getInstance().getDataFolder() + "/profiles");
 
     public Profile getProfile(UUID uuid) {
-        if (uuid == null) {
+        if (uuid == null || BotIdentity.isManaged(uuid)) {
             return null;
         }
 
@@ -53,6 +54,9 @@ public class ProfileManager {
             return null;
         }
         UUID uuid = player.getUniqueId();
+        if (BotIdentity.isManaged(uuid)) {
+            return null;
+        }
         uuids.put(player, uuid);
         Profile profile = profiles.get(uuid);
         if (profile == null) {
@@ -65,6 +69,9 @@ public class ProfileManager {
         if (player == null) return null;
 
         UUID uuid = player.getUniqueId();
+        if (BotIdentity.isManaged(uuid)) {
+            return null;
+        }
         Profile profile = profiles.get(uuid);
         if (profile != null) {
             return profile;
@@ -80,6 +87,10 @@ public class ProfileManager {
     }
 
     public Profile newProfile(Player player, UUID uuid) {
+        if (BotIdentity.isManaged(uuid) || (player != null && BotIdentity.isManaged(player.getUniqueId()))) {
+            throw new IllegalArgumentException("Managed bot identities cannot have profiles");
+        }
+
         Profile profile = new Profile(uuid);
 
         profile.getFile().setDefaultData();
@@ -128,7 +139,7 @@ public class ProfileManager {
             if (!profileFile.isFile() || !profileFile.getName().endsWith(".yml")) continue;
 
             UUID uuid = parseUuidFromFilename(profileFile.getName());
-            if (uuid == null) continue;
+            if (uuid == null || BotIdentity.isManaged(uuid)) continue;
 
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
             Profile profile = new Profile(uuid, offlinePlayer);
@@ -184,7 +195,7 @@ public class ProfileManager {
     }
 
     public void demoteOfflineProfile(UUID uuid) {
-        if (uuid == null) {
+        if (uuid == null || BotIdentity.isManaged(uuid)) {
             return;
         }
 
@@ -212,6 +223,10 @@ public class ProfileManager {
     }
 
     private Profile loadProfileIfExists(UUID uuid, OfflinePlayer offlinePlayer) {
+        if (BotIdentity.isManaged(uuid)) {
+            return null;
+        }
+
         File profileFile = new File(folder, uuid.toString().toLowerCase() + ".yml");
         if (!profileFile.exists()) {
             return null;

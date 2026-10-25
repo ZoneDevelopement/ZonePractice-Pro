@@ -91,13 +91,13 @@ Both need the ladder to be disabled.
 
 Open the ladder main GUI and click **Match Types** (slot 16). Click a match type to turn it on or off.
 
-- Match types: `DUEL`, `PARTY_FFA`, `PARTY_SPLIT`, `PARTY_VS_PARTY`.
+- Match types: `DUEL`, `PARTY_FFA`, `PARTY_SPLIT`, `PARTY_VS_PARTY`, and `BOT` (Bot Practice) on BASIC ladders while a bot addon is loaded. See [Bot Practice](bot-practice.md).
 - `PARTY_FFA` is not offered for `BEDWARS`, `FIREBALL_FIGHT`, `MLG_RUSH`, `BRIDGES` and `BATTLE_RUSH`.
 - Match types can only be changed while the ladder is disabled.
 
 The **Weight Class Selector** is in the Settings GUI. Each click moves to the next value: Unranked, Ranked, Unranked & Ranked.
 
-- Switching to Ranked resets the match types to `DUEL` only.
+- Switching to Ranked resets the match types to `DUEL` only, plus `BOT` if it was on.
 - A ranked-only ladder's match types cannot be edited.
 
 ## Step 6: Settings

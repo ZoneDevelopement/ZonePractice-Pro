@@ -49,10 +49,12 @@ public class Statistic {
     }
 
     public void end(boolean dead) {
+        end(getPlayer(), dead);
+    }
+
+    public void end(Player player, boolean dead) {
         if (isSet) return;
         isSet = true;
-
-        Player player = getPlayer();
 
         int sumCps = cps.values().stream().mapToInt(Integer::intValue).sum();
         if (sumCps != 0) {
@@ -71,12 +73,18 @@ public class Statistic {
 
             endHunger = NumberUtil.roundDouble(player.getFoodLevel());
             endPotionEffects.addAll(player.getActivePotionEffects());
-            endArmor = player.getInventory().getArmorContents();
-            endInventory = player.getInventory().getContents();
+            endArmor = cloneItems(player.getInventory().getArmorContents());
+            endInventory = cloneItems(player.getInventory().getContents());
 
             StatisticListener.getCURRENT_CPS().remove(player);
             StatisticListener.getCPS().remove(player);
             StatisticListener.getCURRENT_COMBO().remove(player);
         }
+    }
+
+    private static ItemStack[] cloneItems(ItemStack[] items) {
+        return Arrays.stream(items)
+                .map(item -> item == null ? null : item.clone())
+                .toArray(ItemStack[]::new);
     }
 }

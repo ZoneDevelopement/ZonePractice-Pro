@@ -2,6 +2,7 @@ package dev.nandi0813.practice.listener;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
@@ -29,6 +30,11 @@ public class PlayerJoin implements Listener {
     public void onPlayerJoin(PlayerJoinEvent e) {
         final Player player = e.getPlayer();
         final UUID uuid = player.getUniqueId();
+        if (BotIdentity.isManaged(uuid)) {
+            e.joinMessage(Component.empty());
+            return;
+        }
+
         Profile profile = ProfileManager.getInstance().getProfile(player);
 
         // Suppress default join message if disabled in config

@@ -1,4 +1,4 @@
-VERSION: 98
+VERSION: 101
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -71,6 +71,9 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 49
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon when bot practice is available.
+      BOT-PRACTICE-SLOT: 47
+      BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS:
         - 20
         - 21
@@ -158,6 +161,9 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 49
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon when bot practice is available.
+      BOT-PRACTICE-SLOT: 47
+      BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS:
         - 20
         - 21
@@ -264,6 +270,7 @@ MATCH-SETTINGS:
     PARTY_FFA: "<yellow><bold>Party FFA"
     PARTY_SPLIT: "<yellow><bold>Party Split"
     PARTY_VS_PARTY: "<yellow><bold>Party Vs Party"
+    BOT: "<aqua><bold>Bot Practice"
   WEIGHT-CLASS:
     UNRANKED: "<green>Unranked"
     RANKED: "<red>Ranked"

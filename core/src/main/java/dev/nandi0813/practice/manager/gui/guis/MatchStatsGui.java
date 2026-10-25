@@ -14,7 +14,6 @@ import java.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -29,19 +28,21 @@ public class MatchStatsGui extends GUI {
 
     private final Match match;
     private final UUID uuid;
-    private final OfflinePlayer player;
+    private final String displayName;
     private final Map<Integer, Statistic> stats = new HashMap<>();
 
     public MatchStatsGui(Match match, UUID uuid) {
+        this(
+                match,
+                uuid,
+                Optional.ofNullable(Bukkit.getOfflinePlayer(uuid).getName()).orElse(uuid.toString()));
+    }
+
+    public MatchStatsGui(Match match, UUID uuid, String displayName) {
         super(GUIType.MatchStatGui);
         this.match = match;
         this.uuid = uuid;
-        this.player = Bukkit.getOfflinePlayer(uuid);
-
-        for (Round round : match.getRounds().values()) {
-            Statistic statistic = round.getStatistics().get(uuid);
-            if (statistic != null) stats.put(round.getRoundNumber(), statistic);
-        }
+        this.displayName = displayName;
 
         build();
     }
@@ -59,15 +60,21 @@ public class MatchStatsGui extends GUI {
             Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
             return;
         }
+        stats.clear();
+        for (Round matchRound : match.getRounds().values()) {
+            Statistic statistic = matchRound.getStatistics().get(uuid);
+            if (statistic != null && statistic.isSet()) stats.put(matchRound.getRoundNumber(), statistic);
+        }
+        gui.clear();
         int round = 1;
         while (stats.containsKey(round)) {
             String title;
             if (match.getLadder().getRounds() == 1)
                 title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.SINGLE-ROUND")
-                        .replace("%player%", Objects.requireNonNull(player.getName()));
+                        .replace("%player%", displayName);
             else
                 title = GUIFile.getString("GUIS.MATCH-STATISTICS.TITLE.MULTIPLE-ROUND")
-                        .replace("%player%", Objects.requireNonNull(player.getName()))
+                        .replace("%player%", displayName)
                         .replace("%round%", String.valueOf(round));
             gui.put(round, InventoryUtil.createInventory(title, 6));
 

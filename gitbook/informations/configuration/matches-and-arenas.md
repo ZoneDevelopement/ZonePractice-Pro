@@ -6,6 +6,10 @@ description: Configuration for matches, events, arenas, spectators, and sidebars
 
 Use this page for match behavior, event defaults, spectator options, arena features, and match-related commands.
 
+## Bot practice
+
+Bot limits are set in the bot addon's config, not in this file. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
+
 ## Match commands
 
 - `MATCH-SETTINGS.START-COMMAND.<LADDER>` runs console commands for that ladder. Write the ladder name in uppercase (e.g. `GAPPLE`). The `MATCH` list runs when a match starts and the `ROUND` list runs at the start of each round. `%player%` is replaced with each fighter's name.

@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.fight.match;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.match.listener.LadderTypeListener;
 import dev.nandi0813.practice.manager.fight.match.listener.MatchEventListener;
 import dev.nandi0813.practice.manager.fight.match.listener.MatchLifecycleListener;
@@ -105,6 +106,7 @@ public class MatchManager {
     public int getDuelMatchSize(Ladder ladder, boolean ranked) {
         int size = 0;
         for (Match match : liveMatches) {
+            if (match.getType() == dev.nandi0813.practice.manager.fight.match.enums.MatchType.BOT) continue;
             if (match.getLadder().equals(ladder)) {
                 if (ranked && match instanceof Duel duel) {
                     if (duel.isRanked()) size++;
@@ -116,14 +118,18 @@ public class MatchManager {
 
     public int getPlayerInMatchSize() {
         int size = 0;
-        for (Match match : liveMatches) size += match.getPlayers().size();
+        for (Match match : liveMatches)
+            if (match.getType() != dev.nandi0813.practice.manager.fight.match.enums.MatchType.BOT)
+                size += match.getPlayers().size();
         return size;
     }
 
     public int getPlayerInMatchSize(final Ladder ladder) {
         int size = 0;
         for (Match match : liveMatches)
-            if (match.getLadder().equals(ladder)) size += match.getPlayers().size();
+            if (match.getType() != dev.nandi0813.practice.manager.fight.match.enums.MatchType.BOT
+                    && match.getLadder().equals(ladder))
+                size += match.getPlayers().size();
         return size;
     }
 
@@ -140,6 +146,7 @@ public class MatchManager {
         List<Player> players = new ArrayList<>();
 
         for (Player player : match.getArena().getCuboid().getPlayers()) {
+            if (BotIdentity.isManaged(player.getUniqueId())) continue;
             if (!match.getPlayers().contains(player) && !match.getSpectators().contains(player)) {
                 players.add(player);
             }

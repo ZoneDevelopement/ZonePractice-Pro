@@ -13,6 +13,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPa
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSoundEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.Brackets;
 import dev.nandi0813.practice.manager.fight.event.events.duel.interfaces.DuelFight;
@@ -21,6 +22,7 @@ import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -166,6 +168,7 @@ public class EntityHiderListener implements PacketListener, Listener {
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return false;
         switch (profile.getStatus()) {
             case MATCH:
                 Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
@@ -352,7 +355,18 @@ public class EntityHiderListener implements PacketListener, Listener {
             return;
         }
 
+        BotManager botManager = ZonePractice.getInstance().getBotManager();
+        BotMatch botMatch = botManager == null ? null : botManager.getCombatMatch(player);
+        if (botMatch != null) {
+            if (!botMatch.getLadder().isBuild()) {
+                effectTo.addAll(botMatch.getPlayers());
+                effectTo.addAll(botMatch.getSpectators());
+            }
+            return;
+        }
+
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
         switch (profileStatus) {
             case MATCH:

@@ -1,8 +1,12 @@
 package dev.nandi0813.practice.manager.gui.guis.selectors;
 
+import dev.nandi0813.api.Interface.BotSetup;
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.duel.DuelRequest;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -39,6 +43,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             .get();
     private static final GUIItem ROUND_SELECTOR =
             GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.ROUND-SELECTOR");
+    private static final GUIItem TEAM_SIZE = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.TEAM-SIZE");
     private static final GUIItem SHOW_LADDER =
             GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-LADDER");
     private static final GUIItem SHOW_ARENA =
@@ -52,13 +57,14 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
     private final Party party;
     private Arena arena;
     private int rounds;
+    private int teamSize = 1;
 
     public DuelRoundSelectorGui(MatchType matchType, Ladder ladder, Arena arena, GUI backTo, @Nullable Party party) {
         super(GUIType.DuelRound_Selector, matchType, ladder, backTo);
 
         this.arena = arena;
         this.party = party;
-        this.rounds = ladder.getRounds();
+        this.rounds = matchType == MatchType.BOT ? BotManager.clampWins(ladder.getRounds()) : ladder.getRounds();
 
         this.gui.put(
                 1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.TITLE"), 1));
@@ -112,6 +118,15 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                                 .replace("%recommended_rounds%", String.valueOf(ladder.getRounds()))
                                 .get());
 
+        if (matchType == MatchType.BOT)
+            gui.get(1)
+                    .setItem(
+                            2,
+                            TEAM_SIZE
+                                    .cloneItem()
+                                    .replace("%team_size%", String.valueOf(teamSize))
+                                    .get());
+
         this.updatePlayers();
     }
 
@@ -126,11 +141,24 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         if (slot == 0) {
             backTo.open(player);
         } else if (slot == 3) {
-            if (e.isRightClick() && rounds < MAX_ROUNDS) {
+            if (e.isRightClick() && rounds < maxRounds()) {
                 this.rounds++;
                 this.update();
             } else if (e.isLeftClick() && rounds > MIN_ROUNDS) {
                 this.rounds--;
+                this.update();
+            }
+        } else if (slot == 2 && matchType == MatchType.BOT) {
+            BotManager botManager = ZonePractice.getInstance().getBotManager();
+            int maxTeamSize = botManager == null
+                    ? BotSetup.MAX_TEAM_SIZE
+                    : botManager.maxTeamSize(
+                            party == null ? 1 : party.getMembers().size());
+            if (e.isRightClick() && teamSize < maxTeamSize) {
+                this.teamSize++;
+                this.update();
+            } else if (e.isLeftClick() && teamSize > 1) {
+                this.teamSize--;
                 this.update();
             }
         } else if (slot == 8) {
@@ -163,6 +191,17 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             if (arena != null && (!arena.isEnabled() || arena.isFrozen())) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.ARENA-NOT-AVAILABLE");
                 arena = null;
+            }
+
+            if (matchType == MatchType.BOT) {
+                player.closeInventory();
+                BotManager botManager = ZonePractice.getInstance().getBotManager();
+                if (botManager == null || !(ladder instanceof NormalLadder normalLadder)) {
+                    Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.UNAVAILABLE"));
+                    return;
+                }
+                botManager.startSelected(player, normalLadder, arena, rounds, teamSize);
+                return;
             }
 
             /*
@@ -237,6 +276,11 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                 }
             }
         }
+    }
+
+    /** Bot matches support at most 10 wins. */
+    private int maxRounds() {
+        return matchType == MatchType.BOT ? Math.min(MAX_ROUNDS, 10) : MAX_ROUNDS;
     }
 
     private LadderSelectorGui getLadderBackToGui() {

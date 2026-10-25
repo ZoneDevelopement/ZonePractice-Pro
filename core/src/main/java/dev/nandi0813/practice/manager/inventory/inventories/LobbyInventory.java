@@ -85,6 +85,15 @@ public class LobbyInventory extends Inventory {
         player.getInventory().setItem(rematchInvItem.getSlot(), item);
     }
 
+    public void addRematchItem(Player player, String opponentName) {
+        if (!(getRematchInvItem() instanceof RematchInvItem rematchInvItem)) return;
+
+        ItemStack item = rematchInvItem.createItem(null, opponentName);
+        if (item == null) return;
+
+        player.getInventory().setItem(rematchInvItem.getSlot(), item);
+    }
+
     public void removeRematchItem(Player player) {
         InvItem invItem = getRematchInvItem();
         if (invItem == null) return;

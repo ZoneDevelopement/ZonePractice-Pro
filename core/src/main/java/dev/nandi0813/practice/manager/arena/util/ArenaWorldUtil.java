@@ -32,15 +32,12 @@ public enum ArenaWorldUtil {
     private static final Set<World> copyWorlds = new HashSet<>();
 
     public static void createArenaWorld() {
-        if (arenasWorld == null) {
-            arenasWorld = ArenaUtil.createEmptyWorld("arenas");
-            ArenaUtil.setGamerules(arenasWorld);
-        }
+        if (arenasWorld == null) arenasWorld = ArenaUtil.createEmptyWorld("arenas");
+        if (arenasCopyWorld == null) arenasCopyWorld = ArenaUtil.createEmptyWorld("arenas_copy");
 
-        if (arenasCopyWorld == null) {
-            arenasCopyWorld = ArenaUtil.createEmptyWorld("arenas_copy");
-            ArenaUtil.setGamerules(arenasCopyWorld);
-        }
+        // Applied to existing worlds too, so servers created before a gamerule change pick it up.
+        if (arenasWorld != null) ArenaUtil.setGamerules(arenasWorld);
+        if (arenasCopyWorld != null) ArenaUtil.setGamerules(arenasCopyWorld);
 
         copyWorlds.add(arenasCopyWorld);
         loadCopyWorlds();
@@ -55,10 +52,8 @@ public enum ArenaWorldUtil {
             if (!marker.isFile()) continue;
 
             World world = Bukkit.getWorld(folder.getName());
-            if (world == null) {
-                world = ArenaUtil.createEmptyWorld(folder.getName(), readEnvironment(marker));
-                ArenaUtil.setGamerules(world);
-            }
+            if (world == null) world = ArenaUtil.createEmptyWorld(folder.getName(), readEnvironment(marker));
+            ArenaUtil.setGamerules(world);
             copyWorlds.add(world);
         }
     }

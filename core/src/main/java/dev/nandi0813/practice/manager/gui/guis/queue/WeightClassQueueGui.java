@@ -1,7 +1,9 @@
 package dev.nandi0813.practice.manager.gui.guis.queue;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -11,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -20,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 public class WeightClassQueueGui extends QueueSelectorGui {
 
     private static final int DEFAULT_SWITCH_SLOT = 49;
+    private static final int DEFAULT_BOT_PRACTICE_SLOT = 47;
 
     public WeightClassQueueGui(boolean ranked) {
         super(ranked ? GUIType.Queue_Ranked : GUIType.Queue_Unranked);
@@ -79,13 +83,15 @@ public class WeightClassQueueGui extends QueueSelectorGui {
     protected boolean isReservedSlot(int slot, int inventorySize) {
         return super.isReservedSlot(slot, inventorySize)
                 || slot == inventorySize - 1
-                || (isQueueGuiSwitchEnabled() && slot == getSwitchModeSlot());
+                || (isQueueGuiSwitchEnabled() && slot == getSwitchModeSlot())
+                || (isBotPracticeConfigEnabled() && slot == getBotPracticeSlot());
     }
 
     @Override
     protected void decoratePage(int pageId, Inventory inventory) {
         int slot = inventory.getSize() - 1;
         placeSwitchItem(inventory);
+        placeBotPracticeItem(inventory);
 
         if (!isCustomKitEntryEnabled()) {
             ItemStack filler = GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.FILLER-ITEM")
@@ -118,6 +124,15 @@ public class WeightClassQueueGui extends QueueSelectorGui {
             if (switchGui != null) {
                 int currentPage = this.getInGuiPlayers().getOrDefault(player, 1);
                 switchGui.open(player, currentPage);
+            }
+            return true;
+        }
+
+        if (isBotPracticeConfigEnabled() && rawSlot == getBotPracticeSlot()) {
+            String command = getBotPracticeCommand();
+            if (isBotPracticeAvailable() && !command.isBlank()) {
+                player.closeInventory();
+                Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> player.performCommand(command));
             }
             return true;
         }
@@ -173,6 +188,51 @@ public class WeightClassQueueGui extends QueueSelectorGui {
 
     private int getSwitchModeSlot() {
         return ConfigManager.getInt("QUEUE." + mode() + ".SELECTOR-GUI.SWITCH-MODE-SLOT", DEFAULT_SWITCH_SLOT);
+    }
+
+    // Config-only check: the slot stays reserved while the flag is on, even when bots are unavailable.
+    private boolean isBotPracticeConfigEnabled() {
+        return ConfigManager.getBoolean("QUEUE." + mode() + ".SELECTOR-GUI.BOT-PRACTICE-ENABLED", true);
+    }
+
+    private boolean isBotPracticeAvailable() {
+        BotManager manager = ZonePractice.getInstance().getBotManager();
+        return manager != null && manager.isAvailable();
+    }
+
+    private int getBotPracticeSlot() {
+        return ConfigManager.getInt("QUEUE." + mode() + ".SELECTOR-GUI.BOT-PRACTICE-SLOT", DEFAULT_BOT_PRACTICE_SLOT);
+    }
+
+    private String getBotPracticeCommand() {
+        String command = ConfigManager.getConfig()
+                .getString("QUEUE." + mode() + ".SELECTOR-GUI.BOT-PRACTICE-COMMAND", "botpractice");
+        return command.startsWith("/") ? command.substring(1) : command;
+    }
+
+    private void placeBotPracticeItem(Inventory inventory) {
+        int slot = getBotPracticeSlot();
+        // Flag off: the slot is not reserved, so leave it to the ladders and the empty-slot filler.
+        if (!isBotPracticeConfigEnabled() || slot < 0 || slot >= inventory.getSize()) {
+            return;
+        }
+
+        if (!isBotPracticeAvailable()) {
+            ItemStack filler = GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.FILLER-ITEM")
+                    .get();
+            if (filler != null) {
+                inventory.setItem(slot, filler);
+            }
+            return;
+        }
+
+        ItemStack botPracticeItem =
+                GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.BOT-PRACTICE").get();
+        if (botPracticeItem == null) {
+            botPracticeItem = ItemCreateUtil.createItem("<aqua>Bot Practice", Material.ZOMBIE_HEAD);
+        }
+
+        inventory.setItem(slot, botPracticeItem);
     }
 
     private boolean isQueueGuiSwitchEnabled() {
