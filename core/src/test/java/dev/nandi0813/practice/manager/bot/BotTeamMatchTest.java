@@ -23,6 +23,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.TestPlayer;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -30,9 +31,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -215,6 +218,43 @@ class BotTeamMatchTest extends PluginTestBase {
         EntityDamageEvent incoming = new EntityDamageEvent(humanA, EntityDamageEvent.DamageCause.CUSTOM, 1.0);
         Bukkit.getPluginManager().callEvent(incoming);
         assertTrue(incoming.isCancelled());
+    }
+
+    @Test
+    void crystalExplosionDamagesBotsLikeEnvironmentDamage() throws ReflectiveOperationException {
+        EnderCrystal crystal = arena.getPosition1().getWorld().spawn(arena.getPosition1(), EnderCrystal.class);
+        EntityDamageByEntityEvent enemy = new EntityDamageByEntityEvent(
+                crystal, bodies.get(1), EntityDamageEvent.DamageCause.ENTITY_EXPLOSION, 1.0);
+        Bukkit.getPluginManager().callEvent(enemy);
+        assertFalse(enemy.isCancelled());
+
+        EntityDamageByEntityEvent ally = new EntityDamageByEntityEvent(
+                crystal, bodies.get(0), EntityDamageEvent.DamageCause.ENTITY_EXPLOSION, 1.0);
+        Bukkit.getPluginManager().callEvent(ally);
+        assertFalse(ally.isCancelled());
+
+        assertTrue(match.markRoundDeath(humanA.getUniqueId()));
+        match.resolveRoundDeaths();
+        EntityDamageByEntityEvent eliminated =
+                new EntityDamageByEntityEvent(crystal, humanA, EntityDamageEvent.DamageCause.ENTITY_EXPLOSION, 1.0);
+        Bukkit.getPluginManager().callEvent(eliminated);
+        assertTrue(eliminated.isCancelled());
+        crystal.remove();
+    }
+
+    @Test
+    void eliminatedHumanIsNotKnockedBack() throws ReflectiveOperationException {
+        assertTrue(match.markRoundDeath(humanA.getUniqueId()));
+        match.resolveRoundDeaths();
+        EntityKnockbackEvent eliminated =
+                new EntityKnockbackEvent(humanA, EntityKnockbackEvent.Cause.EXPLOSION, new Vector(0, 1, 0));
+        Bukkit.getPluginManager().callEvent(eliminated);
+        assertTrue(eliminated.isCancelled());
+
+        EntityKnockbackEvent live =
+                new EntityKnockbackEvent(humanB, EntityKnockbackEvent.Cause.EXPLOSION, new Vector(0, 1, 0));
+        Bukkit.getPluginManager().callEvent(live);
+        assertFalse(live.isCancelled());
     }
 
     @SuppressWarnings("unchecked")

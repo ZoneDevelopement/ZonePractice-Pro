@@ -32,6 +32,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -201,6 +202,13 @@ public final class BotManager implements Listener, AutoCloseable {
         return damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter
                 ? shooter
                 : damager;
+    }
+
+    /** Explosions from non-living sources (end crystals, TNT) have no attacker: they count as environment damage. */
+    private static boolean isEnvironmentExplosion(EntityDamageEvent event, Entity damager) {
+        return event.getCause() == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
+                && !(damager instanceof LivingEntity)
+                && !(damager instanceof Projectile);
     }
 
     public BotPracticeResult getLatestResult(UUID humanId) {
@@ -855,7 +863,10 @@ public final class BotManager implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onAcceptedDamage(EntityDamageByEntityEvent event) {
-        Entity attacker = resolveDamager(event.getDamager());
+        Entity attacker = isEnvironmentExplosion(event, event.getDamager())
+                ? event.getDamageSource().getCausingEntity()
+                : resolveDamager(event.getDamager());
+        if (attacker == null) return;
         BotMatch victimMatch = getCombatMatch(event.getEntity());
         BotMatch attackerMatch = getCombatMatch(attacker);
         double damage = event.getFinalDamage();
@@ -959,14 +970,16 @@ public final class BotManager implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         BotMatch victimMatch = getCombatMatch(event.getEntity());
-        Entity attacker =
-                event instanceof EntityDamageByEntityEvent byEntity ? resolveDamager(byEntity.getDamager()) : null;
+        Entity attacker = event instanceof EntityDamageByEntityEvent byEntity
+                        && !isEnvironmentExplosion(event, byEntity.getDamager())
+                ? resolveDamager(byEntity.getDamager())
+                : null;
         BotMatch attackerMatch = attacker == null ? null : getCombatMatch(attacker);
         if (victimMatch == null && attackerMatch == null) return;
 
         if (victimMatch == null
                 || victimMatch.getState() != BotMatch.State.LIVE
-                || (event instanceof EntityDamageByEntityEvent
+                || (attacker != null
                         && (attackerMatch != victimMatch
                                 || attacker.getUniqueId()
                                         .equals(event.getEntity().getUniqueId())))) {
@@ -996,6 +1009,14 @@ public final class BotManager implements Listener, AutoCloseable {
             dev.nandi0813.practice.manager.fight.match.listener.LadderTypeListener.applyCombatPolicy(
                     byEntity, victimMatch, attackerPlayer, targetPlayer);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onKnockback(EntityKnockbackEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+        BotMatch match = getCombatMatch(player);
+        if (SpectatorManager.getInstance().getSpectators().containsKey(player)
+                || (match != null && match.isEliminated(player.getUniqueId()))) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
