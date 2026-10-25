@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.api.Event.Match.BotMatchEndEvent;
 import dev.nandi0813.api.Interface.BotFightView;
 import dev.nandi0813.api.Interface.BotOpponent;
 import dev.nandi0813.api.Interface.BotOptions;
@@ -33,6 +34,9 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.EnderCrystal;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.util.Vector;
@@ -273,6 +277,31 @@ class BotTeamMatchTest extends PluginTestBase {
                 new EntityKnockbackEvent(humanB, EntityKnockbackEvent.Cause.EXPLOSION, new Vector(0, 1, 0));
         Bukkit.getPluginManager().callEvent(live);
         assertFalse(live.isCancelled());
+    }
+
+    @Test
+    void closingALiveMatchFiresOneMatchEndEvent() throws ReflectiveOperationException {
+        setField("startedLive", true);
+        setField("humanWins", 2);
+        setField("botWins", 1);
+        List<BotMatchEndEvent> fired = new ArrayList<>();
+        Listener listener = new Listener() {
+            @EventHandler
+            public void onEnd(BotMatchEndEvent event) {
+                fired.add(event);
+            }
+        };
+        Bukkit.getPluginManager().registerEvents(listener, ZonePractice.getInstance());
+        try {
+            match.close(false, BotPracticeResult.Reason.HUMAN_WIN);
+        } finally {
+            HandlerList.unregisterAll(listener);
+        }
+        assertEquals(1, fired.size());
+        assertEquals(match, fired.get(0).getMatch());
+        assertEquals(BotMatchEndEvent.Outcome.HUMAN_WIN, fired.get(0).getOutcome());
+        assertEquals(2, fired.get(0).getHumanRounds());
+        assertEquals(1, fired.get(0).getBotRounds());
     }
 
     @SuppressWarnings("unchecked")

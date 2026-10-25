@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.fight.match.type.bot;
 
 import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
+import dev.nandi0813.api.Event.Match.BotMatchEndEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.api.Event.Spectate.End.MatchSpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
@@ -920,6 +921,7 @@ public final class BotMatch extends Match {
                                 options,
                                 teamSize));
                 sendResult(result);
+                fireMatchEndEvent();
             }
         }
         if (ticker != null) {
@@ -936,6 +938,23 @@ public final class BotMatch extends Match {
         }
         if (spawnInProgress) return;
         retryClose();
+    }
+
+    private void fireMatchEndEvent() {
+        BotMatchEndEvent.Outcome outcome = switch (terminalReason) {
+            case HUMAN_WIN -> BotMatchEndEvent.Outcome.HUMAN_WIN;
+            case BOT_WIN, FORFEIT -> BotMatchEndEvent.Outcome.BOT_WIN;
+            case TIMEOUT ->
+                humanWins > botWins
+                        ? BotMatchEndEvent.Outcome.HUMAN_WIN
+                        : botWins > humanWins ? BotMatchEndEvent.Outcome.BOT_WIN : BotMatchEndEvent.Outcome.DRAW;
+            default -> BotMatchEndEvent.Outcome.ABORTED;
+        };
+        try {
+            Bukkit.getPluginManager().callEvent(new BotMatchEndEvent(this, outcome, humanWins, botWins, drawRounds));
+        } catch (RuntimeException | LinkageError failure) {
+            ZonePractice.getInstance().getLogger().log(Level.WARNING, "Could not fire bot match end event.", failure);
+        }
     }
 
     @Override
