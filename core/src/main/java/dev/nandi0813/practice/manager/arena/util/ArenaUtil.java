@@ -189,6 +189,8 @@ public enum ArenaUtil {
         world.setGameRule(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, false);
         world.setGameRule(GameRules.RAIDS, false);
         world.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
+        // Arena chunks are force-loaded, so random ticks would run on every chunk every tick.
+        world.setGameRule(GameRules.RANDOM_TICK_SPEED, 0);
     }
 
     public static void saveBedData(final YamlConfiguration config, final String path, final BedLocation bedLocation) {
