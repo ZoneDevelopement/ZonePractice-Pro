@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import dev.nandi0813.api.Interface.BotProvider;
+import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -13,6 +15,7 @@ import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import dev.nandi0813.practice.testkit.StubBotProvider;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
@@ -28,6 +31,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 final class QueueLayoutTest extends PluginTestBase {
+
+    private static final BotProvider BOT_STUB = new StubBotProvider(false);
 
     private static NormalLadder direct;
     private static NormalLadder extra;
@@ -152,6 +157,30 @@ final class QueueLayoutTest extends PluginTestBase {
         assertAll(
                 () -> assertEquals(expected, initial, "navigation controls after rendering"),
                 () -> assertEquals(expected, controlTypes(inventory), "navigation controls after live update"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void botPracticeIconShownWhenAvailable(boolean ranked) {
+        BotRegistryImpl.getInstance().register(plugin, BOT_STUB);
+        try {
+            queueGui(ranked).update(true);
+            PlayerMock player = open(ranked);
+            assertEquals(
+                    Material.ZOMBIE_HEAD, itemType(player.getOpenInventory().getTopInventory(), 47));
+        } finally {
+            BotRegistryImpl.getInstance().unregister(BOT_STUB);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void botPracticeSlotShowsFillerWhenUnavailable(boolean ranked) {
+        queueGui(ranked).update(true);
+        PlayerMock player = open(ranked);
+        assertEquals(
+                Material.BLACK_STAINED_GLASS_PANE,
+                itemType(player.getOpenInventory().getTopInventory(), 47));
     }
 
     private PlayerMock open(boolean ranked) {
