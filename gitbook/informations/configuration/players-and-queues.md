@@ -49,7 +49,7 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 4
-      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon when bot practice is available.
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon; a filler item is shown while bot practice is unavailable.
       BOT-PRACTICE-SLOT: 47
       BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS: [10, 11, 19, 20]
@@ -85,7 +85,7 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 4
-      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon when bot practice is available.
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon; a filler item is shown while bot practice is unavailable.
       BOT-PRACTICE-SLOT: 47
       BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS: [10, 11, 19, 20]

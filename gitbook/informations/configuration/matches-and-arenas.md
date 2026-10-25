@@ -8,7 +8,7 @@ Use this page for match behavior, event defaults, spectator options, arena featu
 
 ## Bot practice
 
-Bot limits are set in the bot addon's config, not in this file. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
+Bot limits (`LIMITS.*`), difficulty and telemetry are set in the ZPP-Bots config (`plugins/ZPPBots/config.yml`), not in this file. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
 
 ## Match commands
 
