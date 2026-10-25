@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.bot;
 
 import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
+import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import dev.nandi0813.api.Interface.BotOptions;
 import dev.nandi0813.api.Interface.BotProvider;
@@ -1032,13 +1033,18 @@ public final class BotManager implements Listener, AutoCloseable {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onExpPickup(PlayerPickupExperienceEvent event) {
+        if (blocksResources(event.getPlayer())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         if (blocksResources(event.getPlayer())) event.setCancelled(true);
     }
 
     private boolean blocksResources(Entity entity) {
         BotMatch match = getCombatMatch(entity);
-        return match != null && match.getState() != BotMatch.State.LIVE;
+        return match != null && (match.getState() != BotMatch.State.LIVE || match.isEliminated(entity.getUniqueId()));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
