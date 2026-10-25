@@ -183,6 +183,32 @@ final class QueueLayoutTest extends PluginTestBase {
                 itemType(player.getOpenInventory().getTopInventory(), 47));
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void selectedCategoryHidesItsSelector(boolean ranked) {
+        String path = selectorPath(ranked);
+        ConfigManager.getConfig().set(path + ".CATEGORY-SELECTOR-SLOTS.EXTRA", 31);
+        ConfigManager.getConfig().set(path + ".CATEGORIES.EXTRA.LADDER-SLOTS", List.of(31));
+        ConfigManager.getConfig().set(path + ".CATEGORIES.EXTRA.HIDE-WHEN-SELECTED", true);
+        queueGui(ranked).update(true);
+        PlayerMock player = open(ranked);
+        assertEquals(Material.BOOK, itemType(player.getOpenInventory().getTopInventory(), 31));
+
+        click(player, 31);
+
+        assertEquals(2, queueGui(ranked).getInGuiPlayers().get(player));
+        assertEquals(
+                Material.DIAMOND_AXE,
+                itemType(player.getOpenInventory().getTopInventory(), 31),
+                "ladder takes the hidden selector slot");
+
+        click(player, 31);
+
+        Queue queue = QueueManager.getInstance().getQueue(player);
+        assertNotNull(queue, "ladder click on the freed slot must queue the player");
+        assertSame(extra, queue.getLadder());
+    }
+
     private PlayerMock open(boolean ranked) {
         PlayerMock player = join("Layout" + playerCounter++);
         players.add(player);

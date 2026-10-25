@@ -182,6 +182,8 @@ public enum ArenaUtil {
     }
 
     public static void setGamerules(World world) {
+        // Plugin-created worlds otherwise start on EASY; follow the main world (server.properties).
+        world.setDifficulty(Bukkit.getWorlds().getFirst().getDifficulty());
         world.setSpawnLocation(0, 60, 0);
         world.setGameRule(GameRules.SPAWN_MOBS, false);
         world.setGameRule(GameRules.SHOW_DEATH_MESSAGES, false);
