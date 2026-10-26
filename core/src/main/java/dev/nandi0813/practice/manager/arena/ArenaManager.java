@@ -78,7 +78,7 @@ public class ArenaManager implements Listener {
     }
 
     /** Build arenas and their copies host one match at a time; other arenas host several. */
-    private static boolean isExclusive(NormalArena arena) {
+    public static boolean isExclusive(NormalArena arena) {
         return arena instanceof ArenaCopy || arena instanceof DisplayArena display && display.isBuild();
     }
 

@@ -127,7 +127,7 @@ class BotArenaSharingTest extends PluginTestBase {
     }
 
     @Test
-    void bodyCollidesOnlyWithItsOwnMatch() throws ReflectiveOperationException {
+    void bodyStaysHittableAndSkipsOnlyOtherMatches() throws ReflectiveOperationException {
         NormalLadder ladder = ladder("share-collision", LadderType.BASIC);
         Arena arena = Fixtures.arena("share-collision-arena", ladder);
         PlayerMock ownHuman = join("CollisionHumanA");
@@ -146,10 +146,14 @@ class BotArenaSharingTest extends PluginTestBase {
         setSlotActor(other, otherBody);
         invokeIsolateBodies(other);
 
-        assertFalse(ownBody.isCollidable());
-        assertTrue(ownBody.getCollidableExemptions().contains(ownHuman.getUniqueId()));
-        assertFalse(ownBody.getCollidableExemptions().contains(otherHuman.getUniqueId()));
-        assertFalse(ownBody.getCollidableExemptions().contains(otherBody.getUniqueId()));
+        assertTrue(ownBody.isCollidable());
+        assertTrue(otherBody.isCollidable());
+        assertFalse(ownBody.getCollidableExemptions().contains(ownHuman.getUniqueId()));
+        assertTrue(ownBody.getCollidableExemptions().contains(otherHuman.getUniqueId()));
+        assertTrue(ownBody.getCollidableExemptions().contains(otherBody.getUniqueId()));
+        assertTrue(otherBody.getCollidableExemptions().contains(ownHuman.getUniqueId()));
+        assertTrue(otherBody.getCollidableExemptions().contains(ownBody.getUniqueId()));
+        assertFalse(otherBody.getCollidableExemptions().contains(otherHuman.getUniqueId()));
     }
 
     private static NormalLadder ladder(String name, LadderType type) {

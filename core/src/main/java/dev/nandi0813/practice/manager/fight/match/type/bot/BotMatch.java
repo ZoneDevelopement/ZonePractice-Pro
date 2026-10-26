@@ -34,6 +34,7 @@ import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.guis.MatchStatsGui;
 import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.EliminatedTargetsItem;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -59,6 +60,8 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -376,21 +379,38 @@ public final class BotMatch extends Match {
         }
     }
 
-    /** Bodies skip collision with other matches; each body still collides with this match's humans and bodies. */
+    /**
+     * Bodies stay collidable, so arrows can hit them; each body only skips collision with
+     * the humans and bodies of other bot matches.
+     */
     private void isolateBodies() {
-        List<UUID> own = new ArrayList<>();
-        for (Player human : humans) own.add(human.getUniqueId());
-        for (BotOpponent actor : getActors()) {
-            if (actor.getPlayer() != null) own.add(actor.getPlayer().getUniqueId());
+        List<UUID> own = fighterIds();
+        for (BotMatch other : manager.distinctMatches()) {
+            if (other == this) continue;
+            List<UUID> theirs = other.fighterIds();
+            for (BotOpponent actor : getActors())
+                if (actor.getPlayer() != null)
+                    actor.getPlayer().getCollidableExemptions().addAll(theirs);
+            for (BotOpponent actor : other.getActors())
+                if (actor.getPlayer() != null)
+                    actor.getPlayer().getCollidableExemptions().addAll(own);
         }
-        for (BotOpponent actor : getActors()) {
-            Player body = actor.getPlayer();
-            if (body == null) continue;
-            body.setCollidable(false);
-            for (UUID id : own)
-                if (!id.equals(body.getUniqueId()))
-                    body.getCollidableExemptions().add(id);
-        }
+    }
+
+    private List<UUID> fighterIds() {
+        List<UUID> ids = new ArrayList<>();
+        for (Player human : humans) ids.add(human.getUniqueId());
+        for (BotOpponent actor : getActors())
+            if (actor.getPlayer() != null) ids.add(actor.getPlayer().getUniqueId());
+        return ids;
+    }
+
+    /** Exclusive arenas (build copies) belong to this match alone, so loose drops can be swept. */
+    private void clearFloorItems() {
+        if (!ArenaManager.isExclusive(arena)) return;
+        Cuboid cuboid = arena.getCuboid();
+        for (Entity entity : cuboid.getEntities())
+            if (entity instanceof Item && cuboid.contains(entity.getLocation())) entity.remove();
     }
 
     private void enterLive() {
@@ -550,6 +570,7 @@ public final class BotMatch extends Match {
             removeAllSlotBodies();
             deadThisRound.clear();
             getFightChange().rollbackOwnedChangesNow();
+            clearFloorItems();
             if (!isOwned()) return;
             currentRound = new BotRound(this, rounds.size() + 1);
             rounds.put(currentRound.getRoundNumber(), currentRound);
@@ -757,6 +778,7 @@ public final class BotMatch extends Match {
             // The round ends right away when the team is out, so the dead player stays as is.
             if (livingFighters(0, null).isEmpty()) return;
             dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
+            EliminatedTargetsItem.give(player);
             PlayerUtil.healToMaxHealth(player);
             MatchPlayerUtil.hidePlayerPartyGames(player, players);
             Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.ELIMINATED"));
@@ -1005,6 +1027,7 @@ public final class BotMatch extends Match {
             for (Player spectator : new ArrayList<>(spectators)) removeSpectator(spectator);
             for (BotSlot slot : slots) disposeSlot(slot);
             getFightChange().rollbackOwnedChangesNow();
+            clearFloorItems();
             MatchManager matches = MatchManager.getInstance();
             boolean ownsEntry = matches.getPlayerMatches().get(human) == this;
             for (Player player : humans) {

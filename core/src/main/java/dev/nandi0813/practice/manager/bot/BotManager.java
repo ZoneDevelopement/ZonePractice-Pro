@@ -59,10 +59,12 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.ThrownPotion;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -596,7 +598,8 @@ public final class BotManager implements Listener, AutoCloseable {
         return Math.max(humans, Math.min(BotSetup.MAX_TEAM_SIZE, (perMatch + humans) / 2));
     }
 
-    private List<BotMatch> distinctMatches() {
+    /** Live bot matches, each once. */
+    public List<BotMatch> distinctMatches() {
         return new ArrayList<>(new LinkedHashSet<>(active.values()));
     }
 
@@ -1051,8 +1054,10 @@ public final class BotManager implements Listener, AutoCloseable {
     public void onInteract(PlayerInteractEvent event) {
         BotMatch match = getCombatMatch(event.getPlayer());
         if (match == null) return;
-        if (event.getClickedBlock() != null && event.getClickedBlock().getState() instanceof InventoryHolder) {
-            event.setCancelled(true);
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK
+                && event.getClickedBlock() != null
+                && event.getClickedBlock().getState() instanceof InventoryHolder) {
+            event.setUseInteractedBlock(Event.Result.DENY);
             return;
         }
         if (match.getState() == BotMatch.State.LIVE) return;

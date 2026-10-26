@@ -1,0 +1,181 @@
+package dev.nandi0813.practice.manager.bot;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.nandi0813.api.Interface.BotOptions;
+import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
+import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.EliminatedTargetsItem;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.server.ServerManager;
+import dev.nandi0813.practice.testkit.Fixtures;
+import dev.nandi0813.practice.testkit.PluginTestBase;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Item;
+import org.bukkit.event.Event;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+class BotMatchFeedbackTest extends PluginTestBase {
+
+    private BotManager manager;
+    private Location originalLobby;
+    private final List<PlayerMock> players = new ArrayList<>();
+    private final List<BotMatch> matches = new ArrayList<>();
+
+    @BeforeEach
+    void setUp() throws ReflectiveOperationException {
+        manager = ZonePractice.getInstance().getBotManager();
+        originalLobby = ServerManager.getLobby();
+        setField(
+                ServerManager.class,
+                null,
+                "lobby",
+                new Location(ArenaWorldUtil.getArenasWorld(), -300, 80, 120, 35, 10));
+    }
+
+    @AfterEach
+    void tearDown() throws ReflectiveOperationException {
+        MatchManager registry = MatchManager.getInstance();
+        for (BotMatch match : matches) {
+            for (PlayerMock player : players) {
+                registry.getPlayerMatches().remove(player, match);
+                activeMatches().remove(player.getUniqueId(), match);
+            }
+            registry.getMatches().remove(match.getId(), match);
+        }
+        for (PlayerMock player : players) quit(player);
+        setField(ServerManager.class, null, "lobby", originalLobby);
+    }
+
+    @Test
+    void eliminatedPartyHumanGetsTargetsItem() throws ReflectiveOperationException {
+        PlayerMock humanA = joinTracked("FeedbackHumanA");
+        PlayerMock humanB = joinTracked("FeedbackHumanB");
+        NormalLadder ladder = Fixtures.ladder("feedback-eliminated", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.arena("feedback-eliminated", ladder);
+        BotMatch match = liveMatch(ladder, arena, 2, humanA, humanB);
+
+        eliminate(match, humanA.getUniqueId());
+
+        assertTrue(Arrays.stream(humanA.getInventory().getContents()).anyMatch(EliminatedTargetsItem::isItem));
+    }
+
+    @Test
+    void closingExclusiveArenaRemovesFloorItems() throws ReflectiveOperationException {
+        PlayerMock human = joinTracked("FeedbackFloor");
+        NormalLadder ladder = Fixtures.ladder("feedback-floor", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.buildArena("feedback-floor", ladder);
+        assertTrue(ArenaManager.isExclusive(arena));
+        BotMatch match = liveMatch(ladder, arena, 1, human);
+        Item inside = arena.getPosition1().getWorld().dropItem(arena.getPosition1(), new ItemStack(Material.DIRT));
+        Location outsideLocation = arena.getPosition2().clone().add(0, 20, 0);
+        Item outside = outsideLocation.getWorld().dropItem(outsideLocation, new ItemStack(Material.DIRT));
+
+        match.endMatch();
+
+        assertFalse(inside.isValid());
+        assertTrue(outside.isValid());
+    }
+
+    @Test
+    void leftClickOnShulkerIsNotCancelled() throws ReflectiveOperationException {
+        PlayerMock human = joinTracked("FeedbackShulker");
+        NormalLadder ladder = Fixtures.ladder("feedback-shulker", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.arena("feedback-shulker", ladder);
+        liveMatch(ladder, arena, 1, human);
+        Block block = arena.getPosition1().getBlock();
+        block.setType(Material.SHULKER_BOX);
+
+        PlayerInteractEvent left = new PlayerInteractEvent(human, Action.LEFT_CLICK_BLOCK, null, block, BlockFace.UP);
+        Bukkit.getPluginManager().callEvent(left);
+        assertFalse(left.isCancelled());
+        assertNotEquals(Event.Result.DENY, left.useInteractedBlock());
+
+        PlayerInteractEvent right = new PlayerInteractEvent(human, Action.RIGHT_CLICK_BLOCK, null, block, BlockFace.UP);
+        Bukkit.getPluginManager().callEvent(right);
+        assertEquals(Event.Result.DENY, right.useInteractedBlock());
+    }
+
+    private BotMatch liveMatch(NormalLadder ladder, Arena arena, int teamSize, PlayerMock... humans)
+            throws ReflectiveOperationException {
+        BotMatch match = new BotMatch(
+                manager,
+                List.of(humans),
+                ladder,
+                arena,
+                UUID.randomUUID(),
+                1,
+                teamSize,
+                null,
+                new BotOptions("test", Map.of()),
+                200,
+                600);
+        matches.add(match);
+        for (PlayerMock human : humans) {
+            ProfileManager.getInstance().getProfile(human).setStatus(ProfileStatus.MATCH);
+            activeMatches().put(human.getUniqueId(), match);
+            MatchManager.getInstance().getPlayerMatches().put(human, match);
+        }
+        setField(BotMatch.class, match, "profileChangedToMatch", true);
+        setField(BotMatch.class, match, "state", BotMatch.State.LIVE);
+        match.setStatus(MatchStatus.START);
+        MatchManager.getInstance().getMatches().put(match.getId(), match);
+        match.startNextRound();
+        return match;
+    }
+
+    private PlayerMock joinTracked(String name) {
+        PlayerMock player = join(name);
+        players.add(player);
+        return player;
+    }
+
+    private void eliminate(BotMatch match, UUID id) throws ReflectiveOperationException {
+        Method method = BotMatch.class.getDeclaredMethod("eliminate", UUID.class);
+        method.setAccessible(true);
+        method.invoke(match, id);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<UUID, BotMatch> activeMatches() throws ReflectiveOperationException {
+        Field field = BotManager.class.getDeclaredField("active");
+        field.setAccessible(true);
+        return (Map<UUID, BotMatch>) field.get(manager);
+    }
+
+    private static void setField(Class<?> owner, Object target, String name, Object value)
+            throws ReflectiveOperationException {
+        Field field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+}
