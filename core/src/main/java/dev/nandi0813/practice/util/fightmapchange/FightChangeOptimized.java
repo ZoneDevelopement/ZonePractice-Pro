@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
@@ -85,6 +86,9 @@ public class FightChangeOptimized {
      */
     @Getter
     private volatile boolean rollingBack = false;
+
+    // Incremented by each rollback so a rollback still waiting on chunk loads is dropped once superseded.
+    private int rollbackGeneration;
 
     /**
      * Constructor for all fight types (Match, Event, FFA).
@@ -408,10 +412,29 @@ public class FightChangeOptimized {
     public void rollback(int maxCheck, int maxChange, @Nullable Runnable onComplete) {
         rollingBack = true;
         lootedChests.clear();
+        int generation = ++rollbackGeneration;
 
         if (ZonePractice.getInstance().isEnabled()) {
-            addRollbackChunkTickets();
+            loadRollbackChunks().whenComplete((ignored, error) -> {
+                if (error != null) {
+                    Common.sendConsoleMMMessage("<red>Rollback chunk load error: " + error.getMessage());
+                }
+                try {
+                    continueRollback(generation, maxCheck, maxChange, onComplete);
+                } catch (RuntimeException e) {
+                    Common.sendConsoleMMMessage("<red>Rollback error: " + e.getMessage());
+                    removeRollbackChunkTickets();
+                    finishRollback(onComplete);
+                }
+            });
+        } else {
+            continueRollback(generation, maxCheck, maxChange, onComplete);
         }
+    }
+
+    private void continueRollback(int generation, int maxCheck, int maxChange, @Nullable Runnable onComplete) {
+        // A newer rollback superseded this one while it was waiting on chunk loads.
+        if (generation != rollbackGeneration) return;
 
         // Remove all entities (both tracked and cuboid entities in one pass)
         removeAllEntities();
@@ -509,22 +532,32 @@ public class FightChangeOptimized {
         }
     }
 
-    private void addRollbackChunkTickets() {
+    private CompletableFuture<Void> loadRollbackChunks() {
         org.bukkit.plugin.Plugin plugin = ZonePractice.getInstance();
         if (!plugin.isEnabled()) {
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         int minChunkX = cuboid.getLowerX() >> 4;
         int maxChunkX = cuboid.getUpperX() >> 4;
         int minChunkZ = cuboid.getLowerZ() >> 4;
         int maxChunkZ = cuboid.getUpperZ() >> 4;
 
+        List<CompletableFuture<?>> loads = new ArrayList<>();
         for (int cx = minChunkX; cx <= maxChunkX; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                world.addPluginChunkTicket(cx, cz, plugin);
-                rollbackChunkTickets.add((((long) cx) << 32) | (cz & 0xFFFFFFFFL));
+                long key = (((long) cx) << 32) | (cz & 0xFFFFFFFFL);
+                int chunkX = cx;
+                int chunkZ = cz;
+                rollbackChunkTickets.add(key);
+                // The contains-check stops a late load from leaking a ticket after removeRollbackChunkTickets().
+                loads.add(world.getChunkAtAsync(chunkX, chunkZ).thenAccept(chunk -> {
+                    if (plugin.isEnabled() && rollbackChunkTickets.contains(key)) {
+                        world.addPluginChunkTicket(chunkX, chunkZ, plugin);
+                    }
+                }));
             }
         }
+        return CompletableFuture.allOf(loads.toArray(new CompletableFuture[0]));
     }
 
     private void removeRollbackChunkTickets() {

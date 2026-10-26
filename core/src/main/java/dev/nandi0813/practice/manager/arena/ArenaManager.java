@@ -40,7 +40,6 @@ public class ArenaManager implements Listener {
     }
 
     public static final boolean LOAD_CHUNKS = ConfigManager.getBoolean("ARENA.LOAD-CHUNKS");
-    public static final Set<Long> LOADED_CHUNK_KEYS = ConcurrentHashMap.newKeySet();
 
     private final List<DisplayArena> arenaList = new CopyOnWriteArrayList<>();
     private final Map<Cuboid, BasicArena> arenaCuboids = new HashMap<>();

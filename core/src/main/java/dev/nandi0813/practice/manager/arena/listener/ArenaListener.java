@@ -1,9 +1,5 @@
 package dev.nandi0813.practice.manager.arena.listener;
 
-import static dev.nandi0813.practice.manager.arena.ArenaManager.LOADED_CHUNK_KEYS;
-import static dev.nandi0813.practice.manager.arena.ArenaManager.LOAD_CHUNKS;
-
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
@@ -27,7 +23,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
-import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
 public class ArenaListener implements Listener {
@@ -109,19 +104,6 @@ public class ArenaListener implements Listener {
                                 player, "ARENA.CANT-EDIT-ARENA-WITH-MATCH", "%arena%", mainArena.getDisplayName());
                     }
                 }
-            }
-        }
-    }
-
-    @EventHandler
-    public void onChunkUnload(ChunkUnloadEvent e) {
-        if (LOAD_CHUNKS) {
-            long chunkKey = ArenaUtil.chunkKey(e.getChunk().getX(), e.getChunk().getZ());
-            if (LOADED_CHUNK_KEYS.contains(chunkKey)) {
-                // Use addPluginChunkTicket to force-keep the chunk loaded.
-                // This is safe from recursion (unlike getChunkAtAsync which can
-                // trigger chunk scheduling → more unloads → StackOverflowError).
-                e.getChunk().addPluginChunkTicket(ZonePractice.getInstance());
             }
         }
     }
