@@ -23,6 +23,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.world.WorldSaveEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 
 public class ArenaListener implements Listener {
@@ -106,6 +107,11 @@ public class ArenaListener implements Listener {
                 }
             }
         }
+    }
+
+    @EventHandler
+    public void onWorldSave(WorldSaveEvent e) {
+        if (ArenaWorldUtil.pluginWorlds().contains(e.getWorld())) ArenaUtil.saveDifficulty(e.getWorld());
     }
 
     @EventHandler

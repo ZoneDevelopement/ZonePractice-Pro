@@ -15,6 +15,9 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.util.BasicItem;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.NumberUtil;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -29,18 +32,64 @@ import org.bukkit.inventory.ItemStack;
 public enum ArenaUtil {
     ;
 
+    private static final String DIFFICULTY_FILE = "zpp_difficulty";
+
     public static World createEmptyWorld(String worldName) {
         return createEmptyWorld(worldName, World.Environment.NORMAL);
     }
 
     public static World createEmptyWorld(String worldName, World.Environment environment) {
+        // A 1.21 world with its own level.dat already has a difficulty; 26.x plugin worlds never get one.
+        boolean legacyLevelDat = new File(new File(Bukkit.getWorldContainer(), worldName), "level.dat").exists();
         WorldCreator wc = new WorldCreator(worldName);
         wc.environment(environment);
         wc.type(WorldType.FLAT);
         wc.generateStructures(false);
         wc.generatorSettings(
                 "{\"layers\": [{\"block\": \"air\", \"height\": 1}, {\"block\": \"air\", \"height\": 1}], \"biome\":\"plains\"}");
-        return wc.createWorld();
+        World world = wc.createWorld();
+        if (world == null) return null;
+
+        // Paper loads plugin-created worlds on EASY, so the saved difficulty is re-applied on every start.
+        Difficulty saved = readDifficulty(new File(worldFolder(world), DIFFICULTY_FILE));
+        if (saved != null) world.setDifficulty(saved);
+        else {
+            // A 1.21 world that already exists keeps its difficulty; new worlds start on the main world's.
+            if (!legacyLevelDat)
+                world.setDifficulty(Bukkit.getWorlds().getFirst().getDifficulty());
+            saveDifficulty(world);
+        }
+        return world;
+    }
+
+    /** Writes the world's current difficulty to the plugin's file in the world folder, so it survives restarts. */
+    public static void saveDifficulty(World world) {
+        try {
+            Files.writeString(
+                    new File(worldFolder(world), DIFFICULTY_FILE).toPath(),
+                    world.getDifficulty().name());
+        } catch (IOException e) {
+            Common.sendConsoleMMMessage(
+                    "<red>Could not save the difficulty of " + world.getName() + ": " + e.getMessage());
+        }
+    }
+
+    // MockBukkit does not implement getWorldFolder(), so fall back to the container path there.
+    static File worldFolder(World world) {
+        try {
+            return world.getWorldFolder();
+        } catch (RuntimeException e) {
+            return new File(Bukkit.getWorldContainer(), world.getName());
+        }
+    }
+
+    // A missing or unreadable file means no saved difficulty.
+    private static Difficulty readDifficulty(File file) {
+        try {
+            return Difficulty.valueOf(Files.readString(file.toPath()).trim());
+        } catch (IOException | IllegalArgumentException e) {
+            return null;
+        }
     }
 
     public static Arena getArena(BasicArena arena) {
@@ -181,8 +230,6 @@ public enum ArenaUtil {
     }
 
     public static void setGamerules(World world) {
-        // Plugin-created worlds otherwise start on EASY; follow the main world (server.properties).
-        world.setDifficulty(Bukkit.getWorlds().getFirst().getDifficulty());
         world.setSpawnLocation(0, 60, 0);
         world.setGameRule(GameRules.SPAWN_MOBS, false);
         world.setGameRule(GameRules.SHOW_DEATH_MESSAGES, false);

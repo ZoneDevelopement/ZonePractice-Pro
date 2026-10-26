@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.arena.listener.ArenaCopyUtilListener;
 import dev.nandi0813.practice.manager.arena.listener.ArenaListener;
 import dev.nandi0813.practice.manager.arena.setup.SpawnMarkerManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
+import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.backend.*;
 import dev.nandi0813.practice.manager.bot.BotManager;
@@ -65,6 +66,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
+import org.bukkit.World;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
@@ -253,6 +255,7 @@ public class ZonePractice extends JavaPlugin {
                 .saveAndDespawnHolograms(); // Use saveAndDespawn for shutdown to clean up armor stands
         EventManager.getInstance().endEvents();
         ArenaChunkTickets.clear();
+        for (World world : ArenaWorldUtil.pluginWorlds()) ArenaUtil.saveDifficulty(world);
         EventManager.getInstance().saveEventData();
         ArenaManager.getInstance().saveArenas();
         ProfileManager.getInstance().saveProfiles();

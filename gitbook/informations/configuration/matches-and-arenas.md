@@ -209,3 +209,6 @@ SHRINKING-BORDER:
 `DEFAULTS` only seed ladders that have no border settings yet. Per-ladder values are edited in the ladder Settings GUI and stored under `settings.border` in the ladder file.
 
 Messages are in `language.yml`: `FIGHT.SHRINKING-BORDER.STARTING-SOON` (`%seconds%`), `FIGHT.SHRINKING-BORDER.STARTED`, `FIGHT.DEATH-MESSAGES.BORDER` and `FIGHT.DEATH-MESSAGES.BORDER-BY-PLAYER` (`%killer%`).
+## Arena world difficulty
+
+New arena worlds (`arenas`, `arenas_copy` and `<world>_copy`) start with the main world's difficulty. To change it, run `/execute in minecraft:arenas run difficulty <level>` (also `minecraft:arenas_copy` and the `<world>_copy` worlds). The plugin keeps that value across restarts on every supported version. `difficulty=` in server.properties only applies when the main world is first generated.
