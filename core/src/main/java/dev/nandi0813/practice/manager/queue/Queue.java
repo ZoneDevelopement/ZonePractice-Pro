@@ -69,6 +69,8 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
 
     private final boolean preserveOpenMenuOnStart;
 
+    private final QueueHeadIcon headIcon = new QueueHeadIcon(this);
+
     public Queue(Player player, NormalLadder ladder, boolean ranked) {
         this(player, ladder, ranked, false);
     }
@@ -111,18 +113,31 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         return Collections.unmodifiableList(new ArrayList<>(this.queuedLadders));
     }
 
-    public String getCyclingSidebarLadder() {
+    public NormalLadder getCyclingLadder() {
         if (queuedLadders.isEmpty()) {
-            return "Unknown";
+            return null;
         }
 
         if (queuedLadders.size() == 1) {
-            return queuedLadders.iterator().next().getDisplayName();
+            return queuedLadders.iterator().next();
         }
 
         List<NormalLadder> ladders = new ArrayList<>(queuedLadders);
         int index = (seconds / 2) % ladders.size();
-        return ladders.get(index).getDisplayName();
+        return ladders.get(index);
+    }
+
+    public String getCyclingSidebarLadder() {
+        NormalLadder cycling = getCyclingLadder();
+        return cycling != null ? cycling.getDisplayName() : "Unknown";
+    }
+
+    public void removeHeadIcon() {
+        headIcon.remove();
+    }
+
+    QueueHeadIcon getHeadIcon() {
+        return headIcon;
     }
 
     public void startQueue() {
@@ -136,6 +151,7 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
 
         // Begins the duration timer
         this.begin();
+        headIcon.start();
 
         // Set the player's inventory to the match queue inventory
         InventoryManager.getInstance().setMatchQueueInventory(player, !preserveOpenMenuOnStart);
@@ -275,6 +291,7 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         }
 
         this.cancel();
+        headIcon.remove();
 
         // Set the player's inventory to the lobby inventory
         if (!foundMatch && player.isOnline()) {

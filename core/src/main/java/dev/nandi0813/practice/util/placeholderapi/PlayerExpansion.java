@@ -20,6 +20,7 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
+import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import java.util.ArrayList;
 import java.util.Map;
@@ -67,6 +68,12 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
         if ("nametag_color".equalsIgnoreCase(params)) {
             return resolveNametagColor(player);
+        }
+
+        if ("queue_ladder".equalsIgnoreCase(params)) {
+            Player onlinePlayer = player.getPlayer();
+            Queue queue = onlinePlayer != null ? QueueManager.getInstance().getQueue(onlinePlayer) : null;
+            return queue != null ? queue.getCyclingSidebarLadder() : "";
         }
 
         final Profile profile = ProfileManager.getInstance().getProfile(player);

@@ -51,6 +51,8 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import dev.nandi0813.practice.manager.profile.rivalry.RivalryManager;
+import dev.nandi0813.practice.manager.queue.Queue;
+import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.*;
@@ -243,6 +245,7 @@ public class ZonePractice extends JavaPlugin {
         dev.nandi0813.practice.manager.fight.event.setup.EventSpawnMarkerManager.getInstance()
                 .clearAllMarkers();
 
+        QueueManager.getInstance().getQueues().forEach(Queue::removeHeadIcon);
         MatchManager.getInstance().endMatches();
         FFAManager.getInstance().endFFAs();
         HologramManager.getInstance()

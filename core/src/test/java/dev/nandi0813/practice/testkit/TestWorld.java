@@ -9,11 +9,14 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.WorldCreator;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.plugin.Plugin;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.BlockDisplayMock;
+import org.mockbukkit.mockbukkit.entity.ItemDisplayMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 public class TestWorld extends WorldMock {
@@ -39,6 +42,36 @@ public class TestWorld extends WorldMock {
         }
     }
 
+    public static final class TestItemDisplay extends ItemDisplayMock {
+
+        private boolean visibleByDefault = true;
+        private Display.Billboard billboard = Display.Billboard.FIXED;
+
+        public TestItemDisplay(ServerMock server, UUID uuid) {
+            super(server, uuid);
+        }
+
+        // MockBukkit lacks display visibility and billboard, which queue head icons set.
+        @Override
+        public void setVisibleByDefault(boolean visible) {
+            visibleByDefault = visible;
+        }
+
+        public boolean isVisibleByDefault() {
+            return visibleByDefault;
+        }
+
+        @Override
+        public void setBillboard(Display.Billboard billboard) {
+            this.billboard = billboard;
+        }
+
+        @Override
+        public Display.Billboard getBillboard() {
+            return billboard;
+        }
+    }
+
     public TestWorld(WorldCreator creator) {
         super(creator);
     }
@@ -55,6 +88,16 @@ public class TestWorld extends WorldMock {
             return clazz.cast(super.spawn(
                     location,
                     TestBlockDisplay.class,
+                    entity -> {
+                        if (function != null) function.accept(clazz.cast(entity));
+                    },
+                    reason,
+                    randomizeData,
+                    callSpawnEvent));
+        if (clazz == ItemDisplay.class)
+            return clazz.cast(super.spawn(
+                    location,
+                    TestItemDisplay.class,
                     entity -> {
                         if (function != null) function.accept(clazz.cast(entity));
                     },

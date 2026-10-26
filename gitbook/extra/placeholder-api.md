@@ -12,7 +12,7 @@ ZonePractice registers two PlaceholderAPI identifiers: `zpp` and `zppro`. They e
 2. Install ZonePractice and start the server with both plugins enabled. PlaceholderAPI must be available when ZonePractice registers its expansions.
 3. Put the placeholders below into a PlaceholderAPI-compatible scoreboard, tab list, chat format, or other plugin setting. Use the `%...%` form shown in the tables.
 
-The ordinary placeholders are requested with a player context: PlaceholderAPI supplies the player whose values should be shown. This includes player statistics and the placeholders in **General**. Queue and match counts are server-wide values, but ZonePractice still looks up the requesting player's profile before resolving them; they may stay unresolved when that profile is unavailable. `%zpp_ping%` and `%zpp_nametag_color%` are handled before that profile lookup, with their own conditions described below.
+The ordinary placeholders are requested with a player context: PlaceholderAPI supplies the player whose values should be shown. This includes player statistics and the placeholders in **General**. Queue and match counts are server-wide values, but ZonePractice still looks up the requesting player's profile before resolving them; they may stay unresolved when that profile is unavailable. `%zpp_ping%`, `%zpp_nametag_color%` and `%zpp_queue_ladder%` are handled before that profile lookup, with their own conditions described below.
 
 Use the relational form `%rel_zpp_nametag_color%` in a PlaceholderAPI feature that supports relational placeholders. The relational request returns the color for the **second** player in the pair; the first player is not used. The `rel_` prefix is supplied by PlaceholderAPI, so keep it outside the expansion identifier.
 
@@ -42,6 +42,7 @@ The names in these examples are illustrative; use names configured on your serve
 | --- | --- | --- |
 | `%zpp_in_queue%` | Number of players currently queued across all queues. | Server-wide count; still requires the requesting player's profile to be available. |
 | `%zpp_in_queue_<ladder>%` | Number of players queued for the named ladder. | Unresolved if the ladder name is not recognized. |
+| `%zpp_queue_ladder%` | Display name of the ladder the player is queued for. With several queued ladders it rotates every two seconds, like the head icon. | Empty when the player is offline or not in a ladder queue. |
 | `%zpp_in_fight%` | Number of players currently in live matches. | Server-wide count; still requires the requesting player's profile to be available. |
 | `%zpp_in_fight_<ladder>%` | Number of players currently in live matches on the named ladder. | Unresolved if the ladder name is not recognized. |
 | `%zpp_ping%` | Requesting online player's ping in milliseconds. | Returns `N/A` when the player is offline. This placeholder does not require a profile. |
