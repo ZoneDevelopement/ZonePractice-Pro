@@ -47,6 +47,15 @@ The Fighters menu lists only fighters who are still alive. Players eliminated fr
 
 `QUEUE.HEAD-ICON.ENABLED` in `config.yml` is `false` by default. Set it to `true` to show the ladder's configured item above players in ordinary ranked and unranked ladder queues. Multi-queue icons rotate every 2 seconds. Lobby and queued players who can see the queued player also see the icon, which follows the player's head. Icons are removed when the queue ends, a match starts, the player quits, or the plugin disables. Custom-kit queues have no ladder item and are excluded. Restart the server to apply this setting. Other plugins can show the same ladder with `%zpp_queue_ladder%` (see PlaceholderAPI).
 
+## Legacy combat options
+
+Two per-ladder toggles are in the ladder settings under Health & Combat. Both are off by default.
+
+- **Legacy Pearl Velocity:** landing an ender pearl stops your momentum (pre-1.21.2 behavior).
+- **Legacy Blast Protection:** only the single highest Blast Protection armor piece reduces explosion knockback, with no stacking. Damage reduction is unchanged.
+
+They apply in duels, party matches, bot matches and FFA on that ladder, but not in events.
+
 ## State action bars
 
 Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It is `false` by default. Edit the seven messages under `ACTION-BAR` in `language.yml`:

@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.fight.match;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.fight.listener.LegacyCombatListener;
 import dev.nandi0813.practice.manager.fight.match.listener.LadderTypeListener;
 import dev.nandi0813.practice.manager.fight.match.listener.MatchEventListener;
 import dev.nandi0813.practice.manager.fight.match.listener.MatchLifecycleListener;
@@ -33,6 +34,8 @@ public class MatchManager {
 
     private final NametagManager belowNameManager;
 
+    private LegacyCombatListener legacyCombatListener;
+
     private final Map<String, Match> matches = new ConcurrentHashMap<>();
     private final List<Match> liveMatches = new CopyOnWriteArrayList<>();
     private final Map<Player, Match> playerMatches = new ConcurrentHashMap<>();
@@ -49,6 +52,9 @@ public class MatchManager {
 
         // Register centralized setting listener (all setting handlers)
         Bukkit.getPluginManager().registerEvents(new CentralizedSettingListener(), practice);
+
+        legacyCombatListener = new LegacyCombatListener();
+        Bukkit.getPluginManager().registerEvents(legacyCombatListener, practice);
 
         // Register start command listener
         Bukkit.getPluginManager().registerEvents(new StartListener(), practice);

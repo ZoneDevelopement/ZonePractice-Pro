@@ -245,6 +245,8 @@ public class ZonePractice extends JavaPlugin {
                 .clearAllMarkers();
 
         QueueManager.removeHeadIcons();
+        if (MatchManager.getInstance().getLegacyCombatListener() != null)
+            MatchManager.getInstance().getLegacyCombatListener().shutdown();
         MatchManager.getInstance().endMatches();
         FFAManager.getInstance().endFFAs();
         HologramManager.getInstance()
