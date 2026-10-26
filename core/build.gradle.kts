@@ -43,7 +43,8 @@ dependencies {
 }
 
 tasks.processResources {
-    val pluginVersion = project.version.toString()
+    // Local builds share gradle.properties' release version, so mark them for the update checker.
+    val pluginVersion = project.version.toString() + if (providers.environmentVariable("CI").isPresent) "" else "-local"
     inputs.property("version", pluginVersion)
     filesMatching("plugin.yml") {
         filter { line -> line.replace("\${project.version}", pluginVersion) }

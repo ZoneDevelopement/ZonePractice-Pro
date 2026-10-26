@@ -73,6 +73,14 @@ public final class UpdateChecker {
                         .replace("-snapshot", "")
                         .trim();
 
+                if (currentVersion.endsWith("-local")) {
+                    checked = true;
+                    updateAvailable = false;
+                    Common.sendConsoleMMMessage("<gray>[ZonePractice] <yellow>Local development build (<white>"
+                            + currentVersion + "<yellow>), update check skipped.");
+                    return;
+                }
+
                 List<String> releaseVersions = fetchReleaseVersions(includeDevBuilds);
 
                 if (releaseVersions.isEmpty()) {
