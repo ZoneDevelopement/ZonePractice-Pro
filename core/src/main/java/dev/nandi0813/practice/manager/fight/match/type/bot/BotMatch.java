@@ -292,7 +292,7 @@ public final class BotMatch extends Match {
                 }
                 PlayerUtil.setFightPlayerImmediately(player, ladder);
                 if (!isOwned()) return;
-                KitUtil.loadDefaultLadderKit(player, null, ladder);
+                matchPlayers.get(player).setKitChooserOrKit(null);
                 if (!isOwned()) return;
                 player.addPotionEffects(ladder.getKitData().getEffects());
                 if (!isOwned()) return;

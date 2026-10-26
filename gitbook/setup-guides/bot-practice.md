@@ -113,6 +113,13 @@ Arena and ladder selectors show each entry that cannot be used together with its
    - **Team size:** left-click lowers and right-click raises the team size. The range is 1 to 4, and the team size never drops below the party size.
 6. The match starts. During the countdown the player can drink potions and eat food. A round goes live when the gate opening animation has finished.
 
+### Saved kits
+
+- Human players with saved unranked kits see the usual hotbar chooser at the start of a round. Choose a saved layout or the default kit in slot 9.
+- The selected kit is used for later rounds in the match. Players without saved kits receive the ladder's default kit automatically.
+- Bot opponents always use the ladder's default kit.
+- Saved kits follow the existing kit editor permissions and editable-armor policy.
+
 ### Parties
 
 - Only the party leader can start bot practice. Other members get a message.

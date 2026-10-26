@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.fight.match.util;
 
 import dev.nandi0813.practice.manager.fight.match.Match;
-import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.util.FightPlayer;
@@ -37,8 +36,7 @@ public class MatchFightPlayer extends FightPlayer {
         this.ladder = match.getLadder();
 
         this.hasChosenKit = true;
-        if (match.getType() != MatchType.BOT
-                && this.getProfile().getAllowedCustomKits() >= 1
+        if (this.getProfile().getAllowedCustomKits() >= 1
                 && ladder instanceof NormalLadder
                 && !(ladder instanceof Randomizer)) {
             this.kitSelectionHandler = new KitSelectionHandler(player, getProfile(), ladder);
