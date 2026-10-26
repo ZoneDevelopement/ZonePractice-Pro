@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.bot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.api.Interface.BotOptions;
@@ -57,6 +58,8 @@ class BotLobbyRestoreTest extends PluginTestBase {
         activeMatches().put(player.getUniqueId(), match);
         MatchManager.getInstance().getMatches().put(match.getId(), match);
         MatchManager.getInstance().getPlayerMatches().put(player, match);
+        match.startNextRound();
+        assertNotNull(match.getCurrentRound());
         lobby = new Location(player.getWorld(), -300, 80, 120, 35, 10);
         originalLobby = ServerManager.getLobby();
         setField(ServerManager.class, null, "lobby", lobby);

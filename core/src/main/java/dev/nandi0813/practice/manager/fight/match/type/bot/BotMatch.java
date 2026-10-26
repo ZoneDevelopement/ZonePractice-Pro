@@ -244,6 +244,13 @@ public final class BotMatch extends Match {
                 close(false);
                 return;
             }
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (!humans.contains(online)) {
+                    PlayerHider.getInstance().hidePlayer(player, online, false);
+                    PlayerHider.getInstance().hidePlayer(online, player);
+                }
+            }
+            entityVanish(player);
         }
         state = State.SPAWNING;
         reservedTick = ownedTicks;
@@ -395,6 +402,7 @@ public final class BotMatch extends Match {
         status = MatchStatus.LIVE;
         currentRound.setRoundStatus(RoundStatus.LIVE);
         roundLiveTicks = 0;
+        SpectatorManager.getInstance().getSpectatorMenuGui().update();
         sendLanguage("LIVE", Map.of());
     }
 
@@ -1054,6 +1062,7 @@ public final class BotMatch extends Match {
                 rounds.clear();
             }
             matches.getLiveMatches().remove(this);
+            SpectatorManager.getInstance().getSpectatorMenuGui().update();
             players.clear();
             matchPlayers.clear();
             ArenaManager.getInstance().releaseBotArena(arena, sessionId);
@@ -1302,6 +1311,7 @@ public final class BotMatch extends Match {
             if (!spectatorRegistrationOwned(player)) return;
             profile.setStatus(ProfileStatus.SPECTATE);
             if (!spectatorRegistrationOwned(player)) return;
+            for (Player fighter : humans) PlayerHider.getInstance().hidePlayer(fighter, player, false);
             PlayerHider.getInstance().showSpectatingMatch(player, this);
             if (!spectatorRegistrationOwned(player)) return;
             entityVanish(player);
