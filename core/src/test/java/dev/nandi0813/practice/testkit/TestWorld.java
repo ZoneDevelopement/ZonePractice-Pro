@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.testkit;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -15,8 +17,10 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.plugin.Plugin;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.block.BlockMock;
 import org.mockbukkit.mockbukkit.entity.BlockDisplayMock;
 import org.mockbukkit.mockbukkit.entity.ItemDisplayMock;
+import org.mockbukkit.mockbukkit.world.Coordinate;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 public class TestWorld extends WorldMock {
@@ -105,6 +109,19 @@ public class TestWorld extends WorldMock {
                     randomizeData,
                     callSpawnEvent));
         return super.spawn(location, clazz, function, reason, randomizeData, callSpawnEvent);
+    }
+
+    // MockBukkit creates a new block on every lookup and never stores it, so setType would be lost; cache them here.
+    private final Map<Coordinate, BlockMock> blocks = new HashMap<>();
+
+    @Override
+    public BlockMock getBlockAt(Coordinate coordinate) {
+        return blocks.computeIfAbsent(coordinate, this::createBlock);
+    }
+
+    @Override
+    public BlockMock createBlock(Coordinate coordinate) {
+        return new TestBlock(new Location(this, coordinate.x, coordinate.y, coordinate.z));
     }
 
     // MockBukkit lacks async chunk loading; loading synchronously completes the future at once.

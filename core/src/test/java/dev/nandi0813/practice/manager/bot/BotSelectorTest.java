@@ -39,7 +39,7 @@ class BotSelectorTest extends PluginTestBase {
     }
 
     @Test
-    void botLadderSelectorShowsUnsupportedAndDisabledLaddersWithReasons() {
+    void botLadderSelectorShowsUnsupportedLaddersWithReasonsAndHidesBotDisabled() {
         NormalLadder unsupported = ladder("selector-unsupported");
         unsupported.getKitData().getStorage()[1] = new ItemStack(Material.DIAMOND_AXE);
         NormalLadder disabled = ladder("selector-bot-disabled");
@@ -55,9 +55,8 @@ class BotSelectorTest extends PluginTestBase {
                 new LadderSelectorGui(ProfileManager.getInstance().getProfile(botPlayer), MatchType.BOT);
         String unsupportedLore =
                 loreFor(botGui.getGui().get(1), unsupported.getDisplayName()).toLowerCase();
-        String disabledLore = loreFor(botGui.getGui().get(1), disabled.getDisplayName());
         assertTrue(unsupportedLore.contains("diamond axe"));
-        assertTrue(disabledLore.toLowerCase().contains("bot"));
+        assertFalse(hasItem(botGui.getGui().get(1), disabled.getDisplayName()));
 
         var duelPlayer = join("SelectorDuel");
         LadderSelectorGui duelGui =

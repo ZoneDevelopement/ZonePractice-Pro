@@ -184,6 +184,11 @@ public abstract class Round extends BukkitRunnable {
     public void beginRunnable() {
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
         this.running = true;
+        this.startBorder();
+    }
+
+    public void startBorder() {
+        this.stopBorder();
         BorderSettings borderSettings =
                 this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)
                         ? this.match.getLadder().getBorderSettings()

@@ -122,6 +122,19 @@ public class ShrinkingBorder {
         return isInside(from) && !isInside(to);
     }
 
+    /** Pulls a point back just inside the static border; null when it is already inside or no static border applies. */
+    public @Nullable Location clampInside(Location location) {
+        if (!staticBorder || stopped || !world.equals(location.getWorld())) return null;
+        double half = startSize / 2.0 - 0.3;
+        double x = Math.max(centerX - half, Math.min(centerX + half, location.getX()));
+        double z = Math.max(centerZ - half, Math.min(centerZ + half, location.getZ()));
+        if (x == location.getX() && z == location.getZ()) return null;
+        Location clamped = location.clone();
+        clamped.setX(x);
+        clamped.setZ(z);
+        return clamped;
+    }
+
     /** True when the block lies outside the static border. */
     public boolean isOutsideStatic(Block block) {
         if (!staticBorder || stopped || !world.equals(block.getWorld())) return false;

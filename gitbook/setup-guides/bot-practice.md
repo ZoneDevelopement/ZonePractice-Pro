@@ -73,6 +73,8 @@ An arena can be used for a bot match when:
 
 The core loads the spawn chunks itself if they are not loaded. Arena chunks are not kept loaded: a bot match ends only when the chunk of one of its own players or bots unloads.
 
+The arena's **Static Border** is active in bot matches too and keeps both players and bots inside the arena. Shrinking borders are still not supported for bots.
+
 Arena and ladder selectors show each entry that cannot be used together with its reason. When no arena is free, the chat message lists the reason for each assigned arena. The table below shows the reason keys, what they mean and how to fix them. The messages are in `BOT-PRACTICE.REASONS.*` in `language.yml`.
 
 | Reason key | Meaning | Fix |
@@ -106,12 +108,12 @@ Arena and ladder selectors show each entry that cannot be used together with its
    - The **difficulty** row lists **Beginner**, **Easy**, **Normal**, **Hard** and **Expert**.
    - The **play style** row lists **Default**, **Safe**, **Aggressive**, **Adaptive**, **Defensive**, **Balanced** and **Random**. Random rolls a style for each bot. If `BEHAVIOR.PLAYER-PLAY-STYLES` lists only one style, the row is hidden.
    - The menu starts on `DEFAULT-DIFFICULTY` and `BEHAVIOR.PLAY-STYLE`.
-3. The player clicks **Choose kit**. The ladder selector opens and lists every enabled ladder. A ladder that cannot be used shows the reason in its lore.
+3. The player clicks **Choose kit**. The ladder selector opens and lists every enabled ladder with the **Bot Practice** match type. A ladder that cannot be used shows the reason in its lore.
 4. With the `zpp.duel.selectarena` permission, the player picks the arena. Without it, the core picks a free arena.
 5. With the `zpp.duel.selectrounds` permission, the round selector opens. Without it, the ladder's round count is used.
    - **Rounds:** left-click lowers and right-click raises the number of wins needed. The range is 1 to 10.
    - **Team size:** left-click lowers and right-click raises the team size. The range is 1 to 4, and the team size never drops below the party size.
-6. The match starts. During the countdown the player can drink potions and eat food. A round goes live when the gate opening animation has finished.
+6. The match starts. During the countdown the player can drink potions and eat food. A round goes live when the gate opening animation has finished. **Health Below Name** also shows the bot's health when it is on for the ladder.
 
 ### Saved kits
 

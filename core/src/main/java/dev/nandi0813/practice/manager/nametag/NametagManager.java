@@ -531,6 +531,10 @@ public class NametagManager {
         removeFromBelowNameObjective(player);
     }
 
+    public boolean isBelowNameUser(UUID uuid) {
+        return belowNameUsers.contains(uuid);
+    }
+
     private ScoreboardObjective getBelowNameObjective() {
         if (belowNameObjective == null) {
             belowNameObjectiveManager =

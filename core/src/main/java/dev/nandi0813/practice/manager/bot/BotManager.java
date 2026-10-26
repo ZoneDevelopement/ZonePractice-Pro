@@ -15,6 +15,7 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
@@ -952,6 +953,16 @@ public final class BotManager implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
+        BotMatch combat = getCombatMatch(event.getPlayer());
+        if (combat != null && combat.getState() == BotMatch.State.LIVE && combat.getCurrentRound() != null) {
+            ShrinkingBorder border = combat.getCurrentRound().getBorder();
+            if (border != null
+                    && !event.getPlayer().isInsideVehicle()
+                    && border.blocksMove(event.getFrom(), event.getTo())) {
+                event.setCancelled(true);
+                return;
+            }
+        }
         BotMatch match = active.get(event.getPlayer().getUniqueId());
         // Same rules as normal matches: the start countdown follows the ladder's Start Moving setting,
         // and the arena is frozen while it is prepared or rolled back. Round end is not frozen.

@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.bot.BotPracticeResult;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
@@ -337,6 +338,8 @@ public final class BotMatch extends Match {
                 if (!isOwned()) return;
                 body.getInventory().setHeldItemSlot(0);
                 if (!isOwned()) return;
+                addPlayerToBelowName(body);
+                if (!isOwned()) return;
                 slot.actor.pause();
                 if (!isOwned()) return;
                 for (Player player : humans) {
@@ -413,6 +416,20 @@ public final class BotMatch extends Match {
             if (entity instanceof Item && cuboid.contains(entity.getLocation())) entity.remove();
     }
 
+    /** Knockback and explosions move bodies without a move event, so the static border pulls them back. */
+    private void clampBodiesToBorder() {
+        ShrinkingBorder border = currentRound == null ? null : currentRound.getBorder();
+        if (border == null) return;
+        for (BotSlot slot : slots) {
+            Player body = slot.actor == null ? null : slot.actor.getPlayer();
+            if (body == null || deadThisRound.contains(body.getUniqueId())) continue;
+            Location clamped = border.clampInside(body.getLocation());
+            if (clamped == null) continue;
+            body.teleport(clamped);
+            body.setVelocity(body.getVelocity().setX(0).setZ(0));
+        }
+    }
+
     private void enterLive() {
         if (!isOwned() || currentRound == null) return;
         getGateController().open();
@@ -421,6 +438,7 @@ public final class BotMatch extends Match {
         startedLive = true;
         status = MatchStatus.LIVE;
         currentRound.setRoundStatus(RoundStatus.LIVE);
+        currentRound.startBorder();
         roundLiveTicks = 0;
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
         sendLanguage("LIVE", Map.of());
@@ -498,6 +516,7 @@ public final class BotMatch extends Match {
                         if (slot.actor != null) slot.actor.tick(slot.view);
                     }
                 }
+                clampBodiesToBorder();
                 roundLiveTicks++;
                 totalLiveTicks++;
                 if (roundLiveTicks % 20 == 0) {
@@ -572,6 +591,7 @@ public final class BotMatch extends Match {
             getFightChange().rollbackOwnedChangesNow();
             clearFloorItems();
             if (!isOwned()) return;
+            if (currentRound != null) currentRound.stopBorder();
             currentRound = new BotRound(this, rounds.size() + 1);
             rounds.put(currentRound.getRoundNumber(), currentRound);
             state = State.SPAWNING;
@@ -937,6 +957,7 @@ public final class BotMatch extends Match {
         BotIdentity.requireMainThread();
         if (isQuit) humans.forEach(player -> quittingHumans.add(player.getUniqueId()));
         if (state == State.CLOSED) return;
+        if (currentRound != null) currentRound.stopBorder();
         if (state != State.FINISHING) {
             state = State.FINISHING;
             status = MatchStatus.OVER;
@@ -1131,6 +1152,7 @@ public final class BotMatch extends Match {
             UUID removingId = slot.token != null
                     ? slot.token.playerId()
                     : removing.getPlayer().getUniqueId();
+            removePlayerFromBelowName(removing.getPlayer());
             removing.remove();
             if (removing.getPlayer().isValid() || Bukkit.getEntity(removingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");
@@ -1146,6 +1168,7 @@ public final class BotMatch extends Match {
             UUID disposingId = slot.token != null
                     ? slot.token.playerId()
                     : disposing.getPlayer().getUniqueId();
+            removePlayerFromBelowName(disposing.getPlayer());
             disposing.remove();
             if (disposing.getPlayer().isValid() || Bukkit.getEntity(disposingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");

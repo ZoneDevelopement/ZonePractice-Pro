@@ -74,8 +74,9 @@ public class LadderSelectorGui extends GUI {
         List<NormalLadder> ladders = new ArrayList<>();
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
             if (ladder.isEnabled()
-                    && (matchType == MatchType.BOT || ladder.isUnranked())
-                    && (matchType == MatchType.BOT || ladder.getMatchTypes().contains(matchType))) {
+                    && (matchType == MatchType.BOT
+                            ? ladder.getMatchTypes().contains(MatchType.BOT)
+                            : ladder.isUnranked() && ladder.getMatchTypes().contains(matchType))) {
                 ladders.add(ladder);
             }
         }

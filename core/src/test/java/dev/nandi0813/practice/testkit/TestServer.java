@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import org.bukkit.World;
+import org.bukkit.WorldBorder;
 import org.bukkit.WorldCreator;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.world.WorldBorderMock;
 
 public class TestServer extends ServerMock {
 
@@ -36,6 +38,12 @@ public class TestServer extends ServerMock {
         TestWorld world = new TestWorld(creator);
         addWorld(world);
         return world;
+    }
+
+    // MockBukkit doesn't implement world borders; the border logic only needs a settable one.
+    @Override
+    public WorldBorder createWorldBorder() {
+        return new WorldBorderMock(getWorlds().isEmpty() ? null : getWorlds().getFirst());
     }
 
     @Override

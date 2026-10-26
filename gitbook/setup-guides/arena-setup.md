@@ -219,7 +219,7 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 
 ### Static border
 
-Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
+Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel, party and bot matches.
 
 - The border is square. Its size is the longer side of the arena region, centered on the region.
 - It shows from the start of the live round and never shrinks. Players cannot walk or ride a boat, horse or minecart through it, liquids do not flow out through it, and ender pearls cannot land outside the arena.
