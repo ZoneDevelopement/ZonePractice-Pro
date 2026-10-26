@@ -32,7 +32,8 @@ include("core", "distribution")
 // Build against the local api/ checkout when it exists (maintainers only; CI uses JitPack).
 // Disable with -PlocalApi=false.
 if (file("api/settings.gradle.kts").exists() && providers.gradleProperty("localApi").orNull != "false") {
-    includeBuild("api") {
+    // Real path: IntelliJ loses the build when api/ is a symlink to a project it also links elsewhere.
+    includeBuild(file("api").canonicalFile) {
         dependencySubstitution {
             substitute(module("com.github.ZoneDevelopement:ZonePracticePro-Api")).using(project(":"))
         }
