@@ -950,11 +950,15 @@ public final class BotManager implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         BotMatch match = active.get(event.getPlayer().getUniqueId());
+        // Same rules as normal matches: the start countdown follows the ladder's Start Moving setting,
+        // and the arena is frozen while it is prepared or rolled back. Round end is not frozen.
         if (match == null
-                || match.getState() == BotMatch.State.LIVE
-                || match.getState() == BotMatch.State.FINISHING
-                || match.getState() == BotMatch.State.CLOSED
-                || event.getTo() == null) return;
+                || event.getTo() == null
+                || !(match.getState() == BotMatch.State.SPAWNING
+                        || match.getState() == BotMatch.State.RESERVED
+                        || match.getState() == BotMatch.State.RESETTING
+                        || (match.getState() == BotMatch.State.COUNTDOWN
+                                && !match.getLadder().isStartMove()))) return;
         if (event.getFrom().getX() != event.getTo().getX()
                 || event.getFrom().getY() != event.getTo().getY()
                 || event.getFrom().getZ() != event.getTo().getZ()) {
