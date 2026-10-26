@@ -1,8 +1,12 @@
 package dev.nandi0813.practice.util.actionbar;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.PAPIUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.Map;
 import java.util.Objects;
@@ -20,6 +24,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 @Getter
 public class ActionBar {
 
+    private static final String STATE_MESSAGE_ID = "player_state";
     private final Profile profile;
     private static final int TICK_PERIOD = 2;
     private static final long INFINITE_EXPIRY = Long.MAX_VALUE;
@@ -45,6 +50,8 @@ public class ActionBar {
      * Internal runnable to update the action bar periodically.
      */
     private BukkitRunnable actionBarRunnable;
+
+    private int stateRefreshTicks;
 
     public ActionBar(Profile profile) {
         this.profile = profile;
@@ -101,8 +108,52 @@ public class ActionBar {
         }
 
         activeMessages.clear();
+        stateRefreshTicks = 0;
         stopRunnable();
         resetLastSentState();
+    }
+
+    public void updateStateMessage() {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), this::updateStateMessage);
+            return;
+        }
+
+        Player player = resolveLivePlayer();
+        ProfileStatus status = profile.getStatus();
+        if (!ConfigManager.getBoolean("ACTION-BAR.ENABLED") || player == null || !player.isOnline() || status == null) {
+            removeStateMessage();
+            return;
+        }
+
+        String state = switch (status) {
+            case LOBBY -> "LOBBY";
+            case QUEUE -> "QUEUE";
+            case MATCH -> "MATCH";
+            case SPECTATE -> "SPECTATE";
+            case FFA -> "FFA";
+            case EVENT -> "EVENT";
+            case STAFF_MODE -> "STAFF_MODE";
+            default -> null;
+        };
+        if (state == null) {
+            removeStateMessage();
+            return;
+        }
+
+        String message = LanguageManager.getString("ACTION-BAR." + state);
+        if (message == null || message.isBlank()) {
+            removeStateMessage();
+            return;
+        }
+
+        Component formatted = PAPIUtil.runThroughFormat(player, message.replace("%player%", player.getName()));
+        String text = ZonePractice.getMiniMessage().serialize(formatted);
+        if (text.isBlank()) {
+            removeStateMessage();
+            return;
+        }
+        setMessage(STATE_MESSAGE_ID, text, -1, ActionBarPriority.LOW);
     }
 
     /**
@@ -183,6 +234,11 @@ public class ActionBar {
             return;
         }
 
+        if (++stateRefreshTicks >= 10) {
+            stateRefreshTicks = 0;
+            updateStateMessage();
+        }
+
         pruneExpiredMessages();
 
         if (!activeMessages.isEmpty()) {
@@ -196,6 +252,12 @@ public class ActionBar {
     private void pruneExpiredMessages() {
         long now = System.currentTimeMillis();
         activeMessages.entrySet().removeIf(entry -> entry.getValue().isExpired(now));
+    }
+
+    private void removeStateMessage() {
+        if (activeMessages.containsKey(STATE_MESSAGE_ID)) {
+            removeMessage(STATE_MESSAGE_ID);
+        }
     }
 
     /**

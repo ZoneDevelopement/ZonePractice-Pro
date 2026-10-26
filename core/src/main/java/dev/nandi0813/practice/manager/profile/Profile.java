@@ -308,6 +308,7 @@ public class Profile {
         ApiEventUtil.callPlayerStateChange(this, previous, status);
 
         invalidateRematchIfLeftLobby(previous, status);
+        getActionBar().updateStateMessage();
     }
 
     private void invalidateRematchIfLeftLobby(ProfileStatus previous, ProfileStatus status) {
