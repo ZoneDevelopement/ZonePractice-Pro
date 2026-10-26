@@ -87,6 +87,12 @@ public abstract class Ladder {
     protected boolean itemPickup = true;
 
     @Setter
+    protected boolean legacyPearlVelocity = false;
+
+    @Setter
+    protected boolean legacyBlastProtection = false;
+
+    @Setter
     protected int maxDuration = 600;
 
     @Setter
@@ -152,6 +158,8 @@ public abstract class Ladder {
         this.tntAutoIgnite = ladder.isTntAutoIgnite();
         this.pullPlayersWithRod = ladder.isPullPlayersWithRod();
         this.itemPickup = ladder.isItemPickup();
+        this.legacyPearlVelocity = ladder.isLegacyPearlVelocity();
+        this.legacyBlastProtection = ladder.isLegacyBlastProtection();
         this.maxDuration = ladder.getMaxDuration();
         this.multiRoundStartCountdown = ladder.isMultiRoundStartCountdown();
         this.dropInventory = ladder.isDropInventory();

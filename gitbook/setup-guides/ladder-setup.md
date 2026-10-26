@@ -112,7 +112,7 @@ Open `/setup`, choose **Ladders**, select a ladder, then click **Settings** in t
 | --- | --- |
 | Cooldowns | Ender pearl, golden apple, wind charge, fireball and firework rocket cooldowns |
 | Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
-| Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod |
+| Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod, legacy pearl velocity, legacy blast protection |
 | Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
 | Pillars | Item interval, items per drop, Everything Mode, Pillars item pool, fall damage and crafting |
 
@@ -137,11 +137,15 @@ Click **Go Back** in a category submenu to return to the ladder's main Settings 
 | Hit delay (attack cooldown) | 0.0-3.0, steps of 0.1 (1.0) |
 | Pull players with rod | On/off (on) |
 | Item pickup (pick up items from the ground) | On/off (on) |
+| Legacy pearl velocity (pearl landing stops momentum, pre-1.21.2 style) | On/off (off) |
+| Legacy blast protection (only the highest Blast Protection piece reduces explosion knockback) | On/off (off) |
 | Multi-round start countdown | On/off (on) |
 | Start moving | On/off (on) |
 | Regeneration, hunger | On/off (on) |
 | Drop inventory in party games | On/off (off) |
 | Health below name | On/off (off) |
+
+Legacy options are available on every ladder type and also apply to FFA arenas using that ladder; events are not affected.
 
 **Max Duration** ends the match after that many seconds. Lower it below 60 seconds to set it to **Unlimited**; the match then has no time limit.
 
