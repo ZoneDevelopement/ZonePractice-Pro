@@ -42,6 +42,22 @@ With both off, the menu lists only matches.
 `SPECTATOR-SETTINGS.MATCH-GAMEMODE` (default `SURVIVAL`) sets the game mode of match spectators. With `SPECTATOR`, they use Minecraft's spectator mode and can fly through blocks. Their hotbar items can't be used directly there, so double-tapping sneak opens them as a menu. Spectator mode's own teleport menu only teleports inside the watched arena.
 
 The Fighters menu lists only fighters who are still alive. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+## State action bars
+
+Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It is `false` by default. Edit the seven messages under `ACTION-BAR` in `language.yml`:
+
+| Key | Profile state |
+| --- | --- |
+| `LOBBY` | Lobby |
+| `QUEUE` | Searching in a queue |
+| `MATCH` | Playing a match |
+| `SPECTATE` | Spectating |
+| `FFA` | Playing in FFA |
+| `EVENT` | Playing in an event |
+| `STAFF_MODE` | Staff mode |
+
+Set an individual message to an empty string to disable it. Messages can use `%player%` and installed PlaceholderAPI placeholders. They refresh once per second. Queue search messages, cooldowns, combat, setup, and tracker alerts have higher priority; the state message resumes afterward. Editors and players with `OFFLINE` status do not receive a state message. Restart the server to apply changes.
+
 ## Sidebar configuration
 
 ### `SIDEBAR-NAME-FORMAT`

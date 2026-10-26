@@ -1,4 +1,14 @@
-VERSION: 80
+VERSION: 81
+
+# State action-bar messages. Set a state message to an empty string to disable it.
+ACTION-BAR:
+  LOBBY: "<gray>Welcome, <white>%player%"
+  QUEUE: "<gold>Searching for a match..."
+  MATCH: "<gold>Match in progress"
+  SPECTATE: "<gray>Spectating"
+  FFA: "<gold>Free for all"
+  EVENT: "<gold>Event in progress"
+  STAFF_MODE: "<yellow>Staff mode"
 
 CONSOLE-NAME: "<red>Console"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."

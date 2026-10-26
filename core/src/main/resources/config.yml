@@ -1,4 +1,4 @@
-VERSION: 102
+VERSION: 103
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -643,6 +643,9 @@ LEADERBOARD:
         TITLE: "<red>This hologram must be set."
         LINE: "<gold>Hologram Name: <yellow>%name%"
 #
+# State action-bar messages are defined in language.yml under ACTION-BAR. Refreshed once per second below gameplay alerts.
+ACTION-BAR:
+  ENABLED: false
 # Sidebar settings
 SIDEBAR:
   ENABLED: true # If false, the sidebar is fully disabled for all players regardless of profile setting.
