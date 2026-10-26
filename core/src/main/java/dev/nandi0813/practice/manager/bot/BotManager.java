@@ -838,7 +838,7 @@ public final class BotManager implements Listener, AutoCloseable {
     public void onQuit(PlayerQuitEvent event) {
         UUID humanId = event.getPlayer().getUniqueId();
         BotMatch match = active.get(humanId);
-        if (match != null) match.close(true, BotPracticeResult.Reason.FORFEIT);
+        if (match != null) match.closeForDisconnect(event.getPlayer());
         clearResult(humanId);
         clearPendingSetup(humanId);
     }
@@ -847,7 +847,7 @@ public final class BotManager implements Listener, AutoCloseable {
     public void onKick(PlayerKickEvent event) {
         UUID humanId = event.getPlayer().getUniqueId();
         BotMatch match = active.get(humanId);
-        if (match != null) match.close(true, BotPracticeResult.Reason.FORFEIT);
+        if (match != null) match.closeForDisconnect(event.getPlayer());
         clearResult(humanId);
         clearPendingSetup(humanId);
     }

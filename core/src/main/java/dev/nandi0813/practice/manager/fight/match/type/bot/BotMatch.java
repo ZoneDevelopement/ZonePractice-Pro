@@ -138,7 +138,7 @@ public final class BotMatch extends Match {
     private boolean cleanupInProgress;
     private boolean profileChangedToMatch;
     private boolean belowNameInitialized;
-    private boolean quit;
+    private final Set<UUID> quittingHumans = new HashSet<>();
     private BukkitTask ticker;
     private boolean statisticsExpiryScheduled;
 
@@ -830,12 +830,14 @@ public final class BotMatch extends Match {
         String message = LanguageManager.getString("BOT-PRACTICE." + path);
         for (var entry : replacements.entrySet()) message = message.replace(entry.getKey(), entry.getValue());
         for (Player player : humans) {
-            if (player.isOnline()) Common.sendMMMessage(player, message);
+            if (player.isOnline() && !quittingHumans.contains(player.getUniqueId()))
+                Common.sendMMMessage(player, message);
         }
     }
 
     private void sendResult(BotPracticeResult result) {
-        if (quit || humans.stream().noneMatch(Player::isOnline)) return;
+        if (humans.stream().noneMatch(player -> player.isOnline() && !quittingHumans.contains(player.getUniqueId())))
+            return;
         String outcome = switch (result.reason()) {
             case HUMAN_WIN -> "WIN";
             case BOT_WIN -> "LOSS";
@@ -856,7 +858,8 @@ public final class BotMatch extends Match {
         for (String line : LanguageManager.getList("BOT-PRACTICE.RESULT.LINES")) {
             for (var entry : tokens.entrySet()) line = line.replace(entry.getKey(), entry.getValue());
             for (Player player : humans) {
-                if (player.isOnline()) Common.sendMMMessage(player, line);
+                if (player.isOnline() && !quittingHumans.contains(player.getUniqueId()))
+                    Common.sendMMMessage(player, line);
             }
         }
         String command = setupCommand();
@@ -902,7 +905,7 @@ public final class BotMatch extends Match {
 
     public void close(boolean isQuit, BotPracticeResult.Reason reason) {
         BotIdentity.requireMainThread();
-        quit |= isQuit;
+        if (isQuit) humans.forEach(player -> quittingHumans.add(player.getUniqueId()));
         if (state == State.CLOSED) return;
         if (state != State.FINISHING) {
             state = State.FINISHING;
@@ -958,6 +961,13 @@ public final class BotMatch extends Match {
         retryClose();
     }
 
+    public void closeForDisconnect(Player player) {
+        BotIdentity.requireMainThread();
+        if (player == null || !isHuman(player)) return;
+        quittingHumans.add(player.getUniqueId());
+        close(false, BotPracticeResult.Reason.FORFEIT);
+    }
+
     private void fireMatchEndEvent() {
         BotMatchEndEvent.Outcome outcome = switch (terminalReason) {
             case HUMAN_WIN -> BotMatchEndEvent.Outcome.HUMAN_WIN;
@@ -993,7 +1003,8 @@ public final class BotMatch extends Match {
                 if (profileChangedToMatch && matches.getPlayerMatches().get(player) == this) {
                     Profile profile = ProfileManager.getInstance().getProfiles().get(player.getUniqueId());
                     if (profile != null && profile.getStatus() == ProfileStatus.MATCH) {
-                        if (quit || !player.isOnline()) profile.setStatus(ProfileStatus.OFFLINE);
+                        if (quittingHumans.contains(player.getUniqueId()) || !player.isOnline())
+                            profile.setStatus(ProfileStatus.OFFLINE);
                         else profile.setStatus(ProfileStatus.LOBBY);
                     }
                 }
@@ -1012,11 +1023,11 @@ public final class BotMatch extends Match {
                     dev.nandi0813.practice.manager.fight.util.PlayerUtil.setCollidesWithEntities(player, true);
                 }
                 if (ownsEntry
-                        && !quit
+                        && !quittingHumans.contains(player.getUniqueId())
                         && player.isOnline()
                         && ZonePractice.getInstance().isEnabled()) {
                     InventoryManager.getInstance().setLobbyInventory(player, true, this);
-                } else if (ownsEntry && !quit && player.isOnline()) {
+                } else if (ownsEntry && !quittingHumans.contains(player.getUniqueId()) && player.isOnline()) {
                     Profile profile = ProfileManager.getInstance().getProfiles().get(player.getUniqueId());
                     if (profile != null) profile.setStatus(ProfileStatus.LOBBY);
                     if (matches.getPlayerMatches().get(player) == this)
