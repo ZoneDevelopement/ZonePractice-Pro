@@ -1,7 +1,6 @@
 package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 
 import dev.nandi0813.practice.manager.arena.ArenaFile;
-import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
@@ -99,22 +98,19 @@ public abstract class DisplayArena extends NormalArena {
                     ffa.close(LanguageManager.getString("FFA.ALL-LADDERS-DISABLED"));
                 }
             }
+            releaseSpawnChunks();
+            if (this instanceof Arena arena) {
+                for (ArenaCopy copy : arena.getCopies()) copy.releaseSpawnChunks();
+            }
         }
 
         if (enabled) {
             // Clear spawn markers when arena is enabled
             SpawnMarkerManager.getInstance().clearMarkers(this);
 
-            if (ArenaManager.LOAD_CHUNKS) {
-                this.loadChunks();
-
-                if (this instanceof Arena arena) {
-                    if (arena.getCopies() != null && !arena.getCopies().isEmpty()) {
-                        for (ArenaCopy copy : arena.getCopies()) {
-                            copy.loadChunks();
-                        }
-                    }
-                }
+            this.loadSpawnChunks();
+            if (this instanceof Arena arena) {
+                for (ArenaCopy copy : arena.getCopies()) copy.loadSpawnChunks();
             }
         }
 

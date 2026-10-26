@@ -469,9 +469,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
 
         for (int x = x1; x <= x2; x++) {
             for (int z = z1; z <= z2; z++) {
-                // Only collect already-loaded chunks. Chunk loading is handled
-                // separately by ArenaUtil.loadArenaChunks() to avoid blocking
-                // the main server thread.
+                // Only already-loaded chunks: arena chunks load on demand and this must never block the main thread.
                 if (w.isChunkLoaded(x, z)) {
                     res.add(w.getChunkAt(x, z));
                 }

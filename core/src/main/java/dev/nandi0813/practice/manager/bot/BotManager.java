@@ -764,7 +764,7 @@ public final class BotManager implements Listener, AutoCloseable {
         return item.getType().getKey().getKey().replace('_', ' ');
     }
 
-    /** Loads spawn chunks the server has not loaded, for example when ARENA.LOAD-CHUNKS is off. */
+    /** Loads unloaded spawn chunks; arena chunks are not kept loaded between matches. */
     private static void loadSpawnChunks(NormalArena arena) {
         if (arena == null) return;
         for (Location location : new Location[] {arena.getPosition1(), arena.getPosition2()}) {

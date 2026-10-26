@@ -1,24 +1,33 @@
 package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
-import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
+import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 @Getter
 public abstract class BasicArena {
 
     protected final String name;
+
+    // Chunks held by loadSpawnChunks(), released by releaseSpawnChunks().
+    @Getter(AccessLevel.NONE)
+    private final Set<Long> spawnChunkKeys = new HashSet<>();
+
+    @Getter(AccessLevel.NONE)
+    private World spawnChunkWorld;
 
     @Setter
     protected Location corner1;
@@ -90,6 +99,32 @@ public abstract class BasicArena {
         return cuboid.getCenter().add(0, 1, 0);
     }
 
+    /** Spawn chunks stay loaded so teleports and bot spawn checks never load chunks on the main thread; the rest of the arena loads on demand. */
+    public void loadSpawnChunks() {
+        releaseSpawnChunks();
+        if (cuboid == null || cuboid.getWorld() == null) return;
+
+        World world = cuboid.getWorld();
+        List<Location> locations = new ArrayList<>(getStandingLocations());
+        locations.add(getSpectatorLocation());
+        for (Location location : locations) {
+            if (location == null || location.getWorld() != world) continue;
+            int cx = location.getBlockX() >> 4;
+            int cz = location.getBlockZ() >> 4;
+            if (spawnChunkKeys.add(ArenaChunkTickets.key(cx, cz))) ArenaChunkTickets.acquire(world, cx, cz);
+        }
+        if (!spawnChunkKeys.isEmpty()) spawnChunkWorld = world;
+    }
+
+    /** Releases the spawn chunks held by loadSpawnChunks(). */
+    public void releaseSpawnChunks() {
+        if (spawnChunkWorld != null) {
+            for (long key : spawnChunkKeys) ArenaChunkTickets.release(spawnChunkWorld, (int) (key >> 32), (int) key);
+        }
+        spawnChunkKeys.clear();
+        spawnChunkWorld = null;
+    }
+
     public boolean teleport(Player player) {
         Location location = getAvailableLocation();
         if (location == null) {
@@ -104,13 +139,5 @@ public abstract class BasicArena {
         player.closeInventory();
 
         return true;
-    }
-
-    public void loadChunks() {
-        if (this.cuboid != null) {
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-                ArenaUtil.loadArenaChunks(this);
-            });
-        }
     }
 }

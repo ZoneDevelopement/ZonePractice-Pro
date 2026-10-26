@@ -7,7 +7,6 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
-import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -38,8 +37,6 @@ public class ArenaManager implements Listener {
         if (instance == null) instance = new ArenaManager();
         return instance;
     }
-
-    public static final boolean LOAD_CHUNKS = ConfigManager.getBoolean("ARENA.LOAD-CHUNKS");
 
     private final List<DisplayArena> arenaList = new CopyOnWriteArrayList<>();
     private final Map<Cuboid, BasicArena> arenaCuboids = new HashMap<>();

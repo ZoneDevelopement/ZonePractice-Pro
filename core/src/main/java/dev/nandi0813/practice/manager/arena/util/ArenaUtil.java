@@ -275,31 +275,6 @@ public enum ArenaUtil {
                 || type == Material.NETHER_WART;
     }
 
-    public static void loadArenaChunks(BasicArena arena) {
-        if (arena.getCuboid() == null) return;
-        org.bukkit.World world = arena.getCuboid().getWorld();
-        if (world == null) return;
-
-        // Calculate chunk coordinate range directly from the cuboid bounds
-        // instead of calling getChunks() which synchronously loads all chunks.
-        int minCX = arena.getCuboid().getLowerX() >> 4;
-        int maxCX = arena.getCuboid().getUpperX() >> 4;
-        int minCZ = arena.getCuboid().getLowerZ() >> 4;
-        int maxCZ = arena.getCuboid().getUpperZ() >> 4;
-
-        org.bukkit.plugin.Plugin plugin = dev.nandi0813.practice.ZonePractice.getInstance();
-        for (int cx = minCX; cx <= maxCX; cx++) {
-            for (int cz = minCZ; cz <= maxCZ; cz++) {
-                // The load is async; the ticket is added once loaded so the main thread never blocks.
-                int chunkX = cx;
-                int chunkZ = cz;
-                world.getChunkAtAsync(chunkX, chunkZ).thenAccept(chunk -> {
-                    if (plugin.isEnabled()) world.addPluginChunkTicket(chunkX, chunkZ, plugin);
-                });
-            }
-        }
-    }
-
     public static void setMannequinItemInHand(Mannequin mannequin, ItemStack item, boolean rightHand) {
         if (mannequin == null) return;
         if (mannequin.getEquipment() == null) return;

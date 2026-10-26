@@ -256,7 +256,7 @@ Slot 31 opens or closes the FFA.
 
 ### Other settings
 
-- `ARENA.LOAD-CHUNKS` (default `true`) keeps the chunks of enabled arenas loaded.
+- Arena chunks are not kept loaded. They load when a match starts in the arena and unload after its reset. The old `ARENA.LOAD-CHUNKS` option was removed.
 
 ### Making arena copying faster
 

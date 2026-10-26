@@ -472,6 +472,7 @@ public class ArenaCopyUtilListener implements Listener {
 
     private void completeCopy(ArenaCopy arenaCopy) {
         arenaCopy.getMainArena().getCopies().add(arenaCopy);
+        if (arenaCopy.getMainArena().isEnabled()) arenaCopy.loadSpawnChunks();
         ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Copy);
         ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Main);
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();

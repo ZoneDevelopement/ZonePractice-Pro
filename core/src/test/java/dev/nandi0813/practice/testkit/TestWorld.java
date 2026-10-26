@@ -1,7 +1,11 @@
 package dev.nandi0813.practice.testkit;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.WorldCreator;
 import org.bukkit.entity.BlockDisplay;
@@ -13,6 +17,8 @@ import org.mockbukkit.mockbukkit.entity.BlockDisplayMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 public class TestWorld extends WorldMock {
+
+    private final Set<Long> pluginTickets = new HashSet<>();
 
     public static final class TestBlockDisplay extends BlockDisplayMock {
 
@@ -58,17 +64,31 @@ public class TestWorld extends WorldMock {
         return super.spawn(location, clazz, function, reason, randomizeData, callSpawnEvent);
     }
 
-    // MockBukkit doesn't implement chunk tickets; arenas add them when enabled.
+    // MockBukkit lacks async chunk loading; loading synchronously completes the future at once.
+    @Override
+    public CompletableFuture<Chunk> getChunkAtAsync(int x, int z, boolean gen, boolean urgent) {
+        return CompletableFuture.completedFuture(getChunkAt(x, z));
+    }
+
+    // Tickets are recorded so tests can assert which chunks arenas and rollbacks keep loaded.
     @Override
     public boolean addPluginChunkTicket(int x, int z, Plugin plugin) {
+        pluginTickets.add(((long) x << 32) | (z & 0xFFFFFFFFL));
         return true;
     }
 
     @Override
     public boolean removePluginChunkTicket(int x, int z, Plugin plugin) {
+        pluginTickets.remove(((long) x << 32) | (z & 0xFFFFFFFFL));
         return true;
     }
 
     @Override
-    public void removePluginChunkTickets(Plugin plugin) {}
+    public void removePluginChunkTickets(Plugin plugin) {
+        pluginTickets.clear();
+    }
+
+    public boolean hasPluginTicket(int x, int z) {
+        return pluginTickets.contains(((long) x << 32) | (z & 0xFFFFFFFFL));
+    }
 }

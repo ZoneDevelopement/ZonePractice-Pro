@@ -3,6 +3,7 @@ package dev.nandi0813.practice.util.fightmapchange;
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
@@ -508,8 +509,8 @@ public class FightChangeOptimized {
         trackedEntities.clear();
 
         // Also cleanup any remaining entities in every arena chunk.
-        // We load chunks here so non-living entities in currently-unloaded chunks
-        // (e.g. minecarts/end crystals) cannot leak into the next match.
+        // Sweep loaded arena chunks only. Chunks holding match blocks or tracked entities were loaded by
+        // loadRollbackChunks() first; never sync-load the rest.
         int minChunkX = cuboid.getLowerX() >> 4;
         int maxChunkX = cuboid.getUpperX() >> 4;
         int minChunkZ = cuboid.getLowerZ() >> 4;
@@ -517,6 +518,7 @@ public class FightChangeOptimized {
 
         for (int cx = minChunkX; cx <= maxChunkX; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!world.isChunkLoaded(cx, cz)) continue;
                 org.bukkit.Chunk chunk = world.getChunkAt(cx, cz);
                 for (Entity entity : chunk.getEntities()) {
                     if (entity instanceof Player) continue;
@@ -537,25 +539,22 @@ public class FightChangeOptimized {
         if (!plugin.isEnabled()) {
             return CompletableFuture.completedFuture(null);
         }
-        int minChunkX = cuboid.getLowerX() >> 4;
-        int maxChunkX = cuboid.getUpperX() >> 4;
-        int minChunkZ = cuboid.getLowerZ() >> 4;
-        int maxChunkZ = cuboid.getUpperZ() >> 4;
+        // Only chunks with recorded changes or tracked entities are loaded; untouched arena chunks stay unloaded.
+        java.util.Set<Long> chunkKeys = new java.util.HashSet<>();
+        for (long pos : blocks.keySet()) {
+            chunkKeys.add(ArenaChunkTickets.key(BlockPosition.getX(pos) >> 4, BlockPosition.getZ(pos) >> 4));
+        }
+        for (Entity entity : trackedEntities) {
+            if (entity == null || entity.getWorld() != world) continue;
+            Location location = entity.getLocation();
+            chunkKeys.add(ArenaChunkTickets.key(location.getBlockX() >> 4, location.getBlockZ() >> 4));
+        }
 
         List<CompletableFuture<?>> loads = new ArrayList<>();
-        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                long key = (((long) cx) << 32) | (cz & 0xFFFFFFFFL);
-                int chunkX = cx;
-                int chunkZ = cz;
-                rollbackChunkTickets.add(key);
-                // The contains-check stops a late load from leaking a ticket after removeRollbackChunkTickets().
-                loads.add(world.getChunkAtAsync(chunkX, chunkZ).thenAccept(chunk -> {
-                    if (plugin.isEnabled() && rollbackChunkTickets.contains(key)) {
-                        world.addPluginChunkTicket(chunkX, chunkZ, plugin);
-                    }
-                }));
-            }
+        for (long key : chunkKeys) {
+            // Skip a key already held by an earlier rollback so every acquire has exactly one release.
+            if (!rollbackChunkTickets.add(key)) continue;
+            loads.add(ArenaChunkTickets.acquire(world, (int) (key >> 32), (int) key));
         }
         return CompletableFuture.allOf(loads.toArray(new CompletableFuture[0]));
     }
@@ -567,9 +566,7 @@ public class FightChangeOptimized {
             return;
         }
         for (Long chunkKey : rollbackChunkTickets) {
-            int cx = (int) (chunkKey >> 32);
-            int cz = (int) (long) chunkKey;
-            world.removePluginChunkTicket(cx, cz, plugin);
+            ArenaChunkTickets.release(world, (int) (chunkKey >> 32), (int) (long) chunkKey);
         }
         rollbackChunkTickets.clear();
     }
