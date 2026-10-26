@@ -93,10 +93,13 @@ tasks.register<Copy>("deployToTestServers") {
         }
         addonDirs.forEach { addonDir ->
             into("${server.name}/plugins") {
-                from(addonDir.resolve("build/libs")) {
-                    include("${addonDir.name}-*.jar")
-                    exclude("*-sources.jar", "*-javadoc.jar", "*-plain.jar")
-                }
+                // Newest jar only: build/libs keeps the old version's jar after an addon version bump.
+                from(provider {
+                    addonDir.resolve("build/libs").listFiles { file ->
+                        file.name.startsWith("${addonDir.name}-") && file.name.endsWith(".jar") &&
+                            listOf("-sources.jar", "-javadoc.jar", "-plain.jar").none { file.name.endsWith(it) }
+                    }.orEmpty().sortedByDescending { it.lastModified() }.take(1)
+                })
                 rename { "${addonDir.name}.jar" }
             }
         }
