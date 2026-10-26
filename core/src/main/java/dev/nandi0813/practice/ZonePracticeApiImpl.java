@@ -8,6 +8,7 @@ import dev.nandi0813.api.Interface.BotRegistry;
 import dev.nandi0813.api.Interface.CosmeticsRegistry;
 import dev.nandi0813.api.Interface.FFA;
 import dev.nandi0813.api.Interface.HotbarItemRegistry;
+import dev.nandi0813.api.Interface.LeaderboardEntry;
 import dev.nandi0813.api.Interface.NameDecorationRegistry;
 import dev.nandi0813.api.Interface.Party;
 import dev.nandi0813.api.Interface.Queue;
@@ -41,7 +42,9 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -380,24 +383,61 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
     @Override
     public int getLeaderboardPosition(Player player, LeaderboardType type, String ladderName) {
+        LeaderboardEntry entry = getLeaderboardEntry(player, type, ladderName);
+        return entry != null ? entry.rank() : -1;
+    }
+
+    @Override
+    public List<LeaderboardEntry> getLeaderboardEntries(LeaderboardType type, String ladder, int limit) {
+        Leaderboard leaderboard = board(type, ladder);
+        if (leaderboard == null) return List.of();
+
+        int max = Math.clamp(limit, 1, 100);
+        List<LeaderboardEntry> entries = new ArrayList<>();
+        int rank = 1;
+        for (Map.Entry<OfflinePlayer, Integer> entry : leaderboard.getList().entrySet()) {
+            if (rank > max) break;
+
+            OfflinePlayer offlinePlayer = entry.getKey();
+            String name = offlinePlayer.getName() != null ? offlinePlayer.getName() : "Unknown";
+            int score = entry.getValue() != null ? entry.getValue() : 0;
+            entries.add(new LeaderboardEntry(offlinePlayer.getUniqueId(), name, rank, score));
+            rank++;
+        }
+        return List.copyOf(entries);
+    }
+
+    @Override
+    public LeaderboardEntry getLeaderboardEntry(Player player, LeaderboardType type, String ladder) {
+        Leaderboard leaderboard = board(type, ladder);
+        if (leaderboard == null) return null;
+
+        int rank = 1;
+        for (Map.Entry<OfflinePlayer, Integer> entry : leaderboard.getList().entrySet()) {
+            if (entry.getKey().getUniqueId().equals(player.getUniqueId())) {
+                int score = entry.getValue() != null ? entry.getValue() : 0;
+                return new LeaderboardEntry(player.getUniqueId(), player.getName(), rank, score);
+            }
+            rank++;
+        }
+        return null;
+    }
+
+    private Leaderboard board(LeaderboardType type, String ladderName) {
+        if (type == null) return null;
+
         LbSecondaryType secondaryType =
                 type == LeaderboardType.WINS ? LbSecondaryType.WIN : LbSecondaryType.valueOf(type.name());
         NormalLadder ladder = null;
         if (ladderName != null) {
             ladder = LadderManager.getInstance().getLadder(ladderName);
-            if (ladder == null) return -1;
+            if (ladder == null) return null;
         }
 
         Leaderboard leaderboard = LeaderboardManager.getInstance()
                 .searchLB(ladder == null ? LbMainType.GLOBAL : LbMainType.LADDER, secondaryType, ladder);
-        if (leaderboard == null || leaderboard.getList() == null) return -1;
-
-        int position = 1;
-        for (OfflinePlayer entry : leaderboard.getList().keySet()) {
-            if (entry.getUniqueId().equals(player.getUniqueId())) return position;
-            position++;
-        }
-        return -1;
+        if (leaderboard == null || leaderboard.getList() == null) return null;
+        return leaderboard;
     }
 
     @Override
