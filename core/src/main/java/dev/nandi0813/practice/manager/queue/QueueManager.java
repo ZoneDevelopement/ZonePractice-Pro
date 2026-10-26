@@ -34,6 +34,11 @@ public class QueueManager implements Listener {
         return instance;
     }
 
+    /** Removes queue head icons on disable without creating the manager late. */
+    public static void removeHeadIcons() {
+        if (instance != null) instance.queues.forEach(Queue::removeHeadIcon);
+    }
+
     private final List<Queue> queues = new CopyOnWriteArrayList<>();
 
     private QueueManager() {
