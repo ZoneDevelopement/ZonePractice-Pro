@@ -42,6 +42,11 @@ With both off, the menu lists only matches.
 `SPECTATOR-SETTINGS.MATCH-GAMEMODE` (default `SURVIVAL`) sets the game mode of match spectators. With `SPECTATOR`, they use Minecraft's spectator mode and can fly through blocks. Their hotbar items can't be used directly there, so double-tapping sneak opens them as a menu. Spectator mode's own teleport menu only teleports inside the watched arena.
 
 The Fighters menu lists only fighters who are still alive. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+
+## Queue head icons
+
+`QUEUE.HEAD-ICON.ENABLED` in `config.yml` is `false` by default. Set it to `true` to show the ladder's configured item above players in ordinary ranked and unranked ladder queues. Multi-queue icons rotate every 2 seconds. Lobby and queued players who can see the queued player also see the icon, which follows the player's head. Icons are removed when the queue ends, a match starts, the player quits, or the plugin disables. Custom-kit queues have no ladder item and are excluded. Restart the server to apply this setting.
+
 ## State action bars
 
 Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It is `false` by default. Edit the seven messages under `ACTION-BAR` in `language.yml`:

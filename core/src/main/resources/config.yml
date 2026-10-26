@@ -1,4 +1,4 @@
-VERSION: 103
+VERSION: 104
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -44,6 +44,8 @@ KIT-EDITOR:
 #
 # Queue settings
 QUEUE:
+  HEAD-ICON:
+    ENABLED: false # If true, ordinary ladder queues display the cycling ladder item above queued players to lobby and queue viewers.
   COMBINED:
     ENABLED: false # If true, lobby uses a single queue item instead of separate ranked and unranked items.
     DEFAULT-GUI: "UNRANKED" # Options: UNRANKED, RANKED
