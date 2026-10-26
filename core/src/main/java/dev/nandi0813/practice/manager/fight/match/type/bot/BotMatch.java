@@ -316,6 +316,7 @@ public final class BotMatch extends Match {
                 }
                 manager.bodySpawned(newToken.playerId(), this);
                 slot.actor = spawned;
+                isolateBodies();
                 if (state == State.FINISHING || !isOwned()) return;
                 Player body = slot.actor.getPlayer();
                 PlayerUtil.setFightPlayerImmediately(body, ladder);
@@ -365,6 +366,23 @@ public final class BotMatch extends Match {
                 if (spawned != null && spawning != null && spawning.actor == null) spawning.actor = spawned;
                 retryClose();
             }
+        }
+    }
+
+    /** Bodies skip collision with other matches; each body still collides with this match's humans and bodies. */
+    private void isolateBodies() {
+        List<UUID> own = new ArrayList<>();
+        for (Player human : humans) own.add(human.getUniqueId());
+        for (BotOpponent actor : getActors()) {
+            if (actor.getPlayer() != null) own.add(actor.getPlayer().getUniqueId());
+        }
+        for (BotOpponent actor : getActors()) {
+            Player body = actor.getPlayer();
+            if (body == null) continue;
+            body.setCollidable(false);
+            for (UUID id : own)
+                if (!id.equals(body.getUniqueId()))
+                    body.getCollidableExemptions().add(id);
         }
     }
 

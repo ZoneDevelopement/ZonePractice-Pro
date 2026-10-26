@@ -1,0 +1,217 @@
+package dev.nandi0813.practice.manager.bot;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.nandi0813.api.Interface.BotFightView;
+import dev.nandi0813.api.Interface.BotOpponent;
+import dev.nandi0813.api.Interface.BotOptions;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.testkit.Fixtures;
+import dev.nandi0813.practice.testkit.PluginTestBase;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Chunk;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+// MockBukkit has no BlockMock.isPassable, so BotManager.start (which checks spawns) cannot run here.
+// These tests cover the arena lease layer and the chunk and collision handling of matches built by hand.
+@Tag("plugin")
+class BotArenaSharingTest extends PluginTestBase {
+
+    private static final BotOptions OPTIONS = new BotOptions("test", Map.of());
+
+    private final List<BotMatch> matches = new ArrayList<>();
+    private final List<PlayerMock> humans = new ArrayList<>();
+
+    @AfterEach
+    void tearDown() throws ReflectiveOperationException {
+        activeMatches().values().removeAll(matches);
+        matches.clear();
+        for (PlayerMock human : humans) if (human.isOnline()) quit(human);
+        humans.clear();
+    }
+
+    @Test
+    void nonBuildArenaLeasesOverlapForSeveralBotMatches() {
+        NormalLadder ladder = ladder("share-basic", LadderType.BASIC);
+        Arena arena = Fixtures.arena("share-basic-arena", ladder);
+        ArenaManager manager = ArenaManager.getInstance();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+
+        assertTrue(manager.tryAcquireBotArena(arena, first));
+        assertTrue(manager.tryAcquireBotArena(arena, second));
+        assertEquals(2, manager.getBotLeaseCount());
+        assertSame(arena, arena.getAvailableArena());
+
+        manager.releaseBotArena(arena, first);
+        manager.releaseBotArena(arena, second);
+        assertEquals(0, manager.getBotLeaseCount());
+    }
+
+    @Test
+    void humanMatchCanStartInNonBuildArenaWhileBotLeaseRuns() {
+        NormalLadder ladder = ladder("share-human", LadderType.BASIC);
+        Arena arena = Fixtures.arena("share-human-arena", ladder);
+        ArenaManager manager = ArenaManager.getInstance();
+        UUID session = UUID.randomUUID();
+
+        assertTrue(manager.tryAcquireBotArena(arena, session));
+        // Queue and duel matches reserve the arena through beginHumanStart in Match.start.
+        assertTrue(manager.beginHumanStart(arena));
+        manager.endHumanStart(arena);
+
+        manager.releaseBotArena(arena, session);
+    }
+
+    @Test
+    void buildArenaLeaseStaysExclusive() {
+        NormalLadder ladder = ladder("share-build", LadderType.BUILD);
+        Arena build = Fixtures.buildArena("share-build-arena", ladder);
+        ArenaManager manager = ArenaManager.getInstance();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+
+        assertTrue(manager.tryAcquireBotArena(build, first));
+        assertFalse(manager.tryAcquireBotArena(build, second));
+        assertFalse(manager.beginHumanStart(build));
+        // No copies exist, so the busy build arena offers no arena to the next bot match.
+        assertEquals(
+                "NO-ARENA", plugin.getBotManager().arenaDenial(ladder, build).errorKey());
+
+        manager.releaseBotArena(build, first);
+        assertTrue(manager.tryAcquireBotArena(build, second));
+        manager.releaseBotArena(build, second);
+    }
+
+    @Test
+    void onlyParticipantChunkUnloadClosesBotMatch() throws ReflectiveOperationException {
+        NormalLadder ladder = ladder("share-chunk", LadderType.BASIC);
+        Arena arena = Fixtures.arena("share-chunk-arena", ladder);
+        PlayerMock human = join("ChunkShareHuman");
+        humans.add(human);
+        human.teleport(arena.getPosition1());
+        BotMatch match = manualMatch(human, ladder, arena);
+        setState(match, BotMatch.State.LIVE);
+
+        World world = arena.getPosition1().getWorld();
+        int chunkX = arena.getPosition1().getBlockX() >> 4;
+        int chunkZ = arena.getPosition1().getBlockZ() >> 4;
+        Chunk empty = world.getChunkAt(chunkX + 3, chunkZ);
+        server.getPluginManager().callEvent(new ChunkUnloadEvent(empty));
+        assertEquals(BotMatch.State.LIVE, match.getState());
+
+        Chunk participant = arena.getPosition1().getChunk();
+        server.getPluginManager().callEvent(new ChunkUnloadEvent(participant));
+        assertNotEquals(BotMatch.State.LIVE, match.getState());
+    }
+
+    @Test
+    void bodyCollidesOnlyWithItsOwnMatch() throws ReflectiveOperationException {
+        NormalLadder ladder = ladder("share-collision", LadderType.BASIC);
+        Arena arena = Fixtures.arena("share-collision-arena", ladder);
+        PlayerMock ownHuman = join("CollisionHumanA");
+        PlayerMock otherHuman = join("CollisionHumanB");
+        humans.add(ownHuman);
+        humans.add(otherHuman);
+        PlayerMock ownBody = server.addPlayer("CollisionBodyA");
+        PlayerMock otherBody = server.addPlayer("CollisionBodyB");
+        humans.add(ownBody);
+        humans.add(otherBody);
+
+        BotMatch own = manualMatch(ownHuman, ladder, arena);
+        setSlotActor(own, ownBody);
+        invokeIsolateBodies(own);
+        BotMatch other = manualMatch(otherHuman, ladder, arena);
+        setSlotActor(other, otherBody);
+        invokeIsolateBodies(other);
+
+        assertFalse(ownBody.isCollidable());
+        assertTrue(ownBody.getCollidableExemptions().contains(ownHuman.getUniqueId()));
+        assertFalse(ownBody.getCollidableExemptions().contains(otherHuman.getUniqueId()));
+        assertFalse(ownBody.getCollidableExemptions().contains(otherBody.getUniqueId()));
+    }
+
+    private static NormalLadder ladder(String name, LadderType type) {
+        NormalLadder ladder = Fixtures.ladder(name, type, WeightClassType.UNRANKED);
+        ladder.getMatchTypes().add(MatchType.BOT);
+        return ladder;
+    }
+
+    private BotMatch manualMatch(PlayerMock human, NormalLadder ladder, Arena arena)
+            throws ReflectiveOperationException {
+        BotMatch match = new BotMatch(
+                plugin.getBotManager(), human, ladder, arena, UUID.randomUUID(), 1, null, OPTIONS, 200, 600);
+        activeMatches().put(human.getUniqueId(), match);
+        matches.add(match);
+        return match;
+    }
+
+    private void setSlotActor(BotMatch match, PlayerMock body) throws ReflectiveOperationException {
+        Method method =
+                BotMatch.class.getDeclaredMethod("setSlotActor", int.class, BotOpponent.class, BotIdentity.Token.class);
+        method.setAccessible(true);
+        method.invoke(match, 0, new TestOpponent(body), null);
+    }
+
+    private static void invokeIsolateBodies(BotMatch match) throws ReflectiveOperationException {
+        Method method = BotMatch.class.getDeclaredMethod("isolateBodies");
+        method.setAccessible(true);
+        method.invoke(match);
+    }
+
+    private static void setState(BotMatch match, BotMatch.State state) throws ReflectiveOperationException {
+        Field field = BotMatch.class.getDeclaredField("state");
+        field.setAccessible(true);
+        field.set(match, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<UUID, BotMatch> activeMatches() throws ReflectiveOperationException {
+        Field active = BotManager.class.getDeclaredField("active");
+        active.setAccessible(true);
+        return (Map<UUID, BotMatch>) active.get(plugin.getBotManager());
+    }
+
+    private record TestOpponent(PlayerMock player) implements BotOpponent {
+        @Override
+        public Player getPlayer() {
+            return player;
+        }
+
+        @Override
+        public void tick(BotFightView view) {}
+
+        @Override
+        public void pause() {}
+
+        @Override
+        public void show(Player viewer) {}
+
+        @Override
+        public void hide(Player viewer) {}
+
+        @Override
+        public void remove() {}
+    }
+}

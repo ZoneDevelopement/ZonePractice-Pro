@@ -63,7 +63,7 @@ These ladder settings do not apply in bot matches:
 
 ## Step 3: Arenas
 
-Bot matches use the ladder's normal arenas. One bot match uses one arena at a time, and an arena that is busy with another match is skipped.
+Bot matches use the ladder's normal arenas. A normal (non-build) arena can host several bot and player matches at the same time. Build arenas and their copies host one match each, and a build arena that is busy with another match is skipped.
 
 An arena can be used for a bot match when:
 
@@ -71,7 +71,7 @@ An arena can be used for a bot match when:
 - Both spawns are inside the arena region, stand on solid ground, have free space for the head, are not in liquid and are inside the world border.
 - Build arenas: when the main arena is busy, a free arena copy is used.
 
-The core loads the spawn chunks itself if they are not loaded.
+The core loads the spawn chunks itself if they are not loaded. Arena chunks are not kept loaded: a bot match ends only when the chunk of one of its own players or bots unloads.
 
 Arena and ladder selectors show each entry that cannot be used together with its reason. When no arena is free, the chat message lists the reason for each assigned arena. The table below shows the reason keys, what they mean and how to fix them. The messages are in `BOT-PRACTICE.REASONS.*` in `language.yml`.
 

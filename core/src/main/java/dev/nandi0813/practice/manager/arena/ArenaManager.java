@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.arena;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.command.arena.arguments.CreateArg;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
@@ -42,7 +43,7 @@ public class ArenaManager implements Listener {
     private final Map<Cuboid, BasicArena> arenaCuboids = new HashMap<>();
 
     @Getter(AccessLevel.NONE)
-    private final Map<NormalArena, UUID> botArenaLeases = new ConcurrentHashMap<>();
+    private final Map<UUID, NormalArena> botArenaLeases = new ConcurrentHashMap<>();
 
     @Getter(AccessLevel.NONE)
     private final Map<NormalArena, Integer> humanStarts = new HashMap<>();
@@ -51,26 +52,34 @@ public class ArenaManager implements Listener {
 
     private ArenaManager() {}
 
+    /** True when an exclusive bot lease (build arena or copy) overlaps the arena. */
     public boolean isBotLeased(NormalArena arena) {
         if (arena == null || arena.getCuboid() == null) return false;
-        return botArenaLeases.keySet().stream().anyMatch(leased -> overlaps(arena, leased));
+        return botArenaLeases.values().stream().anyMatch(leased -> isExclusive(leased) && overlaps(arena, leased));
     }
 
     public boolean tryAcquireBotArena(NormalArena arena, UUID sessionId) {
         BotIdentity.requireMainThread();
         if (arena == null || sessionId == null || !arena.isAvailable() || arena.getCuboid() == null) return false;
-        if (isBotLeased(arena)) return false;
-        for (NormalArena started : humanStarts.keySet())
-            if (humanStarts.get(started) > 0 && overlaps(arena, started)) return false;
-        for (Match match : MatchManager.getInstance().getLiveMatches())
-            if (overlaps(arena, match.getArena())) return false;
-        botArenaLeases.put(arena, sessionId);
+        if (isExclusive(arena)) {
+            for (NormalArena leased : botArenaLeases.values()) if (overlaps(arena, leased)) return false;
+            for (NormalArena started : humanStarts.keySet())
+                if (humanStarts.get(started) > 0 && overlaps(arena, started)) return false;
+            for (Match match : MatchManager.getInstance().getLiveMatches())
+                if (overlaps(arena, match.getArena())) return false;
+        } else if (isBotLeased(arena)) return false;
+        botArenaLeases.put(sessionId, arena);
         return true;
     }
 
     public void releaseBotArena(NormalArena arena, UUID sessionId) {
         BotIdentity.requireMainThread();
-        if (arena != null && sessionId != null) botArenaLeases.remove(arena, sessionId);
+        if (arena != null && sessionId != null) botArenaLeases.remove(sessionId, arena);
+    }
+
+    /** Build arenas and their copies host one match at a time; other arenas host several. */
+    private static boolean isExclusive(NormalArena arena) {
+        return arena instanceof ArenaCopy || arena instanceof DisplayArena display && display.isBuild();
     }
 
     public boolean beginHumanStart(NormalArena arena) {

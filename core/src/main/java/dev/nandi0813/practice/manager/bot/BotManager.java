@@ -4,6 +4,7 @@ import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
+import dev.nandi0813.api.Interface.BotOpponent;
 import dev.nandi0813.api.Interface.BotOptions;
 import dev.nandi0813.api.Interface.BotProvider;
 import dev.nandi0813.api.Interface.BotSetup;
@@ -911,20 +912,27 @@ public final class BotManager implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onChunkUnload(ChunkUnloadEvent event) {
+        // Arena chunks load on demand, so only a participant's own chunk unloading is fatal.
         for (BotMatch match : distinctMatches()) {
-            Cuboid cuboid = match.getArena().getCuboid();
-            if (!cuboid.getWorld().equals(event.getWorld())) continue;
-            int minX = cuboid.getLowerX() >> 4;
-            int maxX = cuboid.getUpperX() >> 4;
-            int minZ = cuboid.getLowerZ() >> 4;
-            int maxZ = cuboid.getUpperZ() >> 4;
-            if (event.getChunk().getX() >= minX - 1
-                    && event.getChunk().getX() <= maxX + 1
-                    && event.getChunk().getZ() >= minZ - 1
-                    && event.getChunk().getZ() <= maxZ + 1) {
-                closeAffected(match, "chunk unload");
-            }
+            if (hasParticipantIn(match, event)) closeAffected(match, "chunk unload");
         }
+    }
+
+    private static boolean hasParticipantIn(BotMatch match, ChunkUnloadEvent event) {
+        for (Player human : match.getHumans()) {
+            if (human.isOnline() && inChunk(human, event)) return true;
+        }
+        for (BotOpponent actor : match.getActors()) {
+            if (actor.getPlayer() != null && inChunk(actor.getPlayer(), event)) return true;
+        }
+        return false;
+    }
+
+    private static boolean inChunk(Player player, ChunkUnloadEvent event) {
+        Location location = player.getLocation();
+        return location.getWorld() == event.getWorld()
+                && location.getBlockX() >> 4 == event.getChunk().getX()
+                && location.getBlockZ() >> 4 == event.getChunk().getZ();
     }
 
     private void closeAffected(BotMatch match, String cause) {
