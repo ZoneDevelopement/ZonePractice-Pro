@@ -1,4 +1,4 @@
-VERSION: 106
+VERSION: 107
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -416,6 +416,9 @@ MATCH-SETTINGS:
         EXP-BAR: true
         TIME: 5 # In sec.
   DISPLAY-ARROW-HIT-HEALTH: true # If true, the player will see the health of the player they hit.
+  MATCH-COLOR: # Colors returned by %rel_zpp_match_color% (MiniMessage tags).
+    ALLY: "<green>" # Viewer and target are on the same side of the same match.
+    ENEMY: "<red>" # Viewer and target are opponents in the same match.
 #
 # FFA settings
 FFA:

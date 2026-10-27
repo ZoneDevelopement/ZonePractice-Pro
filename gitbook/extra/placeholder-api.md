@@ -171,8 +171,11 @@ Replace `<arena>` with an FFA arena name. These counts are for the named arena, 
 | --- | --- | --- |
 | `%zpp_nametag_color%` | MiniMessage color tag for the requesting player, such as `<red>`. | Uses the player's team color while they are in a non-FFA team match; otherwise uses their lobby nametag color. If no profile is available for the lobby fallback, it is unresolved. |
 | `%rel_zpp_nametag_color%` | MiniMessage color tag for the second player in a relational request. | Requires PlaceholderAPI relational-placeholder support and a non-null second player. The first player is not used. |
+| `%rel_zpp_match_color%` | MiniMessage color tag for the second player relative to the first: the ally color for the same player or a teammate in the same live match, the enemy color for an opponent in that match. | Colors come from `MATCH-SETTINGS.MATCH-COLOR` in config.yml (`ALLY` default `<green>`, `ENEMY` default `<red>`). Empty outside a shared live match, so it adds nothing there. Requires PlaceholderAPI relational-placeholder support, and a plugin that supports relational placeholders. |
 
 Both forms return a MiniMessage color tag, not a rendered color code. `%zpp_nametag_color%` is handled separately from the other profile placeholders; an offline player may still resolve through the lobby color if ZonePractice has a profile available. The relational form uses the second, target player and follows the same team-color/lobby-color selection.
+
+For TAB or nametag formats, place `%rel_zpp_match_color%` after the rank color, e.g. `%luckperms_prefix%%rel_zpp_match_color%`, so the match color overrides the rank color only during matches.
 
 ## If a placeholder stays visible
 

@@ -3,12 +3,14 @@ package dev.nandi0813.practice.util.placeholderapi;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
+import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -503,10 +505,25 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
     @Override
     public String onPlaceholderRequest(Player one, Player two, String params) {
+        if ("match_color".equalsIgnoreCase(params)) {
+            return resolveMatchColor(one, two);
+        }
         if (!"nametag_color".equalsIgnoreCase(params) || two == null) {
             return null;
         }
         return resolveNametagColor(two);
+    }
+
+    private String resolveMatchColor(Player one, Player two) {
+        if (one == null || two == null) return "";
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(one);
+        if (match == null || match != MatchManager.getInstance().getLiveMatchByPlayer(two)) return "";
+        // Bot identities have no profile, and TeamUtil.isInSameTeam dereferences both profiles.
+        if (!one.equals(two)
+                && (ProfileManager.getInstance().getProfile(one) == null
+                        || ProfileManager.getInstance().getProfile(two) == null)) return "";
+        boolean ally = one.equals(two) || TeamUtil.isInSameTeam(one, two);
+        return ConfigManager.getString(ally ? "MATCH-SETTINGS.MATCH-COLOR.ALLY" : "MATCH-SETTINGS.MATCH-COLOR.ENEMY");
     }
 
     private String resolveNametagColor(OfflinePlayer offlinePlayer) {
