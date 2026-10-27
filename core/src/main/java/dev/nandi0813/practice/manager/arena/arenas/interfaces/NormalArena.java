@@ -53,6 +53,10 @@ public abstract class NormalArena extends BasicArena implements DisplayName {
         return ArenaWeather.DEFAULT;
     }
 
+    public boolean isLocatorBar() {
+        return false;
+    }
+
     @Override
     public Location getAvailableLocation() {
         if (position1 != null) return position1;

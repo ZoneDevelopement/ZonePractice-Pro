@@ -237,6 +237,14 @@ Arena main GUI → **Settings** → **Time** (clock) and **Weather** (water buck
 - Both are only visual. Riptide tridents and lightning rods need real rain or thunder: put the arena in its own world and set the weather there with `/weather`, and turn off the weather cycle with `/gamerule doWeatherCycle false`.
 - Arena copies use the setting of the main arena.
 
+### Locator bar
+
+Arena main GUI → **Settings** → **Locator Bar** (compass); FFA arenas have it in their **Settings** too. It is off by default. It can be changed while the arena is enabled.
+
+- Off: the locator bar is hidden during matches.
+- On: the locator bar shows only the players of the same match, or the same FFA arena. Players outside the match are never shown.
+- Arena copies use the setting of the main arena.
+
 ### FFA arena settings
 
 Open the arena main GUI, then **Settings**. The arena must be disabled.
@@ -319,7 +327,7 @@ Open the arena main GUI, then **Copies** (slot 14).
 - Arena main GUI:
   - Slot 10: left-click = info, right-click = setup wand
   - Slot 11: enable/disable
-  - Slot 12: settings (static border, gates, time, weather)
+  - Slot 12: settings (static border, gates, time, weather, locator bar)
   - Slot 14: copies (build arenas) or settings (FFA arenas)
   - Slot 15: ladders
   - Slot 16: location info

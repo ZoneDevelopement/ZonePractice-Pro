@@ -54,6 +54,7 @@ public class ArenaSettingsGui extends GUI {
         inventory.setItem(12, ArenaSetupUtil.getGatesItem(arena));
         inventory.setItem(14, ArenaSetupUtil.getTimeItem(arena));
         inventory.setItem(16, ArenaSetupUtil.getWeatherItem(arena));
+        inventory.setItem(22, ArenaSetupUtil.getLocatorBarItem(arena));
 
         updatePlayers();
     }
@@ -94,6 +95,10 @@ public class ArenaSettingsGui extends GUI {
                         clickType.isRightClick()
                                 ? arena.getArenaWeather().previous()
                                 : arena.getArenaWeather().next());
+                update();
+                break;
+            case 22:
+                arena.setLocatorBar(!arena.isLocatorBar());
                 update();
                 break;
             case 27:

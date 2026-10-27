@@ -234,6 +234,7 @@ public enum ArenaUtil {
         world.setGameRule(GameRules.SPAWN_MOBS, false);
         world.setGameRule(GameRules.SHOW_DEATH_MESSAGES, false);
         world.setGameRule(GameRules.ADVANCE_WEATHER, false);
+        world.setGameRule(GameRules.LOCATOR_BAR, true); // The per-player range in ArenaEnvironment decides
         world.setGameRule(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, false);
         world.setGameRule(GameRules.RAIDS, false);
         world.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);

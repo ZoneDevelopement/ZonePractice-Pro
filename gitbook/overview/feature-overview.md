@@ -9,7 +9,7 @@
 - Arenas and event maps can be built in any world, except the lobby world and arena copy worlds
 - Arena rollback for matches, events and FFA build arenas, plus a fast copy mode
 - Arena gates: map-built cages around the spawns that open with an animation (sink, rise, shrink, doors, shatter, wave, instant or random) when the round starts; in shared non-build arenas every match sees only its own gates
-- Per-arena time of day and weather for matches and FFA arenas
+- Per-arena time of day and weather for matches and FFA arenas, and an optional locator bar that only shows the players of the same match
 - Optional shrinking border in duel and party matches, configurable per ladder (start delay, shrink time, final size, damage); each match gets its own border, even in shared non-build arenas; arenas can also have a static, non-shrinking border players cannot pass
 - Rematch item after duels, optionally shown as the opponent's player head
 - Bot practice: fight PvP bots from a bot addon (such as ZPP-Bots) on Basic and Build ladders, with rounds, per-round player and bot inventory links, results, rematch, sidebar and spectators; training only, no Elo or match history (see [Bot Practice](../setup-guides/bot-practice.md))

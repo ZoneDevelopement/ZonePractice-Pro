@@ -50,6 +50,9 @@ public abstract class DisplayArena extends NormalArena {
     protected ArenaWeather arenaWeather = ArenaWeather.DEFAULT;
 
     @Setter
+    protected boolean locatorBar;
+
+    @Setter
     protected Set<NormalLadder> assignedLadders = new HashSet<>();
 
     protected DisplayArena(String name, ArenaType type) {

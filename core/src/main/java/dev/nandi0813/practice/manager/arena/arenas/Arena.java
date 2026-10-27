@@ -97,6 +97,7 @@ public class Arena extends DisplayArena {
         config.set("static-border", this.staticBorder);
         config.set("time", this.arenaTime.name());
         config.set("weather", this.arenaWeather.name());
+        config.set("locator-bar", this.locatorBar);
 
         super.setBasicData(config, "");
 
@@ -151,6 +152,7 @@ public class Arena extends DisplayArena {
 
         this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
         this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
+        this.locatorBar = config.getBoolean("locator-bar", false);
 
         super.getBasicData(config, "");
 

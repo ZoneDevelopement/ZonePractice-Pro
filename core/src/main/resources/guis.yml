@@ -1,4 +1,4 @@
-VERSION: 77
+VERSION: 78
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2111,7 +2111,7 @@ GUIS:
                   - ""
                   - "<green><bold>Left-Click <green>to open arena settings."
                   - "<aqua><bold>Right-Click <aqua>to to teleport to arena."
-      ENVIRONMENT: # Time and weather buttons of the arena and FFA arena main GUIs.
+      ENVIRONMENT: # Time, weather and locator bar buttons of the arena and FFA arena main GUIs.
         TIME:
           NAME: "<yellow>Time: <aqua>%time%"
           MATERIAL: CLOCK
@@ -2131,6 +2131,25 @@ GUIS:
             - "<gray>lightning rods need the world's weather."
             - ""
             - "<yellow>Left-Click <gray>next, <yellow>Right-Click <gray>previous."
+        LOCATOR-BAR:
+          ENABLED:
+            NAME: "<yellow>Locator Bar: <green>Enabled"
+            MATERIAL: COMPASS
+            LORE:
+              - ""
+              - "<gray>Shows the other match players on the"
+              - "<gray>locator bar. Players outside the match"
+              - "<gray>are never shown."
+              - ""
+              - "<yellow>Click to toggle."
+          DISABLED:
+            NAME: "<yellow>Locator Bar: <red>Disabled"
+            MATERIAL: RECOVERY_COMPASS
+            LORE:
+              - ""
+              - "<gray>Hides the locator bar during matches."
+              - ""
+              - "<yellow>Click to toggle."
       ARENA-MAIN:
         TITLE: "<dark_red>%arenaName% <dark_gray>- Arena"
         ICONS:

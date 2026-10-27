@@ -153,6 +153,15 @@ public enum ArenaSetupUtil {
                 .get();
     }
 
+    public static ItemStack getLocatorBarItem(DisplayArena arena) {
+        if (arena.isLocatorBar())
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ENVIRONMENT.LOCATOR-BAR.ENABLED")
+                    .get();
+        else
+            return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ENVIRONMENT.LOCATOR-BAR.DISABLED")
+                    .get();
+    }
+
     public static ItemStack getGatesItem(Arena arena) {
         return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.GATES")
                 .replace("%gates%", String.valueOf(arena.getGates().size()))
