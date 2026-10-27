@@ -169,6 +169,8 @@ EVENT:
       IN-EVENT: true
 ```
 
+Each event queue announcement plays `SOUNDS.EVENT_BROADCAST` to the players who receive it. It is off by default (`ENABLED: false`).
+
 ## Gameplay notes
 
 - Duel events (Sumo, Brackets): leaving the area during a fight counts as a death.

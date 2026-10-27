@@ -292,6 +292,6 @@ These lines show only to players with the `zpp.admin.scoreboard` permission.
 
 - Duel start messages in `language.yml` support `%your_player_head%` and `%enemy_player_head%`. The head is shown per viewer.
 - The rematch item in `inventories.yml` supports `%opponent%` and `%opponent_head%` in its `NAME` and `LORE`.
-- The public party broadcast (`PARTY.BROADCAST-MSG` in `language.yml`) supports `%player%` (leader), `%memberSize%`, `%maxPlayerLimit%` and `%slotsLeft%` (free slots left).
+- The public party broadcast (`PARTY.BROADCAST-MSG` in `language.yml`) supports `%player%` (leader), `%memberSize%`, `%maxPlayerLimit%` and `%slotsLeft%` (free slots left). Each public party broadcast plays `SOUNDS.PARTY_BROADCAST` to the players who receive it; it is off by default (`ENABLED: false`).
 
 PlaceholderAPI has no enemy head, your head, or party-match placeholders. Team, party and opponent values above exist only in ZonePractice's own files.
