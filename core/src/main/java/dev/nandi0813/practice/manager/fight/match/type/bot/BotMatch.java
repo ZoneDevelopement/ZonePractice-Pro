@@ -27,6 +27,7 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.util.DeleteRunnable;
 import dev.nandi0813.practice.manager.fight.match.util.KitUtil;
 import dev.nandi0813.practice.manager.fight.match.util.MatchPlayerUtil;
@@ -37,6 +38,7 @@ import dev.nandi0813.practice.manager.inventory.Inventory;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.spectatoritems.spectatormodeitems.Match.EliminatedTargetsItem;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -243,6 +245,11 @@ public final class BotMatch extends Match {
                 close(false);
                 return;
             }
+            applyTeamNametag(player, 0);
+            if (!isOwned()) {
+                close(false);
+                return;
+            }
             PlayerUtil.setFightPlayerImmediately(player, ladder);
             if (!isOwned()) {
                 close(false);
@@ -340,6 +347,8 @@ public final class BotMatch extends Match {
                 if (!isOwned()) return;
                 addPlayerToBelowName(body);
                 if (!isOwned()) return;
+                applyTeamNametag(body, slot.team);
+                if (!isOwned()) return;
                 slot.actor.pause();
                 if (!isOwned()) return;
                 for (Player player : humans) {
@@ -428,6 +437,19 @@ public final class BotMatch extends Match {
             body.teleport(clamped);
             body.setVelocity(body.getVelocity().setX(0).setZ(0));
         }
+    }
+
+    /** Colors nametags like Party Split teams, so teammates and enemies read apart in team bot matches. */
+    private void applyTeamNametag(Player player, int team) {
+        if (teamSize == 1) return;
+        TeamEnum teamEnum = team == 0 ? TeamEnum.TEAM1 : TeamEnum.TEAM2;
+        NametagManager.getInstance()
+                .setNametag(
+                        player,
+                        teamEnum.getPrefix(),
+                        teamEnum.getNameColor(),
+                        teamEnum.getSuffix(),
+                        teamEnum == TeamEnum.TEAM1 ? 20 : 21);
     }
 
     private void enterLive() {
@@ -1153,6 +1175,7 @@ public final class BotMatch extends Match {
                     ? slot.token.playerId()
                     : removing.getPlayer().getUniqueId();
             removePlayerFromBelowName(removing.getPlayer());
+            NametagManager.getInstance().reset(removing.getPlayer().getName());
             removing.remove();
             if (removing.getPlayer().isValid() || Bukkit.getEntity(removingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");
@@ -1169,6 +1192,7 @@ public final class BotMatch extends Match {
                     ? slot.token.playerId()
                     : disposing.getPlayer().getUniqueId();
             removePlayerFromBelowName(disposing.getPlayer());
+            NametagManager.getInstance().reset(disposing.getPlayer().getName());
             disposing.remove();
             if (disposing.getPlayer().isValid() || Bukkit.getEntity(disposingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");
@@ -1523,6 +1547,11 @@ public final class BotMatch extends Match {
         @Override
         public boolean isLive() {
             return state == State.LIVE;
+        }
+
+        @Override
+        public boolean canMove() {
+            return state == State.LIVE || (state == State.COUNTDOWN && ladder.isStartMove());
         }
 
         @Override

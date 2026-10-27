@@ -1,7 +1,10 @@
 package dev.nandi0813.practice.manager.bot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.api.Interface.BotFightView;
 import dev.nandi0813.api.Interface.BotOptions;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
@@ -12,6 +15,8 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Location;
@@ -78,6 +83,37 @@ class BotMoveTest extends PluginTestBase {
         setState(BotMatch.State.RESETTING);
         Location to = move();
         assertEquals(arena.getPosition1().getX(), to.getX());
+    }
+
+    @Test
+    void countdownWithStartMoveCanMoveButIsNotLive() throws ReflectiveOperationException {
+        ladder.setStartMove(true);
+        setState(BotMatch.State.COUNTDOWN);
+        BotFightView view = fightView();
+        assertTrue(view.canMove());
+        assertFalse(view.isLive());
+    }
+
+    @Test
+    void countdownWithoutStartMoveCannotMove() throws ReflectiveOperationException {
+        ladder.setStartMove(false);
+        setState(BotMatch.State.COUNTDOWN);
+        assertFalse(fightView().canMove());
+    }
+
+    @Test
+    void liveCanMove() throws ReflectiveOperationException {
+        setState(BotMatch.State.LIVE);
+        assertTrue(fightView().canMove());
+    }
+
+    private BotFightView fightView() throws ReflectiveOperationException {
+        Method slots = BotMatch.class.getDeclaredMethod("getSlots");
+        slots.setAccessible(true);
+        Object slot = ((List<?>) slots.invoke(match)).getFirst();
+        Field view = slot.getClass().getDeclaredField("view");
+        view.setAccessible(true);
+        return (BotFightView) view.get(slot);
     }
 
     /** Moves the human one block along X from the arena spawn and returns the destination after the handler. */
