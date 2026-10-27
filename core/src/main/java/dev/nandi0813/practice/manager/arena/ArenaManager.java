@@ -52,12 +52,13 @@ public class ArenaManager implements Listener {
 
     private ArenaManager() {}
 
-    /** True when an exclusive bot lease (build arena or copy) overlaps the arena. */
+    /** True when an exclusive bot or addon arena lease (build arena or copy) overlaps the arena. */
     public boolean isBotLeased(NormalArena arena) {
         if (arena == null || arena.getCuboid() == null) return false;
         return botArenaLeases.values().stream().anyMatch(leased -> isExclusive(leased) && overlaps(arena, leased));
     }
 
+    /** Takes a bot match or addon arena lease under sessionId. False when the arena is busy. */
     public boolean tryAcquireBotArena(NormalArena arena, UUID sessionId) {
         BotIdentity.requireMainThread();
         if (arena == null || sessionId == null || !arena.isAvailable() || arena.getCuboid() == null) return false;

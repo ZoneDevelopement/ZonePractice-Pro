@@ -58,10 +58,12 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -575,6 +577,26 @@ public abstract class Match extends BukkitRunnable
     @Override
     public String getArenaName() {
         return arena.getName();
+    }
+
+    @Override
+    public String getOriginalArenaName() {
+        return arena instanceof ArenaCopy copy ? copy.getMainArena().getName() : arena.getName();
+    }
+
+    @Override
+    public World getArenaWorld() {
+        return arena.getCuboid().getWorld();
+    }
+
+    @Override
+    public BoundingBox getArenaBounds() {
+        return arena.getCuboid().toBoundingBox();
+    }
+
+    @Override
+    public boolean isBuildArena() {
+        return ArenaManager.isExclusive(arena);
     }
 
     @Override

@@ -9,6 +9,7 @@ import org.bukkit.block.Block;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 
 /**
  * This class is a region/cuboid from one location to another. It can be used for blocks protection and things like WorldEdit.
@@ -264,6 +265,16 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
      */
     public int getUpperZ() {
         return this.z2;
+    }
+
+    /**
+     * Get the box covering every block of this Cuboid. The upper corner is exclusive.
+     *
+     * @return The bounding box
+     */
+    public BoundingBox toBoundingBox() {
+        return new BoundingBox(
+                getLowerX(), getLowerY(), getLowerZ(), getUpperX() + 1, getUpperY() + 1, getUpperZ() + 1);
     }
 
     /**

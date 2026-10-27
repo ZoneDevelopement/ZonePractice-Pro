@@ -200,6 +200,10 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getRoundInventories()` (2.6.0+) — inventory snapshots of every player in every finished round, sorted by round.
 - `getRoundInventories(uuid)` (2.6.0+) — snapshots of one player, sorted by round.
 - `getRoundInventory(uuid, round)` (2.6.0+) — one snapshot, or `null`.
+- `getOriginalArenaName()` (2.11.0+) — name of the arena the match was asked for. For a match in an arena copy this is the original arena.
+- `getArenaWorld()` (2.11.0+) — world of the arena.
+- `getArenaBounds()` (2.11.0+) — box covering every block of the arena. The upper corner is exclusive.
+- `isBuildArena()` (2.11.0+) — `true` for a build arena or an arena copy, which host one match at a time.
 
 #### Round inventories
 
@@ -288,6 +292,7 @@ All events extend Bukkit's `Event`. Listen to them with `@EventHandler`. Events 
 | `MatchEndEvent` | A match ends | `getMatch()` | No |
 | `MatchRoundStartEvent` | A round starts | `getMatch()`, `getRound()` | No |
 | `MatchRoundEndEvent` | A round ends | `getMatch()`, `getRound()` | No |
+| `MatchBlockChangeEvent` (2.11.0+) | A block of a match changes: placed, broken, fluid, fire, explosion or a temporary build removed. The block may still hold its old state, so read it later in the tick. Not fired for the rollback after a match | `getMatch()`, `getBlock()` | No |
 | **Queue** | | | |
 | `QueueStartEvent` | A player starts queueing | `getQueue()` | Yes |
 | `QueueEndEvent` | A player leaves a queue | `getQueue()` | No |
@@ -412,6 +417,17 @@ ZonePracticeApi.getInstance().getNameDecorationRegistry().register(this, new Nam
     }
 });
 ```
+
+### Arena leases (2.11.0+)
+
+`api.leaseArena(plugin, arenaName)` leases a free arena for an addon session, for example to show something to players in it. It returns an `ArenaLease`, or `null` if the arena is unknown, disabled, frozen or has no free copy. Build arenas and their copies are exclusive: no match or other lease starts in them until the lease is released. Other arenas are shared with matches. Leases are released automatically when the owner plugin is disabled. Main thread only.
+
+- `getArenaName()` — name of the leased arena or arena copy.
+- `getOriginalArenaName()` — name of the arena the lease was asked for. For a copy this is the original arena.
+- `getWorld()` and `getBounds()` — world of the arena and the box covering its blocks, upper corner exclusive.
+- `isBuild()` — `true` for a build arena or an arena copy.
+- `isActive()` — `true` until `release()` is called or the owner plugin is disabled.
+- `release()` — releases the arena. Safe to call more than once.
 
 ## Enums
 

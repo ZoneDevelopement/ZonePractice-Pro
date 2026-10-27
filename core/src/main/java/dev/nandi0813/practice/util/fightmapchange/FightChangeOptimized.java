@@ -2,9 +2,11 @@ package dev.nandi0813.practice.util.fightmapchange;
 
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
+import dev.nandi0813.api.Event.Match.MatchBlockChangeEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
@@ -19,6 +21,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -185,6 +188,7 @@ public class FightChangeOptimized {
             Block block = change.getLocation().getBlock();
             BlockUtil.setMetadata(block, PLACED_IN_FIGHT, spectatable);
         }
+        fireBlockChange(change.getLocation().getBlock());
     }
 
     /** True if the block at this location is already tracked for rollback in this fight. */
@@ -215,6 +219,7 @@ public class FightChangeOptimized {
         long pos = BlockPosition.encode(change.getLocation());
         // putIfAbsent preserves original state — does NOT set metadata
         blocks.putIfAbsent(pos, new BlockChangeEntry(change));
+        fireBlockChange(change.getLocation().getBlock());
     }
 
     /**
@@ -239,6 +244,7 @@ public class FightChangeOptimized {
 
         long pos = BlockPosition.encode(change.getLocation());
         BlockChangeEntry entry = blocks.computeIfAbsent(pos, _ -> new BlockChangeEntry(change));
+        fireBlockChange(change.getLocation().getBlock());
 
         // -1 disables temp build auto-removal; block remains until normal rollback.
         if (destroyTime <= 0) {
@@ -336,6 +342,7 @@ public class FightChangeOptimized {
         entry.changedBlock.reset();
         BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
         BlockUtil.clearMetadata(block, TempBuild.TEMP_BUILD_BLOCK_ITEM);
+        fireBlockChange(block);
     }
 
     private void giveReturnedItem(Player player, ItemStack drop) {
@@ -627,6 +634,7 @@ public class FightChangeOptimized {
             return;
         }
         trackedFirePositions.add(BlockPosition.encode(block));
+        fireBlockChange(block);
     }
 
     /**
@@ -645,6 +653,15 @@ public class FightChangeOptimized {
         trackFirePosition(center.getRelative(-1, 0, 0));
         trackFirePosition(center.getRelative(0, 0, 1));
         trackFirePosition(center.getRelative(0, 0, -1));
+    }
+
+    /**
+     * Publishes a block change of a match. Not called for rollbacks, which restore blocks without a change.
+     */
+    private void fireBlockChange(Block block) {
+        if (!(spectatable instanceof Match match) || !Bukkit.isPrimaryThread()) return;
+        if (MatchBlockChangeEvent.getHandlerList().getRegisteredListeners().length == 0) return;
+        Bukkit.getPluginManager().callEvent(new MatchBlockChangeEvent(match, block));
     }
 
     /**

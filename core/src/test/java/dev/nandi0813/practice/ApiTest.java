@@ -3,6 +3,7 @@ package dev.nandi0813.practice;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.api.Enum.DivisionName;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -70,6 +72,7 @@ final class ApiTest extends PluginTestBase {
                     for (int i = 0; i < types.length; i++) {
                         Class<?> type = types[i];
                         if (type == Player.class) args[i] = player;
+                        else if (type == Plugin.class) args[i] = plugin;
                         else if (type == String.class)
                             args[i] = !known ? "Nope" : method.getName().contains("Division") ? "RECRUIT" : "ASword";
                         else if (type.isEnum())
@@ -107,6 +110,11 @@ final class ApiTest extends PluginTestBase {
         api.leaveAllQueues(player);
         quit(player);
         assertTrue(failures.isEmpty(), String.join("\n", failures));
+    }
+
+    @Test
+    void leaseArenaReturnsNullForUnknownArena() {
+        assertNull(ZonePracticeApi.getInstance().leaseArena(plugin, "missing"));
     }
 
     @Test

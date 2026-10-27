@@ -3,6 +3,7 @@ package dev.nandi0813.practice.testkit;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.ArenaType;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.arena.util.BedLocation;
@@ -55,6 +56,22 @@ public final class Fixtures {
 
     public static Arena buildArena(String name, NormalLadder... ladders) {
         return arena(name, ArenaType.BUILD, ladders);
+    }
+
+    // Each copy is the arena shifted 10000 blocks further along x, so copies never overlap the arena or each other.
+    public static Arena buildArena(String name, int copies, NormalLadder... ladders) {
+        Arena arena = buildArena(name, ladders);
+        for (int i = 1; i <= copies; i++) {
+            int shift = 10000 * i;
+            ArenaCopy copy = new ArenaCopy(name + "_" + i, arena);
+            copy.setCorner1(arena.getCorner1().clone().add(shift, 0, 0));
+            copy.setCorner2(arena.getCorner2().clone().add(shift, 0, 0));
+            copy.createCuboid();
+            copy.setPosition1(arena.getPosition1().clone().add(shift, 0, 0));
+            copy.setPosition2(arena.getPosition2().clone().add(shift, 0, 0));
+            arena.getCopies().add(copy);
+        }
+        return arena;
     }
 
     // Bed and portal data for the bed and portal ladders; beds face the arena centre, portals sit behind each spawn.

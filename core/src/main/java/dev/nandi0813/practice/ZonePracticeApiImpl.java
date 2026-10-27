@@ -4,6 +4,7 @@ import dev.nandi0813.api.Enum.DivisionName;
 import dev.nandi0813.api.Enum.LeaderboardType;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Enum.WeightClass;
+import dev.nandi0813.api.Interface.ArenaLease;
 import dev.nandi0813.api.Interface.BotRegistry;
 import dev.nandi0813.api.Interface.CosmeticsRegistry;
 import dev.nandi0813.api.Interface.FFA;
@@ -15,6 +16,7 @@ import dev.nandi0813.api.Interface.Queue;
 import dev.nandi0813.api.Utilities.PlayerNametag;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.api.ApiEventUtil;
+import dev.nandi0813.practice.manager.api.ArenaLeaseRegistry;
 import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
@@ -49,6 +51,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicePriority;
 
 public class ZonePracticeApiImpl extends ZonePracticeApi {
@@ -295,6 +298,11 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     @Override
     public BotRegistry getBotRegistry() {
         return BotRegistryImpl.getInstance();
+    }
+
+    @Override
+    public ArenaLease leaseArena(Plugin owner, String arenaName) {
+        return ArenaLeaseRegistry.getInstance().lease(owner, arenaName);
     }
 
     @Override
