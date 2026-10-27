@@ -204,6 +204,7 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getArenaWorld()` (2.11.0+) — world of the arena.
 - `getArenaBounds()` (2.11.0+) — box covering every block of the arena. The upper corner is exclusive.
 - `isBuildArena()` (2.11.0+) — `true` for a build arena or an arena copy, which host one match at a time.
+- `getBotBodies()` (2.11.0+) — bot bodies taking part in the match. Empty for matches without bots.
 
 #### Round inventories
 

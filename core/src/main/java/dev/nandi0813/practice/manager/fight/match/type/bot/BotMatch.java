@@ -1274,6 +1274,17 @@ public final class BotMatch extends Match {
         return result;
     }
 
+    @Override
+    public List<Player> getBotBodies() {
+        List<Player> result = new ArrayList<>();
+        for (BotSlot slot : slots) {
+            if (slot.actor == null) continue;
+            Player body = slot.actor.getPlayer();
+            if (body != null && body.isValid()) result.add(body);
+        }
+        return List.copyOf(result);
+    }
+
     /** Bots this match fields, including the ones not spawned yet. */
     public int getBotCount() {
         return slots.size();

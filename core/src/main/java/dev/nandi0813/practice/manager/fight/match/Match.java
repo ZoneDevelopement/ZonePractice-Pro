@@ -600,6 +600,11 @@ public abstract class Match extends BukkitRunnable
     }
 
     @Override
+    public List<Player> getBotBodies() {
+        return List.of();
+    }
+
+    @Override
     public boolean isRanked() {
         return false; // Duel overrides via its Lombok getter
     }
