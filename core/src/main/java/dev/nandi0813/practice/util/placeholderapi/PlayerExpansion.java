@@ -114,9 +114,9 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
                         switch (input[2]) {
                             case "u":
-                                return String.valueOf(group.getUnrankedLimit());
+                                return Group.format(group.getUnrankedLimit());
                             case "r":
-                                return String.valueOf(group.getRankedLimit());
+                                return Group.format(group.getRankedLimit());
                         }
                         break;
                 }

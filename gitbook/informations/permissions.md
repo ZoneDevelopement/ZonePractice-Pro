@@ -10,7 +10,7 @@ Groups are defined in `groups.yml`. Each group has the permission `zpp.group.<na
 - Players with no group permission get the lowest-weight group automatically. You do not need `zpp.group.default`.
 - Ops always get the highest-weight group.
 - A group sets the daily ranked and unranked limits, event starts per day, party broadcasts per day, party member limit, custom kit counts, and the chat, nametag, and sidebar formats.
-- Daily limits reset every day at 23:59:59 server time.
+- Daily limits reset every day at 23:59:59 server time. `-1` = unlimited.
 - The shipped `DEFAULT` group has `EVENT-START-PER-DAY: 0` and `PARTY-BROADCAST-PER-DAY: 0`. Players in that group cannot start events or broadcast parties until you raise these values in `groups.yml`.
 
 | Permission | Default | Description |

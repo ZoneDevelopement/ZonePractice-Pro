@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.HashMap;
@@ -78,7 +79,7 @@ public class EventHostGui extends GUI {
                     return;
                 }
 
-                if (profile.getEventStartLeft() <= 0) {
+                if (!Group.hasLeft(profile.getEventStartLeft())) {
                     Common.sendLang(player, "EVENT.CANT-HOST-EVENT-TODAY");
                     return;
                 }

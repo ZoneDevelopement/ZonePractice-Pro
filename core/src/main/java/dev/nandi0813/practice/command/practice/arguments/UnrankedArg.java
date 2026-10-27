@@ -19,8 +19,8 @@ public final class UnrankedArg {
 
     public static void run(Player player, String label, String[] args) {
         if (args.length == 3 && args[1].equalsIgnoreCase("reset")) {
-            if (!Common.checkPermission(
-                    player, "zpp.practice.unranked.default", "COMMAND.PRACTICE.NO-PERMISSION")) return;
+            if (!Common.checkPermission(player, "zpp.practice.unranked.default", "COMMAND.PRACTICE.NO-PERMISSION"))
+                return;
 
             final Profile target = ProfileManager.getInstance()
                     .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
@@ -46,7 +46,7 @@ public final class UnrankedArg {
                         "%target%",
                         target.getPlayer().getName(),
                         "%dailyUnrankedLimit%",
-                        String.valueOf(group.getUnrankedLimit()));
+                        Group.format(group.getUnrankedLimit()));
             } else
                 Common.sendLang(
                         player,
@@ -76,7 +76,7 @@ public final class UnrankedArg {
                 return;
             }
 
-            target.setUnrankedLeft(target.getUnrankedLeft() + extraUnranked);
+            target.setUnrankedLeft(Group.add(target.getUnrankedLeft(), extraUnranked));
 
             Common.sendLang(
                     player,
@@ -86,7 +86,7 @@ public final class UnrankedArg {
                     "%target%",
                     target.getPlayer().getName(),
                     "%newUnranked%",
-                    String.valueOf(target.getUnrankedLeft()));
+                    Group.format(target.getUnrankedLeft()));
         } else {
             if (player.hasPermission("zpp.practice.unranked.default")
                     || player.hasPermission("zpp.practice.unranked.add")) {
@@ -113,7 +113,7 @@ public final class UnrankedArg {
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.RESET-DAILY-LIMIT")
                                 .replace("%target%", target.getPlayer().getName())
-                                .replace("%dailyUnrankedLimit%", String.valueOf(group.getUnrankedLimit())));
+                                .replace("%dailyUnrankedLimit%", Group.format(group.getUnrankedLimit())));
             } else
                 Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.NO-GROUP")
                         .replace("%target%", target.getPlayer().getName()));
@@ -133,13 +133,13 @@ public final class UnrankedArg {
                 return;
             }
 
-            target.setUnrankedLeft(target.getUnrankedLeft() + extraUnranked);
+            target.setUnrankedLeft(Group.add(target.getUnrankedLeft(), extraUnranked));
 
             Common.sendConsoleMMMessage(
                     LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.ADD-EXTRA-UNRANKED")
                             .replace("%extraUnranked%", String.valueOf(extraUnranked))
                             .replace("%target%", target.getPlayer().getName())
-                            .replace("%newUnranked%", String.valueOf(target.getUnrankedLeft())));
+                            .replace("%newUnranked%", Group.format(target.getUnrankedLeft())));
         } else {
             for (String line : LanguageManager.getList("COMMAND.PRACTICE.ARGUMENTS.UNRANKED.COMMAND-HELP"))
                 Common.sendConsoleMMMessage(line.replace("%label%", label));

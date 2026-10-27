@@ -13,7 +13,7 @@ A player gets the group with the highest `WEIGHT` for which they have the permis
 Each group sets:
 
 - `UNRANKED-PER-DAY` and `RANKED-PER-DAY`: daily unranked and ranked match limits. They reset every day at 23:59:59 server time while `ADMIN-SETTINGS.DAILY-LIMIT-RESET` is `true` (default).
-- `EVENT-START-PER-DAY` and `PARTY-BROADCAST-PER-DAY`: events the player can start and party broadcasts the player can send per day.
+- `EVENT-START-PER-DAY` and `PARTY-BROADCAST-PER-DAY`: events the player can start and party broadcasts the player can send per day. `-1` = unlimited (applies to all four daily limits).
 - `PARTY-MEMBER-LIMIT`: maximum party size.
 - `CUSTOM-KIT` and `MODIFIABLE-KIT-PER-LADDER`: custom kit counts. `CUSTOM-KIT: 0` disables `/editor`. Values above 5 (`CUSTOM-KIT`) or 4 (`MODIFIABLE-KIT-PER-LADDER`) are set to 0.
 - `CHAT-FORMAT`: chat format, used when `PLAYER.GROUP-CHAT.ENABLED` is `true`.

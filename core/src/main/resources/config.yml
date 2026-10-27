@@ -468,7 +468,7 @@ PARTY:
       PARTY-CHAT: true
       DUEL-REQUESTS: true
   PUBLIC-BROADCAST-TIME: 20 # The party will be advertised at these intervals (seconds).
-  BROADCAST-TIMES: 5 # This many times the party will broadcast in the chat.
+  BROADCAST-TIMES: 5 # This many times the party will broadcast in the chat. -1 = until the party is made private or disbanded.
   PARTY-INVITE-COOLDOWN: 60 # After these seconds, the party invite will expire.
   REQUEST-EXPIRY: 60 # After the seconds the party vs party request will expire.
   END-MATCH-ON-DISBAND: true # If the party is disbanded, the ongoing match will end.

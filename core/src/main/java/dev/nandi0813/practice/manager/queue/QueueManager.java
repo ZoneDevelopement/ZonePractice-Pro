@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -125,7 +126,7 @@ public class QueueManager implements Listener {
             }
         }
 
-        if (profile.getRankedLeft() <= 0 && !player.hasPermission("zpp.bypass.ranked.limit")) {
+        if (!Group.hasLeft(profile.getRankedLeft()) && !player.hasPermission("zpp.bypass.ranked.limit")) {
             Common.sendLang(player, "COMMAND.QUEUES.RANKED.NO-RANKED-LEFT");
             if (!keepInventoryOpen) {
                 player.closeInventory();

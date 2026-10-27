@@ -34,6 +34,7 @@ import dev.nandi0813.practice.manager.gui.guis.EventHostGui;
 import dev.nandi0813.practice.manager.gui.setup.event.EventSetupManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
 import dev.nandi0813.practice.util.StartUpCallback;
@@ -164,7 +165,7 @@ public class EventManager {
             }
 
             Profile starterProfile = ProfileManager.getInstance().getProfile(starter);
-            if (starterProfile == null || starterProfile.getEventStartLeft() <= 0) {
+            if (starterProfile == null || !Group.hasLeft(starterProfile.getEventStartLeft())) {
                 Common.sendLang(starter, "EVENT.CANT-HOST-EVENT-TODAY");
                 return;
             }
@@ -217,7 +218,7 @@ public class EventManager {
         if (starter != null) {
             Profile starterProfile = ProfileManager.getInstance().getProfile(starter);
             if (starterProfile != null) {
-                starterProfile.setEventStartLeft(Math.max(0, starterProfile.getEventStartLeft() - 1));
+                starterProfile.setEventStartLeft(Group.consume(starterProfile.getEventStartLeft()));
             }
         }
     }

@@ -116,7 +116,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
 
-        profile.setUnrankedLeft(profile.getUnrankedLeft() + i);
+        profile.setUnrankedLeft(Group.add(profile.getUnrankedLeft(), i));
     }
 
     @Override
@@ -124,7 +124,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
 
-        profile.setRankedLeft(profile.getRankedLeft() + i);
+        profile.setRankedLeft(Group.add(profile.getRankedLeft(), i));
     }
 
     @Override

@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.util.Common;
 import org.bukkit.command.Command;
@@ -46,7 +47,7 @@ public class RankedCommand implements CommandExecutor {
             }
         }
 
-        if (profile.getRankedLeft() <= 0 && !player.hasPermission("zpp.bypass.ranked.limit")) {
+        if (!Group.hasLeft(profile.getRankedLeft()) && !player.hasPermission("zpp.bypass.ranked.limit")) {
             Common.sendLang(player, "COMMAND.QUEUES.RANKED.NO-RANKED-LEFT");
             return false;
         }

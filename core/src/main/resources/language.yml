@@ -1,4 +1,4 @@
-VERSION: 82
+VERSION: 83
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 ACTION-BAR:
@@ -11,6 +11,7 @@ ACTION-BAR:
   STAFF_MODE: "<yellow>Staff mode"
 
 CONSOLE-NAME: "<red>Console"
+UNLIMITED: "∞"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
 RELOAD-DISABLED: "<red>Reload is disabled. Please completely restart the server."
 COMMAND-BLOCKED-IN-FIGHT: "<red>You can't use this command right now."

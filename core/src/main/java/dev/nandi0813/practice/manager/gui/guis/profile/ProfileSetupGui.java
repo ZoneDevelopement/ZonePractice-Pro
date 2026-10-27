@@ -17,6 +17,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.RankedBan;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
@@ -220,8 +221,8 @@ public class ProfileSetupGui extends GUI {
                                 ? StringUtil.getDate(profile.getLastJoin())
                                 : GUIFile.getString(
                                         "GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.BASIC-INFO.ONLINE-STATUS")))
-                .replace("%unranked_left%", String.valueOf(profile.getUnrankedLeft()))
-                .replace("%ranked_left%", String.valueOf(profile.getRankedLeft()))
+                .replace("%unranked_left%", Group.format(profile.getUnrankedLeft()))
+                .replace("%ranked_left%", Group.format(profile.getRankedLeft()))
                 .replace(
                         "%division_fullName%",
                         profile.getStats().getDivision() != null
