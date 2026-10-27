@@ -189,3 +189,7 @@ After a duel, auto-queue puts the player back in the same ladder and weight clas
 - `MATCH-SETTINGS.AUTO-QUEUE.ENABLED` (default `true`): server-wide switch.
 - `PLAYER.DEFAULT-SETTINGS.AUTOQUEUE` (default `false`): starting value for players.
 - `zpp.settings.autoqueue`: lets the player change the setting in `/settings`.
+
+## World time
+
+`PLAYER.DEFAULT-SETTINGS.WORLD-TIME` sets the starting world time for players (default `SERVER`). `SERVER` follows the server's real world time, so `/time set` is visible to players. `SUNRISE`, `DAY`, `SUNSET` and `NIGHT` pin the client time. Players can change it in `/settings` with `zpp.settings.worldtime`.

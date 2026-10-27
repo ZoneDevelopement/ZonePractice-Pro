@@ -1,4 +1,4 @@
-VERSION: 104
+VERSION: 105
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -895,7 +895,7 @@ PLAYER:
     ALLOWSPECTATE: true
     PRIVATEMESSAGE: true
     FLYING: false
-    WORLD-TIME: DAY # Options: SUNRISE, DAY, SUNSET, NIGHT
+    WORLD-TIME: SERVER # Options: SERVER (follows the real world time), SUNRISE, DAY, SUNSET, NIGHT
     PREFIX-VISIBILITY: PREFIX_AND_SUFFIX # Options: NONE, PREFIX, SUFFIX, PREFIX_AND_SUFFIX
 #
 # Division settings

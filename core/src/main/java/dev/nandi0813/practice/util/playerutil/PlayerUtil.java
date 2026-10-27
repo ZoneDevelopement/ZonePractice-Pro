@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.enums.ProfileWorldTime;
 import dev.nandi0813.practice.util.ChatFormatUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -115,7 +116,13 @@ public final class PlayerUtil {
 
     public static void setPlayerWorldTime(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        player.setPlayerTime(profile.getWorldTime().getTime(), false);
+        if (profile == null) {
+            player.resetPlayerTime();
+            return;
+        }
+
+        if (profile.getWorldTime() == ProfileWorldTime.SERVER) player.resetPlayerTime();
+        else player.setPlayerTime(profile.getWorldTime().getTime(), false);
     }
 
     public static List<String> getPlayerNames(List<Player> players) {

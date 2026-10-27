@@ -1,4 +1,4 @@
-VERSION: 81
+VERSION: 82
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 ACTION-BAR:
@@ -1475,6 +1475,7 @@ PROFILE:
   REMOVED-PLAYER-EVENT: "<red>%target% <yellow>got removed from the event."
   PLAYER-REMOVED-SPECTATOR: "<yellow>You removed <red>%target% <yellow>from the spectate."
   WORLD-TIME-NAMES:
+    SERVER: "Server"
     SUNRISE: "Sunrise"
     DAY: "Day"
     SUNSET: "Sunset"

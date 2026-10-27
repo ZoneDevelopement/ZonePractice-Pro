@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.Getter;
 
 public enum ProfileWorldTime {
+    SERVER(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.SERVER"), -1),
     SUNRISE(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.SUNRISE"), 24000),
     DAY(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.DAY"), 6000),
     SUNSET(LanguageManager.getString("PROFILE.WORLD-TIME-NAMES.SUNSET"), 12000),
