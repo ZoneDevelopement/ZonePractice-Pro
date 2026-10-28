@@ -884,6 +884,11 @@ public abstract class Match extends BukkitRunnable
         return targets;
     }
 
+    /** Fighters an eliminated player or spectator can teleport to. */
+    public List<Player> getSpectatorTargets() {
+        return getLivingPlayers();
+    }
+
     @Override
     public Collection<Player> getBorderTargets() {
         return getLivingPlayers();

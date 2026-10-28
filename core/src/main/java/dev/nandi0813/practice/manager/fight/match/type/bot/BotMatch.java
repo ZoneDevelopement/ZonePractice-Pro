@@ -1175,7 +1175,7 @@ public final class BotMatch extends Match {
                     ? slot.token.playerId()
                     : removing.getPlayer().getUniqueId();
             removePlayerFromBelowName(removing.getPlayer());
-            NametagManager.getInstance().reset(removing.getPlayer().getName());
+            NametagManager.getInstance().onPlayerQuit(removing.getPlayer());
             removing.remove();
             if (removing.getPlayer().isValid() || Bukkit.getEntity(removingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");
@@ -1192,7 +1192,7 @@ public final class BotMatch extends Match {
                     ? slot.token.playerId()
                     : disposing.getPlayer().getUniqueId();
             removePlayerFromBelowName(disposing.getPlayer());
-            NametagManager.getInstance().reset(disposing.getPlayer().getName());
+            NametagManager.getInstance().onPlayerQuit(disposing.getPlayer());
             disposing.remove();
             if (disposing.getPlayer().isValid() || Bukkit.getEntity(disposingId) != null)
                 throw new IllegalStateException("Bot body remains after native removal");
@@ -1488,6 +1488,13 @@ public final class BotMatch extends Match {
         }
         if (plugin != null && plugin.isEnabled())
             spectatorManager.getSpectatorMenuGui().update();
+    }
+
+    @Override
+    public List<Player> getSpectatorTargets() {
+        List<Player> targets = new ArrayList<>(livingFighters(0, null));
+        targets.addAll(livingFighters(1, null));
+        return targets;
     }
 
     @Override

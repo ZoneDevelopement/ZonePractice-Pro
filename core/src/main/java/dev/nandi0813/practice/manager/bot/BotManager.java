@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
+import dev.nandi0813.practice.manager.gui.guis.SpectatorTargetsGui;
 import dev.nandi0813.practice.manager.gui.guis.selectors.LadderSelectorGui;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.inventories.LobbyInventory;
@@ -1124,7 +1125,11 @@ public final class BotManager implements Listener, AutoCloseable {
                     && match.getMatchStatsGuis().values().stream()
                             .flatMap(gui -> gui.getGui().values().stream())
                             .anyMatch(inventory -> inventory == event.getInventory());
-            if (!matchStatisticsInventory) event.setCancelled(true);
+            // Eliminated humans may open the Fighters menu.
+            boolean fightersMenu = match.isHuman(player)
+                    && !match.getLivingPlayers().contains(player)
+                    && event.getInventory().getHolder() instanceof SpectatorTargetsGui;
+            if (!fightersMenu && !matchStatisticsInventory) event.setCancelled(true);
         }
     }
 

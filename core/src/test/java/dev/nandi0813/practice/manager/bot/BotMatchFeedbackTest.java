@@ -38,6 +38,7 @@ import org.bukkit.entity.Item;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,6 +88,31 @@ class BotMatchFeedbackTest extends PluginTestBase {
         eliminate(match, humanA.getUniqueId());
 
         assertTrue(Arrays.stream(humanA.getInventory().getContents()).anyMatch(EliminatedTargetsItem::isItem));
+    }
+
+    @Test
+    void eliminatedHumanOpensTargetsWithLivingTeammate() throws ReflectiveOperationException {
+        PlayerMock humanA = joinTracked("FeedbackTargetsA");
+        PlayerMock humanB = joinTracked("FeedbackTargetsB");
+        NormalLadder ladder = Fixtures.ladder("feedback-targets", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.arena("feedback-targets", ladder);
+        BotMatch match = liveMatch(ladder, arena, 2, humanA, humanB);
+
+        eliminate(match, humanA.getUniqueId());
+        ItemStack targetsItem = Arrays.stream(humanA.getInventory().getContents())
+                .filter(EliminatedTargetsItem::isItem)
+                .findFirst()
+                .orElseThrow();
+        humanA.getInventory().setHeldItemSlot(humanA.getInventory().first(targetsItem));
+
+        Bukkit.getPluginManager()
+                .callEvent(new PlayerInteractEvent(
+                        humanA, Action.RIGHT_CLICK_AIR, targetsItem, null, BlockFace.SELF, EquipmentSlot.HAND));
+
+        assertTrue(Arrays.stream(humanA.getOpenInventory().getTopInventory().getContents())
+                .anyMatch(item -> item != null && item.getType() == Material.PLAYER_HEAD));
+        assertTrue(match.getSpectatorTargets().contains(humanB));
+        assertFalse(match.getSpectatorTargets().contains(humanA));
     }
 
     @Test

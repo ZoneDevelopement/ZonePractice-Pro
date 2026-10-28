@@ -15,9 +15,10 @@ import java.util.Map;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
-public class SpectatorTargetsGui extends GUI {
+public class SpectatorTargetsGui extends GUI implements InventoryHolder {
 
     private static final String GUI_PATH = "GUIS.SPECTATOR-TARGETS";
 
@@ -29,13 +30,13 @@ public class SpectatorTargetsGui extends GUI {
 
         this.match = match;
 
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString(GUI_PATH + ".TITLE"), getRows(match)));
+        this.gui.put(1, InventoryUtil.createInventory(this, GUIFile.getString(GUI_PATH + ".TITLE"), getRows(match)));
 
         build();
     }
 
     private static int getRows(Match match) {
-        int rows = (int) Math.ceil(match.getLivingPlayers().size() / 9.0);
+        int rows = (int) Math.ceil(match.getSpectatorTargets().size() / 9.0);
         return Math.clamp(rows, 1, 6);
     }
 
@@ -47,13 +48,18 @@ public class SpectatorTargetsGui extends GUI {
         headSlots.clear();
 
         int slot = 0;
-        for (Player target : match.getLivingPlayers()) {
+        for (Player target : match.getSpectatorTargets()) {
             if (slot >= inventory.getSize()) break;
 
             headSlots.put(slot, target);
             inventory.setItem(slot, getTargetItem(target));
             slot++;
         }
+    }
+
+    @Override
+    public Inventory getInventory() {
+        return gui.get(1);
     }
 
     // A new gui is built on every open, so there is nothing to update here.

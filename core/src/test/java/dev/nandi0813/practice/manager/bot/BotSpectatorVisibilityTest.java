@@ -150,6 +150,11 @@ class BotSpectatorVisibilityTest extends PluginTestBase {
     }
 
     @Test
+    void liveBodyIsSpectatorTarget() {
+        assertTrue(matches.get(0).getSpectatorTargets().contains(bodies.get(0)));
+    }
+
+    @Test
     void closedMatchDisappearsWithoutSpectators() {
         BotMatch ending = matches.get(1);
         ending.endMatch();
