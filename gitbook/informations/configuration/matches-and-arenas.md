@@ -58,19 +58,23 @@ They apply in duels, party matches, bot matches and FFA on that ladder, but not 
 
 ## State action bars
 
-Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It is `false` by default. Edit the seven messages under `ACTION-BAR` in `language.yml`:
+Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It is `false` by default. Edit the messages under `ACTION-BAR` in `language.yml`:
 
 | Key | Profile state |
 | --- | --- |
 | `LOBBY` | Lobby |
 | `QUEUE` | Searching in a queue |
-| `MATCH` | Playing a match |
+| `MATCH-DUEL` | Playing a duel |
+| `MATCH-PARTY_FFA` | Playing a party FFA match |
+| `MATCH-PARTY_SPLIT` | Playing a party split match |
+| `MATCH-PARTY_VS_PARTY` | Playing a party vs party match |
+| `MATCH-BOT` | Playing a bot match |
 | `SPECTATE` | Spectating |
 | `FFA` | Playing in FFA |
 | `EVENT` | Playing in an event |
 | `STAFF_MODE` | Staff mode |
 
-Set an individual message to an empty string to disable it. Messages can use `%player%` and installed PlaceholderAPI placeholders. They refresh once per second. Queue search messages, cooldowns, combat, setup, and tracker alerts have higher priority; the state message resumes afterward. Editors and players with `OFFLINE` status do not receive a state message. Restart the server to apply changes.
+Match messages are per match type. Each one supports the same placeholders as that match type's sidebar lines, for example `%your_player_head%`, `%roundsNumber%` and `%enemyRoundsNumber%` in duels (see the placeholder table below). Set an individual message to an empty string to disable it. Messages can use `%player%` and installed PlaceholderAPI placeholders. They refresh once per second. Queue search messages, cooldowns, combat, setup, and tracker alerts have higher priority; the state message resumes afterward. Editors and players with `OFFLINE` status do not receive a state message. Restart the server to apply changes.
 
 ## Sidebar configuration
 

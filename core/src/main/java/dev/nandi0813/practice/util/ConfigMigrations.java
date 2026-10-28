@@ -54,8 +54,10 @@ public final class ConfigMigrations {
 
         // Register a change under the VERSION it ships in, e.g. rename(builder, 87, "OLD.KEY", "NEW.KEY").
         switch (fileName) {
-            case "language.yml" ->
+            case "language.yml" -> {
                 rename(builder, 66, "EVENT.MAP-SCAN.ENDERPEARL-COOLDOWN", "EVENT.ENDERPEARL-COOLDOWN");
+                rename(builder, 84, "ACTION-BAR.MATCH", "ACTION-BAR.MATCH-DUEL");
+            }
             default -> {}
         }
     }

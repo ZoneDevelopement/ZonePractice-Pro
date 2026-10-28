@@ -3,8 +3,11 @@ package dev.nandi0813.practice.util.actionbar;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.sidebar.adapter.AdapterUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.PAPIUtil;
 import dev.nandi0813.practice.util.StringUtil;
@@ -75,7 +78,28 @@ public class ActionBar {
             return;
         }
 
-        Component component = deserializeOrFallback(text);
+        setMessage(id, deserializeOrFallback(text), duration, priority);
+    }
+
+    /**
+     * Set or update a message in the action bar from an already built component.
+     *
+     * @param id        Unique identifier for this action (e.g., "player_state")
+     * @param component The component to display
+     * @param duration  Duration in seconds (-1 for infinite)
+     * @param priority  Priority level (higher weight overrides lower weight)
+     */
+    public void setMessage(String id, Component component, int duration, ActionBarPriority priority) {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> setMessage(id, component, duration, priority));
+            return;
+        }
+
+        if (id == null || id.isEmpty() || priority == null) {
+            return;
+        }
+
         String plainText = PLAIN_TEXT.serialize(component);
         if (plainText.trim().isEmpty()) {
             return;
@@ -141,19 +165,32 @@ public class ActionBar {
             return;
         }
 
-        String message = LanguageManager.getString("ACTION-BAR." + state);
+        Match match = null;
+        String languageKey = "ACTION-BAR." + state;
+        if (status == ProfileStatus.MATCH) {
+            match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+            if (match == null) {
+                removeStateMessage();
+                return;
+            }
+            languageKey = "ACTION-BAR.MATCH-" + match.getType().name();
+        }
+
+        String message = LanguageManager.getString(languageKey);
         if (message == null || message.isBlank()) {
             removeStateMessage();
             return;
         }
 
         Component formatted = PAPIUtil.runThroughFormat(player, message.replace("%player%", player.getName()));
-        String text = ZonePractice.getMiniMessage().serialize(formatted);
-        if (text.isBlank()) {
+        if (match != null) {
+            formatted = AdapterUtil.replaceMatchPlaceholders(player, formatted, match);
+        }
+        if (PLAIN_TEXT.serialize(formatted).isBlank()) {
             removeStateMessage();
             return;
         }
-        setMessage(STATE_MESSAGE_ID, text, -1, ActionBarPriority.LOW);
+        setMessage(STATE_MESSAGE_ID, formatted, -1, ActionBarPriority.LOW);
     }
 
     /**
