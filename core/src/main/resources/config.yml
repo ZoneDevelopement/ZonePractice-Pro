@@ -1,4 +1,4 @@
-VERSION: 107
+VERSION: 108
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -250,6 +250,7 @@ MATCH-SETTINGS:
   SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
   RIVALRY-MESSAGE: true # Show your lifetime 1v1 record against the opponent when a duel starts. Text: MATCH.DUEL.RIVALRY in language.yml.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
+  ITEM-PICKUP-WHITELIST: [] # Materials players can still pick up in matches when the ladder's Item Pickup setting is off, e.g. [DIAMOND_SWORD, ARROW].
   TEAMS:
     TEAM1:
       NAME: "<blue>[B]"
@@ -684,6 +685,7 @@ ARENA:
     DURATION: 20 # Length of the animation in ticks (20 ticks = 1 second), 5-100.
     PARTICLES: true # Block particles for the INSTANT, SHATTER and WAVE animations.
     MAX-BLOCKS: 256 # Maximum number of blocks in one gate.
+  PROTECTED-BLOCKS: [] # Arena block materials that never break in matches and FFA, even with the ladder's Break All Blocks setting or explosions on blowable maps, e.g. [BEDROCK, OAK_FENCE]. Blocks placed by players are not affected.
 #
 # Shrinking border settings
 SHRINKING-BORDER:

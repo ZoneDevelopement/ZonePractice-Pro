@@ -317,7 +317,7 @@ public class LadderTypeListener implements Listener {
 
         // When break-all-blocks is enabled, track the natural arena block for rollback
         // and allow the break — the player can destroy any block in the arena.
-        if (match.getLadder().isBreakAllBlocks()) {
+        if (match.getLadder().isBreakAllBlocks() && !ListenerUtil.isProtectedArenaBlock(block)) {
             match.getFightChange().addArenaBlockChange(new ChangedBlock(block));
             return; // do NOT cancel — let the break happen
         }
@@ -593,7 +593,8 @@ public class LadderTypeListener implements Listener {
             return;
         }
 
-        if (!match.getLadder().isItemPickup()) {
+        if (!ListenerUtil.isPickupAllowed(
+                match.getLadder(), e.getItem().getItemStack().getType())) {
             e.setCancelled(true);
             return;
         }

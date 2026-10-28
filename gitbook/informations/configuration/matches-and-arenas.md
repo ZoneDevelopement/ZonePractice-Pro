@@ -173,6 +173,12 @@ Messages are in `language.yml`: `MATCH.RANDOMIZER-KIT` (`%kit%`, the kit name se
 - `MAX-BLOCKS` (default `256`): maximum blocks in one gate.
 
 The opening sound is `SOUNDS.ARENA_GATE_OPEN`.
+## Item pickup and protected blocks
+
+Two global lists extend ladder settings. They don't add toggles.
+
+- `MATCH-SETTINGS.ITEM-PICKUP-WHITELIST` (default `[]`): materials players can still pick up in matches when the ladder's Item Pickup setting is off, e.g. `[DIAMOND_SWORD, ARROW]`.
+- `ARENA.PROTECTED-BLOCKS` (default `[]`): arena block materials that never break in matches and FFA, even when the ladder's Break All Blocks setting is on or explosions can destroy blocks on a blowable map, e.g. `[BEDROCK, OAK_FENCE]`. Blocks placed by players are not affected.
 ## Party leave confirmation
 
 With `PARTY.LEAVE-CONFIRMATION: true` (default), the party leave item opens an Approve/Cancel menu before the player leaves, so a misclick doesn't drop them from the party. Set it to `false` to leave instantly. `/party leave` always leaves instantly. The menu uses `GUIS.VALIDATION-GUI` in `guis.yml`.

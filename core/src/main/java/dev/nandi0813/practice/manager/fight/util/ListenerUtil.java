@@ -4,9 +4,12 @@ import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -53,5 +56,21 @@ public final class ListenerUtil {
 
     public static boolean checkMetaData(Object metadataValue) {
         return metadataValue == null;
+    }
+
+    /** Extends the ladder's Item Pickup setting with the MATCH-SETTINGS.ITEM-PICKUP-WHITELIST materials. */
+    public static boolean isPickupAllowed(Ladder ladder, Material type) {
+        return ladder.isItemPickup()
+                || ConfigManager.getConfig()
+                        .getStringList("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST")
+                        .contains(type.name());
+    }
+
+    /** Natural arena block (not player-placed) whose material is in ARENA.PROTECTED-BLOCKS. */
+    public static boolean isProtectedArenaBlock(Block block) {
+        return !BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)
+                && ConfigManager.getConfig()
+                        .getStringList("ARENA.PROTECTED-BLOCKS")
+                        .contains(block.getType().name());
     }
 }
