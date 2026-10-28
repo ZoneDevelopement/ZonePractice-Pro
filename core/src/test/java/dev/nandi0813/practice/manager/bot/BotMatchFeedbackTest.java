@@ -32,13 +32,16 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -135,7 +138,7 @@ class BotMatchFeedbackTest extends PluginTestBase {
     }
 
     @Test
-    void leftClickOnShulkerIsNotCancelled() throws ReflectiveOperationException {
+    void shulkerCanBeBrokenAndOpened() throws ReflectiveOperationException {
         PlayerMock human = joinTracked("FeedbackShulker");
         NormalLadder ladder = Fixtures.ladder("feedback-shulker", LadderType.BASIC, WeightClassType.UNRANKED);
         Arena arena = Fixtures.arena("feedback-shulker", ladder);
@@ -150,7 +153,46 @@ class BotMatchFeedbackTest extends PluginTestBase {
 
         PlayerInteractEvent right = new PlayerInteractEvent(human, Action.RIGHT_CLICK_BLOCK, null, block, BlockFace.UP);
         Bukkit.getPluginManager().callEvent(right);
-        assertEquals(Event.Result.DENY, right.useInteractedBlock());
+        assertNotEquals(Event.Result.DENY, right.useInteractedBlock());
+
+        Block chest = arena.getPosition1().clone().add(1, 0, 0).getBlock();
+        chest.setType(Material.CHEST);
+        PlayerInteractEvent chestRight =
+                new PlayerInteractEvent(human, Action.RIGHT_CLICK_BLOCK, null, chest, BlockFace.UP);
+        Bukkit.getPluginManager().callEvent(chestRight);
+        assertEquals(Event.Result.DENY, chestRight.useInteractedBlock());
+    }
+
+    @Test
+    void shulkerInventoryOpensInLiveMatch() throws ReflectiveOperationException {
+        PlayerMock human = joinTracked("FeedbackShulkerInv");
+        NormalLadder ladder = Fixtures.ladder("feedback-shulker-inv", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.arena("feedback-shulker-inv", ladder);
+        liveMatch(ladder, arena, 1, human);
+
+        human.openInventory(Bukkit.createInventory(null, InventoryType.SHULKER_BOX));
+        assertTrue(showsInventory(human, InventoryType.SHULKER_BOX));
+
+        human.openInventory(Bukkit.createInventory(null, InventoryType.CHEST));
+        assertFalse(showsInventory(human, InventoryType.CHEST));
+    }
+
+    private static boolean showsInventory(PlayerMock human, InventoryType type) {
+        Inventory top = human.getOpenInventory().getTopInventory();
+        return top != null && top.getType() == type;
+    }
+
+    @Test
+    void lastHumanKilledIsHealed() throws ReflectiveOperationException {
+        PlayerMock human = joinTracked("FeedbackHealed");
+        NormalLadder ladder = Fixtures.ladder("feedback-healed", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.arena("feedback-healed", ladder);
+        BotMatch match = liveMatch(ladder, arena, 1, human);
+        human.setHealth(1.0);
+
+        eliminate(match, human.getUniqueId());
+
+        assertEquals(human.getAttribute(Attribute.MAX_HEALTH).getValue(), human.getHealth());
     }
 
     private BotMatch liveMatch(NormalLadder ladder, Arena arena, int teamSize, PlayerMock... humans)

@@ -138,6 +138,11 @@ public class GateController {
         return opening;
     }
 
+    /** True from prepare() until open() or stop(): the round's gates are closed (fake or real). */
+    public boolean isClosed() {
+        return closed;
+    }
+
     /** Cancels the running animation and removes its display entities. */
     public void stop() {
         closed = false;

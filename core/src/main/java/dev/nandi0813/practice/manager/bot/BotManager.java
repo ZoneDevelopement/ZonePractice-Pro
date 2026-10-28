@@ -52,6 +52,7 @@ import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -967,15 +968,16 @@ public final class BotManager implements Listener, AutoCloseable {
             }
         }
         BotMatch match = active.get(event.getPlayer().getUniqueId());
-        // Same rules as normal matches: the start countdown follows the ladder's Start Moving setting,
-        // and the arena is frozen while it is prepared or rolled back. Round end is not frozen.
+        // Same rules as normal matches: the start countdown follows the ladder's Start Moving setting and closed
+        // gates, and the arena is frozen while it is prepared or rolled back. Round end is not frozen.
         if (match == null
                 || event.getTo() == null
                 || !(match.getState() == BotMatch.State.SPAWNING
                         || match.getState() == BotMatch.State.RESERVED
                         || match.getState() == BotMatch.State.RESETTING
                         || (match.getState() == BotMatch.State.COUNTDOWN
-                                && !match.getLadder().isStartMove()))) return;
+                                && (!match.getLadder().isStartMove()
+                                        || match.getGateController().isBlocking(event.getTo()))))) return;
         if (event.getFrom().getX() != event.getTo().getX()
                 || event.getFrom().getY() != event.getTo().getY()
                 || event.getFrom().getZ() != event.getTo().getZ()) {
@@ -1068,9 +1070,12 @@ public final class BotManager implements Listener, AutoCloseable {
     public void onInteract(PlayerInteractEvent event) {
         BotMatch match = getCombatMatch(event.getPlayer());
         if (match == null) return;
+        // Shulker boxes open like in a normal match; other arena containers stay closed (rollback does not restore
+        // their contents).
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK
                 && event.getClickedBlock() != null
-                && event.getClickedBlock().getState() instanceof InventoryHolder) {
+                && event.getClickedBlock().getState() instanceof InventoryHolder
+                && !Tag.SHULKER_BOXES.isTagged(event.getClickedBlock().getType())) {
             event.setUseInteractedBlock(Event.Result.DENY);
             return;
         }
@@ -1122,7 +1127,8 @@ public final class BotManager implements Listener, AutoCloseable {
         BotMatch match = getCombatMatch(player);
         if (match != null
                 && event.getInventory().getType() != InventoryType.CRAFTING
-                && event.getInventory().getType() != InventoryType.PLAYER) {
+                && event.getInventory().getType() != InventoryType.PLAYER
+                && event.getInventory().getType() != InventoryType.SHULKER_BOX) {
             boolean matchStatisticsInventory = match.isHuman(player)
                     && match.getMatchStatsGuis().values().stream()
                             .flatMap(gui -> gui.getGui().values().stream())

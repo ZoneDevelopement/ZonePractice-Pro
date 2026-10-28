@@ -449,7 +449,9 @@ public class NametagManager {
     }
 
     public void setBelowNameLine(Player player, Component line) {
-        if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED || player == null || !player.isOnline()) {
+        if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED
+                || player == null
+                || belowNamePlayer(player.getUniqueId()) == null) {
             return;
         }
 
@@ -524,7 +526,7 @@ public class NametagManager {
 
         if (PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
             belowNameUsers.add(player.getUniqueId());
-            if (player.isOnline()) {
+            if (belowNamePlayer(player.getUniqueId()) != null) {
                 setBelowNameLine(player, formatHealth(player, PlayerUtil.getPlayerHealth(player)));
             }
             return;
@@ -576,6 +578,13 @@ public class NametagManager {
         belowNameObjective.removeScore(player.getName());
     }
 
+    /** Online player, or a bot body: bodies are world entities outside the player list, so Bukkit.getPlayer misses them. */
+    private static Player belowNamePlayer(UUID uuid) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player != null) return player.isOnline() ? player : null;
+        return Bukkit.getEntity(uuid) instanceof Player body && body.isValid() ? body : null;
+    }
+
     private void updateBelowNameHealthLines() {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
             if (belowNameObjective == null) {
@@ -583,8 +592,8 @@ public class NametagManager {
             }
 
             for (UUID uuid : belowNameUsers) {
-                Player player = Bukkit.getPlayer(uuid);
-                if (player == null || !player.isOnline()) {
+                Player player = belowNamePlayer(uuid);
+                if (player == null) {
                     belowNameUsers.remove(uuid);
                     continue;
                 }
@@ -597,8 +606,8 @@ public class NametagManager {
         }
 
         for (UUID uuid : belowNameUsers) {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player == null || !player.isOnline()) {
+            Player player = belowNamePlayer(uuid);
+            if (player == null) {
                 belowNameUsers.remove(uuid);
                 continue;
             }

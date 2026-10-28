@@ -840,11 +840,11 @@ public final class BotMatch extends Match {
                     .getStatistics()
                     .get(ProfileManager.getInstance().getUuids().get(player));
             if (statistic != null) statistic.end(player, true);
-            // The round ends right away when the team is out, so the dead player stays as is.
+            PlayerUtil.healToMaxHealth(player);
+            // The round ends right away when the team is out, so the dead player keeps the kit.
             if (livingFighters(0, null).isEmpty()) return;
             dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
             EliminatedTargetsItem.give(player);
-            PlayerUtil.healToMaxHealth(player);
             MatchPlayerUtil.hidePlayerPartyGames(player, players);
             Common.sendMMMessage(player, LanguageManager.getString("BOT-PRACTICE.ELIMINATED"));
             return;
@@ -1592,7 +1592,11 @@ public final class BotMatch extends Match {
 
         @Override
         public boolean canMove() {
-            return state == State.LIVE || (state == State.COUNTDOWN && ladder.isStartMove());
+            // Gates of non-build arenas are fake blocks the body does not collide with, so it waits for them to open.
+            return state == State.LIVE
+                    || (state == State.COUNTDOWN
+                            && ladder.isStartMove()
+                            && !getGateController().isClosed());
         }
 
         @Override

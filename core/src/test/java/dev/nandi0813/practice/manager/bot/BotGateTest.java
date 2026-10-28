@@ -23,9 +23,11 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,7 @@ class BotGateTest extends PluginTestBase {
     private BotMatch match;
     private Player player;
     private Arena arena;
+    private NormalLadder ladder;
     private Object fightView;
     private Object oldParticles;
     private Object oldDuration;
@@ -44,7 +47,7 @@ class BotGateTest extends PluginTestBase {
     void setUp() throws ReflectiveOperationException {
         player = join("BotGateHuman");
         manager = ZonePractice.getInstance().getBotManager();
-        NormalLadder ladder = Fixtures.ladder("bot-gate", LadderType.BASIC, WeightClassType.UNRANKED);
+        ladder = Fixtures.ladder("bot-gate", LadderType.BASIC, WeightClassType.UNRANKED);
         arena = Fixtures.arena("bot-gate", ladder);
         arena.getCuboid().getWorld().getChunkAt(arena.getPosition1()).load();
         arena.setDeadZone(false);
@@ -132,25 +135,66 @@ class BotGateTest extends PluginTestBase {
         assertFalse(match.getGateController().isOpening());
     }
 
+    @Test
+    void countdownBotWaitsBehindClosedGates() throws ReflectiveOperationException {
+        ladder.setStartMove(true);
+        addSolidGate(GateAnimation.RISE);
+        match.getGateController().prepare();
+        assertFalse(canMove());
+
+        enterLive();
+        assertEquals(BotMatch.State.COUNTDOWN, match.getState());
+        assertTrue(canMove());
+    }
+
+    @Test
+    void countdownWithoutGatesLetsBotMove() throws ReflectiveOperationException {
+        ladder.setStartMove(true);
+        arena.getGates().clear();
+        match.getGateController().prepare();
+        assertTrue(canMove());
+    }
+
+    @Test
+    void humanCannotWalkIntoClosedGate() throws ReflectiveOperationException {
+        ladder.setStartMove(true);
+        addSolidGate(GateAnimation.RISE, 1, 0);
+        match.getGateController().prepare();
+        Location from = arena.getPosition1().clone();
+
+        PlayerMoveEvent intoGate =
+                new PlayerMoveEvent(player, from, from.clone().add(1, 0, 0));
+        manager.onMove(intoGate);
+        assertEquals(from.getX(), intoGate.getTo().getX());
+
+        PlayerMoveEvent beside = new PlayerMoveEvent(player, from, from.clone().add(0, 0, 1));
+        manager.onMove(beside);
+        assertEquals(from.getZ() + 1, beside.getTo().getZ());
+    }
+
     private void addSolidGate(GateAnimation animation) {
+        addSolidGate(animation, 0, 2);
+    }
+
+    private void addSolidGate(GateAnimation animation, int dx, int dy) {
         arena.setGateAnimation(animation);
         BlockData[] blocks = {Material.STONE.createBlockData()};
-        arena.getGates()
-                .add(new Gate(
-                        arena.getCuboid().getWorld(),
-                        arena.getPosition1().getBlockX(),
-                        arena.getPosition1().getBlockY() + 2,
-                        arena.getPosition1().getBlockZ(),
-                        arena.getPosition1().getBlockX(),
-                        arena.getPosition1().getBlockY() + 2,
-                        arena.getPosition1().getBlockZ(),
-                        blocks));
+        int x = arena.getPosition1().getBlockX() + dx;
+        int y = arena.getPosition1().getBlockY() + dy;
+        int z = arena.getPosition1().getBlockZ();
+        arena.getGates().add(new Gate(arena.getCuboid().getWorld(), x, y, z, x, y, z, blocks));
     }
 
     private void enterLive() throws ReflectiveOperationException {
         Method method = BotMatch.class.getDeclaredMethod("enterLive");
         method.setAccessible(true);
         method.invoke(match);
+    }
+
+    private boolean canMove() throws ReflectiveOperationException {
+        Method method = fightView.getClass().getDeclaredMethod("canMove");
+        method.setAccessible(true);
+        return (boolean) method.invoke(fightView);
     }
 
     private boolean isFightViewLive() throws ReflectiveOperationException {
