@@ -41,7 +41,7 @@ With both off, the menu lists only matches.
 
 `SPECTATOR-SETTINGS.MATCH-GAMEMODE` (default `SURVIVAL`) sets the game mode of match spectators. With `SPECTATOR`, they use Minecraft's spectator mode and can fly through blocks. Their hotbar items can't be used directly there, so double-tapping sneak opens them as a menu. Spectator mode's own teleport menu only teleports inside the watched arena.
 
-The Fighters menu lists only fighters who are still alive. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+The Fighters menu shows both teams side by side in Party Split and Party vs Party (team 1 left, team 2 right, with alive counts on top); Party FFA lists everyone inside a border. Eliminated fighters show as skulls and can't be teleported to. Its items are in `GUIS.SPECTATOR-TARGETS` in guis.yml. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
 
 ## Queue head icons
 

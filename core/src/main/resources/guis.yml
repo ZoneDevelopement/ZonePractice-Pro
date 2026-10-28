@@ -1,4 +1,4 @@
-VERSION: 78
+VERSION: 79
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -1722,6 +1722,29 @@ GUIS:
           - "<gray>Health: <white>%health%"
           - ""
           - "<green>» Click to teleport «"
+      DEAD-ITEM:
+        NAME: "<gray><st>%player%"
+        MATERIAL: SKELETON_SKULL
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Team: <white>%team%"
+          - "<red>Eliminated"
+      TEAM1-HEADER:
+        NAME: "%team% <gray>Team"
+        MATERIAL: BLUE_BANNER
+        LORE:
+          - "<gray>Alive: <white>%alive%<gray>/<white>%total%"
+      TEAM2-HEADER:
+        NAME: "%team% <gray>Team"
+        MATERIAL: RED_BANNER
+        LORE:
+          - "<gray>Alive: <white>%alive%<gray>/<white>%total%"
+      DIVIDER:
+        NAME: " "
+        MATERIAL: BLACK_STAINED_GLASS_PANE
+      FILLER-ITEM:
+        NAME: " "
+        MATERIAL: GRAY_STAINED_GLASS_PANE
   SPECTATOR-ITEMS:
     TITLE: "<dark_gray>Spectator Menu"
   SETUP:
