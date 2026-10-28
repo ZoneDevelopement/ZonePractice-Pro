@@ -608,10 +608,12 @@ public final class BotManager implements Listener, AutoCloseable {
     public Arena pickArena(NormalLadder ladder) {
         if (ladder == null) return null;
         for (Arena arena : ladder.getArenas()) {
-            if (arena.isEnabled()
-                    && !arena.isFrozen()
-                    && arena.getAssignedLadders().contains(ladder)
-                    && legalPair(arena.getAvailableArena())) return arena;
+            if (!arena.isEnabled()
+                    || arena.isFrozen()
+                    || !arena.getAssignedLadders().contains(ladder)) continue;
+            NormalArena available = arena.getAvailableArena();
+            loadSpawnChunks(available);
+            if (legalPair(available)) return arena;
         }
         return null;
     }
@@ -681,13 +683,13 @@ public final class BotManager implements Listener, AutoCloseable {
         NormalArena available = arena.getAvailableArena();
         if (available == null) return new Denial("NO-ARENA", "ARENA-BUSY", "");
         if (available.getCuboid() == null) return new Denial("NO-ARENA", "ARENA-REGION", "");
+        boolean spawnsLoaded = true;
         for (Location spawn : new Location[] {available.getPosition1(), available.getPosition2()}) {
-            if (spawn == null
-                    || spawn.getWorld() == null
-                    || !spawn.getWorld().isChunkLoaded(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4))
-                return new Denial("NO-ARENA", "ARENA-SPAWN-UNLOADED", "");
+            if (spawn == null || spawn.getWorld() == null) return new Denial("NO-ARENA", "ARENA-SPAWN-UNLOADED", "");
+            if (!spawn.getWorld().isChunkLoaded(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4)) spawnsLoaded = false;
         }
-        if (!legalPair(available)) return new Denial("NO-ARENA", "ARENA-SPAWN-UNSAFE", "");
+        // Idle arenas keep no chunks loaded; the start path loads the spawns and checks them before the match.
+        if (spawnsLoaded && !legalPair(available)) return new Denial("NO-ARENA", "ARENA-SPAWN-UNSAFE", "");
         return null;
     }
 

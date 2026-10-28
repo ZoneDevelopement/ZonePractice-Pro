@@ -122,6 +122,8 @@ class BotMatchFeedbackTest extends PluginTestBase {
         Arena arena = Fixtures.buildArena("feedback-floor", ladder);
         assertTrue(ArenaManager.isExclusive(arena));
         BotMatch match = liveMatch(ladder, arena, 1, human);
+        // On a server the human at the spawn keeps its chunk loaded; MockBukkit loads nothing on teleport.
+        arena.getPosition1().getWorld().getChunkAt(arena.getPosition1());
         Item inside = arena.getPosition1().getWorld().dropItem(arena.getPosition1(), new ItemStack(Material.DIRT));
         Location outsideLocation = arena.getPosition2().clone().add(0, 20, 0);
         Item outside = outsideLocation.getWorld().dropItem(outsideLocation, new ItemStack(Material.DIRT));

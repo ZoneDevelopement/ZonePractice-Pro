@@ -7,9 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 
-/**
- * Reference-counted plugin chunk tickets shared by arena spawn chunks and rollbacks. Main thread only.
- */
+/** Reference-counted plugin chunk tickets, so overlapping rollbacks in one arena share them. Main thread only. */
 public final class ArenaChunkTickets {
 
     private static final Map<World, Map<Long, Integer>> COUNTS = new HashMap<>();

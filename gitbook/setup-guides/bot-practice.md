@@ -96,7 +96,7 @@ Arena and ladder selectors show each entry that cannot be used together with its
 | `ARENA-UNASSIGNED` | The arena is not assigned to the ladder. | Assign it in the arena setup. |
 | `ARENA-BUSY` | The arena is in use. | Wait for the match to finish, or use another arena. |
 | `ARENA-REGION` | The arena has no valid region. | Set the arena corners again. |
-| `ARENA-SPAWN-UNLOADED` | A spawn is missing or in an unloaded chunk. | Set both spawns. Make sure the world is loaded. |
+| `ARENA-SPAWN-UNLOADED` | A spawn is missing or its world is not loaded. | Set both spawns. Make sure the world is loaded. |
 | `ARENA-SPAWN-UNSAFE` | A spawn has no solid ground, no headroom or is outside the region. | Move the spawn to solid ground inside the region, with free space above. |
 | `NO-ASSIGNED-ARENAS` | No arena is assigned to the ladder. | Assign an arena to the ladder. |
 | `NO-AVAILABLE-ARENAS` | Every assigned arena has a reason from this table. | Fix the listed arenas. |

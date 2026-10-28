@@ -15,7 +15,9 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.StubBotProvider;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
@@ -152,6 +154,23 @@ class BotEligibilityTest extends PluginTestBase {
         assertEquals(
                 "ARENA-UNASSIGNED",
                 plugin.getBotManager().arenaDenial(null, unassigned).messageKey());
+    }
+
+    @Test
+    void idleArenaWithUnloadedSpawnChunksIsPickedAndLoaded() {
+        NormalLadder ladder = eligibleLadder("bot-arena-unloaded");
+        Arena arena = Fixtures.arena("bot-arena-unloaded", ladder);
+        makeSpawnsSafe(arena);
+        World world = arena.getPosition1().getWorld();
+        for (Location spawn : new Location[] {arena.getPosition1(), arena.getPosition2()}) {
+            world.unloadChunk(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4, true);
+            assertFalse(world.isChunkLoaded(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4));
+        }
+        assertNull(plugin.getBotManager().arenaDenial(ladder, arena));
+        assertEquals(arena, plugin.getBotManager().pickArena(ladder));
+        for (Location spawn : new Location[] {arena.getPosition1(), arena.getPosition2()}) {
+            assertTrue(world.isChunkLoaded(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4));
+        }
     }
 
     @Test

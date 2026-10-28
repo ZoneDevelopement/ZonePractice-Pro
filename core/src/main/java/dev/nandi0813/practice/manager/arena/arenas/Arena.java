@@ -179,7 +179,6 @@ public class Arena extends DisplayArena {
         if (copies.isEmpty()) return;
 
         ArenaCopy arenaCopy = copies.getLast();
-        arenaCopy.releaseSpawnChunks();
         arenaCopy.delete();
         copies.remove(arenaCopy);
         ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
