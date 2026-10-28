@@ -23,6 +23,11 @@ public final class ArenaChunkTickets {
         long key = key(cx, cz);
         int refs = COUNTS.computeIfAbsent(world, _ -> new HashMap<>()).merge(key, 1, Integer::sum);
         if (refs == 1) {
+            // A loaded chunk gets its ticket now, so it cannot unload before an async callback runs.
+            if (world.isChunkLoaded(cx, cz)) {
+                world.addPluginChunkTicket(cx, cz, plugin);
+                return CompletableFuture.completedFuture(null);
+            }
             return world.getChunkAtAsync(cx, cz).thenAccept(chunk -> {
                 if (plugin.isEnabled() && count(world, key) > 0) world.addPluginChunkTicket(cx, cz, plugin);
             });

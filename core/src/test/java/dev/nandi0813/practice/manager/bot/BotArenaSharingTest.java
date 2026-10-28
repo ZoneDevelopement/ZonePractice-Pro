@@ -11,6 +11,7 @@ import dev.nandi0813.api.Interface.BotOpponent;
 import dev.nandi0813.api.Interface.BotOptions;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -18,6 +19,7 @@ import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import dev.nandi0813.practice.testkit.TestWorld;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -105,6 +107,63 @@ class BotArenaSharingTest extends PluginTestBase {
     }
 
     @Test
+    void botLeaseHoldsSpawnChunksUntilReleased() {
+        NormalLadder ladder = ladder("lease-chunks", LadderType.BASIC);
+        Arena arena = Fixtures.arena("lease-chunks-arena", ladder);
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        ArenaManager manager = ArenaManager.getInstance();
+        UUID session = UUID.randomUUID();
+        assertFalse(hasAnySpawnTicket(world, arena), "idle arena holds no tickets");
+
+        assertTrue(manager.tryAcquireBotArena(arena, session));
+        assertTrue(hasSpawnTickets(world, arena), "leased arena holds its spawn chunks");
+        int ringX = (arena.getCuboid().getLowerX() >> 4) - 1;
+        int ringZ = (arena.getCuboid().getLowerZ() >> 4) - 1;
+        assertTrue(world.hasPluginTicket(ringX, ringZ), "lease holds the ring around the arena");
+
+        manager.releaseBotArena(arena, session);
+        assertFalse(world.hasPluginTicket(ringX, ringZ), "release drops the ring");
+        assertFalse(hasAnySpawnTicket(world, arena), "released lease drops its tickets");
+        manager.releaseBotArena(arena, session);
+        assertFalse(hasAnySpawnTicket(world, arena), "second release is a no-op");
+    }
+
+    @Test
+    void sharedArenaKeepsSpawnChunksUntilTheLastLeaseEnds() {
+        NormalLadder ladder = ladder("lease-chunks-shared", LadderType.BASIC);
+        Arena arena = Fixtures.arena("lease-chunks-shared-arena", ladder);
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        ArenaManager manager = ArenaManager.getInstance();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        assertTrue(manager.tryAcquireBotArena(arena, first));
+        assertTrue(manager.tryAcquireBotArena(arena, second));
+
+        manager.releaseBotArena(arena, first);
+        assertTrue(hasSpawnTickets(world, arena), "second lease still holds the spawn chunks");
+        manager.releaseBotArena(arena, second);
+        assertFalse(hasAnySpawnTicket(world, arena));
+    }
+
+    @Test
+    void leaseChunksLoadedNeedsTheWholeArenaAndItsRing() {
+        NormalLadder ladder = ladder("lease-loaded", LadderType.BASIC);
+        Arena arena = Fixtures.arena("lease-loaded-arena", ladder);
+        World world = arena.getCuboid().getWorld();
+        UUID session = UUID.randomUUID();
+        assertTrue(ArenaManager.getInstance().tryAcquireBotArena(arena, session));
+        assertTrue(ArenaManager.leaseChunksLoaded(arena), "lease loads the arena and its ring");
+
+        int ringX = (arena.getCuboid().getUpperX() >> 4) + 1;
+        int ringZ = (arena.getCuboid().getUpperZ() >> 4) + 1;
+        world.unloadChunk(ringX, ringZ, true);
+        assertFalse(ArenaManager.leaseChunksLoaded(arena), "an unloaded ring chunk is not ready");
+        world.getChunkAt(ringX, ringZ);
+        assertTrue(ArenaManager.leaseChunksLoaded(arena));
+        ArenaManager.getInstance().releaseBotArena(arena, session);
+    }
+
+    @Test
     void onlyParticipantChunkUnloadClosesBotMatch() throws ReflectiveOperationException {
         NormalLadder ladder = ladder("share-chunk", LadderType.BASIC);
         Arena arena = Fixtures.arena("share-chunk-arena", ladder);
@@ -160,6 +219,24 @@ class BotArenaSharingTest extends PluginTestBase {
         NormalLadder ladder = Fixtures.ladder(name, type, WeightClassType.UNRANKED);
         ladder.getMatchTypes().add(MatchType.BOT);
         return ladder;
+    }
+
+    private static boolean hasSpawnTickets(TestWorld world, Arena arena) {
+        return world.hasPluginTicket(
+                        arena.getPosition1().getBlockX() >> 4,
+                        arena.getPosition1().getBlockZ() >> 4)
+                && world.hasPluginTicket(
+                        arena.getPosition2().getBlockX() >> 4,
+                        arena.getPosition2().getBlockZ() >> 4);
+    }
+
+    private static boolean hasAnySpawnTicket(TestWorld world, Arena arena) {
+        return world.hasPluginTicket(
+                        arena.getPosition1().getBlockX() >> 4,
+                        arena.getPosition1().getBlockZ() >> 4)
+                || world.hasPluginTicket(
+                        arena.getPosition2().getBlockX() >> 4,
+                        arena.getPosition2().getBlockZ() >> 4);
     }
 
     private BotMatch manualMatch(PlayerMock human, NormalLadder ladder, Arena arena)

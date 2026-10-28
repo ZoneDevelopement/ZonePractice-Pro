@@ -75,6 +75,9 @@ import org.bukkit.util.BoundingBox;
 @Getter
 public final class BotMatch extends Match {
 
+    // Upper bound for the lease's async arena load before the match gives up.
+    private static final int ARENA_LOAD_TIMEOUT_TICKS = 200;
+
     public enum State {
         RESERVED,
         SPAWNING,
@@ -128,6 +131,7 @@ public final class BotMatch extends Match {
     private int botWins;
     private int ownedTicks;
     private int reservedTick;
+    private boolean arenaLoaded;
     private int countdownTicks;
     private int countdownSent = Integer.MIN_VALUE;
     private int roundLiveTicks;
@@ -508,6 +512,21 @@ public final class BotMatch extends Match {
         }
         switch (state) {
             case SPAWNING -> {
+                // Players stay in the lobby until the lease has loaded the whole arena.
+                if (!arenaLoaded) {
+                    if (!ArenaManager.leaseChunksLoaded(arena)) {
+                        if (ownedTicks - reservedTick > ARENA_LOAD_TIMEOUT_TICKS) {
+                            try {
+                                sendLanguage("TIMEOUT", Map.of());
+                            } finally {
+                                close(false, BotPracticeResult.Reason.TIMEOUT);
+                            }
+                        }
+                        return;
+                    }
+                    arenaLoaded = true;
+                    reservedTick = ownedTicks;
+                }
                 if (ownedTicks - reservedTick > startTimeoutTicks) {
                     try {
                         sendLanguage("TIMEOUT", Map.of());

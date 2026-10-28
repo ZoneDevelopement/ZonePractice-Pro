@@ -36,6 +36,7 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
@@ -63,8 +64,14 @@ class BotSuggestionsTest extends PluginTestBase {
         manager = ZonePractice.getInstance().getBotManager();
         ladder = Fixtures.ladder("bot-suggest", LadderType.BASIC, WeightClassType.UNRANKED);
         arena = Fixtures.arena("bot-suggest", ladder);
-        arena.getCuboid().getWorld().getChunkAt(arena.getPosition1()).load();
-        arena.getCuboid().getWorld().getChunkAt(arena.getPosition2()).load();
+        // In production the bot arena lease loads the arena and the chunk ring around it before spawning.
+        World world = arena.getCuboid().getWorld();
+        for (int cx = (arena.getCuboid().getLowerX() >> 4) - 1;
+                cx <= (arena.getCuboid().getUpperX() >> 4) + 1;
+                cx++)
+            for (int cz = (arena.getCuboid().getLowerZ() >> 4) - 1;
+                    cz <= (arena.getCuboid().getUpperZ() >> 4) + 1;
+                    cz++) world.getChunkAt(cx, cz);
         arena.setDeadZone(false);
         provider = new SpawningProvider();
         BotRegistryImpl.getInstance().register(plugin, provider);

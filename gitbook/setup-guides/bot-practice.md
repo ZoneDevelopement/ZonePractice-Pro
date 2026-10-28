@@ -71,7 +71,7 @@ An arena can be used for a bot match when:
 - Both spawns are inside the arena region, stand on solid ground, have free space for the head, are not in liquid and are inside the world border.
 - Build arenas: when the main arena is busy, a free arena copy is used.
 
-The core loads the spawn chunks itself if they are not loaded. Arena chunks are not kept loaded: a bot match ends only when the chunk of one of its own players or bots unloads.
+When a bot match starts, the core loads the arena and the chunks around it in the background, then teleports the players. The arena stays loaded until the match ends. Idle arenas keep no chunks loaded. A bot match ends only when the chunk of one of its own players or bots unloads.
 
 The arena's **Static Border** is active in bot matches too and keeps both players and bots inside the arena. Shrinking borders are still not supported for bots.
 
