@@ -226,7 +226,7 @@ public void onMatchEnd(MatchEndEvent event) {
 
 For a bot practice match, `Match.getPlayers()` contains the human participant only. The opponent is a separately owned native player entity: it has no ordinary human profile and is replaced between rounds. Do not assume every match has two human players, cast a generic match to a duel, or retain an opponent entity UUID across rounds.
 
-Bot practice publishes the cancellable `MatchStartEvent` and spectator start/end events. It does not publish the ordinary competitive `MatchEndEvent`, `MatchRoundStartEvent` or `MatchRoundEndEvent`. Practice outcomes do not award competitive statistics, progression, rewards or ordinary match history. `getMatchType()` returns `BOT` for a bot practice match (2.8.0+). Addons must check the match kind before applying their own competitive effects from a start or spectator event.
+Bot practice publishes the cancellable `MatchStartEvent` and spectator start/end events. It does not publish the ordinary competitive `MatchEndEvent` or `MatchRoundEndEvent`. `MatchRoundStartEvent` fires for each bot practice round too. Practice outcomes do not award competitive statistics, progression, rewards or ordinary match history. `getMatchType()` returns `BOT` for a bot practice match (2.8.0+). Addons must check the match kind before applying their own competitive effects from a start or spectator event.
 
 Bot opponents come from a bot addon. ZonePractice Pro only hosts the match: arena, kit, rounds, outcomes, isolation, sidebar and spectators. Without an addon no bot practice is available.
 

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.api.Event.Match.MatchRoundStartEvent;
 import dev.nandi0813.api.Interface.BotFightView;
 import dev.nandi0813.api.Interface.BotOpponent;
 import dev.nandi0813.api.Interface.BotOptions;
@@ -36,6 +37,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -178,6 +182,25 @@ class BotSuggestionsTest extends PluginTestBase {
                 ProfileManager.getInstance().getProfile(join("BotSuggestSelector")), MatchType.BOT);
         assertTrue(hasItem(botGui.getGui().get(1), ladder.getDisplayName()));
         assertFalse(hasItem(botGui.getGui().get(1), plain.getDisplayName()));
+    }
+
+    @Test
+    void liveRoundFiresMatchRoundStartOnce() throws ReflectiveOperationException {
+        List<MatchRoundStartEvent> fired = new ArrayList<>();
+        Listener listener = new Listener() {
+            @EventHandler
+            public void onRoundStart(MatchRoundStartEvent event) {
+                if (event.getMatch() == match) fired.add(event);
+            }
+        };
+        Bukkit.getPluginManager().registerEvents(listener, ZonePractice.getInstance());
+        try {
+            startLiveMatch();
+        } finally {
+            HandlerList.unregisterAll(listener);
+        }
+        assertEquals(1, fired.size());
+        assertEquals(1, fired.get(0).getRound());
     }
 
     private void newMatch() throws ReflectiveOperationException {

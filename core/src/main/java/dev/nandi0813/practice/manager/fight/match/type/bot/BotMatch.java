@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.fight.match.type.bot;
 import static dev.nandi0813.practice.util.PermanentConfig.FIGHT_ENTITY;
 
 import dev.nandi0813.api.Event.Match.BotMatchEndEvent;
+import dev.nandi0813.api.Event.Match.MatchRoundStartEvent;
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.api.Event.Spectate.End.MatchSpectateEndEvent;
 import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
@@ -375,6 +376,9 @@ public final class BotMatch extends Match {
                             * 20;
             countdownSent = Integer.MIN_VALUE;
             state = State.COUNTDOWN;
+            // Addons rely on this event (replay recording).
+            Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(this, round.getRoundNumber()));
+            if (!isOwned()) return;
             if (countdownTicks == 0) enterLive();
         } catch (RuntimeException | Error failure) {
             if (spawned == null
