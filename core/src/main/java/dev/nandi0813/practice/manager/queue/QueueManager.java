@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.follow.FollowManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -224,6 +225,11 @@ public class QueueManager implements Listener {
     }
 
     private void toggleQueue(Player player, NormalLadder ladder, boolean ranked, boolean keepInventoryOpen) {
+        if (FollowManager.getInstance().isFollowing(player.getUniqueId())) {
+            Common.sendLang(player, "COMMAND.FOLLOW.CANT-QUEUE");
+            return;
+        }
+
         Queue existingQueue = getQueue(player);
         boolean allowMultiQueue = isMultiQueueAllowed(player);
         boolean preserveOpenInventory = keepInventoryOpen && allowMultiQueue;

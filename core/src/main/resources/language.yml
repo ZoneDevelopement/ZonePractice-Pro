@@ -1,4 +1,4 @@
-VERSION: 84
+VERSION: 85
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -1025,6 +1025,19 @@ COMMAND:
     TARGET-NOT-PLAYING: "<red>%target% is not playing right now. Try again later."
     CANT-SPECTATE2: "<red>You can't spectate yourself."
     PLAYER-INACTIVE: "<red>Player isn't in match or event."
+  FOLLOW:
+    COMMAND-HELP: "<red>/%label% <player>"
+    NO-PERMISSION: "<red>You don't have permission."
+    CANT-FOLLOW: "<red>You can only follow players from the lobby."
+    IN-STAFF-MODE: "<red>You can't follow players while in staff mode."
+    IN-PARTY: "<red>You can't follow players while in a party."
+    TARGET-OFFLINE: "<red>%target% is not online."
+    CANT-SELF: "<red>You can't follow yourself."
+    NOT-ALLOWED: "<red>%target% doesn't allow spectators."
+    STARTED: "<green>You are now following <yellow>%target%<green>. You will spectate their matches. <gray>(/unfollow to stop)"
+    STOPPED: "<yellow>You stopped following <gold>%target%<yellow>."
+    NOT-FOLLOWING: "<red>You are not following anyone."
+    CANT-QUEUE: "<red>You can't queue while following a player. Use /unfollow first."
   STAFF:
     NO-PERMISSION: "<red>You don't have permission."
     ARGUMENTS:

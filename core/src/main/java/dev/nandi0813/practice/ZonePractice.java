@@ -39,6 +39,7 @@ import dev.nandi0813.practice.manager.fight.match.util.EloMode;
 import dev.nandi0813.practice.manager.fight.util.EntityHider;
 import dev.nandi0813.practice.manager.fight.util.EntityHiderListener;
 import dev.nandi0813.practice.manager.fight.util.MatchItemIsolationListener;
+import dev.nandi0813.practice.manager.follow.FollowListener;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -288,6 +289,9 @@ public class ZonePractice extends JavaPlugin {
         registerCommand(server, "settings", new SettingsCommand());
         registerCommand(server, "setup", new SetupCommand());
         registerCommand(server, "spectate", new SpectateCommand());
+        FollowCommand followCommand = new FollowCommand();
+        registerCommand(server, "follow", followCommand);
+        registerCommand(server, "unfollow", followCommand);
         registerCommand(server, "staff", new StaffCommand());
         registerCommand(server, "statistics", new StatisticsCommand());
         registerCommand(server, "unranked", new UnrankedCommand());
@@ -352,6 +356,7 @@ public class ZonePractice extends JavaPlugin {
         pm.registerEvents(new FFAListener(), this);
         pm.registerEvents(new EPCountdownListener(), this);
         pm.registerEvents(new FireworkRocketCooldownListener(), this);
+        pm.registerEvents(new FollowListener(), this);
         pm.registerEvents(new PlayerChatListener(), this);
         pm.registerEvents(new ApiRegistryListener(), this);
     }

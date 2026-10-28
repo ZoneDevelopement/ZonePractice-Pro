@@ -26,6 +26,8 @@ This page documents all current commands, aliases, and major subcommands.
 | `/party` | `p` | Party management (create, invite, kick, disband, etc.) | mixed |
 | `/ffa` | | FFA join/leave/kit/spectate/list (see subcommands below) | default |
 | `/spectate <player>` | `spec` | Spectate a match | `zpp.spectate` |
+| `/follow <player>` | | Follow a player: you can't queue, and you automatically spectate their matches. Blocked when they have Allow Spectators turned off. Run it again on the same player to stop | `zpp.follow` |
+| `/unfollow` | | Stop following a player | `zpp.follow` |
 | `/preview <ladder>` | | Preview ladder kit | default |
 | `/customqueue` | `cqueue`, `customkitqueue` | Custom kit queue (open, join, host, leave) | `zpp.playerkit.queue.use` |
 

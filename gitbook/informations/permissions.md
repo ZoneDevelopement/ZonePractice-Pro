@@ -23,7 +23,7 @@ A permission with a blank default is op only. Players need it granted.
 
 These are true by default, so players have them without a grant:
 
-- `zpp.settings.open`, `zpp.spectate`, `zpp.statistics`, `zpp.divisions.view`, `zpp.ignorequeue`, `zpp.event.join`, `zpp.playerkit.queue.use`, `zpp.nick.use`
+- `zpp.settings.open`, `zpp.spectate`, `zpp.follow`, `zpp.statistics`, `zpp.divisions.view`, `zpp.ignorequeue`, `zpp.event.join`, `zpp.playerkit.queue.use`, `zpp.nick.use`
 
 Common nodes to grant to regular players:
 
@@ -102,6 +102,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | `zpp.spectate.menu` | | Use spectator menu |
 | `zpp.spectate.random` | | Spectate random match |
 | `zpp.spectate.targets` | | Open the fighter list and teleport to a single fighter while spectating |
+| `zpp.follow` | true | Use `/follow` and `/unfollow` to spectate a player's matches automatically |
 | `zpp.statistics` | true | View own statistics |
 | `zpp.statistics.other` | | View other players' statistics |
 | `zpp.divisions.view` | true | Open divisions GUI |

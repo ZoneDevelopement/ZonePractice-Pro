@@ -19,6 +19,7 @@
 - FFA combat tag that blocks leaving and kit switching, with a kit switch cooldown
 - In-fight command filter (whitelist or blacklist) for matches, FFA and events
 - Spectator system with spectator mode, spectator menu and random match spectating
+- Follow mode (`/follow <player>`): spectate a player's matches automatically and stay out of the queue; blocked when the player has Allow Spectators turned off
 - Auto-scheduled events via `AUTO-EVENTS` config
 
 ## Queue systems
