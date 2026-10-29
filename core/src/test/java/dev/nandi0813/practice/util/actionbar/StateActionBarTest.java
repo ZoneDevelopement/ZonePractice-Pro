@@ -63,7 +63,6 @@ class StateActionBarTest extends PluginTestBase {
         Map<ProfileStatus, String> states = Map.of(
                 ProfileStatus.LOBBY, "LOBBY",
                 ProfileStatus.QUEUE, "QUEUE",
-                ProfileStatus.MATCH, "MATCH",
                 ProfileStatus.SPECTATE, "SPECTATE",
                 ProfileStatus.FFA, "FFA",
                 ProfileStatus.EVENT, "EVENT",
@@ -106,12 +105,12 @@ class StateActionBarTest extends PluginTestBase {
         actionBar.setMessage("test_alert", "Alert", -1, ActionBarPriority.HIGH);
         assertEquals("test_alert", actionBar.getLastWinnerId());
 
-        profile.setStatus(ProfileStatus.MATCH);
+        profile.setStatus(ProfileStatus.QUEUE);
         assertEquals("test_alert", actionBar.getLastWinnerId());
 
         actionBar.removeMessage("test_alert");
         assertEquals(STATE_MESSAGE_ID, actionBar.getLastWinnerId());
-        assertEquals("MATCH", actionBar.getLastWinnerPlainText());
+        assertEquals("QUEUE", actionBar.getLastWinnerPlainText());
     }
 
     @Test
