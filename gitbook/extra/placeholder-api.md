@@ -154,6 +154,13 @@ Leaderboards expose positions 1 through 10. Global placeholders select the globa
 | `%zpp_lb_ladder_<ladder>_wins_<1-10>_<k-or-v>%` | Player name at the position. | Win count at the position. |
 | `%zpp_lb_ladder_<ladder>_elo_<1-10>_<k-or-v>%` | Player name at the position. | Elo value at the position. |
 
+The requesting player's own position is available as well. It is a 1-based number, and it is empty when the player is not ranked on that leaderboard.
+
+| Placeholder form | What it returns |
+| --- | --- |
+| `%zpp_lb_global_<wins-or-elo>_position%` | The requesting player's own position on the global wins or Elo leaderboard. |
+| `%zpp_lb_ladder_<ladder>_<wins-or-elo>_position%` | The requesting player's own position on that ladder's wins or Elo leaderboard. |
+
 For example, `%zpp_lb_global_wins_1_k%` returns the first player's name and `%zpp_lb_global_wins_1_v%` returns that player's win count. A position beyond the current leaderboard size is unresolved. Positions outside 1–10, an unknown ladder, or an unsupported leaderboard type are also unresolved. Ladder leaderboard placeholders require a player context/profile, as do the other ordinary expansion requests.
 
 ## FFA

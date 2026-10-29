@@ -363,6 +363,23 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
                 switch (input[1]) {
                     case "global":
+                        // lb_global_<wins|elo>_position
+                        if (input.length == 4 && input[3].equals("position")) {
+                            return switch (input[2]) {
+                                case "wins" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null),
+                                            player);
+                                case "elo" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null),
+                                            player);
+                                default -> null;
+                            };
+                        }
+
                         if (input.length != 5) return null;
 
                         try {
@@ -396,6 +413,26 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         }
                         break;
                     case "ladder":
+                        // lb_ladder_<ladder>_<wins|elo>_position
+                        if (input.length == 5 && input[4].equals("position")) {
+                            NormalLadder ladder = LadderManager.getInstance().getLadder(input[2]);
+                            if (ladder == null) return null;
+
+                            return switch (input[3]) {
+                                case "wins" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder),
+                                            player);
+                                case "elo" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder),
+                                            player);
+                                default -> null;
+                            };
+                        }
+
                         if (input.length != 6) return null;
 
                         try {
@@ -473,6 +510,12 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
         var division = DivisionManager.getInstance().getDivisionByElo(elo);
         if (division == null) return "";
         return suffix.equals("division_full") ? division.getFullName() : division.getShortName();
+    }
+
+    private String resolvePosition(Leaderboard leaderboard, OfflinePlayer player) {
+        if (leaderboard == null) return "";
+        int position = leaderboard.positionOf(player.getUniqueId());
+        return position > 0 ? String.valueOf(position) : "";
     }
 
     private NormalLadder getMatchLadder(OfflinePlayer player) {
