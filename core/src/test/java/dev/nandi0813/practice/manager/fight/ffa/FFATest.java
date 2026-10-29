@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.practice.command.ffa.arguments.LeaveArg;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -16,8 +18,10 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.sidebar.adapter.AdapterUtil;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import dev.nandi0813.practice.testkit.TestWorld;
 import java.util.Arrays;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.event.entity.EntityPickupItemEvent;
@@ -142,5 +146,139 @@ final class FFATest extends PluginTestBase {
         Component line = Component.text("%ladder% %kills%");
         assertSame(line, AdapterUtil.replaceFFAPlaceholders(p, line, ffa));
         quit(p);
+    }
+
+    @Test
+    void spawnChunksHeldWhileThePlayerIsInside() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Location spawn = arena.getFfaPositions().getFirst();
+        int cx = spawn.getBlockX() >> 4;
+        int cz = spawn.getBlockZ() >> 4;
+        PlayerMock p = joinFfa("FfaChunk");
+        assertTrue(world.hasPluginTicket(cx, cz), "spawn chunk ticketed while a player is inside");
+        p.performCommand("ffa leave");
+        tick(2);
+        assertFalse(world.hasPluginTicket(cx, cz), "spawn chunk released once the arena is empty");
+        quit(p);
+    }
+
+    @Test
+    void joinWaitsForSpawnChunks() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Location spawn = arena.getFfaPositions().getFirst();
+        world.unloadChunk(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4, false);
+        world.setDeferAsyncLoads(true);
+        try {
+            PlayerMock p = join("FfaWait");
+            p.performCommand("ffa join FArena");
+            tick(2);
+            assertFalse(ffa.getPlayers().containsKey(p), "waits in the lobby while the spawn chunks load");
+            assertFalse(arena.getCuboid().contains(p.getLocation()), "not teleported before the chunks load");
+
+            world.completeAsyncLoads();
+            tick(100);
+            assertTrue(ffa.getPlayers().containsKey(p), "enters once the spawn chunks are loaded");
+            p.performCommand("ffa leave");
+            tick(2);
+            quit(p);
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
+    }
+
+    @Test
+    void pendingJoinCancelledByAnotherActivity() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Location spawn = arena.getFfaPositions().getFirst();
+        world.unloadChunk(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4, false);
+        world.setDeferAsyncLoads(true);
+        try {
+            PlayerMock p = join("FfaSwitch");
+            p.performCommand("ffa join FArena");
+            tick(2);
+            assertTrue(ffa.isJoining(p), "waits for the spawn chunks");
+            profile(p).setStatus(ProfileStatus.QUEUE);
+            world.completeAsyncLoads();
+            tick(20);
+            assertFalse(ffa.getPlayers().containsKey(p), "join cancelled once the player started another activity");
+            assertFalse(ffa.isJoining(p), "pending join removed");
+            profile(p).setStatus(ProfileStatus.LOBBY);
+            quit(p);
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
+    }
+
+    @Test
+    void leaveCancelsPendingJoin() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Location spawn = arena.getFfaPositions().getFirst();
+        world.unloadChunk(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4, false);
+        world.setDeferAsyncLoads(true);
+        try {
+            PlayerMock p = join("FfaLeave");
+            p.performCommand("ffa join FArena");
+            tick(2);
+            assertTrue(ffa.isJoining(p), "waits for the spawn chunks");
+            p.performCommand("ffa leave");
+            tick(2);
+            assertFalse(ffa.isJoining(p), "leave cancels the pending join");
+            world.completeAsyncLoads();
+            tick(20);
+            assertFalse(ffa.getPlayers().containsKey(p), "cancelled join never enters the arena");
+            quit(p);
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
+    }
+
+    @Test
+    void leaveAndRejoinKeepsTheNewJoin() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Location spawn = arena.getFfaPositions().getFirst();
+        world.unloadChunk(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4, false);
+        world.setDeferAsyncLoads(true);
+        try {
+            PlayerMock p = join("FfaRejoin");
+            p.performCommand("ffa join FArena");
+            tick(195);
+            LeaveArg.run(p);
+            p.performCommand("ffa join FArena");
+            tick(10);
+            assertTrue(ffa.isJoining(p), "the old join's timeout does not cancel the new join");
+
+            world.completeAsyncLoads();
+            tickUntil(() -> ffa.getPlayers().containsKey(p), 100, "rejoined player enters the arena");
+            p.performCommand("ffa leave");
+            tick(2);
+            quit(p);
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
+    }
+
+    @Test
+    void joinTimesOutWhenChunksNeverLoad() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Location spawn = arena.getFfaPositions().getFirst();
+        int cx = spawn.getBlockX() >> 4;
+        int cz = spawn.getBlockZ() >> 4;
+        world.unloadChunk(cx, cz, false);
+        world.setDeferAsyncLoads(true);
+        try {
+            PlayerMock p = join("FfaTimeout");
+            p.performCommand("ffa join FArena");
+            tick(205);
+            assertFalse(ffa.getPlayers().containsKey(p), "the join is abandoned after the timeout");
+            assertFalse(world.hasPluginTicket(cx, cz), "no ticket on the spawn chunk once the join is abandoned");
+            quit(p);
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
     }
 }

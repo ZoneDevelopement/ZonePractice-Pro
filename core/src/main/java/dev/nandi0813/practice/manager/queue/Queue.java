@@ -261,6 +261,8 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
         Duel duel = new Duel(
                 matchedLadder, arena, Arrays.asList(player, queue.getPlayer()), ranked, matchedLadder.getRounds());
         duel.setQueuedMatch(true);
+        // Load the arena during the match-found animation.
+        duel.prepareArena();
 
         if (matchFoundAnimation)
             Bukkit.getScheduler()
@@ -268,6 +270,7 @@ public class Queue extends Runnable implements dev.nandi0813.api.Interface.Queue
                             ZonePractice.getInstance(),
                             () -> {
                                 if (player.isOnline() && queue.getPlayer().isOnline()) duel.startMatch();
+                                else duel.cancelPreparation();
                             },
                             ConfigManager.getInt("MATCH-SETTINGS.MATCH-FOUND.ICON-ANIMATION-DELAY", 40));
         else duel.startMatch();

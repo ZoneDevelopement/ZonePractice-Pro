@@ -1,4 +1,4 @@
-VERSION: 108
+VERSION: 109
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -686,6 +686,8 @@ ARENA:
     PARTICLES: true # Block particles for the INSTANT, SHATTER and WAVE animations.
     MAX-BLOCKS: 256 # Maximum number of blocks in one gate.
   PROTECTED-BLOCKS: [] # Arena block materials that never break in matches and FFA, even with the ladder's Break All Blocks setting or explosions on blowable maps, e.g. [BEDROCK, OAK_FENCE]. Blocks placed by players are not affected.
+  VIEW-DISTANCE: -1 # View distance (2-32) for worlds that hold arenas, -1 keeps the server's. Lower values load fewer chunks per player in matches.
+  SIMULATION-DISTANCE: -1 # Simulation distance (2-32) for worlds that hold arenas, -1 keeps the server's.
 #
 # Shrinking border settings
 SHRINKING-BORDER:

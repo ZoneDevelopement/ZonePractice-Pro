@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.queue;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.util.ArenaPrefetch;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.division.Division;
@@ -88,6 +89,7 @@ public class QueueManager implements Listener {
         }
 
         toggleQueue(player, ladder, false, keepInventoryOpen);
+        if (getQueue(player) != null) ArenaPrefetch.prefetch(ladder); // Warm a likely arena while the player waits.
     }
 
     public void createRankedQueue(Player player, NormalLadder ladder) {
@@ -159,6 +161,7 @@ public class QueueManager implements Listener {
         }
 
         toggleQueue(player, ladder, true, keepInventoryOpen);
+        if (getQueue(player) != null) ArenaPrefetch.prefetch(ladder); // Warm a likely arena while the player waits.
     }
 
     public void endAllQueuesForPlayer(Player player, boolean foundMatch, String message) {

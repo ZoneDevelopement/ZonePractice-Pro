@@ -9,6 +9,8 @@ import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
+import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
+import dev.nandi0813.practice.manager.arena.util.ChunkLease;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -16,6 +18,7 @@ import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.StartUpCallback;
@@ -26,6 +29,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.AccessLevel;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -47,9 +51,9 @@ public class ArenaManager implements Listener {
     @Getter(AccessLevel.NONE)
     private final Map<UUID, NormalArena> botArenaLeases = new ConcurrentHashMap<>();
 
-    // Spawn chunk keys each lease holds through ArenaChunkTickets, released with the lease.
+    // Chunk lease each bot or addon arena lease holds, released with it.
     @Getter(AccessLevel.NONE)
-    private final Map<UUID, Set<Long>> leaseChunks = new HashMap<>();
+    private final Map<UUID, ChunkLease> leaseChunks = new HashMap<>();
 
     @Getter(AccessLevel.NONE)
     private final Map<NormalArena, Integer> humanStarts = new HashMap<>();
@@ -83,40 +87,26 @@ public class ArenaManager implements Listener {
     public void releaseBotArena(NormalArena arena, UUID sessionId) {
         BotIdentity.requireMainThread();
         if (arena != null && sessionId != null && botArenaLeases.remove(sessionId, arena))
-            releaseLeaseChunks(sessionId, arena);
+            releaseLeaseChunks(sessionId);
     }
 
     private void holdLeaseChunks(UUID sessionId, NormalArena arena) {
-        World world = arena.getCuboid().getWorld();
-        if (world == null) return;
-        Set<Long> keys = leaseChunkKeys(arena.getCuboid());
-        for (long key : keys) ArenaChunkTickets.acquire(world, (int) (key >> 32), (int) key);
-        leaseChunks.put(sessionId, keys);
+        leaseChunks.put(sessionId, ChunkLease.cuboid(arena.getCuboid(), ArenaChunkTickets.Priority.ACTIVE));
     }
 
-    private void releaseLeaseChunks(UUID sessionId, NormalArena arena) {
-        Set<Long> keys = leaseChunks.remove(sessionId);
-        World world = arena.getCuboid() == null ? null : arena.getCuboid().getWorld();
-        if (keys == null || world == null) return;
-        for (long key : keys) ArenaChunkTickets.release(world, (int) (key >> 32), (int) key);
+    private void releaseLeaseChunks(UUID sessionId) {
+        ChunkLease lease = leaseChunks.remove(sessionId);
+        if (lease != null) lease.release();
     }
 
-    /** True once every chunk a bot lease holds for this arena is loaded. */
+    /** True once the arena and one ring of chunks around it are loaded: bots need the 3x3 chunks around them. */
     public static boolean leaseChunksLoaded(NormalArena arena) {
         Cuboid cuboid = arena.getCuboid();
         World world = cuboid == null ? null : cuboid.getWorld();
         if (world == null) return false;
-        for (long key : leaseChunkKeys(cuboid)) if (!world.isChunkLoaded((int) (key >> 32), (int) key)) return false;
+        for (long key : ChunkLease.cuboidKeys(cuboid, 1))
+            if (!world.isChunkLoaded((int) (key >> 32), (int) key)) return false;
         return true;
-    }
-
-    // The arena plus one chunk around it: bots need the 3x3 chunks around them loaded.
-    private static Set<Long> leaseChunkKeys(Cuboid cuboid) {
-        Set<Long> keys = new LinkedHashSet<>();
-        for (int cx = (cuboid.getLowerX() >> 4) - 1; cx <= (cuboid.getUpperX() >> 4) + 1; cx++)
-            for (int cz = (cuboid.getLowerZ() >> 4) - 1; cz <= (cuboid.getUpperZ() >> 4) + 1; cz++)
-                keys.add(ArenaChunkTickets.key(cx, cz));
-        return keys;
     }
 
     /** Build arenas and their copies host one match at a time; other arenas host several. */
@@ -229,7 +219,15 @@ public class ArenaManager implements Listener {
                 }
             }
 
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), boolCallback::onLoadingDone);
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
+                Location lobby = ServerManager.getLobby();
+                Set<World> worlds = new HashSet<>();
+                for (Cuboid cuboid : arenaCuboids.keySet())
+                    if (cuboid.getWorld() != null) worlds.add(cuboid.getWorld());
+                for (World world : worlds)
+                    if (lobby == null || !world.equals(lobby.getWorld())) ArenaUtil.applyDistances(world);
+                boolCallback.onLoadingDone();
+            });
         });
     }
 

@@ -23,6 +23,13 @@ public final class LeaveArg {
             return;
         }
 
+        // Then check if player is waiting to join an FFA
+        FFA joiningFfa = FFAManager.getInstance().getFFAByJoiningPlayer(player);
+        if (joiningFfa != null) {
+            joiningFfa.cancelJoin(player);
+            return;
+        }
+
         // Then check if player is spectating an FFA
         FFA spectatingFfa = FFAManager.getInstance().getFFABySpectator(player);
         if (spectatingFfa != null) {

@@ -119,10 +119,10 @@ class BotArenaSharingTest extends PluginTestBase {
         assertTrue(hasSpawnTickets(world, arena), "leased arena holds its spawn chunks");
         int ringX = (arena.getCuboid().getLowerX() >> 4) - 1;
         int ringZ = (arena.getCuboid().getLowerZ() >> 4) - 1;
-        assertTrue(world.hasPluginTicket(ringX, ringZ), "lease holds the ring around the arena");
+        assertFalse(world.hasPluginTicket(ringX, ringZ), "the ring loads without a ticket");
+        assertTrue(world.isChunkLoaded(ringX, ringZ), "the lease loads the ring");
 
         manager.releaseBotArena(arena, session);
-        assertFalse(world.hasPluginTicket(ringX, ringZ), "release drops the ring");
         assertFalse(hasAnySpawnTicket(world, arena), "released lease drops its tickets");
         manager.releaseBotArena(arena, session);
         assertFalse(hasAnySpawnTicket(world, arena), "second release is a no-op");

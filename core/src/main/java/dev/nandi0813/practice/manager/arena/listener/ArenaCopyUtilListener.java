@@ -213,8 +213,8 @@ public class ArenaCopyUtilListener implements Listener {
         final int maxY = sourceCuboid.getSizeY() - 1;
         final int maxZ = sourceCuboid.getSizeZ() - 1;
 
-        // Four thousand arenas fit in that line
-        for (int x = -1000000; x <= 1000000; x = x + 1000) {
+        // Copies start on a chunk boundary (1008 = 63 chunks), so a copy spans as few chunks as possible.
+        for (int x = -1000000; x <= 1000000; x = x + 1008) {
             Location location = copyWorld.getBlockAt(x, 60, 0).getLocation();
             Cuboid candidate = new Cuboid(
                     copyWorld,

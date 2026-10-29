@@ -16,15 +16,18 @@ public class BuildRollback extends Runnable {
     private final FightChangeOptimized fightChange;
     private final java.lang.Runnable onRollbackStart;
     private final java.lang.Runnable onRollbackComplete;
+    private final java.lang.Runnable onRollbackFailed;
 
     public BuildRollback(
             FightChangeOptimized fightChange,
             java.lang.Runnable onRollbackStart,
-            java.lang.Runnable onRollbackComplete) {
+            java.lang.Runnable onRollbackComplete,
+            java.lang.Runnable onRollbackFailed) {
         super(20L, 20L, false);
         this.fightChange = fightChange;
         this.onRollbackStart = onRollbackStart;
         this.onRollbackComplete = onRollbackComplete;
+        this.onRollbackFailed = onRollbackFailed;
         this.seconds = ROLLBACK_SECONDS;
     }
 
@@ -60,7 +63,8 @@ public class BuildRollback extends Runnable {
             fightChange.rollback(
                     PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
                     PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,
-                    onRollbackComplete);
+                    onRollbackComplete,
+                    onRollbackFailed);
         } else {
             fightChange.quickRollback();
             if (onRollbackComplete != null) {

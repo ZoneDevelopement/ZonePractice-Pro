@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.setup.ArenaSetupManager;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
@@ -240,6 +241,15 @@ public enum ArenaUtil {
         world.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
         // Arena chunks are force-loaded, so random ticks would run on every chunk every tick.
         world.setGameRule(GameRules.RANDOM_TICK_SPEED, 0);
+        applyDistances(world);
+    }
+
+    /** Applies ARENA.VIEW-DISTANCE and ARENA.SIMULATION-DISTANCE (2-32, -1 keeps the server value) to an arena world. */
+    public static void applyDistances(World world) {
+        int view = ConfigManager.getInt("ARENA.VIEW-DISTANCE");
+        int simulation = ConfigManager.getInt("ARENA.SIMULATION-DISTANCE");
+        if (view >= 2 && view <= 32) world.setViewDistance(view);
+        if (simulation >= 2 && simulation <= 32) world.setSimulationDistance(simulation);
     }
 
     public static void saveBedData(final YamlConfiguration config, final String path, final BedLocation bedLocation) {

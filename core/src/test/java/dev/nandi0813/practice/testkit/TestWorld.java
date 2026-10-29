@@ -1,7 +1,9 @@
 package dev.nandi0813.practice.testkit;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -26,6 +28,12 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 public class TestWorld extends WorldMock {
 
     private final Set<Long> pluginTickets = new HashSet<>();
+
+    // Tests can hold async loads to check the loader's queue, then complete them in order.
+    private boolean deferAsyncLoads;
+    private final List<PendingLoad> pendingLoads = new ArrayList<>();
+
+    public record PendingLoad(int x, int z, CompletableFuture<Chunk> future) {}
 
     public static final class TestBlockDisplay extends BlockDisplayMock {
 
@@ -127,7 +135,34 @@ public class TestWorld extends WorldMock {
     // MockBukkit lacks async chunk loading; loading synchronously completes the future at once.
     @Override
     public CompletableFuture<Chunk> getChunkAtAsync(int x, int z, boolean gen, boolean urgent) {
+        if (deferAsyncLoads) {
+            CompletableFuture<Chunk> future = new CompletableFuture<>();
+            pendingLoads.add(new PendingLoad(x, z, future));
+            return future;
+        }
         return CompletableFuture.completedFuture(getChunkAt(x, z));
+    }
+
+    public void setDeferAsyncLoads(boolean defer) {
+        deferAsyncLoads = defer;
+    }
+
+    public List<PendingLoad> getPendingLoads() {
+        return List.copyOf(pendingLoads);
+    }
+
+    public void completeNextAsyncLoad() {
+        PendingLoad load = pendingLoads.removeFirst();
+        load.future().complete(getChunkAt(load.x(), load.z()));
+    }
+
+    public void completeAsyncLoads() {
+        while (!pendingLoads.isEmpty()) completeNextAsyncLoad();
+    }
+
+    public void failNextAsyncLoad() {
+        PendingLoad load = pendingLoads.removeFirst();
+        load.future().completeExceptionally(new IllegalStateException("test load failure"));
     }
 
     // Tickets are recorded so tests can assert which chunks arenas and rollbacks keep loaded.
@@ -150,5 +185,29 @@ public class TestWorld extends WorldMock {
 
     public boolean hasPluginTicket(int x, int z) {
         return pluginTickets.contains(((long) x << 32) | (z & 0xFFFFFFFFL));
+    }
+
+    // MockBukkit does not implement per-world distances.
+    private int viewDistance = 10;
+    private int simulationDistance = 10;
+
+    @Override
+    public void setViewDistance(int distance) {
+        viewDistance = distance;
+    }
+
+    @Override
+    public int getViewDistance() {
+        return viewDistance;
+    }
+
+    @Override
+    public void setSimulationDistance(int distance) {
+        simulationDistance = distance;
+    }
+
+    @Override
+    public int getSimulationDistance() {
+        return simulationDistance;
     }
 }

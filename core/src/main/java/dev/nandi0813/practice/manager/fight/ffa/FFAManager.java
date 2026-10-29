@@ -58,6 +58,13 @@ public class FFAManager {
         return null;
     }
 
+    /** The FFA a player asked to join and is still waiting for, or null. */
+    public FFA getFFAByJoiningPlayer(Player player) {
+        for (FFAArena ffaArena : ArenaManager.getInstance().getFFAArenas())
+            if (ffaArena.getFfa().isJoining(player)) return ffaArena.getFfa();
+        return null;
+    }
+
     public FFA getFFABySpectator(Player player) {
         Spectatable spectatable = SpectatorManager.getInstance().getSpectators().get(player);
         if (spectatable instanceof FFA) return (FFA) spectatable;

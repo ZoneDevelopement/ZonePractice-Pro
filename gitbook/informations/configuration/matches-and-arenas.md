@@ -179,6 +179,12 @@ Two global lists extend ladder settings. They don't add toggles.
 
 - `MATCH-SETTINGS.ITEM-PICKUP-WHITELIST` (default `[]`): materials players can still pick up in matches when the ladder's Item Pickup setting is off, e.g. `[DIAMOND_SWORD, ARROW]`.
 - `ARENA.PROTECTED-BLOCKS` (default `[]`): arena block materials that never break in matches and FFA, even when the ladder's Break All Blocks setting is on or explosions can destroy blocks on a blowable map, e.g. `[BEDROCK, OAK_FENCE]`. Blocks placed by players are not affected.
+## Arena chunk loading
+
+Idle arenas keep no chunks loaded, so the number of arenas and copies does not cost memory. When a match is about to start, ZonePractice loads the chunks around its spawns in the background and starts the match once they are loaded (at most 10 seconds, then the start is cancelled). Bot matches load their whole arena first. Rollbacks load only the chunks they restore. Arenas whose spawn chunks are still loaded are picked a little more often, and joining a queue loads a likely arena ahead of time.
+
+- `ARENA.VIEW-DISTANCE` (default `-1`): view distance for worlds that hold arenas, 2-32. Lower values mean fewer loaded chunks per player in matches. `-1` keeps the server's value.
+- `ARENA.SIMULATION-DISTANCE` (default `-1`): simulation distance for those worlds, 2-32. `-1` keeps the server's value.
 ## Party leave confirmation
 
 With `PARTY.LEAVE-CONFIRMATION: true` (default), the party leave item opens an Approve/Cancel menu before the player leaves, so a misclick doesn't drop them from the party. Set it to `false` to leave instantly. `/party leave` always leaves instantly. The menu uses `GUIS.VALIDATION-GUI` in `guis.yml`.

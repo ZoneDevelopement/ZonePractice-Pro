@@ -4,6 +4,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.arena.util.ArenaPicker;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.MysqlManager;
 import dev.nandi0813.practice.manager.division.DivisionManager;
@@ -42,6 +43,8 @@ import org.jetbrains.annotations.NotNull;
 
 public enum LadderUtil {
     ;
+
+    private static final Random RANDOM = new Random();
 
     public static void changeStatus(Player player, NormalLadder ladder) {
         if (!ladder.isEnabled()) {
@@ -195,10 +198,7 @@ public enum LadderUtil {
     }
 
     public static Arena getAvailableArena(Ladder ladder) {
-        List<Arena> availableArenas = ladder.getAvailableArenas();
-
-        if (!availableArenas.isEmpty()) return availableArenas.get(new Random().nextInt(availableArenas.size()));
-        else return null;
+        return ArenaPicker.pick(ladder.getAvailableArenas(), RANDOM);
     }
 
     public static void loadInventory(Player player, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {

@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
 import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
+import dev.nandi0813.practice.manager.arena.util.ArenaPicker;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -211,6 +212,15 @@ public class Arena extends DisplayArena {
         if (available && !ArenaManager.getInstance().isBotLeased(this)) return this;
 
         if (build) {
+            // A copy that is still loaded from its last match starts faster.
+            for (ArenaCopy arenaCopy : copies) {
+                if (arenaCopy.isAvailable()
+                        && !ArenaManager.getInstance().isBotLeased(arenaCopy)
+                        && ArenaPicker.spawnsLoaded(arenaCopy)) {
+                    return arenaCopy;
+                }
+            }
+
             for (ArenaCopy arenaCopy : copies) {
                 if (arenaCopy.isAvailable() && !ArenaManager.getInstance().isBotLeased(arenaCopy)) {
                     return arenaCopy;

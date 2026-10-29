@@ -3,7 +3,9 @@ package dev.nandi0813.practice.manager.arena.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import dev.nandi0813.practice.testkit.TestWorld;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -116,6 +118,24 @@ final class ArenaUtilTest extends PluginTestBase {
             difficultyFile.delete();
             levelDat.delete();
             folder.delete();
+        }
+    }
+
+    @Test
+    void distancesApplyOnlyInRange() {
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        int simulation = world.getSimulationDistance();
+        try {
+            ConfigManager.getConfig().set("ARENA.VIEW-DISTANCE", 6);
+            ConfigManager.getConfig().set("ARENA.SIMULATION-DISTANCE", -1);
+
+            ArenaUtil.applyDistances(world);
+
+            assertEquals(6, world.getViewDistance());
+            assertEquals(simulation, world.getSimulationDistance());
+        } finally {
+            ConfigManager.getConfig().set("ARENA.VIEW-DISTANCE", -1);
+            ConfigManager.getConfig().set("ARENA.SIMULATION-DISTANCE", -1);
         }
     }
 }
