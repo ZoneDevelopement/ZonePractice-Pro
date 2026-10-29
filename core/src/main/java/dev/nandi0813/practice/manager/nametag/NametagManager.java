@@ -455,10 +455,17 @@ public class NametagManager {
             return;
         }
 
-        if (line == null || line.equals(Component.empty())) {
-            belowNameLines.remove(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        Component next = line == null || line.equals(Component.empty()) ? null : line;
+        // The health refresh runs every 5 ticks; an unchanged line needs no packets.
+        if (java.util.Objects.equals(belowNameLines.get(uuid), next)) {
+            return;
+        }
+
+        if (next == null) {
+            belowNameLines.remove(uuid);
         } else {
-            belowNameLines.put(player.getUniqueId(), line);
+            belowNameLines.put(uuid, next);
         }
 
         updateNametag(player);
@@ -694,19 +701,24 @@ public class NametagManager {
                 team = scoreboard.registerNewTeam(HIDE_TEAM_NAME);
             }
 
-            team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-            team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
-            team.setCanSeeFriendlyInvisibles(false);
-            team.addEntry(viewer.getName());
+            // Each team change broadcasts a packet, even with the same value; only change what differs.
+            if (team.getOption(Team.Option.NAME_TAG_VISIBILITY) != Team.OptionStatus.NEVER)
+                team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+            if (team.getOption(Team.Option.COLLISION_RULE) != Team.OptionStatus.NEVER)
+                team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+            if (team.canSeeFriendlyInvisibles()) team.setCanSeeFriendlyInvisibles(false);
+            if (!team.hasEntry(viewer.getName())) team.addEntry(viewer.getName());
         }
 
         hideVanillaTeam = Bukkit.getScoreboardManager().getMainScoreboard().getTeam(HIDE_TEAM_NAME);
         if (hideVanillaTeam == null) {
             hideVanillaTeam = Bukkit.getScoreboardManager().getMainScoreboard().registerNewTeam(HIDE_TEAM_NAME);
         }
-        hideVanillaTeam.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-        hideVanillaTeam.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
-        hideVanillaTeam.setCanSeeFriendlyInvisibles(false);
+        if (hideVanillaTeam.getOption(Team.Option.NAME_TAG_VISIBILITY) != Team.OptionStatus.NEVER)
+            hideVanillaTeam.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+        if (hideVanillaTeam.getOption(Team.Option.COLLISION_RULE) != Team.OptionStatus.NEVER)
+            hideVanillaTeam.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+        if (hideVanillaTeam.canSeeFriendlyInvisibles()) hideVanillaTeam.setCanSeeFriendlyInvisibles(false);
     }
 
     private void addToHideTeam(Player player) {
@@ -723,10 +735,10 @@ public class NametagManager {
                 team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
                 team.setCanSeeFriendlyInvisibles(false);
             }
-            team.addEntry(player.getName());
+            if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
         }
 
-        if (hideVanillaTeam != null) {
+        if (hideVanillaTeam != null && !hideVanillaTeam.hasEntry(player.getName())) {
             hideVanillaTeam.addEntry(player.getName());
         }
     }
