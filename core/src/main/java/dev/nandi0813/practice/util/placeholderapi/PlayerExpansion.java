@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
+import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
@@ -76,6 +77,17 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
             Player onlinePlayer = player.getPlayer();
             Queue queue = onlinePlayer != null ? QueueManager.getInstance().getQueue(onlinePlayer) : null;
             return queue != null ? queue.getCyclingSidebarLadder() : "";
+        }
+
+        if ("player_head".equalsIgnoreCase(params)) {
+            return player.getName() != null ? "<head:" + player.getName() + ">" : "";
+        }
+
+        if ("opponent_head".equalsIgnoreCase(params)) {
+            Player onlinePlayer = player.getPlayer();
+            Match match = onlinePlayer != null ? MatchManager.getInstance().getLiveMatchByPlayer(onlinePlayer) : null;
+            Player opponent = match instanceof Duel duel ? duel.getOppositePlayer(onlinePlayer) : null;
+            return opponent != null ? "<head:" + opponent.getName() + ">" : "";
         }
 
         final Profile profile = ProfileManager.getInstance().getProfile(player);

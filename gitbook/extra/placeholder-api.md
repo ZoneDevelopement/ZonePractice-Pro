@@ -46,6 +46,8 @@ The names in these examples are illustrative; use names configured on your serve
 | `%zpp_in_fight%` | Number of players currently in live matches. | Server-wide count; still requires the requesting player's profile to be available. |
 | `%zpp_in_fight_<ladder>%` | Number of players currently in live matches on the named ladder. | Unresolved if the ladder name is not recognized. |
 | `%zpp_ping%` | Requesting online player's ping in milliseconds. | Returns `N/A` when the player is offline. This placeholder does not require a profile. |
+| `%zpp_player_head%` | Requesting player's head as the MiniMessage tag `<head:Name>`. | Renders as a head only where the text is parsed as MiniMessage after PlaceholderAPI (ZonePractice sidebars, action bar and messages, or another MiniMessage-aware plugin). Does not require a profile. |
+| `%zpp_opponent_head%` | Duel opponent's head as the MiniMessage tag `<head:Name>`. | Empty when the player is not in a live duel. Same MiniMessage requirement as `%zpp_player_head%`. |
 
 ## Group
 
