@@ -4,6 +4,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.listener.LegacyCombatListener;
+import dev.nandi0813.practice.manager.fight.match.listener.GhastPvpListener;
 import dev.nandi0813.practice.manager.fight.match.listener.LadderTypeListener;
 import dev.nandi0813.practice.manager.fight.match.listener.MatchEventListener;
 import dev.nandi0813.practice.manager.fight.match.listener.MatchLifecycleListener;
@@ -60,6 +61,7 @@ public class MatchManager {
         Bukkit.getPluginManager().registerEvents(new StartListener(), practice);
 
         Bukkit.getPluginManager().registerEvents(new LadderTypeListener(), practice);
+        Bukkit.getPluginManager().registerEvents(new GhastPvpListener(), practice);
 
         this.belowNameManager = NametagManager.getInstance();
         // PacketEvents.getAPI().getEventManager().registerListener(this.belowNameManager,

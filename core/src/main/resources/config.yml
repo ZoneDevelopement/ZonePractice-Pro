@@ -1,4 +1,4 @@
-VERSION: 109
+VERSION: 110
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -390,6 +390,10 @@ MATCH-SETTINGS:
       VERTICAL: 1.1
       SELF-DAMAGE: 1.0 # Damage from your own TNT (TNT jumping).
       OTHER-DAMAGE: 8.0 # Damage from other players' TNT. -1 keeps vanilla damage.
+  GHAST-PVP:
+    HEALTH: 100.0 # Each team's happy ghast health (100 = 50 hearts).
+    DISTANCE: 6.0 # Blocks behind the team spawn, away from the enemy. Keep that space empty in the arena.
+    HEIGHT: 2.0 # Blocks above the team spawn.
   BOXING:
     CUSTOM-ATTACK-COOLDOWN:
       ENABLED: true

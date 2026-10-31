@@ -1,4 +1,4 @@
-VERSION: 87
+VERSION: 88
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -1298,6 +1298,15 @@ LADDER:
         - "<gray>Building is allowed. Can only be assigned"
         - "<gray>to an arena of type 'BedWars'."
         - "<dark_gray><st>----------------------------------"
+    GHAST-PVP:
+      NAME: "Ghast PvP"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>Each team has a happy ghast. Players"
+        - "<gray>respawn while their ghast lives."
+        - "<gray>Kill the enemy ghast, then knock the"
+        - "<gray>enemies into the void."
+        - "<dark_gray><st>----------------------------------"
     FIREBALL-FIGHT:
       NAME: "Fireball Fight"
       DESCRIPTION:
@@ -1603,6 +1612,9 @@ MATCH:
     ALREADY-SENT: "<red>The rematch request has already been sent out."
     TARGET-DONT-ACCEPT: "<red>%target% doesn't accept rematch requests."
     CANT-SEND-ANYMORE: "<red>You can't send rematch request for %target% anymore."
+  GHAST-PVP:
+    GHAST-NAME: "%teamColor%%team% Ghast"
+    CANT-DAMAGE-OWN-GHAST: "<red>You can't damage your own ghast."
   DUEL:
     PLAYER-LEFT: "<red>%player% <yellow>left the match."
     RANKED-REQUIREMENT-REACHED: "<green>Congratulations! <yellow>You have reached the required conditions for ranked matches."
@@ -1616,6 +1628,10 @@ MATCH:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
         BED-DESTROYED: "%team% team's <yellow>bed has been destroyed!"
+      GHAST-PVP:
+        RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
+        PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
+        GHAST-KILLED: "%team% team's <yellow>ghast has been killed!"
       FIREBALL-FIGHT:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
@@ -1732,6 +1748,10 @@ MATCH:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
         BED-DESTROYED: "%team% team's <yellow>bed has been destroyed!"
+      GHAST-PVP:
+        RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
+        PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
+        GHAST-KILLED: "%team% team's <yellow>ghast has been killed!"
       FIREBALL-FIGHT:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
@@ -1795,6 +1815,11 @@ MATCH:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
         BED-DESTROYED: "%team% team's <yellow>bed has been destroyed!"
+      GHAST-PVP:
+        PLAYER-DIED: "%teamColor%%player% <yellow>has <red>died<yellow>."
+        RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
+        PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
+        GHAST-KILLED: "%team% team's <yellow>ghast has been killed!"
       FIREBALL-FIGHT:
         PLAYER-DIED: "%teamColor%%player% <yellow>has <red>died<yellow>."
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."

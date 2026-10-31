@@ -255,7 +255,20 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSettings(SettingType.RANDOMIZER_SHARED_KIT, SettingType.RANDOMIZER_POOL)
-            .withSetting(SettingType.SHRINKING_BORDER));
+            .withSetting(SettingType.SHRINKING_BORDER)),
+
+    GHAST_PVP(LadderTypeConfig.builder(
+                    "LADDER.LADDER-TYPES.GHAST-PVP.NAME",
+                    Material.GHAST_TEAR,
+                    "LADDER.LADDER-TYPES.GHAST-PVP.DESCRIPTION",
+                    GhastPvp.class)
+            .withBuild()
+            .noPartyFFA()
+            .withRespawnSettings()
+            .withRegenSettings()
+            .withCommonSettings()
+            .withPearlSettings()
+            .withBuildSettings());
 
     private final String name;
     private final List<String> description;

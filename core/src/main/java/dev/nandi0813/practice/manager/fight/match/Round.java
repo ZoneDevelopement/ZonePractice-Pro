@@ -19,6 +19,7 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.S
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -108,6 +109,8 @@ public abstract class Round extends BukkitRunnable {
                             2L);
         }
 
+        if (match.getLadder() instanceof GhastPvp ghastPvp) ghastPvp.spawnGhasts(this);
+
         this.match.getGateController().prepare();
 
         this.showPlayersToEachOther();
@@ -120,6 +123,7 @@ public abstract class Round extends BukkitRunnable {
 
         Bukkit.getPluginManager().callEvent(new MatchRoundEndEvent(this.match, this.roundNumber));
         this.stopBorder();
+        if (match.getLadder() instanceof GhastPvp ghastPvp) ghastPvp.removeGhasts(this);
 
         for (TempKillPlayer tempKillPlayer : new ArrayList<>(this.tempDead)) tempKillPlayer.cancel(true);
 
