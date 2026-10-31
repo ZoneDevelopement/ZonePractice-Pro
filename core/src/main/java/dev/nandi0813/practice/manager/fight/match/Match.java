@@ -251,6 +251,11 @@ public abstract class Match extends BukkitRunnable
             this.startNextRound();
             this.runTaskTimerAsynchronously(ZonePractice.getInstance(), 0, 20L);
             started = true;
+        } catch (RuntimeException failure) {
+            ZonePractice.getInstance()
+                    .getLogger()
+                    .log(java.util.logging.Level.SEVERE, "Match " + getId() + " failed to start", failure);
+            failStart("MATCH.START-CANCELLED");
         } finally {
             releaseHumanStart();
         }
@@ -289,10 +294,12 @@ public abstract class Match extends BukkitRunnable
         for (Player player : players) {
             if (message != null && player.isOnline()) Common.sendMMMessage(player, message);
             Profile profile = ProfileManager.getInstance().getProfile(player);
-            if (player.isOnline() && profile != null && profile.getStatus() == ProfileStatus.QUEUE) {
-                // Queue-found players are still in QUEUE status until the match starts.
+            if (player.isOnline()
+                    && profile != null
+                    && (profile.getStatus() == ProfileStatus.QUEUE || profile.getStatus() == ProfileStatus.MATCH)) {
+                // Still in QUEUE (or MATCH if the start threw) — back to the lobby.
                 InventoryManager.getInstance().setLobbyInventory(player, true);
-                if (profile.getStatus() == ProfileStatus.QUEUE) profile.setStatus(ProfileStatus.LOBBY);
+                profile.setStatus(ProfileStatus.LOBBY);
             }
             if (botManager == null || botManager.getMatch(player.getUniqueId()) == null)
                 removePlayerFromBelowName(player);
@@ -300,6 +307,12 @@ public abstract class Match extends BukkitRunnable
         for (Party party : PartyManager.getInstance().getParties()) {
             if (party.getMatch() == this) party.setMatch(null);
         }
+        // MatchStartEvent listeners may already have registered this match (see MatchLifecycleListener).
+        MatchManager.getInstance().getLiveMatches().remove(this);
+        MatchManager.getInstance().getMatches().remove(getId(), this);
+        for (Player player : players)
+            MatchManager.getInstance().getPlayerMatches().remove(player, this);
+        SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
 
     private void releaseHumanStart() {
@@ -978,7 +991,7 @@ public abstract class Match extends BukkitRunnable
 
     @Override
     public boolean canDisplay() {
-        return status.equals(MatchStatus.LIVE) && ladder instanceof NormalLadder;
+        return status == MatchStatus.LIVE && ladder instanceof NormalLadder;
     }
 
     @Override

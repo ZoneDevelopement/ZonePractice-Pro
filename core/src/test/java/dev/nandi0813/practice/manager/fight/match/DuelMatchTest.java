@@ -1,9 +1,12 @@
 package dev.nandi0813.practice.manager.fight.match;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.util.MatchPreparation;
@@ -13,11 +16,18 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.TestWorld;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -176,5 +186,76 @@ final class DuelMatchTest extends PluginTestBase {
             world.setDeferAsyncLoads(false);
             world.completeAsyncLoads();
         }
+    }
+
+    @Test
+    void cancelledStartLeavesNoLiveMatch() {
+        AtomicBoolean fired = new AtomicBoolean();
+        Listener listener = new Listener() {
+            @EventHandler
+            void on(MatchStartEvent e) {
+                fired.set(true);
+                e.setCancelled(true);
+            }
+        };
+        Bukkit.getPluginManager().registerEvents(listener, plugin);
+        PlayerMock a = join("DuelA6");
+        PlayerMock b = join("DuelB6");
+        try {
+            QueueManager.getInstance().createUnrankedQueue(a, ladder);
+            QueueManager.getInstance().createUnrankedQueue(b, ladder);
+            tick(60);
+            assertTrue(fired.get(), "start event fired");
+            assertFalse(MatchManager.getInstance().getPlayerMatches().containsKey(a), "no match for a");
+            assertFalse(MatchManager.getInstance().getPlayerMatches().containsKey(b), "no match for b");
+            assertTrue(
+                    MatchManager.getInstance().getLiveMatches().stream()
+                            .noneMatch(m ->
+                                    m.getPlayers().contains(a) || m.getPlayers().contains(b)),
+                    "no live match holds either player");
+            assertEquals(
+                    ProfileStatus.LOBBY,
+                    ProfileManager.getInstance().getProfile(a).getStatus());
+            assertEquals(
+                    ProfileStatus.LOBBY,
+                    ProfileManager.getInstance().getProfile(b).getStatus());
+            assertDoesNotThrow(
+                    () -> SpectatorManager.getInstance().getSpectatorMenuGui().update());
+        } finally {
+            HandlerList.unregisterAll(listener);
+        }
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void spectatorMenuSkipsMatchStillStarting() {
+        AtomicReference<Throwable> thrown = new AtomicReference<>();
+        AtomicReference<Boolean> displayed = new AtomicReference<>();
+        Listener listener = new Listener() {
+            @EventHandler
+            void on(MatchStartEvent e) {
+                try {
+                    displayed.set(((Match) e.getMatch()).canDisplay());
+                } catch (Throwable t) {
+                    thrown.set(t);
+                }
+            }
+        };
+        Bukkit.getPluginManager().registerEvents(listener, plugin);
+        PlayerMock a = join("DuelA7");
+        PlayerMock b = join("DuelB7");
+        try {
+            Match m = startDuel(a, b);
+            tickUntil(() -> m.getStatus() == MatchStatus.LIVE, 300, "match live");
+            assertNull(thrown.get(), "canDisplay threw during start");
+            assertEquals(Boolean.FALSE, displayed.get(), "match still starting is not displayed");
+            b.damage(1000, a);
+            tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 400, "match end");
+        } finally {
+            HandlerList.unregisterAll(listener);
+        }
+        quit(a);
+        quit(b);
     }
 }
