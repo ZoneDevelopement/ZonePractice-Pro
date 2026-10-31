@@ -38,6 +38,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -608,7 +609,9 @@ public final class BotManager implements Listener, AutoCloseable {
 
     public Arena pickArena(NormalLadder ladder) {
         if (ladder == null) return null;
-        for (Arena arena : ladder.getArenas()) {
+        List<Arena> arenas = new ArrayList<>(ladder.getArenas());
+        Collections.shuffle(arenas);
+        for (Arena arena : arenas) {
             if (!arena.isEnabled()
                     || arena.isFrozen()
                     || !arena.getAssignedLadders().contains(ladder)) continue;

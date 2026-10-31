@@ -15,6 +15,8 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.StubBotProvider;
+import java.util.HashSet;
+import java.util.Set;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -171,6 +173,18 @@ class BotEligibilityTest extends PluginTestBase {
         for (Location spawn : new Location[] {arena.getPosition1(), arena.getPosition2()}) {
             assertTrue(world.isChunkLoaded(spawn.getBlockX() >> 4, spawn.getBlockZ() >> 4));
         }
+    }
+
+    @Test
+    void pickArenaSpreadsOverEveryEligibleArena() {
+        NormalLadder ladder = eligibleLadder("bot-arena-random");
+        Arena first = Fixtures.arena("bot-arena-random-a", ladder);
+        Arena second = Fixtures.arena("bot-arena-random-b", ladder);
+        makeSpawnsSafe(first);
+        makeSpawnsSafe(second);
+        Set<Arena> picked = new HashSet<>();
+        for (int i = 0; i < 60; i++) picked.add(plugin.getBotManager().pickArena(ladder));
+        assertEquals(Set.of(first, second), picked);
     }
 
     @Test
