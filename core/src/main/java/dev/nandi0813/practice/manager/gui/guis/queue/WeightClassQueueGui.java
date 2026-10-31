@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.guis.queue.CustomKit.ChooseQueueTypeGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -24,6 +25,10 @@ public class WeightClassQueueGui extends QueueSelectorGui {
 
     private static final int DEFAULT_SWITCH_SLOT = 49;
     private static final int DEFAULT_BOT_PRACTICE_SLOT = 47;
+
+    // Set in decoratePage, which runs from the QueueSelectorGui constructor: no initializers here.
+    private boolean builtWithBotPractice;
+    private int builtLeaderboardCount;
 
     public WeightClassQueueGui(boolean ranked) {
         super(ranked ? GUIType.Queue_Ranked : GUIType.Queue_Unranked);
@@ -88,7 +93,18 @@ public class WeightClassQueueGui extends QueueSelectorGui {
     }
 
     @Override
+    public void open(Player player, int page) {
+        // Built at startup before leaderboards and the bot provider were ready; rebuild once they change.
+        if (isBotPracticeAvailable() != builtWithBotPractice
+                || LeaderboardManager.getInstance().getLeaderboards().size() != builtLeaderboardCount) update(true);
+        super.open(player, page);
+    }
+
+    @Override
     protected void decoratePage(int pageId, Inventory inventory) {
+        builtWithBotPractice = isBotPracticeAvailable();
+        builtLeaderboardCount =
+                LeaderboardManager.getInstance().getLeaderboards().size();
         int slot = inventory.getSize() - 1;
         placeSwitchItem(inventory);
         placeBotPracticeItem(inventory);
