@@ -59,7 +59,7 @@ Available types:
 - `CREEPER` (build ladder with a Creeper Explosion Delay setting and the shrinking border)
 - `PILLARS` (Pillars of Fortune: build ladder where players get random items on a timer. Duel and Party FFA only)
 - `RANDOMIZER` (Randomizer: each player gets a random kit from a pool of Basic and Build ladders; this ladder's settings run the match)
-- `GHAST_PVP` (Ghast PvP: each team has a happy ghast behind its spawn. Players respawn while their ghast lives. Kill the enemy ghast, then knock the enemies into the void. Needs no beds, but see [Arena Setup](arena-setup.md))
+- `GHAST_PVP` (Ghast PvP: each team stands on its own happy ghast over the void. No respawns: kill the enemies, or kill their ghast so they fall. Players can heal their own ghast with healing arrows. Needs no beds, but see [Arena Setup](arena-setup.md))
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-5.gif" alt="Ladder setup main GUI"><figcaption><p>Ladder setup GUI</p></figcaption></figure>
 
@@ -165,7 +165,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | SPLEEF | Snowball Mode: on/off |
 | BATTLE_RUSH | Reset On Void Death: on/off (default off). When a player dies to the void, every other living player is sent back to their spawn right away. |
 | CREEPER | Creeper Explosion Delay: 0.5-10 s |
-| BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH, GHAST_PVP | Respawn Time: 0-10 s |
+| BEDWARS, FIREBALL_FIGHT, MLG_RUSH, BRIDGES, BATTLE_RUSH | Respawn Time: 0-10 s |
 | MLG_RUSH | Block Return Delay |
 | TNT_SUMO, PEARL_FIGHT, BATTLE_RUSH | Temporary Block Return Delay: -1 to 30 s (-1 = off) |
 | SKYWARS | Chest loot GUI. Chest Loot Mode: Drop on Ground / Fill Chest |
@@ -177,7 +177,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 - `MATCH-SETTINGS.TNT-SUMO`: TNT fuse, a debug log, and explosion knockback (radius, strength, your own/enemy/teammate multipliers, and whether blocks shield players). Defaults follow vanilla TNT; they are not measured against other servers.
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
 - `MATCH-SETTINGS.BEDWARS.TNT-JUMP`: Bedwars TNT jump knockback, and damage from your own and other players' TNT.
-- `MATCH-SETTINGS.GHAST-PVP`: Ghast PvP ghast `HEALTH` (default 100, which is 50 hearts), `DISTANCE` (blocks behind the team spawn, default 6) and `HEIGHT` (blocks above the spawn, default 2).
+- `MATCH-SETTINGS.GHAST-PVP`: Ghast PvP ghast `HEALTH` (default 100, which is 50 hearts).
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
 
 **Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. The SkyWars loot GUI has 5 pages of 45 slots. Each opened chest gets 4 to 9 random items from the loot you put there. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.

@@ -20,7 +20,7 @@ Beds and portals are not arena types. They are set up by the ladder types you as
 
 - BEDWARS, FIREBALL_FIGHT or MLG_RUSH: both bed locations are required.
 - BRIDGES or BATTLE_RUSH: both portals are required.
-- GHAST_PVP: no beds or portals. Keep an empty air space of about 4x4x4 blocks behind each team spawn, away from the enemy spawn (`MATCH-SETTINGS.GHAST-PVP.DISTANCE` blocks back, `HEIGHT` blocks up), so the happy ghast fits.
+- GHAST_PVP: no beds or portals. Build the arena over the void. Keep about 4x4x5 blocks of empty air directly under each team spawn: the happy ghast floats there and a temporary glass block under the spawn holds the players until the countdown ends.
 
 FFA arenas accept only BASIC ladders (non-build FFA) or BUILD ladders (build FFA) that use default knockback.
 

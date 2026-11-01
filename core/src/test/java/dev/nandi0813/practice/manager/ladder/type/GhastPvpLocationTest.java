@@ -12,29 +12,16 @@ import org.junit.jupiter.api.Test;
 final class GhastPvpLocationTest extends PluginTestBase {
 
     @Test
-    void ghastGoesBehindTheSpawnAwayFromTheEnemy() {
+    void ghastSitsCenteredUnderTheSpawnPlatform() {
         World world = server.addSimpleWorld("ghast-location");
-        Location spawn = new Location(world, 0, 64, 0);
-        Location enemy = new Location(world, 20, 64, 0);
+        Location spawn = new Location(world, 10.3, 64, -5.7, 90f, 0f);
 
-        Location at = GhastPvp.ghastLocation(spawn, enemy, 6, 2);
+        Location at = GhastPvp.ghastLocation(spawn);
 
         assertSame(world, at.getWorld());
-        assertEquals(-6, at.getX(), 1e-9);
-        assertEquals(66, at.getY(), 1e-9);
-        assertEquals(0, at.getZ(), 1e-9);
-    }
-
-    @Test
-    void sameSpotGoesBehindTheFacing() {
-        // Yaw 0 faces +Z, so "behind" is -Z.
-        Location spawn = new Location(null, 0, 64, 0, 0f, 0f);
-        Location enemy = new Location(null, 0, 64, 0);
-
-        Location at = GhastPvp.ghastLocation(spawn, enemy, 6, 2);
-
-        assertEquals(0, at.getX(), 1e-9);
-        assertEquals(66, at.getY(), 1e-9);
-        assertEquals(-6, at.getZ(), 1e-9);
+        assertEquals(10.5, at.getX(), 1e-9);
+        assertEquals(59.0, at.getY(), 1e-9);
+        assertEquals(-5.5, at.getZ(), 1e-9);
+        assertEquals(90f, at.getYaw(), 1e-3);
     }
 }

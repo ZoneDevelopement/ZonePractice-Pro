@@ -10,8 +10,10 @@ import dev.nandi0813.practice.manager.ladder.type.GhastPvp.GhastSlot;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Bukkit;
-import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -22,7 +24,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.potion.PotionEffect;
 
 public class GhastPvpListener implements Listener {
 
@@ -47,19 +51,35 @@ public class GhastPvpListener implements Listener {
             return;
         }
         if (team.getTeam(attacker) == slot.team()) {
+            if (e instanceof EntityDamageByEntityEvent byEntity
+                    && byEntity.getDamager() instanceof Arrow arrow
+                    && (arrow.getBasePotionType() != null
+                            || !arrow.getCustomEffects().isEmpty())) {
+                // Healing arrows shot at your own ghast: its effects are applied to the ghast instead.
+                e.setCancelled(true);
+                List<PotionEffect> effects = new ArrayList<>(arrow.getCustomEffects());
+                if (arrow.getBasePotionType() != null)
+                    effects.addAll(arrow.getBasePotionType().getPotionEffects());
+                slot.entity().addPotionEffects(effects);
+                arrow.remove();
+                return;
+            }
+
             e.setCancelled(true);
             Common.sendLang(attacker, "MATCH.GHAST-PVP.CANT-DAMAGE-OWN-GHAST");
             return;
         }
 
         // The damage is applied after this event, so the bar is updated on the next tick.
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            if (GhastPvp.slotOf(slot.entity()) == null) return;
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> GhastPvp.updateBar(slot));
+    }
 
-            double maxHealth = slot.entity().getAttribute(Attribute.MAX_HEALTH).getValue();
-            slot.bar().progress((float) Math.clamp(slot.entity().getHealth() / maxHealth, 0, 1));
-            for (Player player : match.getPeople()) player.showBossBar(slot.bar());
-        });
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+    public void onGhastHeal(EntityRegainHealthEvent e) {
+        GhastSlot slot = GhastPvp.slotOf(e.getEntity());
+        if (slot == null) return;
+
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> GhastPvp.updateBar(slot));
     }
 
     @EventHandler
@@ -72,7 +92,6 @@ public class GhastPvpListener implements Listener {
         GhastPvp.forgetGhast(e.getEntity());
 
         Match match = slot.match();
-        match.getCurrentRound().getBedStatus().put(slot.team(), false);
         match.sendMessage(
                 LanguageManager.getString(
                                 "MATCH." + match.getType().getPathName() + ".LADDER-SPECIFIC.GHAST-PVP.GHAST-KILLED")

@@ -13,19 +13,23 @@ import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
-import dev.nandi0813.practice.manager.ladder.abstraction.normal.BedFight;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.util.Common;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.HappyGhast;
 import org.bukkit.entity.Player;
@@ -33,28 +37,22 @@ import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
-public class GhastPvp extends BedFight implements LadderHandle {
+public class GhastPvp extends NormalLadder implements LadderHandle {
 
     private static final double HEALTH = ConfigManager.getDouble("MATCH-SETTINGS.GHAST-PVP.HEALTH");
-    private static final double DISTANCE = ConfigManager.getDouble("MATCH-SETTINGS.GHAST-PVP.DISTANCE");
-    private static final double HEIGHT = ConfigManager.getDouble("MATCH-SETTINGS.GHAST-PVP.HEIGHT");
+    private static final double GHAST_HEIGHT = 4.0; // adult happy ghast hitbox height
 
     /** Ghast entity UUID to its ladder, so the listeners can find the owning match. */
     private static final Map<UUID, GhastPvp> OWNERS = new HashMap<>();
 
     private final Map<Round, EnumMap<TeamEnum, GhastSlot>> ghasts = new HashMap<>();
+    private final Map<Round, List<Block>> platforms = new HashMap<>();
 
     public GhastPvp(String name, LadderType type) {
         super(name, type);
-    }
-
-    @Override
-    public String getRespawnLanguagePath() {
-        return "GHAST-PVP";
+        this.startMove = false;
     }
 
     @Override
@@ -63,10 +61,7 @@ public class GhastPvp extends BedFight implements LadderHandle {
             onPlayerDamage(damage, match);
             return true;
         } else if (e instanceof PlayerDropItemEvent drop) {
-            onItemDrop(drop);
-            return true;
-        } else if (e instanceof PlayerMoveEvent move) {
-            onPlayerMove(move, match);
+            drop.setCancelled(true);
             return true;
         } else if (e instanceof BlockPlaceEvent place) {
             onBlockPlace(place, match);
@@ -94,23 +89,42 @@ public class GhastPvp extends BedFight implements LadderHandle {
     }
 
     /**
-     * Spawns both teams' ghasts for the round and marks both teams as alive, so their players respawn.
+     * Spawns both teams' ghasts and the glass platforms under the spawns for the round.
      */
     public void spawnGhasts(Round round) {
         Match match = round.getMatch();
         BasicArena arena = match.getArena();
 
         EnumMap<TeamEnum, GhastSlot> slots = new EnumMap<>(TeamEnum.class);
-        slots.put(TeamEnum.TEAM1, spawnGhast(match, TeamEnum.TEAM1, arena.getPosition1(), arena.getPosition2()));
-        slots.put(TeamEnum.TEAM2, spawnGhast(match, TeamEnum.TEAM2, arena.getPosition2(), arena.getPosition1()));
+        slots.put(TeamEnum.TEAM1, spawnGhast(match, TeamEnum.TEAM1, arena.getPosition1()));
+        slots.put(TeamEnum.TEAM2, spawnGhast(match, TeamEnum.TEAM2, arena.getPosition2()));
         ghasts.put(round, slots);
 
-        round.getBedStatus().put(TeamEnum.TEAM1, true);
-        round.getBedStatus().put(TeamEnum.TEAM2, true);
+        placePlatform(round, arena.getPosition1());
+        placePlatform(round, arena.getPosition2());
     }
 
-    private GhastSlot spawnGhast(Match match, TeamEnum team, Location spawn, Location enemySpawn) {
-        Location at = ghastLocation(spawn, enemySpawn, DISTANCE, HEIGHT);
+    private void placePlatform(Round round, Location spawn) {
+        Block platform = spawn.getBlock().getRelative(BlockFace.DOWN);
+        if (!platform.getType().isAir()) return;
+
+        round.getMatch().getFightChange().addArenaBlockChange(new ChangedBlock(platform));
+        platform.setType(Material.GLASS);
+        platforms.computeIfAbsent(round, r -> new ArrayList<>()).add(platform);
+    }
+
+    /**
+     * Removes the round's glass platforms, so the players drop onto their ghasts. Safe to call more than once.
+     */
+    public void removePlatforms(Round round) {
+        List<Block> blocks = platforms.remove(round);
+        if (blocks == null) return;
+
+        for (Block block : blocks) if (block.getType() == Material.GLASS) block.setType(Material.AIR);
+    }
+
+    private GhastSlot spawnGhast(Match match, TeamEnum team, Location spawn) {
+        Location at = ghastLocation(spawn);
         Component name = Common.deserializeMiniMessage(LanguageManager.getString("MATCH.GHAST-PVP.GHAST-NAME")
                 .replace("%team%", team.getNameMM())
                 .replace("%teamColor%", team.getColorMM()));
@@ -134,32 +148,24 @@ public class GhastPvp extends BedFight implements LadderHandle {
     }
 
     /**
-     * Returns the spot {@code distance} blocks behind {@code spawn}, away from {@code enemySpawn},
-     * raised by {@code height}. The result faces the enemy spawn.
+     * Spot under the spawn where the ghast's top touches the platform block below the player's feet.
      */
-    public static Location ghastLocation(Location spawn, Location enemySpawn, double distance, double height) {
-        double dx = spawn.getX() - enemySpawn.getX();
-        double dz = spawn.getZ() - enemySpawn.getZ();
-        if (dx == 0 && dz == 0) {
-            // Same spot: the player's facing usually points at the enemy, so go behind it.
-            Vector facing = spawn.getDirection().setY(0);
-            dx = -facing.getX();
-            dz = -facing.getZ();
-            if (dx == 0 && dz == 0) dx = 1;
-        }
-        double length = Math.hypot(dx, dz);
-
-        double x = spawn.getX() + dx / length * distance;
-        double z = spawn.getZ() + dz / length * distance;
-        Location result = new Location(spawn.getWorld(), x, spawn.getY() + height, z);
-        result.setDirection(new Vector(enemySpawn.getX() - x, 0, enemySpawn.getZ() - z));
-        return result;
+    public static Location ghastLocation(Location spawn) {
+        return new Location(
+                spawn.getWorld(),
+                spawn.getBlockX() + 0.5,
+                spawn.getBlockY() - 1 - GHAST_HEIGHT,
+                spawn.getBlockZ() + 0.5,
+                spawn.getYaw(),
+                0f);
     }
 
     /**
-     * Removes the round's ghasts and boss bars. Safe to call more than once.
+     * Removes the round's ghasts, platforms and boss bars. Safe to call more than once.
      */
     public void removeGhasts(Round round) {
+        platforms.remove(round);
+
         EnumMap<TeamEnum, GhastSlot> slots = ghasts.remove(round);
         if (slots == null) return;
 
@@ -187,6 +193,17 @@ public class GhastPvp extends BedFight implements LadderHandle {
      */
     public static void forgetGhast(Entity entity) {
         OWNERS.remove(entity.getUniqueId());
+    }
+
+    /**
+     * Sets the ghast's boss bar to its health and shows it to the match players.
+     */
+    public static void updateBar(GhastSlot slot) {
+        if (slotOf(slot.entity()) == null) return;
+
+        double maxHealth = slot.entity().getAttribute(Attribute.MAX_HEALTH).getValue();
+        slot.bar().progress((float) Math.clamp(slot.entity().getHealth() / maxHealth, 0, 1));
+        for (Player player : slot.match().getPeople()) player.showBossBar(slot.bar());
     }
 
     public record GhastSlot(HappyGhast entity, BossBar bar, TeamEnum team, Match match) {}

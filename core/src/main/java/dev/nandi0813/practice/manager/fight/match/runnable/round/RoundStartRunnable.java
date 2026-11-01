@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.util.TitleUtil;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
@@ -51,6 +52,7 @@ public class RoundStartRunnable extends BukkitRunnable {
             this.round.setRoundStatus(RoundStatus.LIVE);
             this.round.beginRunnable();
             this.match.getGateController().open();
+            if (match.getLadder() instanceof GhastPvp ghastPvp) ghastPvp.removePlatforms(round);
 
             // Show "FIGHT!" title when countdown finishes
             if (match.getLadder().isCountdownTitles()) {

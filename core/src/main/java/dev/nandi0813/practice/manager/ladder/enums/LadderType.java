@@ -264,7 +264,7 @@ public enum LadderType {
                     GhastPvp.class)
             .withBuild()
             .noPartyFFA()
-            .withRespawnSettings()
+            .withSetting(SettingType.MULTI_ROUND_START_COUNTDOWN)
             .withRegenSettings()
             .withCommonSettings()
             .withPearlSettings()
