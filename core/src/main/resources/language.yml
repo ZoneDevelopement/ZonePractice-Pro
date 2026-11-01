@@ -1,4 +1,4 @@
-VERSION: 89
+VERSION: 90
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -1305,6 +1305,7 @@ LADDER:
         - "<gray>Each team stands on a happy ghast."
         - "<gray>No respawns. Kill the enemies, or kill"
         - "<gray>their ghast so they fall into the void."
+        - "<gray>Right-click your ghast to ride it."
         - "<dark_gray><st>----------------------------------"
     FIREBALL-FIGHT:
       NAME: "Fireball Fight"
@@ -1614,6 +1615,7 @@ MATCH:
   GHAST-PVP:
     GHAST-NAME: "%teamColor%%team% Ghast"
     CANT-DAMAGE-OWN-GHAST: "<red>You can't damage your own ghast."
+    CANT-RIDE-ENEMY-GHAST: "<red>You can only ride your own team's ghast."
   DUEL:
     PLAYER-LEFT: "<red>%player% <yellow>left the match."
     RANKED-REQUIREMENT-REACHED: "<green>Congratulations! <yellow>You have reached the required conditions for ranked matches."

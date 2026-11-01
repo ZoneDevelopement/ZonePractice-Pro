@@ -10,11 +10,14 @@ import dev.nandi0813.practice.manager.ladder.type.GhastPvp.GhastSlot;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.Common;
+import io.papermc.paper.entity.TeleportFlag;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.HappyGhast;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
@@ -26,7 +29,10 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.vehicle.VehicleMoveEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.util.Vector;
 
 public class GhastPvpListener implements Listener {
 
@@ -105,7 +111,41 @@ public class GhastPvpListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onGhastInteract(PlayerInteractEntityEvent e) {
-        if (GhastPvp.slotOf(e.getRightClicked()) != null) e.setCancelled(true);
+        GhastSlot slot = GhastPvp.slotOf(e.getRightClicked());
+        if (slot == null) return;
+
+        // Vanilla interaction is cancelled (shears, leads, snowballs, harness swaps); riding is done by hand.
+        e.setCancelled(true);
+        if (e.getHand() != EquipmentSlot.HAND) return;
+
+        Player player = e.getPlayer();
+        Match match = slot.match();
+        if (!match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)
+                || !match.getPlayers().contains(player)
+                || match.getCurrentRound().getTempKill(player) != null
+                || match.getCurrentStat(player).isSet()
+                || player.isInsideVehicle()
+                || !(match instanceof Team team)) return;
+
+        if (team.getTeam(player) != slot.team()) {
+            Common.sendLang(player, "MATCH.GHAST-PVP.CANT-RIDE-ENEMY-GHAST");
+            return;
+        }
+        if (slot.entity().getPassengers().size() >= 4) return; // vanilla happy ghast seat count
+        slot.entity().addPassenger(player);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onGhastMove(VehicleMoveEvent e) {
+        GhastSlot slot = GhastPvp.slotOf(e.getVehicle());
+        if (slot == null) return;
+
+        Location confined = GhastPvp.confineMove(slot, e.getFrom(), e.getTo());
+        if (confined == null) return;
+
+        HappyGhast ghast = slot.entity();
+        ghast.setVelocity(new Vector());
+        ghast.teleport(confined, TeleportFlag.EntityState.RETAIN_PASSENGERS);
     }
 
     private static Player attackerOf(EntityDamageEvent e) {

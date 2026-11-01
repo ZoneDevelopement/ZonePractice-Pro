@@ -26,6 +26,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle
 import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Bridges;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.TntSumo;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -474,6 +475,8 @@ public class LadderTypeListener implements Listener {
     @EventHandler
     public void onVehicleMove(VehicleMoveEvent e) {
         Vehicle vehicle = e.getVehicle();
+        if (GhastPvp.slotOf(vehicle) != null)
+            return; // GhastPvpListener keeps match ghasts inside without ejecting riders.
         for (Entity passenger : vehicle.getPassengers()) {
             if (!(passenger instanceof Player player)) continue;
 

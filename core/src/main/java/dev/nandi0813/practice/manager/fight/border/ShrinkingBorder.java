@@ -108,6 +108,14 @@ public class ShrinkingBorder {
         return startSize - (startSize - finalSize) * progress;
     }
 
+    public double getCenterX() {
+        return centerX;
+    }
+
+    public double getCenterZ() {
+        return centerZ;
+    }
+
     /** Restores the real world border for every viewer. Safe to call more than once. */
     public void stop() {
         if (stopped) return;

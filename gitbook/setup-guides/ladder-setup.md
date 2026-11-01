@@ -59,7 +59,7 @@ Available types:
 - `CREEPER` (build ladder with a Creeper Explosion Delay setting and the shrinking border)
 - `PILLARS` (Pillars of Fortune: build ladder where players get random items on a timer. Duel and Party FFA only)
 - `RANDOMIZER` (Randomizer: each player gets a random kit from a pool of Basic and Build ladders; this ladder's settings run the match)
-- `GHAST_PVP` (Ghast PvP: each team stands on its own happy ghast over the void. No respawns: kill the enemies, or kill their ghast so they fall. Players can heal their own ghast with healing arrows. Needs no beds, but see [Arena Setup](arena-setup.md))
+- `GHAST_PVP` (Ghast PvP: each team stands on its own happy ghast over the void. No respawns: kill the enemies, or kill their ghast so they fall. Players can heal their own ghast with healing arrows. Each ghast wears a harness in its team color; right-click your own ghast to ride and steer it (up to 4 riders). A ridden ghast cannot fly out of the arena or past the shrinking border. Needs no beds, but see [Arena Setup](arena-setup.md))
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-5.gif" alt="Ladder setup main GUI"><figcaption><p>Ladder setup GUI</p></figcaption></figure>
 

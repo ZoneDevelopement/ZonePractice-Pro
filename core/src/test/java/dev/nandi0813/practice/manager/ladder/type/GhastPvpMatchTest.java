@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.ladder.type;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -24,6 +25,8 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.HappyGhast;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -89,6 +92,39 @@ final class GhastPvpMatchTest extends PluginTestBase {
         assertEquals(2, liveGhasts, "both ghasts alive before the death");
 
         live.b().damage(1000, live.a());
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 400, "match end");
+        quit(live.a());
+        quit(live.b());
+    }
+
+    @Test
+    void playersRideOnlyTheirOwnGhast() {
+        LiveMatch live = startLiveMatch("3");
+        Match m = live.match();
+        BasicArena arena = m.getArena();
+
+        Team team = (Team) m;
+        Player team1 = team.getTeam(live.a()) == TeamEnum.TEAM1 ? live.a() : live.b();
+        Player team2 = team1 == live.a() ? live.b() : live.a();
+
+        // The TEAM1 ghast spawns just behind the TEAM1 spawn, so it is the one nearest to position 1.
+        HappyGhast ownGhast = arena.getPosition1().getWorld().getEntitiesByClass(HappyGhast.class).stream()
+                .filter(g -> g.isValid())
+                .min((x, y) -> Double.compare(
+                        x.getLocation().distanceSquared(arena.getPosition1()),
+                        y.getLocation().distanceSquared(arena.getPosition1())))
+                .orElseThrow();
+        assertEquals(
+                GhastPvp.harnessOf(TeamEnum.TEAM1),
+                ownGhast.getEquipment().getItem(EquipmentSlot.BODY).getType());
+
+        server.getPluginManager().callEvent(new PlayerInteractEntityEvent(team2, ownGhast, EquipmentSlot.HAND));
+        assertFalse(ownGhast.getPassengers().contains(team2), "enemy cannot ride");
+
+        server.getPluginManager().callEvent(new PlayerInteractEntityEvent(team1, ownGhast, EquipmentSlot.HAND));
+        assertTrue(ownGhast.getPassengers().contains(team1), "owner rides");
+
+        team2.damage(1000, team1);
         tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 400, "match end");
         quit(live.a());
         quit(live.b());
