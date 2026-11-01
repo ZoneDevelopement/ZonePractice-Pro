@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
+import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.type.partyffa.PartyFFA;
@@ -16,6 +17,7 @@ import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -27,8 +29,10 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.intellij.lang.annotations.RegExp;
+import org.jetbrains.annotations.Nullable;
 
 public enum AdapterUtil {
     ;
@@ -426,6 +430,29 @@ public enum AdapterUtil {
             case PARTY_VS_PARTY -> handleSpectatorPartyVsPartyPlaceholders(line, (PartyVsParty) match);
             case BOT -> handleBotPlaceholders(line, (BotMatch) match);
         };
+    }
+
+    /**
+     * Replaces the Ghast PvP health placeholders in a raw sidebar line. Viewer may be null (spectators).
+     */
+    public static String replaceGhastPlaceholders(
+            String line, Match match, @Nullable Player viewer, YamlConfiguration config) {
+        if (!(match.getLadder() instanceof GhastPvp) || !(match instanceof Team team)) return line;
+
+        line = line.replace("%team1GhastHealth%", ghastHealthText(match, TeamEnum.TEAM1, config))
+                .replace("%team2GhastHealth%", ghastHealthText(match, TeamEnum.TEAM2, config));
+        if (viewer == null || !match.getPlayers().contains(viewer)) return line;
+
+        TeamEnum own = team.getTeam(viewer);
+        return line.replace("%playerGhastHealth%", ghastHealthText(match, own, config))
+                .replace("%enemyGhastHealth%", ghastHealthText(match, TeamUtil.getOppositeTeam(own), config));
+    }
+
+    private static String ghastHealthText(Match match, TeamEnum team, YamlConfiguration config) {
+        double health = GhastPvp.ghastHealth(match, team);
+        if (health < 0) return config.getString("MATCH.GHAST-HEALTH.DEAD", "<red>✗");
+        return config.getString("MATCH.GHAST-HEALTH.ALIVE", "<red>%hearts%❤")
+                .replace("%hearts%", String.valueOf((int) Math.ceil(health / 2)));
     }
 
     private static Component handleSpectatorDuelPlaceholders(Component line, Duel duel) {

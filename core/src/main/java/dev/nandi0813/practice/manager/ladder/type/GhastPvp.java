@@ -206,5 +206,14 @@ public class GhastPvp extends NormalLadder implements LadderHandle {
         for (Player player : slot.match().getPeople()) player.showBossBar(slot.bar());
     }
 
+    /** Health of the team's ghast in the match's current round, or -1 if it is dead or not spawned. */
+    public static double ghastHealth(Match match, TeamEnum team) {
+        if (!(match.getLadder() instanceof GhastPvp ladder)) return -1;
+        EnumMap<TeamEnum, GhastSlot> slots = ladder.ghasts.get(match.getCurrentRound());
+        GhastSlot slot = slots == null ? null : slots.get(team);
+        if (slot == null || slot.entity().isDead() || !slot.entity().isValid()) return -1;
+        return slot.entity().getHealth();
+    }
+
     public record GhastSlot(HappyGhast entity, BossBar bar, TeamEnum team, Match match) {}
 }

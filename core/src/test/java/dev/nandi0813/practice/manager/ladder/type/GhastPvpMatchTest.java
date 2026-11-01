@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.sidebar.adapter.AdapterUtil;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.util.List;
@@ -20,6 +21,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.BlockFace;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.HappyGhast;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,14 @@ final class GhastPvpMatchTest extends PluginTestBase {
         Player team1 = team.getTeam(live.a()) == TeamEnum.TEAM1 ? live.a() : live.b();
         Player team2 = team1 == live.a() ? live.b() : live.a();
 
+        YamlConfiguration cfg = new YamlConfiguration();
+        cfg.set("MATCH.GHAST-HEALTH.ALIVE", "%hearts%");
+        cfg.set("MATCH.GHAST-HEALTH.DEAD", "dead");
+        assertEquals(
+                "50|50|50",
+                AdapterUtil.replaceGhastPlaceholders(
+                        "%playerGhastHealth%|%enemyGhastHealth%|%team1GhastHealth%", m, team1, cfg));
+
         // The TEAM2 ghast spawns just behind the TEAM2 spawn, so it is the one nearest to position 2.
         HappyGhast enemyGhast = ghasts.stream()
                 .min((x, y) -> Double.compare(
@@ -54,6 +64,11 @@ final class GhastPvpMatchTest extends PluginTestBase {
                 .orElseThrow();
         enemyGhast.damage(1000, team1);
         tickUntil(() -> GhastPvp.slotOf(enemyGhast) == null, 100, "enemy ghast killed");
+        assertEquals(
+                "50|dead|50",
+                AdapterUtil.replaceGhastPlaceholders(
+                        "%playerGhastHealth%|%enemyGhastHealth%|%team1GhastHealth%", m, team1, cfg));
+        assertEquals("%playerGhastHealth%", AdapterUtil.replaceGhastPlaceholders("%playerGhastHealth%", m, null, cfg));
 
         team2.damage(1000, team1);
         tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 400, "match end");

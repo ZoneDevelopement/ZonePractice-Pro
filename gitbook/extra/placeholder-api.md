@@ -233,6 +233,7 @@ Ladder-specific duel lines (Boxing, Bedwars and similar) can also use:
 | --- | --- |
 | `%hits%` / `%enemyHits%` / `%overAllHits%` | Your hits, opponent's hits, and the total hits of both. |
 | `%playerBedStatus%` / `%enemyBedStatus%` | Bed status for you and your opponent, using the `BED-STATUS` symbols. |
+| `%playerGhastHealth%` / `%enemyGhastHealth%` | Ghast PvP: your and the enemy team's ghast health in hearts, using `MATCH.GHAST-HEALTH` (`DEAD` once killed). |
 
 ### Party Split, Party vs Party and Party FFA
 
@@ -253,7 +254,9 @@ Ladder-specific duel lines (Boxing, Bedwars and similar) can also use:
 | `%players%` / `%alivePlayers%` | Players in a Party FFA, and players still alive. |
 | `%player1%` to `%player3%` | Top three players in a Party FFA, ranked by won rounds. `%player1rounds%` and `%player1roundsNumber%` give their rounds. |
 
-Party Split and Party vs Party ladder lines can also use `%team1BedStatus%`, `%team2BedStatus%`, `%partyTeamBedStatus%`, `%enemyTeamBedStatus%`, `%team1boxingHits%`, `%team2boxingHits%`, `%partyTeamBoxingHits%` and `%enemyTeamBoxingHits%`.
+Party Split and Party vs Party ladder lines can also use `%team1BedStatus%`, `%team2BedStatus%`, `%partyTeamBedStatus%`, `%enemyTeamBedStatus%`, `%team1boxingHits%`, `%team2boxingHits%`, `%partyTeamBoxingHits%`, `%enemyTeamBoxingHits%`, `%team1GhastHealth%` and `%team2GhastHealth%`.
+
+Ladder sections under `MATCH.LADDER` and `SPECTATE.MATCH.LADDER` are matched by ladder name first, then by ladder type, so `GHAST_PVP` applies to every Ghast PvP ladder.
 
 ### FFA
 
