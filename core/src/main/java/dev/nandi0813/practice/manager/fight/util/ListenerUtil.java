@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 
@@ -58,12 +59,17 @@ public final class ListenerUtil {
         return metadataValue == null;
     }
 
-    /** Extends the ladder's Item Pickup setting with the MATCH-SETTINGS.ITEM-PICKUP-WHITELIST materials. */
-    public static boolean isPickupAllowed(Ladder ladder, Material type) {
-        return ladder.isItemPickup()
-                || ConfigManager.getConfig()
-                        .getStringList("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST")
-                        .contains(type.name());
+    public static boolean isPickupAllowed(Ladder ladder, Item item) {
+        return isPickupAllowed(ladder, item.getItemStack().getType(), item.getThrower() != null);
+    }
+
+    /** Extends the ladder's Item Pickup setting with player-dropped items (MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS) and the MATCH-SETTINGS.ITEM-PICKUP-WHITELIST materials. */
+    public static boolean isPickupAllowed(Ladder ladder, Material type, boolean playerDropped) {
+        if (ladder.isItemPickup()) return true;
+        if (playerDropped && ConfigManager.getBoolean("MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS")) return true;
+        return ConfigManager.getConfig()
+                .getStringList("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST")
+                .contains(type.name());
     }
 
     /** Natural arena block (not player-placed) whose material is in ARENA.PROTECTED-BLOCKS. */

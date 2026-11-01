@@ -1,4 +1,4 @@
-VERSION: 110
+VERSION: 111
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -251,6 +251,7 @@ MATCH-SETTINGS:
   RIVALRY-MESSAGE: true # Show your lifetime 1v1 record against the opponent when a duel starts. Text: MATCH.DUEL.RIVALRY in language.yml.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
   ITEM-PICKUP-WHITELIST: [] # Materials players can still pick up in matches when the ladder's Item Pickup setting is off, e.g. [DIAMOND_SWORD, ARROW].
+  ITEM-PICKUP-PLAYER-DROPS: false # If true, players can pick up items any player dropped even when the ladder's Item Pickup setting is off. Block drops (e.g. from explosions) stay unpickable.
   TEAMS:
     TEAM1:
       NAME: "<blue>[B]"

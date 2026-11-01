@@ -29,6 +29,7 @@ final class ListenerUtilConfigListsTest extends PluginTestBase {
     @AfterEach
     void resetLists() {
         ConfigManager.getConfig().set("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST", List.of());
+        ConfigManager.getConfig().set("MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS", false);
         ConfigManager.getConfig().set("ARENA.PROTECTED-BLOCKS", List.of());
         ladder.setItemPickup(false);
     }
@@ -37,14 +38,14 @@ final class ListenerUtilConfigListsTest extends PluginTestBase {
     void pickupAllowedWhenLadderPickupIsOn() {
         ladder.setItemPickup(true);
 
-        assertTrue(ListenerUtil.isPickupAllowed(ladder, Material.STONE));
+        assertTrue(ListenerUtil.isPickupAllowed(ladder, Material.STONE, false));
     }
 
     @Test
     void pickupDeniedWhenLadderPickupIsOffAndListEmpty() {
         ladder.setItemPickup(false);
 
-        assertFalse(ListenerUtil.isPickupAllowed(ladder, Material.DIAMOND_SWORD));
+        assertFalse(ListenerUtil.isPickupAllowed(ladder, Material.DIAMOND_SWORD, false));
     }
 
     @Test
@@ -52,8 +53,32 @@ final class ListenerUtilConfigListsTest extends PluginTestBase {
         ladder.setItemPickup(false);
         ConfigManager.getConfig().set("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST", List.of("DIAMOND_SWORD"));
 
-        assertTrue(ListenerUtil.isPickupAllowed(ladder, Material.DIAMOND_SWORD));
-        assertFalse(ListenerUtil.isPickupAllowed(ladder, Material.STONE));
+        assertTrue(ListenerUtil.isPickupAllowed(ladder, Material.DIAMOND_SWORD, false));
+        assertFalse(ListenerUtil.isPickupAllowed(ladder, Material.STONE, false));
+    }
+
+    @Test
+    void playerDroppedItemCanBePickedUpWhenPlayerDropsOn() {
+        ladder.setItemPickup(false);
+        ConfigManager.getConfig().set("MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS", true);
+
+        assertTrue(ListenerUtil.isPickupAllowed(ladder, Material.DIAMOND_SWORD, true));
+    }
+
+    @Test
+    void blockDropStaysUnpickableWhenPlayerDropsOn() {
+        ladder.setItemPickup(false);
+        ConfigManager.getConfig().set("MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS", true);
+
+        assertFalse(ListenerUtil.isPickupAllowed(ladder, Material.STONE, false));
+    }
+
+    @Test
+    void playerDroppedItemStaysUnpickableWhenPlayerDropsOff() {
+        ladder.setItemPickup(false);
+        ConfigManager.getConfig().set("MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS", false);
+
+        assertFalse(ListenerUtil.isPickupAllowed(ladder, Material.DIAMOND_SWORD, true));
     }
 
     @Test

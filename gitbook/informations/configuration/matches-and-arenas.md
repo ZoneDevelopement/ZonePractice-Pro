@@ -175,9 +175,10 @@ Messages are in `language.yml`: `MATCH.RANDOMIZER-KIT` (`%kit%`, the kit name se
 The opening sound is `SOUNDS.ARENA_GATE_OPEN`.
 ## Item pickup and protected blocks
 
-Two global lists extend ladder settings. They don't add toggles.
+These global settings extend ladder settings. They don't add ladder toggles.
 
 - `MATCH-SETTINGS.ITEM-PICKUP-WHITELIST` (default `[]`): materials players can still pick up in matches when the ladder's Item Pickup setting is off, e.g. `[DIAMOND_SWORD, ARROW]`.
+- `MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS` (default `false`): when the ladder's Item Pickup setting is off, players can still pick up items any player dropped (for example a sword dropped with Q). Block drops, e.g. from anchor or TNT explosions, stay unpickable unless whitelisted.
 - `ARENA.PROTECTED-BLOCKS` (default `[]`): arena block materials that never break in matches and FFA, even when the ladder's Break All Blocks setting is on or explosions can destroy blocks on a blowable map, e.g. `[BEDROCK, OAK_FENCE]`. Blocks placed by players are not affected.
 ## Arena chunk loading
 

@@ -593,8 +593,7 @@ public class LadderTypeListener implements Listener {
             return;
         }
 
-        if (!ListenerUtil.isPickupAllowed(
-                match.getLadder(), e.getItem().getItemStack().getType())) {
+        if (!ListenerUtil.isPickupAllowed(match.getLadder(), e.getItem())) {
             e.setCancelled(true);
             return;
         }
