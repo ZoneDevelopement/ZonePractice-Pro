@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.ItemPickupMode;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
@@ -24,7 +25,7 @@ final class ItemPickupSettingTest extends PluginTestBase {
     @Test
     void pickupBlockedWhenLadderDisallows() {
         NormalLadder ladder = Fixtures.ladder("PickBlocked", LadderType.BASIC, WeightClassType.UNRANKED);
-        ladder.setItemPickup(false);
+        ladder.setItemPickupMode(ItemPickupMode.DISABLED);
         Arena arena = Fixtures.arena("PickBlockedArena", ladder);
         assertTrue(pickupCancelled(ladder, arena, "PickBlockedA", "PickBlockedB"));
     }
@@ -32,7 +33,7 @@ final class ItemPickupSettingTest extends PluginTestBase {
     @Test
     void pickupAllowedByDefault() {
         NormalLadder ladder = Fixtures.ladder("PickAllowed", LadderType.BASIC, WeightClassType.UNRANKED);
-        ladder.setItemPickup(true);
+        ladder.setItemPickupMode(ItemPickupMode.ENABLED);
         Arena arena = Fixtures.arena("PickAllowedArena", ladder);
         assertFalse(pickupCancelled(ladder, arena, "PickAllowedA", "PickAllowedB"));
     }

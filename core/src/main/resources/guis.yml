@@ -1,4 +1,4 @@
-VERSION: 79
+VERSION: 80
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2865,13 +2865,28 @@ GUIS:
               NAME: "<gray>Item Pickup: <green>Enabled"
               MATERIAL: HOPPER
               LORE:
-                - "<gray>Players can pick up items from the ground."
+                - "<gray>Players can pick up every item."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
             DISABLED:
               NAME: "<gray>Item Pickup: <red>Disabled"
               MATERIAL: HOPPER
               LORE:
-                - "<gray>Players cannot pick up items from the ground."
-                - "<green><bold>LEFT-CLICK <green>to toggle."
+                - "<gray>Players cannot pick up any item."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
+            PLAYER_DROPS:
+              NAME: "<gray>Item Pickup: <yellow>Player Drops"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players can pick up items a player dropped."
+                - "<gray>Block and explosion drops stay on the ground."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
+            WHITELIST:
+              NAME: "<gray>Item Pickup: <gold>Whitelist"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players can pick up only the materials in"
+                - "<gray>MATCH-SETTINGS.ITEM-PICKUP-WHITELIST (config.yml)."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
           CREEPER-EXPLOSION-DELAY:
             NAME: "<gray>Creeper Explosion Delay: <gold>%creeperExplosionDelay% sec"
             MATERIAL: CREEPER_HEAD

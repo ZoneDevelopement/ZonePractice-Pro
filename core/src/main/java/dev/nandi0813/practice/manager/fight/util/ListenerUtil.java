@@ -9,6 +9,8 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
+import dev.nandi0813.practice.manager.ladder.enums.ItemPickupMode;
+import java.util.function.BooleanSupplier;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Item;
@@ -60,16 +62,21 @@ public final class ListenerUtil {
     }
 
     public static boolean isPickupAllowed(Ladder ladder, Item item) {
-        return isPickupAllowed(ladder, item.getItemStack().getType(), item.getThrower() != null);
+        return isPickupAllowed(
+                ladder.getItemPickupMode(), item.getItemStack().getType(), () -> item.getThrower() != null);
     }
 
-    /** Extends the ladder's Item Pickup setting with player-dropped items (MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS) and the MATCH-SETTINGS.ITEM-PICKUP-WHITELIST materials. */
-    public static boolean isPickupAllowed(Ladder ladder, Material type, boolean playerDropped) {
-        if (ladder.isItemPickup()) return true;
-        if (playerDropped && ConfigManager.getBoolean("MATCH-SETTINGS.ITEM-PICKUP-PLAYER-DROPS")) return true;
-        return ConfigManager.getConfig()
-                .getStringList("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST")
-                .contains(type.name());
+    /** Applies the ladder's Item Pickup mode. WHITELIST uses the MATCH-SETTINGS.ITEM-PICKUP-WHITELIST materials. */
+    public static boolean isPickupAllowed(ItemPickupMode mode, Material type, BooleanSupplier playerDropped) {
+        return switch (mode) {
+            case ENABLED -> true;
+            case DISABLED -> false;
+            case PLAYER_DROPS -> playerDropped.getAsBoolean();
+            case WHITELIST ->
+                ConfigManager.getConfig()
+                        .getStringList("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST")
+                        .contains(type.name());
+        };
     }
 
     /** Natural arena block (not player-placed) whose material is in ARENA.PROTECTED-BLOCKS. */

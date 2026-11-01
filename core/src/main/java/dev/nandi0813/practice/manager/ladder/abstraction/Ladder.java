@@ -4,6 +4,7 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.ladder.enums.ItemPickupMode;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.util.LadderKnockback;
 import dev.nandi0813.practice.util.Common;
@@ -84,7 +85,7 @@ public abstract class Ladder {
     protected boolean pullPlayersWithRod = true;
 
     @Setter
-    protected boolean itemPickup = true;
+    protected ItemPickupMode itemPickupMode = ItemPickupMode.ENABLED;
 
     @Setter
     protected boolean legacyPearlVelocity = false;
@@ -157,7 +158,7 @@ public abstract class Ladder {
         this.tntFuseTime = ladder.getTntFuseTime();
         this.tntAutoIgnite = ladder.isTntAutoIgnite();
         this.pullPlayersWithRod = ladder.isPullPlayersWithRod();
-        this.itemPickup = ladder.isItemPickup();
+        this.itemPickupMode = ladder.getItemPickupMode();
         this.legacyPearlVelocity = ladder.isLegacyPearlVelocity();
         this.legacyBlastProtection = ladder.isLegacyBlastProtection();
         this.maxDuration = ladder.getMaxDuration();

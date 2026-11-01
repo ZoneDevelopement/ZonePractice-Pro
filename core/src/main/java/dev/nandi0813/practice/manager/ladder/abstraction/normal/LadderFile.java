@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.BlockReturnD
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.TempBuildReturnDelay;
+import dev.nandi0813.practice.manager.ladder.enums.ItemPickupMode;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.ladder.type.Creeper;
 import dev.nandi0813.practice.manager.ladder.type.FireballFight;
@@ -55,7 +56,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.tntfusetime", ladder.getTntFuseTime());
         config.set("settings.tntautoignite", ladder.isTntAutoIgnite());
         config.set("settings.pullplayerswithrod", ladder.isPullPlayersWithRod());
-        config.set("settings.itempickup", ladder.isItemPickup());
+        config.set("settings.itempickup", ladder.getItemPickupMode().name());
         config.set("settings.legacypearlvelocity", ladder.isLegacyPearlVelocity());
         config.set("settings.legacyblastprotection", ladder.isLegacyBlastProtection());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
@@ -177,7 +178,7 @@ public class LadderFile extends ConfigFile {
 
         ladder.setTntAutoIgnite(config.getBoolean("settings.tntautoignite", ladder instanceof FireballFight));
         ladder.setPullPlayersWithRod(config.getBoolean("settings.pullplayerswithrod", true));
-        ladder.setItemPickup(config.getBoolean("settings.itempickup", true));
+        ladder.setItemPickupMode(ItemPickupMode.parse(config.get("settings.itempickup")));
         ladder.setLegacyPearlVelocity(config.getBoolean("settings.legacypearlvelocity", false));
         ladder.setLegacyBlastProtection(config.getBoolean("settings.legacyblastprotection", false));
 
