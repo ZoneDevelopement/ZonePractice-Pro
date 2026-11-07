@@ -175,6 +175,7 @@ Each event queue announcement plays `SOUNDS.EVENT_BROADCAST` to the players who 
 
 - Duel events (Sumo, Brackets): leaving the area during a fight counts as a death.
 - Juggernaut is picked at random. If the players win, `WINNER-COMMAND` runs for every surviving player.
+- Juggernaut has a **Build** toggle in the event's Settings menu (off by default, saved as `build` in `events/juggernaut.yml`); when on, players can place blocks inside the event area and break those blocks, arena blocks stay protected, and everything is rolled back at the end. The kits need the blocks, set with `/event juggernaut setkit`.
 
 ## Beginner troubleshooting
 

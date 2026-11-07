@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.fight.event.events.onevsall.tnttag.TNTTag;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
+import dev.nandi0813.practice.manager.fight.util.ListenerUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -87,6 +88,12 @@ public class EventListener implements Listener {
             return;
         }
 
+        Event event = EventManager.getInstance().getEventByPlayer(player);
+        // Only blocks placed during the event may go; arena blocks stay.
+        if (event != null
+                && event.isBuild()
+                && event.getStatus().equals(EventStatus.LIVE)
+                && ListenerUtil.handlePlacedInFightBlock(e.getBlock(), e)) return;
         e.setCancelled(true);
     }
 
@@ -99,6 +106,11 @@ public class EventListener implements Listener {
             return;
         }
 
+        Event event = EventManager.getInstance().getEventByPlayer(player);
+        if (event != null
+                && event.isBuild()
+                && event.getStatus().equals(EventStatus.LIVE)
+                && event.getCuboid().contains(e.getBlockPlaced().getLocation())) return;
         e.setCancelled(true);
     }
 

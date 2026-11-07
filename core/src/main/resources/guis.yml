@@ -1,4 +1,4 @@
-VERSION: 81
+VERSION: 82
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3770,6 +3770,25 @@ GUIS:
           BACK-TO:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+          BUILD:
+            ENABLED:
+              NAME: "<gray>Build: <green>Enabled"
+              MATERIAL: GRASS_BLOCK
+              LORE:
+                - ""
+                - "<gray>Players can place blocks in the event"
+                - "<gray>area and break the blocks placed there."
+                - "<gray>Blocks are removed when the event ends."
+                - ""
+                - "<aqua><bold>CLICK <aqua>to disable."
+            DISABLED:
+              NAME: "<gray>Build: <red>Disabled"
+              MATERIAL: BARRIER
+              LORE:
+                - ""
+                - "<gray>Players can't place or break blocks."
+                - ""
+                - "<aqua><bold>CLICK <aqua>to enable."
           BROADCAST-INTERVAL:
             NAME: "<gray>Broadcast Interval: <gold>%broadcastInterval% <gray>sec"
             MATERIAL: CLOCK

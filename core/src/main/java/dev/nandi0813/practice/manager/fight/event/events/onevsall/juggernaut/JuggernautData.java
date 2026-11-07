@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.util.KitData;
 import java.io.IOException;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 public class JuggernautData extends EventData {
@@ -12,12 +13,17 @@ public class JuggernautData extends EventData {
     private final KitData juggernautKitData = new KitData();
     private final KitData playerKitData = new KitData();
 
+    @Setter
+    private boolean build = false;
+
     public JuggernautData() {
         super(EventType.JUGGERNAUT);
     }
 
     @Override
     protected void setCustomData() {
+        config.set("build", build);
+
         if (juggernautKitData != null) {
             juggernautKitData.saveData(this.config, "juggernaut-kit");
         }
@@ -27,6 +33,8 @@ public class JuggernautData extends EventData {
 
     @Override
     protected void getCustomData() {
+        build = config.getBoolean("build", false);
+
         if (juggernautKitData != null) {
             juggernautKitData.getData(this.config, "juggernaut-kit");
         }

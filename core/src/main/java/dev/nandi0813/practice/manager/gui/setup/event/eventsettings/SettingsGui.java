@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.gui.setup.event.eventsettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut.JuggernautData;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -61,6 +62,8 @@ public class SettingsGui extends GUI {
             gui.get(1).setItem(14, EventSetupUtil.getStartTimeItem(eventData.getStartTime()));
             gui.get(1).setItem(15, EventSetupUtil.getMinPlayerItem(eventData.getMinPlayer()));
             gui.get(1).setItem(16, EventSetupUtil.getMaxPlayerItem(eventData.getMaxPlayer()));
+            if (eventData instanceof JuggernautData juggernautData)
+                gui.get(1).setItem(22, EventSetupUtil.getBuildItem(juggernautData.isBuild()));
 
             updatePlayers();
         });
@@ -157,6 +160,10 @@ public class SettingsGui extends GUI {
 
                 if (click.isLeftClick() && maxPlayer > eventData.getMinPlayer()) eventData.setMaxPlayer(maxPlayer - 1);
                 else if (click.isRightClick() && maxPlayer < 100) eventData.setMaxPlayer(maxPlayer + 1);
+                break;
+            case 22:
+                if (eventData instanceof JuggernautData juggernautData)
+                    juggernautData.setBuild(!juggernautData.isBuild());
                 break;
         }
 
