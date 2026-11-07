@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.division.DivisionUtil;
@@ -28,11 +29,13 @@ import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.gui.guis.cosmetics.CosmeticsHubGui;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.manager.leaderboard.Leaderboard;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
@@ -470,6 +473,29 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     }
 
     @Override
+    public Match startMatch(
+            Player player1, Player player2, String ladderName, boolean ranked, int rounds, String arenaName) {
+        if (player1.equals(player2) || !canStartMatch(player1) || !canStartMatch(player2)) return null;
+
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        if (ladder == null || !ladder.isEnabled() || ladder.isFrozen() || (ranked && !ladder.isRanked())) return null;
+
+        Arena arena = arenaName == null
+                ? LadderUtil.getAvailableArena(ladder)
+                : ladder.getAvailableArenas().stream()
+                        .filter(a -> a.getName().equalsIgnoreCase(arenaName))
+                        .findFirst()
+                        .orElse(null);
+        if (arena == null) return null;
+
+        Duel duel =
+                new Duel(ladder, arena, List.of(player1, player2), ranked, rounds > 0 ? rounds : ladder.getRounds());
+        duel.setPlayerSelectedArena(arenaName != null);
+        duel.startMatch();
+        return duel;
+    }
+
+    @Override
     public void leaveQueue(Player player, String ladderName) {
         NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
         if (ladder == null) return;
@@ -578,6 +604,14 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     private static boolean isQueuedFor(
             dev.nandi0813.practice.manager.queue.Queue queue, NormalLadder ladder, boolean ranked) {
         return queue != null && queue.isRanked() == ranked && queue.isQueued(ladder);
+    }
+
+    private static boolean canStartMatch(Player player) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        return profile != null
+                && profile.getStatus() == ProfileStatus.LOBBY
+                && !profile.isStaffMode()
+                && !profile.isParty();
     }
 
     private static Division getNextDivision(Profile profile) {

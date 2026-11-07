@@ -9,12 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.nandi0813.api.Enum.DivisionName;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Enum.WeightClass;
+import dev.nandi0813.api.Interface.Match;
 import dev.nandi0813.api.ZonePracticeApi;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.lang.reflect.InvocationTargetException;
@@ -33,11 +36,14 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 final class ApiTest extends PluginTestBase {
 
     static NormalLadder ladder;
+    static NormalLadder unrankedLadder;
+    static Arena arena;
 
     @BeforeAll
     static void setUp() {
         ladder = Fixtures.ladder("ASword", LadderType.BASIC, WeightClassType.UNRANKED_AND_RANKED);
-        Fixtures.arena("AArena", ladder);
+        unrankedLadder = Fixtures.ladder("AUnrankedOnly", LadderType.BASIC, WeightClassType.UNRANKED);
+        arena = Fixtures.arena("AArena", ladder);
     }
 
     private static ZonePracticeApi api() {
@@ -148,5 +154,54 @@ final class ApiTest extends PluginTestBase {
         assertTrue(api.getDivisionNames(DivisionName.SHORT).size() > 1);
         assertEquals(PlayerState.LOBBY, api.getPlayerState(player));
         quit(player);
+    }
+
+    @Test
+    void startMatchStartsDuelBetweenLobbyPlayers() {
+        PlayerMock a = join("ApiMatchA");
+        PlayerMock b = join("ApiMatchB");
+        ZonePracticeApi api = api();
+        Match match = api.startMatch(a, b, "ASword", false, 0, null);
+        assertNotNull(match);
+        tickUntil(
+                () -> api.getPlayerState(a) == PlayerState.MATCH && api.getPlayerState(b) == PlayerState.MATCH,
+                200,
+                "match started");
+        assertEquals(match, api.getMatch(a));
+        assertEquals(match, api.getMatch(b));
+        quit(a);
+        quit(b);
+        tickUntil(() -> arena.getAvailableArena() != null, 400, "arena freed");
+    }
+
+    @Test
+    void startMatchUsesNamedArenaAndRounds() {
+        PlayerMock a = join("ApiMatchE");
+        PlayerMock b = join("ApiMatchF");
+        Match match = api().startMatch(a, b, "ASword", false, 3, "AArena");
+        assertNotNull(match);
+        assertEquals("AArena", match.getArenaName());
+        assertEquals(3, match.getWinsNeeded());
+        quit(a);
+        quit(b);
+        tickUntil(() -> arena.getAvailableArena() != null, 400, "arena freed");
+    }
+
+    @Test
+    void startMatchRejects() {
+        PlayerMock a = join("ApiMatchC");
+        PlayerMock b = join("ApiMatchD");
+        ZonePracticeApi api = api();
+        assertNull(api.startMatch(a, a, "ASword", false, 0, null));
+        assertNull(api.startMatch(a, b, "Nope", false, 0, null));
+        assertNull(api.startMatch(a, b, "ASword", false, 0, "Nope"));
+        assertNull(api.startMatch(a, b, "AUnrankedOnly", true, 0, null));
+        ProfileManager.getInstance().getProfile(b).setStatus(ProfileStatus.QUEUE);
+        assertNull(api.startMatch(a, b, "ASword", false, 0, null));
+        ProfileManager.getInstance().getProfile(b).setStatus(ProfileStatus.LOBBY);
+        assertNull(api.getMatch(a));
+        assertNull(api.getMatch(b));
+        quit(a);
+        quit(b);
     }
 }

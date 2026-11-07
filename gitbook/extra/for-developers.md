@@ -173,6 +173,7 @@ These methods run on the main thread.
 | Method | Returns |
 | --- | --- |
 | `queuePlayer(player, ladder, ranked, keepInventoryOpen)` | Queues the player like the queue menu does, with the usual messages. `true` if the player is queued for the ladder or a match started right away. `false` if the player is not in the lobby or a queue, is in staff mode or a party, the ladder is unknown, disabled, frozen or unranked-only for a ranked queue, or a requirement failed. Calling it again for a queued ladder changes nothing. `keepInventoryOpen` only applies with multi-queue |
+| `startMatch(player1, player2, ladder, ranked, rounds, arena)` (2.12.0+, needs `API_VERSION >= 11`) | Starts a 1v1 match without a queue or a duel request and returns the `Match`. `rounds` 0 or less uses the ladder's value, `arena` `null` picks a random free arena. Ranked changes Elo. `null` if a player is not in the lobby, is in staff mode or a party, or the ladder or arena can't be used |
 | `leaveQueue(player, ladder)` | Removes one ladder from the queue. The queue ends with its last ladder |
 | `leaveAllQueues(player)` | Ends the queue for every ladder |
 | `isMultiQueueAllowed(player)` | `true` if multi-queue is enabled and the player has its permission |
