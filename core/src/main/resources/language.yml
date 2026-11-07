@@ -1,4 +1,4 @@
-VERSION: 90
+VERSION: 91
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -988,6 +988,7 @@ COMMAND:
     LADDER:
       CANT-DELETE-ENABLED: "<red>You can't delete an enabled ladder."
       CANT-EDIT-ENABLED: "<red>You can't edit enabled ladders."
+      ELYTRA-START-DELAY: "<gray>Elytra start delay: <gold>%seconds% <gray>sec"
       ONLY-PUT-BLOCKS: "<red>You can only put blocks in this GUI."
       CANT-EDIT-RANKED-WEIGHTCLASS-MATCHTYPE: "<red>You can't edit the only ranked weight class ladder's match types."
     EVENT:

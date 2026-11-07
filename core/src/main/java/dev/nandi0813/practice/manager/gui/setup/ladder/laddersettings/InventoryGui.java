@@ -113,6 +113,19 @@ public class InventoryGui extends GUI {
                 if (slot == 47 && ladder.isEditable())
                     LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
             } else {
+                ItemStack current = e.getCurrentItem();
+                // Shift clicks don't move items in this GUI, so they are free to use on the elytra itself.
+                if (click.isShiftClick()
+                        && !ladder.isEnabled()
+                        && current != null
+                        && current.getType() == Material.ELYTRA) {
+                    e.setCancelled(true);
+                    int delay = Math.clamp(ladder.getElytraStartDelay() + (click.isLeftClick() ? -1 : 1), 0, 30);
+                    ladder.setElytraStartDelay(delay);
+                    Common.sendLang(
+                            player, "COMMAND.SETUP.LADDER.ELYTRA-START-DELAY", "%seconds%", String.valueOf(delay));
+                    return;
+                }
                 if (!ladder.isEnabled()) {
                     if (click.equals(ClickType.LEFT) || click.equals(ClickType.RIGHT)) {
                         if (!player.getItemOnCursor().getType().equals(Material.AIR)) {

@@ -26,7 +26,6 @@ public enum SettingCategory {
                     SettingType.START_COUNTDOWN,
                     SettingType.MULTI_ROUND_START_COUNTDOWN,
                     SettingType.START_MOVING,
-                    SettingType.ELYTRA_START_DELAY,
                     SettingType.ROUND_END_DELAY,
                     SettingType.MAX_DURATION,
                     SettingType.COUNTDOWN_TITLES,

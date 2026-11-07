@@ -112,7 +112,7 @@ Open `/setup`, choose **Ladders**, select a ladder, then click **Settings** in t
 | Group | What it contains |
 | --- | --- |
 | Cooldowns | Ender pearl, golden apple, wind charge, fireball and firework rocket cooldowns |
-| Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, elytra start delay, round end delay, max duration, countdown titles, round status titles |
+| Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
 | Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod, legacy pearl velocity, legacy blast protection |
 | Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
 | Pillars | Item interval, items per drop, Everything Mode, Pillars item pool, fall damage and crafting |
@@ -142,14 +142,13 @@ Click **Go Back** in a category submenu to return to the ladder's main Settings 
 | Legacy blast protection (only the highest Blast Protection piece reduces explosion knockback) | On/off (off) |
 | Multi-round start countdown | On/off (on) |
 | Start moving | On/off (on) |
-| Elytra start delay | 0-30 s (0, off) |
 | Regeneration, hunger | On/off (on) |
 | Drop inventory in party games | On/off (off) |
 | Health below name | On/off (off) |
 
 Legacy options are available on every ladder type and also apply to FFA arenas using that ladder; events are not affected.
 
-**Elytra start delay** (0 s, off, in the Rounds & Timing category) keeps elytras broken for that many seconds after the round goes live, so nobody takes off at once. Once the delay is over, each elytra gets its original durability back. It applies every round, not in FFA. The config key is `settings.elytrastartdelay`.
+**Elytra start delay** (0-30 s, 0 is off) is set in the ladder's Inventory GUI, not in Settings. Shift+click an elytra in the kit, in any slot: Shift+left takes off 1 s, Shift+right adds 1 s. The ladder must be disabled to change it. The delay is per ladder, so all elytras share it. Elytras stay broken that many seconds after the round goes live, so nobody takes off at once, then get their original durability back. It applies every round, not in FFA. The config key is `settings.elytrastartdelay`.
 
 **Max Duration** ends the match after that many seconds. Lower it below 60 seconds to set it to **Unlimited**; the match then has no time limit.
 

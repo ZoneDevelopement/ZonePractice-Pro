@@ -1,4 +1,4 @@
-VERSION: 82
+VERSION: 83
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2548,6 +2548,9 @@ GUIS:
               - "<aqua><bold>Click here <gray>to edit the inventory"
               - "<gray>and armor content of the ladder."
               - "<gray>You can also view the added effects as well."
+              - ""
+              - "<gray>Shift-click an elytra in the kit to set"
+              - "<gray>how long it stays broken at round start."
           DESTROYABLE-BLOCKS:
             NAME: "<red>Destroyable Blocks"
             MATERIAL: END_STONE
@@ -2599,7 +2602,6 @@ GUIS:
           START_COUNTDOWN: "Start Countdown"
           MULTI_ROUND_START_COUNTDOWN: "Multi Round Start Countdown"
           START_MOVING: "Start Moving"
-          ELYTRA_START_DELAY: "Elytra Start Delay"
           ROUND_END_DELAY: "Round End Delay"
           MAX_DURATION: "Max Duration"
           COUNTDOWN_TITLES: "Countdown Titles"
@@ -3030,18 +3032,6 @@ GUIS:
               - ""
               - "<gray>When the match/round starts the server"
               - "<gray>counts down this amount of time."
-              - ""
-              - "<green><bold>LEFT-CLICK <green>to reduce the time."
-              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
-          ELYTRA-START-DELAY:
-            NAME: "<gray>Elytra Start Delay: <gold>%elytraStartDelay% <gray>sec"
-            MATERIAL: ELYTRA
-            LORE:
-              - ""
-              - "<gray>Elytras stay broken for this many"
-              - "<gray>seconds after the round starts,"
-              - "<gray>then return to their durability."
-              - "<gray>Set to 0 to turn it off."
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the time."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
