@@ -129,6 +129,7 @@ public class LadderTypeConfig {
                 SettingType.HEARTS,
                 SettingType.MAX_DURATION,
                 SettingType.START_COUNTDOWN,
+                SettingType.ELYTRA_START_DELAY,
                 SettingType.DROP_INVENTORY,
                 SettingType.ROUND_END_DELAY,
                 SettingType.ROUND_STATUS_TITLES,

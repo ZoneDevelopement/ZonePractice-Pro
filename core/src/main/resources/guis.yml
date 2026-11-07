@@ -1,4 +1,4 @@
-VERSION: 80
+VERSION: 81
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2599,6 +2599,7 @@ GUIS:
           START_COUNTDOWN: "Start Countdown"
           MULTI_ROUND_START_COUNTDOWN: "Multi Round Start Countdown"
           START_MOVING: "Start Moving"
+          ELYTRA_START_DELAY: "Elytra Start Delay"
           ROUND_END_DELAY: "Round End Delay"
           MAX_DURATION: "Max Duration"
           COUNTDOWN_TITLES: "Countdown Titles"
@@ -3029,6 +3030,18 @@ GUIS:
               - ""
               - "<gray>When the match/round starts the server"
               - "<gray>counts down this amount of time."
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to reduce the time."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."
+          ELYTRA-START-DELAY:
+            NAME: "<gray>Elytra Start Delay: <gold>%elytraStartDelay% <gray>sec"
+            MATERIAL: ELYTRA
+            LORE:
+              - ""
+              - "<gray>Elytras stay broken for this many"
+              - "<gray>seconds after the round starts,"
+              - "<gray>then return to their durability."
+              - "<gray>Set to 0 to turn it off."
               - ""
               - "<green><bold>LEFT-CLICK <green>to reduce the time."
               - "<aqua><bold>RIGHT-CLICK <aqua>to increase the time."

@@ -50,6 +50,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.fireworkcooldown", ladder.getFireworkRocketCooldown());
         config.set("settings.windchargecooldown", ladder.getWindChargeCooldown());
         config.set("settings.startcountdown", ladder.getStartCountdown());
+        config.set("settings.elytrastartdelay", ladder.getElytraStartDelay());
         config.set("settings.startmove", ladder.isStartMove());
         config.set("settings.matchtypes", LadderFileUtil.getMatchTypeNames(ladder.getMatchTypes()));
         config.set("settings.knockback", ladder.getLadderKnockback().get());
@@ -141,6 +142,7 @@ public class LadderFile extends ConfigFile {
         ladder.setMultiRoundStartCountdown(
                 config.getBoolean("settings.multiRoundStartCountdown", ladder.isMultiRoundStartCountdown()));
         ladder.setStartMove(config.getBoolean("settings.startmove", ladder.isStartMove()));
+        ladder.setElytraStartDelay(config.getInt("settings.elytrastartdelay", ladder.getElytraStartDelay()));
         ladder.setHealthBelowName(config.getBoolean("settings.healthbelowname", ladder.isHealthBelowName()));
         ladder.setResetBuildAfterRound(
                 config.getBoolean("settings.resetbuildafterround", ladder.isResetBuildAfterRound()));

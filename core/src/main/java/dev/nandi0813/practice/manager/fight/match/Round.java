@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.runnable.round.RoundEndRunnable;
 import dev.nandi0813.practice.manager.fight.match.runnable.round.RoundStartRunnable;
+import dev.nandi0813.practice.manager.fight.match.util.ElytraStartDelay;
 import dev.nandi0813.practice.manager.fight.match.util.MatchFightPlayer;
 import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
@@ -211,6 +212,11 @@ public abstract class Round extends BukkitRunnable {
     public void run() {
         durationTime++;
         if (this.border != null) this.border.tick();
+
+        int elytraDelay = this.match.getLadder().getElytraStartDelay();
+        // +1 because the first run comes right when the round goes live.
+        if (this.roundStatus == RoundStatus.LIVE && elytraDelay > 0 && this.durationTime == elytraDelay + 1)
+            this.match.getPlayers().forEach(ElytraStartDelay::restore);
         if (this.roundStatus == RoundStatus.LIVE && this.match.getLadder() instanceof Pillars pillars)
             pillars.giveItems(this.match, this.durationTime);
     }

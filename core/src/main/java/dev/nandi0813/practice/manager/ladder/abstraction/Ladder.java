@@ -76,6 +76,9 @@ public abstract class Ladder {
     protected int startCountdown = 3;
 
     @Setter
+    protected int elytraStartDelay = 0;
+
+    @Setter
     protected int tntFuseTime = 4;
 
     @Setter
@@ -155,6 +158,7 @@ public abstract class Ladder {
         this.windChargeCooldown = ladder.getWindChargeCooldown();
         this.matchTypes = new ArrayList<>(ladder.getMatchTypes());
         this.startCountdown = ladder.getStartCountdown();
+        this.elytraStartDelay = ladder.getElytraStartDelay();
         this.tntFuseTime = ladder.getTntFuseTime();
         this.tntAutoIgnite = ladder.isTntAutoIgnite();
         this.pullPlayersWithRod = ladder.isPullPlayersWithRod();

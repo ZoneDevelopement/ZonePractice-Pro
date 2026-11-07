@@ -342,6 +342,17 @@ public class SettingsGui extends GUI {
             settingItems.add(toggle(SettingType.START_MOVING, "START-MOVING", ladder::isStartMove, ladder::setStartMove)
                     .glowing());
 
+        if (settingTypes.contains(SettingType.ELYTRA_START_DELAY))
+            settingItems.add(intSetting(
+                    SettingType.ELYTRA_START_DELAY,
+                    "ELYTRA-START-DELAY",
+                    "%elytraStartDelay%",
+                    ladder::getElytraStartDelay,
+                    ladder::setElytraStartDelay,
+                    0,
+                    30,
+                    1));
+
         if (settingTypes.contains(SettingType.MULTI_ROUND_START_COUNTDOWN))
             settingItems.add(toggle(
                     SettingType.MULTI_ROUND_START_COUNTDOWN,
