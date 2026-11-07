@@ -346,6 +346,7 @@ public class ZonePractice extends JavaPlugin {
         pm.registerEvents(new PlayerPreLogin(), this);
         pm.registerEvents(new PlayerJoin(), this);
         pm.registerEvents(new PlayerQuit(), this);
+        pm.registerEvents(new LobbyRespawn(), this);
         pm.registerEvents(new PlayerInteract(), this);
         pm.registerEvents(new WeatherChange(), this);
         pm.registerEvents(new ItemConsume(), this);

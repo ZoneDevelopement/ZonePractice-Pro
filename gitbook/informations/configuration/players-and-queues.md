@@ -182,6 +182,9 @@ The command stops with a message saying the target is an op. Ops can still chang
 `PLAYER.LOBBY-PROTECTION` controls what players can do in the lobby. Each key is `false` by default, which blocks that action: `allow-damage`, `allow-hunger`, `allow-velocity`, `allow-block-break`, `allow-block-place`, `allow-inventory-interact`, `allow-item-drop`, `allow-item-pickup` and `allow-lobby-interact`. Set a key to `true` to allow the action.
 
 `allow-velocity: true` keeps knockback from hits while `allow-damage` is `false`. Block break and place, inventory, lobby interact and item pickup are also skipped for players with `zpp.admin`.
+## Lobby respawn
+
+- `PLAYER.LOBBY-INVENTORY-ON-RESPAWN` (default `false`): players who respawn into the lobby world get the lobby inventory, for example with Multiverse `respawnworld`. It replaces what they hold, so with `keepInventory` on, those items are lost. Only players in the lobby state are affected.
 ## Auto-queue
 
 After a duel, auto-queue puts the player back in the same ladder and weight class. It needs all of these:
