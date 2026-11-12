@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -38,7 +39,7 @@ public class LadderManager {
     private LadderManager() {}
 
     @Getter
-    private final List<NormalLadder> ladders = new ArrayList<>();
+    private final List<NormalLadder> ladders = new CopyOnWriteArrayList<>();
 
     private final File folder = new File(ZonePractice.getInstance().getDataFolder() + "/ladders");
 

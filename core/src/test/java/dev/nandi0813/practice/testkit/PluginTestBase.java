@@ -44,6 +44,12 @@ public abstract class PluginTestBase {
             server.getScheduler().performOneTick();
             Thread.sleep(5);
         }
+        // Boot async tasks must finish before fixtures mutate the registries they iterate.
+        for (int i = 0; i < 200 && server.getScheduler().getNumberOfQueuedAsyncTasks() > 0; i++) {
+            Thread.sleep(5);
+            server.getScheduler().performOneTick();
+        }
+        server.getScheduler().performOneTick();
     }
 
     @AfterAll
@@ -70,6 +76,14 @@ public abstract class PluginTestBase {
         for (int i = 0; i < maxTicks; i++) {
             if (condition.getAsBoolean()) return;
             tick(1);
+            if (condition.getAsBoolean()) break;
+            // Lets real-thread async work (e.g. event getNextFights) keep up with simulated ticks.
+            try {
+                Thread.sleep(1);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
         }
         assertTrue(condition.getAsBoolean(), description + " within " + maxTicks + " ticks");
     }
