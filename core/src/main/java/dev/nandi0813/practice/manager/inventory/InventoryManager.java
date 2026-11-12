@@ -6,6 +6,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.BackendManager;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.inventory.inventories.*;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecEventInventory;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecFfaInventory;
@@ -95,6 +96,10 @@ public class InventoryManager extends ConfigFile {
 
     public void setLobbyInventory(Player player, boolean teleport) {
         transitionService.setLobbyInventory(player, teleport);
+    }
+
+    public void setLobbyInventory(Player player, boolean teleport, Match expectedMatch) {
+        transitionService.setLobbyInventory(player, teleport, expectedMatch);
     }
 
     public void setMatchQueueInventory(Player player) {

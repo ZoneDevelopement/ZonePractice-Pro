@@ -75,6 +75,7 @@ public class FFAArena extends DisplayArena {
         config.set("allowPickupItems", this.allowPickupItems);
         config.set("time", this.arenaTime.name());
         config.set("weather", this.arenaWeather.name());
+        config.set("locator-bar", this.locatorBar);
 
         config.set("ladders", ArenaUtil.getLadderNames(this));
 
@@ -107,6 +108,7 @@ public class FFAArena extends DisplayArena {
 
         this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
         this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
+        this.locatorBar = config.getBoolean("locator-bar", false);
 
         if (config.isList("ladders")) {
             for (String ladderName : config.getStringList("ladders")) {

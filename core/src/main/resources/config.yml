@@ -1,4 +1,4 @@
-VERSION: 97
+VERSION: 114
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -44,6 +44,8 @@ KIT-EDITOR:
 #
 # Queue settings
 QUEUE:
+  HEAD-ICON:
+    ENABLED: false # If true, ordinary ladder queues display the cycling ladder item above queued players to lobby and queue viewers.
   COMBINED:
     ENABLED: false # If true, lobby uses a single queue item instead of separate ranked and unranked items.
     DEFAULT-GUI: "UNRANKED" # Options: UNRANKED, RANKED
@@ -71,6 +73,9 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 49
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon when bot practice is available.
+      BOT-PRACTICE-SLOT: 47
+      BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS:
         - 20
         - 21
@@ -158,6 +163,9 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 49
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon when bot practice is available.
+      BOT-PRACTICE-SLOT: 47
+      BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS:
         - 20
         - 21
@@ -242,6 +250,7 @@ MATCH-SETTINGS:
   SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
   RIVALRY-MESSAGE: true # Show your lifetime 1v1 record against the opponent when a duel starts. Text: MATCH.DUEL.RIVALRY in language.yml.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.
+  ITEM-PICKUP-WHITELIST: [] # Materials players can pick up in matches on ladders whose Item Pickup mode is Whitelist, e.g. [DIAMOND_SWORD, ARROW].
   TEAMS:
     TEAM1:
       NAME: "<blue>[B]"
@@ -264,6 +273,7 @@ MATCH-SETTINGS:
     PARTY_FFA: "<yellow><bold>Party FFA"
     PARTY_SPLIT: "<yellow><bold>Party Split"
     PARTY_VS_PARTY: "<yellow><bold>Party Vs Party"
+    BOT: "<aqua><bold>Bot Practice"
   WEIGHT-CLASS:
     UNRANKED: "<green>Unranked"
     RANKED: "<red>Ranked"
@@ -380,6 +390,8 @@ MATCH-SETTINGS:
       VERTICAL: 1.1
       SELF-DAMAGE: 1.0 # Damage from your own TNT (TNT jumping).
       OTHER-DAMAGE: 8.0 # Damage from other players' TNT. -1 keeps vanilla damage.
+  GHAST-PVP:
+    HEALTH: 100.0 # Each team's happy ghast health (100 = 50 hearts).
   BOXING:
     CUSTOM-ATTACK-COOLDOWN:
       ENABLED: true
@@ -407,6 +419,9 @@ MATCH-SETTINGS:
         EXP-BAR: true
         TIME: 5 # In sec.
   DISPLAY-ARROW-HIT-HEALTH: true # If true, the player will see the health of the player they hit.
+  MATCH-COLOR: # Colors returned by %rel_zpp_match_color% (MiniMessage tags).
+    ALLY: "<green>" # Viewer and target are on the same side of the same match.
+    ENEMY: "<red>" # Viewer and target are opponents in the same match.
 #
 # FFA settings
 FFA:
@@ -459,7 +474,7 @@ PARTY:
       PARTY-CHAT: true
       DUEL-REQUESTS: true
   PUBLIC-BROADCAST-TIME: 20 # The party will be advertised at these intervals (seconds).
-  BROADCAST-TIMES: 5 # This many times the party will broadcast in the chat.
+  BROADCAST-TIMES: 5 # This many times the party will broadcast in the chat. -1 = until the party is made private or disbanded.
   PARTY-INVITE-COOLDOWN: 60 # After these seconds, the party invite will expire.
   REQUEST-EXPIRY: 60 # After the seconds the party vs party request will expire.
   END-MATCH-ON-DISBAND: true # If the party is disbanded, the ongoing match will end.
@@ -522,6 +537,16 @@ SOUNDS:
     PITCH: 1
   EVENT_START_COUNTDOWN:
     ENABLED: true
+    SOUND: BLOCK_NOTE_BLOCK_PLING
+    VOLUME: 1
+    PITCH: 1
+  PARTY_BROADCAST: # Played to every player who receives a public party advertisement.
+    ENABLED: false
+    SOUND: BLOCK_NOTE_BLOCK_PLING
+    VOLUME: 1
+    PITCH: 1
+  EVENT_BROADCAST: # Played to every player who receives an event queue announcement.
+    ENABLED: false
     SOUND: BLOCK_NOTE_BLOCK_PLING
     VOLUME: 1
     PITCH: 1
@@ -636,6 +661,9 @@ LEADERBOARD:
         TITLE: "<red>This hologram must be set."
         LINE: "<gold>Hologram Name: <yellow>%name%"
 #
+# State action-bar messages are defined in language.yml under ACTION-BAR. Refreshed once per second below gameplay alerts.
+ACTION-BAR:
+  ENABLED: false
 # Sidebar settings
 SIDEBAR:
   ENABLED: true # If false, the sidebar is fully disabled for all players regardless of profile setting.
@@ -643,7 +671,6 @@ SIDEBAR:
 #
 # Arena settings
 ARENA:
-  LOAD-CHUNKS: true # If true, the server will load the enabled arena's chunks.
   TELEPORT-TO-COPY: false # Recommend: false,  If you copy an arena, the server will teleport you there, so you can watch it happening.
   FAST-COPY: # If true, the server more likely to be slow, but it triples the copy performance. 100x50x65 arena copy takes 1,5 minutes with fast copy.
     USE-FAWE: false
@@ -660,6 +687,9 @@ ARENA:
     DURATION: 20 # Length of the animation in ticks (20 ticks = 1 second), 5-100.
     PARTICLES: true # Block particles for the INSTANT, SHATTER and WAVE animations.
     MAX-BLOCKS: 256 # Maximum number of blocks in one gate.
+  PROTECTED-BLOCKS: [] # Arena block materials that never break in matches and FFA, even with the ladder's Break All Blocks setting or explosions on blowable maps, e.g. [BEDROCK, OAK_FENCE]. Blocks placed by players are not affected.
+  VIEW-DISTANCE: -1 # View distance (2-32) for worlds that hold arenas, -1 keeps the server's. Lower values load fewer chunks per player in matches.
+  SIMULATION-DISTANCE: -1 # Simulation distance (2-32) for worlds that hold arenas, -1 keeps the server's.
 #
 # Shrinking border settings
 SHRINKING-BORDER:
@@ -872,6 +902,7 @@ PLAYER:
   NAMETAG-MANAGEMENT:
     ENABLED: true # If false, ZonePractice will not manage nametags (above-head prefix/suffix/color) or the tab-list at all.
   JOIN-TELEPORT-LOBBY: true # If true, the player will be teleported to the lobby when they join the server.
+  LOBBY-INVENTORY-ON-RESPAWN: false # If true, players who respawn into the lobby world get the lobby inventory. It replaces what they hold, so with keepInventory on they lose those items.
   JOIN-MESSAGE: false # If true, the default Minecraft join message will be shown when a player joins.
   GROUP-CHAT:
     ENABLED: true # If enabled, the player's chat will be formatted by their group. It is only viable if "SERVER-CHAT" is also enabled.
@@ -884,7 +915,7 @@ PLAYER:
     ALLOWSPECTATE: true
     PRIVATEMESSAGE: true
     FLYING: false
-    WORLD-TIME: DAY # Options: SUNRISE, DAY, SUNSET, NIGHT
+    WORLD-TIME: SERVER # Options: SERVER (follows the real world time), SUNRISE, DAY, SUNSET, NIGHT
     PREFIX-VISIBILITY: PREFIX_AND_SUFFIX # Options: NONE, PREFIX, SUFFIX, PREFIX_AND_SUFFIX
 #
 # Division settings
@@ -908,6 +939,7 @@ CHAT:
 
 UPDATE-CHECKER:
   ENABLED: true # Checks for a newer plugin release on startup.
+  INCLUDE-DEV-BUILDS: true # Also checks for newer dev builds on Modrinth when the update checker is enabled.
 
 DEBUG:
   ACTIONBAR:

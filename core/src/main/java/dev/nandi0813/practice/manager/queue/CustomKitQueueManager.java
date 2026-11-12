@@ -5,6 +5,7 @@ import dev.nandi0813.practice.event.ProfileStatusChangeEvent;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
+import dev.nandi0813.practice.manager.follow.FollowManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadder;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
@@ -94,6 +95,11 @@ public class CustomKitQueueManager implements Listener {
             return false;
         }
 
+        if (FollowManager.getInstance().isFollowing(host.getUniqueId())) {
+            Common.sendLang(host, "COMMAND.FOLLOW.CANT-QUEUE");
+            return false;
+        }
+
         if (!isCustomKitQueueEnabled()) {
             Common.sendLang(host, "CANT-USE-COMMAND");
             return false;
@@ -139,6 +145,11 @@ public class CustomKitQueueManager implements Listener {
 
     public boolean startJoinSearch(Player joiner) {
         if (joiner == null) {
+            return false;
+        }
+
+        if (FollowManager.getInstance().isFollowing(joiner.getUniqueId())) {
+            Common.sendLang(joiner, "COMMAND.FOLLOW.CANT-QUEUE");
             return false;
         }
 

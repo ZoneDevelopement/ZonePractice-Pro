@@ -5,20 +5,24 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.duel.interfaces.DuelEvent;
 import dev.nandi0813.practice.manager.fight.event.events.duel.sumo.SumoData;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
+import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import dev.nandi0813.practice.testkit.TestWorld;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -109,6 +113,43 @@ final class SumoEventTest extends PluginTestBase {
                     ProfileManager.getInstance().getProfile(p).getStatus());
         }
         assertTrue(ev.getPlayers().size() <= 1);
+        for (PlayerMock p : players) quit(p);
+    }
+
+    @Test
+    void nextRoundWaitsForRollback() {
+        Event ev = startSumo();
+        List<PlayerMock> players = new ArrayList<>();
+        players.add(joinEvent("EvE1"));
+        players.add(joinEvent("EvE2"));
+        players.add(joinEvent("EvE3"));
+        tickUntil(() -> ev.getStatus() == EventStatus.LIVE, 400, "event live");
+        DuelEvent duel = (DuelEvent) ev;
+        assertEquals(1, duel.getRound());
+
+        // Outside the spawn chunks, so unloading it leaves the fighters alone.
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Block block = new Location(world, 5010, 65, 10).getBlock();
+        ev.getFightChange().addBlockChange(new ChangedBlock(block));
+        block.setType(Material.STONE);
+        world.setDeferAsyncLoads(true);
+        try {
+            world.unloadChunk(block.getX() >> 4, block.getZ() >> 4, false);
+            PlayerMock loser = players.stream()
+                    .filter(p -> duel.getFight(p) != null)
+                    .findFirst()
+                    .orElseThrow();
+            duel.killPlayer(loser, false);
+            tickUntil(() -> duel.getFights().isEmpty(), 1200, "round 1 fight finished");
+            tick(40);
+            assertEquals(1, duel.getRound(), "next round waits for the rollback");
+            world.completeAsyncLoads();
+            tickUntil(() -> duel.getRound() == 2, 400, "next round starts after the rollback");
+            assertEquals(Material.AIR, block.getType(), "placed block rolled back");
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
         for (PlayerMock p : players) quit(p);
     }
 

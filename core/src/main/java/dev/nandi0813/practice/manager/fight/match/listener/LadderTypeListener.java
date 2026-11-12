@@ -7,6 +7,7 @@ import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.Brackets;
@@ -25,6 +26,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle
 import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Bridges;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.TntSumo;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -59,6 +61,18 @@ import org.bukkit.util.Vector;
 
 public class LadderTypeListener implements Listener {
 
+    private static boolean isOwnedBot(Entity entity) {
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager manager = plugin == null ? null : plugin.getBotManager();
+        return manager != null && manager.getCombatMatch(entity) != null;
+    }
+
+    private static Match botCombatMatch(Entity entity) {
+        ZonePractice plugin = ZonePractice.getInstance();
+        BotManager manager = plugin == null ? null : plugin.getBotManager();
+        return manager == null ? null : manager.getCombatMatch(entity);
+    }
+
     @EventHandler
     public void onPlayerFish(PlayerFishEvent event) {
         if (!(event.getCaught() instanceof Player)) return;
@@ -79,6 +93,7 @@ public class LadderTypeListener implements Listener {
      */
     protected Match getPlayerMatch(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return botCombatMatch(player);
         if (!profile.getStatus().equals(ProfileStatus.MATCH)) return null;
         return MatchManager.getInstance().getLiveMatchByPlayer(player);
     }
@@ -303,7 +318,7 @@ public class LadderTypeListener implements Listener {
 
         // When break-all-blocks is enabled, track the natural arena block for rollback
         // and allow the break — the player can destroy any block in the arena.
-        if (match.getLadder().isBreakAllBlocks()) {
+        if (match.getLadder().isBreakAllBlocks() && !ListenerUtil.isProtectedArenaBlock(block)) {
             match.getFightChange().addArenaBlockChange(new ChangedBlock(block));
             return; // do NOT cancel — let the break happen
         }
@@ -386,6 +401,7 @@ public class LadderTypeListener implements Listener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent e) {
         Player player = e.getPlayer();
+        if (isOwnedBot(player)) return;
         Match match = getPlayerMatch(player);
         if (match == null) return;
 
@@ -459,6 +475,8 @@ public class LadderTypeListener implements Listener {
     @EventHandler
     public void onVehicleMove(VehicleMoveEvent e) {
         Vehicle vehicle = e.getVehicle();
+        if (GhastPvp.slotOf(vehicle) != null)
+            return; // GhastPvpListener keeps match ghasts inside without ejecting riders.
         for (Entity passenger : vehicle.getPassengers()) {
             if (!(passenger instanceof Player player)) continue;
 
@@ -505,6 +523,7 @@ public class LadderTypeListener implements Listener {
         Player player = e.getPlayer();
 
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+        if (match == null) match = botCombatMatch(player);
         if (match == null) return;
 
         if (ListenerUtil.cancelEvent(match, player)) {
@@ -564,6 +583,7 @@ public class LadderTypeListener implements Listener {
         if (!(e.getEntity() instanceof Player player)) return;
 
         Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+        if (match == null) match = botCombatMatch(player);
         if (match == null) return;
 
         if (ListenerUtil.cancelEvent(match, player)) {
@@ -576,7 +596,7 @@ public class LadderTypeListener implements Listener {
             return;
         }
 
-        if (!match.getLadder().isItemPickup()) {
+        if (!ListenerUtil.isPickupAllowed(match.getLadder(), e.getItem())) {
             e.setCancelled(true);
             return;
         }
@@ -646,6 +666,9 @@ public class LadderTypeListener implements Listener {
 
     @EventHandler
     public void onPlayerDamage(EntityDamageEvent e) {
+        if (isOwnedBot(e.getEntity())
+                || e instanceof EntityDamageByEntityEvent byEntity
+                        && isOwnedBot(BotManager.resolveDamager(byEntity.getDamager()))) return;
         if (!(e.getEntity() instanceof Player player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
@@ -690,6 +713,7 @@ public class LadderTypeListener implements Listener {
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent e) {
         Player player = e.getEntity();
+        if (isOwnedBot(player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
@@ -800,6 +824,11 @@ public class LadderTypeListener implements Listener {
         // regardless of whether the event was cancelled by a ladder handler.
         match.recordAttack(target, attacker);
 
+        applyCombatPolicy(e, match, attacker, target);
+    }
+
+    public static void applyCombatPolicy(EntityDamageByEntityEvent e, Match match, Player attacker, Player target) {
+        if (e.isCancelled()) return;
         if (e.getDamager() instanceof Arrow) {
             arrowDisplayHearth(attacker, target, e.getFinalDamage(), e);
         }
@@ -846,6 +875,7 @@ public class LadderTypeListener implements Listener {
     public void onPlayerSwapHandItemsEvent(PlayerSwapHandItemsEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         if (profile.getStatus() == ProfileStatus.MATCH) {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
@@ -868,6 +898,7 @@ public class LadderTypeListener implements Listener {
             return;
         }
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         if (profile.getStatus() == ProfileStatus.MATCH) {
             Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
@@ -912,6 +943,7 @@ public class LadderTypeListener implements Listener {
         }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         switch (profile.getStatus()) {
             case EVENT -> {
                 Event event = EventManager.getInstance().getEventByPlayer(player);

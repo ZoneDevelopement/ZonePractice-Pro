@@ -6,6 +6,10 @@ description: Configuration for matches, events, arenas, spectators, and sidebars
 
 Use this page for match behavior, event defaults, spectator options, arena features, and match-related commands.
 
+## Bot practice
+
+Bot limits (`LIMITS.*`), difficulty and telemetry are set in the ZPP-Bots config (`plugins/ZPPBots/config.yml`), not in this file. Messages are under `BOT-PRACTICE` in `language.yml`. See [Bot Practice](../../setup-guides/bot-practice.md).
+
 ## Match commands
 
 - `MATCH-SETTINGS.START-COMMAND.<LADDER>` runs console commands for that ladder. Write the ladder name in uppercase (e.g. `GAPPLE`). The `MATCH` list runs when a match starts and the `ROUND` list runs at the start of each round. `%player%` is replaced with each fighter's name.
@@ -18,6 +22,8 @@ Use this page for match behavior, event defaults, spectator options, arena featu
 - `MODE: BLACKLIST` blocks only the commands in `COMMANDS`.
 - List command names without `/`. Aliases must be listed separately. Namespaced commands (`plugin:command`) are matched by the part after the colon.
 - Players with `zpp.bypass.commands` are not filtered. Spectators are not filtered.
+
+The whitelist also includes ZonePractice's dynamically registered `/leave` and private-message commands. `/leave` needs no permission, but requires `MATCH-SETTINGS.LEAVE-COMMAND.ENABLED: true`; duel leave behavior still follows `MATCH-SETTINGS.LEAVE-COMMAND.WEIGHT-CLASS` (`UNRANKED: true` and `RANKED: false` by default). An explicit `BLACKLIST` entry for `leave` can still block it.
 ## Event defaults
 
 `EVENT.AUTO-EVENTS` (default `true`) turns scheduled events on or off. Each event type has an `AUTO-EVENTS` list of start times in 24-hour `HH:mm` format. By default an LMS event starts at `18:30` every day (`EVENT.LMS.AUTO-EVENTS`).
@@ -35,7 +41,41 @@ With both off, the menu lists only matches.
 
 `SPECTATOR-SETTINGS.MATCH-GAMEMODE` (default `SURVIVAL`) sets the game mode of match spectators. With `SPECTATOR`, they use Minecraft's spectator mode and can fly through blocks. Their hotbar items can't be used directly there, so double-tapping sneak opens them as a menu. Spectator mode's own teleport menu only teleports inside the watched arena.
 
-The Fighters menu lists only fighters who are still alive. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+The Fighters menu shows both teams side by side in Party Split and Party vs Party (team 1 left, team 2 right, with alive counts on top); Party FFA lists everyone inside a border. Eliminated fighters show as skulls and can't be teleported to. Its items are in `GUIS.SPECTATOR-TARGETS` in guis.yml. Players eliminated from a party match that keeps going get the Fighters item in their hotbar (`SPECTATOR.MATCH.ELIMINATED-TARGETS` in inventories.yml, slot `4`, on by default).
+
+## Queue head icons
+
+`QUEUE.HEAD-ICON.ENABLED` in `config.yml` is `false` by default. Set it to `true` to show the ladder's configured item above players in ordinary ranked and unranked ladder queues. Multi-queue icons rotate every 2 seconds. Lobby and queued players who can see the queued player also see the icon, which follows the player's head. Icons are removed when the queue ends, a match starts, the player quits, or the plugin disables. Custom-kit queues have no ladder item and are excluded. Restart the server to apply this setting. Other plugins can show the same ladder with `%zpp_queue_ladder%` (see PlaceholderAPI).
+
+## Legacy combat options
+
+Two per-ladder toggles are in the ladder settings under Health & Combat. Both are off by default.
+
+- **Legacy Pearl Velocity:** landing an ender pearl stops your momentum (pre-1.21.2 behavior).
+- **Legacy Blast Protection:** only the single highest Blast Protection armor piece reduces explosion knockback, with no stacking. Damage reduction is unchanged.
+
+They apply in duels, party matches, bot matches and FFA on that ladder, but not in events.
+
+## State action bars
+
+Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It is `false` by default. Edit the messages under `ACTION-BAR` in `language.yml`:
+
+| Key | Profile state |
+| --- | --- |
+| `LOBBY` | Lobby |
+| `QUEUE` | Searching in a queue |
+| `MATCH-DUEL` | Playing a duel |
+| `MATCH-PARTY_FFA` | Playing a party FFA match |
+| `MATCH-PARTY_SPLIT` | Playing a party split match |
+| `MATCH-PARTY_VS_PARTY` | Playing a party vs party match |
+| `MATCH-BOT` | Playing a bot match |
+| `SPECTATE` | Spectating |
+| `FFA` | Playing in FFA |
+| `EVENT` | Playing in an event |
+| `STAFF_MODE` | Staff mode |
+
+Match messages are per match type. Each one supports the same placeholders as that match type's sidebar lines, for example `%your_player_head%`, `%roundsNumber%` and `%enemyRoundsNumber%` in duels (see the placeholder table below). Set an individual message to an empty string to disable it. Messages can use `%player%` and installed PlaceholderAPI placeholders. They refresh once per second. Queue search messages, cooldowns, combat, setup, and tracker alerts have higher priority; the state message resumes afterward. Editors and players with `OFFLINE` status do not receive a state message. Restart the server to apply changes.
+
 ## Sidebar configuration
 
 ### `SIDEBAR-NAME-FORMAT`
@@ -116,6 +156,8 @@ These placeholders are available in `sidebar.yml`:
 ## Pillars of Fortune
 
 `PILLARS.EVERYTHING` in config.yml sets the item pool of Pillars ladders with Everything Mode on. `BLOCK-AMOUNT` (default `1`) is the stack size for blocks. `BLACKLIST` lists items that are never given: material names, with `*` as a wildcard (for example `*_SPAWN_EGG`). Item interval and items per drop are set per ladder in the ladder Settings GUI.
+
+Start Moving is always enabled for Pillars of Fortune: players can move during the start countdown. The toggle is not shown in the ladder Settings GUI, and older `settings.startmove: false` values are ignored.
 ## Randomizer
 
 Randomizer ladders have no config.yml keys. Their pool is stored in the ladder file as `randomizer-pool` (ladder name → weight, edited in the Randomizer Kit Pool GUI). `settings.randomizer.shared-kit` holds the Same Kit For Everyone toggle.
@@ -131,6 +173,18 @@ Messages are in `language.yml`: `MATCH.RANDOMIZER-KIT` (`%kit%`, the kit name se
 - `MAX-BLOCKS` (default `256`): maximum blocks in one gate.
 
 The opening sound is `SOUNDS.ARENA_GATE_OPEN`.
+## Item pickup and protected blocks
+
+The ladder's Item Pickup setting (ladder setup → settings) has four modes: Enabled (everything), Disabled (nothing), Player Drops (only items a player dropped, for example a sword dropped with Q; block and explosion drops stay unpickable) and Whitelist (only the materials below). Ladders saved with the old on/off toggle load as Enabled (on) or Whitelist (off).
+
+- `MATCH-SETTINGS.ITEM-PICKUP-WHITELIST` (default `[]`): materials players can pick up on ladders in Whitelist mode, e.g. `[DIAMOND_SWORD, ARROW]`.
+- `ARENA.PROTECTED-BLOCKS` (default `[]`): arena block materials that never break in matches and FFA, even when the ladder's Break All Blocks setting is on or explosions can destroy blocks on a blowable map, e.g. `[BEDROCK, OAK_FENCE]`. Blocks placed by players are not affected.
+## Arena chunk loading
+
+Idle arenas keep no chunks loaded, so the number of arenas and copies does not cost memory. When a match is about to start, ZonePractice loads the chunks around its spawns in the background and starts the match once they are loaded (at most 10 seconds, then the start is cancelled). Bot matches load their whole arena first. Rollbacks load only the chunks they restore. Arenas whose spawn chunks are still loaded are picked a little more often, and joining a queue loads a likely arena ahead of time.
+
+- `ARENA.VIEW-DISTANCE` (default `-1`): view distance for worlds that hold arenas, 2-32. Lower values mean fewer loaded chunks per player in matches. `-1` keeps the server's value.
+- `ARENA.SIMULATION-DISTANCE` (default `-1`): simulation distance for those worlds, 2-32. `-1` keeps the server's value.
 ## Party leave confirmation
 
 With `PARTY.LEAVE-CONFIRMATION: true` (default), the party leave item opens an Approve/Cancel menu before the player leaves, so a misclick doesn't drop them from the party. Set it to `false` to leave instantly. `/party leave` always leaves instantly. The menu uses `GUIS.VALIDATION-GUI` in `guis.yml`.
@@ -171,3 +225,6 @@ SHRINKING-BORDER:
 `DEFAULTS` only seed ladders that have no border settings yet. Per-ladder values are edited in the ladder Settings GUI and stored under `settings.border` in the ladder file.
 
 Messages are in `language.yml`: `FIGHT.SHRINKING-BORDER.STARTING-SOON` (`%seconds%`), `FIGHT.SHRINKING-BORDER.STARTED`, `FIGHT.DEATH-MESSAGES.BORDER` and `FIGHT.DEATH-MESSAGES.BORDER-BY-PLAYER` (`%killer%`).
+## Arena world difficulty
+
+New arena worlds (`arenas`, `arenas_copy` and `<world>_copy`) start with the main world's difficulty. To change it, run `/execute in minecraft:arenas run difficulty <level>` (also `minecraft:arenas_copy` and the `<world>_copy` worlds). The plugin keeps that value across restarts on every supported version. `difficulty=` in server.properties only applies when the main world is first generated.

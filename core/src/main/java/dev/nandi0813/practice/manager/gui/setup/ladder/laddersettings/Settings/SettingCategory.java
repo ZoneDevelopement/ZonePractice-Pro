@@ -40,7 +40,9 @@ public enum SettingCategory {
                     SettingType.HIT_DELAY,
                     SettingType.KNOCKBACK,
                     SettingType.HEALTH_BELOW_NAME,
-                    SettingType.PULL_PLAYERS_WITH_ROD)),
+                    SettingType.PULL_PLAYERS_WITH_ROD,
+                    SettingType.LEGACY_PEARL_VELOCITY,
+                    SettingType.LEGACY_BLAST_PROTECTION)),
     BUILDING(
             "BUILDING",
             GUIType.Ladder_Settings_Building,

@@ -2,7 +2,11 @@ package dev.nandi0813.practice.util.fightmapchange;
 
 import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
+import dev.nandi0813.api.Event.Match.MatchBlockChangeEvent;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
@@ -12,10 +16,14 @@ import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -60,7 +68,7 @@ public class FightChangeOptimized {
     private final Map<Long, BlockChangeEntry> blocks = new java.util.concurrent.ConcurrentHashMap<>();
 
     // Cached entity references for fast cleanup (no lookup needed!)
-    private final List<Entity> trackedEntities = new ArrayList<>();
+    private final Set<Entity> trackedEntities = new LinkedHashSet<>();
 
     // Single ticker for all temp blocks
     private BukkitTask tempBlockTicker;
@@ -84,6 +92,20 @@ public class FightChangeOptimized {
      */
     @Getter
     private volatile boolean rollingBack = false;
+
+    private static final int CHUNK_WAIT_LIMIT_TICKS = 600;
+    private static final int RETRY_DELAY_TICKS = 100;
+    private static final int MAX_PASSES = 50;
+
+    // Failed rollbacks are retried once; a rollback that still fails leaves the arena quarantined.
+    private int rollbackAttempts;
+
+    // Bumped by every new rollback; a retry scheduled under an older token does nothing.
+    private int rollbackToken;
+    private BukkitTask retryTask;
+
+    @Getter
+    private boolean lastRollbackFailed;
 
     /**
      * Constructor for all fight types (Match, Event, FFA).
@@ -114,6 +136,46 @@ public class FightChangeOptimized {
         this.world = cuboid.getWorld();
     }
 
+    public void rollbackOwnedChangesNow() {
+        BotIdentity.requireMainThread();
+        cancelRetry();
+        if (tempBlockTicker != null) {
+            tempBlockTicker.cancel();
+            tempBlockTicker = null;
+        }
+        stopRollbackTask();
+
+        rollingBack = true;
+        try {
+            for (Entity entity : trackedEntities) {
+                if (entity == null || entity instanceof Player || isHologramTextDisplay(entity) || !entity.isValid())
+                    continue;
+                BlockUtil.clearAllMetadata(entity);
+                if (entity instanceof InventoryHolder holder)
+                    holder.getInventory().clear();
+                entity.remove();
+            }
+            trackedEntities.clear();
+
+            List<Map.Entry<Long, BlockChangeEntry>> sorted = new ArrayList<>(blocks.entrySet());
+            sorted.sort(rollbackComparator());
+            for (Map.Entry<Long, BlockChangeEntry> entry : sorted) {
+                entry.getValue().changedBlock.reset();
+                Block block = BlockPosition.getBlock(world, entry.getKey());
+                BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
+                blocks.remove(entry.getKey(), entry.getValue());
+            }
+
+            extinguishFire();
+        } finally {
+            try {
+                removeRollbackChunkTickets();
+            } finally {
+                rollingBack = false;
+            }
+        }
+    }
+
     /**
      * Adds a block change for rollback.
      * NOTE: Uses putIfAbsent to preserve the ORIGINAL state before any changes.
@@ -134,6 +196,7 @@ public class FightChangeOptimized {
             Block block = change.getLocation().getBlock();
             BlockUtil.setMetadata(block, PLACED_IN_FIGHT, spectatable);
         }
+        fireBlockChange(change.getLocation().getBlock());
     }
 
     /** True if the block at this location is already tracked for rollback in this fight. */
@@ -164,6 +227,7 @@ public class FightChangeOptimized {
         long pos = BlockPosition.encode(change.getLocation());
         // putIfAbsent preserves original state — does NOT set metadata
         blocks.putIfAbsent(pos, new BlockChangeEntry(change));
+        fireBlockChange(change.getLocation().getBlock());
     }
 
     /**
@@ -188,6 +252,7 @@ public class FightChangeOptimized {
 
         long pos = BlockPosition.encode(change.getLocation());
         BlockChangeEntry entry = blocks.computeIfAbsent(pos, _ -> new BlockChangeEntry(change));
+        fireBlockChange(change.getLocation().getBlock());
 
         // -1 disables temp build auto-removal; block remains until normal rollback.
         if (destroyTime <= 0) {
@@ -285,6 +350,7 @@ public class FightChangeOptimized {
         entry.changedBlock.reset();
         BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
         BlockUtil.clearMetadata(block, TempBuild.TEMP_BUILD_BLOCK_ITEM);
+        fireBlockChange(block);
     }
 
     private void giveReturnedItem(Player player, ItemStack drop) {
@@ -360,49 +426,74 @@ public class FightChangeOptimized {
      * @param onComplete Called on the main thread when rollback finishes, or {@code null}
      */
     public void rollback(int maxCheck, int maxChange, @Nullable Runnable onComplete) {
+        rollback(maxCheck, maxChange, onComplete, null);
+    }
+
+    /**
+     * Rolls back every change. onComplete runs once blocks, fire and entities are all cleaned; onFailure runs instead
+     * when the rollback still fails after one retry (then the arena is not clean). Either may be null.
+     */
+    public void rollback(int maxCheck, int maxChange, @Nullable Runnable onComplete, @Nullable Runnable onFailure) {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> rollback(maxCheck, maxChange, onComplete, onFailure));
+            return;
+        }
+        cancelRetry();
+        rollbackAttempts = 0;
+        lastRollbackFailed = false;
+        startRollback(maxCheck, maxChange, onComplete, onFailure);
+    }
+
+    private void startRollback(
+            int maxCheck, int maxChange, @Nullable Runnable onComplete, @Nullable Runnable onFailure) {
         rollingBack = true;
         lootedChests.clear();
-
-        if (ZonePractice.getInstance().isEnabled()) {
-            addRollbackChunkTickets();
-        }
-
-        // Remove all entities (both tracked and cuboid entities in one pass)
-        removeAllEntities();
-
-        // Stop temp block ticker
+        // Stop the running task first, so dropping its tickets cannot drop the chunks requested below.
+        stopRollbackTask();
+        removeRollbackChunkTickets();
         if (tempBlockTicker != null) {
             tempBlockTicker.cancel();
             tempBlockTicker = null;
         }
-
-        if (blocks.isEmpty()) {
-            removeRollbackChunkTickets();
-            if (onComplete != null && !org.bukkit.Bukkit.isPrimaryThread()) {
-                org.bukkit.Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> finishRollback(onComplete));
-            } else {
-                finishRollback(onComplete);
-            }
-            return;
-        }
-
-        // Quick rollback if server is shutting down
         if (!ZonePractice.getInstance().isEnabled()) {
             quickRollback();
-            removeRollbackChunkTickets();
-            finishRollback(onComplete);
+            succeedRollback(onComplete);
             return;
         }
+        rollbackTask = new RollbackTask(maxCheck, maxChange, onComplete, onFailure);
+        RollbackScheduler.add(rollbackTask);
+    }
 
-        // Cancel existing rollback if running
-        if (rollbackTask != null && rollbackTask.isRunning) {
-            rollbackTask.cancel();
-            removeRollbackChunkTickets();
+    // A failed rollback is retried once; after that the owner sees isLastRollbackFailed().
+    private void failRollback(
+            int maxCheck, int maxChange, @Nullable Runnable onComplete, @Nullable Runnable onFailure, String reason) {
+        if (rollbackAttempts < 1 && ZonePractice.getInstance().isEnabled()) {
+            rollbackAttempts++;
+            Common.sendConsoleMMMessage("<yellow>Arena rollback failed (" + reason + "), retrying in 5 seconds.");
+            int token = ++rollbackToken;
+            retryTask = Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                retryTask = null;
+                                // A newer rollback replaced this one while it waited.
+                                if (token != rollbackToken) return;
+                                startRollback(maxCheck, maxChange, onComplete, onFailure);
+                            },
+                            RETRY_DELAY_TICKS);
+            return;
         }
-
-        // Start new rollback task
-        rollbackTask = new RollbackTask(maxCheck, maxChange, onComplete);
-        rollbackTask.start();
+        lastRollbackFailed = true;
+        rollingBack = false;
+        Common.sendConsoleMMMessage("<red>Arena rollback failed: " + reason);
+        removeRollbackChunkTickets();
+        if (onFailure == null) return;
+        try {
+            onFailure.run();
+        } catch (RuntimeException e) {
+            Common.sendConsoleMMMessage("<red>Rollback failure handler error: " + e.getMessage());
+        }
     }
 
     /** True when there are recorded block changes to roll back. */
@@ -439,8 +530,7 @@ public class FightChangeOptimized {
         trackedEntities.clear();
 
         // Also cleanup any remaining entities in every arena chunk.
-        // We load chunks here so non-living entities in currently-unloaded chunks
-        // (e.g. minecarts/end crystals) cannot leak into the next match.
+        // Sweep loaded arena chunks only, never sync-load them.
         int minChunkX = cuboid.getLowerX() >> 4;
         int maxChunkX = cuboid.getUpperX() >> 4;
         int minChunkZ = cuboid.getLowerZ() >> 4;
@@ -448,6 +538,7 @@ public class FightChangeOptimized {
 
         for (int cx = minChunkX; cx <= maxChunkX; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!world.isChunkLoaded(cx, cz)) continue;
                 org.bukkit.Chunk chunk = world.getChunkAt(cx, cz);
                 for (Entity entity : chunk.getEntities()) {
                     if (entity instanceof Player) continue;
@@ -463,21 +554,52 @@ public class FightChangeOptimized {
         }
     }
 
-    private void addRollbackChunkTickets() {
-        org.bukkit.plugin.Plugin plugin = ZonePractice.getInstance();
-        if (!plugin.isEnabled()) {
-            return;
-        }
-        int minChunkX = cuboid.getLowerX() >> 4;
-        int maxChunkX = cuboid.getUpperX() >> 4;
-        int minChunkZ = cuboid.getLowerZ() >> 4;
-        int maxChunkZ = cuboid.getUpperZ() >> 4;
+    private void requestRollbackChunk(int chunkX, int chunkZ) {
+        long key = ArenaChunkTickets.key(chunkX, chunkZ);
+        if (rollbackChunkTickets.add(key))
+            ArenaChunkTickets.acquire(world, chunkX, chunkZ, ArenaChunkTickets.Priority.CLEANUP);
+        // Already held: re-issue the load if it failed (a running one is shared).
+        else if (!world.isChunkLoaded(chunkX, chunkZ))
+            ArenaChunkTickets.ensureLoading(world, chunkX, chunkZ, ArenaChunkTickets.Priority.CLEANUP);
+    }
 
-        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
-            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                world.addPluginChunkTicket(cx, cz, plugin);
-                rollbackChunkTickets.add((((long) cx) << 32) | (cz & 0xFFFFFFFFL));
+    // Drops a retry that is still waiting for its turn.
+    private void cancelRetry() {
+        ++rollbackToken;
+        if (retryTask != null) {
+            retryTask.cancel();
+            retryTask = null;
+        }
+    }
+
+    private void stopRollbackTask() {
+        if (rollbackTask == null) return;
+        RollbackScheduler.remove(rollbackTask);
+        rollbackTask = null;
+    }
+
+    // Cleanup needs every held chunk loaded: fire and entities can sit outside the block chunks.
+    private boolean rollbackChunksLoaded() {
+        boolean loaded = true;
+        for (long key : new ArrayList<>(rollbackChunkTickets)) {
+            int x = (int) (key >> 32);
+            int z = (int) key;
+            if (!world.isChunkLoaded(x, z)) {
+                requestRollbackChunk(x, z);
+                loaded = false;
             }
+        }
+        return loaded;
+    }
+
+    private void succeedRollback(@Nullable Runnable onComplete) {
+        rollingBack = false;
+        removeRollbackChunkTickets();
+        if (onComplete == null) return;
+        try {
+            onComplete.run();
+        } catch (RuntimeException e) {
+            Common.sendConsoleMMMessage("<red>Rollback completion error: " + e.getMessage());
         }
     }
 
@@ -488,27 +610,9 @@ public class FightChangeOptimized {
             return;
         }
         for (Long chunkKey : rollbackChunkTickets) {
-            int cx = (int) (chunkKey >> 32);
-            int cz = (int) (long) chunkKey;
-            world.removePluginChunkTicket(cx, cz, plugin);
+            ArenaChunkTickets.release(world, (int) (chunkKey >> 32), (int) (long) chunkKey);
         }
         rollbackChunkTickets.clear();
-    }
-
-    private void finishRollback(@Nullable Runnable onComplete) {
-        try {
-            if (onComplete != null) onComplete.run();
-        } catch (RuntimeException e) {
-            Common.sendConsoleMMMessage("<red>Rollback completion error: " + e.getMessage());
-        }
-
-        try {
-            extinguishFire();
-        } catch (RuntimeException e) {
-            Common.sendConsoleMMMessage("<red>Rollback fire cleanup error: " + e.getMessage());
-        } finally {
-            rollingBack = false;
-        }
     }
 
     /**
@@ -551,6 +655,7 @@ public class FightChangeOptimized {
             return;
         }
         trackedFirePositions.add(BlockPosition.encode(block));
+        fireBlockChange(block);
     }
 
     /**
@@ -572,150 +677,421 @@ public class FightChangeOptimized {
     }
 
     /**
-     * Extinguishes tracked fire positions (FIRE / SOUL_FIRE) and clears the tracker.
+     * Publishes a block change of a match. Not called for rollbacks, which restore blocks without a change.
      */
-    private void extinguishFire() {
-        if (trackedFirePositions.isEmpty()) {
-            return;
-        }
-
-        for (Long position : trackedFirePositions) {
-            Block block = BlockPosition.getBlock(world, position);
-            String typeName = block.getType().name();
-            if (typeName.equals("FIRE") || typeName.equals("SOUL_FIRE")) {
-                block.setBlockData(org.bukkit.Material.AIR.createBlockData(), false);
-                BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
-            }
-        }
-
-        trackedFirePositions.clear();
+    private void fireBlockChange(Block block) {
+        if (!(spectatable instanceof Match match) || !Bukkit.isPrimaryThread()) return;
+        if (MatchBlockChangeEvent.getHandlerList().getRegisteredListeners().length == 0) return;
+        Bukkit.getPluginManager().callEvent(new MatchBlockChangeEvent(match, block));
     }
 
     /**
-     * Reusable rollback task that processes blocks over multiple ticks.
+     * Extinguishes tracked fire positions (FIRE / SOUL_FIRE) and clears the tracker.
+     */
+    private void extinguishFire() {
+        for (long position : trackedFirePositions) extinguishFireAt(position);
+        trackedFirePositions.clear();
+    }
+
+    // False, and nothing done, when the position's chunk is not loaded.
+    private boolean extinguishFireAt(long position) {
+        if (!world.isChunkLoaded(BlockPosition.getX(position) >> 4, BlockPosition.getZ(position) >> 4)) return false;
+        Block block = BlockPosition.getBlock(world, position);
+        String typeName = block.getType().name();
+        if (typeName.equals("FIRE") || typeName.equals("SOUL_FIRE")) {
+            block.setBlockData(org.bukkit.Material.AIR.createBlockData(), false);
+            BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
+        }
+        return true;
+    }
+
+    /**
+     * Removes tracked entities, then the entities of every loaded arena chunk, one entity or chunk per step.
+     * Entities stay tracked until they are removed, so an interrupted sweep loses nothing.
+     */
+    private final class EntitySweep {
+        private final Entity[] tracked;
+        private int trackedIndex;
+        private int chunkX = cuboid.getLowerX() >> 4;
+        private int chunkZ = cuboid.getLowerZ() >> 4;
+        private Entity[] chunkEntities;
+        private int chunkEntityIndex;
+
+        EntitySweep() {
+            // A snapshot to walk; entities leave trackedEntities only once removed, so an interrupted sweep keeps the
+            // rest.
+            tracked = trackedEntities.toArray(new Entity[0]);
+        }
+
+        /** True once the sweep is done; false when the run is out of steps. */
+        boolean advance(BooleanSupplier step) {
+            while (trackedIndex < tracked.length) {
+                if (!step.getAsBoolean()) return false;
+                Entity entity = tracked[trackedIndex++];
+                // Skip hologram text displays, like removeAllEntities.
+                if (entity != null && entity.isValid() && !isHologramTextDisplay(entity)) {
+                    BlockUtil.clearAllMetadata(entity);
+                    if (entity instanceof InventoryHolder holder)
+                        holder.getInventory().clear();
+                    entity.remove();
+                }
+                // Gone or removed now: an invalid entity was removed or unloaded (arena entities are non-persistent).
+                if (entity == null || !entity.isValid() || isHologramTextDisplay(entity))
+                    trackedEntities.remove(entity);
+            }
+
+            // Sweep loaded arena chunks only, never sync-load them. Skipped chunks cost no step.
+            int minChunkZ = cuboid.getLowerZ() >> 4;
+            int maxChunkX = cuboid.getUpperX() >> 4;
+            int maxChunkZ = cuboid.getUpperZ() >> 4;
+            while (chunkX <= maxChunkX) {
+                if (chunkZ > maxChunkZ) {
+                    chunkX++;
+                    chunkZ = minChunkZ;
+                } else if (chunkEntities == null && !world.isChunkLoaded(chunkX, chunkZ)) {
+                    chunkZ++;
+                } else if (chunkEntities == null) {
+                    if (!step.getAsBoolean()) return false;
+                    chunkEntities = world.getChunkAt(chunkX, chunkZ).getEntities();
+                    chunkEntityIndex = 0;
+                } else if (chunkEntityIndex < chunkEntities.length) {
+                    if (!step.getAsBoolean()) return false;
+                    Entity entity = chunkEntities[chunkEntityIndex++];
+                    if (entity instanceof Player) continue;
+                    if (isHologramTextDisplay(entity)) continue;
+                    if (entity.isValid()) {
+                        BlockUtil.clearAllMetadata(entity);
+                        if (entity instanceof InventoryHolder holder)
+                            holder.getInventory().clear();
+                        entity.remove();
+                    }
+                } else {
+                    chunkEntities = null;
+                    chunkZ++;
+                }
+            }
+            return true;
+        }
+    }
+
+    /**
+     * Rollback job run by RollbackScheduler over multiple ticks. Each run spends its steps on the current phase and
+     * moves on to the next phase only when the previous one is finished.
+     * <p>
+     * PHASES: REQUEST requests the chunks of every change, entity and fire, SWEEP removes entities, BUCKET groups block
+     * changes by height, BLOCKS restores them, WAIT_CHUNKS waits for the cleanup chunks, FINAL_SWEEP removes entities
+     * again, FIRE extinguishes fire. The cycle repeats while changes recorded meanwhile are left.
      * <p>
      * OPTIMIZATIONS:
-     * - Chunk-aware: Skips blocks in unloaded chunks
-     * - Progress tracking: Logs completion metrics
-     * - Memory efficient: Removes entries during iteration
+     * - Chunk-aware: waits for unloaded chunks to load async, never loads them sync
+     * - Bucketed by height, not sorted: no full copy or sort of the change list
      * <p>
-     * ORDER: Entries are sorted bottom-to-top (ascending Y) so that support blocks are
-     * always restored before gravity-affected blocks (sand, gravel, etc.) above them.
-     * Without this, a sand block restored at Y=70 would immediately fall because the
-     * block at Y=69 hasn't been restored yet.
+     * ORDER: Normal blocks are restored bottom-up (ascending Y) so that support blocks are always restored before
+     * gravity-affected blocks (sand, gravel, etc.) above them. Without this, a sand block restored at Y=70 would
+     * immediately fall because the block at Y=69 hasn't been restored yet. Vine-like hanging blocks are restored
+     * top-down so hanging segments do not immediately break.
      */
-    private class RollbackTask extends BukkitRunnable {
-        private Iterator<Map.Entry<Long, BlockChangeEntry>> iterator;
+    private class RollbackTask implements RollbackScheduler.Job {
+        private enum Phase {
+            REQUEST,
+            SWEEP,
+            BUCKET,
+            BLOCKS,
+            WAIT_CHUNKS,
+            FINAL_SWEEP,
+            FIRE
+        }
+
+        private Phase phase = Phase.REQUEST;
+        private EntitySweep sweep;
         private final int maxCheck;
         private final int maxChange;
         private int totalBlocks;
         private int processedBlocks = 0;
-        private boolean isRunning = false;
+        private Map.Entry<Long, BlockChangeEntry> pending;
+        private Map.Entry<Long, BlockChangeEntry> lookahead;
+        private int waitTicks;
+
+        // Block changes grouped by height. Filled from the live map, so changes recorded later are bucketed again.
+        private Iterator<Map.Entry<Long, BlockChangeEntry>> bucketSource;
+        private List<Map.Entry<Long, BlockChangeEntry>>[] normal;
+        private List<Map.Entry<Long, BlockChangeEntry>>[] hanging;
+        private int minY;
+        private boolean cursorHanging;
+        private int cursorY;
+        private int cursorIndex;
+
+        private long[] firePositions;
+        private int fireIndex;
+
+        // Chunks of the changes, entities and fire are requested in REQUEST, one per step.
+        private Iterator<Long> requestBlocks;
+        private Entity[] requestEntities;
+        private int requestEntityIndex;
+        private long[] requestFire;
+        private int requestFireIndex;
+        private final java.util.Set<Long> requested = new java.util.HashSet<>();
+
+        private int passes;
+        private int steps;
+        private boolean guaranteed;
+        private long tickStart;
 
         @Nullable
         private final Runnable onComplete;
 
-        RollbackTask(int maxCheck, int maxChange, @Nullable Runnable onComplete) {
+        @Nullable
+        private final Runnable onFailure;
+
+        RollbackTask(int maxCheck, int maxChange, @Nullable Runnable onComplete, @Nullable Runnable onFailure) {
             this.maxCheck = maxCheck;
             this.maxChange = maxChange;
             this.onComplete = onComplete;
-            refreshSnapshot();
+            this.onFailure = onFailure;
         }
 
-        /**
-         * Takes a fresh snapshot of the {@link #blocks} map, ordered bottom-up.
-         * <p>
-         * A rollback spans multiple ticks. Blocks destroyed during that window (e.g. a
-         * crystal placed and exploded at the moment the rollback began) are recorded into
-         * {@link #blocks} AFTER the initial snapshot. Calling this again lets the task pick
-         * those up instead of losing them when the previous snapshot is exhausted.
-         */
-        private void refreshSnapshot() {
-            // Default ordering is bottom-up (gravity support). Vine-like blocks are
-            // restored top-down so hanging segments do not immediately break.
-            List<Map.Entry<Long, BlockChangeEntry>> sorted = new ArrayList<>(blocks.entrySet());
-            sorted.sort(rollbackComparator());
-            this.iterator = sorted.iterator();
-            this.totalBlocks = blocks.size();
-        }
-
-        void start() {
-            isRunning = true;
-            this.runTaskTimer(ZonePractice.getInstance(), 0L, 1L);
+        // True while this run may do one more step: the guaranteed minimum first, then the shared budget.
+        private boolean step() {
+            if (guaranteed && steps < RollbackScheduler.MIN_STEPS) {
+                steps++;
+                return true;
+            }
+            if (!RollbackScheduler.hasTime(tickStart)) return false;
+            steps++;
+            return true;
         }
 
         @Override
-        public void run() {
-            int changeCounter = 0;
-            int checkCounter = 0;
-
+        public void run(long tickStart, boolean guaranteed) {
+            this.tickStart = tickStart;
+            this.guaranteed = guaranteed;
+            steps = 0;
             try {
-                while (iterator.hasNext() && changeCounter < maxChange && checkCounter < maxCheck) {
-                    Map.Entry<Long, BlockChangeEntry> entry = iterator.next();
-                    long pos = entry.getKey();
-                    BlockChangeEntry blockEntry = entry.getValue();
-
-                    checkCounter++;
-
-                    // Ensure the chunk is loaded before restoring this block.
-                    int chunkX = BlockPosition.getX(pos) >> 4;
-                    int chunkZ = BlockPosition.getZ(pos) >> 4;
-
-                    if (!world.isChunkLoaded(chunkX, chunkZ)) {
-                        world.getChunkAt(chunkX, chunkZ);
-                    }
-
-                    changeCounter++;
-                    processedBlocks++;
-
-                    blockEntry.changedBlock.reset();
-
-                    Block block = BlockPosition.getBlock(world, pos);
-                    // PLACED_IN_FIGHT uses PersistentTagUtil, so clear through BlockUtil.
-                    BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
-
-                    blocks.remove(pos); // Remove from live map
-                }
-
-                // Finished rolling back all blocks
-                if (!iterator.hasNext()) {
-                    // Blocks may have been recorded DURING this multi-tick rollback
-                    // (e.g. a crystal placed + exploded at the same moment the rollback
-                    // started). They are not part of the snapshot this task is iterating,
-                    // so re-snapshot and keep going until the live map is truly empty —
-                    // otherwise those holes would be silently lost.
-                    if (!blocks.isEmpty()) {
-                        refreshSnapshot();
-                        return;
-                    }
-
-                    this.cancel();
-                    isRunning = false;
-
-                    // Sweep again: entities (e.g. an end crystal placed mid-rollback)
-                    // spawned after the initial removeAllEntities() call are caught here.
-                    removeAllEntities();
-
-                    removeRollbackChunkTickets();
-                    finishRollback(onComplete);
-                }
-
-                /*
-                // Log completion metrics
-                long duration = System.currentTimeMillis() - startTime;
-                Common.sendConsoleMMMessage(String.format(
-                        "<green>Arena rollback complete: %d blocks in %dms (%.1f blocks/ms, %d chunks unloaded)",
-                        processedBlocks, duration, (double) processedBlocks / Math.max(duration, 1), skippedUnloaded
-                ));
-                 */
-            } catch (Exception e) {
-                this.cancel();
-                isRunning = false;
-                removeRollbackChunkTickets();
+                while (advance()) {}
+            } catch (RuntimeException e) {
+                if (rollbackTask == this) stopRollbackTask();
+                else RollbackScheduler.remove(this);
                 Common.sendConsoleMMMessage(
                         "<red>Rollback error at block " + processedBlocks + "/" + totalBlocks + ": " + e.getMessage());
-                finishRollback(onComplete);
+                failRollback(maxCheck, maxChange, onComplete, onFailure, e.getMessage());
             }
+        }
+
+        // Runs the current phase. True when it finished and the next phase may start in this same run.
+        private boolean advance() {
+            switch (phase) {
+                case REQUEST -> {
+                    if (requestBlocks == null) {
+                        requestBlocks = blocks.keySet().iterator();
+                        requestEntities = trackedEntities.toArray(new Entity[0]);
+                        requestEntityIndex = 0;
+                        requestFire = trackedFirePositions.stream()
+                                .mapToLong(Long::longValue)
+                                .toArray();
+                        requestFireIndex = 0;
+                    }
+                    // Request the chunks of every change, entity and fire, one per step.
+                    while (requestBlocks.hasNext()) {
+                        if (!step()) return false;
+                        long pos = requestBlocks.next();
+                        requestOnce(BlockPosition.getX(pos) >> 4, BlockPosition.getZ(pos) >> 4);
+                    }
+                    while (requestEntityIndex < requestEntities.length) {
+                        if (!step()) return false;
+                        Entity entity = requestEntities[requestEntityIndex++];
+                        if (entity == null || entity.getWorld() != world) continue;
+                        Location location = entity.getLocation();
+                        requestOnce(location.getBlockX() >> 4, location.getBlockZ() >> 4);
+                    }
+                    while (requestFireIndex < requestFire.length) {
+                        if (!step()) return false;
+                        long pos = requestFire[requestFireIndex++];
+                        requestOnce(BlockPosition.getX(pos) >> 4, BlockPosition.getZ(pos) >> 4);
+                    }
+                    phase = Phase.SWEEP;
+                    sweep = new EntitySweep();
+                    return true;
+                }
+                case SWEEP -> {
+                    if (!sweep.advance(this::step)) return false;
+                    phase = Phase.BUCKET;
+                    startBucketing();
+                    return true;
+                }
+                case BUCKET -> {
+                    // Bucket by height instead of sorting: support blocks bottom-up, hanging blocks top-down, one entry
+                    // per step.
+                    while (bucketSource.hasNext()) {
+                        if (!step()) return false;
+                        Map.Entry<Long, BlockChangeEntry> entry = bucketSource.next();
+                        int y = Math.clamp(BlockPosition.getY(entry.getKey()) - minY, 0, normal.length - 1);
+                        List<Map.Entry<Long, BlockChangeEntry>>[] target =
+                                rollbackPriority(entry.getValue()) == 1 ? hanging : normal;
+                        if (target[y] == null) target[y] = new ArrayList<>();
+                        target[y].add(entry);
+                    }
+                    phase = Phase.BLOCKS;
+                    return true;
+                }
+                case BLOCKS -> {
+                    int changeCounter = 0;
+                    int checkCounter = 0;
+                    while (changeCounter < maxChange && checkCounter < maxCheck) {
+                        Map.Entry<Long, BlockChangeEntry> entry = pending != null ? pending : nextEntry();
+                        if (entry == null) break;
+                        if (!step()) {
+                            pending = entry;
+                            return false;
+                        }
+                        pending = null;
+                        long pos = entry.getKey();
+                        BlockChangeEntry blockEntry = entry.getValue();
+                        // Skip an entry that was restored or replaced since it was bucketed.
+                        if (blocks.get(pos) != blockEntry) continue;
+
+                        checkCounter++;
+
+                        // Never load on the main thread: hold the chunk, load it async and retry this block next tick.
+                        int chunkX = BlockPosition.getX(pos) >> 4;
+                        int chunkZ = BlockPosition.getZ(pos) >> 4;
+
+                        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+                            requestRollbackChunk(chunkX, chunkZ);
+                            pending = entry;
+                            if (++waitTicks > CHUNK_WAIT_LIMIT_TICKS)
+                                throw new IllegalStateException("chunk " + chunkX + "," + chunkZ + " did not load");
+                            return false;
+                        }
+                        waitTicks = 0;
+
+                        changeCounter++;
+                        processedBlocks++;
+
+                        blockEntry.changedBlock.reset();
+
+                        Block block = BlockPosition.getBlock(world, pos);
+                        // PLACED_IN_FIGHT uses PersistentTagUtil, so clear through BlockUtil.
+                        BlockUtil.clearMetadata(block, PLACED_IN_FIGHT);
+
+                        blocks.remove(pos); // Remove from live map
+                    }
+                    if (pending != null || hasMoreEntries()) return false;
+
+                    // Blocks may have been recorded DURING this multi-tick rollback
+                    // (e.g. a crystal placed + exploded at the same moment the rollback
+                    // started). They are not in the buckets, so bucket them again until the live map is truly empty,
+                    // otherwise those holes would be silently lost.
+                    if (!blocks.isEmpty()) {
+                        phase = Phase.BUCKET;
+                        startBucketing();
+                        return true;
+                    }
+                    phase = Phase.WAIT_CHUNKS;
+                    return true;
+                }
+                case WAIT_CHUNKS -> {
+                    if (!rollbackChunksLoaded()) {
+                        if (++waitTicks > CHUNK_WAIT_LIMIT_TICKS)
+                            throw new IllegalStateException("cleanup chunks did not load");
+                        return false;
+                    }
+                    phase = Phase.FINAL_SWEEP;
+                    sweep = new EntitySweep();
+                    return true;
+                }
+                case FINAL_SWEEP -> {
+                    // Sweep again: entities (e.g. an end crystal placed mid-rollback) spawned after the first sweep
+                    // are caught here.
+                    if (!sweep.advance(this::step)) return false;
+                    phase = Phase.FIRE;
+                    firePositions = trackedFirePositions.stream()
+                            .mapToLong(Long::longValue)
+                            .toArray();
+                    fireIndex = 0;
+                    return true;
+                }
+                case FIRE -> {
+                    while (fireIndex < firePositions.length) {
+                        if (!step()) return false;
+                        long position = firePositions[fireIndex++];
+                        if (extinguishFireAt(position)) trackedFirePositions.remove(position);
+                        // Not loaded yet: hold its chunk; the re-check below runs another pass that waits for it.
+                        else requestRollbackChunk(BlockPosition.getX(position) >> 4, BlockPosition.getZ(position) >> 4);
+                    }
+                    // Liquids, pistons or late events can record more work during the later phases; finish only when
+                    // none is left.
+                    if (!blocks.isEmpty() || !trackedEntities.isEmpty() || !trackedFirePositions.isEmpty()) {
+                        if (++passes > MAX_PASSES)
+                            throw new IllegalStateException("arena kept changing during rollback");
+                        // REQUEST re-initialises from the live collections.
+                        requestBlocks = null;
+                        requested.clear();
+                        phase = Phase.REQUEST;
+                        return true;
+                    }
+                    finishTask();
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Requests a chunk the first time this run sees it.
+        private void requestOnce(int chunkX, int chunkZ) {
+            if (requested.add(ArenaChunkTickets.key(chunkX, chunkZ))) requestRollbackChunk(chunkX, chunkZ);
+        }
+
+        // Fills the buckets from the live map. The ConcurrentHashMap iterator is weakly consistent, so no copy is
+        // taken.
+        @SuppressWarnings("unchecked")
+        private void startBucketing() {
+            bucketSource = blocks.entrySet().iterator();
+            minY = world.getMinHeight();
+            normal = new List[world.getMaxHeight() - minY];
+            hanging = new List[world.getMaxHeight() - minY];
+            cursorHanging = false;
+            cursorY = 0;
+            cursorIndex = 0;
+            totalBlocks = processedBlocks + blocks.size();
+        }
+
+        // Next bucketed entry in restore order, or null when none is left.
+        private @Nullable Map.Entry<Long, BlockChangeEntry> nextEntry() {
+            Map.Entry<Long, BlockChangeEntry> entry = lookahead != null ? lookahead : scanNext();
+            lookahead = null;
+            return entry;
+        }
+
+        private boolean hasMoreEntries() {
+            if (lookahead == null) lookahead = scanNext();
+            return lookahead != null;
+        }
+
+        private @Nullable Map.Entry<Long, BlockChangeEntry> scanNext() {
+            if (!cursorHanging) {
+                while (cursorY < normal.length) {
+                    List<Map.Entry<Long, BlockChangeEntry>> bucket = normal[cursorY];
+                    if (bucket != null && cursorIndex < bucket.size()) return bucket.get(cursorIndex++);
+                    cursorY++;
+                    cursorIndex = 0;
+                }
+                cursorHanging = true;
+                cursorY = hanging.length - 1;
+                cursorIndex = 0;
+            }
+            while (cursorY >= 0) {
+                List<Map.Entry<Long, BlockChangeEntry>> bucket = hanging[cursorY];
+                if (bucket != null && cursorIndex < bucket.size()) return bucket.get(cursorIndex++);
+                cursorY--;
+                cursorIndex = 0;
+            }
+            return null;
+        }
+
+        private void finishTask() {
+            if (rollbackTask == this) stopRollbackTask();
+            else RollbackScheduler.remove(this);
+            succeedRollback(onComplete);
         }
     }
 

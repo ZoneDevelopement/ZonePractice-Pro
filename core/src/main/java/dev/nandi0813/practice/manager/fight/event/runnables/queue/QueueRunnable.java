@@ -8,7 +8,11 @@ import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.server.sound.SoundEffect;
+import dev.nandi0813.practice.manager.server.sound.SoundManager;
+import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.NumberUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.interfaces.Runnable;
 import lombok.Getter;
@@ -91,6 +95,7 @@ public class QueueRunnable extends Runnable {
         if (this.broadcastCounter == this.event.getEventData().getBroadcastInterval()) {
             this.broadcastCounter = 0;
 
+            SoundEffect sound = SoundManager.getInstance().getSound(SoundType.EVENT_BROADCAST);
             for (Player online : Bukkit.getOnlinePlayers()) {
                 Profile onlineProfile = ProfileManager.getInstance().getProfile(online);
 
@@ -103,17 +108,17 @@ public class QueueRunnable extends Runnable {
                 } else if (onlineProfile.getStatus().equals(ProfileStatus.MATCH)) {
                     Match match = MatchManager.getInstance().getLiveMatchByPlayer(online);
 
-                    if (match != null) {
-                        if (match instanceof Duel && (((Duel) match).isRanked() && MESSAGE_IN_MATCH_RANKED)) continue;
-                        else if (MESSAGE_IN_MATCH_UNRANKED) {
-                            continue;
-                        }
-                    }
+                    if (match != null
+                            && !NumberUtil.receivesInMatch(
+                                    match instanceof Duel duel && duel.isRanked(),
+                                    MESSAGE_IN_MATCH_RANKED,
+                                    MESSAGE_IN_MATCH_UNRANKED)) continue;
                 } else if (onlineProfile.getStatus().equals(ProfileStatus.EVENT) && !MESSAGE_IN_EVENT) {
                     continue;
                 }
 
                 Common.sendMMMessage(online, event.getType().getBroadcastMSG());
+                sound.play(online);
             }
         }
     }

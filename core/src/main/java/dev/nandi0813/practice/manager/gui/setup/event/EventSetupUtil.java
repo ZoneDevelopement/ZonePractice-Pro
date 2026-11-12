@@ -59,4 +59,9 @@ public enum EventSetupUtil {
                 .replace("%maxPlayer%", String.valueOf(maxPlayer))
                 .get();
     }
+
+    public static ItemStack getBuildItem(boolean build) {
+        return GUIFile.getGuiItem("GUIS.SETUP.EVENT.EVENT-SETTINGS.ICONS.BUILD." + (build ? "ENABLED" : "DISABLED"))
+                .get();
+    }
 }

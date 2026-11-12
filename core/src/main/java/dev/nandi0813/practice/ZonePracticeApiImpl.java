@@ -4,18 +4,24 @@ import dev.nandi0813.api.Enum.DivisionName;
 import dev.nandi0813.api.Enum.LeaderboardType;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Enum.WeightClass;
+import dev.nandi0813.api.Interface.ArenaLease;
+import dev.nandi0813.api.Interface.BotRegistry;
 import dev.nandi0813.api.Interface.CosmeticsRegistry;
 import dev.nandi0813.api.Interface.FFA;
 import dev.nandi0813.api.Interface.HotbarItemRegistry;
+import dev.nandi0813.api.Interface.LeaderboardEntry;
 import dev.nandi0813.api.Interface.NameDecorationRegistry;
 import dev.nandi0813.api.Interface.Party;
 import dev.nandi0813.api.Interface.Queue;
 import dev.nandi0813.api.Utilities.PlayerNametag;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.api.ApiEventUtil;
+import dev.nandi0813.practice.manager.api.ArenaLeaseRegistry;
+import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.division.DivisionUtil;
@@ -23,11 +29,13 @@ import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.gui.guis.cosmetics.CosmeticsHubGui;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.manager.leaderboard.Leaderboard;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
@@ -39,11 +47,14 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicePriority;
 
 public class ZonePracticeApiImpl extends ZonePracticeApi {
@@ -111,7 +122,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
 
-        profile.setUnrankedLeft(profile.getUnrankedLeft() + i);
+        profile.setUnrankedLeft(Group.add(profile.getUnrankedLeft(), i));
     }
 
     @Override
@@ -119,7 +130,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
 
-        profile.setRankedLeft(profile.getRankedLeft() + i);
+        profile.setRankedLeft(Group.add(profile.getRankedLeft(), i));
     }
 
     @Override
@@ -288,6 +299,16 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     }
 
     @Override
+    public BotRegistry getBotRegistry() {
+        return BotRegistryImpl.getInstance();
+    }
+
+    @Override
+    public ArenaLease leaseArena(Plugin owner, String arenaName) {
+        return ArenaLeaseRegistry.getInstance().lease(owner, arenaName);
+    }
+
+    @Override
     public int getWinStreak(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return -1;
@@ -373,24 +394,61 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
     @Override
     public int getLeaderboardPosition(Player player, LeaderboardType type, String ladderName) {
+        LeaderboardEntry entry = getLeaderboardEntry(player, type, ladderName);
+        return entry != null ? entry.rank() : -1;
+    }
+
+    @Override
+    public List<LeaderboardEntry> getLeaderboardEntries(LeaderboardType type, String ladder, int limit) {
+        Leaderboard leaderboard = board(type, ladder);
+        if (leaderboard == null) return List.of();
+
+        int max = Math.clamp(limit, 1, 100);
+        List<LeaderboardEntry> entries = new ArrayList<>();
+        int rank = 1;
+        for (Map.Entry<OfflinePlayer, Integer> entry : leaderboard.getList().entrySet()) {
+            if (rank > max) break;
+
+            OfflinePlayer offlinePlayer = entry.getKey();
+            String name = offlinePlayer.getName() != null ? offlinePlayer.getName() : "Unknown";
+            int score = entry.getValue() != null ? entry.getValue() : 0;
+            entries.add(new LeaderboardEntry(offlinePlayer.getUniqueId(), name, rank, score));
+            rank++;
+        }
+        return List.copyOf(entries);
+    }
+
+    @Override
+    public LeaderboardEntry getLeaderboardEntry(Player player, LeaderboardType type, String ladder) {
+        Leaderboard leaderboard = board(type, ladder);
+        if (leaderboard == null) return null;
+
+        int rank = 1;
+        for (Map.Entry<OfflinePlayer, Integer> entry : leaderboard.getList().entrySet()) {
+            if (entry.getKey().getUniqueId().equals(player.getUniqueId())) {
+                int score = entry.getValue() != null ? entry.getValue() : 0;
+                return new LeaderboardEntry(player.getUniqueId(), player.getName(), rank, score);
+            }
+            rank++;
+        }
+        return null;
+    }
+
+    private Leaderboard board(LeaderboardType type, String ladderName) {
+        if (type == null) return null;
+
         LbSecondaryType secondaryType =
                 type == LeaderboardType.WINS ? LbSecondaryType.WIN : LbSecondaryType.valueOf(type.name());
         NormalLadder ladder = null;
         if (ladderName != null) {
             ladder = LadderManager.getInstance().getLadder(ladderName);
-            if (ladder == null) return -1;
+            if (ladder == null) return null;
         }
 
         Leaderboard leaderboard = LeaderboardManager.getInstance()
                 .searchLB(ladder == null ? LbMainType.GLOBAL : LbMainType.LADDER, secondaryType, ladder);
-        if (leaderboard == null || leaderboard.getList() == null) return -1;
-
-        int position = 1;
-        for (OfflinePlayer entry : leaderboard.getList().keySet()) {
-            if (entry.getUniqueId().equals(player.getUniqueId())) return position;
-            position++;
-        }
-        return -1;
+        if (leaderboard == null || leaderboard.getList() == null) return null;
+        return leaderboard;
     }
 
     @Override
@@ -412,6 +470,29 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         else queueManager.createUnrankedQueue(player, ladder, keepInventoryOpen);
 
         return isQueuedFor(queueManager.getQueue(player), ladder, ranked) || profile.getStatus() == ProfileStatus.MATCH;
+    }
+
+    @Override
+    public Match startMatch(
+            Player player1, Player player2, String ladderName, boolean ranked, int rounds, String arenaName) {
+        if (player1.equals(player2) || !canStartMatch(player1) || !canStartMatch(player2)) return null;
+
+        NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
+        if (ladder == null || !ladder.isEnabled() || ladder.isFrozen() || (ranked && !ladder.isRanked())) return null;
+
+        Arena arena = arenaName == null
+                ? LadderUtil.getAvailableArena(ladder)
+                : ladder.getAvailableArenas().stream()
+                        .filter(a -> a.getName().equalsIgnoreCase(arenaName))
+                        .findFirst()
+                        .orElse(null);
+        if (arena == null) return null;
+
+        Duel duel =
+                new Duel(ladder, arena, List.of(player1, player2), ranked, rounds > 0 ? rounds : ladder.getRounds());
+        duel.setPlayerSelectedArena(arenaName != null);
+        duel.startMatch();
+        return duel;
     }
 
     @Override
@@ -523,6 +604,14 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     private static boolean isQueuedFor(
             dev.nandi0813.practice.manager.queue.Queue queue, NormalLadder ladder, boolean ranked) {
         return queue != null && queue.isRanked() == ranked && queue.isQueued(ladder);
+    }
+
+    private static boolean canStartMatch(Player player) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        return profile != null
+                && profile.getStatus() == ProfileStatus.LOBBY
+                && !profile.isStaffMode()
+                && !profile.isParty();
     }
 
     private static Division getNextDivision(Profile profile) {

@@ -5,6 +5,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -99,6 +100,16 @@ public class DivisionManager extends ConfigFile implements Listener {
         }
 
         return null;
+    }
+
+    public Division getDivisionByElo(int elo) {
+        Division bestMatch = null;
+        for (Division division : this.divisions) {
+            if (division.getElo() <= elo && (bestMatch == null || division.getElo() >= bestMatch.getElo())) {
+                bestMatch = division;
+            }
+        }
+        return bestMatch;
     }
 
     public Division getNextDivision(final Profile profile) {
@@ -247,6 +258,7 @@ public class DivisionManager extends ConfigFile implements Listener {
     @EventHandler
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
         if (!(match.getLadder() instanceof NormalLadder)) {
             return;
         }

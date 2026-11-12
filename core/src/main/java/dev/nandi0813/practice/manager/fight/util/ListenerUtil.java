@@ -4,9 +4,16 @@ import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
+import dev.nandi0813.practice.manager.ladder.enums.ItemPickupMode;
+import java.util.function.BooleanSupplier;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 
@@ -29,7 +36,8 @@ public final class ListenerUtil {
     }
 
     public static boolean cancelEvent(Match match, Player player) {
-        if (match.getCurrentStat(player).isSet()) return true;
+        Statistic statistic = match.getCurrentStat(player);
+        if (statistic != null && statistic.isSet()) return true;
 
         return !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE);
     }
@@ -51,5 +59,31 @@ public final class ListenerUtil {
 
     public static boolean checkMetaData(Object metadataValue) {
         return metadataValue == null;
+    }
+
+    public static boolean isPickupAllowed(Ladder ladder, Item item) {
+        return isPickupAllowed(
+                ladder.getItemPickupMode(), item.getItemStack().getType(), () -> item.getThrower() != null);
+    }
+
+    /** Applies the ladder's Item Pickup mode. WHITELIST uses the MATCH-SETTINGS.ITEM-PICKUP-WHITELIST materials. */
+    public static boolean isPickupAllowed(ItemPickupMode mode, Material type, BooleanSupplier playerDropped) {
+        return switch (mode) {
+            case ENABLED -> true;
+            case DISABLED -> false;
+            case PLAYER_DROPS -> playerDropped.getAsBoolean();
+            case WHITELIST ->
+                ConfigManager.getConfig()
+                        .getStringList("MATCH-SETTINGS.ITEM-PICKUP-WHITELIST")
+                        .contains(type.name());
+        };
+    }
+
+    /** Natural arena block (not player-placed) whose material is in ARENA.PROTECTED-BLOCKS. */
+    public static boolean isProtectedArenaBlock(Block block) {
+        return !BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)
+                && ConfigManager.getConfig()
+                        .getStringList("ARENA.PROTECTED-BLOCKS")
+                        .contains(block.getType().name());
     }
 }

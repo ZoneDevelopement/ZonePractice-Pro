@@ -9,11 +9,11 @@ The main session is the **architect**: planner and reviewer in one context, so t
 | Role | Who | Model | Writes code? | Job |
 |---|---|---|---|---|
 | Architect (plan + review) | main session | opus (Claude) / session model (Codex) | **No** | Talk to user, plan, delegate, review diff, approve |
-| Implementer | `implementer` subagent | haiku (Claude) / inherited (Codex) | Yes | Execute the plan exactly; compile; report |
+| Implementer | `implementer` subagent | haiku (Claude) / gpt-6-luna, low effort (Codex) | Yes | Execute the plan exactly; compile; report |
 | Debugger (optional) | `debugger` subagent | sonnet (Claude) / inherited (Codex) | **No** | Root-cause hunts too large for the main context |
 
 Claude subagent definitions live in `.claude/agents/`. Codex equivalents live in `.codex/agents/` and are registered in `.codex/config.toml`.
-For Codex, select the matching custom agent role when available. If the active delegation tool cannot select custom roles, read the corresponding TOML `developer_instructions` and include them with the full plan. Codex agents inherit the session model; do not pass Claude model names.
+For Codex, select the matching custom agent role when available. If the active delegation tool cannot select custom roles, read the corresponding TOML `developer_instructions` and include them with the full plan. Codex implementers use `gpt-6-luna` with `low` reasoning effort. Spawn implementers with `fork_turns="none"`, `model="gpt-6-luna"`, and `reasoning_effort="low"`, and pass only the full concrete handoff, file ownership, required rules, and task-specific context. The architect keeps planning and review in the main session. Debugger settings remain unchanged; do not pass Claude model names.
 
 ### Architect: plan format
 
@@ -57,8 +57,10 @@ Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix 
 
 Rules:
 - Pass the full plan to the implementer verbatim.
+- Keep one detailed Markdown plan per implementation chunk and an index linking them. The architect resolves all implementation choices before handing a chunk or its bounded batch to the implementer.
 - If the implementer returns `BLOCKED`, revise the plan. Do not let it improvise, and do not fix the code yourself.
 - Do not commit or push unless the user asks. Claude: use `/commit-commands:commit`. Codex: use the `commit-commands-commit` skill.
+- When separate per-chunk commits are authorized, the architect commits each reviewed implementation chunk separately with its plan/status update after required checks pass. Keep general planning/agent setup in a separate commit. Implementers never commit, and partial batches remain uncommitted until their chunk is reviewed.
 
 ## Build & verify
 
@@ -95,7 +97,7 @@ Rules:
 - `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `cosmetic-presets.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
 - `distribution/` — shaded release jar. `gitbook/` — user docs.
 - `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `ZoneDevelopement/ZonePracticePro-Api`, branch `master`), ignored by this repo. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`); when `api/` exists locally, `settings.gradle.kts` substitutes it as an included build (`-PlocalApi=false` to use JitPack, as CI does). API changes need a release (bump `version` in `api/build.gradle.kts` and push; the API's release workflow tags it and JitPack builds it; see `api/README.md`) before pushing core that uses them.
-- `addons/` — addon plugins that depend on the API, gitignored here. Each `addons/<Name>/` is its own private repo in the `ZoneDevelopement` org with its own `AGENTS.md`, Gradle wrapper and local `../../api` substitution (e.g. `addons/ZPP-Badges`). Addons use only `dev.nandi0813.api`, never core classes. `deployToTestServers` builds every addon and copies it into the test servers.
+- `addons/` — addon plugins that depend on the API, gitignored here. Each `addons/<Name>/` is its own private repo in the `ZoneDevelopement` org with its own `AGENTS.md`, Gradle wrapper and local API substitution (e.g. `addons/ZPP-Badges`). In a workspace checkout, `addons/<Name>`, `api` and `test_servers` can be symlinks to sibling folders. Addons use only `dev.nandi0813.api`, never core classes. `deployToTestServers` builds every addon and copies it into the test servers.
 
 ## Conventions
 

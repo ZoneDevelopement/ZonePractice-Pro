@@ -25,6 +25,10 @@ commands:
     aliases: staffmode
   spectate:
     aliases: spec
+  follow:
+    description: Follow a player and spectate their matches.
+  unfollow:
+    description: Stop following a player.
   party:
     aliases: p
   matchinv:
@@ -274,6 +278,9 @@ permissions:
     description: Spectate random match.
   zpp.spectate.targets:
     description: Open the fighter list and teleport to a single fighter while spectating.
+  zpp.follow:
+    default: true
+    description: Follow a player and spectate their matches.
   zpp.statistics:
     default: true
   zpp.statistics.other:

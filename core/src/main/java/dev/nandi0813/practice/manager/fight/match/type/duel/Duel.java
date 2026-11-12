@@ -21,6 +21,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.rivalry.RivalryManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
@@ -260,8 +261,8 @@ public class Duel extends Match implements Team {
         if (ZonePractice.getInstance().isEnabled()) {
             // Remove 1 from the player's left matches
             Profile profile = ProfileManager.getInstance().getProfile(player);
-            if (ranked) profile.setRankedLeft(profile.getRankedLeft() - 1);
-            else profile.setUnrankedLeft(profile.getUnrankedLeft() - 1);
+            if (ranked) profile.setRankedLeft(Group.consume(profile.getRankedLeft()));
+            else profile.setUnrankedLeft(Group.consume(profile.getUnrankedLeft()));
 
             // Set the player inventory to lobby inventory
             if (player.isOnline()) InventoryManager.getInstance().setLobbyInventory(player, true);

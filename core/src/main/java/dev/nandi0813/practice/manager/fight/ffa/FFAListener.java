@@ -277,7 +277,7 @@ public class FFAListener implements Listener {
         // When break-all-blocks is enabled on the player's current ladder, track the
         // natural arena block for rollback and allow the break.
         NormalLadder currentLadder = ffa.getPlayers().get(player);
-        if (currentLadder != null && currentLadder.isBreakAllBlocks()) {
+        if (currentLadder != null && currentLadder.isBreakAllBlocks() && !ListenerUtil.isProtectedArenaBlock(block)) {
             ffa.getFightChange().addArenaBlockChange(new ChangedBlock(block));
             return; // do NOT cancel — let the break happen
         }

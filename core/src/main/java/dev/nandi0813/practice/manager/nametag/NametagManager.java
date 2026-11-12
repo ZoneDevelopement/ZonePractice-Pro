@@ -4,6 +4,7 @@ import dev.nandi0813.api.Enum.NameLocation;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -78,6 +79,7 @@ public class NametagManager {
 
     private final Map<UUID, ClientTextDisplay> displays = new ConcurrentHashMap<>();
     private final Map<UUID, NametagOverride> customNametags = new ConcurrentHashMap<>();
+    private final Map<UUID, Player> botTargets = new ConcurrentHashMap<>();
     private final Map<UUID, Component> belowNameLines = new ConcurrentHashMap<>();
     private final java.util.Set<UUID> belowNameUsers = ConcurrentHashMap.newKeySet();
 
@@ -158,6 +160,10 @@ public class NametagManager {
             return;
         }
 
+        for (Player bot : List.copyOf(botTargets.values())) {
+            onPlayerQuit(bot);
+        }
+
         for (Player player : Bukkit.getOnlinePlayers()) {
             onPlayerQuit(player);
         }
@@ -172,6 +178,7 @@ public class NametagManager {
 
         displays.clear();
         customNametags.clear();
+        botTargets.clear();
         belowNameLines.clear();
         belowNameUsers.clear();
 
@@ -213,12 +220,24 @@ public class NametagManager {
         }
 
         customNametags.put(player.getUniqueId(), new NametagOverride(prefix, namedTextColor, suffix));
+        if (!player.isOnline() && isPresent(player)) botTargets.put(player.getUniqueId(), player);
         updateNametag(player);
         preserveTabListName(player);
     }
 
+    // Bot bodies are not in the online player list, so they are tracked separately.
+    private static boolean isPresent(Player player) {
+        return player.isOnline() || (BotIdentity.isManaged(player.getUniqueId()) && player.isValid());
+    }
+
+    private List<Player> targets() {
+        List<Player> targets = new ArrayList<>(Bukkit.getOnlinePlayers());
+        targets.addAll(botTargets.values());
+        return targets;
+    }
+
     public void updateNametag(Player player) {
-        if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED || player == null || !player.isOnline()) {
+        if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED || player == null || !isPresent(player)) {
             return;
         }
 
@@ -273,6 +292,7 @@ public class NametagManager {
         }
 
         customNametags.remove(player.getUniqueId());
+        botTargets.remove(player.getUniqueId());
         belowNameLines.remove(player.getUniqueId());
         belowNameUsers.remove(player.getUniqueId());
         removeFromBelowNameObjective(player);
@@ -321,7 +341,7 @@ public class NametagManager {
             return;
         }
 
-        for (Player target : Bukkit.getOnlinePlayers()) {
+        for (Player target : targets()) {
             hideVanillaNametag(target);
 
             ClientTextDisplay display =
@@ -332,14 +352,14 @@ public class NametagManager {
         }
 
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            for (Player target : Bukkit.getOnlinePlayers()) {
+            for (Player target : targets()) {
                 refreshForViewer(viewer, target, true);
             }
         }
     }
 
     private void refreshViewer(Player viewer) {
-        for (Player target : Bukkit.getOnlinePlayers()) {
+        for (Player target : targets()) {
             refreshForViewer(viewer, target, false);
         }
     }
@@ -389,7 +409,7 @@ public class NametagManager {
     }
 
     private boolean shouldDisplayTo(Player viewer, Player target) {
-        if (viewer == null || target == null || !viewer.isOnline() || !target.isOnline()) {
+        if (viewer == null || target == null || !viewer.isOnline() || !isPresent(target)) {
             return false;
         }
 
@@ -429,14 +449,23 @@ public class NametagManager {
     }
 
     public void setBelowNameLine(Player player, Component line) {
-        if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED || player == null || !player.isOnline()) {
+        if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED
+                || player == null
+                || belowNamePlayer(player.getUniqueId()) == null) {
             return;
         }
 
-        if (line == null || line.equals(Component.empty())) {
-            belowNameLines.remove(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        Component next = line == null || line.equals(Component.empty()) ? null : line;
+        // The health refresh runs every 5 ticks; an unchanged line needs no packets.
+        if (java.util.Objects.equals(belowNameLines.get(uuid), next)) {
+            return;
+        }
+
+        if (next == null) {
+            belowNameLines.remove(uuid);
         } else {
-            belowNameLines.put(player.getUniqueId(), line);
+            belowNameLines.put(uuid, next);
         }
 
         updateNametag(player);
@@ -504,7 +533,7 @@ public class NametagManager {
 
         if (PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
             belowNameUsers.add(player.getUniqueId());
-            if (player.isOnline()) {
+            if (belowNamePlayer(player.getUniqueId()) != null) {
                 setBelowNameLine(player, formatHealth(player, PlayerUtil.getPlayerHealth(player)));
             }
             return;
@@ -531,6 +560,10 @@ public class NametagManager {
         removeFromBelowNameObjective(player);
     }
 
+    public boolean isBelowNameUser(UUID uuid) {
+        return belowNameUsers.contains(uuid);
+    }
+
     private ScoreboardObjective getBelowNameObjective() {
         if (belowNameObjective == null) {
             belowNameObjectiveManager =
@@ -552,6 +585,13 @@ public class NametagManager {
         belowNameObjective.removeScore(player.getName());
     }
 
+    /** Online player, or a bot body: bodies are world entities outside the player list, so Bukkit.getPlayer misses them. */
+    private static Player belowNamePlayer(UUID uuid) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player != null) return player.isOnline() ? player : null;
+        return Bukkit.getEntity(uuid) instanceof Player body && body.isValid() ? body : null;
+    }
+
     private void updateBelowNameHealthLines() {
         if (!PermanentConfig.NAMETAG_MANAGEMENT_ENABLED) {
             if (belowNameObjective == null) {
@@ -559,8 +599,8 @@ public class NametagManager {
             }
 
             for (UUID uuid : belowNameUsers) {
-                Player player = Bukkit.getPlayer(uuid);
-                if (player == null || !player.isOnline()) {
+                Player player = belowNamePlayer(uuid);
+                if (player == null) {
                     belowNameUsers.remove(uuid);
                     continue;
                 }
@@ -573,8 +613,8 @@ public class NametagManager {
         }
 
         for (UUID uuid : belowNameUsers) {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player == null || !player.isOnline()) {
+            Player player = belowNamePlayer(uuid);
+            if (player == null) {
                 belowNameUsers.remove(uuid);
                 continue;
             }
@@ -661,19 +701,24 @@ public class NametagManager {
                 team = scoreboard.registerNewTeam(HIDE_TEAM_NAME);
             }
 
-            team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-            team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
-            team.setCanSeeFriendlyInvisibles(false);
-            team.addEntry(viewer.getName());
+            // Each team change broadcasts a packet, even with the same value; only change what differs.
+            if (team.getOption(Team.Option.NAME_TAG_VISIBILITY) != Team.OptionStatus.NEVER)
+                team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+            if (team.getOption(Team.Option.COLLISION_RULE) != Team.OptionStatus.NEVER)
+                team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+            if (team.canSeeFriendlyInvisibles()) team.setCanSeeFriendlyInvisibles(false);
+            if (!team.hasEntry(viewer.getName())) team.addEntry(viewer.getName());
         }
 
         hideVanillaTeam = Bukkit.getScoreboardManager().getMainScoreboard().getTeam(HIDE_TEAM_NAME);
         if (hideVanillaTeam == null) {
             hideVanillaTeam = Bukkit.getScoreboardManager().getMainScoreboard().registerNewTeam(HIDE_TEAM_NAME);
         }
-        hideVanillaTeam.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-        hideVanillaTeam.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
-        hideVanillaTeam.setCanSeeFriendlyInvisibles(false);
+        if (hideVanillaTeam.getOption(Team.Option.NAME_TAG_VISIBILITY) != Team.OptionStatus.NEVER)
+            hideVanillaTeam.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
+        if (hideVanillaTeam.getOption(Team.Option.COLLISION_RULE) != Team.OptionStatus.NEVER)
+            hideVanillaTeam.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+        if (hideVanillaTeam.canSeeFriendlyInvisibles()) hideVanillaTeam.setCanSeeFriendlyInvisibles(false);
     }
 
     private void addToHideTeam(Player player) {
@@ -690,10 +735,10 @@ public class NametagManager {
                 team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
                 team.setCanSeeFriendlyInvisibles(false);
             }
-            team.addEntry(player.getName());
+            if (!team.hasEntry(player.getName())) team.addEntry(player.getName());
         }
 
-        if (hideVanillaTeam != null) {
+        if (hideVanillaTeam != null && !hideVanillaTeam.hasEntry(player.getName())) {
             hideVanillaTeam.addEntry(player.getName());
         }
     }

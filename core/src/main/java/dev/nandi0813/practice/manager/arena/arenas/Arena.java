@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
 import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
 import dev.nandi0813.practice.manager.arena.gate.Gate;
 import dev.nandi0813.practice.manager.arena.gate.GateAnimation;
+import dev.nandi0813.practice.manager.arena.util.ArenaPicker;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -97,6 +98,7 @@ public class Arena extends DisplayArena {
         config.set("static-border", this.staticBorder);
         config.set("time", this.arenaTime.name());
         config.set("weather", this.arenaWeather.name());
+        config.set("locator-bar", this.locatorBar);
 
         super.setBasicData(config, "");
 
@@ -114,8 +116,6 @@ public class Arena extends DisplayArena {
 
             if (this.getSideBuildLimit() < 0 || this.getSideBuildLimit() > 10) this.setSideBuildLimit(0);
         }
-
-        if (config.isBoolean("enabled")) this.setEnabled(config.getBoolean("enabled"));
 
         if (config.isList("ladderTypes")) {
             for (String ladderTypeName : config.getStringList("ladderTypes")) {
@@ -153,8 +153,11 @@ public class Arena extends DisplayArena {
 
         this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
         this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
+        this.locatorBar = config.getBoolean("locator-bar", false);
 
         super.getBasicData(config, "");
+
+        if (config.isBoolean("enabled")) this.setEnabled(config.getBoolean("enabled"));
 
         if (this.isEnabled() && !this.isReadyToEnable()) this.setEnabled(false);
     }
@@ -206,11 +209,20 @@ public class Arena extends DisplayArena {
 
     public NormalArena getAvailableArena() {
         if (!enabled || frozen) return null;
-        if (available) return this;
+        if (available && !ArenaManager.getInstance().isBotLeased(this)) return this;
 
         if (build) {
+            // A copy that is still loaded from its last match starts faster.
             for (ArenaCopy arenaCopy : copies) {
-                if (arenaCopy.isAvailable()) {
+                if (arenaCopy.isAvailable()
+                        && !ArenaManager.getInstance().isBotLeased(arenaCopy)
+                        && ArenaPicker.spawnsLoaded(arenaCopy)) {
+                    return arenaCopy;
+                }
+            }
+
+            for (ArenaCopy arenaCopy : copies) {
+                if (arenaCopy.isAvailable() && !ArenaManager.getInstance().isBotLeased(arenaCopy)) {
                     return arenaCopy;
                 }
             }

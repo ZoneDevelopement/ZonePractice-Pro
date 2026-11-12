@@ -51,11 +51,22 @@ public abstract class DuelEvent extends Event {
     }
 
     protected void startNextRound() {
-        if (this.round != 0) {
-            this.fightChange.rollback(
-                    PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS, PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES);
+        if (this.round == 0) {
+            beginNextRound();
+            return;
         }
 
+        // The next round starts only on a restored map; a map that could not be restored ends the event.
+        this.fightChange.rollback(
+                PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS,
+                PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES,
+                () -> {
+                    if (this.status != EventStatus.END) beginNextRound();
+                },
+                () -> forceEnd(null));
+    }
+
+    private void beginNextRound() {
         this.round++;
 
         this.getNextFights(leftPlayer -> {

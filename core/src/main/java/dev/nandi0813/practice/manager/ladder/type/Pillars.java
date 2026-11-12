@@ -45,6 +45,11 @@ public class Pillars extends NormalLadder implements CustomConfig, LadderHandle 
     }
 
     @Override
+    public void setStartMove(boolean startMove) {
+        this.startMove = true;
+    }
+
+    @Override
     public boolean isReadyToEnable() {
         return icon != null && kitData.isSet() && (everythingMode || hasCustomItems());
     }

@@ -9,6 +9,7 @@ import org.bukkit.block.Block;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.BoundingBox;
 
 /**
  * This class is a region/cuboid from one location to another. It can be used for blocks protection and things like WorldEdit.
@@ -267,6 +268,16 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     }
 
     /**
+     * Get the box covering every block of this Cuboid. The upper corner is exclusive.
+     *
+     * @return The bounding box
+     */
+    public BoundingBox toBoundingBox() {
+        return new BoundingBox(
+                getLowerX(), getLowerY(), getLowerZ(), getUpperX() + 1, getUpperY() + 1, getUpperZ() + 1);
+    }
+
+    /**
      * Get the Blocks at the eight corners of the Cuboid.
      *
      * @return array of Block objects representing the Cuboid corners
@@ -469,9 +480,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
 
         for (int x = x1; x <= x2; x++) {
             for (int z = z1; z <= z2; z++) {
-                // Only collect already-loaded chunks. Chunk loading is handled
-                // separately by ArenaUtil.loadArenaChunks() to avoid blocking
-                // the main server thread.
+                // Only already-loaded chunks: arena chunks load on demand and this must never block the main thread.
                 if (w.isChunkLoaded(x, z)) {
                     res.add(w.getChunkAt(x, z));
                 }

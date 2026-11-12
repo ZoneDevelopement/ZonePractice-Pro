@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
@@ -214,12 +215,13 @@ public class PartySettingsGui extends GUI {
                         if (party.isPublicParty()) {
                             Profile leaderProfile = ProfileManager.getInstance().getProfile(player);
                             if (!player.hasPermission("zpp.bypass.party.broadcast.limit")
-                                    && leaderProfile.getPartyBroadcastLeft() <= 0) {
+                                    && !Group.hasLeft(leaderProfile.getPartyBroadcastLeft())) {
                                 Common.sendLang(player, "PARTY.NO-BROADCAST-LEFT");
                                 return;
                             }
                             if (!player.hasPermission("zpp.bypass.party.broadcast.limit")) {
-                                leaderProfile.setPartyBroadcastLeft(leaderProfile.getPartyBroadcastLeft() - 1);
+                                leaderProfile.setPartyBroadcastLeft(
+                                        Group.consume(leaderProfile.getPartyBroadcastLeft()));
                             }
 
                             if (PlayerCooldown.isActive(player, CooldownObject.BROADCAST_PARTY_CHANGE)) {

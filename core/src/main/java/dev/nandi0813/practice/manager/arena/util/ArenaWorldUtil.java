@@ -32,22 +32,26 @@ public enum ArenaWorldUtil {
     private static final Set<World> copyWorlds = new HashSet<>();
 
     public static void createArenaWorld() {
-        if (arenasWorld == null) {
-            arenasWorld = ArenaUtil.createEmptyWorld("arenas");
-            ArenaUtil.setGamerules(arenasWorld);
-        }
+        if (arenasWorld == null) arenasWorld = ArenaUtil.createEmptyWorld("arenas");
+        if (arenasCopyWorld == null) arenasCopyWorld = ArenaUtil.createEmptyWorld("arenas_copy");
 
-        if (arenasCopyWorld == null) {
-            arenasCopyWorld = ArenaUtil.createEmptyWorld("arenas_copy");
-            ArenaUtil.setGamerules(arenasCopyWorld);
-        }
+        // Applied to existing worlds too, so servers created before a gamerule change pick it up.
+        if (arenasWorld != null) ArenaUtil.setGamerules(arenasWorld);
+        if (arenasCopyWorld != null) ArenaUtil.setGamerules(arenasCopyWorld);
 
         copyWorlds.add(arenasCopyWorld);
         loadCopyWorlds();
     }
 
     private static void loadCopyWorlds() {
-        File[] folders = Bukkit.getWorldContainer().listFiles(File::isDirectory);
+        loadCopyWorldsFrom(Bukkit.getWorldContainer());
+        // Paper 26.x keeps plugin-created worlds under the main world's dimensions folder.
+        File dimensions = dimensionsFolder();
+        if (dimensions.isDirectory()) loadCopyWorldsFrom(dimensions);
+    }
+
+    private static void loadCopyWorldsFrom(File dir) {
+        File[] folders = dir.listFiles(File::isDirectory);
         if (folders == null) return;
 
         for (File folder : folders) {
@@ -55,12 +59,14 @@ public enum ArenaWorldUtil {
             if (!marker.isFile()) continue;
 
             World world = Bukkit.getWorld(folder.getName());
-            if (world == null) {
-                world = ArenaUtil.createEmptyWorld(folder.getName(), readEnvironment(marker));
-                ArenaUtil.setGamerules(world);
-            }
+            if (world == null) world = ArenaUtil.createEmptyWorld(folder.getName(), readEnvironment(marker));
+            ArenaUtil.setGamerules(world);
             copyWorlds.add(world);
         }
+    }
+
+    private static File dimensionsFolder() {
+        return new File(ArenaUtil.worldFolder(Bukkit.getWorlds().getFirst()), "dimensions/minecraft");
     }
 
     // The marker holds the copy world's dimension; empty or unreadable means NORMAL.
@@ -82,6 +88,8 @@ public enum ArenaWorldUtil {
 
         File folder = new File(Bukkit.getWorldContainer(), name);
         if (folder.exists() && !new File(folder, COPY_MARKER).isFile()) return null;
+        File dimensionFolder = new File(dimensionsFolder(), name);
+        if (dimensionFolder.exists() && !new File(dimensionFolder, COPY_MARKER).isFile()) return null;
 
         world = ArenaUtil.createEmptyWorld(name, sourceWorld.getEnvironment());
         ArenaUtil.setGamerules(world);
@@ -98,6 +106,14 @@ public enum ArenaWorldUtil {
 
     public static boolean isCopyWorld(World world) {
         return copyWorlds.contains(world);
+    }
+
+    /** The arenas world and every copy world that exists. */
+    public static Set<World> pluginWorlds() {
+        Set<World> worlds = new HashSet<>(copyWorlds);
+        if (arenasWorld != null) worlds.add(arenasWorld);
+        if (arenasCopyWorld != null) worlds.add(arenasCopyWorld);
+        return worlds;
     }
 
     /** Arenas and event maps can be built in any world except the lobby world and copy worlds. */

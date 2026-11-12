@@ -114,6 +114,7 @@ public class InventoryListener implements Listener, PacketListener {
 
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         switch (profile.getStatus()) {
             case EVENT:
@@ -174,6 +175,7 @@ public class InventoryListener implements Listener, PacketListener {
     public void onLobbyInteractProtection(PlayerInteractEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
 
         if (isLobbyStatus(profileStatus)) {
@@ -220,6 +222,7 @@ public class InventoryListener implements Listener, PacketListener {
     public void onPlayerInteractWithEntity(PlayerInteractEntityEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         switch (profile.getStatus()) {
             case EVENT:
@@ -231,6 +234,7 @@ public class InventoryListener implements Listener, PacketListener {
         }
 
         if (!(e.getRightClicked() instanceof Player target)) return;
+        if (ProfileManager.getInstance().getProfile(target) == null) return;
 
         // Staff mode: check inventory item
         if (profile.isStaffMode()) {
@@ -255,6 +259,7 @@ public class InventoryListener implements Listener, PacketListener {
         if (!(e.getDamager() instanceof Player player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         if (isNpcEntity(e.getEntity())) {
             return;
@@ -292,6 +297,7 @@ public class InventoryListener implements Listener, PacketListener {
     public void onBlockBreak(BlockBreakEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
 
         if (isLobbyStatus(profileStatus)) {
@@ -315,6 +321,7 @@ public class InventoryListener implements Listener, PacketListener {
     public void onBlockPlace(BlockPlaceEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
 
         if (isLobbyStatus(profileStatus)) {
@@ -338,6 +345,7 @@ public class InventoryListener implements Listener, PacketListener {
     public void onInventoryClick(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
 
         ItemStack currentItem = e.getCurrentItem();
@@ -405,6 +413,7 @@ public class InventoryListener implements Listener, PacketListener {
         if (!(e.getEntity() instanceof Player player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
 
         if (ServerManager.getInstance().getInWorld().containsKey(player)
@@ -434,6 +443,7 @@ public class InventoryListener implements Listener, PacketListener {
         if (!(e.getEntity() instanceof Player player)) return;
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ProfileStatus profileStatus = profile.getStatus();
 
         if (isLobbyStatus(profileStatus)) {

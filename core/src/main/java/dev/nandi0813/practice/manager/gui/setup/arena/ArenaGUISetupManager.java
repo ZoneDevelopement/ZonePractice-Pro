@@ -106,6 +106,7 @@ public class ArenaGUISetupManager implements Listener {
     public void onArenaCornerMarkerUse(PlayerInteractEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         Action action = e.getAction();
         ItemStack item = e.getItem();

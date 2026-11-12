@@ -1,8 +1,6 @@
 package dev.nandi0813.practice.manager.arena.arenas.interfaces;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
-import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
@@ -10,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -104,13 +101,5 @@ public abstract class BasicArena {
         player.closeInventory();
 
         return true;
-    }
-
-    public void loadChunks() {
-        if (this.cuboid != null) {
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-                ArenaUtil.loadArenaChunks(this);
-            });
-        }
     }
 }

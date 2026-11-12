@@ -95,6 +95,14 @@ public class PracticeAdapter implements SidebarAdapter {
         return Common.deserializeMiniMessage(text);
     }
 
+    private static String ladderSidebarPath(YamlConfiguration config, String prefix, Match match) {
+        String byName = prefix + match.getLadder().getName().toUpperCase() + "."
+                + match.getType().name();
+        if (config.isList(byName) && !config.getStringList(byName).isEmpty()) return byName;
+        return prefix + match.getLadder().getType().name() + "."
+                + match.getType().name();
+    }
+
     @Override
     public Component getTitle(Player player) {
         return PAPIUtil.runThroughFormat(
@@ -522,17 +530,23 @@ public class PracticeAdapter implements SidebarAdapter {
         Ladder ladder = match.getLadder();
         LadderType ladderType = ladder.getType();
 
-        String path = "MATCH.LADDER." + ladder.getName().toUpperCase() + "."
-                + match.getType().name();
+        String path = ladderSidebarPath(config, "MATCH.LADDER.", match);
         List<String> configLines = config.getStringList(path);
         boolean useLadderSpecificConfig = config.isList(path) && !configLines.isEmpty();
 
         if (useLadderSpecificConfig) {
             switch (match.getType()) {
-                case DUEL -> buildDuelMatchLines(player, config, sidebar, match, ladderType);
-                case PARTY_FFA -> buildPartyFFAMatchLines(player, config, sidebar, match, ladderType);
-                case PARTY_SPLIT -> buildPartySplitMatchLines(player, config, sidebar, match, ladderType);
-                case PARTY_VS_PARTY -> buildPartyVsPartyMatchLines(player, config, sidebar, match, ladderType);
+                case DUEL -> buildDuelMatchLines(player, config, sidebar, match, ladderType, path);
+                case PARTY_FFA -> buildPartyFFAMatchLines(player, config, sidebar, match, ladderType, path);
+                case PARTY_SPLIT -> buildPartySplitMatchLines(player, config, sidebar, match, ladderType, path);
+                case PARTY_VS_PARTY -> buildPartyVsPartyMatchLines(player, config, sidebar, match, ladderType, path);
+                case BOT -> {
+                    for (String line : configLines) {
+                        line = AdapterUtil.replaceGhastPlaceholders(line, match, player, config);
+                        sidebar.add(AdapterUtil.replaceMatchPlaceholders(
+                                player, PAPIUtil.runThroughFormat(player, line), match));
+                    }
+                }
             }
         } else {
             for (String line : config.getStringList("MATCH." + match.getType().name())) {
@@ -543,14 +557,18 @@ public class PracticeAdapter implements SidebarAdapter {
     }
 
     private void buildDuelMatchLines(
-            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+            Player player,
+            YamlConfiguration config,
+            List<Component> sidebar,
+            Match match,
+            LadderType ladderType,
+            String path) {
         Duel duel = (Duel) match;
         Round round = duel.getCurrentRound();
         Player enemy = duel.getOppositePlayer(player);
 
-        for (String line : config.getStringList(
-                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
-                        + match.getType().name())) {
+        for (String line : config.getStringList(path)) {
+            line = AdapterUtil.replaceGhastPlaceholders(line, match, player, config);
             Component component =
                     AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), duel);
 
@@ -612,12 +630,16 @@ public class PracticeAdapter implements SidebarAdapter {
     }
 
     private void buildPartyFFAMatchLines(
-            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+            Player player,
+            YamlConfiguration config,
+            List<Component> sidebar,
+            Match match,
+            LadderType ladderType,
+            String path) {
         PartyFFA partyFFA = (PartyFFA) match;
 
-        for (String line : config.getStringList(
-                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
-                        + match.getType().name())) {
+        for (String line : config.getStringList(path)) {
+            line = AdapterUtil.replaceGhastPlaceholders(line, match, player, config);
             Component component =
                     AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partyFFA);
 
@@ -648,13 +670,17 @@ public class PracticeAdapter implements SidebarAdapter {
     }
 
     private void buildPartySplitMatchLines(
-            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+            Player player,
+            YamlConfiguration config,
+            List<Component> sidebar,
+            Match match,
+            LadderType ladderType,
+            String path) {
         PartySplit partySplit = (PartySplit) match;
         Round round = partySplit.getCurrentRound();
 
-        for (String line : config.getStringList(
-                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
-                        + match.getType().name())) {
+        for (String line : config.getStringList(path)) {
+            line = AdapterUtil.replaceGhastPlaceholders(line, match, player, config);
             Component component =
                     AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partySplit);
 
@@ -701,15 +727,19 @@ public class PracticeAdapter implements SidebarAdapter {
     }
 
     private void buildPartyVsPartyMatchLines(
-            Player player, YamlConfiguration config, List<Component> sidebar, Match match, LadderType ladderType) {
+            Player player,
+            YamlConfiguration config,
+            List<Component> sidebar,
+            Match match,
+            LadderType ladderType,
+            String path) {
         PartyVsParty partyVsParty = (PartyVsParty) match;
         Round round = partyVsParty.getCurrentRound();
         TeamEnum team = partyVsParty.getTeam(player);
         TeamEnum enemyTeam = TeamUtil.getOppositeTeam(team);
 
-        for (String line : config.getStringList(
-                "MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
-                        + match.getType().name())) {
+        for (String line : config.getStringList(path)) {
+            line = AdapterUtil.replaceGhastPlaceholders(line, match, player, config);
             Component component =
                     AdapterUtil.replaceMatchPlaceholders(player, PAPIUtil.runThroughFormat(player, line), partyVsParty);
 
@@ -989,8 +1019,7 @@ public class PracticeAdapter implements SidebarAdapter {
     private void buildSpectateMatchLines(
             Player player, YamlConfiguration config, List<Component> sidebar, Match match) {
         Round round;
-        String path = "SPECTATE.MATCH.LADDER." + match.getLadder().getName().toUpperCase() + "."
-                + match.getType().name();
+        String path = ladderSidebarPath(config, "SPECTATE.MATCH.LADDER.", match);
         List<String> configLines = config.getStringList(path);
         boolean useLadderSpecificConfig = config.isList(path) && !configLines.isEmpty();
 
@@ -1002,6 +1031,7 @@ public class PracticeAdapter implements SidebarAdapter {
                     LadderType ladderType = match.getLadder().getType();
 
                     for (String line : config.getStringList(path)) {
+                        line = AdapterUtil.replaceGhastPlaceholders(line, match, null, config);
                         switch (ladderType) {
                             case BOXING:
                                 Statistic player1stats = match.getCurrentStat(duel.getPlayer1());
@@ -1043,6 +1073,7 @@ public class PracticeAdapter implements SidebarAdapter {
                     LadderType ladderType = match.getLadder().getType();
 
                     for (String line : config.getStringList(path)) {
+                        line = AdapterUtil.replaceGhastPlaceholders(line, match, null, config);
                         if (ladderType == LadderType.BOXING) {
                             Player player1 = MatchUtil.getBoxingTopPlayer(partyFFA, 1);
                             if (player1 != null) {
@@ -1096,6 +1127,7 @@ public class PracticeAdapter implements SidebarAdapter {
                     LadderType ladderType = match.getLadder().getType();
 
                     for (String line : config.getStringList(path)) {
+                        line = AdapterUtil.replaceGhastPlaceholders(line, match, null, config);
                         switch (ladderType) {
                             case BOXING:
                                 line = line.replace(
@@ -1138,6 +1170,7 @@ public class PracticeAdapter implements SidebarAdapter {
                     LadderType ladderType = match.getLadder().getType();
 
                     for (String line : config.getStringList(path)) {
+                        line = AdapterUtil.replaceGhastPlaceholders(line, match, null, config);
                         switch (ladderType) {
                             case BOXING:
                                 line = line.replace(
@@ -1168,6 +1201,13 @@ public class PracticeAdapter implements SidebarAdapter {
                         }
                         sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
                                 PAPIUtil.runThroughFormat(player, line), partyVsParty));
+                    }
+                }
+                case BOT -> {
+                    for (String line : configLines) {
+                        line = AdapterUtil.replaceGhastPlaceholders(line, match, null, config);
+                        sidebar.add(AdapterUtil.replaceMatchSpectatePlaceholders(
+                                PAPIUtil.runThroughFormat(player, line), match));
                     }
                 }
             }

@@ -18,4 +18,9 @@ public final class NumberUtil {
     public static int getRandomNumber(int min, int max) {
         return (int) (Math.random() * (max - min + 1) + min);
     }
+
+    /** If true, the player receives the broadcast. */
+    public static boolean receivesInMatch(boolean ranked, boolean toRanked, boolean toUnranked) {
+        return ranked ? toRanked : toUnranked;
+    }
 }

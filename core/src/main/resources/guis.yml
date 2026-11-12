@@ -1,4 +1,4 @@
-VERSION: 74
+VERSION: 83
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -122,6 +122,17 @@ GUIS:
             - ""
             - "<green><bold>LEFT-CLICK <green>to reduce the rounds."
             - "<aqua><bold>RIGHT-CLICK <aqua>to increase the rounds."
+        TEAM-SIZE:
+          NAME: "<gray>Team size: <gold>%team_size%"
+          MATERIAL: PLAYER_HEAD
+          LORE:
+            - ""
+            - "<gray>Fighters on each team."
+            - "<gray>Bots fill the free places."
+            - "<gray>It never drops below your party size."
+            - ""
+            - "<green><bold>LEFT-CLICK <green>to reduce the team size."
+            - "<aqua><bold>RIGHT-CLICK <aqua>to increase the team size."
         SHOW-ARENA:
           NAME: "<yellow>Selected Arena: %arena%"
           MATERIAL: DIRT # In case the arena doesn't have an icon
@@ -1432,6 +1443,16 @@ GUIS:
           - ""
           - "<yellow>Click to open"
           - "<dark_gray><st>------------------------"
+      BOT-PRACTICE:
+        NAME: "<aqua><bold>Bot Practice"
+        MATERIAL: ZOMBIE_HEAD
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Practice any kit against bots"
+          - "<gray>Pick a difficulty and play style"
+          - ""
+          - "<yellow>Click to open"
+          - "<dark_gray><st>------------------------"
       LADDER:
         NAME: "%ladder%"
         LORE: # Options: %elo%, %win%, %kills%, %deaths%, %win_streak%, %best_win_streak%, %lose_streak%, %best_lose_streak%
@@ -1516,6 +1537,16 @@ GUIS:
           - "<dark_gray><st>------------------------"
           - "<gray>Host your own custom kit"
           - "<gray>or join someone else's"
+          - ""
+          - "<yellow>Click to open"
+          - "<dark_gray><st>------------------------"
+      BOT-PRACTICE:
+        NAME: "<aqua><bold>Bot Practice"
+        MATERIAL: ZOMBIE_HEAD
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Practice any kit against bots"
+          - "<gray>Pick a difficulty and play style"
           - ""
           - "<yellow>Click to open"
           - "<dark_gray><st>------------------------"
@@ -1691,6 +1722,29 @@ GUIS:
           - "<gray>Health: <white>%health%"
           - ""
           - "<green>» Click to teleport «"
+      DEAD-ITEM:
+        NAME: "<gray><st>%player%"
+        MATERIAL: SKELETON_SKULL
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Team: <white>%team%"
+          - "<red>Eliminated"
+      TEAM1-HEADER:
+        NAME: "%team% <gray>Team"
+        MATERIAL: BLUE_BANNER
+        LORE:
+          - "<gray>Alive: <white>%alive%<gray>/<white>%total%"
+      TEAM2-HEADER:
+        NAME: "%team% <gray>Team"
+        MATERIAL: RED_BANNER
+        LORE:
+          - "<gray>Alive: <white>%alive%<gray>/<white>%total%"
+      DIVIDER:
+        NAME: " "
+        MATERIAL: BLACK_STAINED_GLASS_PANE
+      FILLER-ITEM:
+        NAME: " "
+        MATERIAL: GRAY_STAINED_GLASS_PANE
   SPECTATOR-ITEMS:
     TITLE: "<dark_gray>Spectator Menu"
   SETUP:
@@ -2080,7 +2134,7 @@ GUIS:
                   - ""
                   - "<green><bold>Left-Click <green>to open arena settings."
                   - "<aqua><bold>Right-Click <aqua>to to teleport to arena."
-      ENVIRONMENT: # Time and weather buttons of the arena and FFA arena main GUIs.
+      ENVIRONMENT: # Time, weather and locator bar buttons of the arena and FFA arena main GUIs.
         TIME:
           NAME: "<yellow>Time: <aqua>%time%"
           MATERIAL: CLOCK
@@ -2100,6 +2154,25 @@ GUIS:
             - "<gray>lightning rods need the world's weather."
             - ""
             - "<yellow>Left-Click <gray>next, <yellow>Right-Click <gray>previous."
+        LOCATOR-BAR:
+          ENABLED:
+            NAME: "<yellow>Locator Bar: <green>Enabled"
+            MATERIAL: COMPASS
+            LORE:
+              - ""
+              - "<gray>Shows the other match players on the"
+              - "<gray>locator bar. Players outside the match"
+              - "<gray>are never shown."
+              - ""
+              - "<yellow>Click to toggle."
+          DISABLED:
+            NAME: "<yellow>Locator Bar: <red>Disabled"
+            MATERIAL: RECOVERY_COMPASS
+            LORE:
+              - ""
+              - "<gray>Hides the locator bar during matches."
+              - ""
+              - "<yellow>Click to toggle."
       ARENA-MAIN:
         TITLE: "<dark_red>%arenaName% <dark_gray>- Arena"
         ICONS:
@@ -2475,6 +2548,9 @@ GUIS:
               - "<aqua><bold>Click here <gray>to edit the inventory"
               - "<gray>and armor content of the ladder."
               - "<gray>You can also view the added effects as well."
+              - ""
+              - "<gray>Shift-click an elytra in the kit to set"
+              - "<gray>how long it stays broken at round start."
           DESTROYABLE-BLOCKS:
             NAME: "<red>Destroyable Blocks"
             MATERIAL: END_STONE
@@ -2537,6 +2613,8 @@ GUIS:
           KNOCKBACK: "Knockback Modifier"
           HEALTH_BELOW_NAME: "Health Below Name"
           PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
+          LEGACY_PEARL_VELOCITY: "Legacy Pearl Velocity"
+          LEGACY_BLAST_PROTECTION: "Legacy Blast Protection"
           ITEM_PICKUP: "Item Pickup"
           TNT_FUSE_TIME: "TNT Fuse Time"
           TNT_AUTO_IGNITE: "TNT Auto Ignite"
@@ -2757,18 +2835,61 @@ GUIS:
               LORE:
                 - "<gray>Fishing rods cannot pull opponents."
                 - "<green><bold>LEFT-CLICK <green>to toggle."
+          LEGACY-PEARL-VELOCITY:
+            ENABLED:
+              NAME: "<gray>Legacy Pearl Velocity: <green>Enabled"
+              MATERIAL: ENDER_PEARL
+              LORE:
+                - "<gray>Ender pearls stop the player's momentum"
+                - "<gray>on landing, like older versions."
+            DISABLED:
+              NAME: "<gray>Legacy Pearl Velocity: <red>Disabled"
+              MATERIAL: ENDER_PEARL
+              LORE:
+                - "<gray>Players keep their momentum after"
+                - "<gray>an ender pearl lands (modern)."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          LEGACY-BLAST-PROTECTION:
+            ENABLED:
+              NAME: "<gray>Legacy Blast Protection: <green>Enabled"
+              MATERIAL: IRON_CHESTPLATE
+              LORE:
+                - "<gray>Only the highest Blast Protection piece"
+                - "<gray>reduces explosion knockback (no stacking)."
+            DISABLED:
+              NAME: "<gray>Legacy Blast Protection: <red>Disabled"
+              MATERIAL: IRON_CHESTPLATE
+              LORE:
+                - "<gray>Blast Protection knockback reduction"
+                - "<gray>stacks across armor pieces (modern)."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
           ITEM-PICKUP:
             ENABLED:
               NAME: "<gray>Item Pickup: <green>Enabled"
               MATERIAL: HOPPER
               LORE:
-                - "<gray>Players can pick up items from the ground."
+                - "<gray>Players can pick up every item."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
             DISABLED:
               NAME: "<gray>Item Pickup: <red>Disabled"
               MATERIAL: HOPPER
               LORE:
-                - "<gray>Players cannot pick up items from the ground."
-                - "<green><bold>LEFT-CLICK <green>to toggle."
+                - "<gray>Players cannot pick up any item."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
+            PLAYER_DROPS:
+              NAME: "<gray>Item Pickup: <yellow>Player Drops"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players can pick up items a player dropped."
+                - "<gray>Block and explosion drops stay on the ground."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
+            WHITELIST:
+              NAME: "<gray>Item Pickup: <gold>Whitelist"
+              MATERIAL: HOPPER
+              LORE:
+                - "<gray>Players can pick up only the materials in"
+                - "<gray>MATCH-SETTINGS.ITEM-PICKUP-WHITELIST (config.yml)."
+                - "<green><bold>LEFT-CLICK <green>to change the mode."
           CREEPER-EXPLOSION-DELAY:
             NAME: "<gray>Creeper Explosion Delay: <gold>%creeperExplosionDelay% sec"
             MATERIAL: CREEPER_HEAD
@@ -3639,6 +3760,25 @@ GUIS:
           BACK-TO:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+          BUILD:
+            ENABLED:
+              NAME: "<gray>Build: <green>Enabled"
+              MATERIAL: GRASS_BLOCK
+              LORE:
+                - ""
+                - "<gray>Players can place blocks in the event"
+                - "<gray>area and break the blocks placed there."
+                - "<gray>Blocks are removed when the event ends."
+                - ""
+                - "<aqua><bold>CLICK <aqua>to disable."
+            DISABLED:
+              NAME: "<gray>Build: <red>Disabled"
+              MATERIAL: BARRIER
+              LORE:
+                - ""
+                - "<gray>Players can't place or break blocks."
+                - ""
+                - "<aqua><bold>CLICK <aqua>to enable."
           BROADCAST-INTERVAL:
             NAME: "<gray>Broadcast Interval: <gold>%broadcastInterval% <gray>sec"
             MATERIAL: CLOCK

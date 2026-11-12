@@ -10,7 +10,7 @@ Groups are defined in `groups.yml`. Each group has the permission `zpp.group.<na
 - Players with no group permission get the lowest-weight group automatically. You do not need `zpp.group.default`.
 - Ops always get the highest-weight group.
 - A group sets the daily ranked and unranked limits, event starts per day, party broadcasts per day, party member limit, custom kit counts, and the chat, nametag, and sidebar formats.
-- Daily limits reset every day at 23:59:59 server time.
+- Daily limits reset every day at 23:59:59 server time. `-1` = unlimited.
 - The shipped `DEFAULT` group has `EVENT-START-PER-DAY: 0` and `PARTY-BROADCAST-PER-DAY: 0`. Players in that group cannot start events or broadcast parties until you raise these values in `groups.yml`.
 
 | Permission | Default | Description |
@@ -23,7 +23,7 @@ A permission with a blank default is op only. Players need it granted.
 
 These are true by default, so players have them without a grant:
 
-- `zpp.settings.open`, `zpp.spectate`, `zpp.statistics`, `zpp.divisions.view`, `zpp.ignorequeue`, `zpp.event.join`, `zpp.playerkit.queue.use`, `zpp.nick.use`
+- `zpp.settings.open`, `zpp.spectate`, `zpp.follow`, `zpp.statistics`, `zpp.divisions.view`, `zpp.ignorequeue`, `zpp.event.join`, `zpp.playerkit.queue.use`, `zpp.nick.use`
 
 Common nodes to grant to regular players:
 
@@ -102,6 +102,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | `zpp.spectate.menu` | | Use spectator menu |
 | `zpp.spectate.random` | | Spectate random match |
 | `zpp.spectate.targets` | | Open the fighter list and teleport to a single fighter while spectating |
+| `zpp.follow` | true | Use `/follow` and `/unfollow` to spectate a player's matches automatically |
 | `zpp.statistics` | true | View own statistics |
 | `zpp.statistics.other` | | View other players' statistics |
 | `zpp.divisions.view` | true | Open divisions GUI |
@@ -112,8 +113,8 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 
 | Permission | Description |
 | --- | --- |
-| `zpp.duel.selectarena` | Choose arena for duel |
-| `zpp.duel.selectrounds` | Choose rounds for duel |
+| `zpp.duel.selectarena` | Choose arena for duel and bot practice |
+| `zpp.duel.selectrounds` | Choose rounds for duel and bot practice |
 | `zpp.duel.infiniteinvite` | No limit on duel invitations |
 
 ## Party permissions

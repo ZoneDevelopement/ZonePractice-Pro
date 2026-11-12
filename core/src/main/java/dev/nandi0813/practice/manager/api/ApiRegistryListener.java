@@ -11,5 +11,7 @@ public class ApiRegistryListener implements Listener {
         CosmeticsRegistryImpl.getInstance().unregisterAll(e.getPlugin());
         HotbarItemRegistryImpl.getInstance().unregisterAll(e.getPlugin());
         NameDecorationRegistryImpl.getInstance().unregisterAll(e.getPlugin());
+        BotRegistryImpl.getInstance().unregisterAll(e.getPlugin());
+        ArenaLeaseRegistry.getInstance().unregisterAll(e.getPlugin());
     }
 }

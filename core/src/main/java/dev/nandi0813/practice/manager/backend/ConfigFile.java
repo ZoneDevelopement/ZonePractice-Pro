@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
@@ -25,7 +26,8 @@ public abstract class ConfigFile {
         this.fileName = fileName;
 
         this.file = new File(ZonePractice.getInstance().getDataFolder() + path, fileName + ".yml");
-        this.config = YamlConfiguration.loadConfiguration(file);
+        this.config = new YamlConfiguration();
+        replaceContents(YamlConfiguration.loadConfiguration(file));
     }
 
     public abstract void setData();
@@ -34,9 +36,30 @@ public abstract class ConfigFile {
 
     public void reloadFile() {
         try {
-            config.load(file);
+            YamlConfiguration parsed = new YamlConfiguration();
+            parsed.load(file);
+            replaceContents(parsed);
         } catch (IOException | InvalidConfigurationException e) {
             Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
+        }
+    }
+
+    // Paper's YamlConstructor keeps every parsed node while its YamlConfiguration lives and adds more on each load,
+    // so files are parsed into a throwaway instance and copied into the long-lived one.
+    private void replaceContents(YamlConfiguration parsed) {
+        for (String key : config.getKeys(false)) config.set(key, null);
+        copySection(parsed, config);
+        config.options().setHeader(parsed.options().getHeader());
+        config.options().setFooter(parsed.options().getFooter());
+    }
+
+    private static void copySection(ConfigurationSection from, ConfigurationSection to) {
+        for (String key : from.getKeys(false)) {
+            Object value = from.get(key);
+            if (value instanceof ConfigurationSection section) copySection(section, to.createSection(key));
+            else to.set(key, value);
+            to.setComments(key, from.getComments(key));
+            to.setInlineComments(key, from.getInlineComments(key));
         }
     }
 

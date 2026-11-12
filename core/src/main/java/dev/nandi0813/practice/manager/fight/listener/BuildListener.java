@@ -269,6 +269,7 @@ public class BuildListener implements Listener {
             if (block.getType().equals(Material.TNT)) return false; // keep -> chain-explodes
             if (ArenaUtil.containsDestroyableBlock(l, block)) return false; // keep -> destroyable
             if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) return false; // keep -> player placed
+            if (ListenerUtil.isProtectedArenaBlock(block)) return true; // remove -> protected arena block
             if (breakAll) return false; // keep -> break-all-blocks active
             if (mapBlowable) return false; // keep -> map blowable, explosions destroy all blocks
             if (BlockUtil.hasMetadata(block.getRelative(0, 1, 0), PLACED_IN_FIGHT))

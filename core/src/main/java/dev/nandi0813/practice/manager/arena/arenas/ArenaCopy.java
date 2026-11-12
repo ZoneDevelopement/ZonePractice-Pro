@@ -68,6 +68,11 @@ public class ArenaCopy extends NormalArena {
         return mainArena.getArenaWeather();
     }
 
+    @Override
+    public boolean isLocatorBar() {
+        return mainArena.isLocatorBar();
+    }
+
     private static int getCopyNumber(final String name) {
         int number;
         try {

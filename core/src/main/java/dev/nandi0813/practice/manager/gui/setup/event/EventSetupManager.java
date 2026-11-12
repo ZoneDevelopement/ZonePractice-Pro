@@ -63,6 +63,7 @@ public class EventSetupManager implements Listener {
     public void onEventCornerMarkerUse(PlayerInteractEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
 
         Action action = e.getAction();
         ItemStack item = e.getItem();

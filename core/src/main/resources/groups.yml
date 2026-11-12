@@ -4,6 +4,7 @@ VERSION: 4
 #
 # Permission: zpp.group.%name_in_lower_case% for example: zpp.group.premium
 # Op's get the rank with the highest weight possible.
+# Daily limits (UNRANKED-PER-DAY, RANKED-PER-DAY, EVENT-START-PER-DAY, PARTY-BROADCAST-PER-DAY): -1 = unlimited.
 GROUPS:
   DEFAULT:
     NAME: "<gray>Default"

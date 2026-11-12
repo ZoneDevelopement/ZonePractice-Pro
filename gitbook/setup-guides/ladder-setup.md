@@ -59,6 +59,7 @@ Available types:
 - `CREEPER` (build ladder with a Creeper Explosion Delay setting and the shrinking border)
 - `PILLARS` (Pillars of Fortune: build ladder where players get random items on a timer. Duel and Party FFA only)
 - `RANDOMIZER` (Randomizer: each player gets a random kit from a pool of Basic and Build ladders; this ladder's settings run the match)
+- `GHAST_PVP` (Ghast PvP: each team stands on its own happy ghast over the void. No respawns: kill the enemies, or kill their ghast so they fall. Players can heal their own ghast with healing arrows. Each ghast wears a harness in its team color; right-click your own ghast to ride and steer it (up to 4 riders). A ridden ghast cannot fly out of the arena or past the shrinking border. Needs no beds, but see [Arena Setup](arena-setup.md))
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-5.gif" alt="Ladder setup main GUI"><figcaption><p>Ladder setup GUI</p></figcaption></figure>
 
@@ -91,13 +92,13 @@ Both need the ladder to be disabled.
 
 Open the ladder main GUI and click **Match Types** (slot 16). Click a match type to turn it on or off.
 
-- Match types: `DUEL`, `PARTY_FFA`, `PARTY_SPLIT`, `PARTY_VS_PARTY`.
-- `PARTY_FFA` is not offered for `BEDWARS`, `FIREBALL_FIGHT`, `MLG_RUSH`, `BRIDGES` and `BATTLE_RUSH`.
+- Match types: `DUEL`, `PARTY_FFA`, `PARTY_SPLIT`, `PARTY_VS_PARTY`, and `BOT` (Bot Practice) on BASIC and BUILD ladders while the bot addon is available. See [Bot Practice](bot-practice.md).
+- `PARTY_FFA` is not offered for `BEDWARS`, `FIREBALL_FIGHT`, `MLG_RUSH`, `BRIDGES`, `BATTLE_RUSH` and `GHAST_PVP`.
 - Match types can only be changed while the ladder is disabled.
 
 The **Weight Class Selector** is in the Settings GUI. Each click moves to the next value: Unranked, Ranked, Unranked & Ranked.
 
-- Switching to Ranked resets the match types to `DUEL` only.
+- Switching to Ranked resets the match types to `DUEL` only, plus `BOT` if it was on.
 - A ranked-only ladder's match types cannot be edited.
 
 ## Step 6: Settings
@@ -112,7 +113,7 @@ Open `/setup`, choose **Ladders**, select a ladder, then click **Settings** in t
 | --- | --- |
 | Cooldowns | Ender pearl, golden apple, wind charge, fireball and firework rocket cooldowns |
 | Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
-| Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod |
+| Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod, legacy pearl velocity, legacy blast protection |
 | Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
 | Pillars | Item interval, items per drop, Everything Mode, Pillars item pool, fall damage and crafting |
 
@@ -137,11 +138,17 @@ Click **Go Back** in a category submenu to return to the ladder's main Settings 
 | Hit delay (attack cooldown) | 0.0-3.0, steps of 0.1 (1.0) |
 | Pull players with rod | On/off (on) |
 | Item pickup (pick up items from the ground) | On/off (on) |
+| Legacy pearl velocity (pearl landing stops momentum, pre-1.21.2 style) | On/off (off) |
+| Legacy blast protection (only the highest Blast Protection piece reduces explosion knockback) | On/off (off) |
 | Multi-round start countdown | On/off (on) |
 | Start moving | On/off (on) |
 | Regeneration, hunger | On/off (on) |
 | Drop inventory in party games | On/off (off) |
 | Health below name | On/off (off) |
+
+Legacy options are available on every ladder type and also apply to FFA arenas using that ladder; events are not affected.
+
+**Elytra start delay** (0-30 s, 0 is off) is set in the ladder's Inventory GUI, not in Settings. Shift+click an elytra in the kit, in any slot: Shift+left takes off 1 s, Shift+right adds 1 s. The ladder must be disabled to change it. The delay is per ladder, so all elytras share it. Elytras stay broken that many seconds after the round goes live, so nobody takes off at once, then get their original durability back. It applies every round, not in FFA. The config key is `settings.elytrastartdelay`.
 
 **Max Duration** ends the match after that many seconds. Lower it below 60 seconds to set it to **Unlimited**; the match then has no time limit.
 
@@ -172,6 +179,7 @@ Some options apply to every ladder of a type. They are set in config.yml:
 - `MATCH-SETTINGS.TNT-SUMO`: TNT fuse, a debug log, and explosion knockback (radius, strength, your own/enemy/teammate multipliers, and whether blocks shield players). Defaults follow vanilla TNT; they are not measured against other servers.
 - `MATCH-SETTINGS.FIREBALL-FIGHT`: fireball speed, yield and explosion knockback.
 - `MATCH-SETTINGS.BEDWARS.TNT-JUMP`: Bedwars TNT jump knockback, and damage from your own and other players' TNT.
+- `MATCH-SETTINGS.GHAST-PVP`: Ghast PvP ghast `HEALTH` (default 100, which is 50 hearts).
 - `MATCH-SETTINGS.BOXING`: custom attack cooldown for Boxing.
 
 **Chest Loot Mode** (SkyWars, Drop on Ground by default) decides what happens when a player opens a chest. The SkyWars loot GUI has 5 pages of 45 slots. Each opened chest gets 4 to 9 random items from the loot you put there. Drop on Ground drops random loot from the SkyWars loot GUI and removes the chest. Fill Chest scatters that loot into the chest the first time it is opened in the match, so players take only what they need; the chest is restored at the end of the match.

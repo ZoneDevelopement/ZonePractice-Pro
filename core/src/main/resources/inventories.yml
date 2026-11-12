@@ -49,7 +49,7 @@ LOBBY-BASIC:
         NAME: "<light_purple>Create Party <gray>(Right-Click)"
         MATERIAL: NAME_TAG
     PARTY-JOIN:
-      SLOT: 6
+      SLOT: -1
       ITEM:
         NAME: "<green>Join Party <gray>(Right-Click)"
         MATERIAL: LIME_DYE

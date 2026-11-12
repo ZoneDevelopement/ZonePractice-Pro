@@ -1,4 +1,4 @@
-VERSION: 7
+VERSION: 10
 
 TITLE: "<gold><b>PRACTICE"
 
@@ -116,6 +116,22 @@ MATCH:
   BED-STATUS:
     NOT-DESTROYED: "<green>✓"
     DESTROYED: "<red>✗"
+  GHAST-HEALTH: # Ghast PvP: %playerGhastHealth%, %enemyGhastHealth%, %team1GhastHealth%, %team2GhastHealth%.
+    ALIVE: "<red>%hearts%❤"
+    DEAD: "<red>✗"
+  BOT:
+    - "<gray><st>---------------------"
+    - "<gold><b>Bot Practice"
+    - "<white>Opponent: <yellow>%botName%"
+    - "<white>Difficulty: <yellow>%botDifficulty%"
+    - "<white>Score: <green>%humanWins% <gray>- <red>%botWins%"
+    - "<white>First to: <yellow>%winsNeeded%"
+    - "<white>Draws: <yellow>%draws%"
+    - "<white>Round: <yellow>%roundDuration%"
+    - "<white>Kit: <yellow>%ladder%"
+    - "<white>Arena: <yellow>%arena%"
+    - "<white>Ping: <green>%ping% ms"
+    - "<gray><st>---------------------"
   # Basic sidebars if the ladder doesn't have a special one
   # Duel lines also support %your_player_head% and %enemy_player_head%.
   DUEL:
@@ -448,6 +464,42 @@ MATCH:
         - ""
         - "<gold>play.zonepractice.com"
         - "<gray><st>---------------------"
+    # Ladder sections are matched by ladder name first, then by ladder type (e.g. GHAST_PVP).
+    GHAST_PVP:
+      DUEL:
+        - "<gray><st>---------------------"
+        - "<gold><b>Info"
+        - "  <white>Fighting: <yellow>%enemyNameOnly%"
+        - "  <white>Duration: <yellow>%roundDuration%"
+        - "  <white>Ping: <green>%ping%<gray>ms | <red>%enemyPing%<gray>ms"
+        - ""
+        - " %playerTeamName%: %playerGhastHealth% <gray>YOU"
+        - " %enemyTeamName%: %enemyGhastHealth%"
+        - ""
+        - "<gold>play.zonepractice.com"
+        - "<gray><st>---------------------"
+      PARTY_SPLIT:
+        - "<gray><st>---------------------"
+        - "<gold><b>Info"
+        - "  <white>Duration: <yellow>%roundDuration%"
+        - "  <white>Ping: <green>%ping% ms"
+        - ""
+        - " %team1name%: %team1GhastHealth%"
+        - " %team2name%: %team2GhastHealth%"
+        - ""
+        - "<gold>play.zonepractice.com"
+        - "<gray><st>---------------------"
+      PARTY_VS_PARTY:
+        - "<gray><st>---------------------"
+        - "<gold><b>Info"
+        - "  <white>Duration: <yellow>%roundDuration%"
+        - "  <white>Ping: <green>%ping% ms"
+        - ""
+        - " %partyTeamName%: %playerGhastHealth%"
+        - " %enemyTeamName%: %enemyGhastHealth%"
+        - ""
+        - "<gold>play.zonepractice.com"
+        - "<gray><st>---------------------"
 EVENT:
   LMS:
     - "<gray><st>---------------------"
@@ -571,6 +623,18 @@ FFA:
 
 SPECTATE:
   MATCH:
+    BOT:
+      - "<gray><st>---------------------"
+      - "<gold><b>Bot Practice"
+      - "<yellow>%humanName% <gray>vs <yellow>%botName%"
+      - "<white>Difficulty: <yellow>%botDifficulty%"
+      - "<white>Score: <green>%humanWins% <gray>- <red>%botWins%"
+      - "<white>First to: <yellow>%winsNeeded%"
+      - "<white>Draws: <yellow>%draws%"
+      - "<white>Round: <yellow>%roundDuration%"
+      - "<white>Kit: <yellow>%ladder%"
+      - "<white>Arena: <yellow>%arena%"
+      - "<gray><st>---------------------"
     DUEL:
       - "<gray><st>---------------------"
       - "<gold><b>Info"
@@ -906,6 +970,43 @@ SPECTATE:
           - ""
           - " %team1name%<gray>: %team1color%%team1players%<gray>/<green>%team1alivePlayers% %team1color%%team1rounds%"
           - " %team2name%<gray>: %team2color%%team2players%<gray>/<green>%team2alivePlayers% %team2color%%team2rounds%"
+          - ""
+          - "<gold>play.zonepractice.com"
+          - "<gray><st>---------------------"
+      GHAST_PVP:
+        DUEL:
+          - "<gray><st>---------------------"
+          - "<gold><b>Info"
+          - "  <white>Kit: <yellow>%ladder%"
+          - "  <white>Arena: <yellow>%arena%"
+          - "  <white>Duration: <yellow>%roundDuration%"
+          - ""
+          - " %player1NameOnly%: %team1GhastHealth%"
+          - " %player2NameOnly%: %team2GhastHealth%"
+          - ""
+          - "<gold>play.zonepractice.com"
+          - "<gray><st>---------------------"
+        PARTY_SPLIT:
+          - "<gray><st>---------------------"
+          - "<gold><b>Info"
+          - "  <white>Kit: <yellow>%ladder%"
+          - "  <white>Arena: <yellow>%arena%"
+          - "  <white>Duration: <yellow>%roundDuration%"
+          - ""
+          - " %team1name%: %team1GhastHealth%"
+          - " %team2name%: %team2GhastHealth%"
+          - ""
+          - "<gold>play.zonepractice.com"
+          - "<gray><st>---------------------"
+        PARTY_VS_PARTY:
+          - "<gray><st>---------------------"
+          - "<gold><b>Info"
+          - "  <white>Kit: <yellow>%ladder%"
+          - "  <white>Arena: <yellow>%arena%"
+          - "  <white>Duration: <yellow>%roundDuration%"
+          - ""
+          - " %team1name%: %team1GhastHealth%"
+          - " %team2name%: %team2GhastHealth%"
           - ""
           - "<gold>play.zonepractice.com"
           - "<gray><st>---------------------"

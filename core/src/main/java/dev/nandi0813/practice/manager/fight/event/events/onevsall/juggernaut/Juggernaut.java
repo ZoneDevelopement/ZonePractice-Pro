@@ -121,6 +121,11 @@ public class Juggernaut extends FFAEvent {
     }
 
     @Override
+    public boolean isBuild() {
+        return this.getEventData().isBuild();
+    }
+
+    @Override
     public JuggernautData getEventData() {
         return (JuggernautData) eventData;
     }

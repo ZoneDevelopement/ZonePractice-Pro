@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import org.bukkit.GameMode;
+import org.bukkit.WorldBorder;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryView;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -38,6 +39,10 @@ public class TestPlayer extends PlayerMock {
     public float getAttackCooldown() {
         return 1.0f;
     }
+
+    // MockBukkit doesn't send per-player world borders; the border tests only check the host's border object.
+    @Override
+    public void setWorldBorder(WorldBorder border) {}
 
     // Vanilla grants flight in creative and spectator; MockBukkit doesn't.
     @Override

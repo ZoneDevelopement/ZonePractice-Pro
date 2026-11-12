@@ -32,6 +32,9 @@ public class LadderTypeConfig {
         this.icon = icon;
         this.descriptionKey = descriptionKey;
         this.classInstance = classInstance;
+        // Legacy combat options apply to every ladder type.
+        settingTypes.add(SettingType.LEGACY_PEARL_VELOCITY);
+        settingTypes.add(SettingType.LEGACY_BLAST_PROTECTION);
     }
 
     /**

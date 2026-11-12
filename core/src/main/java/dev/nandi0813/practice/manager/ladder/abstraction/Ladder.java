@@ -4,6 +4,7 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.ladder.enums.ItemPickupMode;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.util.LadderKnockback;
 import dev.nandi0813.practice.util.Common;
@@ -75,6 +76,9 @@ public abstract class Ladder {
     protected int startCountdown = 3;
 
     @Setter
+    protected int elytraStartDelay = 0;
+
+    @Setter
     protected int tntFuseTime = 4;
 
     @Setter
@@ -84,7 +88,13 @@ public abstract class Ladder {
     protected boolean pullPlayersWithRod = true;
 
     @Setter
-    protected boolean itemPickup = true;
+    protected ItemPickupMode itemPickupMode = ItemPickupMode.ENABLED;
+
+    @Setter
+    protected boolean legacyPearlVelocity = false;
+
+    @Setter
+    protected boolean legacyBlastProtection = false;
 
     @Setter
     protected int maxDuration = 600;
@@ -148,10 +158,13 @@ public abstract class Ladder {
         this.windChargeCooldown = ladder.getWindChargeCooldown();
         this.matchTypes = new ArrayList<>(ladder.getMatchTypes());
         this.startCountdown = ladder.getStartCountdown();
+        this.elytraStartDelay = ladder.getElytraStartDelay();
         this.tntFuseTime = ladder.getTntFuseTime();
         this.tntAutoIgnite = ladder.isTntAutoIgnite();
         this.pullPlayersWithRod = ladder.isPullPlayersWithRod();
-        this.itemPickup = ladder.isItemPickup();
+        this.itemPickupMode = ladder.getItemPickupMode();
+        this.legacyPearlVelocity = ladder.isLegacyPearlVelocity();
+        this.legacyBlastProtection = ladder.isLegacyBlastProtection();
         this.maxDuration = ladder.getMaxDuration();
         this.multiRoundStartCountdown = ladder.isMultiRoundStartCountdown();
         this.dropInventory = ladder.isDropInventory();

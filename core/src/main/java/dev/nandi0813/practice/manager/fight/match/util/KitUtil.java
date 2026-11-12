@@ -87,6 +87,7 @@ public enum KitUtil {
 
         applyArmorTrimCosmetics(player);
         applyShieldCosmetics(player);
+        ElytraStartDelay.groundIfDelayed(player);
         player.updateInventory();
         ApiEventUtil.callKitApplied(player);
     }

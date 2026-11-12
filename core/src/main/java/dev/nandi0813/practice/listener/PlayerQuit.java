@@ -2,6 +2,7 @@ package dev.nandi0813.practice.listener;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.command.privatemessage.MessageCommand;
+import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
@@ -28,6 +29,8 @@ public class PlayerQuit implements Listener {
     public void onPlayerQuit(PlayerQuitEvent e) {
         e.quitMessage(Component.empty());
         final Player player = e.getPlayer();
+        if (BotIdentity.isManaged(player.getUniqueId())) return;
+
         NametagManager.getInstance().onPlayerQuit(player);
         ServerManager.getInstance().onPlayerQuit(player);
         PlayerCooldown.clearPlayer(player);
@@ -78,9 +81,11 @@ public class PlayerQuit implements Listener {
         ProfileManager.getInstance().clearPlayerReference(player);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerKick(PlayerKickEvent e) {
         Player player = e.getPlayer();
+        if (BotIdentity.isManaged(player.getUniqueId())) return;
+
         NametagManager.getInstance().onPlayerQuit(player);
         ServerManager.getInstance().onPlayerQuit(player);
         PlayerCooldown.clearPlayer(player);

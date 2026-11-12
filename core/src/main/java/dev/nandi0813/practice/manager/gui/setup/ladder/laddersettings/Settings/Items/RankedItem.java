@@ -50,8 +50,10 @@ public class RankedItem extends SettingItem {
             case UNRANKED:
                 ladder.setWeightClass(WeightClassType.RANKED);
 
+                boolean bot = ladder.getMatchTypes().contains(MatchType.BOT);
                 ladder.getMatchTypes().clear();
                 ladder.getMatchTypes().add(MatchType.DUEL);
+                if (bot) ladder.getMatchTypes().add(MatchType.BOT);
 
                 LadderSetupManager.update(ladder, GUIType.Ladder_MatchType);
                 break;

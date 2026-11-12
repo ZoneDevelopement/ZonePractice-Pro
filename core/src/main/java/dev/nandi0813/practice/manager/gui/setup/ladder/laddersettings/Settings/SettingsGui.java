@@ -517,9 +517,23 @@ public class SettingsGui extends GUI {
                             ladder::setPullPlayersWithRod)
                     .glowing());
 
-        if (settingTypes.contains(SettingType.ITEM_PICKUP))
-            settingItems.add(toggle(SettingType.ITEM_PICKUP, "ITEM-PICKUP", ladder::isItemPickup, ladder::setItemPickup)
+        if (settingTypes.contains(SettingType.LEGACY_PEARL_VELOCITY))
+            settingItems.add(toggle(
+                            SettingType.LEGACY_PEARL_VELOCITY,
+                            "LEGACY-PEARL-VELOCITY",
+                            ladder::isLegacyPearlVelocity,
+                            ladder::setLegacyPearlVelocity)
                     .glowing());
+
+        if (settingTypes.contains(SettingType.LEGACY_BLAST_PROTECTION))
+            settingItems.add(toggle(
+                            SettingType.LEGACY_BLAST_PROTECTION,
+                            "LEGACY-BLAST-PROTECTION",
+                            ladder::isLegacyBlastProtection,
+                            ladder::setLegacyBlastProtection)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.ITEM_PICKUP)) settingItems.add(new ItemPickupModeItem(this, ladder));
 
         if (settingTypes.contains(SettingType.CREEPER_EXPLOSION_DELAY))
             settingItems.add(doubleSetting(

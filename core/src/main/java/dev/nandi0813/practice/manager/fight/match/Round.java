@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.runnable.round.RoundEndRunnable;
 import dev.nandi0813.practice.manager.fight.match.runnable.round.RoundStartRunnable;
+import dev.nandi0813.practice.manager.fight.match.util.ElytraStartDelay;
 import dev.nandi0813.practice.manager.fight.match.util.MatchFightPlayer;
 import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
@@ -19,6 +20,7 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.S
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -108,6 +110,8 @@ public abstract class Round extends BukkitRunnable {
                             2L);
         }
 
+        if (match.getLadder() instanceof GhastPvp ghastPvp) ghastPvp.spawnGhasts(this);
+
         this.match.getGateController().prepare();
 
         this.showPlayersToEachOther();
@@ -120,6 +124,7 @@ public abstract class Round extends BukkitRunnable {
 
         Bukkit.getPluginManager().callEvent(new MatchRoundEndEvent(this.match, this.roundNumber));
         this.stopBorder();
+        if (match.getLadder() instanceof GhastPvp ghastPvp) ghastPvp.removeGhasts(this);
 
         for (TempKillPlayer tempKillPlayer : new ArrayList<>(this.tempDead)) tempKillPlayer.cancel(true);
 
@@ -184,6 +189,11 @@ public abstract class Round extends BukkitRunnable {
     public void beginRunnable() {
         this.runTaskTimer(ZonePractice.getInstance(), 0, 20L);
         this.running = true;
+        this.startBorder();
+    }
+
+    public void startBorder() {
+        this.stopBorder();
         BorderSettings borderSettings =
                 this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)
                         ? this.match.getLadder().getBorderSettings()
@@ -202,6 +212,11 @@ public abstract class Round extends BukkitRunnable {
     public void run() {
         durationTime++;
         if (this.border != null) this.border.tick();
+
+        int elytraDelay = this.match.getLadder().getElytraStartDelay();
+        // +1 because the first run comes right when the round goes live.
+        if (this.roundStatus == RoundStatus.LIVE && elytraDelay > 0 && this.durationTime == elytraDelay + 1)
+            this.match.getPlayers().forEach(ElytraStartDelay::restore);
         if (this.roundStatus == RoundStatus.LIVE && this.match.getLadder() instanceof Pillars pillars)
             pillars.giveItems(this.match, this.durationTime);
     }

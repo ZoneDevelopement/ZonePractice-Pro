@@ -11,6 +11,9 @@ import org.bukkit.permissions.PermissionDefault;
 @Getter
 public class Group {
 
+    /** Daily limit value (groups.yml, PARTY.BROADCAST-TIMES) that never runs out. */
+    public static final int UNLIMITED = -1;
+
     private final String name;
     private final String displayName;
     private final int weight;
@@ -98,6 +101,25 @@ public class Group {
 
         this.sidebarExtension = sidebarExtension;
         this.sidebarExtensionRaw = sidebarExtensionRaw;
+    }
+
+    /** True while a daily counter still allows the action; any negative value is unlimited. */
+    public static boolean hasLeft(int left) {
+        return left != 0;
+    }
+
+    /** The counter after one use; unlimited stays unlimited, never goes below 0. */
+    public static int consume(int left) {
+        return left > 0 ? left - 1 : left;
+    }
+
+    /** Adds extra uses; unlimited stays unlimited. */
+    public static int add(int left, int extra) {
+        return left < 0 ? left : left + extra;
+    }
+
+    public static String format(int value) {
+        return value < 0 ? LanguageManager.getString("UNLIMITED") : String.valueOf(value);
     }
 
     public void registerPermission() {

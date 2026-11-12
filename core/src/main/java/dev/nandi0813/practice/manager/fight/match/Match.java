@@ -11,10 +11,14 @@ import dev.nandi0813.api.Event.Spectate.Start.MatchSpectateStartEvent;
 import dev.nandi0813.api.Interface.RoundInventory;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.RoundInventoryImpl;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
 import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.arena.gate.GateController;
+import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
+import dev.nandi0813.practice.manager.arena.util.ChunkLease;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.border.BorderHost;
@@ -22,6 +26,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.*;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.util.MatchFightPlayer;
+import dev.nandi0813.practice.manager.fight.match.util.MatchPreparation;
 import dev.nandi0813.practice.manager.fight.match.util.MatchUtil;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
@@ -37,6 +42,8 @@ import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.DeathResult;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.ScoringLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.party.Party;
+import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -56,10 +63,12 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,6 +111,14 @@ public abstract class Match extends BukkitRunnable
 
     private final GateController gateController;
 
+    // Spawn and spectator chunks, held from the start until the arena is free again.
+    private ChunkLease arenaLease;
+    private boolean humanStartHeld;
+
+    // A failed rollback keeps the arena out of rotation; the match then only finishes.
+    private boolean arenaQuarantined;
+    private boolean ending;
+
     /** Tracks the last player that dealt damage to another player, for void-kill attribution. */
     private final LastAttackerTracker lastAttackerTracker = new LastAttackerTracker();
     /** Tracks whether a player's last registered death in this match was void-related. */
@@ -115,7 +132,10 @@ public abstract class Match extends BukkitRunnable
     protected MatchStatus status;
 
     protected Match(final Ladder ladder, final Arena arena, final List<Player> players, final int winsNeeded) {
-        this.id = MatchUtil.getMatchID();
+        this(ladder, resolveArena(ladder, arena), players, winsNeeded, null);
+    }
+
+    private static NormalArena resolveArena(Ladder ladder, Arena arena) {
         NormalArena resolvedArena = arena != null ? arena.getAvailableArena() : null;
         if (resolvedArena == null) {
             String ladderName = ladder != null ? ladder.getName() : "unknown";
@@ -123,58 +143,188 @@ public abstract class Match extends BukkitRunnable
             throw new IllegalStateException(
                     "Cannot create match without available arena (ladder=" + ladderName + ", arena=" + arenaName + ")");
         }
+        return resolvedArena;
+    }
 
-        this.arena = resolvedArena;
+    protected Match(
+            final Ladder ladder,
+            final NormalArena arena,
+            final List<Player> players,
+            final int winsNeeded,
+            final MatchType type) {
+        this.id = MatchUtil.getMatchID();
+        if (arena == null || arena.getCuboid() == null)
+            throw new IllegalStateException("Cannot create match without arena cuboid");
+        this.arena = arena;
         this.ladder = ladder;
         this.winsNeeded = winsNeeded;
+        this.type = type;
         this.players = new ArrayList<>(players);
+        this.fightChange = new FightChangeOptimized(this);
         for (Player player : players) {
             this.matchPlayers.put(player, new MatchFightPlayer(player, this));
-            this.addPlayerToBelowName(player);
+            if (type != MatchType.BOT) this.addPlayerToBelowName(player);
         }
-        this.fightChange = new FightChangeOptimized(this);
         this.gateController = new GateController(this);
 
-        if (arena.getSideBuildLimit() > 0)
+        Arena mainArena = arena instanceof Arena arenaInstance
+                ? arenaInstance
+                : arena instanceof ArenaCopy arenaCopy ? arenaCopy.getMainArena() : null;
+        if (mainArena != null && mainArena.getSideBuildLimit() > 0)
             this.sideBuildLimit =
-                    MatchUtil.getSideBuildLimitCube(this.arena.getCuboid().clone(), arena.getSideBuildLimit());
+                    MatchUtil.getSideBuildLimitCube(this.arena.getCuboid().clone(), mainArena.getSideBuildLimit());
         else this.sideBuildLimit = null;
     }
 
     public void startMatch() {
-        MatchStartEvent matchStartEvent = new MatchStartEvent(this);
-        Bukkit.getPluginManager().callEvent(matchStartEvent);
-        if (matchStartEvent.isCancelled()) return;
-
-        if (this.ladder.isBuild()) {
-            this.arena.setAvailable(false);
+        var botManager = ZonePractice.getInstance().getBotManager();
+        boolean botOwnsParticipant = botManager != null
+                && players.stream().anyMatch(player -> botManager.getMatch(player.getUniqueId()) != null);
+        if (botOwnsParticipant || !ArenaManager.getInstance().beginHumanStart(arena)) {
+            failStart("COMMAND.DUEL.NO-AVAILABLE-ARENA");
+            return;
         }
+        humanStartHeld = true;
+        prepareArena();
+        MatchPreparation.prepare(this);
+    }
 
-        for (Player player : this.players) {
-            Profile profile = ProfileManager.getInstance().getProfile(player);
+    /** Reserves the arena and starts loading its spawn chunks. startMatch() calls it; callers may call it earlier. */
+    public void prepareArena() {
+        if (arenaLease != null) return;
+        if (ladder.isBuild()) arena.setAvailable(false);
+        List<Location> destinations = new ArrayList<>(arena.getStandingLocations());
+        destinations.add(arena.getSpectatorLocation());
+        arenaLease = ChunkLease.around(destinations, 1, ArenaChunkTickets.Priority.START);
+    }
 
-            profile.setStatus(ProfileStatus.MATCH);
+    /** Drops the reservation and chunks of a match that will not start. */
+    public void cancelPreparation() {
+        if (arenaLease == null) return;
+        if (ladder.isBuild()) arena.setAvailable(true);
+        releaseArenaLease();
+    }
 
-            if (!profile.isAllowSpectate() && this.allowSpectators) {
-                this.allowSpectators = false;
+    public boolean isArenaReady() {
+        return arenaLease == null || arenaLease.isLoaded();
+    }
+
+    /** Runs the start once the arena chunks are loaded. Called by MatchPreparation on the main thread. */
+    public void beginStart() {
+        boolean started = false;
+        try {
+            if (!participantsReady()) {
+                failStart("MATCH.START-CANCELLED");
+                return;
             }
 
-            PlayerUtil.setFightPlayer(player, this.ladder);
-            ArenaEnvironment.apply(player, this.arena);
+            MatchStartEvent matchStartEvent = new MatchStartEvent(this);
+            Bukkit.getPluginManager().callEvent(matchStartEvent);
+            if (matchStartEvent.isCancelled()) {
+                failStart(null);
+                return;
+            }
 
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (!this.players.contains(online)) {
-                    PlayerHider.getInstance().hidePlayer(player, online, false);
-                    PlayerHider.getInstance().hidePlayer(online, player);
+            for (Player player : this.players) {
+                Profile profile = ProfileManager.getInstance().getProfile(player);
+
+                profile.setStatus(ProfileStatus.MATCH);
+
+                if (!profile.isAllowSpectate() && this.allowSpectators) {
+                    this.allowSpectators = false;
                 }
+
+                PlayerUtil.setFightPlayer(player, this.ladder);
+                ArenaEnvironment.apply(player, this.arena);
+
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    if (!this.players.contains(online)) {
+                        PlayerHider.getInstance().hidePlayer(player, online, false);
+                        PlayerHider.getInstance().hidePlayer(online, player);
+                    }
+                }
+
+                this.entityVanish(player);
             }
 
-            this.entityVanish(player);
+            this.status = MatchStatus.START;
+            this.startNextRound();
+            this.runTaskTimerAsynchronously(ZonePractice.getInstance(), 0, 20L);
+            started = true;
+        } catch (RuntimeException failure) {
+            ZonePractice.getInstance()
+                    .getLogger()
+                    .log(java.util.logging.Level.SEVERE, "Match " + getId() + " failed to start", failure);
+            failStart("MATCH.START-CANCELLED");
+        } finally {
+            releaseHumanStart();
         }
+        if (started) afterStart();
+    }
 
-        this.status = MatchStatus.START;
-        this.startNextRound();
-        this.runTaskTimerAsynchronously(ZonePractice.getInstance(), 0, 20L);
+    /** Hook for subclasses, run after a successful start. */
+    protected void afterStart() {}
+
+    public void failArenaLoad() {
+        failStart("MATCH.ARENA-LOAD-TIMEOUT");
+    }
+
+    private boolean participantsReady() {
+        for (Player player : players) {
+            if (!player.isOnline()) return false;
+            Profile profile = ProfileManager.getInstance().getProfile(player);
+            if (profile == null) return false;
+            switch (profile.getStatus()) {
+                case OFFLINE, MATCH, FFA, EVENT -> {
+                    return false;
+                }
+                default -> {}
+            }
+        }
+        return true;
+    }
+
+    private void failStart(@Nullable String messageKey) {
+        status = MatchStatus.OVER;
+        MatchPreparation.cancel(this);
+        cancelPreparation();
+        releaseHumanStart();
+        var botManager = ZonePractice.getInstance().getBotManager();
+        String message = messageKey == null ? null : LanguageManager.getString(messageKey);
+        for (Player player : players) {
+            if (message != null && player.isOnline()) Common.sendMMMessage(player, message);
+            Profile profile = ProfileManager.getInstance().getProfile(player);
+            if (player.isOnline()
+                    && profile != null
+                    && (profile.getStatus() == ProfileStatus.QUEUE || profile.getStatus() == ProfileStatus.MATCH)) {
+                // Still in QUEUE (or MATCH if the start threw) — back to the lobby.
+                InventoryManager.getInstance().setLobbyInventory(player, true);
+                profile.setStatus(ProfileStatus.LOBBY);
+            }
+            if (botManager == null || botManager.getMatch(player.getUniqueId()) == null)
+                removePlayerFromBelowName(player);
+        }
+        for (Party party : PartyManager.getInstance().getParties()) {
+            if (party.getMatch() == this) party.setMatch(null);
+        }
+        // MatchStartEvent listeners may already have registered this match (see MatchLifecycleListener).
+        MatchManager.getInstance().getLiveMatches().remove(this);
+        MatchManager.getInstance().getMatches().remove(getId(), this);
+        for (Player player : players)
+            MatchManager.getInstance().getPlayerMatches().remove(player, this);
+        SpectatorManager.getInstance().getSpectatorMenuGui().update();
+    }
+
+    private void releaseHumanStart() {
+        if (!humanStartHeld) return;
+        humanStartHeld = false;
+        ArenaManager.getInstance().endHumanStart(arena);
+    }
+
+    private void releaseArenaLease() {
+        if (arenaLease == null) return;
+        arenaLease.release();
+        arenaLease = null;
     }
 
     public void sendMessage(String message, boolean spectator) {
@@ -324,6 +474,7 @@ public abstract class Match extends BukkitRunnable
     public abstract boolean isEndMatch();
 
     public void endMatch() {
+        ending = true;
         if (ZonePractice.getInstance().isEnabled()) {
             Round round = this.getCurrentRound();
             if (!round.getRoundStatus().equals(RoundStatus.END)) {
@@ -348,7 +499,8 @@ public abstract class Match extends BukkitRunnable
         // preventing untracked block changes from leaking into the next match.
         resetMap(() -> {
             MatchManager.getInstance().getLiveMatches().remove(this);
-            this.arena.setAvailable(true);
+            if (!arenaQuarantined) this.arena.setAvailable(true);
+            releaseArenaLease();
         });
 
         this.cancel();
@@ -540,6 +692,31 @@ public abstract class Match extends BukkitRunnable
     }
 
     @Override
+    public String getOriginalArenaName() {
+        return arena instanceof ArenaCopy copy ? copy.getMainArena().getName() : arena.getName();
+    }
+
+    @Override
+    public World getArenaWorld() {
+        return arena.getCuboid().getWorld();
+    }
+
+    @Override
+    public BoundingBox getArenaBounds() {
+        return arena.getCuboid().toBoundingBox();
+    }
+
+    @Override
+    public boolean isBuildArena() {
+        return ArenaManager.isExclusive(arena);
+    }
+
+    @Override
+    public List<Player> getBotBodies() {
+        return List.of();
+    }
+
+    @Override
     public boolean isRanked() {
         return false; // Duel overrides via its Lombok getter
     }
@@ -553,6 +730,7 @@ public abstract class Match extends BukkitRunnable
             case PARTY_FFA -> dev.nandi0813.api.Enum.MatchType.PARTY_FFA;
             case PARTY_SPLIT -> dev.nandi0813.api.Enum.MatchType.PARTY_SPLIT;
             case PARTY_VS_PARTY -> dev.nandi0813.api.Enum.MatchType.PARTY_VS_PARTY;
+            case BOT -> dev.nandi0813.api.Enum.MatchType.BOT;
         };
     }
 
@@ -642,6 +820,13 @@ public abstract class Match extends BukkitRunnable
      * @param afterRollback called when rollback is complete, or {@code null} to do nothing
      */
     public void resetMap(@Nullable Runnable afterRollback) {
+        // A quarantined arena is not rolled back again; the match only finishes.
+        if (arenaQuarantined) {
+            rollingBack = false;
+            if (afterRollback != null) afterRollback.run();
+            return;
+        }
+
         // Make sure that the players can safely spawn back to the starting position.
         for (Location location : this.arena.getStandingLocations()) {
             MatchUtil.safePlayerTeleportBlock(location.getBlock().getRelative(BlockFace.DOWN));
@@ -676,6 +861,20 @@ public abstract class Match extends BukkitRunnable
             }
         };
 
+        Runnable onRollbackFailed = () -> {
+            rollingBack = false;
+            arenaQuarantined = true;
+            Common.sendConsoleMMMessage("<red>Arena " + arena.getName()
+                    + " could not be rolled back and stays unavailable until the server restarts.");
+            // Play must not go on in an arena that was not restored.
+            if (ending) {
+                if (afterRollback != null) afterRollback.run();
+            } else {
+                sendMessage(LanguageManager.getString("MATCH.ARENA-RESET-FAILED"), true);
+                endMatch();
+            }
+        };
+
         if (ZonePractice.getInstance().isEnabled()) {
             Bukkit.getScheduler()
                     .runTaskLater(
@@ -683,13 +882,15 @@ public abstract class Match extends BukkitRunnable
                             () -> fightChange.rollback(
                                     PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
                                     PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,
-                                    onRollbackComplete),
+                                    onRollbackComplete,
+                                    onRollbackFailed),
                             2L);
         } else {
             fightChange.rollback(
                     PermanentConfig.MATCH_ROLLBACK_MAX_CHECKS,
                     PermanentConfig.MATCH_ROLLBACK_MAX_CHANGES,
-                    onRollbackComplete);
+                    onRollbackComplete,
+                    onRollbackFailed);
         }
     }
 
@@ -790,7 +991,7 @@ public abstract class Match extends BukkitRunnable
 
     @Override
     public boolean canDisplay() {
-        return status.equals(MatchStatus.LIVE) && ladder instanceof NormalLadder;
+        return status == MatchStatus.LIVE && ladder instanceof NormalLadder;
     }
 
     @Override
@@ -816,6 +1017,11 @@ public abstract class Match extends BukkitRunnable
             targets.add(player);
         }
         return targets;
+    }
+
+    /** Fighters an eliminated player or spectator can teleport to. */
+    public List<Player> getSpectatorTargets() {
+        return getLivingPlayers();
     }
 
     @Override

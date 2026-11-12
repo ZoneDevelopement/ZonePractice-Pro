@@ -122,6 +122,7 @@ reset-dev.sh
 
 # Agentic (generated knowledge graph)
 graphify-out/
+/plans/
 
 # E2E
 /e2e/server/

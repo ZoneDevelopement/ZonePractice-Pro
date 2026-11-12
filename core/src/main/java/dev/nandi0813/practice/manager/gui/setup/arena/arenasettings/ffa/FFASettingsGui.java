@@ -151,6 +151,7 @@ public class FFASettingsGui extends GUI {
 
         inventory.setItem(21, ArenaSetupUtil.getTimeItem(ffaArena));
         inventory.setItem(23, ArenaSetupUtil.getWeatherItem(ffaArena));
+        inventory.setItem(25, ArenaSetupUtil.getLocatorBarItem(ffaArena));
 
         this.updatePlayers();
     }
@@ -207,6 +208,10 @@ public class FFASettingsGui extends GUI {
                             e.getClick().isRightClick()
                                     ? ffaArena.getArenaWeather().previous()
                                     : ffaArena.getArenaWeather().next());
+                    this.update();
+                    break;
+                case 25:
+                    ffaArena.setLocatorBar(!ffaArena.isLocatorBar());
                     this.update();
                     break;
                 case 27:

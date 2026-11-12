@@ -1,6 +1,24 @@
-VERSION: 67
+VERSION: 91
+
+# State action-bar messages. Set a state message to an empty string to disable it.
+# MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
+# They support the same placeholders as that match type's sidebar lines in sidebar.yml, e.g. %your_player_head% %roundsNumber% - %enemyRoundsNumber% in duels.
+# An empty string disables the message for that match type.
+ACTION-BAR:
+  LOBBY: "<gray>Welcome, <white>%player%"
+  QUEUE: "<gold>Searching for a match..."
+  MATCH-DUEL: "<gold>Match in progress"
+  MATCH-PARTY_FFA: "<gold>Match in progress"
+  MATCH-PARTY_SPLIT: "<gold>Match in progress"
+  MATCH-PARTY_VS_PARTY: "<gold>Match in progress"
+  MATCH-BOT: "<gold>Match in progress"
+  SPECTATE: "<gray>Spectating"
+  FFA: "<gold>Free for all"
+  EVENT: "<gold>Event in progress"
+  STAFF_MODE: "<yellow>Staff mode"
 
 CONSOLE-NAME: "<red>Console"
+UNLIMITED: "∞"
 CANT-USE-CONSOLE: "<red>You can't use this command from the console."
 RELOAD-DISABLED: "<red>Reload is disabled. Please completely restart the server."
 COMMAND-BLOCKED-IN-FIGHT: "<red>You can't use this command right now."
@@ -970,6 +988,7 @@ COMMAND:
     LADDER:
       CANT-DELETE-ENABLED: "<red>You can't delete an enabled ladder."
       CANT-EDIT-ENABLED: "<red>You can't edit enabled ladders."
+      ELYTRA-START-DELAY: "<gray>Elytra start delay: <gold>%seconds% <gray>sec"
       ONLY-PUT-BLOCKS: "<red>You can only put blocks in this GUI."
       CANT-EDIT-RANKED-WEIGHTCLASS-MATCHTYPE: "<red>You can't edit the only ranked weight class ladder's match types."
     EVENT:
@@ -1007,6 +1026,19 @@ COMMAND:
     TARGET-NOT-PLAYING: "<red>%target% is not playing right now. Try again later."
     CANT-SPECTATE2: "<red>You can't spectate yourself."
     PLAYER-INACTIVE: "<red>Player isn't in match or event."
+  FOLLOW:
+    COMMAND-HELP: "<red>/%label% <player>"
+    NO-PERMISSION: "<red>You don't have permission."
+    CANT-FOLLOW: "<red>You can only follow players from the lobby."
+    IN-STAFF-MODE: "<red>You can't follow players while in staff mode."
+    IN-PARTY: "<red>You can't follow players while in a party."
+    TARGET-OFFLINE: "<red>%target% is not online."
+    CANT-SELF: "<red>You can't follow yourself."
+    NOT-ALLOWED: "<red>%target% doesn't allow spectators."
+    STARTED: "<green>You are now following <yellow>%target%<green>. You will spectate their matches. <gray>(/unfollow to stop)"
+    STOPPED: "<yellow>You stopped following <gold>%target%<yellow>."
+    NOT-FOLLOWING: "<red>You are not following anyone."
+    CANT-QUEUE: "<red>You can't queue while following a player. Use /unfollow first."
   STAFF:
     NO-PERMISSION: "<red>You don't have permission."
     ARGUMENTS:
@@ -1267,6 +1299,15 @@ LADDER:
         - "<gray>Building is allowed. Can only be assigned"
         - "<gray>to an arena of type 'BedWars'."
         - "<dark_gray><st>----------------------------------"
+    GHAST-PVP:
+      NAME: "Ghast PvP"
+      DESCRIPTION:
+        - "<dark_gray><st>----------------------------------"
+        - "<gray>Each team stands on a happy ghast."
+        - "<gray>No respawns. Kill the enemies, or kill"
+        - "<gray>their ghast so they fall into the void."
+        - "<gray>Right-click your ghast to ride it."
+        - "<dark_gray><st>----------------------------------"
     FIREBALL-FIGHT:
       NAME: "Fireball Fight"
       DESCRIPTION:
@@ -1465,6 +1506,7 @@ PROFILE:
   REMOVED-PLAYER-EVENT: "<red>%target% <yellow>got removed from the event."
   PLAYER-REMOVED-SPECTATOR: "<yellow>You removed <red>%target% <yellow>from the spectate."
   WORLD-TIME-NAMES:
+    SERVER: "Server"
     SUNRISE: "Sunrise"
     DAY: "Day"
     SUNSET: "Sunset"
@@ -1563,11 +1605,18 @@ MATCH:
   REACHED-NEW-DIVISION: "<green>Congratulations! <yellow>You have reached %newDivision_fullName% <yellow>division." # %oldDivision_fullName% & %newDivision_fullName%
   MATCH-OVER-IN-30: "<yellow>Match is over in <red>30 <yellow>seconds."
   ARENA-ROLLING-BACK: "<yellow>Rolling back arena... <gray>Waiting for next round to start."
+  ARENA-LOAD-TIMEOUT: "<red>The arena did not load in time. Please try again."
+  START-CANCELLED: "<red>The match was cancelled because a player is no longer available."
+  ARENA-RESET-FAILED: "<red>The arena could not be reset, so the match was ended."
   REMATCH-REQUEST:
     TARGET-OFFLINE: "<red>%target% has left the server."
     ALREADY-SENT: "<red>The rematch request has already been sent out."
     TARGET-DONT-ACCEPT: "<red>%target% doesn't accept rematch requests."
     CANT-SEND-ANYMORE: "<red>You can't send rematch request for %target% anymore."
+  GHAST-PVP:
+    GHAST-NAME: "%teamColor%%team% Ghast"
+    CANT-DAMAGE-OWN-GHAST: "<red>You can't damage your own ghast."
+    CANT-RIDE-ENEMY-GHAST: "<red>You can only ride your own team's ghast."
   DUEL:
     PLAYER-LEFT: "<red>%player% <yellow>left the match."
     RANKED-REQUIREMENT-REACHED: "<green>Congratulations! <yellow>You have reached the required conditions for ranked matches."
@@ -1581,6 +1630,8 @@ MATCH:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
         BED-DESTROYED: "%team% team's <yellow>bed has been destroyed!"
+      GHAST-PVP:
+        GHAST-KILLED: "%team% team's <yellow>ghast has been killed!"
       FIREBALL-FIGHT:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
@@ -1697,6 +1748,8 @@ MATCH:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
         BED-DESTROYED: "%team% team's <yellow>bed has been destroyed!"
+      GHAST-PVP:
+        GHAST-KILLED: "%team% team's <yellow>ghast has been killed!"
       FIREBALL-FIGHT:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
@@ -1760,6 +1813,8 @@ MATCH:
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
         PLAYER-RESPAWNED: "%teamColor%%player% <yellow>has <green>respawned<yellow>."
         BED-DESTROYED: "%team% team's <yellow>bed has been destroyed!"
+      GHAST-PVP:
+        GHAST-KILLED: "%team% team's <yellow>ghast has been killed!"
       FIREBALL-FIGHT:
         PLAYER-DIED: "%teamColor%%player% <yellow>has <red>died<yellow>."
         RESPAWN: "<yellow>You will respawn in <red>%seconds% <yellow>%secondName%."
@@ -1816,6 +1871,8 @@ FFA:
   LADDER-DISABLED-REMOVED: "<red>The ladder you were in has been disabled."
   ALL-LADDERS-DISABLED: "<red>All ladders have been disabled. You have been removed from the FFA."
   FFA-CLOSED: "<red>FFA has been closed."
+  ARENA-RESET-FAILED: "<red>The arena could not be reset, so it was closed."
+  ARENA-LOAD-TIMEOUT: "<red>The arena did not load in time. Please try again."
   COMMAND:
     JOIN:
       HELP: "<red>/ffa join <arena>"
@@ -1887,3 +1944,66 @@ FIGHT:
   SHRINKING-BORDER:
     STARTING-SOON: "<yellow>The border starts shrinking in <red>%seconds% <yellow>seconds!"
     STARTED: "<red>The border is shrinking! <yellow>Players outside it take damage."
+
+BOT-PRACTICE:
+  BOT-NAME: "Practice Bot"
+  UNAVAILABLE: "<red>Bot practice is disabled, still loading or unavailable on this server. Check the console."
+  BUSY: "<red>You cannot start or advance a bot match in your current state."
+  TEAM-TOO-SMALL: "<red>Your party has more players than the chosen team size."
+  TOO-MANY-BOTS: "<red>This team size needs more bots than this server allows in one match."
+  PARTY-LEADER-ONLY: "<red>Only the party leader can start bot practice."
+  ELIMINATED: "<gray>You were eliminated. You fight again next round."
+  CAPACITY: "<red>All bot practice slots are in use. Try again shortly."
+  INVALID-SETUP: "<red>Check the ladder, arena and number of wins, then try again."
+  INVALID-WINS: "<red>Choose 1 to 10 wins."
+  INVALID-LADDER: "<red>Use an enabled, unfrozen Basic or Build ladder with a saved kit."
+  LADDER-DISABLED-FOR-BOTS: "<red>This ladder does not allow bot matches. Turn on the Bot Practice match type in its ladder settings."
+  UNSUPPORTED-LADDER-SETTINGS: "<red>Bot matches need the default hit delay (1x) and a start countdown and round end delay of 0 to 30 seconds."
+  BORDER-UNSUPPORTED: "<red>Bot matches do not support ladders with a shrinking border."
+  UNSUPPORTED-KIT: "<red>This ladder's kit contains items the bot addon does not support."
+  INVALID-ARENA: "<red>Use an enabled, unfrozen arena that is assigned to this ladder."
+  NO-ARENA: "<red>No safe, loaded arena is available for this bot match."
+  REASONS:
+    LADDER-MISSING: "<red>The selected ladder could not be found."
+    LADDER-TYPE: "<red>Bot practice only supports Basic and Build ladders."
+    LADDER-DISABLED: "<red>This ladder is disabled."
+    LADDER-FROZEN: "<red>This ladder is frozen."
+    LADDER-NO-KIT: "<red>This ladder has no saved kit."
+    BOTS-DISABLED: "<red>Bot Practice is disabled in this ladder's match types."
+    HIT-DELAY: "<red>Bot practice requires the default 1x hit delay."
+    START-COUNTDOWN: "<red>The start countdown must be between 0 and 30 seconds."
+    ROUND-END-DELAY: "<red>The round end delay must be between 0 and 30 seconds."
+    BORDER: "<red>Bot practice does not support a shrinking border."
+    KIT: "<red>This ladder contains items bots do not support: <white>%items%<red>."
+    ARENA-MISSING: "<red>The selected arena could not be found."
+    ARENA-DISABLED: "<red>Arena <white>%arena%<red> is disabled."
+    ARENA-FROZEN: "<red>Arena <white>%arena%<red> is frozen."
+    ARENA-UNASSIGNED: "<red>Arena <white>%arena%<red> is not assigned to ladder <white>%ladder%<red>."
+    ARENA-BUSY: "<red>Arena <white>%arena%<red> is busy."
+    ARENA-REGION: "<red>Arena <white>%arena%<red> has no valid region."
+    ARENA-SPAWN-UNLOADED: "<red>Arena <white>%arena%<red> has missing spawn locations or unloaded spawn chunks."
+    ARENA-SPAWN-UNSAFE: "<red>Arena <white>%arena%<red> spawns need solid ground, headroom, and space inside the region and world border."
+    NO-ASSIGNED-ARENAS: "<red>No arena is assigned to ladder <white>%ladder%<red>."
+    NO-AVAILABLE-ARENAS: "<red>No arena is available for this bot match: %reasons%"
+  FAILED: "<red>The bot match could not start or continue. Check the console."
+  TIMEOUT: "<yellow>Your bot match reached its time limit and is closing."
+  COUNTDOWN: "<yellow>Bot practice starts in <white>%seconds%<yellow>."
+  LIVE: "<green>Bot practice round started."
+  ROUND-END: "<yellow>Round complete. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+  ROUND-DRAW: "<yellow>Round drawn. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+  ROUND-INVENTORIES: "<gray>Inventories: <click:run_command:'/matchinv %matchId% %human_uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%human%]</aqua></hover></click> <click:run_command:'/matchinv %matchId% %bot_uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%bot%]</aqua></hover></click>"
+  SETUP-EXPIRED: "<red>Your bot practice choice expired. Open bot practice again."
+  NO-REMATCH: "<red>You have no recent bot match to play again."
+  # Rematch item %opponent% for bot matches.
+  REMATCH-OPPONENT: "%bot% (%difficulty%)"
+  # Sent when a bot match ends. %difficulty%, %humanWins%, %botWins%, %ladder%, %duration%, %humanHits%,
+  # %botHits%, %humanDamage% (damage you dealt) and %botDamage% (damage you took) work in WIN, LOSS, ENDED and LINES.
+  RESULT:
+    WIN: "<green><bold>Victory!</bold> <gray>You beat the <white>%difficulty%</white> bot <white>%humanWins%-%botWins%</white>."
+    LOSS: "<red><bold>Defeat.</bold> <gray>The <white>%difficulty%</white> bot won <white>%botWins%-%humanWins%</white>."
+    ENDED: "<yellow>Bot practice ended. You: <white>%humanWins% <gray>| <yellow>Bot: <white>%botWins%"
+    LINES:
+      - "<gray>Kit: <white>%ladder% <dark_gray>| <gray>Fight time: <white>%duration%"
+      - "<gray>Hits: <green>%humanHits% <gray>dealt, <red>%botHits% <gray>taken <dark_gray>| <gray>Damage: <green>%humanDamage% <gray>dealt, <red>%botDamage% <gray>taken"
+    # %setupCommand% is the bot addon's command, for example botpractice.
+    ACTIONS: "<click:run_command:'/%setupCommand% rematch'><hover:show_text:'<gray>Fight the same bot again'><green><bold>[Rematch]</bold></green></hover></click> <click:run_command:'/%setupCommand%'><hover:show_text:'<gray>Choose another difficulty'><yellow><bold>[Change difficulty]</bold></yellow></hover></click>"

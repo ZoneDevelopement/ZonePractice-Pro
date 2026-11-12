@@ -12,7 +12,7 @@ ZonePractice registers two PlaceholderAPI identifiers: `zpp` and `zppro`. They e
 2. Install ZonePractice and start the server with both plugins enabled. PlaceholderAPI must be available when ZonePractice registers its expansions.
 3. Put the placeholders below into a PlaceholderAPI-compatible scoreboard, tab list, chat format, or other plugin setting. Use the `%...%` form shown in the tables.
 
-The ordinary placeholders are requested with a player context: PlaceholderAPI supplies the player whose values should be shown. This includes player statistics and the placeholders in **General**. Queue and match counts are server-wide values, but ZonePractice still looks up the requesting player's profile before resolving them; they may stay unresolved when that profile is unavailable. `%zpp_ping%` and `%zpp_nametag_color%` are handled before that profile lookup, with their own conditions described below.
+The ordinary placeholders are requested with a player context: PlaceholderAPI supplies the player whose values should be shown. This includes player statistics and the placeholders in **General**. Queue and match counts are server-wide values, but ZonePractice still looks up the requesting player's profile before resolving them; they may stay unresolved when that profile is unavailable. `%zpp_ping%`, `%zpp_nametag_color%` and `%zpp_queue_ladder%` are handled before that profile lookup, with their own conditions described below.
 
 Use the relational form `%rel_zpp_nametag_color%` in a PlaceholderAPI feature that supports relational placeholders. The relational request returns the color for the **second** player in the pair; the first player is not used. The `rel_` prefix is supplied by PlaceholderAPI, so keep it outside the expansion identifier.
 
@@ -42,9 +42,12 @@ The names in these examples are illustrative; use names configured on your serve
 | --- | --- | --- |
 | `%zpp_in_queue%` | Number of players currently queued across all queues. | Server-wide count; still requires the requesting player's profile to be available. |
 | `%zpp_in_queue_<ladder>%` | Number of players queued for the named ladder. | Unresolved if the ladder name is not recognized. |
+| `%zpp_queue_ladder%` | Display name of the ladder the player is queued for. With several queued ladders it rotates every two seconds, like the head icon. | Empty when the player is offline or not in a ladder queue. |
 | `%zpp_in_fight%` | Number of players currently in live matches. | Server-wide count; still requires the requesting player's profile to be available. |
 | `%zpp_in_fight_<ladder>%` | Number of players currently in live matches on the named ladder. | Unresolved if the ladder name is not recognized. |
 | `%zpp_ping%` | Requesting online player's ping in milliseconds. | Returns `N/A` when the player is offline. This placeholder does not require a profile. |
+| `%zpp_player_head%` | Requesting player's head as the MiniMessage tag `<head:Name>`. | Renders as a head only where the text is parsed as MiniMessage after PlaceholderAPI (ZonePractice sidebars, action bar and messages, or another MiniMessage-aware plugin). Does not require a profile. |
+| `%zpp_opponent_head%` | Duel opponent's head as the MiniMessage tag `<head:Name>`. | Empty when the player is not in a live duel. Same MiniMessage requirement as `%zpp_player_head%`. |
 
 ## Group
 
@@ -60,13 +63,34 @@ These values come from the requesting player's current profile and group. The na
 
 ## Division
 
-Division placeholders use the division stored in the requesting player's stats. All three are unresolved when the profile or division is missing.
+Division placeholders use the division stored in the requesting player's stats. That global division is calculated from global XP, wins, and Elo according to the division settings. All three are unresolved when the profile or division is missing.
 
 | Placeholder | What it returns |
 | --- | --- |
 | `%zpp_division_short%` | Short division name, for example `B1` or `S2`. |
 | `%zpp_division_full%` | Full division name, for example `Bronze I` or `Silver II`. |
 | `%zpp_division_weight%` | Numeric division weight used for sorting, as configured by the division system. |
+
+## Match and best ladder
+
+These placeholders use the requesting target player's own ladder stats, so they can be used in nametags to show each player's own values. Ladder display names and division names are returned as configured and may contain MiniMessage markup.
+
+| Placeholder | What it returns |
+| --- | --- |
+| `%zpp_match_ladder_name%` | Display name of the target player's current match ladder. |
+| `%zpp_match_ladder_elo%` | Elo for that ladder. |
+| `%zpp_match_ladder_division_full%` | Full division name selected from that ladder's Elo. |
+| `%zpp_match_ladder_division_short%` | Short division name selected from that ladder's Elo. |
+| `%zpp_best_ladder_name%` | Display name of the target player's highest-Elo eligible ladder. |
+| `%zpp_best_ladder_elo%` | Current Elo on that ladder. |
+| `%zpp_best_ladder_division_full%` | Full division name selected from that ladder's Elo. |
+| `%zpp_best_ladder_division_short%` | Short division name selected from that ladder's Elo. |
+
+The match group is available while the target is assigned to a live match, including its countdown and end phase until removed. It works for any match using a normal ladder, including an unranked match on a ladder that supports ranked play. It has no match values in the lobby, when offline or spectating, or in FFA/custom matches. On an unranked-only ladder, only the name is available.
+
+The best ladder is selected from enabled ranked ladders where the target has at least one ranked win or loss. The highest current Elo wins; equal Elo uses the ladder name in case-insensitive alphabetical order. If no ladder qualifies, recognized values are empty. Division values use only the selected ladder's Elo and `divisions.yml` `REQUIREMENTS.ELO`, regardless of the global `REQUIRE.WINS` or `REQUIRE.ELO` settings. This is a derived ladder division, not the stored global division; duplicate Elo thresholds use the later entry in the division system's sorted order, and a missing tier returns an empty value.
+
+Recognized values that are unavailable return an empty string. A missing profile or an unknown/malformed suffix remains unresolved. Both `zpp` and `zppro` identifiers support these placeholders. For example, `%zpp_match_ladder_division_short%` can show each nametag's division in its current match, while `%zpp_best_ladder_name% (%zpp_best_ladder_elo%)` can display the player's best ladder and Elo.
 
 ## Statistics
 
@@ -132,6 +156,13 @@ Leaderboards expose positions 1 through 10. Global placeholders select the globa
 | `%zpp_lb_ladder_<ladder>_wins_<1-10>_<k-or-v>%` | Player name at the position. | Win count at the position. |
 | `%zpp_lb_ladder_<ladder>_elo_<1-10>_<k-or-v>%` | Player name at the position. | Elo value at the position. |
 
+The requesting player's own position is available as well. It is a 1-based number, and it is empty when the player is not ranked on that leaderboard.
+
+| Placeholder form | What it returns |
+| --- | --- |
+| `%zpp_lb_global_<wins-or-elo>_position%` | The requesting player's own position on the global wins or Elo leaderboard. |
+| `%zpp_lb_ladder_<ladder>_<wins-or-elo>_position%` | The requesting player's own position on that ladder's wins or Elo leaderboard. |
+
 For example, `%zpp_lb_global_wins_1_k%` returns the first player's name and `%zpp_lb_global_wins_1_v%` returns that player's win count. A position beyond the current leaderboard size is unresolved. Positions outside 1–10, an unknown ladder, or an unsupported leaderboard type are also unresolved. Ladder leaderboard placeholders require a player context/profile, as do the other ordinary expansion requests.
 
 ## FFA
@@ -149,8 +180,11 @@ Replace `<arena>` with an FFA arena name. These counts are for the named arena, 
 | --- | --- | --- |
 | `%zpp_nametag_color%` | MiniMessage color tag for the requesting player, such as `<red>`. | Uses the player's team color while they are in a non-FFA team match; otherwise uses their lobby nametag color. If no profile is available for the lobby fallback, it is unresolved. |
 | `%rel_zpp_nametag_color%` | MiniMessage color tag for the second player in a relational request. | Requires PlaceholderAPI relational-placeholder support and a non-null second player. The first player is not used. |
+| `%rel_zpp_match_color%` | MiniMessage color tag for the second player relative to the first: the ally color for the same player or a teammate in the same live match, the enemy color for an opponent in that match. | Colors come from `MATCH-SETTINGS.MATCH-COLOR` in config.yml (`ALLY` default `<green>`, `ENEMY` default `<red>`). Empty outside a shared live match, so it adds nothing there. Requires PlaceholderAPI relational-placeholder support, and a plugin that supports relational placeholders. |
 
 Both forms return a MiniMessage color tag, not a rendered color code. `%zpp_nametag_color%` is handled separately from the other profile placeholders; an offline player may still resolve through the lobby color if ZonePractice has a profile available. The relational form uses the second, target player and follows the same team-color/lobby-color selection.
+
+For TAB or nametag formats, place `%rel_zpp_match_color%` after the rank color, e.g. `%luckperms_prefix%%rel_zpp_match_color%`, so the match color overrides the rank color only during matches.
 
 ## If a placeholder stays visible
 
@@ -199,6 +233,7 @@ Ladder-specific duel lines (Boxing, Bedwars and similar) can also use:
 | --- | --- |
 | `%hits%` / `%enemyHits%` / `%overAllHits%` | Your hits, opponent's hits, and the total hits of both. |
 | `%playerBedStatus%` / `%enemyBedStatus%` | Bed status for you and your opponent, using the `BED-STATUS` symbols. |
+| `%playerGhastHealth%` / `%enemyGhastHealth%` | Ghast PvP: your and the enemy team's ghast health in hearts, using `MATCH.GHAST-HEALTH` (`DEAD` once killed). |
 
 ### Party Split, Party vs Party and Party FFA
 
@@ -219,7 +254,9 @@ Ladder-specific duel lines (Boxing, Bedwars and similar) can also use:
 | `%players%` / `%alivePlayers%` | Players in a Party FFA, and players still alive. |
 | `%player1%` to `%player3%` | Top three players in a Party FFA, ranked by won rounds. `%player1rounds%` and `%player1roundsNumber%` give their rounds. |
 
-Party Split and Party vs Party ladder lines can also use `%team1BedStatus%`, `%team2BedStatus%`, `%partyTeamBedStatus%`, `%enemyTeamBedStatus%`, `%team1boxingHits%`, `%team2boxingHits%`, `%partyTeamBoxingHits%` and `%enemyTeamBoxingHits%`.
+Party Split and Party vs Party ladder lines can also use `%team1BedStatus%`, `%team2BedStatus%`, `%partyTeamBedStatus%`, `%enemyTeamBedStatus%`, `%team1boxingHits%`, `%team2boxingHits%`, `%partyTeamBoxingHits%`, `%enemyTeamBoxingHits%`, `%team1GhastHealth%` and `%team2GhastHealth%`.
+
+Ladder sections under `MATCH.LADDER` and `SPECTATE.MATCH.LADDER` are matched by ladder name first, then by ladder type, so `GHAST_PVP` applies to every Ghast PvP ladder.
 
 ### FFA
 
@@ -270,6 +307,6 @@ These lines show only to players with the `zpp.admin.scoreboard` permission.
 
 - Duel start messages in `language.yml` support `%your_player_head%` and `%enemy_player_head%`. The head is shown per viewer.
 - The rematch item in `inventories.yml` supports `%opponent%` and `%opponent_head%` in its `NAME` and `LORE`.
-- The public party broadcast (`PARTY.BROADCAST-MSG` in `language.yml`) supports `%player%` (leader), `%memberSize%`, `%maxPlayerLimit%` and `%slotsLeft%` (free slots left).
+- The public party broadcast (`PARTY.BROADCAST-MSG` in `language.yml`) supports `%player%` (leader), `%memberSize%`, `%maxPlayerLimit%` and `%slotsLeft%` (free slots left). Each public party broadcast plays `SOUNDS.PARTY_BROADCAST` to the players who receive it; it is off by default (`ENABLED: false`).
 
 PlaceholderAPI has no enemy head, your head, or party-match placeholders. Team, party and opponent values above exist only in ZonePractice's own files.

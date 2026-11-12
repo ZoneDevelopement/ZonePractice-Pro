@@ -72,7 +72,7 @@ public class SpectatorManager {
         boolean eliminated = match.getPlayers().contains(spectator)
                 && !match.getLivingPlayers().contains(spectator);
         if (!watching && !eliminated) return;
-        if (!match.getLivingPlayers().contains(target)) return;
+        if (!match.getSpectatorTargets().contains(target)) return;
 
         spectator.teleport(target);
     }

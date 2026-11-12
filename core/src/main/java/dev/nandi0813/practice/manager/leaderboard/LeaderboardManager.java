@@ -5,6 +5,7 @@ import dev.nandi0813.api.Event.Match.MatchEndEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -351,6 +352,7 @@ public class LeaderboardManager implements Listener {
     @EventHandler
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
+        if (match.getType() == MatchType.BOT) return;
 
         if (match instanceof Duel duel && match.getLadder() instanceof NormalLadder ladder) {
             for (LbMainType lbMainType : LbMainType.values()) {

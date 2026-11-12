@@ -220,7 +220,6 @@ public enum LadderType {
             .withCommonSettings()
             .withPearlSettings()
             .withBuildSettings()
-            .withMovementSettings()
             .withSettings(
                     SettingType.PILLARS_ITEM_INTERVAL,
                     SettingType.PILLARS_ITEMS_PER_DROP,
@@ -256,7 +255,20 @@ public enum LadderType {
             .withPearlSettings()
             .withBuildSettings()
             .withSettings(SettingType.RANDOMIZER_SHARED_KIT, SettingType.RANDOMIZER_POOL)
-            .withSetting(SettingType.SHRINKING_BORDER));
+            .withSetting(SettingType.SHRINKING_BORDER)),
+
+    GHAST_PVP(LadderTypeConfig.builder(
+                    "LADDER.LADDER-TYPES.GHAST-PVP.NAME",
+                    Material.GHAST_TEAR,
+                    "LADDER.LADDER-TYPES.GHAST-PVP.DESCRIPTION",
+                    GhastPvp.class)
+            .withBuild()
+            .noPartyFFA()
+            .withSetting(SettingType.MULTI_ROUND_START_COUNTDOWN)
+            .withRegenSettings()
+            .withCommonSettings()
+            .withPearlSettings()
+            .withBuildSettings());
 
     private final String name;
     private final List<String> description;

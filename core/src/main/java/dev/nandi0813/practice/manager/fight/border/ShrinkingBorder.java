@@ -108,6 +108,14 @@ public class ShrinkingBorder {
         return startSize - (startSize - finalSize) * progress;
     }
 
+    public double getCenterX() {
+        return centerX;
+    }
+
+    public double getCenterZ() {
+        return centerZ;
+    }
+
     /** Restores the real world border for every viewer. Safe to call more than once. */
     public void stop() {
         if (stopped) return;
@@ -120,6 +128,19 @@ public class ShrinkingBorder {
     public boolean blocksMove(Location from, Location to) {
         if (!staticBorder || stopped || to == null || !world.equals(to.getWorld())) return false;
         return isInside(from) && !isInside(to);
+    }
+
+    /** Pulls a point back just inside the static border; null when it is already inside or no static border applies. */
+    public @Nullable Location clampInside(Location location) {
+        if (!staticBorder || stopped || !world.equals(location.getWorld())) return null;
+        double half = startSize / 2.0 - 0.3;
+        double x = Math.max(centerX - half, Math.min(centerX + half, location.getX()));
+        double z = Math.max(centerZ - half, Math.min(centerZ + half, location.getZ()));
+        if (x == location.getX() && z == location.getZ()) return null;
+        Location clamped = location.clone();
+        clamped.setX(x);
+        clamped.setZ(z);
+        return clamped;
     }
 
     /** True when the block lies outside the static border. */

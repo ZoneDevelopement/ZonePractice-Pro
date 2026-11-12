@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partysp
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
-import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersVsPlayers;
@@ -81,10 +80,8 @@ public class PartySplit extends PlayersVsPlayers {
     }
 
     @Override
-    public void startMatch() {
-        super.startMatch();
-
-        if (this.status == null || this.status == MatchStatus.OVER || this.partySpectators.isEmpty()) return;
+    protected void afterStart() {
+        if (this.partySpectators.isEmpty()) return;
 
         boolean allowSpectators = isAllowSpectators();
         setAllowSpectators(true);

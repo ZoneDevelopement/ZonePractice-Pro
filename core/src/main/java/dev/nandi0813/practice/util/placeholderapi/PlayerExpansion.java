@@ -3,12 +3,15 @@ package dev.nandi0813.practice.util.placeholderapi;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
+import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
+import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.inventory.InventoryUtil;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -20,6 +23,7 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
+import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import java.util.ArrayList;
 import java.util.Map;
@@ -69,8 +73,33 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
             return resolveNametagColor(player);
         }
 
+        if ("queue_ladder".equalsIgnoreCase(params)) {
+            Player onlinePlayer = player.getPlayer();
+            Queue queue = onlinePlayer != null ? QueueManager.getInstance().getQueue(onlinePlayer) : null;
+            return queue != null ? queue.getCyclingSidebarLadder() : "";
+        }
+
+        if ("player_head".equalsIgnoreCase(params)) {
+            return player.getName() != null ? "<head:" + player.getName() + ">" : "";
+        }
+
+        if ("opponent_head".equalsIgnoreCase(params)) {
+            Player onlinePlayer = player.getPlayer();
+            Match match = onlinePlayer != null ? MatchManager.getInstance().getLiveMatchByPlayer(onlinePlayer) : null;
+            Player opponent = match instanceof Duel duel ? duel.getOppositePlayer(onlinePlayer) : null;
+            return opponent != null ? "<head:" + opponent.getName() + ">" : "";
+        }
+
         final Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return null;
+
+        if (params.startsWith("match_ladder_")) {
+            return resolveLadderPlaceholder(
+                    profile, getMatchLadder(player), params.substring("match_ladder_".length()));
+        }
+        if (params.startsWith("best_ladder_")) {
+            return resolveLadderPlaceholder(profile, getBestLadder(profile), params.substring("best_ladder_".length()));
+        }
 
         String[] input = params.split("_");
         if (input.length == 0) return null;
@@ -99,9 +128,9 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
                         switch (input[2]) {
                             case "u":
-                                return String.valueOf(group.getUnrankedLimit());
+                                return Group.format(group.getUnrankedLimit());
                             case "r":
-                                return String.valueOf(group.getRankedLimit());
+                                return Group.format(group.getRankedLimit());
                         }
                         break;
                 }
@@ -346,6 +375,23 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
 
                 switch (input[1]) {
                     case "global":
+                        // lb_global_<wins|elo>_position
+                        if (input.length == 4 && input[3].equals("position")) {
+                            return switch (input[2]) {
+                                case "wins" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null),
+                                            player);
+                                case "elo" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null),
+                                            player);
+                                default -> null;
+                            };
+                        }
+
                         if (input.length != 5) return null;
 
                         try {
@@ -379,6 +425,26 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
                         }
                         break;
                     case "ladder":
+                        // lb_ladder_<ladder>_<wins|elo>_position
+                        if (input.length == 5 && input[4].equals("position")) {
+                            NormalLadder ladder = LadderManager.getInstance().getLadder(input[2]);
+                            if (ladder == null) return null;
+
+                            return switch (input[3]) {
+                                case "wins" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder),
+                                            player);
+                                case "elo" ->
+                                    resolvePosition(
+                                            LeaderboardManager.getInstance()
+                                                    .searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder),
+                                            player);
+                                default -> null;
+                            };
+                        }
+
                         if (input.length != 6) return null;
 
                         try {
@@ -441,12 +507,78 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
         return null;
     }
 
+    private String resolveLadderPlaceholder(Profile profile, NormalLadder ladder, String suffix) {
+        if (!suffix.equals("name")
+                && !suffix.equals("elo")
+                && !suffix.equals("division_full")
+                && !suffix.equals("division_short")) return null;
+        if (ladder == null) return "";
+        if (suffix.equals("name")) return ladder.getDisplayName();
+        if (!ladder.isRanked()) return "";
+
+        int elo = profile.getStats().getLadderStat(ladder).getElo();
+        if (suffix.equals("elo")) return String.valueOf(elo);
+
+        var division = DivisionManager.getInstance().getDivisionByElo(elo);
+        if (division == null) return "";
+        return suffix.equals("division_full") ? division.getFullName() : division.getShortName();
+    }
+
+    private String resolvePosition(Leaderboard leaderboard, OfflinePlayer player) {
+        if (leaderboard == null) return "";
+        int position = leaderboard.positionOf(player.getUniqueId());
+        return position > 0 ? String.valueOf(position) : "";
+    }
+
+    private NormalLadder getMatchLadder(OfflinePlayer player) {
+        Player onlinePlayer = player.getPlayer();
+        if (onlinePlayer == null || !onlinePlayer.isOnline()) return null;
+
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(onlinePlayer);
+        return match != null && match.getLadder() instanceof NormalLadder normalLadder ? normalLadder : null;
+    }
+
+    private NormalLadder getBestLadder(Profile profile) {
+        NormalLadder bestLadder = null;
+        int bestElo = Integer.MIN_VALUE;
+        for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
+            if (!ladder.isEnabled() || !ladder.isRanked()) continue;
+
+            var stats = profile.getStats().getLadderStat(ladder);
+            if (stats.getRankedWins() <= 0 && stats.getRankedLosses() <= 0) continue;
+
+            int elo = stats.getElo();
+            if (bestLadder == null
+                    || elo > bestElo
+                    || (elo == bestElo && ladder.getName().compareToIgnoreCase(bestLadder.getName()) < 0)) {
+                bestLadder = ladder;
+                bestElo = elo;
+            }
+        }
+        return bestLadder;
+    }
+
     @Override
     public String onPlaceholderRequest(Player one, Player two, String params) {
+        if ("match_color".equalsIgnoreCase(params)) {
+            return resolveMatchColor(one, two);
+        }
         if (!"nametag_color".equalsIgnoreCase(params) || two == null) {
             return null;
         }
         return resolveNametagColor(two);
+    }
+
+    private String resolveMatchColor(Player one, Player two) {
+        if (one == null || two == null) return "";
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(one);
+        if (match == null || match != MatchManager.getInstance().getLiveMatchByPlayer(two)) return "";
+        // Bot identities have no profile, and TeamUtil.isInSameTeam dereferences both profiles.
+        if (!one.equals(two)
+                && (ProfileManager.getInstance().getProfile(one) == null
+                        || ProfileManager.getInstance().getProfile(two) == null)) return "";
+        boolean ally = one.equals(two) || TeamUtil.isInSameTeam(one, two);
+        return ConfigManager.getString(ally ? "MATCH-SETTINGS.MATCH-COLOR.ALLY" : "MATCH-SETTINGS.MATCH-COLOR.ENEMY");
     }
 
     private String resolveNametagColor(OfflinePlayer offlinePlayer) {

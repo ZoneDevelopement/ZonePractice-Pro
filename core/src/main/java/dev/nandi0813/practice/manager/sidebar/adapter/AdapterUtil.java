@@ -7,6 +7,8 @@ import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
+import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
+import dev.nandi0813.practice.manager.fight.match.type.bot.BotMatch;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.type.partyffa.PartyFFA;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partysplit.PartySplit;
@@ -15,6 +17,7 @@ import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -26,8 +29,10 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.intellij.lang.annotations.RegExp;
+import org.jetbrains.annotations.Nullable;
 
 public enum AdapterUtil {
     ;
@@ -86,7 +91,11 @@ public enum AdapterUtil {
         String roundDuration = getRoundDurationString(match);
         return line.replaceText(replace("%duration%", roundDuration))
                 .replaceText(replace(
-                        "%totalRounds%", String.valueOf(match.getLadder().getRounds())))
+                        "%totalRounds%",
+                        String.valueOf(
+                                match.getType() == MatchType.BOT
+                                        ? ((BotMatch) match).getWinsNeeded()
+                                        : match.getLadder().getRounds())))
                 .replaceText(replace("%roundDuration%", roundDuration))
                 .replaceText(replace("%matchDuration%", match.getFormattedTime()))
                 .replaceText(replace("%ping%", String.valueOf(PlayerUtil.getPing(player))))
@@ -232,7 +241,18 @@ public enum AdapterUtil {
             case PARTY_FFA -> handlePartyFFAPlaceholders(line, (PartyFFA) match, player);
             case PARTY_SPLIT -> handlePartySplitPlaceholders(line, (PartySplit) match);
             case PARTY_VS_PARTY -> handlePartyVsPartyPlaceholders(line, (PartyVsParty) match, player);
+            case BOT -> handleBotPlaceholders(line, (BotMatch) match);
         };
+    }
+
+    private static Component handleBotPlaceholders(Component line, BotMatch match) {
+        return line.replaceText(replace("%botName%", Common.deserializeMiniMessage(match.getOpponentName())))
+                .replaceText(replace("%botDifficulty%", match.getOptions().label()))
+                .replaceText(replace("%humanName%", getSidebarName(match.getHuman())))
+                .replaceText(replace("%humanWins%", String.valueOf(match.getHumanWins())))
+                .replaceText(replace("%botWins%", String.valueOf(match.getBotWins())))
+                .replaceText(replace("%winsNeeded%", String.valueOf(match.getWinsNeeded())))
+                .replaceText(replace("%draws%", String.valueOf(match.getDrawRounds())));
     }
 
     private static Component handleDuelPlaceholders(Component line, Duel duel, Player player) {
@@ -380,7 +400,11 @@ public enum AdapterUtil {
         // Replace common placeholders
         line = line.replaceText(replace("%duration%", roundDuration))
                 .replaceText(replace(
-                        "%totalRounds%", String.valueOf(match.getLadder().getRounds())))
+                        "%totalRounds%",
+                        String.valueOf(
+                                match.getType() == MatchType.BOT
+                                        ? ((BotMatch) match).getWinsNeeded()
+                                        : match.getLadder().getRounds())))
                 .replaceText(replace("%roundDuration%", roundDuration))
                 .replaceText(replace("%matchDuration%", match.getFormattedTime()))
                 .replaceText(replace(
@@ -404,7 +428,31 @@ public enum AdapterUtil {
             case PARTY_FFA -> handleSpectatorPartyFFAPlaceholders(line, (PartyFFA) match);
             case PARTY_SPLIT -> handleSpectatorPartySplitPlaceholders(line, (PartySplit) match);
             case PARTY_VS_PARTY -> handleSpectatorPartyVsPartyPlaceholders(line, (PartyVsParty) match);
+            case BOT -> handleBotPlaceholders(line, (BotMatch) match);
         };
+    }
+
+    /**
+     * Replaces the Ghast PvP health placeholders in a raw sidebar line. Viewer may be null (spectators).
+     */
+    public static String replaceGhastPlaceholders(
+            String line, Match match, @Nullable Player viewer, YamlConfiguration config) {
+        if (!(match.getLadder() instanceof GhastPvp) || !(match instanceof Team team)) return line;
+
+        line = line.replace("%team1GhastHealth%", ghastHealthText(match, TeamEnum.TEAM1, config))
+                .replace("%team2GhastHealth%", ghastHealthText(match, TeamEnum.TEAM2, config));
+        if (viewer == null || !match.getPlayers().contains(viewer)) return line;
+
+        TeamEnum own = team.getTeam(viewer);
+        return line.replace("%playerGhastHealth%", ghastHealthText(match, own, config))
+                .replace("%enemyGhastHealth%", ghastHealthText(match, TeamUtil.getOppositeTeam(own), config));
+    }
+
+    private static String ghastHealthText(Match match, TeamEnum team, YamlConfiguration config) {
+        double health = GhastPvp.ghastHealth(match, team);
+        if (health < 0) return config.getString("MATCH.GHAST-HEALTH.DEAD", "<red>✗");
+        return config.getString("MATCH.GHAST-HEALTH.ALIVE", "<red>%hearts%❤")
+                .replace("%hearts%", String.valueOf((int) Math.ceil(health / 2)));
     }
 
     private static Component handleSpectatorDuelPlaceholders(Component line, Duel duel) {

@@ -98,4 +98,27 @@ final class ConfigMigrationTest {
         assertEquals("zpp-custom", after.getString("EVENT.ENDERPEARL-COOLDOWN"));
         assertFalse(after.contains("EVENT.MAP-SCAN.ENDERPEARL-COOLDOWN"));
     }
+
+    @Test
+    void actionBarMatchMovedToDuelKey() throws Exception {
+        YamlConfiguration user = TestResources.load("language.yml");
+        for (String type : List.of("DUEL", "PARTY_FFA", "PARTY_SPLIT", "PARTY_VS_PARTY", "BOT")) {
+            user.set("ACTION-BAR.MATCH-" + type, null);
+        }
+        user.set("ACTION-BAR.MATCH", "zpp-custom");
+        user.set("VERSION", 83);
+        File document = tempDir.resolve("language.yml").toFile();
+        user.save(document);
+
+        SaveResource.update(
+                document,
+                TestResources.bytes("language.yml"),
+                "language.yml",
+                TestResources.load("language.yml").getString("VERSION").trim());
+
+        YamlConfiguration after = new YamlConfiguration();
+        after.load(document);
+        assertEquals("zpp-custom", after.getString("ACTION-BAR.MATCH-DUEL"));
+        assertFalse(after.contains("ACTION-BAR.MATCH"));
+    }
 }

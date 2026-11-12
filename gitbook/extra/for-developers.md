@@ -173,6 +173,7 @@ These methods run on the main thread.
 | Method | Returns |
 | --- | --- |
 | `queuePlayer(player, ladder, ranked, keepInventoryOpen)` | Queues the player like the queue menu does, with the usual messages. `true` if the player is queued for the ladder or a match started right away. `false` if the player is not in the lobby or a queue, is in staff mode or a party, the ladder is unknown, disabled, frozen or unranked-only for a ranked queue, or a requirement failed. Calling it again for a queued ladder changes nothing. `keepInventoryOpen` only applies with multi-queue |
+| `startMatch(player1, player2, ladder, ranked, rounds, arena)` (2.12.0+, needs `API_VERSION >= 11`) | Starts a 1v1 match without a queue or a duel request and returns the `Match`. `rounds` 0 or less uses the ladder's value, `arena` `null` picks a random free arena. Ranked changes Elo. `null` if a player is not in the lobby, is in staff mode or a party, or the ladder or arena can't be used |
 | `leaveQueue(player, ladder)` | Removes one ladder from the queue. The queue ends with its last ladder |
 | `leaveAllQueues(player)` | Ends the queue for every ladder |
 | `isMultiQueueAllowed(player)` | `true` if multi-queue is enabled and the player has its permission |
@@ -194,12 +195,17 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getMatchId()` (2.4.0+) — unique match id.
 - `getArenaName()` (2.4.0+) — name of the arena.
 - `isRanked()` (2.4.0+) — whether the match is ranked.
-- `getMatchType()` (2.4.0+) — `MatchType`. `UNKNOWN` for types from a newer core.
+- `getMatchType()` (2.4.0+) — `MatchType`. `BOT` for bot practice matches (2.8.0+), `UNKNOWN` for types from a newer core.
 - `getDurationSeconds()` (2.4.0+) — how long the match has run.
 - `getCurrentRoundNumber()` (2.4.0+) — current round, starting at 1.
 - `getRoundInventories()` (2.6.0+) — inventory snapshots of every player in every finished round, sorted by round.
 - `getRoundInventories(uuid)` (2.6.0+) — snapshots of one player, sorted by round.
 - `getRoundInventory(uuid, round)` (2.6.0+) — one snapshot, or `null`.
+- `getOriginalArenaName()` (2.11.0+) — name of the arena the match was asked for. For a match in an arena copy this is the original arena.
+- `getArenaWorld()` (2.11.0+) — world of the arena.
+- `getArenaBounds()` (2.11.0+) — box covering every block of the arena. The upper corner is exclusive.
+- `isBuildArena()` (2.11.0+) — `true` for a build arena or an arena copy, which host one match at a time.
+- `getBotBodies()` (2.11.0+) — bot bodies taking part in the match. Empty for matches without bots.
 
 #### Round inventories
 
@@ -216,6 +222,27 @@ public void onMatchEnd(MatchEndEvent event) {
     }
 }
 ```
+
+#### Bot practice matches
+
+For a bot practice match, `Match.getPlayers()` contains the human participant only. The opponent is a separately owned native player entity: it has no ordinary human profile and is replaced between rounds. Do not assume every match has two human players, cast a generic match to a duel, or retain an opponent entity UUID across rounds.
+
+Bot practice publishes the cancellable `MatchStartEvent` and spectator start/end events. It does not publish the ordinary competitive `MatchEndEvent` or `MatchRoundEndEvent`. `MatchRoundStartEvent` fires for each bot practice round too. Practice outcomes do not award competitive statistics, progression, rewards or ordinary match history. `getMatchType()` returns `BOT` for a bot practice match (2.8.0+). Addons must check the match kind before applying their own competitive effects from a start or spectator event.
+
+Bot opponents come from a bot addon. ZonePractice Pro only hosts the match: arena, kit, rounds, outcomes, isolation, sidebar and spectators. Without an addon no bot practice is available.
+
+Results contain detached values and expire after 1200 server ticks; they are also cleared on dismissal, a new accepted fight, disconnect and plugin shutdown.
+
+#### Bot providers (2.8.0+)
+
+A bot addon registers one `BotProvider` with `ZonePracticeApi.getInstance().getBotRegistry().register(plugin, provider)`; only one provider can be registered at a time. All registry and provider calls happen on the main thread.
+
+- `BotProvider#spawn(entityId, location, options)` spawns a paused body with exactly the given UUID and returns a `BotOpponent`. The core reserves the UUID as a bot identity first, so profiles, statistics and lobby handling ignore it. Throw on failure and leave nothing behind.
+- `BotOpponent#tick(view)` runs once per server tick while the round is live; `pause()` is called during countdowns, at round end and after a death; `show`/`hide` manage viewers; `remove()` must be idempotent.
+- `BotOptions(label, values)` carries the player's choice, for example a difficulty. The core shows `label` and passes `values` back to the provider unchanged.
+- `BotRegistry#openSetup(player, options)` opens the core ladder, arena and round selection; the match then starts with `options`. `BotRegistry#start(player, setup)` starts a match from a `BotSetup` (ladder, arena or `null` for automatic, wins needed, options) and returns `null` or an error key; on failure the core tells the player why. `getLastSetup(player)` returns the setup of the player's last bot match for 1200 ticks after it ends. `reserveEntityId`/`releaseEntityId` protect bodies the addon spawns outside matches. `isBot(uuid)` tells whether an entity is a bot body.
+- `BotProvider#getSetupCommand()` is offered in the result message after a bot match, plain and with the argument `rematch`; the command should start `getLastSetup(player)` again for `rematch`.
+- When the provider's plugin is disabled, its active bot matches end.
 
 ### FFA
 
@@ -267,6 +294,7 @@ All events extend Bukkit's `Event`. Listen to them with `@EventHandler`. Events 
 | `MatchEndEvent` | A match ends | `getMatch()` | No |
 | `MatchRoundStartEvent` | A round starts | `getMatch()`, `getRound()` | No |
 | `MatchRoundEndEvent` | A round ends | `getMatch()`, `getRound()` | No |
+| `MatchBlockChangeEvent` (2.11.0+) | A block of a match changes: placed, broken, fluid, fire, explosion or a temporary build removed. The block may still hold its old state, so read it later in the tick. Not fired for the rollback after a match | `getMatch()`, `getBlock()` | No |
 | **Queue** | | | |
 | `QueueStartEvent` | A player starts queueing | `getQueue()` | Yes |
 | `QueueEndEvent` | A player leaves a queue | `getQueue()` | No |
@@ -392,6 +420,17 @@ ZonePracticeApi.getInstance().getNameDecorationRegistry().register(this, new Nam
 });
 ```
 
+### Arena leases (2.11.0+)
+
+`api.leaseArena(plugin, arenaName)` leases a free arena for an addon session, for example to show something to players in it. It returns an `ArenaLease`, or `null` if the arena is unknown, disabled, frozen or has no free copy. Build arenas and their copies are exclusive: no match or other lease starts in them until the lease is released. Other arenas are shared with matches. Leases are released automatically when the owner plugin is disabled. Main thread only.
+
+- `getArenaName()` — name of the leased arena or arena copy.
+- `getOriginalArenaName()` — name of the arena the lease was asked for. For a copy this is the original arena.
+- `getWorld()` and `getBounds()` — world of the arena and the box covering its blocks, upper corner exclusive.
+- `isBuild()` — `true` for a build arena or an arena copy.
+- `isActive()` — `true` until `release()` is called or the owner plugin is disabled.
+- `release()` — releases the arena. Safe to call more than once.
+
 ## Enums
 
 | Enum | Values | Purpose |
@@ -399,7 +438,7 @@ ZonePracticeApi.getInstance().getNameDecorationRegistry().register(this, new Nam
 | `DivisionName` | `SHORT`, `FULL` | Format of the division name |
 | `WeightClass` | `UNRANKED`, `RANKED` | Selects unranked or ranked stats |
 | `FightType` | `MATCH`, `FFA`, `EVENT` | Kind of fight a player takes part in |
-| `MatchType` | `DUEL`, `PARTY_FFA`, `PARTY_SPLIT`, `PARTY_VS_PARTY`, `UNKNOWN` | Type of a match. `UNKNOWN` is for types from a newer core |
+| `MatchType` | `DUEL`, `PARTY_FFA`, `PARTY_SPLIT`, `PARTY_VS_PARTY`, `BOT` (2.8.0+), `UNKNOWN` | Type of a match. `UNKNOWN` is for types from a newer core |
 | `PlayerState` | `OFFLINE`, `LOBBY`, `EDITOR`, `CUSTOM_EDITOR`, `QUEUE`, `MATCH`, `FFA`, `EVENT`, `SPECTATE`, `STAFF_MODE`, `UNKNOWN` | State of a player. See [Player state](#player-state-and-lookups) |
 | `HotbarLayout` | `LOBBY`, `PARTY`, `MATCH_QUEUE`, `EVENT_QUEUE`, `STAFF_MODE`, `SPECTATOR_LOBBY`, `SPECTATE_MATCH`, `SPECTATE_EVENT`, `SPECTATE_FFA` | Hotbar layouts the core rebuilds |
 | `NameLocation` (2.5.0+) | `NAMETAG`, `TAB`, `CHAT`, `SIDEBAR` | Where a player name is rendered. See the Name decorations section |

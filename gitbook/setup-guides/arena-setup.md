@@ -20,6 +20,7 @@ Beds and portals are not arena types. They are set up by the ladder types you as
 
 - BEDWARS, FIREBALL_FIGHT or MLG_RUSH: both bed locations are required.
 - BRIDGES or BATTLE_RUSH: both portals are required.
+- GHAST_PVP: no beds or portals. Build the arena over the void. Keep about 4x4x5 blocks of empty air directly under each team spawn: the happy ghast floats there and a temporary glass block under the spawn holds the players until the countdown ends.
 
 FFA arenas accept only BASIC ladders (non-build FFA) or BUILD ladders (build FFA) that use default knockback.
 
@@ -219,7 +220,7 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 
 ### Static border
 
-Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel and party matches.
+Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel, party and bot matches.
 
 - The border is square. Its size is the longer side of the arena region, centered on the region.
 - It shows from the start of the live round and never shrinks. Players cannot walk or ride a boat, horse or minecart through it, liquids do not flow out through it, and ender pearls cannot land outside the arena.
@@ -235,6 +236,14 @@ Arena main GUI → **Settings** → **Time** (clock) and **Weather** (water buck
 - Weather: `DEFAULT`, `CLEAR`, `RAIN`. `DEFAULT` keeps the world's weather.
 - Fighters and spectators see the arena's time and weather. Back in the lobby they get their own setting again.
 - Both are only visual. Riptide tridents and lightning rods need real rain or thunder: put the arena in its own world and set the weather there with `/weather`, and turn off the weather cycle with `/gamerule doWeatherCycle false`.
+- Arena copies use the setting of the main arena.
+
+### Locator bar
+
+Arena main GUI → **Settings** → **Locator Bar** (compass); FFA arenas have it in their **Settings** too. It is off by default. It can be changed while the arena is enabled.
+
+- Off: the locator bar is hidden during matches.
+- On: the locator bar shows only the players of the same match, or the same FFA arena. Players outside the match are never shown.
 - Arena copies use the setting of the main arena.
 
 ### FFA arena settings
@@ -256,7 +265,7 @@ Slot 31 opens or closes the FFA.
 
 ### Other settings
 
-- `ARENA.LOAD-CHUNKS` (default `true`) keeps the chunks of enabled arenas loaded.
+- Arena chunks are not kept loaded. They load when a match starts in the arena and unload after its reset. The old `ARENA.LOAD-CHUNKS` option was removed.
 
 ### Making arena copying faster
 
@@ -319,7 +328,7 @@ Open the arena main GUI, then **Copies** (slot 14).
 - Arena main GUI:
   - Slot 10: left-click = info, right-click = setup wand
   - Slot 11: enable/disable
-  - Slot 12: settings (static border, gates, time, weather)
+  - Slot 12: settings (static border, gates, time, weather, locator bar)
   - Slot 14: copies (build arenas) or settings (FFA arenas)
   - Slot 15: ladders
   - Slot 16: location info

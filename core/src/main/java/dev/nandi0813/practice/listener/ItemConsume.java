@@ -18,6 +18,7 @@ public class ItemConsume implements Listener {
     public void onConsume(PlayerItemConsumeEvent e) {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
         ItemStack item = e.getItem();
 
         switch (profile.getStatus()) {

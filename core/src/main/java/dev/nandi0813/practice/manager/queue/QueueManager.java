@@ -1,16 +1,19 @@
 package dev.nandi0813.practice.manager.queue;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.util.ArenaPrefetch;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.follow.FollowManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.util.Common;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -32,6 +35,11 @@ public class QueueManager implements Listener {
     public static QueueManager getInstance() {
         if (instance == null) instance = new QueueManager();
         return instance;
+    }
+
+    /** Removes queue head icons on disable without creating the manager late. */
+    public static void removeHeadIcons() {
+        if (instance != null) instance.queues.forEach(Queue::removeHeadIcon);
     }
 
     private final List<Queue> queues = new CopyOnWriteArrayList<>();
@@ -81,6 +89,7 @@ public class QueueManager implements Listener {
         }
 
         toggleQueue(player, ladder, false, keepInventoryOpen);
+        if (getQueue(player) != null) ArenaPrefetch.prefetch(ladder); // Warm a likely arena while the player waits.
     }
 
     public void createRankedQueue(Player player, NormalLadder ladder) {
@@ -120,7 +129,7 @@ public class QueueManager implements Listener {
             }
         }
 
-        if (profile.getRankedLeft() <= 0 && !player.hasPermission("zpp.bypass.ranked.limit")) {
+        if (!Group.hasLeft(profile.getRankedLeft()) && !player.hasPermission("zpp.bypass.ranked.limit")) {
             Common.sendLang(player, "COMMAND.QUEUES.RANKED.NO-RANKED-LEFT");
             if (!keepInventoryOpen) {
                 player.closeInventory();
@@ -152,6 +161,7 @@ public class QueueManager implements Listener {
         }
 
         toggleQueue(player, ladder, true, keepInventoryOpen);
+        if (getQueue(player) != null) ArenaPrefetch.prefetch(ladder); // Warm a likely arena while the player waits.
     }
 
     public void endAllQueuesForPlayer(Player player, boolean foundMatch, String message) {
@@ -218,6 +228,11 @@ public class QueueManager implements Listener {
     }
 
     private void toggleQueue(Player player, NormalLadder ladder, boolean ranked, boolean keepInventoryOpen) {
+        if (FollowManager.getInstance().isFollowing(player.getUniqueId())) {
+            Common.sendLang(player, "COMMAND.FOLLOW.CANT-QUEUE");
+            return;
+        }
+
         Queue existingQueue = getQueue(player);
         boolean allowMultiQueue = isMultiQueueAllowed(player);
         boolean preserveOpenInventory = keepInventoryOpen && allowMultiQueue;

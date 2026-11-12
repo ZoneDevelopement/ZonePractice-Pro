@@ -10,6 +10,8 @@ import dev.nandi0813.api.Event.Spectate.Start.FFASpectateStartEvent;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
+import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
+import dev.nandi0813.practice.manager.arena.util.ChunkLease;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
@@ -49,12 +51,14 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 @Getter
 public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
     private static final Random random = new Random();
+    private static final int JOIN_TIMEOUT_TICKS = 200;
     private final SpawnRotation spawnRotation = new SpawnRotation();
 
     private final Map<Player, NormalLadder> players = new HashMap<>();
@@ -71,6 +75,14 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
     private boolean open;
     private boolean resetting;
+
+    // Spawn chunks held while the arena has players.
+    private ChunkLease spawnLease;
+
+    // Players waiting for the spawn chunks before they enter.
+    private final Map<Player, PendingJoin> joining = new HashMap<>();
+
+    private record PendingJoin(NormalLadder ladder, ProfileStatus status) {}
 
     // Last player to damage this player (used for void kill credit)
     private final LastAttackerTracker lastAttackerTracker = new LastAttackerTracker();
@@ -98,7 +110,10 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         if (this.build) {
             this.buildRollback = new BuildRollback(
-                    new FightChangeOptimized(this), this::handleRollbackStart, this::handleRollbackComplete);
+                    new FightChangeOptimized(this),
+                    this::handleRollbackStart,
+                    this::handleRollbackComplete,
+                    this::handleRollbackFailed);
             this.buildRollback.begin();
         }
 
@@ -125,14 +140,81 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         this.open = false;
 
         for (Player player : new ArrayList<>(players.keySet())) removePlayer(player);
+        joining.clear();
+        releaseSpawnLease();
         for (Player spectator : new ArrayList<>(spectators)) removeSpectator(spectator);
 
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
 
     public void addPlayer(Player player, NormalLadder ladder) {
-        if (players.containsKey(player)) return;
+        if (players.containsKey(player) || joining.containsKey(player)) return;
 
+        if (spawnLease == null)
+            spawnLease = ChunkLease.around(arena.getFfaPositions(), 1, ArenaChunkTickets.Priority.ACTIVE);
+        if (spawnLease.isLoaded()) {
+            admit(player, ladder);
+            return;
+        }
+
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
+        PendingJoin pending = new PendingJoin(ladder, profile.getStatus());
+        joining.put(player, pending);
+        new BukkitRunnable() {
+            private int waited;
+
+            @Override
+            public void run() {
+                // Only this join's own task may finish or cancel it; a leave and rejoin creates a new PendingJoin.
+                if (joining.get(player) != pending) {
+                    cancel();
+                    return;
+                }
+                if (!open || !player.isOnline() || !stillFree(player, pending)) {
+                    joining.remove(player, pending);
+                    releaseSpawnLeaseIfEmpty();
+                    cancel();
+                    return;
+                }
+                if (spawnLease != null && spawnLease.isLoaded()) {
+                    joining.remove(player, pending);
+                    cancel();
+                    admit(player, pending.ladder());
+                    return;
+                }
+                if (++waited > JOIN_TIMEOUT_TICKS) {
+                    joining.remove(player, pending);
+                    releaseSpawnLeaseIfEmpty();
+                    Common.sendMMMessage(player, LanguageManager.getString("FFA.ARENA-LOAD-TIMEOUT"));
+                    cancel();
+                }
+            }
+        }.runTaskTimer(ZonePractice.getInstance(), 1L, 1L);
+    }
+
+    // A pending join only completes while the player is still doing what they did when they asked to join.
+    private static boolean stillFree(Player player, PendingJoin pending) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        return profile != null && profile.getStatus() == pending.status();
+    }
+
+    public boolean isJoining(Player player) {
+        return joining.containsKey(player);
+    }
+
+    /** Cancels a join that is still waiting for the spawn chunks. Returns false when the player was not waiting. */
+    public boolean cancelJoin(Player player) {
+        if (joining.remove(player) == null) return false;
+        releaseSpawnLeaseIfEmpty();
+        return true;
+    }
+
+    private void releaseSpawnLeaseIfEmpty() {
+        if (players.isEmpty() && joining.isEmpty()) releaseSpawnLease();
+    }
+
+    private void admit(Player player, NormalLadder ladder) {
         players.put(player, ladder);
 
         // A player who joins an FFA while at a party must leave that party, so that
@@ -233,6 +315,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     }
 
     public void removePlayer(Player player) {
+        if (cancelJoin(player)) return;
         if (!players.containsKey(player)) return;
 
         Profile leavingProfile = ProfileManager.getInstance().getProfile(player);
@@ -252,6 +335,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         }
 
         players.remove(player);
+        releaseSpawnLeaseIfEmpty();
         if (this.resetting) {
             for (Player ffaPlayer : this.players.keySet()) {
                 PlayerHider.getInstance().showPlayer(ffaPlayer, player);
@@ -266,6 +350,12 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         InventoryManager.getInstance().setLobbyInventory(player, true);
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
+    }
+
+    private void releaseSpawnLease() {
+        if (spawnLease == null) return;
+        spawnLease.release();
+        spawnLease = null;
     }
 
     public void killPlayer(Player player, Player killer, String deathMessage) {
@@ -512,6 +602,12 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         for (Player spectator : new ArrayList<>(this.spectators)) {
             spectator.teleport(this.arena.getSpectatorLocation());
         }
+    }
+
+    private void handleRollbackFailed() {
+        this.resetting = false;
+        Common.sendConsoleMMMessage("<red>FFA arena " + arena.getName() + " could not be rolled back and was closed.");
+        close(LanguageManager.getString("FFA.ARENA-RESET-FAILED"));
     }
 
     private Collection<Player> getResetViewers() {

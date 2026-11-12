@@ -13,7 +13,7 @@ A player gets the group with the highest `WEIGHT` for which they have the permis
 Each group sets:
 
 - `UNRANKED-PER-DAY` and `RANKED-PER-DAY`: daily unranked and ranked match limits. They reset every day at 23:59:59 server time while `ADMIN-SETTINGS.DAILY-LIMIT-RESET` is `true` (default).
-- `EVENT-START-PER-DAY` and `PARTY-BROADCAST-PER-DAY`: events the player can start and party broadcasts the player can send per day.
+- `EVENT-START-PER-DAY` and `PARTY-BROADCAST-PER-DAY`: events the player can start and party broadcasts the player can send per day. `-1` = unlimited (applies to all four daily limits).
 - `PARTY-MEMBER-LIMIT`: maximum party size.
 - `CUSTOM-KIT` and `MODIFIABLE-KIT-PER-LADDER`: custom kit counts. `CUSTOM-KIT: 0` disables `/editor`. Values above 5 (`CUSTOM-KIT`) or 4 (`MODIFIABLE-KIT-PER-LADDER`) are set to 0.
 - `CHAT-FORMAT`: chat format, used when `PLAYER.GROUP-CHAT.ENABLED` is `true`.
@@ -49,6 +49,9 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 4
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon; a filler item is shown while bot practice is unavailable.
+      BOT-PRACTICE-SLOT: 47
+      BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS: [10, 11, 19, 20]
       CATEGORY-SELECTOR-SLOTS:
         HOME: 0
@@ -82,6 +85,9 @@ QUEUE:
       QUICK-MATCH-ENABLED: true
       QUICK-MATCH-SLOT: 45
       SWITCH-MODE-SLOT: 4
+      BOT-PRACTICE-ENABLED: true # Shows the Bot Practice icon; a filler item is shown while bot practice is unavailable.
+      BOT-PRACTICE-SLOT: 47
+      BOT-PRACTICE-COMMAND: "botpractice" # Run by the player on click, without the slash.
       LADDER-SLOTS: [10, 11, 19, 20]
       CATEGORY-SELECTOR-SLOTS:
         HOME: 0
@@ -133,6 +139,8 @@ Slots are zero-based: the top row is `0–8`, row 2 is `9–17`, and so on. `SIZ
 
 `ICON-DISABLED: true` hides only that category's selector and does not reserve its slot against ladder clicks. Its page still exists; keep a visible `HOME` selector if players need to return to the first page. Every category needs a matching entry in `CATEGORY-SELECTOR-SLOTS`. The optional category `LADDER-SLOTS` overrides the selector's shared `LADDER-SLOTS`; the number of displayed ladders is limited by the available slots.
 
+`HIDE-WHEN-SELECTED: true` (optional, default `false`) hides that category's selector while its own page is open, and frees the slot for one of its ladders. Use it for a category button placed inside another page's ladder grid, so it does not stay on screen after opening it.
+
 A ladder must support `DUEL` and the relevant ranked/unranked mode. It must be enabled and unfrozen to queue; `SHOW-DISABLED-LADDERS` can show disabled entries without making them queueable. Listing a ladder in both selectors does not enable both modes on that ladder automatically.
 
 Category text and lore are in `guis.yml` at `GUIS.UNRANKED-GUI.ICONS.CATEGORY-SELECTOR` and `GUIS.UNRANKED-GUI.ICONS.SELECTED-CATEGORY-SELECTOR`, with corresponding paths under `GUIS.RANKED-GUI`. These templates support `%category%`, `%category_ladders%` (the category's ladder names), and `%weight_class%`. Window titles at `GUIS.UNRANKED-GUI.TITLE` and `GUIS.RANKED-GUI.TITLE` also support `%category%`. Restart after editing these configuration files.
@@ -174,6 +182,9 @@ The command stops with a message saying the target is an op. Ops can still chang
 `PLAYER.LOBBY-PROTECTION` controls what players can do in the lobby. Each key is `false` by default, which blocks that action: `allow-damage`, `allow-hunger`, `allow-velocity`, `allow-block-break`, `allow-block-place`, `allow-inventory-interact`, `allow-item-drop`, `allow-item-pickup` and `allow-lobby-interact`. Set a key to `true` to allow the action.
 
 `allow-velocity: true` keeps knockback from hits while `allow-damage` is `false`. Block break and place, inventory, lobby interact and item pickup are also skipped for players with `zpp.admin`.
+## Lobby respawn
+
+- `PLAYER.LOBBY-INVENTORY-ON-RESPAWN` (default `false`): players who respawn into the lobby world get the lobby inventory, for example with Multiverse `respawnworld`. It replaces what they hold, so with `keepInventory` on, those items are lost. Only players in the lobby state are affected.
 ## Auto-queue
 
 After a duel, auto-queue puts the player back in the same ladder and weight class. It needs all of these:
@@ -181,3 +192,7 @@ After a duel, auto-queue puts the player back in the same ladder and weight clas
 - `MATCH-SETTINGS.AUTO-QUEUE.ENABLED` (default `true`): server-wide switch.
 - `PLAYER.DEFAULT-SETTINGS.AUTOQUEUE` (default `false`): starting value for players.
 - `zpp.settings.autoqueue`: lets the player change the setting in `/settings`.
+
+## World time
+
+`PLAYER.DEFAULT-SETTINGS.WORLD-TIME` sets the starting world time for players (default `SERVER`). `SERVER` follows the server's real world time, so `/time set` is visible to players. `SUNRISE`, `DAY`, `SUNSET` and `NIGHT` pin the client time. Players can change it in `/settings` with `zpp.settings.worldtime`.

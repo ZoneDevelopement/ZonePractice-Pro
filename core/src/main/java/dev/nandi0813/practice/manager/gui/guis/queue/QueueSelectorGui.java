@@ -318,7 +318,8 @@ public abstract class QueueSelectorGui extends GUI {
                 continue;
             }
 
-            if (isReservedSlot(slot, actualSize)) {
+            boolean ownHiddenSelector = currentCategory.hideWhenSelected() && slot == currentCategory.selectorSlot();
+            if (!ownHiddenSelector && isReservedSlot(slot, actualSize)) {
                 continue;
             }
 
@@ -460,6 +461,7 @@ public abstract class QueueSelectorGui extends GUI {
             }
 
             boolean selected = currentCategory.key().equalsIgnoreCase(category.key());
+            if (selected && category.hideWhenSelected()) continue;
             GUIItem selectorTemplate = getCategorySelectorTemplate(guiPath, selected);
             if (selectorTemplate == null) {
                 continue;
@@ -598,10 +600,12 @@ public abstract class QueueSelectorGui extends GUI {
 
         if (selectorSlotToPage.containsKey(rawSlot)) {
             int targetPage = selectorSlotToPage.get(rawSlot);
-            if (this.gui.containsKey(targetPage)) {
-                this.open(player, targetPage);
+            if (targetPage != page) {
+                if (this.gui.containsKey(targetPage)) {
+                    this.open(player, targetPage);
+                }
+                return;
             }
-            return;
         }
 
         if (rawSlot == getQuickMatchSlot() && isQuickMatchEnabled()) {
@@ -757,6 +761,7 @@ public abstract class QueueSelectorGui extends GUI {
             String iconMaterial = ConfigManager.getString(categoryPath + ".ICON-MATERIAL");
             String selectedIconMaterial = ConfigManager.getString(categoryPath + ".SELECTED-ICON-MATERIAL");
             boolean iconDisabled = ConfigManager.getBoolean(categoryPath + ".ICON-DISABLED");
+            boolean hideWhenSelected = ConfigManager.getBoolean(categoryPath + ".HIDE-WHEN-SELECTED");
 
             categories.add(new CategoryConfig(
                     categoryKey,
@@ -766,7 +771,8 @@ public abstract class QueueSelectorGui extends GUI {
                     selectedIconMaterial,
                     ladders,
                     new ArrayList<>(ladderSlots),
-                    iconDisabled));
+                    iconDisabled,
+                    hideWhenSelected));
         }
 
         return categories;
@@ -842,7 +848,8 @@ public abstract class QueueSelectorGui extends GUI {
             String selectedIconMaterial,
             List<String> ladderNames,
             List<Integer> ladderSlots,
-            boolean iconDisabled) {}
+            boolean iconDisabled,
+            boolean hideWhenSelected) {}
     /**
      * Replaces %in_queue% and %in_fight% in a Component using Adventure's
      * text replacement API so colors and decorations (italic=false) are preserved.
