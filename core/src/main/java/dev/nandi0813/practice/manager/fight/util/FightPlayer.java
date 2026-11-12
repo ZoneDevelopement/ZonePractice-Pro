@@ -8,6 +8,7 @@ import dev.nandi0813.practice.util.interfaces.Spectatable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 
@@ -19,7 +20,7 @@ public abstract class FightPlayer {
     protected final Profile profile;
 
     protected final Spectatable spectatable;
-    protected final List<GameRunnable> gameRunnables = new ArrayList<>();
+    protected final List<GameRunnable> gameRunnables = new CopyOnWriteArrayList<>();
 
     public FightPlayer(Player player, Spectatable spectatable) {
         this.player = player;

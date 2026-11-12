@@ -69,6 +69,12 @@ val pluginTest = tasks.register<Test>("pluginTest") {
     forkEvery = 1
     maxParallelForks = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
     systemProperty("zpp.test", "true")
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showCauses = true
+        showStackTraces = true
+        events("failed")
+    }
 }
 
 tasks.register<Test>("mysqlTest") {
