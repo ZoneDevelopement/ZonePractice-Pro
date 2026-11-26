@@ -1,0 +1,114 @@
+package dev.nandi0813.practice.manager.gui.guis.leaderboard;
+
+import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUICache;
+import dev.nandi0813.practice.manager.gui.GUIManager;
+import dev.nandi0813.practice.manager.gui.GUIType;
+import dev.nandi0813.practice.manager.ladder.LadderManager;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.util.InventoryUtil;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+
+public class LadderLeaderboardGui extends GUI {
+
+    private final GUI backTo;
+    private final boolean elo;
+    private final String configPath;
+
+    protected LadderLeaderboardGui(GUIType type, GUI backTo) {
+        super(type);
+        this.backTo = backTo;
+        this.elo = type == GUIType.Leaderboard_ELO;
+        this.configPath = "GUIS.STATISTICS." + (elo ? "ELO-LEADERBOARD" : "WIN-LEADERBOARD");
+        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString(configPath + ".TITLE"), 6));
+        build();
+    }
+
+    @Override
+    public void build() {
+        update(false);
+    }
+
+    @Override
+    public void update() {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update());
+            return;
+        }
+
+        Inventory inventory = gui.get(1);
+        inventory.clear();
+
+        for (int i = 45; i < 54; i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
+
+        for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
+            if (!ladder.isEnabled()) continue;
+            if (elo && !ladder.isRanked()) continue;
+            if (!ladder.getMatchTypes().contains(MatchType.DUEL)) continue;
+
+            int slot = inventory.firstEmpty();
+            if (slot < 0 || slot >= 45) break;
+            inventory.setItem(slot, elo ? LbGuiUtil.createEloLbItem(ladder) : LbGuiUtil.createWinLbItem(ladder));
+        }
+
+        ItemStack fillerItem =
+                GUIFile.getGuiItem(configPath + ".ICONS.FILLER-ITEM").get();
+        for (int i = 0; i < 45; i++) {
+            ItemStack current = inventory.getItem(i);
+            if (current == null || current.getType().equals(Material.AIR)) inventory.setItem(i, fillerItem);
+        }
+
+        inventory.setItem(
+                45, GUIFile.getGuiItem(configPath + ".ICONS.BACK-TO-HUB").get());
+        inventory.setItem(49, elo ? LbGuiUtil.createGlobalEloLb() : LbGuiUtil.createGlobalWinLb());
+        inventory.setItem(53, LbGuiUtil.getCacheInfoItem());
+
+        updatePlayers();
+
+        if (GUICache.shouldCache(type)) {
+            GUICache.putCache(type, gui);
+        }
+    }
+
+    @Override
+    public boolean update(boolean forceRefresh) {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update(forceRefresh));
+            return true;
+        }
+        return super.update(forceRefresh);
+    }
+
+    @Override
+    public void open(Player player, int page) {
+        if (!Bukkit.isPrimaryThread()) {
+            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
+                if (player.isOnline()) open(player, page);
+            });
+            return;
+        }
+        update(false);
+        super.open(player, page);
+    }
+
+    @Override
+    public void handleClickEvent(InventoryClickEvent e) {
+        Player player = (Player) e.getWhoClicked();
+        int slot = e.getRawSlot();
+
+        e.setCancelled(true);
+
+        if (slot == 45) {
+            if (backTo != null) backTo.open(player);
+            else player.closeInventory();
+        }
+    }
+}

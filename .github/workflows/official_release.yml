@@ -1,0 +1,38 @@
+name: Official Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'The exact version to release'
+        required: true
+        type: string
+      release_version_type:
+        description: 'Version type for Modrinth'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
+
+permissions:
+  contents: read
+
+jobs:
+  call_build:
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/reusable_build.yml
+    with:
+      is-release-build: true
+      release-version: ${{ inputs.release_version }}
+      release-version-type: ${{ inputs.release_version_type }}
+      publish-artifacts: true
+    secrets:
+      MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}

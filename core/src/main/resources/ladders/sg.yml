@@ -1,0 +1,45 @@
+name: SG
+enabled: true
+type: BUILD
+settings:
+  regen: true
+  hunger: true
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+effects: []
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:flint_and_steel
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"SG"}'
+  schema_version: 1
+armor: AQAAAAQAAABRH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDJzcxLTS5KTCuxyizKz4tPys8vKWZmYE3OL80rYWBgYGQAAKy5M4c9AAAAAAAAVB+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQz83MS00uSkwrscosys+Lz0lNT8/MSy9mZmBNzi/NK2FgYGBkAAA17qKSQAAAAAAAAFYfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMzNzEtNLkpMK7HKLMrPi0/OSC0uKchJLEllZmBNzi/NK2FgYGBkAADwFIQLQgAAAAAAAFcfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMrNzEtNLkpMK7FKzkjMzMtNzMyJz0jNyU0tYWZgTc4vzSthYGBgZAAAspHicEMAAAA=
+inventory: AQAAACQAAABRH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDJzcxLTS5KTCuxyizKz4svLs8vSmFmYE3OL80rYWBgYGQAAOjHBpY9AAAAAAAAUh+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQzc3MS00uSkwrsUrLLM7IzEuPL8pPYWZgTc4vzSthYGBgZAAAD7XCMz4AAAAAAABKH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYeDNzcxLTS5KTCuxSsovZ2ZgTc4vzSthYGBgZAAAM8XTuTYAAAAAAABrH4sIAAAAAAAA/0XLMQqAMAwF0K9FkLqIm1cRwcUzuEpoUynYVGy8v27u71nAoFtJaeO7xCzAsLSoo8eYorC7KegUzii6k/i9KPNp0Lj8iAKoLKzL6crCosWg/5OnRAd/ZgZeJNAFaGcAAAAAAABTH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDLzcxLTS5KTCuxSs/PSUnNi08sKMhJZWZgTc4vzSthYGBgZAAA2Z5EEz8AAAAAAABTH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDLzcxLTS5KTCuxSkrMTk2JL8gvSSzJZ2ZgTc4vzSthYGBgYwAAXfC4Hz8AAAAAAAAAAAAAAAAAAAAAAABMH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYeDPzcxLTS5KTCuxSiwqyi9nZmBNzi/NK2FgYOBiAACZOLAwOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+extra: AQAAAAEAAAAA

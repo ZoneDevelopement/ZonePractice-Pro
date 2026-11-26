@@ -1,0 +1,55 @@
+name: Boxing
+enabled: true
+type: BOXING
+settings:
+  regen: true
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+effects:
+- ==: PotionEffect
+  effect: minecraft:speed
+  duration: 12000
+  amplifier: 1
+  ambient: false
+  has-particles: true
+  has-icon: true
+boxing-winhit: 100
+custom-kit-extra-items:
+  unranked: AQAAABwAAACCH4sIAAAAAAAA/02OMQ4CMQwEFyIkFDpAPIaGhjdci0zOcBGKfbJ94vso1VHPjnYykHC4U9DA5lUFON722NYR51aFi9ErrtVUHv5VGxN2RRcJAJuMXLTNKizhGZd1z1ImkmgdJJxW4BPZLOze/fR/scjTmD5V3uhJwA+5jpMjmgAAAAAAAHkfiwgAAAAAAAD/Tc2xCgIxEEXRp0GQ2C3ix9jY+A22y5iMa9C8kWQWf1+2WuvD5UYg4HAVl5u2XozAcNljWzJOtVBTk4efJ3tn5di/1nLALtlMB7CJiMnqx6j0Hv8LZXoKvS4QcFxh5r2pvAonLGvgB+djm/GCAAAAAAAAeR+LCAAAAAAAAP9FzcEKwjAQRdFXQ0HiTqwf48aN39CtjOlYg+SNJFP8fe2q68PlRiDgcBOXUWvLRuB43WOXJwwlU1OVp1+aG/XevlangD7ZQgfQRcRk5fM3eos4b4EyvYReVgg4bbDwUVXemTPWM/ADq7V5MYEAAAAAAAB5H4sIAAAAAAAA/03NwQrCMBBF0adBkLgT6cd048ZvcCtjMrZB8kaSKf196UrXh8uNQMDpJi53bb0YgfP1iH3JGGqhpiYvH1ezrHz01VoOOCRb6AB2ETFZ/RiV3uN/oUyz0OsGAZcfLHw2lXfhhG0NfAF2CTDVggAAAAAAAAAAAAAAAAAAVB+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQz83MS00uSkwrsUrJTMzNz0uJLy7PL0phZmBNzi/NK2FgYGBkAAC32AZqQAAAAAAAAFEfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhEMnNzEtNLkpMK7HKLMrPiy8uzy9KYWZgTc4vzSthYGBgZAAA6McGlj0AAAAAAABTH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDLzcxLTS5KTCuxSs/PSUnNiy8uzy9KYWZgTc4vzSthYGBgZAAA4epyRD8AAAAAAABSH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDNzcxLTS5KTCuxKi7Jz0uNLy7PL0phZmBNzi/NK2FgYGBkAACz0u0PPgAAAAAAAFMfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhEMvNzEtNLkpMK7Eqz89PSc2LLy7PL0phZmBNzi/NK2FgYGBkAACy9IBqPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:jukebox
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Boxing"}'
+  schema_version: 1
+armor: AQAAAAQAAAAAAAAAAAAAAAAAAAAA
+inventory: AQAAACQAAAB5H4sIAAAAAAAA/0XLsQoCMRBF0adBkNgp6L/Y2PgN28qQjGyKvFkyI/6+brXFrQ43Awmnp4RMOrwZgfPjiH2ruPVGLUPeca9NurG+/GujJhyKfRgAdhm5WF+MyvCM67YoyyyMvkLCZQOfZSxU9/X/9wOTq4nPggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+extra: AQAAAAEAAAAA

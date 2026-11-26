@@ -1,0 +1,47 @@
+name: Bedwars
+enabled: true
+type: BEDWARS
+settings:
+  regen: true
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: false
+  matchtypes:
+  - DUEL
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  tntautoignite: true
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+  respawntime: 3
+effects: []
+bedwars-respawn: 4
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:orange_bed
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Bedwars"}'
+  schema_version: 1
+armor: AQAAAAQAAABRH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDJzcxLTS5KTCuxyizKz4tPys8vKWZmYE3OL80rYWBgYGQAAKy5M4c9AAAAAAAAVB+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQz83MS00uSkwrscosys+Lz0lNT8/MSy9mZmBNzi/NK2FgYGBkAAA17qKSQAAAAAAAAFkfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMnNzEtNLkpMK7HKSU0syUgtik/OSC0uKchJLEllZmBNzi/NK2FgYGBkAAAXs/tpRQAAAAAAAFUfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMjNzEtNLkpMK7HKSU0syUgtis9IzclNLWFmYE3OL80rYWBgYGQAACBFcLdBAAAA
+inventory: AQAAACQAAABTH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDLzcxLTS5KTCuxKs/PT0nNiy8uzy9KYWZgTc4vzSthYGBgZAAAsvSAaj8AAAAAAABNH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDIzcxLTS5KTCuxKs5ITSwqZmZgTc4vzSthYGBgZAAAKD+66zkAAAAAAAB4H4sIAAAAAAAA/02MsQ7CMAwFH0RIVdgQ4mNYuvQbWCvLdYSH2Kh1Bfx9mwmGm+50GUg4DxT0kHlRN+DSdzjqhGtVE56pxP3tPomN9JGEE/tqAeCQkdnry00slozbrxfjJ1nUJtL/SEpR1l1/22BnA0mdHA6AAAAAAAAAfR+LCAAAAAAAAP9NzLEKwkAQhOGJR0AunYj4LDY2PkPasGz2cJHbDcmK+vYmlRZTfcyfgYTuRkG9zIu6AYfrHjsdca5qwjOVuLzcR7FhUn7QWxJa9qcFgCYjs9fJTSyWjNPvI8Z3sqgbJBz/oBRlXfmzBdZ9AV46ed6EAAAAAAAAAAAAAAAAAAAAAAAAUx+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQy83MS00uSkwrsUrPz0lJzYtPLCjISWVmYE3OL80rYWBgYGQAANmeRBM/AAAAAAAATR+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQyM3MS00uSkwrscpJTElJLWJmYE3OL80rYWBgEGAAAGfOLq85AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+extra: AQAAAAEAAABRH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDJzcxLTS5KTCuxKs/ILEmNL8/Pz2FmYE3OL80rYWBgcGAAAIXBNm49AAAA

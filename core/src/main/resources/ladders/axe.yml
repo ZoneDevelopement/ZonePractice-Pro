@@ -1,0 +1,45 @@
+name: Axe
+enabled: true
+type: BASIC
+settings:
+  regen: true
+  hunger: true
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+effects: []
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:diamond_axe
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Axe"}'
+  schema_version: 1
+armor: AQAAAAQAAABUH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDPzcxLTS5KTCuxSslMzM3PS4lPys8vKWZmYE3OL80rYWBgYGQAAPOmM3tAAAAAAAAAVx+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGGQys3MS00uSkwrsUrJTMzNz0uJz0lNT8/MSy9mZmBNzi/NK2FgYGBkAADd5s9nQwAAAAAAAFkfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMnNzEtNLkpMK7FKyUzMzc9LiU/OSC0uKchJLEllZmBNzi/NK2FgYGBkAACRbhOGRQAAAAAAAFUfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMjNzEtNLkpMK7FKyUzMzc9Lic9IzclNLWFmYE3OL80rYWBgYGQAAKgKV21BAAAA
+inventory: AQAAACQAAABSH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDNzcxLTS5KTCuxSslMzM3PS4lPrEhlZmBNzi/NK2FgYGBkAAAcxlsDPgAAAAAAAFQfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhEM/NzEtNLkpMK7FKyUzMzc9LiS8uzy9KYWZgTc4vzSthYGBgZAAAt9gGakAAAAAAAABPH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDKzcxLTS5KTCuxSi7KLy5Oyi9nZmBNzi/NK2FgYGBkAACxt1wpOwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATB+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGHgz83MS00uSkwrsUosKsovZ2ZgTc4vzSthYGBgZQAAViQotzgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+extra: AQAAAAEAAABNH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDIzcxLTS5KTCuxKs7ITM1JYWZgTc4vzSthYGBgZAAAaAr9ADkAAAA=

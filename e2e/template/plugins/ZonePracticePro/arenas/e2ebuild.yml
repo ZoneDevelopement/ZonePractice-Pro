@@ -1,0 +1,49 @@
+name: E2EBuild
+type: BUILD
+enabled: true
+ladderTypes:
+- BUILD
+ladders:
+- BuildUHC
+allowCustomKitOnMap: false
+sideBuildLimit: 0
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4671
+  id: minecraft:grass_block
+  count: 1
+  schema_version: 1
+corner:
+  '1':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 140.0
+    y: 60.0
+    z: 0.0
+    pitch: 0.0
+    yaw: 0.0
+  '2':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 170.0
+    y: 75.0
+    z: 30.0
+    pitch: 0.0
+    yaw: 0.0
+position:
+  '1':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 152.5
+    y: 61.0
+    z: 15.5
+    pitch: 0.0
+    yaw: -90.0
+  '2':
+    ==: org.bukkit.Location
+    world: arenas
+    x: 158.5
+    y: 61.0
+    z: 15.5
+    pitch: 0.0
+    yaw: 90.0

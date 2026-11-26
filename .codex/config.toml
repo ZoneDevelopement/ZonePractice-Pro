@@ -1,0 +1,7 @@
+[agents.implementer]
+description = "Code writer for ZonePractice Pro. Use ONLY with a concrete plan from the architect (main session). Executes the steps exactly, compiles, and reports. Makes no design decisions."
+config_file = "agents/implementer.toml"
+
+[agents.debugger]
+description = "Read-only root-cause investigator for ZonePractice Pro. Use when a bug's cause is unknown, a stack trace or server log needs interpreting, or behavior is intermittent. Returns ranked hypotheses with evidence; never edits code."
+config_file = "agents/debugger.toml"

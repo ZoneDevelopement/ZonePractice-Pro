@@ -1,0 +1,18 @@
+package dev.nandi0813.practice.manager.server.sound;
+
+public enum SoundType {
+    MATCH_FOUND_ANIMATION,
+    MATCH_START_COUNTDOWN,
+    MATCH_STARTED,
+    ARENA_GATE_OPEN,
+    BED_BREAK,
+    MATCH_PLAYER_TEMP_DEATH,
+    MATCH_PLAYER_DEATH,
+    TOTEM_SAVE_PLAYER, // Only in modern
+    EVENT_QUEUE_COUNTDOWN,
+    EVENT_START_COUNTDOWN,
+    PARTY_BROADCAST,
+    EVENT_BROADCAST,
+    GUI_CLICK_ADVANCE,
+    GUI_CLICK_BACK,
+}

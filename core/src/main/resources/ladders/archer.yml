@@ -1,0 +1,47 @@
+name: Archer
+enabled: true
+type: BASIC
+settings:
+  regen: false
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: true
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+effects: []
+custom-kit-extra-items:
+  unranked: AQAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:bow
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Archer"}'
+  schema_version: 1
+armor: AQAAAAQAAACIH4sIAAAAAAAA/0WOsQoCMRBE5zwEiZ2orf9hY3PfYHvEdcUVsxuS9f+9oJBiYOC9gQnAiO0UPV65VDEFdpcNVnLHPokylfjwsxTT+WbmdcSa7KMOYAgIZCmbsjZw6H7hHKXMZPUvHjtjpWdUT7/RqYNc7MXk8uZ5qd5qu4NhyRfEj8h6pwAAAAAAAIsfiwgAAAAAAAD/RY6xCgIxEETnPASJnaCW/oeNzX2DbQhxjSuX3SNZ/98cCikGHrwZGAeM2E/Bwp1KZRXgcNthww+cMwvFEp525aLiZ0qJJdUR26gfMQCDg4uaFxUSa+LYJ4WWwMVHrf/iqTuS+Api+Te6dLEUfVM0nsk3tBXXRxhavkGxrNKqAAAAAAAAjR+LCAAAAAAAAP9FjrEKAjEQROcMgsROULDyP2xs/AbbENaVW7nshmT9f+9QuGLgwcyDiUDA/p49P7h1MQUOtx028sS5iDK1/PKrNNNEI3evU3YO2JJ91AEMEZGsVFNW7wHHVWpcs7RE1v/D09qx0pjVy0+6rEVt9mZymTjN6AsunzDM+QL+IC+ArAAAAAAAAIkfiwgAAAAAAAD/TY6xCgIxEETnDILETtDW/7Cx8RtsQ1hXLnLZDZv1/71D4SwGHsw8mAgE7G/Z852tFxXgcN1hUx441iJMlp9+KaaSRp4qe8CW9C0OYIiIpLWpsHgP/4Jxy8USaf8NT2vHQmMWr1/pvBbN9MXkZeI0oy+4/MEw5wN8FfEIqAAAAA==
+inventory: AQAAACQAAACLH4sIAAAAAAAA/0WNMQoCMRBFvwZBIjaLehgbmz2DrczGWR1kZ5ZkFvH2GixS/Oq9x49AwK4npyvnIqZAd9liLXfsJ1FOmUY/D/YO2CRb1AGsImKyaTZl9RJwbGLmmSTfkpUqhohTY6zpSerTPzo0sOiQmV6ij9oEdA2JjqLin/r62xfmraNergAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATB+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGHgz83MS00uSkwrsUosKsovZ2ZgTc4vzSthYGBgZAAAUuFE0zgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+extra: AQAAAAEAAAAA

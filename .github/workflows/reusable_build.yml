@@ -1,0 +1,286 @@
+name: Reusable Build and Publish
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: 'The runner to use for the build job'
+        required: false
+        type: string
+        default: 'ubuntu-latest'
+      is-release-build:
+        description: 'True if this is a release build'
+        required: true
+        type: boolean
+      release-version:
+        description: 'The explicit version for release builds'
+        required: false
+        type: string
+        default: ''
+      release-version-type:
+        description: 'The version type for Modrinth'
+        required: true
+        type: string
+      release-changelog:
+        description: 'The changelog content for the release'
+        required: false
+        type: string
+        default: ''
+      publish-artifacts:
+        description: 'If true uploads artifacts to GitHub Modrinth and custom API'
+        required: true
+        type: boolean
+    secrets:
+      MODRINTH_ID:
+        required: false
+      MODRINTH_TOKEN:
+        required: false
+      HANGAR_API_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+
+    env:
+      MODRINTH_ID: ${{ secrets.MODRINTH_ID }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      IS_RELEASE_BUILD: ${{ inputs.is-release-build }}
+      RELEASE_VERSION: ${{ inputs.release-version }}
+      PUBLISH_ARTIFACTS: ${{ inputs.publish-artifacts }}
+      HANGAR_CHANNEL: ${{ inputs.is-release-build == true && 'Release' || 'Dev' }}
+      RUN_NUMBER: ${{ github.run_number }}
+      REPOSITORY: ${{ github.repository }}
+      HEAD_SHA: ${{ github.sha }}
+      EVENT_BEFORE: ${{ github.event.before }}
+      EVENT_AFTER: ${{ github.event.after }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'zulu'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Set Dynamic Version
+        id: set_version
+        run: |
+          BASE_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+
+          if [[ "$IS_RELEASE_BUILD" == "true" ]]; then
+            NEW_VERSION="$RELEASE_VERSION"
+          else
+            SHORT_SHA=$(git rev-parse --short HEAD)
+            CLEAN_VERSION=${BASE_VERSION%-SNAPSHOT}
+            NEW_VERSION="${CLEAN_VERSION}-dev-${RUN_NUMBER}-${SHORT_SHA}"
+          fi
+
+          echo "BUILD_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+          echo "Build version set to $NEW_VERSION"
+
+      - name: Build with Gradle
+        run: ./gradlew clean build -Pversion="${BUILD_VERSION}" -Pobfuscate="$PUBLISH_ARTIFACTS" --no-daemon --no-configuration-cache
+
+      - name: Run MySQL and end-to-end tests
+        run: ./gradlew :core:mysqlTest e2eTest -Pversion="${BUILD_VERSION}" -Pobfuscate="$PUBLISH_ARTIFACTS" --no-daemon --no-configuration-cache
+
+      - name: Upload e2e server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-server-log
+          path: e2e/server/logs/
+          if-no-files-found: ignore
+
+      - name: Rename Jar File
+        run: |
+          cd distribution/build/libs
+          mv "ZonePracticePro-${{ env.BUILD_VERSION }}.jar" "ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZonePractice-Pro-${{ env.BUILD_VERSION }}
+          path: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          if-no-files-found: error
+
+      - name: Upload Obfuscation Mapping
+        if: ${{ inputs.publish-artifacts == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZonePractice-Pro-${{ env.BUILD_VERSION }}-mapping
+          path: core/build/obfuscated/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Resolve Dev Changelog Args
+        if: ${{ !inputs.is-release-build }}
+        id: changelog_args
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BEFORE="$EVENT_BEFORE"
+          AFTER="$EVENT_AFTER"
+
+          if [[ -z "$AFTER" ]]; then
+            AFTER="$HEAD_SHA"
+          fi
+
+          # Start from the last successful dev build so commits from failed runs are not lost.
+          LAST_OK=$(gh run list --repo "$REPOSITORY" --workflow dev_build.yml --branch dev --status success --limit 1 --json headSha -q '.[0].headSha' 2>/dev/null || true)
+
+          # Otherwise fall back to the push range, then the last commit.
+          if [[ -n "$LAST_OK" ]] \
+            && git cat-file -e "$LAST_OK^{commit}" 2>/dev/null \
+            && git merge-base --is-ancestor "$LAST_OK" "$AFTER" 2>/dev/null \
+            && [[ "$LAST_OK" != "$AFTER" ]]; then
+            ARGS="--verbose ${LAST_OK}..${AFTER}"
+            echo "Changelog base: last successful dev build ($LAST_OK)"
+          elif [[ -n "$BEFORE" && -n "$AFTER" && "$BEFORE" != "0000000000000000000000000000000000000000" ]] \
+            && git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+            && git cat-file -e "$AFTER^{commit}" 2>/dev/null; then
+            ARGS="--verbose ${BEFORE}..${AFTER}"
+            echo "Changelog base: push range (before)"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            ARGS="--verbose HEAD^..HEAD"
+            echo "Changelog base: HEAD^"
+          else
+            ARGS="--verbose --unreleased"
+            echo "Changelog base: unreleased"
+          fi
+
+          echo "Changelog range: $ARGS"
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Dev Changelog
+        if: ${{ !inputs.is-release-build }}
+        id: git_cliff_dev
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: ${{ steps.changelog_args.outputs.args }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Release Changelog
+        if: ${{ inputs.is-release-build }}
+        id: git_cliff_release
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --unreleased
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare Final Changelog
+        id: changelog
+        env:
+          DEV_NOTES: ${{ steps.git_cliff_dev.outputs.content }}
+          RELEASE_NOTES: ${{ steps.git_cliff_release.outputs.content }}
+        run: |
+          NOTES=""
+          if [[ "$IS_RELEASE_BUILD" == "true" ]]; then
+            NOTES="$RELEASE_NOTES"
+          else
+            NOTES="$DEV_NOTES"
+          fi
+
+          if [ -z "$NOTES" ]; then
+            NOTES="No new code changes in this build"
+          fi
+
+          delim="EOF_$(openssl rand -hex 8)"
+          {
+            echo "notes<<$delim"
+            echo "$NOTES"
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        if: ${{ inputs.publish-artifacts == true && inputs.is-release-build == true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.BUILD_VERSION }}
+          name: ZonePractice Pro ${{ env.BUILD_VERSION }}
+          body: ${{ steps.changelog.outputs.notes }}
+          prerelease: false
+          files: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+
+      - name: Publish to Modrinth
+        if: ${{ inputs.publish-artifacts == true && env.MODRINTH_ID != '' && env.MODRINTH_TOKEN != '' }}
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ secrets.MODRINTH_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-featured: ${{ inputs.is-release-build }}
+          files: distribution/build/libs/ZonePractice-Pro-${{ env.BUILD_VERSION }}.jar
+          name: ZonePractice Pro ${{ env.BUILD_VERSION }}
+          version: ${{ inputs.is-release-build == true && env.BUILD_VERSION || format('{0}-build.{1}', env.BUILD_VERSION, github.run_number) }}
+          version-type: ${{ inputs.release-version-type }}
+          changelog: ${{ steps.changelog.outputs.notes }}
+          loaders: |
+            paper
+            purpur
+            bukkit
+            spigot
+          game-versions: '>=1.21.11 <=26.3'
+          game-version-filter: none
+          retry-attempts: 3
+          retry-delay: 15000
+
+      - name: Publish to Hangar
+        if: ${{ inputs.publish-artifacts == true && env.HANGAR_API_TOKEN != '' }}
+        continue-on-error: true
+        env:
+          HANGAR_API_TOKEN: ${{ secrets.HANGAR_API_TOKEN }}
+          HANGAR_CHANGELOG: ${{ steps.changelog.outputs.notes }}
+          HANGAR_GAME_VERSIONS_OVERRIDE: ${{ vars.HANGAR_GAME_VERSIONS }}
+        run: |
+          if [ -n "$HANGAR_GAME_VERSIONS_OVERRIDE" ]; then
+            VERSIONS="$HANGAR_GAME_VERSIONS_OVERRIDE"
+          else
+            VERSIONS=$(curl -sfL https://fill.papermc.io/v3/projects/paper | python3 -c '
+          import sys, json, re
+          d = json.load(sys.stdin)
+          v = d["versions"]
+          flat = [x for val in (v.values() if isinstance(v, dict) else [v]) for x in (val if isinstance(val, list) else [val])]
+          def key(s): return [int(p) for p in re.findall(r"\d+", str(s))]
+          stable = [x for x in flat if "-" not in str(x) and key(x) >= [1, 21, 11]]
+          print(",".join(sorted(set(stable), key=key)))
+          ')
+            VERSIONS="${VERSIONS:-1.21.11}"
+          fi
+          echo "Publishing to Hangar for Minecraft version(s): $VERSIONS"
+          ./gradlew :distribution:publishPluginPublicationToHangar \
+            --no-daemon --no-configuration-cache \
+            -Pversion="${BUILD_VERSION}" \
+            -Pobfuscate="$PUBLISH_ARTIFACTS" \
+            -PhangarChannel="$HANGAR_CHANNEL" \
+            -PhangarGameVersions="$VERSIONS"

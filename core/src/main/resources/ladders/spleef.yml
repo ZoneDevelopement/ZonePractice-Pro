@@ -1,0 +1,47 @@
+name: Spleef
+enabled: true
+type: SPLEEF
+settings:
+  regen: true
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+  spleef-snowball-mode: true
+effects: []
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:netherite_shovel
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Spleef"}'
+  schema_version: 1
+armor: AQAAAAQAAAAAAAAAAAAAAAAAAAAA
+inventory: AQAAACQAAACJH4sIAAAAAAAA/1XMsQoCMRCE4dFwILETsfBRbGx8BluJcWMWze6R7Am+vbnqsJjq4x8POGwvwcKVamMVYHfeYM0PHAsLxRqSnYQsU2WjW8v6obfDEHUSA7Dy8FHLqEJizeOwVCQxB7Eyg8N+gUnulcKL5dkPhj+ilDhyL78z9f0A/8ovX6EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+custom-kit-extra-items:
+  unranked: AQAAABwAAACHH4sIAAAAAAAA/1XMsQoCMRCE4dFwILETEZ/FxsZnsJU12XiLZleSnODbm6sOi6k+/vGAw/ZCja5cqpgCu/MGa4k4ZlEOhVI7RaFsGm91tA+/HIZgkzYAKw8fLL9NWVv1OCwNaxhJW57BYb/ApPfC9BR99IPhjzglCdLL70x9Px362q+fAAAAAAAAhx+LCAAAAAAAAP9VzMEKwjAQhOHRUJB4E9F38eLFZ/AqcbtpF5tdSVLBtzc9FQ9z+vjHAw77W6jhzrmIKXC47rCVHuckypRDrJfBpp71UUb78OTQkc1aAWw8PFl6m7LW4nFaE1Yag9a0gMNxhVmfmcNLdGgH3R9xjELSyu9CbT+MaYDangAAAAAAAIUfiwgAAAAAAAD/VcwxDsIwEETRASsSMh0CDkNDwxlokbOsyQq8G9kOErePU0UUUz398YDD/hZquHMuYgocrjts5YlTEmXKIdaLZNNHGezLH4eObNIKYOPhydJoylqLx3kNWGkIWtMCDscVJu0zh7foqx10f8QxCkkrfwu1zTwa/uGcAAAAAAAAhB+LCAAAAAAAAP9VzLEKAjEQhOHRcCCxE/FhbGx8BltZ1423aDaS7Am+vblKLab6+CcCAesjOZ2kNi0GbA4rLPWKXVYTrpR837yYnNtYXvIIGLhM5gAWEZFLfnY0b/G3EOORzPMMAdsvTHapQne1Wz8Y/khSUtZevmfq+wBnkJhQnQAAAAAAAIcfiwgAAAAAAAD/VcwxDsIwEETRASsSMh1CcBcaGs5AixZnTVbg3ch2QNwep4oopnr64wGH7YUqXTkXMQV25w3W0uOYRDlkivX0MetZb2WwN78cumCTVgArDx8sjaastXgcloQ1DKQ1zeCwX2DSe2Z6ij7aQfdHHKMEaeV3prYfo2q5Kp4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==

@@ -1,0 +1,7 @@
+{
+  "name": "zonepractice-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node run.js" },
+  "dependencies": { "mineflayer": "4.39.0" }
+}

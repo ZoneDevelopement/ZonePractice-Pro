@@ -1,0 +1,46 @@
+name: tntsumo
+enabled: true
+type: TNT_SUMO
+settings:
+  regen: false
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 600
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: false
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+  block-return-delay: 10
+  temp-build-return-delay: 10
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:tnt
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"TNT Sumo"}'
+  schema_version: 1
+inventory: AQAAACQAAACOH4sIAAAAAAAA/0XKsQrCMBAG4B+LUCJdBPcsgg6uFlwEdXFxkOIqIUY9bO6kuT5T3iNP5ug3fwaoMDs5dbcwJBIG5vsaE3qgicTBD+6pO2WtMPUysgIwBsZL/AoH1lRj8Y9+TCrxzi4GLEveltyfOanbHESi7S6dLbldXen1VnvsyX/WwA9WmHwcgwAAAAAAAFUfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMjNzEtNLkpMK7EqSk2JL0ktKkpMzi8pSWRmYE3OL80rYWBgcGAAAADEBV5BAAAAAAAAfR+LCAAAAAAAAP9NzLEKwkAQhOExhyBnF0R8FhsbnyGtLJs9XOR2Q7JBfXvPSoupPubPQML+SkGDzIu6Af1lh05HnKqa8Ewlzk/3Uew2KT/oJQlb9tUCwCYjs9fJTSyWjOPvI8Z3sqhfSDj8QSnK2vjdAl3bB7CVzMyEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDNzcxLTS5KTCuxSs1LSS2KL0hNLMphZmBNzi/NK2FgYGBkAAB72IPJPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+armor: AQAAAAQAAAAAAAAAAAAAAAAAAAAA
+extra: AQAAAAMAAAAAAAAAAAAAAAA=

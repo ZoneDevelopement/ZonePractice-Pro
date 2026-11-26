@@ -1,0 +1,46 @@
+name: MLGRush
+enabled: true
+type: MLG_RUSH
+settings:
+  regen: true
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: false
+  hitdelay: 1.0
+  rounds: 3
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: false
+  matchtypes:
+  - DUEL
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+  respawntime: 0
+  block-return-delay: 0
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:stick
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"MLG Rush"}'
+  schema_version: 1
+inventory: AQAAACQAAAB8H4sIAAAAAAAA/0WLQQpCMQwFnxZB6kJQ9DBu3PwzuJUYI4bS5NPG+6sodDGrmclAwmaioIu0rm7A7rzGUu/YVjXhRo849VAuCSv2lwWARUZmr7ObWPSEw0ibzKTtyt7/4XE4MX6SRf1N+yGKOZcbcfkuH97bHYTzlgAAAAAAAH0fiwgAAAAAAAD/TcyxCsJAEIThMYcgZxdEfBYbG58hrSybPVzkdkOyQX17z0qLqT7mz0DC/kpBg8yLugH9ZYdOR5yqmvBMJc5P91HsNik/6CUJW/bVAsAmI7PXyU0slozj7yPGd7KoX0g4/EEpytr43QJd2wewlczMhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+armor: AQAAAAQAAAAAAAAAAAAAAAAAAAAA
+extra: AQAAAAEAAABVH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYZDIzcxLTS5KTCuxKkpNiS9JLSpKTM4vKUlkZmBNzi/NK2FgYHBgAAAAxAVeQQAAAA==
+block-return-delay-seconds: 10

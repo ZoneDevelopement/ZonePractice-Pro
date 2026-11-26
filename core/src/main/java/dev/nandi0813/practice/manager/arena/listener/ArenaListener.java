@@ -1,0 +1,128 @@
+package dev.nandi0813.practice.manager.arena.listener;
+
+import dev.nandi0813.practice.manager.arena.ArenaManager;
+import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
+import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
+import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.server.ServerManager;
+import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.Cuboid;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.world.WorldSaveEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
+
+public class ArenaListener implements Listener {
+
+    @EventHandler
+    public void onPlayerPortalEvent(PlayerPortalEvent e) {
+        Player player = e.getPlayer();
+        World world = player.getWorld();
+
+        if (world.equals(ArenaWorldUtil.getArenasWorld()) || ArenaWorldUtil.isCopyWorld(world)) {
+            e.setCancelled(true);
+            return;
+        }
+
+        for (Cuboid cuboid : ArenaManager.getInstance().getArenaCuboids().keySet()) {
+            if (cuboid.contains(player.getLocation())) {
+                e.setCancelled(true);
+                return;
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBlockBreak(BlockBreakEvent e) {
+        Player player = e.getPlayer();
+        protectArenaEdit(player, e.getBlock().getLocation(), e);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onBlockPlace(BlockPlaceEvent e) {
+        Player player = e.getPlayer();
+        protectArenaEdit(player, e.getBlock().getLocation(), e);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerInteract(PlayerInteractEvent e) {
+        Player player = e.getPlayer();
+        Action action = e.getAction();
+        if (!action.equals(Action.RIGHT_CLICK_BLOCK) && !action.equals(Action.LEFT_CLICK_BLOCK)) return;
+        if (e.getClickedBlock() == null) return;
+
+        protectArenaEdit(player, e.getClickedBlock().getLocation(), e);
+    }
+
+    private void protectArenaEdit(Player player, Location blockLoc, Cancellable event) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        if (profile == null) return;
+
+        switch (profile.getStatus()) {
+            case MATCH:
+            case FFA:
+            case EVENT:
+            case SPECTATE:
+                return;
+        }
+
+        World playerWorld = player.getWorld();
+
+        if (ArenaWorldUtil.isCopyWorld(playerWorld)) {
+            Common.sendLang(player, "ARENA.CANT-EDIT-COPIES");
+            event.setCancelled(true);
+        } else {
+            for (Cuboid cuboid : ArenaManager.getInstance().getArenaCuboids().keySet()) {
+                if (cuboid.contains(blockLoc)) {
+                    BasicArena arena =
+                            ArenaManager.getInstance().getArenaCuboids().get(cuboid);
+                    Arena mainArena = ArenaUtil.getArena(arena);
+                    if (mainArena == null) return;
+
+                    if (mainArena.isBuild() && !mainArena.getCopies().isEmpty()) {
+                        event.setCancelled(true);
+                        Common.sendLang(
+                                player, "ARENA.CANT-EDIT-ARENA-WITH-COPIES", "%arena%", mainArena.getDisplayName());
+                    } else if (!MatchManager.getInstance()
+                            .getLiveMatchesByArena(arena)
+                            .isEmpty()) {
+                        event.setCancelled(true);
+                        Common.sendLang(
+                                player, "ARENA.CANT-EDIT-ARENA-WITH-MATCH", "%arena%", mainArena.getDisplayName());
+                    }
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void onWorldSave(WorldSaveEvent e) {
+        if (ArenaWorldUtil.pluginWorlds().contains(e.getWorld())) ArenaUtil.saveDifficulty(e.getWorld());
+    }
+
+    @EventHandler
+    public void onWorldUnload(WorldUnloadEvent e) {
+        if (ArenaWorldUtil.isArenaWorld(e.getWorld())) {
+            e.setCancelled(true);
+            return;
+        }
+
+        if (ServerManager.getLobby() != null && ServerManager.getLobby().getWorld() == e.getWorld()) {
+            e.setCancelled(true);
+        }
+    }
+}

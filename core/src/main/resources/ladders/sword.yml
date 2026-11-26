@@ -1,0 +1,44 @@
+name: Sword
+enabled: true
+type: BASIC
+settings:
+  regen: true
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 600
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 1
+  roundstatustitles: true
+  countdowntitles: true
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:diamond_sword
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Sword"}'
+  schema_version: 1
+inventory: AQAAACQAAABUH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDPzcxLTS5KTCuxSslMzM3PS4kvLs8vSmFmYE3OL80rYWBgYGQAALfYBmpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+armor: AQAAAAQAAACAH4sIAAAAAAAA/0WOywpCMQwFj14EqTvx8S9u3PgNbi8xjdhFk5LG//cJXc8MTAImbC4UdBXvxRTYntdYloxjLSrsdI9TLlRN83wziz5hxfbUALBISGy1mYp+wH4kLo2Kz2z9Lx4GE+UHadRftBuguYVwfDfeX8ALZ7p+j58AAAAAAACEH4sIAAAAAAAA/0WOMQpCMRAFn34EiZ2ohUexsfEMtp8lWeOC2Q3Jen8/KqSeGZgATNjdyOnOrYspsL9usZaEcxHl2OjhlyRUTNP84pxFc5+wifZWB7AKCNFKNWX1BRxH1biStDla/4unwVjjk9TLLzoMUJs5R/+eLGvAB1/rMUuiAAAAAAAAhh+LCAAAAAAAAP9FjrEKAjEQREejILETtfJLbK7xG2yPZbNyAbMbkvX/FRVSTPXmwYtAwP5GTndpPZsCh2mHdU64lKzCjR5+TZmKaZp5ke71SS4BW7aXOoBVRGQr1VTUe8BpeE0q5Taz9f/xPJgoL6ReftJxgNrMhf3bgs1nb1kCCYCkAAAAAAAAhB+LCAAAAAAAAP9FjkEKAjEQBFujIPEmKr7Fy158g9dlmIxswMyEZPy/okIOfaouqAgE7G/kdJfWsylwmHZY54RLySrc6OHXlKmYpnmRZxEP2LK91AGsIiJbqaai3gNOw2lSKbeZrf+P58FEeSH18pOOA9RmLuzfDmw+ewMnaA5coAAAAA==
+extra: AQAAAAMAAAAAAAAAAAAAAAA=

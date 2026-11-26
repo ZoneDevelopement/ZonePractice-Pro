@@ -1,0 +1,44 @@
+name: Bridges
+enabled: true
+type: BRIDGES
+settings:
+  regen: true
+  hunger: true
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: false
+  hitdelay: 1.0
+  rounds: 5
+  hearts: 10
+  maxduration: 1800
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: false
+  matchtypes:
+  - DUEL
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: true
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+  respawntime: 3
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:white_terracotta
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Bridges"}'
+  schema_version: 1
+inventory: AQAAACQAAABRH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDJzcxLTS5KTCuxyizKz4svLs8vSmFmYE3OL80rYWBgYGQAAOjHBpY9AAAAAAAASh+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGHgzc3MS00uSkwrsUrKL2dmYE3OL80rYWBgYGQAADPF07k2AAAAAAAAfR+LCAAAAAAAAP9NzLEKAkEMhOHxFkHWTkTwVWxsfAZbCdksBtnkuIugb+9edRZTfcyfgYT9jYLuMs3qBhyuOwxacG5qwhPVuBSl5lYeo/KLPpKwZX9bANhkZPY2uonFnHFaT2L8JIu2QMLxD2pV1s7fHhj6fnrIkEiFAAAAAAAAVh+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGGQzM3MS00uSkwrsUrKKU2NL0ktKkpMzi8pSWRmYE3OL80rYWBgcGAAACHdL8NCAAAAAAAAVh+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGGQzM3MS00uSkwrsUrKKU2NL0ktKkpMzi8pSWRmYE3OL80rYWBgcGAAACHdL8NCAAAAAAAAUx+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQy83MS00uSkwrsUrPz0lJzYtPLCjISWVmYE3OL80rYWBg4GAAAJAlhsI/AAAAAAAAAAAAAAAAAABMH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYeDPzcxLTS5KTCuxSiwqyi9nZmBNzi/NK2FgYGBkAABS4UTTOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+armor: AQAAAAQAAABUH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDPzcxLTS5KTCuxyklNLMlILYpPys8vKWZmYE3OL80rYWBgYGQAAJj+xDxAAAAAAAAAVx+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGGQys3MS00uSkwrscpJTSzJSC2Kz0lNT8/MSy9mZmBNzi/NK2FgYGBkAAC4cvZyQwAAAAAAAFkfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhkMnNzEtNLkpMK7HKSU0syUgtik/OSC0uKchJLEllZmBNzi/NK2FgYGBkAAAXs/tpRQAAAAAAAAA=
+extra: AQAAAAEAAAAA

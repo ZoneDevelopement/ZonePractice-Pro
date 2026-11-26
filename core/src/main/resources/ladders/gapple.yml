@@ -1,0 +1,59 @@
+name: Gapple
+enabled: true
+type: BASIC
+settings:
+  regen: true
+  hunger: true
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: true
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 1800
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: true
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+effects:
+- ==: PotionEffect
+  effect: minecraft:speed
+  duration: 9600
+  amplifier: 1
+  ambient: false
+  has-particles: true
+  has-icon: true
+- ==: PotionEffect
+  effect: minecraft:strength
+  duration: 9600
+  amplifier: 1
+  ambient: false
+  has-particles: true
+  has-icon: true
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:enchanted_golden_apple
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Gapple"}'
+  schema_version: 1
+armor: AQAAAAQAAACJH4sIAAAAAAAA/02OwQrCMBAFn0ZB4k1E8Fe8eOk3eC3rurGBZrck6//beqnnYYaJQMCxI6eH1JZNgdP9gG1+4VqyCldKflPxQWp26Z9m3gL2bB91AJuIyFYmU1FvEZdVEuWB1MsCwn8tCS25PtE4Zn3PlV3AeeVTNRf238x8B3wBT0yXYqUAAAAAAAB8H4sIAAAAAAAA/0WOuwpCMRAFjwZBYidi5ZfY2PgNthLWNXfBnL0k6//7aG49DDMZSNhdS5Sb9mFOYH/ZYm0PnJpRpZdnnKkxabfQ+0trNdaRsBF/MwCsMrJ4m53KGBnHxVPKVBjtBxIOC5i7h0r8e98B4AMl2k71iAAAAAAAAHsfiwgAAAAAAAD/RY49CoIxEAWfBkFiJ2LpQWxsPIOtLOtKAmY3JM/7+9N89TDMZCBhdxXKzcas4cD+ssW6PnBq1U2HPHl2Y7FRaXctNtlfQkvYaLydAFYZWaP1cHPOjONimmsRZ/uBhMMC+gia8l/8LgAfT3YrnYoAAAAAAAB6H4sIAAAAAAAA/0XNPQoCMRRF4atBkNiJWLgUGxvXYCvheSUB896Que7fn2bqj8PJQMLuWlRuHHMLB/aXLdbtgVNvThvlqbNTlaOJ98pXpxI2Fm8XgFVGtuhTOF1zxnGp6FaLq/8g4bDANEI0/W/fPfABTEfbqYYAAAA=
+inventory: AQAAACQAAACIH4sIAAAAAAAA/0XMsQ7CMAyE4aNRJRQ2EEi8CgsLz8BaWamrZIhT2a54fdopw02f/otAwOVDTl9WK02A6/uMocx41iKclBZ/CXtmLc6T/ZrOAWNqmziAU0RMra5NWNwiHj1iSZnE6wEBtw6WSVdhs70fA+5dlqI8ka2cju9h3x8VJnKmoAAAAAAAAFwfiwgAAAAAAAD/BcHBCYAwDAXQj0UQvTmBc3jRgzN4LSGNWqhpqXH/vjcCDtNBRqfUL2YF5m1AFwOWN6pwpctWUX5ITYK/cwqinkpJ4tBz/tUA7GidJH5NSQAAAAAAAHofiwgAAAAAAAD/Rc09CgIxFEXhq0GQ2IlYuBQbG9dgK+F5JQHz3pC57t+fZuqPw8lAwu5aVG4ccwsH9pct1u2BU29OG+Wps1OVo4n3ylenEjYWbxeAVUa26FM4XXPGcanoVour/yDhsMA0QjT9b9898AFMR9uphgAAAAAAAIkfiwgAAAAAAAD/TY7BCsIwEAWfRkHiTUTwV7x46Td4Leu6sYFmtyTr/9t6qedhholAwLEjp4fUlk2B0/2AbX7hWrIKV0p+U/FBanbpn2beAvZsH3UAm4jIViZTUW8Rl1US5YHUywLCfy0JLbk+0Thmfc+VXcB55VM1F/bfzHwHfAFPTJdipQAAAAAAAHwfiwgAAAAAAAD/RY67CkIxEAWPBkFiJ2Lll9jY+A22EtY1d8GcvSTr//tobj0MMxlI2F1LlJv2YU5gf9libQ+cmlGll2ecqTFpt9D7S2s11pGwEX8zAKwysnibncoYGcfFU8pUGO0HEg4LmLuHSvx73wHgAyXaTvWIAAAAAAAAex+LCAAAAAAAAP9Fjj0KgjEQBZ8GQWInYulBbGw8g60s60oCZjckz/v703z1MMxkIGF3FcrNxqzhwP6yxbo+cGrVTYc8eXZjsVFpdy022V9CS9hovJ0AVhlZo/Vwc86M42KaaxFn+4GEwwL6CJryX/wuAB9PdiudigAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+extra: AQAAAAEAAAAA

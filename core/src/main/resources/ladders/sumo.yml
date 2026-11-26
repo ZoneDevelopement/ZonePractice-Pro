@@ -1,0 +1,45 @@
+name: Sumo
+enabled: true
+type: SUMO
+settings:
+  regen: false
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: false
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 3
+  hearts: 10
+  maxduration: 600
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: false
+  matchtypes:
+  - DUEL
+  - PARTY_FFA
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+effects: []
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:stick
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Sumo"}'
+  schema_version: 1
+armor: AQAAAAQAAAAAAAAAAAAAAAAAAAAA
+inventory: AQAAACQAAACAH4sIAAAAAAAA/0WLvQoCMRAGPw2CxM6/h7Gx8RlsZV03XAjZDUnu/fU4IcVUM+MBh8ODOj2ltmgKHO97bOMH5xxVuFLotzKHIDXENjns2GbtADYeni0XU9HeHC6jr1Io1hdb+4fX4UR5Iu15nU5DJDVOb+K0LD++SFX3lpsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+extra: AQAAAAEAAAAA

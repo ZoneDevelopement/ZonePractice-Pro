@@ -1,0 +1,49 @@
+name: Fireball
+enabled: true
+type: FIREBALL_FIGHT
+settings:
+  regen: true
+  hunger: false
+  weightClass: UNRANKED_AND_RANKED
+  editable: true
+  drop-inventory: false
+  multiRoundStartCountdown: true
+  hitdelay: 1.0
+  rounds: 1
+  hearts: 10
+  maxduration: 900
+  epcooldown: 1.0
+  gacooldown: 0.0
+  fireworkcooldown: 1.0
+  windchargecooldown: 0.0
+  startcountdown: 3
+  startmove: false
+  matchtypes:
+  - DUEL
+  - PARTY_SPLIT
+  - PARTY_VS_PARTY
+  knockback: DEFAULT
+  tntfusetime: 4
+  tntautoignite: true
+  healthbelowname: false
+  resetbuildafterround: false
+  breakallblocks: false
+  roundenddelay: 3
+  roundstatustitles: true
+  countdowntitles: true
+  respawntime: 3
+effects: []
+bed-respawn: 3
+fireball-cooldown: 1.0
+icon:
+  ==: org.bukkit.inventory.ItemStack
+  DataVersion: 4903
+  id: minecraft:fire_charge
+  count: 1
+  components:
+    minecraft:custom_name: '{color:"gold",text:"Fireball Fight"}'
+  schema_version: 1
+armor: AQAAAAQAAABuH4sIAAAAAAAA/0XLwQpAQBAG4B8prZuUd3Fx8QpctXZHtpjRGgdPT07OX58BMpS9VTtSPIMwUHUF0uDR7IHJRbtou5HVleI0i+iZIXdysQJIDIyT/RAm/qD+i7/JT042iXiGAXgBH7lFGWkAAAAAAAB0H4sIAAAAAAAA/0XLsQ6CMBAG4B8bElM3w8SjuLj4CrCSpj1Kk/bOHMfg06Ob85fPAw63V7Awk+5FGLg/r7iUhLEVpqhhtUelYBvpUinnwnl36KMcbAA6Dx+lvYWJ7QfDf6UPpSVKFcU5TcAXvNaJkmwAAAAAAAB0H4sIAAAAAAAA/0XLMQ6DMAwF0F+iSijdEGNP0oWFK9AVWY4RkYKNEnfo6duRt78IBDxmcnpLbdkUGKYeXU54HlmFK23+KkK+S115l+ZnIZeAO9tHHcAtIrIdp6mot4DxeukraWUrVvFbFuAPteMGvG4AAAAAAAByH4sIAAAAAAAA/0XLMQ6DMAwF0E8jpCrdqg6chYWlV4AVWYkRkRK7Mmbg9O3Yt78IBDze5LSwHUUFeE533ErG0IpwMtp8rEy+s60718Ye0Cc9xQF0ETFp+6iw+BHw+p98cV6TVjV85xn4AYhHXJlqAAAA
+inventory: AQAAACQAAABSH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDNzcxLTS5KTCuxKi7Jz0uNLy7PL0phZmBNzi/NK2FgYGBkAACz0u0PPgAAAAAAAFIfiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhEM3NzEtNLkpMK7FKyyxKjU/OSCxKT2VmYE3OL80rYWBgYGMAABflZ1Y+AAAAAAAAUB+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQzs3MS00uSkwrsUrNS4kvLsnPS2VmYE3OL80rYWBg4GAAAGJU+VE8AAAAAAAATR+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGEQyM3MS00uSkwrsSrOSE0sKmZmYE3OL80rYWBgYGQAACg/uus5AAAAAAAASh+LCAAAAAAAAP/jYmBgZuB2SSxJDEstKs7Mz2NgELLnYGDKTGHgzc3MS00uSkwrsSrJK2FmYE3OL80rYWBgYGIAALk/0uI2AAAAAAAAeB+LCAAAAAAAAP9NjLEOwjAMBR9ESFXYEOJjWLr0G1gry3WEh9iodQX8fZsJhpvudBlIOA8U9JB5UTfg0nc46oRrVROeqcT97T6JjfSRhBP7agHgkJHZ68tNLJaM268X4ydZ1CbS/0hKUdZdf9tgZwNJnRwOgAAAAAAAAH0fiwgAAAAAAAD/TcyxCsJAEIThiUdALp2I+Cw2Nj5D2rBs9nCR2w3Jivr2JpUWU33Mn4GE7kZBvcyLugGH6x47HXGuasIzlbi83EexYVJ+0FsSWvanBYAmI7PXyU0slozT7yPGd7KoGyQc/6AUZV35swXWfQFeOnnehAAAAAAAAE0fiwgAAAAAAAD/42JgYGbgdkksSQxLLSrOzM9jYBCy52BgykxhEMjNzEtNLkpMK7HKSUxJSS1iZmBNzi/NK2FgYOBgAAA+VjUtOQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+extra: AQAAAAEAAABQH4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDOzcxLTS5KTCuxSsopTY0vz8/PYWZgTc4vzSthYGBwYAAATda+IDwAAAA=
+fireball-block-destroy: true
