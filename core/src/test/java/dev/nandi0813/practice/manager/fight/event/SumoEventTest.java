@@ -154,6 +154,40 @@ final class SumoEventTest extends PluginTestBase {
     }
 
     @Test
+    void quitDuringTheRollbackEndsTheEvent() {
+        Event ev = startSumo();
+        List<PlayerMock> players = new ArrayList<>();
+        players.add(joinEvent("EvF1"));
+        players.add(joinEvent("EvF2"));
+        players.add(joinEvent("EvF3"));
+        tickUntil(() -> ev.getStatus() == EventStatus.LIVE, 400, "event live");
+        DuelEvent duel = (DuelEvent) ev;
+
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Block block = new Location(world, 5010, 65, 10).getBlock();
+        ev.getFightChange().addBlockChange(new ChangedBlock(block));
+        block.setType(Material.STONE);
+        world.setDeferAsyncLoads(true);
+        try {
+            world.unloadChunk(block.getX() >> 4, block.getZ() >> 4, false);
+            PlayerMock loser = players.stream()
+                    .filter(p -> duel.getFight(p) != null)
+                    .findFirst()
+                    .orElseThrow();
+            duel.killPlayer(loser, false);
+            tickUntil(() -> duel.getFights().isEmpty(), 1200, "round 1 fight finished");
+            quit((PlayerMock) ev.getPlayers().getFirst());
+            world.completeAsyncLoads();
+            tickUntil(
+                    () -> !EventManager.getInstance().getEvents().contains(ev), 400, "event ended after the rollback");
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
+        for (PlayerMock p : players) if (p.isOnline()) quit(p);
+    }
+
+    @Test
     void quitDuringTheEventEndsIt() {
         Event ev = startSumo();
         PlayerMock d1 = joinEvent("EvD1");
