@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -15,7 +16,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -112,6 +112,7 @@ public class InventoryGui extends GUI {
                 if (slot == 45) LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
                 if (slot == 47 && ladder.isEditable())
                     LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
+                if (slot == 48) LadderSetupManager.open(ladder, GUIType.Ladder_Effects, player);
             } else {
                 ItemStack current = e.getCurrentItem();
                 // Shift clicks don't move items in this GUI, so they are free to use on the elytra itself.
@@ -191,31 +192,15 @@ public class InventoryGui extends GUI {
             GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT")
                     .replace("%ladder%", ladder.getName());
 
-            List<String> effectStrings = new ArrayList<>();
-            for (PotionEffect potionEffect : effects)
-                effectStrings.add(GUIFile.getString(
-                                "GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT")
-                        .replace(
-                                "%name%",
-                                StringUtils.capitalize(potionEffect
-                                        .getType()
-                                        .getKey()
-                                        .getKey()
-                                        .replace("_", " ")
-                                        .toLowerCase()))
-                        .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace(
-                                "%time%",
-                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
+            guiItem.setLore(EffectEditorGui.effectLore(
+                    guiItem.getLore(),
+                    GUIFile.getString("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT"),
+                    null,
+                    effects));
 
-            List<String> lore = new ArrayList<>();
-            for (String line : guiItem.getLore()) {
-                if (line.contains("%effects%")) lore.addAll(effectStrings);
-                else lore.add(line);
-            }
-
-            guiItem.setLore(lore);
-            return guiItem.get();
+            ItemStack item = guiItem.get();
+            EffectEditorGui.tint(item, effects.getFirst().getType().getColor(), false);
+            return item;
         } else
             return GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.NO-EFFECT")
                     .get();

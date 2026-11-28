@@ -3,7 +3,9 @@ package dev.nandi0813.practice.manager.playerkit.guis;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.confirmgui.ConfirmGuiType;
@@ -17,6 +19,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +33,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 
 public class MainGUI extends GUI {
 
@@ -75,8 +79,24 @@ public class MainGUI extends GUI {
                 inventory.setItem(entry.getKey(), entry.getValue().getForDisplay());
             }
 
+            inventory.setItem(16, effectsIcon());
             this.updatePlayers();
         });
+    }
+
+    private ItemStack effectsIcon() {
+        String path = "GUI.MAIN.ICONS.EFFECTS";
+        List<PotionEffect> effects = customLadder.getKitData().getEffects();
+        GUIItem icon = PlayerKitManager.getInstance().getGuiItem(path);
+        icon.setLore(EffectEditorGui.effectLore(
+                icon.getLore(),
+                PlayerKitManager.getInstance().getString(path + ".EFFECT-FORMAT"),
+                PlayerKitManager.getInstance().getString(path + ".NO-EFFECTS"),
+                effects));
+        ItemStack item = icon.get();
+        EffectEditorGui.tint(
+                item, effects.isEmpty() ? null : effects.getFirst().getType().getColor(), false);
+        return item;
     }
 
     @Override
@@ -154,9 +174,12 @@ public class MainGUI extends GUI {
                 case 5:
                     openConfirmGUI(player, ConfirmGuiType.RESET_CUSTOM_KIT, this, this);
                     break;
+                case 16:
+                    new KitEffectsGUI(customLadder, this).open(player);
+                    break;
                 case 7:
-                    if (!Common.checkPermission(
-                            player, "zpp.playerkit.share", "CUSTOM-PLAYER-KIT.NO-PERMISSION")) return;
+                    if (!Common.checkPermission(player, "zpp.playerkit.share", "CUSTOM-PLAYER-KIT.NO-PERMISSION"))
+                        return;
 
                     String code = null;
                     if (PlayerKitManager.getInstance().getCopy().containsValue(customLadder)) {
@@ -221,6 +244,7 @@ public class MainGUI extends GUI {
     public void handleConfirm(Player player, ConfirmGuiType confirmGuiType) {
         if (confirmGuiType.equals(ConfirmGuiType.RESET_CUSTOM_KIT)) {
             kitItems.reset();
+            customLadder.getKitData().setEffects(new ArrayList<>());
             this.update();
         }
     }

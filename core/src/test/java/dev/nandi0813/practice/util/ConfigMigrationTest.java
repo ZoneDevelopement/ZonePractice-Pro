@@ -121,4 +121,27 @@ final class ConfigMigrationTest {
         assertEquals("zpp-custom", after.getString("ACTION-BAR.MATCH-DUEL"));
         assertFalse(after.contains("ACTION-BAR.MATCH"));
     }
+
+    @Test
+    void effectEditorMovedOutOfLadderSetup() throws Exception {
+        YamlConfiguration user = TestResources.load("guis.yml");
+        user.set("GUIS.EFFECT-EDITOR", null);
+        user.set("GUIS.SETUP.LADDER.EFFECTS.TITLE", "<dark_blue>%ladder% <dark_gray>- Effects");
+        user.set("VERSION", 85);
+        File document = tempDir.resolve("guis.yml").toFile();
+        user.save(document);
+
+        SaveResource.update(
+                document,
+                TestResources.bytes("guis.yml"),
+                "guis.yml",
+                TestResources.load("guis.yml").getString("VERSION").trim());
+
+        YamlConfiguration after = new YamlConfiguration();
+        after.load(document);
+        assertEquals(
+                TestResources.load("guis.yml").getString("GUIS.EFFECT-EDITOR.TITLE"),
+                after.getString("GUIS.EFFECT-EDITOR.TITLE"));
+        assertFalse(after.contains("GUIS.SETUP.LADDER.EFFECTS"));
+    }
 }

@@ -17,7 +17,6 @@ import dev.nandi0813.practice.manager.fight.match.util.TempKillPlayer;
 import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
-import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
@@ -104,12 +103,7 @@ public abstract class Round extends BukkitRunnable {
             matchFightPlayer.setKitChooserOrKit(
                     match instanceof Team ? ((Team) match).getTeam(player) : TeamEnum.TEAM1);
 
-            Ladder kitLadder = matchFightPlayer.getKitLadder();
-            Bukkit.getScheduler()
-                    .runTaskLater(
-                            ZonePractice.getInstance(),
-                            () -> player.addPotionEffects(kitLadder.getKitData().getEffects()),
-                            2L);
+            matchFightPlayer.applyKitEffectsLater();
         }
 
         if (match.getLadder() instanceof GhastPvp ghastPvp) ghastPvp.spawnGhasts(this);

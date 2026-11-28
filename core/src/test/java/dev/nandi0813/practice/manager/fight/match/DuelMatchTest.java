@@ -8,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
+import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
+import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.util.MatchPreparation;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -20,11 +23,15 @@ import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.TestWorld;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -124,6 +131,66 @@ final class DuelMatchTest extends PluginTestBase {
         assertFalse(MatchManager.getInstance().getPlayerMatches().containsKey(a));
         assertFalse(MatchManager.getInstance().getPlayerMatches().containsKey(b));
         quit(a);
+    }
+
+    @Test
+    void roundEndMessageResolvesDuelPlaceholders() {
+        Object originalLine = LanguageManager.getConfig().get("MATCH.DUEL.MATCH-END-ROUND");
+        int originalRounds = ladder.getRounds();
+        LanguageManager.getConfig()
+                .set(
+                        "MATCH.DUEL.MATCH-END-ROUND",
+                        List.of("RoundEnd [%your_player_head%][%enemy_player_head%] %roundsNumber%-%enemyRoundsNumber%"
+                                + " %enemyNameOnly% %roundDuration% %playerTeamColor%%rounds% %enemyRounds%"));
+        ladder.setRounds(2);
+        try {
+            PlayerMock a = join("DuelA9");
+            PlayerMock b = join("DuelB9");
+            PlayerMock c = join("DuelC9");
+            Match m = startDuel(a, b);
+            tickUntil(() -> m.getStatus() == MatchStatus.LIVE, 300, "match live");
+            m.addSpectator(c, null, false, false);
+            messages(a);
+            messages(b);
+            messages(c);
+
+            List<String> aLines = new ArrayList<>();
+            List<String> bLines = new ArrayList<>();
+            List<String> cLines = new ArrayList<>();
+            b.damage(1000, a);
+            tickUntil(
+                    () -> {
+                        aLines.addAll(messages(a));
+                        bLines.addAll(messages(b));
+                        cLines.addAll(messages(c));
+                        return Stream.of(aLines, bLines, cLines)
+                                .allMatch(lines -> lines.stream().anyMatch(l -> l.contains("RoundEnd")));
+                    },
+                    300,
+                    "round end message");
+            String aLine = roundEndLine(aLines);
+            String bLine = roundEndLine(bLines);
+            assertFalse(aLine.contains("%"), "every duel placeholder resolved: " + aLine);
+            assertFalse(bLine.contains("%"), "every duel placeholder resolved: " + bLine);
+            assertTrue(aLine.contains(" 1-0 DuelB9 "), "winner sees both scores and the enemy name: " + aLine);
+            assertTrue(bLine.contains(" 0-1 DuelA9 "), "loser sees both scores and the enemy name: " + bLine);
+            Player player1 = ((Duel) m).getPlayer1();
+            assertEquals(player1 == a ? aLine : bLine, roundEndLine(cLines), "spectator sees player 1's view");
+
+            tickUntil(() -> m.getCurrentRound().getRoundStatus() == RoundStatus.LIVE, 600, "second round live");
+            b.damage(1000, a);
+            tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 600, "match end");
+            quit(a);
+            quit(b);
+            quit(c);
+        } finally {
+            LanguageManager.getConfig().set("MATCH.DUEL.MATCH-END-ROUND", originalLine);
+            ladder.setRounds(originalRounds);
+        }
+    }
+
+    private static String roundEndLine(List<String> lines) {
+        return lines.stream().filter(l -> l.contains("RoundEnd")).findFirst().orElseThrow();
     }
 
     private static TestWorld holdArenaChunks() {

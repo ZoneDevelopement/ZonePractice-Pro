@@ -58,6 +58,9 @@ public final class ConfigMigrations {
                 rename(builder, 66, "EVENT.MAP-SCAN.ENDERPEARL-COOLDOWN", "EVENT.ENDERPEARL-COOLDOWN");
                 rename(builder, 84, "ACTION-BAR.MATCH", "ACTION-BAR.MATCH-DUEL");
             }
+            case "guis.yml" ->
+                // The effect editor texts moved to GUIS.EFFECT-EDITOR; builds at VERSION 85 had them here.
+                remove(builder, 86, "GUIS.SETUP.LADDER.EFFECTS");
             default -> {}
         }
     }

@@ -77,7 +77,7 @@ public abstract class PluginTestBase {
             if (condition.getAsBoolean()) return;
             tick(1);
             if (condition.getAsBoolean()) break;
-            // Lets real-thread async work (e.g. event getNextFights) keep up with simulated ticks.
+            // Lets real-thread async work keep up with simulated ticks.
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {

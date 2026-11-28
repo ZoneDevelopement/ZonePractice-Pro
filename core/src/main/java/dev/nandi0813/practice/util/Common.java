@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -33,6 +34,11 @@ public final class Common {
     }
 
     public static void sendMMMessage(Player player, String line) {
+        sendMMMessage(player, line, UnaryOperator.identity());
+    }
+
+    /** Like {@link #sendMMMessage(Player, String)}, then applies {@code resolver} to the parsed component. */
+    public static void sendMMMessage(Player player, String line, UnaryOperator<Component> resolver) {
         if (line == null || line.isEmpty()) {
             return;
         }
@@ -41,7 +47,7 @@ public final class Common {
             line = PlaceholderAPI.setPlaceholders(player, line);
         }
 
-        send(player, ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(line)));
+        send(player, resolver.apply(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(line))));
     }
 
     public static void sendLang(Player player, String key, String... replacements) {
