@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.api.Event.Match.MatchStartEvent;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
+import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.util.MatchPreparation;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -20,7 +22,9 @@ import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.TestWorld;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.bukkit.Bukkit;
@@ -124,6 +128,47 @@ final class DuelMatchTest extends PluginTestBase {
         assertFalse(MatchManager.getInstance().getPlayerMatches().containsKey(a));
         assertFalse(MatchManager.getInstance().getPlayerMatches().containsKey(b));
         quit(a);
+    }
+
+    @Test
+    void roundEndMessageResolvesHeadPlaceholders() {
+        Object originalLine = LanguageManager.getConfig().get("MATCH.DUEL.MATCH-END-ROUND");
+        int originalRounds = ladder.getRounds();
+        LanguageManager.getConfig()
+                .set("MATCH.DUEL.MATCH-END-ROUND", List.of("RoundHead [%your_player_head%][%enemy_player_head%]"));
+        ladder.setRounds(2);
+        try {
+            PlayerMock a = join("DuelA9");
+            PlayerMock b = join("DuelB9");
+            Match m = startDuel(a, b);
+            tickUntil(() -> m.getStatus() == MatchStatus.LIVE, 300, "match live");
+            messages(a);
+
+            List<String> received = new ArrayList<>();
+            b.damage(1000, a);
+            tickUntil(
+                    () -> {
+                        received.addAll(messages(a));
+                        return received.stream().anyMatch(line -> line.contains("RoundHead"));
+                    },
+                    300,
+                    "round end message");
+            String line = received.stream()
+                    .filter(l -> l.contains("RoundHead"))
+                    .findFirst()
+                    .orElseThrow();
+            assertFalse(line.contains("%your_player_head%"), "own head placeholder resolved: " + line);
+            assertFalse(line.contains("%enemy_player_head%"), "enemy head placeholder resolved: " + line);
+
+            tickUntil(() -> m.getCurrentRound().getRoundStatus() == RoundStatus.LIVE, 600, "second round live");
+            b.damage(1000, a);
+            tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 600, "match end");
+            quit(a);
+            quit(b);
+        } finally {
+            LanguageManager.getConfig().set("MATCH.DUEL.MATCH-END-ROUND", originalLine);
+            ladder.setRounds(originalRounds);
+        }
     }
 
     private static TestWorld holdArenaChunks() {

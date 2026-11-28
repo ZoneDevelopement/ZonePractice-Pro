@@ -305,7 +305,7 @@ These lines show only to players with the `zpp.admin.scoreboard` permission.
 
 ### Messages and menus
 
-- Duel start messages in `language.yml` support `%your_player_head%` and `%enemy_player_head%`. The head is shown per viewer.
+- All duel messages in `language.yml` (`MATCH.DUEL`: start, round end, draw and match end) support `%your_player_head%` and `%enemy_player_head%`. The head is shown per viewer; spectators see both empty. The other placeholders in the Duel table above work in `sidebar.yml` only.
 - The rematch item in `inventories.yml` supports `%opponent%` and `%opponent_head%` in its `NAME` and `LORE`.
 - The public party broadcast (`PARTY.BROADCAST-MSG` in `language.yml`) supports `%player%` (leader), `%memberSize%`, `%maxPlayerLimit%` and `%slotsLeft%` (free slots left). Each public party broadcast plays `SOUNDS.PARTY_BROADCAST` to the players who receive it; it is off by default (`ENABLED: false`).
 

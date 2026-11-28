@@ -138,13 +138,22 @@ public class Duel extends Match implements Team {
     }
 
     private void sendStartMessage(String line) {
-        for (Player player : players) {
-            Player enemy = getOppositePlayer(player);
-            Common.sendMMMessage(
-                    player,
-                    line.replace("%your_player_head%", "<head:" + player.getName() + ">")
-                            .replace("%enemy_player_head%", enemy != null ? "<head:" + enemy.getName() + ">" : ""));
-        }
+        for (Player player : players) Common.sendMMMessage(player, withHeads(line, player));
+    }
+
+    // %your_player_head% and %enemy_player_head% depend on the viewer; spectators get them empty.
+    private String withHeads(String line, Player viewer) {
+        Player enemy = viewer != null ? getOppositePlayer(viewer) : null;
+        return line.replace("%your_player_head%", viewer != null ? "<head:" + viewer.getName() + ">" : "")
+                .replace("%enemy_player_head%", enemy != null ? "<head:" + enemy.getName() + ">" : "");
+    }
+
+    @Override
+    public void sendMessage(String message, boolean spectator) {
+        for (Player player : players) Common.sendMMMessage(player, withHeads(message, player));
+        if (!spectator) return;
+        String spectatorLine = withHeads(message, null);
+        for (Player watcher : spectators) Common.sendMMMessage(watcher, spectatorLine);
     }
 
     @Override
