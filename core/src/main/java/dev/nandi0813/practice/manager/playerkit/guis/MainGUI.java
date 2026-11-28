@@ -3,7 +3,9 @@ package dev.nandi0813.practice.manager.playerkit.guis;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.confirmgui.ConfirmGuiType;
@@ -31,6 +33,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 
 public class MainGUI extends GUI {
 
@@ -62,7 +65,6 @@ public class MainGUI extends GUI {
         inventory.setItem(5, StaticItems.MAIN_GUI_RESET_KIT_ICON);
         inventory.setItem(7, StaticItems.MAIN_GUI_SHARE_KIT);
         inventory.setItem(8, StaticItems.MAIN_GUI_GUIDE_ICON);
-        inventory.setItem(16, StaticItems.MAIN_GUI_EFFECTS_ICON);
         inventory.setItem(17, StaticItems.MAIN_GUI_CHANGE_NAME);
 
         this.update();
@@ -77,8 +79,24 @@ public class MainGUI extends GUI {
                 inventory.setItem(entry.getKey(), entry.getValue().getForDisplay());
             }
 
+            inventory.setItem(16, effectsIcon());
             this.updatePlayers();
         });
+    }
+
+    private ItemStack effectsIcon() {
+        String path = "GUI.MAIN.ICONS.EFFECTS";
+        List<PotionEffect> effects = customLadder.getKitData().getEffects();
+        GUIItem icon = PlayerKitManager.getInstance().getGuiItem(path);
+        icon.setLore(EffectEditorGui.effectLore(
+                icon.getLore(),
+                PlayerKitManager.getInstance().getString(path + ".EFFECT-FORMAT"),
+                PlayerKitManager.getInstance().getString(path + ".NO-EFFECTS"),
+                effects));
+        ItemStack item = icon.get();
+        EffectEditorGui.tint(
+                item, effects.isEmpty() ? null : effects.getFirst().getType().getColor(), false);
+        return item;
     }
 
     @Override

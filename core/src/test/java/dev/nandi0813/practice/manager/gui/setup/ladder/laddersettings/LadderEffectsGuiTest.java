@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
@@ -99,6 +100,21 @@ final class LadderEffectsGuiTest extends PluginTestBase {
         kitData.setEffects(new ArrayList<>());
         kitData.saveData(config, null);
         assertFalse(config.isSet("effects"));
+    }
+
+    @Test
+    void effectLoreListsEveryEffect() {
+        List<String> lore = List.of("a", "%effects%", "b");
+        String format = "%name% %amplifier% %time%";
+        List<PotionEffect> effects = List.of(
+                new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 1),
+                new PotionEffect(PotionEffectType.STRENGTH, 600, 0));
+
+        assertEquals(
+                List.of("a", "Speed II " + GUIFile.getString("GUIS.EFFECT-EDITOR.INFINITE"), "Strength I 00:30", "b"),
+                EffectEditorGui.effectLore(lore, format, "x", effects));
+        assertEquals(List.of("a", "x", "b"), EffectEditorGui.effectLore(lore, format, "x", List.of()));
+        assertEquals(List.of("a", "b"), EffectEditorGui.effectLore(lore, format, null, List.of()));
     }
 
     private static Fixture open(String name, boolean enabled) {

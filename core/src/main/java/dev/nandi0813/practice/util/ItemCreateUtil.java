@@ -2,6 +2,8 @@ package dev.nandi0813.practice.util;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import dev.nandi0813.practice.ZonePractice;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.Component;
@@ -148,6 +150,19 @@ public class ItemCreateUtil {
         hideItemFlags(itemMeta);
         item.setItemMeta(itemMeta);
         return item;
+    }
+
+    // Item flags no longer hide a potion's effect list ("No Effects") on 1.21.5+, so the component is hidden directly.
+    public static void hidePotionContents(ItemStack item) {
+        if (item == null || !item.hasData(DataComponentTypes.POTION_CONTENTS)) return;
+        TooltipDisplay current = item.getData(DataComponentTypes.TOOLTIP_DISPLAY);
+        TooltipDisplay.Builder builder =
+                TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.POTION_CONTENTS);
+        if (current != null) {
+            builder.hideTooltip(current.hideTooltip());
+            current.hiddenComponents().forEach(builder::addHiddenComponents);
+        }
+        item.setData(DataComponentTypes.TOOLTIP_DISPLAY, builder.build());
     }
 
     public static ItemStack getPlayerHead(OfflinePlayer player) {

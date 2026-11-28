@@ -12,6 +12,7 @@ import java.util.List;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Registry;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -27,6 +28,7 @@ public abstract class EffectEditorGui extends GUI {
     private static final String PATH = "GUIS.EFFECT-EDITOR";
     public static final int STEP_TICKS = 30 * 20;
     public static final int MAX_AMPLIFIER = 254;
+    private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 
     protected final Ladder ladder;
 
@@ -118,15 +120,11 @@ public abstract class EffectEditorGui extends GUI {
 
         ItemStack item = GUIFile.getGuiItem(PATH + ".ICONS.ACTIVE")
                 .replace("%effect%", effectName(type))
-                .replace("%level%", String.valueOf(effect.getAmplifier() + 1))
+                .replace("%level%", level(effect))
                 .replace("%time%", effectTime(effect))
                 .get();
 
-        if (item.getItemMeta() instanceof PotionMeta meta) {
-            meta.setColor(type.getColor());
-            ItemCreateUtil.hideItemFlags(meta);
-            item.setItemMeta(meta);
-        }
+        tint(item, type.getColor(), true);
         return item;
     }
 
@@ -138,6 +136,38 @@ public abstract class EffectEditorGui extends GUI {
         return effect.isInfinite()
                 ? GUIFile.getString(PATH + ".INFINITE")
                 : StringUtil.formatMillisecondsToMinutes((effect.getDuration() / 20) * 1000L);
+    }
+
+    public static String level(PotionEffect effect) {
+        int amplifier = effect.getAmplifier();
+        return amplifier >= 0 && amplifier < ROMAN.length ? ROMAN[amplifier] : String.valueOf(amplifier + 1);
+    }
+
+    public static List<String> effectLore(
+            List<String> lore, String format, String noneLine, List<PotionEffect> effects) {
+        List<String> result = new ArrayList<>();
+        for (String line : lore) {
+            if (!line.contains("%effects%")) {
+                result.add(line);
+            } else if (effects.isEmpty()) {
+                if (noneLine != null) result.add(noneLine);
+            } else {
+                for (PotionEffect effect : effects)
+                    result.add(format.replace("%name%", effectName(effect.getType()))
+                            .replace("%amplifier%", level(effect))
+                            .replace("%time%", effectTime(effect)));
+            }
+        }
+        return result;
+    }
+
+    public static void tint(ItemStack item, Color color, boolean glint) {
+        if (item.getItemMeta() instanceof PotionMeta meta && color != null) {
+            meta.setColor(color);
+            meta.setEnchantmentGlintOverride(glint ? Boolean.TRUE : null);
+            item.setItemMeta(meta);
+        }
+        ItemCreateUtil.hidePotionContents(item);
     }
 
     public static List<PotionEffect> applyClick(List<PotionEffect> effects, PotionEffectType type, ClickType click) {

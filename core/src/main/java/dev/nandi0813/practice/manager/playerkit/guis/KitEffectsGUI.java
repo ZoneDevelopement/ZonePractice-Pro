@@ -28,6 +28,11 @@ public class KitEffectsGUI extends EffectEditorGui {
     }
 
     @Override
+    protected void onChange() {
+        if (mainGUI != null) mainGUI.update();
+    }
+
+    @Override
     public void handleCloseEvent(InventoryCloseEvent e) {
         Player player = (Player) e.getPlayer();
         PlayerKitEditing editing = PlayerKitManager.getInstance().getEditing().get(player);
