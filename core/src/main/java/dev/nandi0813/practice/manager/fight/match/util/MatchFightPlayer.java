@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.manager.fight.match.util;
 
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
@@ -11,6 +12,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,6 +67,19 @@ public class MatchFightPlayer extends FightPlayer {
         } else {
             KitUtil.loadDefaultLadderKit(player, team, getKitLadder());
         }
+    }
+
+    /** Adds the kit's potion effects 2 ticks later, after loading the kit has cleared the old ones. */
+    public void applyKitEffectsLater() {
+        Ladder kitLadder = getKitLadder();
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        ZonePractice.getInstance(),
+                        () -> {
+                            if (player.isOnline() && match.getPlayers().contains(player))
+                                player.addPotionEffects(kitLadder.getKitData().getEffects());
+                        },
+                        2L);
     }
 
     public void setChosenKit(int slot, TeamEnum team) {
