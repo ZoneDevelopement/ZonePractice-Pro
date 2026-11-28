@@ -1,4 +1,4 @@
-VERSION: 84
+VERSION: 85
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -3478,8 +3478,7 @@ GUIS:
               DAMAGE: 8233
               LORE:
                 - "<dark_gray><st>------------------------"
-                - "<red><bold>Note: <gray>You can set the effects by using"
-                - "<gray>the <gray><bold>/ladder set effect %ladder% <gray>command."
+                - "<gold><bold>Click <gray>to edit the effects."
                 - ""
                 - "<green>Currently set effects:"
                 - "%effects%"
@@ -3491,6 +3490,8 @@ GUIS:
               LORE:
                 - "<dark_gray><st>------------------------"
                 - "<gray>This ladder has no effects."
+                - ""
+                - "<gold><bold>Click <gray>to add effects."
                 - "<dark_gray><st>------------------------"
       DESTROYABLE-BLOCKS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- D-Blocks"
@@ -3579,6 +3580,32 @@ GUIS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
+      EFFECTS:
+        TITLE: "<dark_blue>%ladder% <dark_gray>- Effects"
+        INFINITE: "Whole match"
+        ICONS:
+          GO-BACK:
+            NAME: "<red>Go Back"
+            MATERIAL: ARROW
+          ACTIVE:
+            NAME: "<green>%effect% %level%"
+            MATERIAL: POTION
+            LORE:
+              - ""
+              - " <gray>» <yellow>Level: <green>%level%"
+              - " <gray>» <yellow>Duration: <green>%time%"
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to raise the level."
+              - "<aqua><bold>RIGHT-CLICK <aqua>to lower it, at level 1 it is removed."
+              - "<gray>Hold <bold>SHIFT</bold> to change the duration by 30 sec."
+          INACTIVE:
+            NAME: "<red>%effect%"
+            MATERIAL: GLASS_BOTTLE
+            LORE:
+              - ""
+              - " <gray>» <red>Not applied"
+              - ""
+              - "<green><bold>LEFT-CLICK <green>to add it for the whole match."
       RANDOMIZER-POOL:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Kit pool (%page%)"
         ICONS:

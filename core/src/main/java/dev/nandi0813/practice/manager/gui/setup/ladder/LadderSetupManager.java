@@ -58,6 +58,7 @@ public class LadderSetupManager implements Listener {
 
         guis.put(GUIType.Ladder_Main, new LadderMainGui(ladder));
         guis.put(GUIType.Ladder_Inventory, new InventoryGui(ladder));
+        guis.put(GUIType.Ladder_Effects, new EffectsGui(ladder));
         guis.put(GUIType.Ladder_CustomKitExtra_unRanked, new CustomKitGui(ladder, false));
         guis.put(GUIType.Ladder_CustomKitExtra_Ranked, new CustomKitGui(ladder, true));
         guis.put(GUIType.Ladder_Settings, new SettingsGui(ladder));

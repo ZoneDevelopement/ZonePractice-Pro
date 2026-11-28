@@ -81,8 +81,8 @@ Set the inventory:
 
 Set the effects:
 
-- `/ladder set effect <ladder>` saves your active potion effects.
-- It fails if you have no active effects. So you cannot clear effects with it. Edit them in the inventory GUI instead.
+- Click the effects icon (potion) in the ladder's inventory GUI. It lists every effect. Left-click adds an effect or raises its level, right-click lowers it and removes it at level 1, and shift-left/shift-right change its duration by 30 seconds. A new effect lasts the whole match until you give it a duration.
+- `/ladder set effect <ladder>` still saves your active potion effects.
 
 Both need the ladder to be disabled.
 

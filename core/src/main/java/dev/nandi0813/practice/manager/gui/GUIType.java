@@ -6,6 +6,7 @@ public enum GUIType {
     Ladder_Summary,
     Ladder_Main,
     Ladder_Inventory,
+    Ladder_Effects,
     Ladder_CustomKitExtra_unRanked,
     Ladder_CustomKitExtra_Ranked,
     Ladder_Settings,

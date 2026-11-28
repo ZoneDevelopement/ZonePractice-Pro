@@ -15,7 +15,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -112,6 +111,7 @@ public class InventoryGui extends GUI {
                 if (slot == 45) LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
                 if (slot == 47 && ladder.isEditable())
                     LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
+                if (slot == 48) LadderSetupManager.open(ladder, GUIType.Ladder_Effects, player);
             } else {
                 ItemStack current = e.getCurrentItem();
                 // Shift clicks don't move items in this GUI, so they are free to use on the elytra itself.
@@ -193,20 +193,11 @@ public class InventoryGui extends GUI {
 
             List<String> effectStrings = new ArrayList<>();
             for (PotionEffect potionEffect : effects)
-                effectStrings.add(GUIFile.getString(
-                                "GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT")
-                        .replace(
-                                "%name%",
-                                StringUtils.capitalize(potionEffect
-                                        .getType()
-                                        .getKey()
-                                        .getKey()
-                                        .replace("_", " ")
-                                        .toLowerCase()))
-                        .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace(
-                                "%time%",
-                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
+                effectStrings.add(
+                        GUIFile.getString("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT")
+                                .replace("%name%", EffectsGui.effectName(potionEffect.getType()))
+                                .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
+                                .replace("%time%", EffectsGui.effectTime(potionEffect)));
 
             List<String> lore = new ArrayList<>();
             for (String line : guiItem.getLore()) {

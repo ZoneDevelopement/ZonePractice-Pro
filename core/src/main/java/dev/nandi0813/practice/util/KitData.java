@@ -52,7 +52,7 @@ public class KitData {
             config.set((map != null ? map + "." : "") + "armor", ItemSerializationUtil.itemStackArrayToBase64(armor));
         if (extra != null)
             config.set((map != null ? map + "." : "") + "extra", ItemSerializationUtil.itemStackArrayToBase64(extra));
-        if (!effects.isEmpty()) config.set((map != null ? map + "." : "") + "effects", effects.toArray());
+        config.set((map != null ? map + "." : "") + "effects", effects.isEmpty() ? null : effects.toArray());
     }
 
     public void getData(final FileConfiguration config, final String map) {
