@@ -17,6 +17,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +62,7 @@ public class MainGUI extends GUI {
         inventory.setItem(5, StaticItems.MAIN_GUI_RESET_KIT_ICON);
         inventory.setItem(7, StaticItems.MAIN_GUI_SHARE_KIT);
         inventory.setItem(8, StaticItems.MAIN_GUI_GUIDE_ICON);
+        inventory.setItem(16, StaticItems.MAIN_GUI_EFFECTS_ICON);
         inventory.setItem(17, StaticItems.MAIN_GUI_CHANGE_NAME);
 
         this.update();
@@ -154,9 +156,12 @@ public class MainGUI extends GUI {
                 case 5:
                     openConfirmGUI(player, ConfirmGuiType.RESET_CUSTOM_KIT, this, this);
                     break;
+                case 16:
+                    new KitEffectsGUI(customLadder, this).open(player);
+                    break;
                 case 7:
-                    if (!Common.checkPermission(
-                            player, "zpp.playerkit.share", "CUSTOM-PLAYER-KIT.NO-PERMISSION")) return;
+                    if (!Common.checkPermission(player, "zpp.playerkit.share", "CUSTOM-PLAYER-KIT.NO-PERMISSION"))
+                        return;
 
                     String code = null;
                     if (PlayerKitManager.getInstance().getCopy().containsValue(customLadder)) {
@@ -221,6 +226,7 @@ public class MainGUI extends GUI {
     public void handleConfirm(Player player, ConfirmGuiType confirmGuiType) {
         if (confirmGuiType.equals(ConfirmGuiType.RESET_CUSTOM_KIT)) {
             kitItems.reset();
+            customLadder.getKitData().setEffects(new ArrayList<>());
             this.update();
         }
     }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -24,37 +25,38 @@ import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-final class EffectsGuiTest extends PluginTestBase {
+final class LadderEffectsGuiTest extends PluginTestBase {
 
     @Test
     void applyClickCyclesLevelDurationAndRemoval() {
-        List<PotionEffect> effects = EffectsGui.applyClick(new ArrayList<>(), PotionEffectType.SPEED, ClickType.LEFT);
+        List<PotionEffect> effects =
+                EffectEditorGui.applyClick(new ArrayList<>(), PotionEffectType.SPEED, ClickType.LEFT);
         assertEquals(1, effects.size());
         assertEquals(0, effects.getFirst().getAmplifier());
         assertTrue(effects.getFirst().isInfinite());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.LEFT);
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.LEFT);
         assertEquals(1, effects.getFirst().getAmplifier());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.RIGHT);
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.RIGHT);
         assertEquals(0, effects.getFirst().getAmplifier());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_LEFT);
-        assertEquals(EffectsGui.STEP_TICKS, effects.getFirst().getDuration());
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_LEFT);
+        assertEquals(EffectEditorGui.STEP_TICKS, effects.getFirst().getDuration());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_LEFT);
-        assertEquals(2 * EffectsGui.STEP_TICKS, effects.getFirst().getDuration());
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_LEFT);
+        assertEquals(2 * EffectEditorGui.STEP_TICKS, effects.getFirst().getDuration());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_RIGHT);
-        assertEquals(EffectsGui.STEP_TICKS, effects.getFirst().getDuration());
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_RIGHT);
+        assertEquals(EffectEditorGui.STEP_TICKS, effects.getFirst().getDuration());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_RIGHT);
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.SHIFT_RIGHT);
         assertTrue(effects.getFirst().isInfinite());
 
-        effects = EffectsGui.applyClick(effects, PotionEffectType.SPEED, ClickType.RIGHT);
+        effects = EffectEditorGui.applyClick(effects, PotionEffectType.SPEED, ClickType.RIGHT);
         assertTrue(effects.isEmpty());
 
-        assertTrue(EffectsGui.applyClick(new ArrayList<>(), PotionEffectType.SPEED, ClickType.RIGHT)
+        assertTrue(EffectEditorGui.applyClick(new ArrayList<>(), PotionEffectType.SPEED, ClickType.RIGHT)
                 .isEmpty());
     }
 
@@ -103,7 +105,7 @@ final class EffectsGuiTest extends PluginTestBase {
         NormalLadder ladder = Fixtures.ladder(name, LadderType.BASIC, WeightClassType.UNRANKED);
         ladder.setEnabled(enabled);
         LadderSetupManager.getInstance().buildLadderSetupGUIs(ladder);
-        EffectsGui gui = (EffectsGui) LadderSetupManager.getGUI(ladder, GUIType.Ladder_Effects);
+        LadderEffectsGui gui = (LadderEffectsGui) LadderSetupManager.getGUI(ladder, GUIType.Ladder_Effects);
         PlayerMock player = join(name);
         gui.open(player);
         return new Fixture(ladder, gui, player);
@@ -120,5 +122,5 @@ final class EffectsGuiTest extends PluginTestBase {
         return event;
     }
 
-    private record Fixture(NormalLadder ladder, EffectsGui gui, PlayerMock player) {}
+    private record Fixture(NormalLadder ladder, LadderEffectsGui gui, PlayerMock player) {}
 }

@@ -17,6 +17,32 @@ GUIS:
       APPROVE:
         NAME: "<green>Approve"
         MATERIAL: LIME_STAINED_GLASS_PANE
+  EFFECT-EDITOR:
+    TITLE: "<dark_blue>%kit% <dark_gray>- Effects"
+    INFINITE: "Whole match"
+    ICONS:
+      GO-BACK:
+        NAME: "<red>Go Back"
+        MATERIAL: ARROW
+      ACTIVE:
+        NAME: "<green>%effect% %level%"
+        MATERIAL: POTION
+        LORE:
+          - ""
+          - " <gray>» <yellow>Level: <green>%level%"
+          - " <gray>» <yellow>Duration: <green>%time%"
+          - ""
+          - "<green><bold>LEFT-CLICK <green>to raise the level."
+          - "<aqua><bold>RIGHT-CLICK <aqua>to lower it, at level 1 it is removed."
+          - "<gray>Hold <bold>SHIFT</bold> to change the duration by 30 sec."
+      INACTIVE:
+        NAME: "<red>%effect%"
+        MATERIAL: GLASS_BOTTLE
+        LORE:
+          - ""
+          - " <gray>» <red>Not applied"
+          - ""
+          - "<green><bold>LEFT-CLICK <green>to add it for the whole match."
   KIT-EDITOR: # %ladder% display the Display Name of the ladder (official icon name), but you can also use %ladderOriginal% which is the given name of the ladder.
     EDITOR-MENU:
       TITLE: "<gold><bold>Select what to edit"
@@ -3580,32 +3606,6 @@ GUIS:
           GO-BACK:
             NAME: "<red>Go Back"
             MATERIAL: ARROW
-      EFFECTS:
-        TITLE: "<dark_blue>%ladder% <dark_gray>- Effects"
-        INFINITE: "Whole match"
-        ICONS:
-          GO-BACK:
-            NAME: "<red>Go Back"
-            MATERIAL: ARROW
-          ACTIVE:
-            NAME: "<green>%effect% %level%"
-            MATERIAL: POTION
-            LORE:
-              - ""
-              - " <gray>» <yellow>Level: <green>%level%"
-              - " <gray>» <yellow>Duration: <green>%time%"
-              - ""
-              - "<green><bold>LEFT-CLICK <green>to raise the level."
-              - "<aqua><bold>RIGHT-CLICK <aqua>to lower it, at level 1 it is removed."
-              - "<gray>Hold <bold>SHIFT</bold> to change the duration by 30 sec."
-          INACTIVE:
-            NAME: "<red>%effect%"
-            MATERIAL: GLASS_BOTTLE
-            LORE:
-              - ""
-              - " <gray>» <red>Not applied"
-              - ""
-              - "<green><bold>LEFT-CLICK <green>to add it for the whole match."
       RANDOMIZER-POOL:
         TITLE: "<dark_blue>%ladder% <dark_gray>- Kit pool (%page%)"
         ICONS:

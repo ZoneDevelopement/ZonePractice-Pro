@@ -53,6 +53,7 @@
 
 - Cosmetics GUI (`/cosmetics`): armor trims (5 tiers + all patterns/materials, plus admin presets), death effects (11+ effects), shield banner layouts (up to 6 layers, plus admin presets), lobby cosmetics (elytra with refilling rockets, wind charge, trident and spear with left-click boost), placed in the off hand or hotbar per config
 - Custom player kits via `/editor` — full inventory editor with armor, weapons, tools, bows, potions, shulker boxes, plus optional category tabs in the ladder list
+- Potion effects for custom kits: the Effects icon in the `/editor` kit menu uses the same controls as the ladder effect editor
 - Kit sharing via codes (`/copykit <code>`)
 - Name formatting (`/nick`) with MiniMessage display name support
 - Player settings GUI (`/settings`) — toggle duel requests, scoreboard, private messages, party invites, player hider, spectate, world time, prefix visibility, fly

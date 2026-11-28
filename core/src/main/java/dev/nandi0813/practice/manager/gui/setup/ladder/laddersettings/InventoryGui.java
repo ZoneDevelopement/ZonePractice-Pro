@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
@@ -195,9 +196,9 @@ public class InventoryGui extends GUI {
             for (PotionEffect potionEffect : effects)
                 effectStrings.add(
                         GUIFile.getString("GUIS.SETUP.LADDER.INVENTORY.ICONS.EFFECTS.HAS-EFFECT.EFFECT-FORMAT")
-                                .replace("%name%", EffectsGui.effectName(potionEffect.getType()))
+                                .replace("%name%", EffectEditorGui.effectName(potionEffect.getType()))
                                 .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                                .replace("%time%", EffectsGui.effectTime(potionEffect)));
+                                .replace("%time%", EffectEditorGui.effectTime(potionEffect)));
 
             List<String> lore = new ArrayList<>();
             for (String line : guiItem.getLore()) {

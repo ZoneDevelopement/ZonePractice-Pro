@@ -1,13 +1,8 @@
-package dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings;
+package dev.nandi0813.practice.manager.gui;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
-import dev.nandi0813.practice.manager.gui.GUI;
-import dev.nandi0813.practice.manager.gui.GUIManager;
-import dev.nandi0813.practice.manager.gui.GUIType;
-import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
-import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
-import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
@@ -27,13 +22,13 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-public class EffectsGui extends GUI {
+public abstract class EffectEditorGui extends GUI {
 
-    private static final String PATH = "GUIS.SETUP.LADDER.EFFECTS";
-    static final int STEP_TICKS = 30 * 20;
-    static final int MAX_AMPLIFIER = 254;
+    private static final String PATH = "GUIS.EFFECT-EDITOR";
+    public static final int STEP_TICKS = 30 * 20;
+    public static final int MAX_AMPLIFIER = 254;
 
-    private final NormalLadder ladder;
+    protected final Ladder ladder;
 
     // shortcut: one page, holds 45 effects; add paging if the game ever has more.
     @Getter
@@ -42,16 +37,24 @@ public class EffectsGui extends GUI {
             .limit(45)
             .toList();
 
-    public EffectsGui(NormalLadder ladder) {
-        super(GUIType.Ladder_Effects);
+    protected EffectEditorGui(GUIType type, Ladder ladder, String kitName) {
+        super(type);
         this.gui.put(
                 1,
-                InventoryUtil.createInventory(
-                        GUIFile.getString(PATH + ".TITLE").replace("%ladder%", ladder.getName()), 6));
+                InventoryUtil.createInventory(GUIFile.getString(PATH + ".TITLE").replace("%kit%", kitName), 6));
         this.ladder = ladder;
 
         build();
     }
+
+    /** False blocks the click; the subclass sends the reason. */
+    protected abstract boolean canEdit(Player player);
+
+    /** Leads back to the screen that opened this editor. */
+    protected abstract void back(Player player);
+
+    /** Called after an effect was changed. */
+    protected void onChange() {}
 
     @Override
     public void build() {
@@ -84,20 +87,17 @@ public class EffectsGui extends GUI {
         int slot = e.getRawSlot();
 
         if (slot == 45) {
-            LadderSetupManager.open(ladder, GUIType.Ladder_Inventory, player);
+            back(player);
             return;
         }
 
         if (slot >= types.size()) return;
 
-        if (ladder.isEnabled()) {
-            Common.sendLang(player, "COMMAND.SETUP.LADDER.CANT-EDIT-ENABLED");
-            return;
-        }
+        if (!canEdit(player)) return;
 
         ladder.getKitData().setEffects(applyClick(ladder.getKitData().getEffects(), types.get(slot), e.getClick()));
         update();
-        LadderSetupManager.update(ladder, GUIType.Ladder_Inventory);
+        onChange();
     }
 
     @Override
@@ -140,7 +140,7 @@ public class EffectsGui extends GUI {
                 : StringUtil.formatMillisecondsToMinutes((effect.getDuration() / 20) * 1000L);
     }
 
-    static List<PotionEffect> applyClick(List<PotionEffect> effects, PotionEffectType type, ClickType click) {
+    public static List<PotionEffect> applyClick(List<PotionEffect> effects, PotionEffectType type, ClickType click) {
         List<PotionEffect> result = new ArrayList<>(effects);
 
         int index = -1;

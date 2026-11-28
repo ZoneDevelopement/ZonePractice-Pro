@@ -92,6 +92,7 @@ public enum GUIType {
     PlayerCustom_ChangeCustomAmount,
     PlayerCustom_Enchant,
     PlayerCustom_Setting,
+    PlayerCustom_Effects,
 
     CustomLadder_Selector,
     CustomLadder_Summary,

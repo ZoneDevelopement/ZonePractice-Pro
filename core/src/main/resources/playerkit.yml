@@ -1,4 +1,4 @@
-VERSION: 4
+VERSION: 5
 
 GUI:
   MAIN:
@@ -29,6 +29,12 @@ GUI:
       SHARE-KIT:
         NAME: "<aqua>Share Kit"
         MATERIAL: OAK_SIGN
+      EFFECTS:
+        NAME: "<light_purple>Effects"
+        MATERIAL: POTION
+        LORE:
+          - "<gray>Click to set the potion effects"
+          - "<gray>players get with this kit."
       KIT-SLOT-PLACEHOLDERS:
         HEAD:
           NAME: "<gray>Head"
