@@ -12,7 +12,7 @@ public enum MatchPlayerUtil {
 
     public static void hidePlayerPartyGames(Player hider, List<Player> matchPlayers) {
         for (Player matchPlayer : matchPlayers) {
-            if (!matchPlayer.equals(hider)) PlayerHider.getInstance().hidePlayer(matchPlayer, hider);
+            if (!matchPlayer.equals(hider)) PlayerHider.getInstance().hideEliminated(matchPlayer, hider);
         }
 
         PlayerUtil.setFightPlayer(hider);

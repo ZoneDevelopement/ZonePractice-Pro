@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate;
 import dev.nandi0813.practice.command.party.arguments.PartySurrenderArg;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
@@ -30,6 +31,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import dev.nandi0813.practice.testkit.StubPacketEvents;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -126,6 +128,21 @@ final class TeamMatchTest extends PluginTestBase {
         return null;
     }
 
+    private static boolean receivedStruckEntry(PlayerMock viewer, PlayerMock target) {
+        for (StubPacketEvents.SentPacket sent : new ArrayList<>(StubPacketEvents.SENT)) {
+            if (sent.receiver() != viewer || !(sent.packet() instanceof WrapperPlayServerPlayerInfoUpdate update)) {
+                continue;
+            }
+            for (WrapperPlayServerPlayerInfoUpdate.PlayerInfo entry : update.getEntries()) {
+                if (entry.getGameProfile().getUUID().equals(target.getUniqueId())
+                        && entry.isListed()
+                        && entry.getDisplayName() != null
+                        && struck(entry.getDisplayName())) return true;
+            }
+        }
+        return false;
+    }
+
     @Test
     void teammatesCannotHurtEachOther() {
         PlayerMock a1 = join("TmA1");
@@ -176,10 +193,12 @@ final class TeamMatchTest extends PluginTestBase {
         Match m = startSplit(party, List.of(a1, a2), List.of(b1, b2), 1);
         assertFalse(struck(b1.playerListName()), "not struck before elimination");
 
+        StubPacketEvents.SENT.clear();
         b1.damage(1000, a1);
         tick(5);
         assertEquals(MatchStatus.LIVE, m.getStatus(), "match still live");
         assertTrue(struck(b1.playerListName()), "eliminated b1 struck in tab list");
+        assertTrue(receivedStruckEntry(a1, b1), "teammate a1 keeps eliminated b1 listed with a struck name");
         assertFalse(struck(b2.playerListName()), "b2 still alive, not struck");
 
         ConfigManager.getConfig().set("MATCH-SETTINGS.STRIKE-DEAD-PLAYERS-IN-TAB", false);
