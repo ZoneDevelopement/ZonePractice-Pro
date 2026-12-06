@@ -12,6 +12,7 @@ import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.duel.sumo.SumoData;
 import dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut.JuggernautData;
+import dev.nandi0813.practice.manager.fight.event.events.onevsall.tnttag.TNTTagData;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -140,6 +141,19 @@ public final class Fixtures {
         data.getKitData().setStorage(new ItemStack[36]);
         data.getKitData().setArmor(new ItemStack[4]);
         data.getKitData().setExtra(new ItemStack[1]);
+        data.setMinPlayer(2);
+        data.setWaitBeforeStart(3);
+        data.setEnabled(true);
+        return data;
+    }
+
+    public static TNTTagData tntTagEvent() throws IOException {
+        World world = ArenaWorldUtil.getArenasWorld();
+        TNTTagData data = (TNTTagData) EventManager.getInstance().getEventData().get(EventType.TNTTAG);
+        data.setCuboidLoc1(new Location(world, 4980, 50, -20));
+        data.setCuboidLoc2(new Location(world, 5020, 80, 20));
+        data.addSpawn(new Location(world, 4997, 64, 0));
+        data.addSpawn(new Location(world, 5003, 64, 0));
         data.setMinPlayer(2);
         data.setWaitBeforeStart(3);
         data.setEnabled(true);
