@@ -51,6 +51,8 @@ public abstract class DuelEvent extends Event {
     }
 
     protected void startNextRound() {
+        // An early-ended round leaves its duration timer running; drop it so the next round gets a fresh one.
+        this.getDurationRunnable().cancel();
         if (this.round == 0) {
             beginNextRound();
             return;
