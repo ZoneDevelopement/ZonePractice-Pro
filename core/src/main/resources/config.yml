@@ -1,4 +1,4 @@
-VERSION: 116
+VERSION: 117
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -41,6 +41,7 @@ SETUP:
 # Kit editor
 KIT-EDITOR:
   EDITABLE-ARMOR: false # If false, players can't change the ladder's armor in the kit editor and custom kits always use the ladder's armor.
+  ALLOW-ITEM-REMOVAL: false # If false, players can only rearrange items in the kit editor and cannot drop or remove them. Set to true to let players remove items from their custom kits.
 #
 # Queue settings
 QUEUE:

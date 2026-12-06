@@ -34,6 +34,8 @@ The FFA ladder selector, which opens when an FFA arena has more than one ladder,
 
 `KIT-EDITOR.EDITABLE-ARMOR` (default `false`): when `false`, players can't move or replace the armor shown in the kit editor, and their custom kits always use the ladder's armor (also kits saved before). Set it to `true` to let players change armor pieces.
 
+`KIT-EDITOR.ALLOW-ITEM-REMOVAL` (default `false`): when `false`, players can only rearrange items in the kit editor; dropping items (Q, clicking outside the window) and shift-clicking them into the editor's top row are blocked. Set it to `true` to let players remove items from their custom kits.
+
 ### Configure `/editor` ladder category tabs
 
 The `/editor` ladder selector can group editable ladders into category tabs. Configure them under `GUIS.KIT-EDITOR.LADDER-SELECTOR.CATEGORIES` in `guis.yml`. Each category needs a top-row `SLOT` from `0` to `8` and a `LADDERS` list. Ladder names match without regard to case, and appear in the order listed. You can customize the tab's `DISPLAY-NAME`, `ICON-MATERIAL`, and `SELECTED-ICON-MATERIAL`.

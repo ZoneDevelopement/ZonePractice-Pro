@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -214,6 +215,19 @@ public class CustomLadderEditorGui extends GUI {
             e.setCancelled(true);
             Common.sendLang(player, "LADDER.KIT-EDITOR.KIT-EDITOR.NOT-AVAILABLE");
             GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).open(player);
+            return;
+        }
+
+        if (!isItemRemovalAllowed()
+                && (slot == -999
+                        || e.getClick().equals(ClickType.DROP)
+                        || e.getClick().equals(ClickType.CONTROL_DROP)
+                        || action.equals(InventoryAction.DROP_ONE_CURSOR)
+                        || action.equals(InventoryAction.DROP_ALL_CURSOR)
+                        || action.equals(InventoryAction.DROP_ONE_SLOT)
+                        || action.equals(InventoryAction.DROP_ALL_SLOT)
+                        || action.equals(InventoryAction.MOVE_TO_OTHER_INVENTORY))) {
+            e.setCancelled(true);
             return;
         }
 
@@ -472,6 +486,10 @@ public class CustomLadderEditorGui extends GUI {
 
     private static boolean isArmorEditable() {
         return ConfigManager.getBoolean("KIT-EDITOR.EDITABLE-ARMOR");
+    }
+
+    private static boolean isItemRemovalAllowed() {
+        return ConfigManager.getBoolean("KIT-EDITOR.ALLOW-ITEM-REMOVAL");
     }
 
     private @Nullable ItemStack getDefaultArmorItem(ItemStack[] defaultArmor, int index) {
