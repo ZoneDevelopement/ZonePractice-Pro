@@ -216,6 +216,49 @@ final class PartyTest extends PluginTestBase {
     }
 
     @Test
+    void inviteWithoutPartyCreatesPartyAndInvites() {
+        PlayerMock s = join("PtyNoP1");
+        PlayerMock t = join("PtyNoT1");
+        s.addAttachment(plugin, "zpp.party.create", true);
+        s.performCommand("party invite PtyNoT1");
+        assertNotNull(getParty(s), "party created by invite");
+        assertTrue(getParty(s).getInvites().containsKey(t));
+        quit(t);
+        quit(s);
+    }
+
+    @Test
+    void shorthandInvites() {
+        PlayerMock s = join("PtyNoP2");
+        PlayerMock t = join("PtyNoT2");
+        s.addAttachment(plugin, "zpp.party.create", true);
+        s.performCommand("party PtyNoT2");
+        assertNotNull(getParty(s), "party created by shorthand invite");
+        assertTrue(getParty(s).getInvites().containsKey(t));
+        quit(t);
+        quit(s);
+    }
+
+    @Test
+    void inviteWithoutPartyToOfflinePlayerCreatesNoParty() {
+        PlayerMock s = join("PtyNoP3");
+        s.addAttachment(plugin, "zpp.party.create", true);
+        s.performCommand("party invite Nobody123");
+        assertNull(getParty(s));
+        quit(s);
+    }
+
+    @Test
+    void inviteWithoutPermissionCreatesNoParty() {
+        PlayerMock s = join("PtyNoP4");
+        PlayerMock t = join("PtyNoT4");
+        s.performCommand("party invite PtyNoT4");
+        assertNull(getParty(s));
+        quit(t);
+        quit(s);
+    }
+
+    @Test
     void leaderLeavingALobbyPartyStillDisbandsIt() {
         PlayerMock l = leader("PtyL10");
         PlayerMock m = join("PtyM11");

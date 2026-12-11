@@ -10,6 +10,7 @@ import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -72,7 +73,9 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                     PartySurrenderArg.SurrenderCommand(player, label, args);
                     break;
                 default:
-                    PartyHelpArg.HelpCommand(player, label);
+                    if (args.length == 1 && Bukkit.getPlayerExact(args[0]) != null)
+                        PartyInviteArg.InviteCommand(player, label, new String[] {"invite", args[0]});
+                    else PartyHelpArg.HelpCommand(player, label);
             }
         } else PartyHelpArg.HelpCommand(player, label);
 
@@ -104,10 +107,14 @@ public class PartyCommand implements CommandExecutor, TabCompleter {
                 arguments.add("join");
                 arguments.add("public");
                 arguments.add("accept");
+                arguments.add("invite");
             }
 
             arguments.add("help");
             arguments.add("info");
+
+            if (party == null || party.getLeader().equals(player) || party.isAllInvite())
+                arguments.addAll(PartyInviteArg.invitableNames(player));
 
             StringUtil.copyPartialMatches(args[0], arguments, completion);
         } else {

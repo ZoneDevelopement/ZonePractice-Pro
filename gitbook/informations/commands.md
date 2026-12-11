@@ -170,7 +170,8 @@ Teleporting to another world (for example `/prac lobby` or `/mvtp`) leaves the F
 | Subcommand | Description |
 | --- | --- |
 | `create` | Create a party |
-| `invite <player>` | Invite a player |
+| `invite <player>` | Invite a player. Creates a party first if you are not in one |
+| `<player>` | Shortcut for `invite <player>` |
 | `accept <player>` | Accept party invite |
 | `join <player>` | Join a player's party. Works like `accept`: uses an invite, or joins directly if the party is public. Joining a public party without an invite needs `zpp.party.joinpublic` |
 | `chat [message]` | Toggle party chat, or send one message to party chat |
