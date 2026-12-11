@@ -58,7 +58,7 @@ public abstract class PluginTestBase {
     }
 
     // The real plugin.yml without depend: [packetevents], which isn't installed here.
-    private static PluginDescriptionFile description() throws Exception {
+    public static PluginDescriptionFile description() throws Exception {
         String text;
         try (InputStream in = PluginTestBase.class.getClassLoader().getResourceAsStream("plugin.yml")) {
             text = new String(in.readAllBytes(), StandardCharsets.UTF_8);

@@ -2,7 +2,8 @@ package dev.nandi0813.practice;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import dev.faststats.ErrorTracker;
-import dev.faststats.bukkit.BukkitContext;
+import dev.faststats.FastStatsContext;
+import dev.faststats.bukkit.FastStatsBukkit;
 import dev.nandi0813.api.Event.ZonePracticeReadyEvent;
 import dev.nandi0813.practice.command.arena.ArenaCommand;
 import dev.nandi0813.practice.command.event.EventCommand;
@@ -79,7 +80,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class ZonePractice extends JavaPlugin {
 
-    static final String SUPPORTED_SERVER_VERSIONS = "1.21.11, 26.1, 26.2, or 26.3";
+    static final String SUPPORTED_SERVER_VERSIONS = "1.21.11, 26.1, 26.2, 26.3, or 26.4";
 
     // Set by the pluginTest task: skips PacketEvents, metrics and the update check.
     public static final boolean TEST_MODE = Boolean.getBoolean("zpp.test");
@@ -106,7 +107,8 @@ public class ZonePractice extends JavaPlugin {
     private Metrics metrics;
 
     public static final ErrorTracker ERROR_TRACKER = ErrorTracker.contextAware();
-    private BukkitContext faststats_context;
+    private FastStatsContext faststats_context;
+    private boolean versionSupported;
 
     @Getter
     private BotManager botManager;
@@ -131,14 +133,16 @@ public class ZonePractice extends JavaPlugin {
         if (!TEST_MODE) {
             PacketEvents.getAPI().init();
             metrics = new Metrics(this, 16055);
-            faststats_context = new BukkitContext.Factory(this, "98d57804a89964439b95ebbe50247bd4")
+            faststats_context = FastStatsBukkit.builder(this)
+                    .token("98d57804a89964439b95ebbe50247bd4")
                     .errorTrackerService(ERROR_TRACKER)
                     .metrics(dev.faststats.Metrics.Factory::create)
-                    .create();
+                    .build();
             faststats_context.ready();
         }
 
-        if (VersionChecker.getBukkitVersion() == null) {
+        versionSupported = VersionChecker.getBukkitVersion() != null;
+        if (!versionSupported) {
             Common.sendConsoleMMMessage("<red>Unsupported server version! Please use " + SUPPORTED_SERVER_VERSIONS);
             Bukkit.getPluginManager().disablePlugin(this);
             return;
@@ -239,6 +243,13 @@ public class ZonePractice extends JavaPlugin {
             }
         }
         if (!TEST_MODE) PacketEvents.getAPI().terminate();
+
+        // Enable stopped at the version check, so no manager was loaded.
+        if (!versionSupported) {
+            if (metrics != null) metrics.shutdown();
+            if (faststats_context != null) faststats_context.shutdown();
+            return;
+        }
 
         // Shutdown nametag manager and unregister packet blocker
         NametagManager.getInstance().shutdown();
