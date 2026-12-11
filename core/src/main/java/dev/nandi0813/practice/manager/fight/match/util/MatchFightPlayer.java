@@ -79,6 +79,7 @@ public class MatchFightPlayer extends FightPlayer {
         }
 
         this.enderChest = createEnderChest(team);
+        refreshEnderChest(team, getAppliedCustomKit());
     }
 
     private @Nullable Inventory createEnderChest(TeamEnum team) {
@@ -87,13 +88,37 @@ public class MatchFightPlayer extends FightPlayer {
 
         Inventory inventory =
                 InventoryUtil.createInventory(player, LanguageManager.getString("MATCH.ENDER-CHEST-TITLE"), 3);
-        ItemStack[] items = kitData.getEnderChest().clone();
-        for (int i = 0; i < items.length; i++) {
-            if (items[i] == null) continue;
-            items[i] = team == null ? items[i].clone() : LadderUtil.changeItemColor(items[i].clone(), team.getColor());
-        }
-        inventory.setContents(items);
+        inventory.setContents(withTeamColor(kitData.getEnderChest(), team));
         return inventory;
+    }
+
+    /** Refills the ender chest with the custom kit's layout when it still matches the ladder, else the ladder default. */
+    public void refreshEnderChest(TeamEnum team, @Nullable CustomKit kit) {
+        if (enderChest == null) return;
+
+        ItemStack[] ladderDefault = getKitLadder().getKitData().getEnderChest();
+        ItemStack[] layout = kit != null && CustomKit.sameItems(kit.getEnderChest(), ladderDefault)
+                ? kit.getEnderChest()
+                : ladderDefault;
+        enderChest.setContents(withTeamColor(layout, team));
+    }
+
+    private static ItemStack[] withTeamColor(ItemStack[] items, TeamEnum team) {
+        ItemStack[] colored = items.clone();
+        for (int i = 0; i < colored.length; i++) {
+            if (colored[i] == null) continue;
+            colored[i] =
+                    team == null ? colored[i].clone() : LadderUtil.changeItemColor(colored[i].clone(), team.getColor());
+        }
+        return colored;
+    }
+
+    /** The custom kit this player is using, null for the default ladder kit. */
+    private @Nullable CustomKit getAppliedCustomKit() {
+        if (kitSelectionHandler == null
+                || !kitSelectionHandler.isHasChosenKit()
+                || !kitSelectionHandler.hasCustomKits()) return null;
+        return kitSelectionHandler.getKits().get(kitSelectionHandler.getChosenKit());
     }
 
     /** Adds the kit's potion effects 2 ticks later, after loading the kit has cleared the old ones. */
@@ -113,6 +138,7 @@ public class MatchFightPlayer extends FightPlayer {
         if (this.kitSelectionHandler != null) {
             this.kitSelectionHandler.selectKit(slot, team);
             this.hasChosenKit = this.kitSelectionHandler.isHasChosenKit();
+            refreshEnderChest(team, getAppliedCustomKit());
         }
     }
 }

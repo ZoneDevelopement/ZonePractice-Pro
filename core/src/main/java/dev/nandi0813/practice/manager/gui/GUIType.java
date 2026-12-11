@@ -97,6 +97,7 @@ public enum GUIType {
     CustomLadder_Selector,
     CustomLadder_Summary,
     CustomLadder_Editor,
+    CustomLadder_EnderChestLayout,
     Arena_Selector,
     Ladder_Selector,
     DuelRound_Selector,

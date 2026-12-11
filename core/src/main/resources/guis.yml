@@ -1,4 +1,4 @@
-VERSION: 87
+VERSION: 88
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -248,6 +248,11 @@ GUIS:
             - "<yellow><bold>Click here <yellow>to abort editing the"
             - "<yellow>kit, and return to the kit menu."
             - "<dark_gray><st>------------------------"
+        ENDER-CHEST-BUTTON:
+          NAME: "<dark_purple>Ender Chest Layout"
+          MATERIAL: ENDER_CHEST
+          LORE:
+            - "<gray>Click to arrange your ender chest"
         FILLER-ITEM:
           NAME: " "
           MATERIAL: ORANGE_STAINED_GLASS_PANE

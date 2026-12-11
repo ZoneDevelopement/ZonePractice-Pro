@@ -143,6 +143,12 @@ public class CustomLadderEditorGui extends GUI {
 
         inventory.setItem(2, getRankedItem());
         inventory.setItem(4, getEffectItem());
+        if (ladder.getKitData().hasEnderChest()) {
+            inventory.setItem(
+                    16,
+                    GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.ENDER-CHEST-BUTTON")
+                            .get());
+        }
 
         // Fill armor slots with dummy items first to prevent extra items from going there
         int[] armorSlots = {18, 27, 36, 45};
@@ -301,6 +307,8 @@ public class CustomLadderEditorGui extends GUI {
 
             new CustomLadderEditorGui(profile, ladder, kit, !ranked, backTo).open(player);
             PlayerCooldown.addCooldown(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE, 5);
+        } else if (slot == 16 && ladder.getKitData().hasEnderChest()) {
+            new EnderChestLayoutGui(this, customKit, ladder).open(player);
         } else if ((20 <= slot && slot <= 26)
                 || (29 <= slot && slot <= 35)
                 || (38 <= slot && slot <= 44)
@@ -400,7 +408,11 @@ public class CustomLadderEditorGui extends GUI {
                                                 || (GUIManager.getInstance()
                                                                 .getOpenGUI()
                                                                 .get(player)
-                                                        instanceof CustomLadderSumGui))) return;
+                                                        instanceof CustomLadderSumGui)
+                                                || GUIManager.getInstance()
+                                                                .getOpenGUI()
+                                                                .get(player)
+                                                        instanceof EnderChestLayoutGui)) return;
 
                                 InventoryManager.getInstance().setLobbyInventory(player, false);
                             }
