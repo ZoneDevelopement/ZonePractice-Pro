@@ -162,7 +162,6 @@ public class GoldenHead implements Listener {
                 Consumable.consumable()
                         .consumeSeconds(1.6f)
                         .animation(ItemUseAnimation.EAT)
-                        .sound(Key.key("entity.generic.eat"))
                         .hasConsumeParticles(itemStack.getType() != Material.PLAYER_HEAD)
                         .build());
         itemStack.unsetData(DataComponentTypes.FOOD);
