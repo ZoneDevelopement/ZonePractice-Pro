@@ -61,6 +61,7 @@ public class MainGUI extends GUI {
         Inventory inventory = gui.get(1);
 
         inventory.setItem(0, StaticItems.MAIN_GUI_BACK);
+        inventory.setItem(1, StaticItems.MAIN_GUI_ENDER_CHEST_ICON);
         inventory.setItem(3, StaticItems.MAIN_GUI_SETTINGS_ICON);
         inventory.setItem(5, StaticItems.MAIN_GUI_RESET_KIT_ICON);
         inventory.setItem(7, StaticItems.MAIN_GUI_SHARE_KIT);
@@ -167,6 +168,9 @@ public class MainGUI extends GUI {
                 case 0:
                     profile.getPlayerCustomKitSelector().update();
                     profile.getPlayerCustomKitSelector().open(player);
+                    break;
+                case 1:
+                    new EnderChestEditorGUI(this, customLadder).open(player);
                     break;
                 case 3:
                     customSettingGui.open(player);

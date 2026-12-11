@@ -130,7 +130,6 @@ The console can run only these: `elo`, `ranked`, `unranked`, `exp`, `reset`, `na
 | `set icon <ladder>` | Set ladder icon from held item |
 | `set inventory <ladder>` | Record held inventory as ladder kit |
 | `set effect <ladder>` | Record held potion effects as ladder effects |
-| `enderchest <ladder>` | Save your ender chest as the ladder's ender chest (ladder must be disabled) |
 | `freeze <ladder>` | Freeze a ladder (no new matches) |
 | `stop <ladder>` | Stop all matches using this ladder |
 | `info <ladder>` | View ladder info |

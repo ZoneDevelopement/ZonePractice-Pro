@@ -1,4 +1,4 @@
-VERSION: 6
+VERSION: 7
 
 GUI:
   MAIN:
@@ -29,6 +29,14 @@ GUI:
       SHARE-KIT:
         NAME: "<aqua>Share Kit"
         MATERIAL: OAK_SIGN
+      ENDER-CHEST:
+        NAME: "<dark_purple>Ender Chest"
+        MATERIAL: ENDER_CHEST
+        LORE:
+          - "<gray>Items you get from ender chests"
+          - "<gray>in this kit's matches."
+          - ""
+          - "<yellow>Click to edit"
       EFFECTS:
         NAME: "<light_purple><bold>Effects"
         MATERIAL: POTION

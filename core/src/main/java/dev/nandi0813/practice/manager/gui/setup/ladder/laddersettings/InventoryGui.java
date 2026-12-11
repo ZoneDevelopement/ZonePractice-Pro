@@ -62,14 +62,17 @@ public class InventoryGui extends GUI {
         Inventory inventory = gui.get(1);
         inventory.clear();
 
-        for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44, 46})
-            inventory.setItem(i, GUIManager.getFILLER_ITEM());
+        for (int i : new int[] {36, 37, 38, 39, 40, 41, 42, 43, 44}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         inventory.setItem(
                 45,
                 GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.BACK-TO").get());
         inventory.setItem(47, getCustomKitEditorItem(ladder));
         inventory.setItem(48, getEffectItem(kitData.getEffects()));
+        inventory.setItem(
+                46,
+                GUIFile.getGuiItem("GUIS.SETUP.LADDER.INVENTORY.ICONS.ENDER-CHEST")
+                        .get());
 
         if (kitData.isSet()) {
             // Inventory content
@@ -113,6 +116,7 @@ public class InventoryGui extends GUI {
                 if (slot == 47 && ladder.isEditable())
                     LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
                 if (slot == 48) LadderSetupManager.open(ladder, GUIType.Ladder_Effects, player);
+                if (slot == 46) LadderSetupManager.open(ladder, GUIType.Ladder_EnderChest, player);
             } else {
                 ItemStack current = e.getCurrentItem();
                 // Shift clicks don't move items in this GUI, so they are free to use on the elytra itself.

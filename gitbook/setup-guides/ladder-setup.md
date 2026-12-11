@@ -90,7 +90,7 @@ Both need the ladder to be disabled.
 
 ## Ender chest
 
-- `/ladder enderchest <ladder>` saves your own ender chest as the ladder's ender chest. The ladder must be disabled.
+- Set it in the ladder's Inventory setup GUI with the Ender Chest button. The ladder must be disabled.
 - In a match, players open it by right-clicking an ender chest in the arena. Each player gets their own copy, and their real ender chest is never touched.
 - If the ladder has no ender chest, ender chests behave normally.
 - Players can arrange their own ender chest layout in the kit editor (the Ender Chest Layout button shows when the ladder has an ender chest). A saved layout that no longer matches the ladder's items (different items or amounts) falls back to the ladder's default.

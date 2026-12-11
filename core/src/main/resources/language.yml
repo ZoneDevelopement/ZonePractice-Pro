@@ -427,11 +427,6 @@ COMMAND:
         NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
         LADDER-ENABLED: "<red>You can't edit an enabled ladder."
         SAVED-INVENTORY: "<green>You saved the <yellow>inventory<green>, <yellow>armor <green>and <yellow>potion effects <green>for <gold>%ladder% <green>ladder."
-      ENDERCHEST:
-        COMMAND-HELP: "<red>/%label% enderchest <ladder>"
-        NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
-        LADDER-ENABLED: "<red>You can't edit an enabled ladder."
-        SET: "<green>Saved your ender chest as the ender chest of %ladder%."
       EFFECT:
         COMMAND-HELP: "<red>/%label% set effect <ladder>"
         NOT-EXISTS: "<red>Ladder not found."
