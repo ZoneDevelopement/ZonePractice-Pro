@@ -6,7 +6,7 @@ description: Build addons for ZonePractice Pro with the public API.
 
 The ZonePractice Pro API lets addons read player data, look up live fights, listen to plugin events, and add their own cosmetics and hotbar items. It consists of interfaces, enums, events and a small utility class. Internal plugin classes are not part of the API.
 
-📚 [Javadoc](https://zonedevelopement.github.io/ZonePracticePro-Api/latest/) · 📦 [Releases](https://github.com/ZoneDevelopement/ZonePracticePro-Api/releases) · 📝 [Changelog](https://github.com/ZoneDevelopement/ZonePracticePro-Api/blob/master/CHANGELOG.md)
+📚 [Javadoc](https://zonedevelopement.github.io/ZonePracticePro-Api/latest/) · 📦 [Releases](https://github.com/ZoneDevelopement/ZonePracticePro-Api/releases) · 📝 [Changelog](https://github.com/ZoneDevelopement/ZonePracticePro-Api/blob/main/CHANGELOG.md)
 
 ## Installation
 

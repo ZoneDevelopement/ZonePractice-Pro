@@ -85,7 +85,7 @@ Rules:
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 - Release builds are obfuscated with ProGuard (name obfuscation only; rules in `core/proguard.pro`, enabled with `-Pobfuscate=true`). Code that depends on class or member names (reflection, `ConfigurationSerializable`, names stored in config) needs a keep rule there. CI uploads `core/build/obfuscated/mapping.txt` to decode obfuscated stack traces. Test with `./gradlew deployToTestServers -Pobfuscate=true`.
 - Publishing targets both Modrinth and Hangar (PaperMC). Hangar uses hangar-publish-plugin in `distribution/build.gradle.kts` with the slug hardcoded (`ZonePracticePro`); it needs only the `HANGAR_API_TOKEN` secret and stays inert until that is set. Target Minecraft versions default to every stable Paper version >= 1.21.11 (resolved from the Paper API at publish time, mirroring the Modrinth range); override with the optional `HANGAR_GAME_VERSIONS` repo variable (comma-separated). Dev builds publish to the `Dev` channel, releases to `Release` (both channels must exist on the Hangar project).
-- Releasing: merge the `dev` → `master` PR, run `gh workflow run official_release.yml --ref master -f release_version=<v> -f release_version_type=release`, then fast-forward `dev` to `origin/master`. The workflow overrides the version for that build only and commits nothing, so afterwards set `version=` in `gradle.properties` on `dev` to the version just released (release `7.10.0-SNAPSHOT` → `version=7.10.0-SNAPSHOT`, dev builds `7.10.0-dev-<run>-<sha>`). Dev always follows the latest master version; never bump ahead.
+- Releasing: merge the `dev` → `main` PR, run `gh workflow run official_release.yml --ref main -f release_version=<v> -f release_version_type=release`, then fast-forward `dev` to `origin/main`. The workflow overrides the version for that build only and commits nothing, so afterwards set `version=` in `gradle.properties` on `dev` to the version just released (release `7.10.0-SNAPSHOT` → `version=7.10.0-SNAPSHOT`, dev builds `7.10.0-dev-<run>-<sha>`). Dev always follows the latest main version; never bump ahead.
 
 ## Layout
 
@@ -96,7 +96,7 @@ Rules:
   - `util/` — shared helpers. Check here before writing a new helper.
 - `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `cosmetic-presets.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
 - `distribution/` — shaded release jar. `gitbook/` — user docs.
-- `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `ZoneDevelopement/ZonePracticePro-Api`, branch `master`), ignored by this repo. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`); when `api/` exists locally, `settings.gradle.kts` substitutes it as an included build (`-PlocalApi=false` to use JitPack, as CI does). API changes need a release (bump `version` in `api/build.gradle.kts` and push; the API's release workflow tags it and JitPack builds it; see `api/README.md`) before pushing core that uses them.
+- `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `ZoneDevelopement/ZonePracticePro-Api`, branch `main`), ignored by this repo. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`); when `api/` exists locally, `settings.gradle.kts` substitutes it as an included build (`-PlocalApi=false` to use JitPack, as CI does). API changes need a release (bump `version` in `api/build.gradle.kts` and push; the API's release workflow tags it and JitPack builds it; see `api/README.md`) before pushing core that uses them.
 - `addons/` — addon plugins that depend on the API, gitignored here. Each `addons/<Name>/` is its own repo in the `ZoneDevelopement` org with its own `AGENTS.md`, Gradle wrapper and local API substitution (e.g. `addons/ZPP-Badges`). In a workspace checkout, `addons/<Name>`, `api` and `test_servers` can be symlinks to sibling folders. Addons use only `dev.nandi0813.api`, never core classes. `deployToTestServers` builds every addon and copies it into the test servers.
 
 ## Conventions
@@ -109,7 +109,7 @@ Rules:
 - **Compat:** do not use APIs missing on 1.21.11 or 26.1. Runtime support is checked by `VersionChecker`.
 - **Style:** match surrounding code; use Lombok where neighbors do; keep comments sparse.
 - **Docs lookup:** use context7 for Paper, Adventure, PacketEvents, BoostedYAML, PlaceholderAPI APIs instead of guessing.
-- **Commits:** Conventional Commits with scope, e.g. `fix(queue): requeue only matches started from queue`. `cliff.toml` builds changelogs from them. Branch `dev`; PRs to `master`.
+- **Commits:** Conventional Commits with scope, e.g. `fix(queue): requeue only matches started from queue`. `cliff.toml` builds changelogs from them. Branch `dev`; PRs to `main`.
 
 ## Do not touch
 
