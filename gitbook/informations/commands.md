@@ -40,7 +40,7 @@ This page documents all current commands, aliases, and major subcommands.
 | `/editor` | `kiteditor` | Open kit editor selector | default |
 | `/copykit <code>` | | Copy a shared custom kit | `zpp.playerkit.copy` |
 | `/matchhistory [player]` | `mh`, `matchhist` | View your last 5 matches, or another player's | `zpp.matchhistory` (op by default) |
-| `/matchinv <id> <uuid> <round>` | | View match inventory snapshot (available as soon as the match ends) | default |
+| `/matchinv <id> <uuid> <round>` | | View match inventory snapshot (available after each round, and once the match ends) | default |
 | `/ignorequeue <player>` | | Toggle queue ignore | `zpp.ignorequeue` |
 | `/cosmetics` | `cosmetc`, `csmetic` | Open cosmetics GUI | `zpp.cosmetics.main` |
 | `/nick` | `nickname` | Set/reset formatted display name | `zpp.nick.use` |

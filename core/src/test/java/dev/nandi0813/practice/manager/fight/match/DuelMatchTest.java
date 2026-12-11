@@ -26,9 +26,12 @@ import dev.nandi0813.practice.testkit.TestWorld;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -187,6 +190,59 @@ final class DuelMatchTest extends PluginTestBase {
             LanguageManager.getConfig().set("MATCH.DUEL.MATCH-END-ROUND", originalLine);
             ladder.setRounds(originalRounds);
         }
+    }
+
+    @Test
+    void roundInventoriesAvailableAfterEachRound() {
+        int originalRounds = ladder.getRounds();
+        ladder.setRounds(2);
+        try {
+            PlayerMock a = join("DuelA10");
+            PlayerMock b = join("DuelB10");
+            Match m = startDuel(a, b);
+            tickUntil(() -> m.getStatus() == MatchStatus.LIVE, 300, "match live");
+            matchinvCommands(a);
+            matchinvCommands(b);
+
+            UUID aUuid = ProfileManager.getInstance().getUuids().get(a);
+            UUID bUuid = ProfileManager.getInstance().getUuids().get(b);
+            List<String> aCommands = new ArrayList<>();
+            List<String> bCommands = new ArrayList<>();
+            b.damage(1000, a);
+            tickUntil(
+                    () -> {
+                        aCommands.addAll(matchinvCommands(a));
+                        bCommands.addAll(matchinvCommands(b));
+                        return aCommands.contains("/matchinv " + m.getId() + " " + aUuid + " 1")
+                                && bCommands.contains("/matchinv " + m.getId() + " " + bUuid + " 1");
+                    },
+                    300,
+                    "round 1 inventory links");
+            assertTrue(MatchManager.getInstance().getLiveMatches().contains(m), "match continues after round 1");
+            assertTrue(m.getMatchStatsGuis().get(aUuid).getGui().containsKey(1), "round 1 inventory for player A");
+            assertTrue(m.getMatchStatsGuis().get(bUuid).getGui().containsKey(1), "round 1 inventory for player B");
+
+            tickUntil(() -> m.getCurrentRound().getRoundStatus() == RoundStatus.LIVE, 600, "second round live");
+            b.damage(1000, a);
+            tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 600, "match end");
+            quit(a);
+            quit(b);
+        } finally {
+            ladder.setRounds(originalRounds);
+        }
+    }
+
+    private static List<String> matchinvCommands(PlayerMock player) {
+        List<String> commands = new ArrayList<>();
+        Component message;
+        while ((message = player.nextComponentMessage()) != null) collectCommands(message, commands);
+        return commands;
+    }
+
+    private static void collectCommands(Component component, List<String> commands) {
+        ClickEvent click = component.clickEvent();
+        if (click != null && click.action() == ClickEvent.Action.RUN_COMMAND) commands.add(click.value());
+        component.children().forEach(child -> collectCommands(child, commands));
     }
 
     private static String roundEndLine(List<String> lines) {

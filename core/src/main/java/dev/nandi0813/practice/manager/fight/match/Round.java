@@ -155,10 +155,11 @@ public abstract class Round extends BukkitRunnable {
 
         if (this.isRunning()) Bukkit.getScheduler().cancelTask(this.getTaskId());
 
-        if (isEndMatch) this.match.initMatchStatsGuis();
+        this.match.initMatchStatsGuis();
 
         // Send the end message to the players
         this.sendEndMessage(isEndMatch);
+        if (!isEndMatch) this.match.sendRoundInventories(this.roundNumber);
     }
 
     public abstract void sendEndMessage(boolean endMatch);

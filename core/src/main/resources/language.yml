@@ -1,4 +1,4 @@
-VERSION: 94
+VERSION: 95
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -1633,6 +1633,11 @@ MATCH:
   ARENA-LOAD-TIMEOUT: "<red>The arena did not load in time. Please try again."
   START-CANCELLED: "<red>The match was cancelled because a player is no longer available."
   ARENA-RESET-FAILED: "<red>The arena could not be reset, so the match was ended."
+  ROUND-INVENTORIES:
+    # Sent after every round except the last. %round% = round number, %players% = PLAYER-FORMAT entries joined by SEPARATOR. Set MESSAGE to "" to turn it off.
+    MESSAGE: "<gray>Round %round% inventories: %players%"
+    PLAYER-FORMAT: "<click:run_command:'/matchinv %matchId% %uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%player%]</aqua></hover></click>"
+    SEPARATOR: " "
   REMATCH-REQUEST:
     TARGET-OFFLINE: "<red>%target% has left the server."
     ALREADY-SENT: "<red>The rematch request has already been sent out."
