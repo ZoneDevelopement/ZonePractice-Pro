@@ -42,6 +42,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -675,6 +676,13 @@ public class BuildListener implements Listener {
         }
 
         handleTntSpawn(tnt, spectatable);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityPlace(EntityPlaceEvent e) {
+        Spectatable spectatable = getByLocation(e.getEntity().getLocation());
+        if (spectatable == null || !spectatable.isBuild()) return;
+        spectatable.addEntityChange(e.getEntity());
     }
 
     /**
