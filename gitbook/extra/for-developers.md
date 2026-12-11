@@ -174,6 +174,7 @@ These methods run on the main thread.
 | --- | --- |
 | `queuePlayer(player, ladder, ranked, keepInventoryOpen)` | Queues the player like the queue menu does, with the usual messages. `true` if the player is queued for the ladder or a match started right away. `false` if the player is not in the lobby or a queue, is in staff mode or a party, the ladder is unknown, disabled, frozen or unranked-only for a ranked queue, or a requirement failed. Calling it again for a queued ladder changes nothing. `keepInventoryOpen` only applies with multi-queue |
 | `startMatch(player1, player2, ladder, ranked, rounds, arena)` (2.12.0+, needs `API_VERSION >= 11`) | Starts a 1v1 match without a queue or a duel request and returns the `Match`. `rounds` 0 or less uses the ladder's value, `arena` `null` picks a random free arena. Ranked changes Elo. `null` if a player is not in the lobby, is in staff mode or a party, or the ladder or arena can't be used |
+| `startMatch(player1, player2, ladder, ranked, recorded, rounds, arena)` (2.12.0+, needs `API_VERSION >= 11`) | Same as above with `recorded`. `false` starts an unrecorded match: statistics, Elo, divisions, leaderboards, match history, rivalries and reward commands are skipped, and replay addons should not record it. `ranked` must be `false` then; `null` also if `ranked` is `true` and `recorded` is `false` |
 | `leaveQueue(player, ladder)` | Removes one ladder from the queue. The queue ends with its last ladder |
 | `leaveAllQueues(player)` | Ends the queue for every ladder |
 | `isMultiQueueAllowed(player)` | `true` if multi-queue is enabled and the player has its permission |
@@ -195,6 +196,7 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getMatchId()` (2.4.0+) — unique match id.
 - `getArenaName()` (2.4.0+) — name of the arena.
 - `isRanked()` (2.4.0+) — whether the match is ranked.
+- `isUnrecorded()` (2.12.0+) — whether the match was started with `recorded = false`.
 - `getMatchType()` (2.4.0+) — `MatchType`. `BOT` for bot practice matches (2.8.0+), `UNKNOWN` for types from a newer core.
 - `getDurationSeconds()` (2.4.0+) — how long the match has run.
 - `getCurrentRoundNumber()` (2.4.0+) — current round, starting at 1.

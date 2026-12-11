@@ -439,7 +439,7 @@ public abstract class Match extends BukkitRunnable
                 this instanceof Team team ? team.getTeam(player) : TeamEnum.FFA);
         matchPlayers.get(player).die(deathMessage, this.getCurrentStat(player));
 
-        if (ladder instanceof NormalLadder) {
+        if (ladder instanceof NormalLadder && !isUnrecorded()) {
             if (killer != null) {
                 Profile killerProfile = matchPlayers.get(killer).getProfile();
                 killerProfile.getStats().getLadderStat((NormalLadder) ladder).increaseKills();
@@ -766,6 +766,11 @@ public abstract class Match extends BukkitRunnable
     @Override
     public boolean isRanked() {
         return false; // Duel overrides via its Lombok getter
+    }
+
+    @Override
+    public boolean isUnrecorded() {
+        return false;
     }
 
     @Override

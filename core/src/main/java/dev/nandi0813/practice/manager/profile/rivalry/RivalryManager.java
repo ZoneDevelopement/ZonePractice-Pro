@@ -50,6 +50,7 @@ public class RivalryManager implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onMatchEnd(MatchEndEvent e) {
         if (!(e.getMatch() instanceof Duel duel)) return;
+        if (duel.isUnrecorded()) return;
 
         Player player1 = duel.getPlayer1();
         Player player2 = duel.getPlayer2();

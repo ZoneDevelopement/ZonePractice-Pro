@@ -474,11 +474,18 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
     @Override
     public Match startMatch(
-            Player player1, Player player2, String ladderName, boolean ranked, int rounds, String arenaName) {
+            Player player1,
+            Player player2,
+            String ladderName,
+            boolean ranked,
+            boolean recorded,
+            int rounds,
+            String arenaName) {
         if (player1.equals(player2) || !canStartMatch(player1) || !canStartMatch(player2)) return null;
 
         NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
         if (ladder == null || !ladder.isEnabled() || ladder.isFrozen() || (ranked && !ladder.isRanked())) return null;
+        if (ranked && !recorded) return null;
 
         Arena arena = arenaName == null
                 ? LadderUtil.getAvailableArena(ladder)
@@ -491,6 +498,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Duel duel =
                 new Duel(ladder, arena, List.of(player1, player2), ranked, rounds > 0 ? rounds : ladder.getRounds());
         duel.setPlayerSelectedArena(arenaName != null);
+        duel.setUnrecorded(!recorded);
         duel.startMatch();
         return duel;
     }
