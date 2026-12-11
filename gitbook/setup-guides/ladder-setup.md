@@ -88,6 +88,12 @@ Both need the ladder to be disabled.
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-6.gif" alt="Ladder settings GUI"><figcaption><p>Ladder settings</p></figcaption></figure>
 
+## Ender chest
+
+- `/ladder enderchest <ladder>` saves your own ender chest as the ladder's ender chest. The ladder must be disabled.
+- In a match, players open it by right-clicking an ender chest in the arena. Each player gets their own copy, and their real ender chest is never touched.
+- If the ladder has no ender chest, ender chests behave normally.
+
 ## Step 5: Match types and weight class
 
 Open the ladder main GUI and click **Match Types** (slot 16). Click a match type to turn it on or off.

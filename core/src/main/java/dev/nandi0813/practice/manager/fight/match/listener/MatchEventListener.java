@@ -48,6 +48,12 @@ public class MatchEventListener implements Listener {
             if (clickedBlock.getType().equals(Material.CHEST)
                     || clickedBlock.getType().equals(Material.TRAPPED_CHEST)) {
                 match.addBlockChange(new ChangedBlock(clickedBlock));
+            } else if (clickedBlock.getType().equals(Material.ENDER_CHEST)) {
+                MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
+                if (matchFightPlayer != null && matchFightPlayer.getEnderChest() != null) {
+                    e.setCancelled(true);
+                    player.openInventory(matchFightPlayer.getEnderChest());
+                }
             }
         }
     }

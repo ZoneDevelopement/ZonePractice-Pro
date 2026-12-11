@@ -1,4 +1,4 @@
-VERSION: 95
+VERSION: 96
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -427,6 +427,11 @@ COMMAND:
         NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
         LADDER-ENABLED: "<red>You can't edit an enabled ladder."
         SAVED-INVENTORY: "<green>You saved the <yellow>inventory<green>, <yellow>armor <green>and <yellow>potion effects <green>for <gold>%ladder% <green>ladder."
+      ENDERCHEST:
+        COMMAND-HELP: "<red>/%label% enderchest <ladder>"
+        NOT-EXISTS: "<red>%ladder% ladder doesn't exists."
+        LADDER-ENABLED: "<red>You can't edit an enabled ladder."
+        SET: "<green>Saved your ender chest as the ender chest of %ladder%."
       EFFECT:
         COMMAND-HELP: "<red>/%label% set effect <ladder>"
         NOT-EXISTS: "<red>Ladder not found."
@@ -1583,6 +1588,7 @@ ARENA-RESET: # Title shown while a build arena resets. %progress% is 0-100.
 
 MATCH:
   RANDOMIZER-KIT: "<gray>Your random kit: <gold>%kit%"
+  ENDER-CHEST-TITLE: "<dark_purple>Ender Chest"
   START-TITLES:
     COUNTDOWN: "<red><bold>%remaining%"
     FIGHT: "<gold><bold>Fight!"

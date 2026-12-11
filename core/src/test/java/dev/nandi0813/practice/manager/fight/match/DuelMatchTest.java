@@ -3,6 +3,8 @@ package dev.nandi0813.practice.manager.fight.match;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -12,6 +14,7 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
+import dev.nandi0813.practice.manager.fight.match.util.MatchFightPlayer;
 import dev.nandi0813.practice.manager.fight.match.util.MatchPreparation;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -38,6 +41,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -75,6 +79,40 @@ final class DuelMatchTest extends PluginTestBase {
                 Arrays.stream(a.getInventory().getContents())
                         .anyMatch(i -> i != null && i.getType() == Material.DIAMOND_SWORD),
                 "kit given");
+        b.damage(1000, a);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 400, "match end");
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void enderChestLadderGivesEachPlayerOwnChest() {
+        NormalLadder enderLadder = Fixtures.ladder("DEnder", LadderType.BASIC, WeightClassType.UNRANKED);
+        Fixtures.arena("DEnderArena", enderLadder);
+        ItemStack[] enderChest = new ItemStack[27];
+        enderChest[3] = new ItemStack(Material.DIAMOND, 2);
+        enderLadder.getKitData().setEnderChest(enderChest);
+
+        PlayerMock a = join("DuelE1");
+        PlayerMock b = join("DuelE2");
+        QueueManager.getInstance().createUnrankedQueue(a, enderLadder);
+        QueueManager.getInstance().createUnrankedQueue(b, enderLadder);
+        tickUntil(
+                () -> MatchManager.getInstance().getPlayerMatches().containsKey(a)
+                        && MatchManager.getInstance().getPlayerMatches().containsKey(b),
+                200,
+                "match start");
+        Match m = MatchManager.getInstance().getPlayerMatches().get(a);
+        tickUntil(() -> m.getStatus() == MatchStatus.LIVE, 300, "match live");
+
+        MatchFightPlayer fightA = m.getMatchPlayers().get(a);
+        MatchFightPlayer fightB = m.getMatchPlayers().get(b);
+        assertNotNull(fightA.getEnderChest());
+        assertEquals(27, fightA.getEnderChest().getSize());
+        assertEquals(Material.DIAMOND, fightA.getEnderChest().getItem(3).getType());
+        assertNotNull(fightB.getEnderChest());
+        assertNotSame(fightA.getEnderChest(), fightB.getEnderChest());
+
         b.damage(1000, a);
         tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(m), 400, "match end");
         quit(a);

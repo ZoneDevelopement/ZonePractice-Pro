@@ -45,6 +45,9 @@ public class LadderCommand implements CommandExecutor, TabCompleter {
                 case "stop":
                     StopArg.run(player, label, args);
                     break;
+                case "enderchest":
+                    EnderChestArg.run(player, label, args);
+                    break;
                 default:
                     HelpArg.run(player, label);
                     break;
@@ -67,6 +70,7 @@ public class LadderCommand implements CommandExecutor, TabCompleter {
                 arguments.add("clone");
                 arguments.add("delete");
                 arguments.add("set");
+                arguments.add("enderchest");
             }
 
             if (player.hasPermission("zpp.ladder.stop")) arguments.add("stop");
@@ -92,6 +96,9 @@ public class LadderCommand implements CommandExecutor, TabCompleter {
                     break;
                 case "set":
                     completion = SetArg.tabComplete(player, args);
+                    break;
+                case "enderchest":
+                    completion = EnderChestArg.tabComplete(player, args);
                     break;
             }
         }
