@@ -1,4 +1,4 @@
-VERSION: 96
+VERSION: 97
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -32,6 +32,8 @@ AUTO-SAVE:
   STARTED: "<gold>ZonePractice auto save has <green>started<yellow>."
   ENDED: "<gold>ZonePractice auto save has <green>ended<yellow>."
 GAMES-RESET: "%unranked% <yellow>and %ranked% <yellow>have been reset."
+GAMES-RESET-UNRANKED: "%unranked% <yellow>have been reset."
+GAMES-RESET-RANKED: "%ranked% <yellow>have been reset."
 SET-SERVER-LOBBY: "<red>You should set the server lobby. Until you do, most of the plugin features won't work."
 SECOND-NAME:
   1SEC: "second"
@@ -62,9 +64,11 @@ COMMAND:
     INVALID-NAME: "<red>Invalid name format. The name must be 3-16 characters long and contain only letters, numbers, and underscores."
   QUEUES:
     UNRANKED:
+      DISABLED: "<red>Unranked queues are disabled on this server."
       NO-UNRANKED-LEFT: "<red>You have already played all your allowed unranked matches."
       LADDER-NOT-FOUND: "<red>Ladder %ladder% not found."
     RANKED:
+      DISABLED: "<red>Ranked queues are disabled on this server."
       NO-RANKED-LEFT: "<red>You have already played all your allowed ranked matches."
       LADDER-NOT-FOUND: "<red>Ladder %ladder% not found."
       PROGRESS-HEADER: "<gold><bold>Progress towards Ranked:"

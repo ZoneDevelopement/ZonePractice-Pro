@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StatisticUtil;
 import java.util.List;
@@ -89,15 +90,15 @@ public class DivisionGui extends GUI {
         int currentIndex = currentDivision != null ? divisions.indexOf(currentDivision) : -1;
 
         if (division == currentDivision) {
-            guiItem = CURRENT_DIVISION_ITEM.cloneItem();
+            guiItem = filtered(CURRENT_DIVISION_ITEM);
             guiItem.replace("%progress_bar%", StatisticUtil.getProgressBar(100.0));
             guiItem.replace("%progress_percent%", "100.0");
         } else if (currentDivision != null && divisionIndex < currentIndex) {
-            guiItem = PAST_DIVISION_ITEM.cloneItem();
+            guiItem = filtered(PAST_DIVISION_ITEM);
             guiItem.replace("%progress_bar%", StatisticUtil.getProgressBar(100.0));
             guiItem.replace("%progress_percent%", "100.0");
         } else {
-            guiItem = NEXT_DIVISION_ITEM.cloneItem();
+            guiItem = filtered(NEXT_DIVISION_ITEM);
             guiItem.replace("%current_wins%", String.valueOf(profile.getStats().getGlobalWins()));
             guiItem.replace("%current_elo%", String.valueOf(profile.getStats().getGlobalElo()));
             guiItem.replace("%current_exp%", String.valueOf(profile.getStats().getExperience()));
@@ -125,6 +126,12 @@ public class DivisionGui extends GUI {
         }
 
         return guiItem.get();
+    }
+
+    private static GUIItem filtered(GUIItem template) {
+        GUIItem item = template.cloneItem();
+        item.setLore(QueueModes.filterLore(item.getLore()));
+        return item;
     }
 
     private static GUIItem replacePlaceholders(final GUIItem guiItem, final Division division) {

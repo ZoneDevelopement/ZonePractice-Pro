@@ -78,6 +78,11 @@ public class QueueManager implements Listener {
     }
 
     public void createUnrankedQueue(Player player, NormalLadder ladder, boolean keepInventoryOpen) {
+        if (!QueueModes.unrankedEnabled()) {
+            Common.sendLang(player, "COMMAND.QUEUES.UNRANKED.DISABLED");
+            return;
+        }
+
         if (ladder.isFrozen()) {
             Common.sendLang(player, "QUEUES.UNRANKED.LADDER-FROZEN", "%ladder%", ladder.getDisplayName());
             return;
@@ -97,6 +102,11 @@ public class QueueManager implements Listener {
     }
 
     public void createRankedQueue(Player player, NormalLadder ladder, boolean keepInventoryOpen) {
+        if (!QueueModes.rankedEnabled()) {
+            Common.sendLang(player, "COMMAND.QUEUES.RANKED.DISABLED");
+            return;
+        }
+
         if (ladder.isFrozen()) {
             Common.sendLang(player, "QUEUES.RANKED.LADDER-FROZEN", "%ladder%", ladder.getDisplayName());
             return;

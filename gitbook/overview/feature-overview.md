@@ -28,6 +28,7 @@
 ## Queue systems
 
 - Combined ranked/unranked queue GUI with switcher
+- Ranked and unranked queues can each be switched off (`QUEUE.RANKED.ENABLED`, `QUEUE.UNRANKED.ENABLED`); a restart is needed for the lobby hotbar items
 - Multi-queue: queue for multiple ladders simultaneously (`zpp.queue.multi`)
 - Division-based queue search narrowing
 - Custom kit queue (`/customqueue`) — host or join custom-kit matchmaking

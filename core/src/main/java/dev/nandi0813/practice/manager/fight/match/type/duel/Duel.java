@@ -24,6 +24,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.rivalry.RivalryManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.manager.sidebar.adapter.AdapterUtil;
@@ -298,6 +299,7 @@ public class Duel extends Match implements Team {
      * {@link QueueManager}, which fails gracefully with a player message instead of throwing.
      */
     private void scheduleAutoQueue(Player player, boolean ranked, Ladder ladder) {
+        if (!QueueModes.isEnabled(ranked)) return;
         if (!ZonePractice.getInstance().isEnabled()) return;
         if (!this.queuedMatch) return;
         if (!(ladder instanceof NormalLadder normalLadder)) return;

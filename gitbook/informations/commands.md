@@ -31,6 +31,8 @@ This page documents all current commands, aliases, and major subcommands.
 | `/preview <ladder>` | | Preview ladder kit | default |
 | `/customqueue` | `cqueue`, `customkitqueue` | Custom kit queue (open, join, host, leave) | `zpp.playerkit.queue.use` |
 
+`/ranked`, `/unranked` and `/customqueue` (and `/queue` for that mode) are rejected while `QUEUE.RANKED.ENABLED` or `QUEUE.UNRANKED.ENABLED` turns their mode off. The same applies to `/practice ranked`, `/practice unranked` and `/practice elo` for the disabled mode. Restart the server after changing these switches so the lobby hotbar items match.
+
 ## Player progression and utility commands
 
 | Command | Aliases | Description | Permission |

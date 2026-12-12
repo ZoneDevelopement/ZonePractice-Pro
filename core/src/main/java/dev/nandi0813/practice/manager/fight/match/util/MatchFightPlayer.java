@@ -12,6 +12,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
 import lombok.Getter;
@@ -57,9 +58,15 @@ public class MatchFightPlayer extends FightPlayer {
         }
     }
 
+    /** Ranked custom kits also serve non-ranked matches of ranked-capable ladders while unranked is off. */
+    private boolean useRankedKits() {
+        boolean ranked = match instanceof Duel duel && duel.isRanked();
+        return ranked || (!QueueModes.unrankedEnabled() && ladder instanceof NormalLadder normal && normal.isRanked());
+    }
+
     public void loadKits() {
         if (this.kitSelectionHandler != null) {
-            this.kitSelectionHandler.loadKitsForRanked(match instanceof Duel duel && duel.isRanked());
+            this.kitSelectionHandler.loadKitsForRanked(useRankedKits());
             this.hasChosenKit = this.kitSelectionHandler.isHasChosenKit();
         }
     }

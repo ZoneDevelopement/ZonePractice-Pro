@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.*;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -114,7 +115,12 @@ public class InventoryGui extends GUI {
 
                 if (slot == 45) LadderSetupManager.open(ladder, GUIType.Ladder_Main, player);
                 if (slot == 47 && ladder.isEditable())
-                    LadderSetupManager.open(ladder, GUIType.Ladder_CustomKitExtra_unRanked, player);
+                    LadderSetupManager.open(
+                            ladder,
+                            QueueModes.unrankedEnabled()
+                                    ? GUIType.Ladder_CustomKitExtra_unRanked
+                                    : GUIType.Ladder_CustomKitExtra_Ranked,
+                            player);
                 if (slot == 48) LadderSetupManager.open(ladder, GUIType.Ladder_Effects, player);
                 if (slot == 46) LadderSetupManager.open(ladder, GUIType.Ladder_EnderChest, player);
             } else {

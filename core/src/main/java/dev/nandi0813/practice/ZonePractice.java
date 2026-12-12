@@ -57,6 +57,7 @@ import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsPermissionManag
 import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import dev.nandi0813.practice.manager.profile.rivalry.RivalryManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.*;
@@ -152,6 +153,7 @@ public class ZonePractice extends JavaPlugin {
 
         ConfigManager.createFile();
         EloMode.validateConfig();
+        QueueModes.validateConfig();
         BackendManager.createFile(this);
         LanguageManager.createFile(this);
         GUIFile.createFile(this);

@@ -1,4 +1,4 @@
-VERSION: 117
+VERSION: 118
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -59,6 +59,7 @@ QUEUE:
       MULTIPLE-LABEL: "Multiple Ladders"
       CURRENT-LADDER-FORMAT: "<white>Current: <gold>%ladder%"
   UNRANKED:
+    ENABLED: true # If false, the unranked queue and the custom-kit queue are removed everywhere (commands, GUIs, lobby items, lore, stats, placeholders). Duels and party fights still work. Ranked and unranked can't both be disabled.
     CUSTOM-KIT:
       ENABLED: true # If false, the custom kit queue feature is disabled and only shows filler items
     MAX-QUEUE-TIME: 300 # In sec.
@@ -136,6 +137,7 @@ QUEUE:
             - "BEDWARS"
             - "SKYWARS"
   RANKED:
+    ENABLED: true # If false, ranked is removed everywhere (commands, GUIs, lobby items, Elo, ranked bans and limits, Elo leaderboards and holograms). Divisions then count by wins.
     CUSTOM-KIT:
       ENTRY-ENABLED: false # If true, ranked selector also shows the custom-kit queue entry.
     MAX-QUEUE-TIME: 300 # In sec.

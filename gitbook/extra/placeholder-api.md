@@ -188,7 +188,7 @@ For TAB or nametag formats, place `%rel_zpp_match_color%` after the rank color, 
 
 ## If a placeholder stays visible
 
-For placeholders that return no value, the expansion returns `null`; PlaceholderAPI generally leaves the original token visible. Check that PlaceholderAPI and ZonePractice are installed and enabled, that the request has the needed player context/profile, and that ladder, arena, rank, and position parameters match the forms above. Common unresolved cases are a missing profile or division, a ladder without ranked mode for a ranked-only value, a closed FFA, an empty leaderboard position, an underscore in a ladder or arena name, and a leaderboard position outside 1–10. Ping is the exception: an offline player receives the literal `N/A`.
+For placeholders that return no value, the expansion returns `null`; PlaceholderAPI generally leaves the original token visible. Check that PlaceholderAPI and ZonePractice are installed and enabled, that the request has the needed player context/profile, and that ladder, arena, rank, and position parameters match the forms above. Common unresolved cases are a missing profile or division, a ladder without ranked mode for a ranked-only value, a closed FFA, an empty leaderboard position, an underscore in a ladder or arena name, and a leaderboard position outside 1–10. Placeholders of a mode switched off with `QUEUE.RANKED.ENABLED` or `QUEUE.UNRANKED.ENABLED` (ranked/unranked totals and Elo, including the Elo leaderboards) return an empty string. Ping is the exception: an offline player receives the literal `N/A`.
 
 ## Sidebar and message placeholders
 

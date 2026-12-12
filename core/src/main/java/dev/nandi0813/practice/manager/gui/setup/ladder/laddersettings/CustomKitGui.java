@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.ArrayList;
@@ -125,6 +126,7 @@ public class CustomKitGui extends GUI {
             if (slot == 0) {
                 LadderSetupManager.getGUI(ladder, GUIType.Ladder_Inventory).open(player, 1);
             } else if (slot == 2) {
+                if (!QueueModes.rankedEnabled() || !QueueModes.unrankedEnabled()) return;
                 switch (ladder.getWeightClass()) {
                     case UNRANKED:
                     case RANKED:
@@ -158,6 +160,14 @@ public class CustomKitGui extends GUI {
     }
 
     private static @Nullable ItemStack getRankedItem(NormalLadder ladder, boolean ranked) {
+        if (!QueueModes.unrankedEnabled())
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.CUSTOM-KIT.ICONS.SWITCH-WEIGHTCLASS.ONLY-RANKED")
+                    .replace("%weightClass%", WeightClass.RANKED.getName())
+                    .get();
+        if (!QueueModes.rankedEnabled())
+            return GUIFile.getGuiItem("GUIS.SETUP.LADDER.CUSTOM-KIT.ICONS.SWITCH-WEIGHTCLASS.ONLY-UNRANKED")
+                    .replace("%weightClass%", WeightClass.UNRANKED.getName())
+                    .get();
         switch (ladder.getWeightClass()) {
             case UNRANKED:
                 return GUIFile.getGuiItem("GUIS.SETUP.LADDER.CUSTOM-KIT.ICONS.SWITCH-WEIGHTCLASS.ONLY-UNRANKED")

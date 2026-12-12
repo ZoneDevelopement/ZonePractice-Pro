@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -42,6 +43,7 @@ public class ProfileLadderStats extends GUI {
     @Override
     public void update() {
         List<NormalLadder> ladders = new ArrayList<>(LadderManager.getInstance().getLadders());
+        ladders.removeIf(ladder -> !QueueModes.isVisible(ladder));
         ladders.sort(Comparator.comparing(NormalLadder::getName, String::compareToIgnoreCase));
 
         Map<Integer, Inventory> existingInventories = new HashMap<>(gui);
@@ -170,9 +172,9 @@ public class ProfileLadderStats extends GUI {
         List<String> lore = new ArrayList<>();
         String nullString = GUIFile.getString("GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.NULL-STAT");
 
-        if (!ladder.isRanked()) {
-            for (String line : GUIFile.getStringList(
-                    "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.LORE")) {
+        if (!QueueModes.canRanked(ladder)) {
+            for (String line : QueueModes.filterLore(GUIFile.getStringList(
+                    "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.UNRANKED-LADDER-STATS.LORE"))) {
                 lore.add(line.replace("%ladder%", ladder.getDisplayName())
                         .replace(
                                 "%wins%",
@@ -209,8 +211,8 @@ public class ProfileLadderStats extends GUI {
                         lore);
         } else {
             LadderStats ladderStats = profile.getStats().getLadderStat(ladder);
-            for (String line : GUIFile.getStringList(
-                    "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.LORE")) {
+            for (String line : QueueModes.filterLore(GUIFile.getStringList(
+                    "GUIS.PLAYER-INFORMATION.LADDER-STATS.ICONS.LADDER.RANKED-LADDER-STATS.LORE"))) {
                 lore.add(line.replace("%unranked_wins%", String.valueOf(ladderStats.getUnRankedWins()))
                         .replace("%unranked_losses%", String.valueOf(ladderStats.getUnRankedLosses()))
                         .replace(

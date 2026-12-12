@@ -46,6 +46,10 @@ public class CustomKitQueueManager implements Listener {
     private final Map<UUID, CustomKitSearchRunnable> joinSearches = new LinkedHashMap<>();
 
     public boolean isCustomKitQueueEnabled() {
+        if (!QueueModes.unrankedEnabled()) {
+            return false;
+        }
+
         Object enabledValue = ConfigManager.get("QUEUE.UNRANKED.CUSTOM-KIT.ENABLED");
         if (enabledValue == null) {
             enabledValue = ConfigManager.get("QUEUE.UNRANKED.CUSTOM-KIT-QUEUE-ENABLED");

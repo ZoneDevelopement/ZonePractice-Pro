@@ -15,6 +15,7 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -293,7 +294,9 @@ public class CustomLadderEditorGui extends GUI {
                             : null);
             player.updateInventory();
         } else if (slot == 2) {
-            if (!ladder.getWeightClass().equals(WeightClassType.UNRANKED_AND_RANKED)) return;
+            if (!ladder.getWeightClass().equals(WeightClassType.UNRANKED_AND_RANKED)
+                    || !QueueModes.rankedEnabled()
+                    || !QueueModes.unrankedEnabled()) return;
 
             if (PlayerCooldown.isActive(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE)) {
                 Common.sendLang(
@@ -439,6 +442,7 @@ public class CustomLadderEditorGui extends GUI {
     }
 
     private @Nullable ItemStack getRankedItem() {
+        if (!QueueModes.rankedEnabled() || !QueueModes.unrankedEnabled()) return GUIManager.getFILLER_ITEM();
         switch (ladder.getWeightClass()) {
             case UNRANKED, RANKED:
                 return GUIManager.getFILLER_ITEM();

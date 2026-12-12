@@ -19,6 +19,7 @@ import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.ladder.type.Spleef;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.ArrayList;
@@ -118,6 +119,8 @@ public class SettingsGui extends GUI {
 
         addItems();
         settingItems.removeIf(settingItem -> !visibleSettings.contains(settingItem.getSettingType()));
+        if (!QueueModes.rankedEnabled() || !QueueModes.unrankedEnabled())
+            settingItems.removeIf(settingItem -> settingItem.getSettingType() == SettingType.WEIGHT_CLASS);
 
         int currentItemSlot = 0;
         for (SettingCategory settingCategory : visibleCategories) {

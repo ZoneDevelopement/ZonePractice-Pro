@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -53,7 +54,7 @@ public class LbProfileStatGui extends GUI {
         for (int i = 45; i < 54; i++) inventory.setItem(i, GUIManager.getFILLER_ITEM());
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
-            if (!ladder.isEnabled()) continue;
+            if (!ladder.isEnabled() || !QueueModes.isVisible(ladder)) continue;
 
             int slot = inventory.firstEmpty();
             if (slot == -1) break;

@@ -24,6 +24,18 @@ The group line in the sidebar is set under `GROUP-EXTENSIONS` in `sidebar.yml`.
 The default group has `EVENT-START-PER-DAY: 0` and `PARTY-BROADCAST-PER-DAY: 0`, so its players cannot start events or send party broadcasts until you raise these values.
 ## Queues and ranked
 
+### Ranked and unranked queue switches
+
+`config.yml` has two switches, `QUEUE.RANKED.ENABLED` and `QUEUE.UNRANKED.ENABLED` (both default `true`).
+
+- When a mode is off, its queue command, queue GUI entries, lobby hotbar item, sidebar lines, placeholders and leaderboards disappear or are rejected. Elo holograms are hidden while ranked is off and come back when it is turned on again; a reload is enough for holograms, the lobby hotbar needs a restart.
+- Stored data is never changed: ladder weight classes, Elo and stats stay as they are, so turning the mode back on restores everything.
+- Duels and party matches are not affected by either switch.
+- If both are `false`, a warning is logged and unranked stays enabled.
+- With ranked off, divisions count by wins: each division's WINS requirement is used instead of its ELO requirement. The ranked requirement message is not sent.
+- The custom kit queue goes with unranked: with unranked off, the custom kit editor offers the ranked kit only, and duels, party and bot matches use the ranked custom kits for ladders that support ranked.
+- Changing these switches needs a server restart for the lobby hotbar items; a reload does not rebuild them.
+
 ### Queue selector categories
 
 Ranked and unranked queue selectors have separate category configuration in `config.yml`:
