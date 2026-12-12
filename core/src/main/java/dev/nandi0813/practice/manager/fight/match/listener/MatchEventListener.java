@@ -12,6 +12,8 @@ import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.runnable.round.RoundStartRunnable;
 import dev.nandi0813.practice.manager.fight.match.util.MatchFightPlayer;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
+import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIManager;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -52,6 +54,11 @@ public class MatchEventListener implements Listener {
                 MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
                 if (matchFightPlayer != null && matchFightPlayer.getEnderChest() != null) {
                     e.setCancelled(true);
+                    if (!matchFightPlayer.isHasChosenKit()) return;
+
+                    GUI stale = GUIManager.getInstance().getOpenGUI().get(player);
+                    if (stale != null) stale.close(player);
+
                     player.openInventory(matchFightPlayer.getEnderChest());
                 }
             }
