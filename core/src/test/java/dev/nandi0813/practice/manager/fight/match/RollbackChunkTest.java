@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.fight.listener.BuildListener;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -24,8 +25,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.minecart.ExplosiveMinecart;
+import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,6 +64,8 @@ final class RollbackChunkTest extends PluginTestBase {
     static Arena replaceArena;
     static NormalLadder lateFireLadder;
     static Arena lateFireArena;
+    static NormalLadder vehicleLadder;
+    static Arena vehicleArena;
 
     @BeforeAll
     static void setUpLaddersAndArenas() {
@@ -86,6 +93,8 @@ final class RollbackChunkTest extends PluginTestBase {
         replaceArena = Fixtures.buildArena("RArenaP", replaceLadder);
         lateFireLadder = Fixtures.ladder("RBuildL", LadderType.BUILD, WeightClassType.UNRANKED);
         lateFireArena = Fixtures.buildArena("RArenaL", lateFireLadder);
+        vehicleLadder = Fixtures.ladder("RBuildV", LadderType.BUILD, WeightClassType.UNRANKED);
+        vehicleArena = Fixtures.buildArena("RArenaV", vehicleLadder);
     }
 
     private static Match startMatch(NormalLadder ladder, PlayerMock a, PlayerMock b) {
@@ -513,6 +522,27 @@ final class RollbackChunkTest extends PluginTestBase {
             world.setDeferAsyncLoads(false);
             world.completeAsyncLoads();
         }
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void placedMinecartOutsideTheChunkRangeIsRemoved() {
+        PlayerMock a = join("RollA13");
+        PlayerMock b = join("RollB13");
+        startMatch(vehicleLadder, a, b);
+        Location spot = at(vehicleArena, 2, 1, 2);
+        ExplosiveMinecart cart = spot.getWorld().spawn(spot, ExplosiveMinecart.class);
+        new BuildListener()
+                .onEntityPlace(new EntityPlaceEvent(cart, a, spot.getBlock(), BlockFace.UP, EquipmentSlot.HAND));
+        // Two chunks past the arena's upper X, so no arena chunk sweep reaches the cart.
+        Location far = at(vehicleArena, 0, 1, 0);
+        far.setX(vehicleArena.getCuboid().getUpperX() + 40.5);
+        far.getChunk();
+        cart.teleport(far);
+        b.damage(1000, a);
+        tickUntil(() -> vehicleArena.isAvailable(), 1000, "arena available after rollback");
+        assertFalse(cart.isValid(), "placed minecart removed");
         quit(a);
         quit(b);
     }

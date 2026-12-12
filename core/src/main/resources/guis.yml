@@ -1,4 +1,4 @@
-VERSION: 84
+VERSION: 89
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -17,6 +17,33 @@ GUIS:
       APPROVE:
         NAME: "<green>Approve"
         MATERIAL: LIME_STAINED_GLASS_PANE
+  EFFECT-EDITOR:
+    TITLE: "<dark_blue>%kit% <dark_gray>- Effects"
+    INFINITE: "Whole match"
+    ICONS:
+      GO-BACK:
+        NAME: "<red>Go Back"
+        MATERIAL: ARROW
+      ACTIVE:
+        NAME: "<green><bold>%effect% %level%"
+        MATERIAL: POTION
+        LORE:
+          - "<dark_gray>Active"
+          - ""
+          - " <gray>Level: <white>%level%"
+          - " <gray>Duration: <white>%time%"
+          - ""
+          - "<yellow>Left-click <dark_gray>» <gray>raise the level"
+          - "<yellow>Right-click <dark_gray>» <gray>lower it, removes at I"
+          - "<yellow>Shift-left <dark_gray>» <gray>+30 seconds"
+          - "<yellow>Shift-right <dark_gray>» <gray>-30 seconds"
+      INACTIVE:
+        NAME: "<gray>%effect%"
+        MATERIAL: GLASS_BOTTLE
+        LORE:
+          - "<dark_gray>Not set"
+          - ""
+          - "<yellow>Left-click <dark_gray>» <gray>add it for the whole match"
   KIT-EDITOR: # %ladder% display the Display Name of the ladder (official icon name), but you can also use %ladderOriginal% which is the given name of the ladder.
     EDITOR-MENU:
       TITLE: "<gold><bold>Select what to edit"
@@ -221,6 +248,11 @@ GUIS:
             - "<yellow><bold>Click here <yellow>to abort editing the"
             - "<yellow>kit, and return to the kit menu."
             - "<dark_gray><st>------------------------"
+        ENDER-CHEST-BUTTON:
+          NAME: "<dark_purple>Ender Chest Layout"
+          MATERIAL: ENDER_CHEST
+          LORE:
+            - "<gray>Click to arrange your ender chest"
         FILLER-ITEM:
           NAME: " "
           MATERIAL: ORANGE_STAINED_GLASS_PANE
@@ -3472,26 +3504,34 @@ GUIS:
                 - "<red>by the players."
           EFFECTS:
             HAS-EFFECT:
-              EFFECT-FORMAT: "<light_purple>%name% %amplifier% <gray>for %time%"
-              NAME: "<dark_purple>Effects"
+              EFFECT-FORMAT: " <dark_gray>▪ <light_purple>%name% %amplifier% <dark_gray>(<gray>%time%<dark_gray>)"
+              NAME: "<light_purple><bold>Effects"
               MATERIAL: POTION
-              DAMAGE: 8233
               LORE:
-                - "<dark_gray><st>------------------------"
-                - "<red><bold>Note: <gray>You can set the effects by using"
-                - "<gray>the <gray><bold>/ladder set effect %ladder% <gray>command."
+                - "<gray>Players get these effects"
+                - "<gray>when the kit is loaded:"
                 - ""
-                - "<green>Currently set effects:"
                 - "%effects%"
-                - "<dark_gray><st>------------------------"
+                - ""
+                - "<yellow>Click <dark_gray>» <gray>edit the effects"
             NO-EFFECT:
-              NAME: "<dark_purple>Effects"
-              MATERIAL: POTION
-              DAMAGE: 8233
+              NAME: "<light_purple><bold>Effects"
+              MATERIAL: GLASS_BOTTLE
               LORE:
-                - "<dark_gray><st>------------------------"
-                - "<gray>This ladder has no effects."
-                - "<dark_gray><st>------------------------"
+                - "<gray>This kit has no effects."
+                - ""
+                - "<yellow>Click <dark_gray>» <gray>add effects"
+          ENDER-CHEST:
+            NAME: "<dark_purple>Ender Chest"
+            MATERIAL: ENDER_CHEST
+            LORE:
+              - "<gray>Items players get when they open"
+              - "<gray>an ender chest in this ladder's matches."
+              - ""
+              - "<yellow>Click to edit"
+
+      ENDER-CHEST:
+        TITLE: "Ender Chest: %ladder%"
       DESTROYABLE-BLOCKS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- D-Blocks"
         ICONS:

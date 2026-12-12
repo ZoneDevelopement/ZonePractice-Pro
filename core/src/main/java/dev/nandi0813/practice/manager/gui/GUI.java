@@ -68,12 +68,18 @@ public abstract class GUI {
         inConfirmationGui.remove(player);
 
         if (gui.containsKey(page)) {
-            player.openInventory(gui.get(page));
+            Inventory opened = gui.get(page);
+            player.openInventory(opened);
 
             Bukkit.getScheduler()
                     .runTaskLater(
                             ZonePractice.getInstance(),
                             () -> {
+                                // Skip when the inventory was closed/replaced within the delay, else a stale entry
+                                // cancels clicks.
+                                if (!player.isOnline()
+                                        || !opened.equals(
+                                                player.getOpenInventory().getTopInventory())) return;
                                 inGuiPlayers.put(player, page);
                                 GUIManager.getInstance().getOpenGUI().put(player, this);
                             },
@@ -144,6 +150,10 @@ public abstract class GUI {
                 .runTaskLater(
                         ZonePractice.getInstance(),
                         () -> {
+                            if (!player.isOnline()
+                                    || !confirmGUI
+                                            .getInventory()
+                                            .equals(player.getOpenInventory().getTopInventory())) return;
                             inGuiPlayers.put(player, -1);
                             inConfirmationGui.put(player, confirmGUI);
                             GUIManager.getInstance().getOpenGUI().put(player, this);

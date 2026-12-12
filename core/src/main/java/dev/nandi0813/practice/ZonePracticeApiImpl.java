@@ -47,6 +47,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +151,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
         NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
         if (ladder == null) return -1;
-        if (!ladder.isRanked()) return -1;
+        if (!ladder.isRanked() || !QueueModes.rankedEnabled()) return -1;
 
         return profile.getStats().getLadderStat(ladder).getElo();
     }
@@ -173,7 +174,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
         LadderStats stats = profile.getStats().getLadderStat(ladder);
         return switch (weightClass) {
-            case RANKED -> ladder.isRanked() ? stats.getRankedWins() : -1;
+            case RANKED -> ladder.isRanked() && QueueModes.rankedEnabled() ? stats.getRankedWins() : -1;
             case UNRANKED -> stats.getUnRankedWins();
         };
     }
@@ -188,7 +189,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
         LadderStats stats = profile.getStats().getLadderStat(ladder);
         return switch (weightClass) {
-            case RANKED -> ladder.isRanked() ? stats.getRankedLosses() : -1;
+            case RANKED -> ladder.isRanked() && QueueModes.rankedEnabled() ? stats.getRankedLosses() : -1;
             case UNRANKED -> stats.getUnRankedLosses();
         };
     }
@@ -334,7 +335,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
         LadderStats stats = profile.getStats().getLadderStat(ladder);
         return switch (weightClass) {
-            case RANKED -> ladder.isRanked() ? stats.getRankedBestWinStreak() : -1;
+            case RANKED -> ladder.isRanked() && QueueModes.rankedEnabled() ? stats.getRankedBestWinStreak() : -1;
             case UNRANKED -> stats.getUnRankedBestWinStreak();
         };
     }
@@ -453,6 +454,8 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
     @Override
     public boolean queuePlayer(Player player, String ladderName, boolean ranked, boolean keepInventoryOpen) {
+        if (!QueueModes.isEnabled(ranked)) return false;
+
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return false;
 
@@ -474,11 +477,19 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
 
     @Override
     public Match startMatch(
-            Player player1, Player player2, String ladderName, boolean ranked, int rounds, String arenaName) {
+            Player player1,
+            Player player2,
+            String ladderName,
+            boolean ranked,
+            boolean recorded,
+            int rounds,
+            String arenaName) {
+        if (ranked && !QueueModes.rankedEnabled()) return null;
         if (player1.equals(player2) || !canStartMatch(player1) || !canStartMatch(player2)) return null;
 
         NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
         if (ladder == null || !ladder.isEnabled() || ladder.isFrozen() || (ranked && !ladder.isRanked())) return null;
+        if (ranked && !recorded) return null;
 
         Arena arena = arenaName == null
                 ? LadderUtil.getAvailableArena(ladder)
@@ -491,6 +502,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
         Duel duel =
                 new Duel(ladder, arena, List.of(player1, player2), ranked, rounds > 0 ? rounds : ladder.getRounds());
         duel.setPlayerSelectedArena(arenaName != null);
+        duel.setUnrecorded(!recorded);
         duel.startMatch();
         return duel;
     }
@@ -536,6 +548,7 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     public int getQueuePlayerCount(String ladderName, boolean ranked) {
         NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
         if (ladder == null) return -1;
+        if (!QueueModes.isEnabled(ranked)) return 0;
 
         return QueueManager.getInstance().getQueueSize(ladder, ranked);
     }

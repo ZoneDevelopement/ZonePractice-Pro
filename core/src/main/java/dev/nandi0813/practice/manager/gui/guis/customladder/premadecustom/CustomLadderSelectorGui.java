@@ -6,9 +6,11 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.PagedLadderGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ public class CustomLadderSelectorGui extends PagedLadderGui {
     protected Collection<NormalLadder> getListedLadders() {
         List<NormalLadder> ladders = new ArrayList<>();
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
+            if (!QueueModes.rankedEnabled() && ladder.getWeightClass() == WeightClassType.RANKED) continue;
             if (ladder.isEnabled() && ladder.isEditable()) {
                 ladders.add(ladder);
             }

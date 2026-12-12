@@ -439,7 +439,7 @@ public abstract class Match extends BukkitRunnable
                 this instanceof Team team ? team.getTeam(player) : TeamEnum.FFA);
         matchPlayers.get(player).die(deathMessage, this.getCurrentStat(player));
 
-        if (ladder instanceof NormalLadder) {
+        if (ladder instanceof NormalLadder && !isUnrecorded()) {
             if (killer != null) {
                 Profile killerProfile = matchPlayers.get(killer).getProfile();
                 killerProfile.getStats().getLadderStat((NormalLadder) ladder).increaseKills();
@@ -514,7 +514,7 @@ public abstract class Match extends BukkitRunnable
         // Availability is flipped in the reset callback above.
     }
 
-    /** Builds the /matchinv inventories once the match is decided; safe to call more than once. */
+    /** Builds the /matchinv inventories after every round; safe to call more than once. */
     public void initMatchStatsGuis() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
@@ -522,8 +522,33 @@ public abstract class Match extends BukkitRunnable
         if (firstRound == null) return;
 
         for (UUID uuid : firstRound.getStatistics().keySet()) {
-            matchStatsGuis.computeIfAbsent(uuid, id -> new MatchStatsGui(this, id));
+            matchStatsGuis
+                    .computeIfAbsent(uuid, id -> new MatchStatsGui(this, id))
+                    .update();
         }
+    }
+
+    /** Sends the clickable /matchinv line for a finished round; skipped when the language text is empty. */
+    public void sendRoundInventories(int roundNumber) {
+        String message = LanguageManager.getString("MATCH.ROUND-INVENTORIES.MESSAGE");
+        if (message == null || message.isBlank()) return;
+        String format = LanguageManager.getString("MATCH.ROUND-INVENTORIES.PLAYER-FORMAT");
+        String separator = LanguageManager.getString("MATCH.ROUND-INVENTORIES.SEPARATOR");
+        List<String> entries = new ArrayList<>();
+        for (Map.Entry<UUID, MatchStatsGui> entry : matchStatsGuis.entrySet()) {
+            if (!entry.getValue().getGui().containsKey(roundNumber)) continue;
+            String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
+            if (name == null) continue;
+            entries.add(format.replace("%matchId%", id)
+                    .replace("%uuid%", entry.getKey().toString())
+                    .replace("%round%", String.valueOf(roundNumber))
+                    .replace("%player%", name));
+        }
+        if (entries.isEmpty()) return;
+        sendMessage(
+                message.replace("%round%", String.valueOf(roundNumber))
+                        .replace("%players%", String.join(separator, entries)),
+                true);
     }
 
     /*
@@ -741,6 +766,11 @@ public abstract class Match extends BukkitRunnable
     @Override
     public boolean isRanked() {
         return false; // Duel overrides via its Lombok getter
+    }
+
+    @Override
+    public boolean isUnrecorded() {
+        return false;
     }
 
     @Override

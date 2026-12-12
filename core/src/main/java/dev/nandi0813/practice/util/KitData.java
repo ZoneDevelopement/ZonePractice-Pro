@@ -17,6 +17,7 @@ public class KitData {
     protected ItemStack[] storage;
     protected ItemStack[] armor;
     protected ItemStack[] extra;
+    protected ItemStack[] enderChest = new ItemStack[27];
 
     @Setter
     protected List<PotionEffect> effects = new ArrayList<>();
@@ -36,6 +37,10 @@ public class KitData {
             this.extra = kitData.getExtra().clone();
         }
 
+        if (kitData.getEnderChest() != null) {
+            this.enderChest = kitData.getEnderChest().clone();
+        }
+
         this.effects = new ArrayList<>(kitData.getEffects());
     }
 
@@ -52,13 +57,18 @@ public class KitData {
             config.set((map != null ? map + "." : "") + "armor", ItemSerializationUtil.itemStackArrayToBase64(armor));
         if (extra != null)
             config.set((map != null ? map + "." : "") + "extra", ItemSerializationUtil.itemStackArrayToBase64(extra));
-        if (!effects.isEmpty()) config.set((map != null ? map + "." : "") + "effects", effects.toArray());
+        if (hasEnderChest())
+            config.set(
+                    (map != null ? map + "." : "") + "enderchest",
+                    ItemSerializationUtil.itemStackArrayToBase64(enderChest));
+        config.set((map != null ? map + "." : "") + "effects", effects.isEmpty() ? null : effects.toArray());
     }
 
     public void getData(final FileConfiguration config, final String map) {
         String storagePath = (map != null ? map + "." : "") + "inventory";
         String armorPath = (map != null ? map + "." : "") + "armor";
         String extraPath = (map != null ? map + "." : "") + "extra";
+        String enderChestPath = (map != null ? map + "." : "") + "enderchest";
         String effectsPath = (map != null ? map + "." : "") + "effects";
 
         if (config.isString(storagePath))
@@ -67,6 +77,8 @@ public class KitData {
             this.armor = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(armorPath));
         if (config.isString(extraPath))
             this.extra = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(extraPath));
+        if (config.isString(enderChestPath))
+            this.enderChest = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(enderChestPath));
         if (config.isSet(effectsPath)) {
             this.effects = new ArrayList<>();
             Object rawEffects = config.get(effectsPath);
@@ -136,6 +148,16 @@ public class KitData {
 
     public void setExtra(ItemStack[] extra) {
         this.extra = extra.clone();
+    }
+
+    public void setEnderChest(ItemStack[] enderChest) {
+        this.enderChest = enderChest.clone();
+    }
+
+    public boolean hasEnderChest() {
+        return enderChest != null
+                && Arrays.stream(enderChest)
+                        .anyMatch(item -> item != null && !item.getType().isAir());
     }
 
     public void loadStorage(Player player) {

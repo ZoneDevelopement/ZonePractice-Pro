@@ -15,6 +15,7 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -28,6 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -142,6 +144,12 @@ public class CustomLadderEditorGui extends GUI {
 
         inventory.setItem(2, getRankedItem());
         inventory.setItem(4, getEffectItem());
+        if (ladder.getKitData().hasEnderChest()) {
+            inventory.setItem(
+                    16,
+                    GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.ENDER-CHEST-BUTTON")
+                            .get());
+        }
 
         // Fill armor slots with dummy items first to prevent extra items from going there
         int[] armorSlots = {18, 27, 36, 45};
@@ -217,6 +225,19 @@ public class CustomLadderEditorGui extends GUI {
             return;
         }
 
+        if (!isItemRemovalAllowed()
+                && (slot == -999
+                        || e.getClick().equals(ClickType.DROP)
+                        || e.getClick().equals(ClickType.CONTROL_DROP)
+                        || action.equals(InventoryAction.DROP_ONE_CURSOR)
+                        || action.equals(InventoryAction.DROP_ALL_CURSOR)
+                        || action.equals(InventoryAction.DROP_ONE_SLOT)
+                        || action.equals(InventoryAction.DROP_ALL_SLOT)
+                        || action.equals(InventoryAction.MOVE_TO_OTHER_INVENTORY))) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (inventory.getSize() > slot
                 && !action.equals(InventoryAction.DROP_ONE_CURSOR)
                 && !action.equals(InventoryAction.DROP_ALL_CURSOR)) {
@@ -273,7 +294,9 @@ public class CustomLadderEditorGui extends GUI {
                             : null);
             player.updateInventory();
         } else if (slot == 2) {
-            if (!ladder.getWeightClass().equals(WeightClassType.UNRANKED_AND_RANKED)) return;
+            if (!ladder.getWeightClass().equals(WeightClassType.UNRANKED_AND_RANKED)
+                    || !QueueModes.rankedEnabled()
+                    || !QueueModes.unrankedEnabled()) return;
 
             if (PlayerCooldown.isActive(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE)) {
                 Common.sendLang(
@@ -287,6 +310,8 @@ public class CustomLadderEditorGui extends GUI {
 
             new CustomLadderEditorGui(profile, ladder, kit, !ranked, backTo).open(player);
             PlayerCooldown.addCooldown(player, CooldownObject.CUSTOM_KIT_WEIGHTCLASS_CHANGE, 5);
+        } else if (slot == 16 && ladder.getKitData().hasEnderChest()) {
+            new EnderChestLayoutGui(this, customKit, ladder).open(player);
         } else if ((20 <= slot && slot <= 26)
                 || (29 <= slot && slot <= 35)
                 || (38 <= slot && slot <= 44)
@@ -386,7 +411,11 @@ public class CustomLadderEditorGui extends GUI {
                                                 || (GUIManager.getInstance()
                                                                 .getOpenGUI()
                                                                 .get(player)
-                                                        instanceof CustomLadderSumGui))) return;
+                                                        instanceof CustomLadderSumGui)
+                                                || GUIManager.getInstance()
+                                                                .getOpenGUI()
+                                                                .get(player)
+                                                        instanceof EnderChestLayoutGui)) return;
 
                                 InventoryManager.getInstance().setLobbyInventory(player, false);
                             }
@@ -413,6 +442,7 @@ public class CustomLadderEditorGui extends GUI {
     }
 
     private @Nullable ItemStack getRankedItem() {
+        if (!QueueModes.rankedEnabled() || !QueueModes.unrankedEnabled()) return GUIManager.getFILLER_ITEM();
         switch (ladder.getWeightClass()) {
             case UNRANKED, RANKED:
                 return GUIManager.getFILLER_ITEM();
@@ -472,6 +502,10 @@ public class CustomLadderEditorGui extends GUI {
 
     private static boolean isArmorEditable() {
         return ConfigManager.getBoolean("KIT-EDITOR.EDITABLE-ARMOR");
+    }
+
+    private static boolean isItemRemovalAllowed() {
+        return ConfigManager.getBoolean("KIT-EDITOR.ALLOW-ITEM-REMOVAL");
     }
 
     private @Nullable ItemStack getDefaultArmorItem(ItemStack[] defaultArmor, int index) {

@@ -10,3 +10,5 @@ Configuration is split into focused guides so you can find the relevant file and
 - [Players and queues](configuration/players-and-queues.md) — groups, queue categories, ranked progression, chat, nametags, lobby protection, and auto-queue.
 - [Matches and arenas](configuration/matches-and-arenas.md) — match commands and filters, events, spectators, sidebars, arena behavior, and match modes.
 - [GUIs and cosmetics](configuration/guis-and-cosmetics.md) — cosmetic menus, GUI buttons and slots, editor categories, and cosmetic presets.
+
+The `QUEUE.RANKED.ENABLED` and `QUEUE.UNRANKED.ENABLED` switches are described in [Players and queues](configuration/players-and-queues.md#ranked-and-unranked-queue-switches).

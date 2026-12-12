@@ -188,6 +188,7 @@ public class ProfileFile extends ConfigFile {
             config.set(base + ".inventory", ItemSerializationUtil.itemStackArrayToBase64(customKit.getInventory()));
             config.set(base + ".armor", ItemSerializationUtil.itemStackArrayToBase64(customKit.getArmor()));
             config.set(base + ".extra", ItemSerializationUtil.itemStackArrayToBase64(customKit.getExtra()));
+            config.set(base + ".enderchest", ItemSerializationUtil.itemStackArrayToBase64(customKit.getEnderChest()));
         }
     }
 
@@ -440,7 +441,13 @@ public class ProfileFile extends ConfigFile {
                     : null;
             ItemStack[] extra = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".extra"));
 
-            result.put(i, new CustomKit(null, inventory, armor, extra));
+            ItemStack[] enderChest = config.isString(base + ".enderchest")
+                    ? ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".enderchest"))
+                    : null;
+
+            CustomKit customKit = new CustomKit(null, inventory, armor, extra);
+            customKit.setEnderChest(enderChest);
+            result.put(i, customKit);
         }
 
         return result;

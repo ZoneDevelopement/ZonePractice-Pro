@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -19,7 +20,7 @@ public enum QueueGuiUtil {
 
     static List<String> replaceLore(String format, List<String> lore, Ladder ladder) {
         List<String> newLore = new ArrayList<>();
-        for (String s : lore) {
+        for (String s : QueueModes.filterLore(lore)) {
             if (s.contains("%lb_")) {
                 newLore.add(getLbString(format, s, ladder));
             } else {

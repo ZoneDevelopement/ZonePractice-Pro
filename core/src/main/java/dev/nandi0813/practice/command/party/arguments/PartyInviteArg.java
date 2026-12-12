@@ -24,8 +24,23 @@ public final class PartyInviteArg {
 
         Party party = PartyManager.getInstance().getParty(player);
         if (party == null) {
-            Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INVITE.NO-PARTY");
-            return;
+            // Validate the target first so a failed invite does not leave an empty party behind.
+            Player newTarget = Bukkit.getPlayer(args[1]);
+            if (newTarget == null) {
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INVITE.TARGET-OFFLINE", "%target%", args[1]);
+                return;
+            }
+            if (player.equals(newTarget)) {
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INVITE.CANT-INVITE-YOURSELF");
+                return;
+            }
+            if (!ProfileManager.getInstance().getProfile(newTarget).isPartyInvites()) {
+                Common.sendLang(player, "COMMAND.PARTY.ARGUMENTS.INVITE.NO-INVITES", "%target%", newTarget.getName());
+                return;
+            }
+            PartyManager.getInstance().createParty(player);
+            party = PartyManager.getInstance().getParty(player);
+            if (party == null) return; // createParty already told the player why
         }
 
         if (!party.isAllInvite() && !party.getLeader().equals(player)) {
@@ -74,20 +89,26 @@ public final class PartyInviteArg {
         Common.sendLang(target, "COMMAND.PARTY.ARGUMENTS.INVITE.PLAYER-GOT-INVITE", "%inviter%", player.getName());
     }
 
+    public static List<String> invitableNames(Player player) {
+        List<String> names = new ArrayList<>();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (online.equals(player)) continue;
+            Profile onlineProfile = ProfileManager.getInstance().getProfile(online);
+            if (onlineProfile.isParty()) continue;
+
+            names.add(online.getName());
+        }
+        return names;
+    }
+
     public static List<String> tabComplete(Player player, String[] args) {
         List<String> arguments = new ArrayList<>();
 
         Party party = PartyManager.getInstance().getParty(player);
 
-        if (party != null && (party.getLeader().equals(player) || party.isAllInvite())) {
+        if (party == null || party.getLeader().equals(player) || party.isAllInvite()) {
             if (args.length == 2) {
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    if (online.equals(player)) continue;
-                    Profile onlineProfile = ProfileManager.getInstance().getProfile(online);
-                    if (onlineProfile.isParty()) continue;
-
-                    arguments.add(online.getName());
-                }
+                arguments.addAll(invitableNames(player));
 
                 return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
             }

@@ -58,7 +58,7 @@ public abstract class PluginTestBase {
     }
 
     // The real plugin.yml without depend: [packetevents], which isn't installed here.
-    private static PluginDescriptionFile description() throws Exception {
+    public static PluginDescriptionFile description() throws Exception {
         String text;
         try (InputStream in = PluginTestBase.class.getClassLoader().getResourceAsStream("plugin.yml")) {
             text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -77,7 +77,7 @@ public abstract class PluginTestBase {
             if (condition.getAsBoolean()) return;
             tick(1);
             if (condition.getAsBoolean()) break;
-            // Lets real-thread async work (e.g. event getNextFights) keep up with simulated ticks.
+            // Lets real-thread async work keep up with simulated ticks.
             try {
                 Thread.sleep(1);
             } catch (InterruptedException e) {

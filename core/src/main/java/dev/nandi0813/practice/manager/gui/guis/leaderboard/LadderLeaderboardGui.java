@@ -9,6 +9,8 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -51,7 +53,8 @@ public class LadderLeaderboardGui extends GUI {
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
             if (!ladder.isEnabled()) continue;
-            if (elo && !ladder.isRanked()) continue;
+            if (!QueueModes.rankedEnabled() && ladder.getWeightClass() == WeightClassType.RANKED) continue;
+            if (elo && !QueueModes.canRanked(ladder)) continue;
             if (!ladder.getMatchTypes().contains(MatchType.DUEL)) continue;
 
             int slot = inventory.firstEmpty();

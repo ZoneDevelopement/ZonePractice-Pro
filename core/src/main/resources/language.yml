@@ -1,4 +1,4 @@
-VERSION: 94
+VERSION: 97
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -32,6 +32,8 @@ AUTO-SAVE:
   STARTED: "<gold>ZonePractice auto save has <green>started<yellow>."
   ENDED: "<gold>ZonePractice auto save has <green>ended<yellow>."
 GAMES-RESET: "%unranked% <yellow>and %ranked% <yellow>have been reset."
+GAMES-RESET-UNRANKED: "%unranked% <yellow>have been reset."
+GAMES-RESET-RANKED: "%ranked% <yellow>have been reset."
 SET-SERVER-LOBBY: "<red>You should set the server lobby. Until you do, most of the plugin features won't work."
 SECOND-NAME:
   1SEC: "second"
@@ -62,9 +64,11 @@ COMMAND:
     INVALID-NAME: "<red>Invalid name format. The name must be 3-16 characters long and contain only letters, numbers, and underscores."
   QUEUES:
     UNRANKED:
+      DISABLED: "<red>Unranked queues are disabled on this server."
       NO-UNRANKED-LEFT: "<red>You have already played all your allowed unranked matches."
       LADDER-NOT-FOUND: "<red>Ladder %ladder% not found."
     RANKED:
+      DISABLED: "<red>Ranked queues are disabled on this server."
       NO-RANKED-LEFT: "<red>You have already played all your allowed ranked matches."
       LADDER-NOT-FOUND: "<red>Ladder %ladder% not found."
       PROGRESS-HEADER: "<gold><bold>Progress towards Ranked:"
@@ -1583,6 +1587,7 @@ ARENA-RESET: # Title shown while a build arena resets. %progress% is 0-100.
 
 MATCH:
   RANDOMIZER-KIT: "<gray>Your random kit: <gold>%kit%"
+  ENDER-CHEST-TITLE: "<dark_purple>Ender Chest"
   START-TITLES:
     COUNTDOWN: "<red><bold>%remaining%"
     FIGHT: "<gold><bold>Fight!"
@@ -1633,6 +1638,11 @@ MATCH:
   ARENA-LOAD-TIMEOUT: "<red>The arena did not load in time. Please try again."
   START-CANCELLED: "<red>The match was cancelled because a player is no longer available."
   ARENA-RESET-FAILED: "<red>The arena could not be reset, so the match was ended."
+  ROUND-INVENTORIES:
+    # Sent after every round except the last. %round% = round number, %players% = PLAYER-FORMAT entries joined by SEPARATOR. Set MESSAGE to "" to turn it off.
+    MESSAGE: "<gray>Round %round% inventories: %players%"
+    PLAYER-FORMAT: "<click:run_command:'/matchinv %matchId% %uuid% %round%'><hover:show_text:'<gray>View inventory'><aqua>[%player%]</aqua></hover></click>"
+    SEPARATOR: " "
   REMATCH-REQUEST:
     TARGET-OFFLINE: "<red>%target% has left the server."
     ALREADY-SENT: "<red>The rematch request has already been sent out."

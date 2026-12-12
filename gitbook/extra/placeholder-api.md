@@ -188,7 +188,7 @@ For TAB or nametag formats, place `%rel_zpp_match_color%` after the rank color, 
 
 ## If a placeholder stays visible
 
-For placeholders that return no value, the expansion returns `null`; PlaceholderAPI generally leaves the original token visible. Check that PlaceholderAPI and ZonePractice are installed and enabled, that the request has the needed player context/profile, and that ladder, arena, rank, and position parameters match the forms above. Common unresolved cases are a missing profile or division, a ladder without ranked mode for a ranked-only value, a closed FFA, an empty leaderboard position, an underscore in a ladder or arena name, and a leaderboard position outside 1–10. Ping is the exception: an offline player receives the literal `N/A`.
+For placeholders that return no value, the expansion returns `null`; PlaceholderAPI generally leaves the original token visible. Check that PlaceholderAPI and ZonePractice are installed and enabled, that the request has the needed player context/profile, and that ladder, arena, rank, and position parameters match the forms above. Common unresolved cases are a missing profile or division, a ladder without ranked mode for a ranked-only value, a closed FFA, an empty leaderboard position, an underscore in a ladder or arena name, and a leaderboard position outside 1–10. Placeholders of a mode switched off with `QUEUE.RANKED.ENABLED` or `QUEUE.UNRANKED.ENABLED` (ranked/unranked totals and Elo, including the Elo leaderboards) return an empty string. Ping is the exception: an offline player receives the literal `N/A`.
 
 ## Sidebar and message placeholders
 
@@ -305,7 +305,7 @@ These lines show only to players with the `zpp.admin.scoreboard` permission.
 
 ### Messages and menus
 
-- Duel start messages in `language.yml` support `%your_player_head%` and `%enemy_player_head%`. The head is shown per viewer.
+- All duel messages in `language.yml` (`MATCH.DUEL`: start, round end, draw and match end) support every placeholder in the Duel table above, resolved for each player, e.g. `%rounds% <gray>- %enemyRounds%` in `MATCH-END-ROUND`. Spectators see the message as player 1 sees it. A placeholder the message already fills keeps that value: `%rounds%` in the start messages is the number of rounds needed to win, and `%player%` in `MATCH-END-ROUND` is the round winner.
 - The rematch item in `inventories.yml` supports `%opponent%` and `%opponent_head%` in its `NAME` and `LORE`.
 - The public party broadcast (`PARTY.BROADCAST-MSG` in `language.yml`) supports `%player%` (leader), `%memberSize%`, `%maxPlayerLimit%` and `%slotsLeft%` (free slots left). Each public party broadcast plays `SOUNDS.PARTY_BROADCAST` to the players who receive it; it is off by default (`ENABLED: false`).
 

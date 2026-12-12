@@ -25,6 +25,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import java.util.ArrayList;
 import java.util.Map;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -89,6 +90,8 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
             Player opponent = match instanceof Duel duel ? duel.getOppositePlayer(onlinePlayer) : null;
             return opponent != null ? "<head:" + opponent.getName() + ">" : "";
         }
+
+        if (isDisabledModePlaceholder(params)) return "";
 
         final Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return null;
@@ -505,6 +508,43 @@ public class PlayerExpansion extends PlaceholderExpansion implements Relational 
         }
 
         return null;
+    }
+
+    /** True for ranked/unranked placeholders whose queue mode is disabled; they resolve to an empty string. */
+    static boolean isDisabledModePlaceholder(String params) {
+        boolean ranked = QueueModes.rankedEnabled();
+        boolean unranked = QueueModes.unrankedEnabled();
+        if (ranked && unranked) return false;
+
+        String[] in = params.split("_");
+        if (!unranked && isModePlaceholder(in, "unranked", "u")) return true;
+        if (ranked) return false;
+
+        if (isModePlaceholder(in, "ranked", "r") || params.startsWith("best_ladder_")) return true;
+        if (params.startsWith("match_ladder_")) {
+            String suffix = params.substring("match_ladder_".length());
+            return suffix.equals("elo") || suffix.equals("division_full") || suffix.equals("division_short");
+        }
+        return switch (in[0]) {
+            case "elo" -> true;
+            case "lb" ->
+                (in.length > 2 && in[1].equals("global") && in[2].equals("elo"))
+                        || (in.length > 3 && in[1].equals("ladder") && in[3].equals("elo"));
+            default -> false;
+        };
+    }
+
+    private static boolean isModePlaceholder(String[] in, String mode, String suffix) {
+        if (in.length < 2) return false;
+        return switch (in[0]) {
+            case "group" -> in.length == 3 && in[1].equals("limit") && in[2].equals(suffix);
+            case "wins", "losses" ->
+                (in.length == 2 && in[1].equals(mode))
+                        || (in.length == 3 && in[1].equals("global") && in[2].equals(suffix))
+                        || (in.length == 4 && in[1].equals("ladder") && in[3].equals(suffix));
+            case "winrate" -> in.length == 2 && in[1].equals(mode);
+            default -> false;
+        };
     }
 
     private String resolveLadderPlaceholder(Profile profile, NormalLadder ladder, String suffix) {
