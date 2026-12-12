@@ -3,9 +3,11 @@ package dev.nandi0813.practice.manager.gui;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom.CustomLadderEditorGui;
+import dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom.EnderChestLayoutGui;
 import dev.nandi0813.practice.manager.gui.setup.SetupHubGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.CustomKitGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.DestroyableBlocksGui;
+import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.EnderChestSetupGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.InventoryGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.PillarsItemsGui;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.SkyWarsLootGui;
@@ -192,7 +194,9 @@ public class GUIManager implements Listener {
                 || gui instanceof CustomKitGui
                 || gui instanceof SkyWarsLootGui
                 || gui instanceof PillarsItemsGui
-                || gui instanceof ServerArmorLobbyGui;
+                || gui instanceof ServerArmorLobbyGui
+                || gui instanceof EnderChestSetupGui
+                || gui instanceof EnderChestLayoutGui;
     }
 
     private GUIClickSoundIntent resolveClickSoundIntent(InventoryClickEvent e, GUI gui, Player player) {
