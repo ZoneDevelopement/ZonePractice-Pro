@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.gui.guis.queue.QueueSelectorGui;
+import dev.nandi0813.practice.manager.gui.guis.selectors.DuelLadderSelectorGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
@@ -119,5 +121,32 @@ final class GuiTest extends PluginTestBase {
         assertEquals(ladder, queue.getLadder());
         quit(player);
         assertNull(QueueManager.getInstance().getQueue(player), "queue left on quit");
+    }
+
+    @Test
+    void duelOpensCategorySelectorAndSendsRequest() {
+        PlayerMock sender = join("GuiD1");
+        PlayerMock target = join("GuiD2");
+        sender.addAttachment(plugin, "zpp.duel", true);
+        sender.performCommand("duel GuiD2");
+        tick(3);
+        assertTrue(
+                GUIManager.getInstance().getOpenGUI().get(sender) instanceof DuelLadderSelectorGui,
+                "duel selector open");
+        InventoryView view = sender.getOpenInventory();
+        int slot = -1;
+        for (int i = 0; i < view.getTopInventory().getSize(); i++) {
+            ItemStack item = view.getTopInventory().getItem(i);
+            if (item != null && item.getType() == Material.GOLDEN_SWORD) {
+                slot = i;
+                break;
+            }
+        }
+        assertTrue(slot >= 0, "ladder icon shown");
+        sender.simulateInventoryClick(view, ClickType.LEFT, slot);
+        tick(2);
+        assertTrue(DuelManager.getInstance().isRequested(sender, target), "duel request sent");
+        quit(sender);
+        quit(target);
     }
 }

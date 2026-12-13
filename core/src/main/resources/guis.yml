@@ -1,4 +1,4 @@
-VERSION: 89
+VERSION: 90
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -1498,6 +1498,65 @@ GUIS:
           - "%lb_win_streak_3%"
           - ""
           - "<yellow>Click here to join the %weight_class% %ladder% <yellow>queue."
+      FROZEN-LADDER-ITEM: # You can set different material and damage for this item.
+        NAME: "%ladder%"
+        LORE:
+          - ""
+          - "<yellow>This ladder is <aqua>frozen<yellow>."
+      DISABLED-LADDER-ITEM: # You can set different material and damage for this item.
+        NAME: "%ladder%"
+        LORE:
+          - ""
+          - "<yellow>This ladder is <red>disabled<yellow>."
+  DUEL-GUI: # /duel ladder selector. Size, slots and categories come from QUEUE.UNRANKED.SELECTOR-GUI in config.yml.
+    LB-FORMAT: "<yellow>%placement%# <white>%player% <gray>» <white>%score%"
+    TITLE: "Duel <dark_gray>- <aqua>%category%"
+    ICONS:
+      FILLER-ITEM:
+        MATERIAL: BLACK_STAINED_GLASS_PANE
+      EMPTY-SLOT: # Set MATERIAL to "" to disable.
+        MATERIAL: GRAY_STAINED_GLASS_PANE
+      CATEGORY-SELECTOR:
+        NAME: "<gray>%category%"
+        MATERIAL: BOOK
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Browse ladders in this category"
+          - ""
+          - "<gray>Ladders"
+          - "<white>%category_ladders%"
+          - ""
+          - "<yellow>Click to select this category"
+          - "<dark_gray><st>------------------------"
+      SELECTED-CATEGORY-SELECTOR:
+        NAME: "<aqua>%category%"
+        MATERIAL: ENCHANTED_BOOK
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Browse ladders in this category"
+          - ""
+          - "<gray>Ladders"
+          - "<white>%category_ladders%"
+          - ""
+          - "<red>Already selected"
+          - "<dark_gray><st>------------------------"
+      QUICK-MATCH:
+        NAME: "<green><bold>Random Kit"
+        MATERIAL: NETHER_STAR
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Pick a random kit"
+          - "<gray>from the selected category"
+          - ""
+          - "<yellow>Click to choose"
+          - "<dark_gray><st>------------------------"
+      LADDER:
+        NAME: "%ladder%"
+        LORE:
+          - " <red><bold>» <yellow>Duel"
+          - "     <white>Fighting: <yellow>%in_fight%"
+          - ""
+          - "<yellow>Click here to duel with %ladder%<yellow>."
       FROZEN-LADDER-ITEM: # You can set different material and damage for this item.
         NAME: "%ladder%"
         LORE:
