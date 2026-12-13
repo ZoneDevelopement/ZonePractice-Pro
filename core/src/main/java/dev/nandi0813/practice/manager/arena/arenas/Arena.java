@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.util.Common;
@@ -79,7 +80,10 @@ public class Arena extends DisplayArena {
         YamlConfiguration config = arenaFile.getConfig();
 
         config.set("copies", null);
-        for (ArenaCopy arenaCopy : copies) arenaCopy.setBasicData(config, "copies." + arenaCopy.getName() + ".");
+        for (ArenaCopy arenaCopy : copies) {
+            arenaCopy.setBasicData(config, "copies." + arenaCopy.getName() + ".");
+            config.set("copies." + arenaCopy.getName() + ".basic", arenaCopy.isBasic() ? true : null);
+        }
 
         config.set("name", this.name);
         config.set("type", this.type.toString());
@@ -172,6 +176,7 @@ public class Arena extends DisplayArena {
                 .getKeys(false)) {
             ArenaCopy arenaCopy = new ArenaCopy(copyName, this);
             arenaCopy.getBasicData(arenaFile.getConfig(), "copies." + copyName + ".");
+            arenaCopy.setBasic(arenaFile.getConfig().getBoolean("copies." + copyName + ".basic", false));
             copies.add(arenaCopy);
         }
     }
@@ -208,14 +213,22 @@ public class Arena extends DisplayArena {
         return arenaFile.getFile().delete();
     }
 
+    /** Same as {@link #getAvailableArena(Ladder)} for a build ladder: the arena itself or a build-mode copy. */
     public NormalArena getAvailableArena() {
+        return getAvailableArena(null);
+    }
+
+    public NormalArena getAvailableArena(Ladder ladder) {
         if (!enabled || frozen) return null;
-        if (available && !ArenaManager.getInstance().isBotLeased(this)) return this;
+        // Basic ladders on a build arena play only on its basic-mode copies.
+        boolean basicCopies = build && ladder != null && !ladder.isBuild();
+        if (!basicCopies && available && !ArenaManager.getInstance().isBotLeased(this)) return this;
 
         if (build) {
             // A copy that is still loaded from its last match starts faster.
             for (ArenaCopy arenaCopy : copies) {
                 if (arenaCopy.isAvailable()
+                        && arenaCopy.isBasic() == basicCopies
                         && !ArenaManager.getInstance().isBotLeased(arenaCopy)
                         && ArenaPicker.spawnsLoaded(arenaCopy)) {
                     return arenaCopy;
@@ -223,7 +236,9 @@ public class Arena extends DisplayArena {
             }
 
             for (ArenaCopy arenaCopy : copies) {
-                if (arenaCopy.isAvailable() && !ArenaManager.getInstance().isBotLeased(arenaCopy)) {
+                if (arenaCopy.isAvailable()
+                        && arenaCopy.isBasic() == basicCopies
+                        && !ArenaManager.getInstance().isBotLeased(arenaCopy)) {
                     return arenaCopy;
                 }
             }
@@ -258,7 +273,7 @@ public class Arena extends DisplayArena {
         Set<NormalLadder> list = new HashSet<>();
 
         for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
-            if (this.build == ladder.isBuild()) {
+            if (this.build || !ladder.isBuild()) {
                 list.add(ladder);
             }
         }

@@ -1,4 +1,4 @@
-VERSION: 90
+VERSION: 91
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2468,7 +2468,12 @@ GUIS:
             MATERIAL: HOPPER
             LORE:
               - ""
-              - "<yellow><bold>Click here <gray>to teleport to the copy arena."
+              - "<gray>Mode: %mode%"
+              - ""
+              - "<yellow><bold>Left-click <gray>to teleport to the copy arena."
+              - "<yellow><bold>Right-click <gray>to switch between build and basic mode."
+            MODE-BUILD: "<gold>Build"
+            MODE-BASIC: "<aqua>Basic"
           PAGE-LEFT:
             NAME: "<gold>Go to Page %page%"
             MATERIAL: ARROW

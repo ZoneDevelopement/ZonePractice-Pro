@@ -133,7 +133,7 @@ public class PartyRequest {
 
         Arena arena;
         if (this.getArena() != null) {
-            if (this.getArena().getAvailableArena() != null) {
+            if (this.getArena().getAvailableArena(ladder) != null) {
                 arena = this.getArena();
             } else {
                 Common.sendLang(sender.getLeader(), "PARTY.ARENA-BUSY");
@@ -141,7 +141,7 @@ public class PartyRequest {
             }
         } else arena = LadderUtil.getAvailableArena(ladder);
 
-        if (arena != null && arena.getAvailableArena() != null) {
+        if (arena != null && arena.getAvailableArena(ladder) != null) {
             List<Player> matchPlayers = new ArrayList<>();
             matchPlayers.addAll(sender.getMembers());
             matchPlayers.addAll(target.getMembers());

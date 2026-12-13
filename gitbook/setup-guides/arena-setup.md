@@ -323,6 +323,15 @@ Open the arena main GUI, then **Copies** (slot 14).
 - While copies exist, you cannot edit corners, spawns, beds, portals, limits or Party FFA spawns. Delete the copies first.
 - You cannot disable an arena while a copy is generating.
 
+### Copy mode
+
+Each copy runs in **Build** mode (the default) or **Basic** mode. Right-click a copy in the **Copies** GUI to switch it. You can't switch a copy while a match, bot match or addon lease is using it.
+
+- Build ladders play on the main arena and its build-mode copies.
+- Basic ladders play only on basic-mode copies. To let a basic ladder use this map, assign its basic ladder type and ladder to the build arena in the ladder type GUI, then switch one copy to Basic.
+- Only one copy per arena can be in Basic mode. It hosts several basic matches at once, like a basic arena.
+- The mode is saved per copy in the arena file (`copies.<copy>.basic`).
+
 ## GUI shortcuts
 
 - `/setup arena` opens the arena list. Left-click = settings, right-click = teleport.

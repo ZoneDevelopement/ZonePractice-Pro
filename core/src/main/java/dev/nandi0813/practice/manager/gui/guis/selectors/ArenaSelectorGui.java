@@ -220,7 +220,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
                 if (!arenaIcons.containsKey(page) || !arenaIcons.get(page).containsKey(slot)) return;
 
                 Arena arena = arenaIcons.get(page).get(slot);
-                if (arena.getAvailableArena() == null) {
+                if (arena.getAvailableArena(ladder) == null) {
                     Common.sendLang(player, "ARENA.SELECTOR.DUEL.ARENA-NOT-AVAILABLE");
                     update();
                     return;
@@ -266,7 +266,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
                     arena = arenaIcons.get(page).get(slot);
                 } else return;
 
-                if (arena.getAvailableArena() == null) {
+                if (arena.getAvailableArena(ladder) == null) {
                     Common.sendLang(player, "ARENA.SELECTOR.PARTY.ARENA-NOT-AVAILABLE");
                     update();
                     return;
@@ -318,7 +318,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
 
                     Arena arena = arenaIcons.get(page).get(slot);
 
-                    if (arena.getAvailableArena() == null) {
+                    if (arena.getAvailableArena(ladder) == null) {
                         Common.sendLang(player, "ARENA.SELECTOR.PARTY.ARENA-CURRENTLY-NOT-AVAILABLE");
                         update();
                         return;

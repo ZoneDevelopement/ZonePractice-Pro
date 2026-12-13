@@ -138,7 +138,7 @@ public abstract class Match extends BukkitRunnable
     }
 
     private static NormalArena resolveArena(Ladder ladder, Arena arena) {
-        NormalArena resolvedArena = arena != null ? arena.getAvailableArena() : null;
+        NormalArena resolvedArena = arena != null ? arena.getAvailableArena(ladder) : null;
         if (resolvedArena == null) {
             String ladderName = ladder != null ? ladder.getName() : "unknown";
             String arenaName = arena != null ? arena.getName() : "null";

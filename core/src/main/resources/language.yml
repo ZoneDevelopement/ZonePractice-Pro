@@ -1,4 +1,4 @@
-VERSION: 97
+VERSION: 98
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -993,10 +993,13 @@ COMMAND:
       CANT-DELETE-ENABLED: "<red>You can't delete an enabled arena."
       CANT-DELETE-COPIES: "<red>You can't delete copies for an enabled arena."
       ALREADY-GENERATING: "<red>You can't copy an arena, while it's already generating one."
+      COPY-IN-USE: "<red>This copy is in use. Switch its mode when no match is running on it."
+      COPY-MODE-CHANGED: "<green>Copy %copyNumber% now runs in %mode% <green>mode."
+      COPY-BASIC-TAKEN: "<red>Copy %copyNumber% is already in basic mode. One basic copy is enough: it hosts several matches at once."
       ARENA-DISABLED: "<red>You can't create copies for a disabled arena."
       CANT-EDIT-ENABLED: "<red>You can't edit an enabled arena."
       CANT-REMOVE-LADDER-TYPE: "<red>You can't remove ladder type from an enabled arena."
-      CANT-ASSIGN-BUILD-DIFF: "<red>You can't assign build ladder types to non-build arenas and vice-versa."
+      CANT-ASSIGN-BUILD-DIFF: "<red>You can't assign build ladder types to non-build arenas."
       CANT-REMOVE-LADDER: "<red>You can't remove ladders from an enabled arena."
     LADDER:
       CANT-DELETE-ENABLED: "<red>You can't delete an enabled ladder."
