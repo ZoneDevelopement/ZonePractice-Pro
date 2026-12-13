@@ -43,7 +43,8 @@ public abstract class QueueSelectorGui extends GUI {
     // page -> slot -> ladder mapping, used for click-handling and live updates
     private final Map<Integer, Map<Integer, NormalLadder>> pageLadderSlots = new HashMap<>();
     private final Map<Integer, Map<Integer, ItemStack>> templateItems = new HashMap<>();
-    private final Map<Integer, Integer> selectorSlotToPage = new HashMap<>();
+    private final Map<Integer, Map<Integer, Integer>> pageSelectorSlots = new HashMap<>();
+    private int buildingPage;
 
     private long lastUpdateTime = -1L;
     private BukkitTask tickerTask = null;
@@ -74,7 +75,7 @@ public abstract class QueueSelectorGui extends GUI {
     protected void decoratePage(int pageId, Inventory inventory) {}
 
     protected boolean isReservedSlot(int slot, int inventorySize) {
-        return selectorSlotToPage.containsKey(slot) || slot == getQuickMatchSlot();
+        return pageSelectorSlots.getOrDefault(buildingPage, Map.of()).containsKey(slot) || slot == getQuickMatchSlot();
     }
 
     protected boolean handleCustomTopInventoryClick(
@@ -122,7 +123,7 @@ public abstract class QueueSelectorGui extends GUI {
         this.gui.clear();
         this.pageLadderSlots.clear();
         this.templateItems.clear();
-        this.selectorSlotToPage.clear();
+        this.pageSelectorSlots.clear();
 
         List<CategoryConfig> categories = loadCategories(queuePath);
         if (categories.isEmpty()) {
@@ -137,11 +138,12 @@ public abstract class QueueSelectorGui extends GUI {
         GUIItem ladderTemplate = GUIFile.getGuiItem(guiPath + ".ICONS.LADDER");
 
         for (int i = 0; i < categories.size(); i++) {
-            int pageId = i + 1;
-            CategoryConfig category = categories.get(i);
-            if (!category.iconDisabled() && category.selectorSlot() >= 0 && category.selectorSlot() < rows * 9) {
-                selectorSlotToPage.put(category.selectorSlot(), pageId);
+            Map<Integer, Integer> slots = new HashMap<>();
+            for (int j = 0; j < categories.size(); j++) {
+                int slot = selectorSlotOn(categories.get(i), categories.get(j));
+                if (slot >= 0 && slot < rows * 9) slots.put(slot, j + 1);
             }
+            pageSelectorSlots.put(i + 1, slots);
         }
 
         for (int i = 0; i < categories.size(); i++) {
@@ -280,6 +282,8 @@ public abstract class QueueSelectorGui extends GUI {
             String guiPath,
             Map<Integer, Inventory> existingInventories) {
 
+        buildingPage = pageId;
+
         String title = GUIFile.getString(guiPath + ".TITLE")
                 .replace("%weight_class%", getWeightClass().getName())
                 .replace("%category%", currentCategory.displayName());
@@ -318,8 +322,7 @@ public abstract class QueueSelectorGui extends GUI {
                 continue;
             }
 
-            boolean ownHiddenSelector = currentCategory.hideWhenSelected() && slot == currentCategory.selectorSlot();
-            if (!ownHiddenSelector && isReservedSlot(slot, actualSize)) {
+            if (isReservedSlot(slot, actualSize)) {
                 continue;
             }
 
@@ -451,17 +454,12 @@ public abstract class QueueSelectorGui extends GUI {
             int actualSize,
             String guiPath) {
         for (CategoryConfig category : allCategories) {
-            if (category.iconDisabled()) {
-                continue;
-            }
-
-            int selectorSlot = category.selectorSlot();
+            int selectorSlot = selectorSlotOn(currentCategory, category);
             if (selectorSlot < 0 || selectorSlot >= actualSize) {
                 continue;
             }
 
             boolean selected = currentCategory.key().equalsIgnoreCase(category.key());
-            if (selected && category.hideWhenSelected()) continue;
             GUIItem selectorTemplate = getCategorySelectorTemplate(guiPath, selected);
             if (selectorTemplate == null) {
                 continue;
@@ -598,8 +596,9 @@ public abstract class QueueSelectorGui extends GUI {
             return;
         }
 
-        if (selectorSlotToPage.containsKey(rawSlot)) {
-            int targetPage = selectorSlotToPage.get(rawSlot);
+        Map<Integer, Integer> selectors = pageSelectorSlots.get(page);
+        if (selectors != null && selectors.containsKey(rawSlot)) {
+            int targetPage = selectors.get(rawSlot);
             if (targetPage != page) {
                 if (this.gui.containsKey(targetPage)) {
                     this.open(player, targetPage);
@@ -763,6 +762,17 @@ public abstract class QueueSelectorGui extends GUI {
             boolean iconDisabled = ConfigManager.getBoolean(categoryPath + ".ICON-DISABLED");
             boolean hideWhenSelected = ConfigManager.getBoolean(categoryPath + ".HIDE-WHEN-SELECTED");
 
+            Map<String, Integer> selectorSlotOverrides = new HashMap<>();
+            ConfigurationSection overrideSection =
+                    ConfigManager.getConfig().getConfigurationSection(categoryPath + ".SELECTOR-SLOTS");
+            if (overrideSection != null) {
+                for (String key : overrideSection.getKeys(false)) {
+                    if (overrideSection.isInt(key)) {
+                        selectorSlotOverrides.put(key.toUpperCase(Locale.ROOT), overrideSection.getInt(key));
+                    }
+                }
+            }
+
             categories.add(new CategoryConfig(
                     categoryKey,
                     displayName,
@@ -772,7 +782,8 @@ public abstract class QueueSelectorGui extends GUI {
                     ladders,
                     new ArrayList<>(ladderSlots),
                     iconDisabled,
-                    hideWhenSelected));
+                    hideWhenSelected,
+                    selectorSlotOverrides));
         }
 
         return categories;
@@ -849,7 +860,17 @@ public abstract class QueueSelectorGui extends GUI {
             List<String> ladderNames,
             List<Integer> ladderSlots,
             boolean iconDisabled,
-            boolean hideWhenSelected) {}
+            boolean hideWhenSelected,
+            Map<String, Integer> selectorSlotOverrides) {}
+
+    /** Slot of {@code category}'s selector while {@code page}'s page is open, or -1 when hidden there. */
+    private static int selectorSlotOn(CategoryConfig page, CategoryConfig category) {
+        if (category.iconDisabled()) return -1;
+        Integer override = page.selectorSlotOverrides().get(category.key().toUpperCase(Locale.ROOT));
+        if (override != null) return override;
+        if (page.key().equalsIgnoreCase(category.key()) && category.hideWhenSelected()) return -1;
+        return category.selectorSlot();
+    }
     /**
      * Replaces %in_queue% and %in_fight% in a Component using Adventure's
      * text replacement API so colors and decorations (italic=false) are preserved.
