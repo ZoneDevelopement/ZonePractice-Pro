@@ -106,6 +106,7 @@ LOBBY-BASIC:
   #    NAME: "<red>Stuff Item"
   #    MATERIAL: DIRT
   #    DAMAGE: 0
+  #    TEXTURE: "" # Optional, only with MATERIAL: PLAYER_HEAD: Base64 texture value or skin URL.
   #    LORE:
   #      - ""
   #      - "<light_purple>Lore"
