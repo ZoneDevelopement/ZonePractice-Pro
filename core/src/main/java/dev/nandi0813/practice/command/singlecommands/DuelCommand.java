@@ -2,8 +2,7 @@ package dev.nandi0813.practice.command.singlecommands;
 
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
-import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
-import dev.nandi0813.practice.manager.gui.guis.selectors.LadderSelectorGui;
+import dev.nandi0813.practice.manager.gui.guis.selectors.DuelLadderSelectorGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -84,7 +83,7 @@ public class DuelCommand implements CommandExecutor, TabCompleter {
             QueueManager.getInstance().leaveAllQueues(player);
 
         DuelManager.getInstance().getPendingRequestTarget().put(player, target);
-        new LadderSelectorGui(profile, MatchType.DUEL).open(player);
+        new DuelLadderSelectorGui(profile).open(player);
 
         return true;
     }

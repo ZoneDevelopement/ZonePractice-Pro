@@ -70,7 +70,7 @@ public class DuelRequest {
         if (this.getArena() != null) {
             arena = this.getArena();
 
-            if (arena.getAvailableArena() == null) {
+            if (arena.getAvailableArena(ladder) == null) {
                 Common.sendLang(
                         sender,
                         "COMMAND.DUEL.ARENA-BUSY",

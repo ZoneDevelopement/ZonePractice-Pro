@@ -12,9 +12,12 @@ import dev.nandi0813.api.Enum.WeightClass;
 import dev.nandi0813.api.Interface.Match;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.matchhistory.MatchHistoryManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
@@ -203,5 +206,92 @@ final class ApiTest extends PluginTestBase {
         assertNull(api.getMatch(b));
         quit(a);
         quit(b);
+    }
+
+    @Test
+    void unrecordedMatchSavesNothing() {
+        PlayerMock a = join("ApiMatchU1");
+        PlayerMock b = join("ApiMatchU2");
+        Match match = api().startMatch(a, b, "ASword", false, false, 1, null);
+        assertNotNull(match);
+        assertTrue(match.isUnrecorded());
+        tickUntil(() -> isLive(match), 300, "match live");
+        int winsBefore = ProfileManager.getInstance()
+                .getProfile(a)
+                .getStats()
+                .getLadderStat(ladder)
+                .getUnRankedWins();
+        int lossesBefore = ProfileManager.getInstance()
+                .getProfile(b)
+                .getStats()
+                .getLadderStat(ladder)
+                .getUnRankedLosses();
+        b.damage(1000, a);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match), 400, "match end");
+        assertEquals(
+                winsBefore,
+                ProfileManager.getInstance()
+                        .getProfile(a)
+                        .getStats()
+                        .getLadderStat(ladder)
+                        .getUnRankedWins());
+        assertEquals(
+                lossesBefore,
+                ProfileManager.getInstance()
+                        .getProfile(b)
+                        .getStats()
+                        .getLadderStat(ladder)
+                        .getUnRankedLosses());
+        assertTrue(MatchHistoryManager.getInstance()
+                .getMatchHistory(a.getUniqueId())
+                .load()
+                .isEmpty());
+        assertTrue(MatchHistoryManager.getInstance()
+                .getMatchHistory(b.getUniqueId())
+                .load()
+                .isEmpty());
+        quit(a);
+        quit(b);
+        tickUntil(() -> arena.getAvailableArena() != null, 400, "arena freed");
+    }
+
+    @Test
+    void recordedMatchStillCountsWins() {
+        PlayerMock a = join("ApiMatchR1");
+        PlayerMock b = join("ApiMatchR2");
+        Match match = api().startMatch(a, b, "ASword", false, true, 1, null);
+        assertNotNull(match);
+        assertFalse(match.isUnrecorded());
+        tickUntil(() -> isLive(match), 300, "match live");
+        int winsBefore = ProfileManager.getInstance()
+                .getProfile(a)
+                .getStats()
+                .getLadderStat(ladder)
+                .getUnRankedWins();
+        b.damage(1000, a);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match), 400, "match end");
+        assertEquals(
+                winsBefore + 1,
+                ProfileManager.getInstance()
+                        .getProfile(a)
+                        .getStats()
+                        .getLadderStat(ladder)
+                        .getUnRankedWins());
+        quit(a);
+        quit(b);
+        tickUntil(() -> arena.getAvailableArena() != null, 400, "arena freed");
+    }
+
+    @Test
+    void unrecordedRankedIsRejected() {
+        PlayerMock a = join("ApiMatchR3");
+        PlayerMock b = join("ApiMatchR4");
+        assertNull(api().startMatch(a, b, "ASword", true, false, 0, null));
+        quit(a);
+        quit(b);
+    }
+
+    private static boolean isLive(Match match) {
+        return ((dev.nandi0813.practice.manager.fight.match.Match) match).getStatus() == MatchStatus.LIVE;
     }
 }

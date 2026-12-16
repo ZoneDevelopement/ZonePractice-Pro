@@ -1,4 +1,4 @@
-VERSION: 116
+VERSION: 118
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -41,6 +41,7 @@ SETUP:
 # Kit editor
 KIT-EDITOR:
   EDITABLE-ARMOR: false # If false, players can't change the ladder's armor in the kit editor and custom kits always use the ladder's armor.
+  ALLOW-ITEM-REMOVAL: false # If false, players can only rearrange items in the kit editor and cannot drop or remove them. Set to true to let players remove items from their custom kits.
 #
 # Queue settings
 QUEUE:
@@ -58,6 +59,7 @@ QUEUE:
       MULTIPLE-LABEL: "Multiple Ladders"
       CURRENT-LADDER-FORMAT: "<white>Current: <gold>%ladder%"
   UNRANKED:
+    ENABLED: true # If false, the unranked queue and the custom-kit queue are removed everywhere (commands, GUIs, lobby items, lore, stats, placeholders). Duels and party fights still work. Ranked and unranked can't both be disabled.
     CUSTOM-KIT:
       ENABLED: true # If false, the custom kit queue feature is disabled and only shows filler items
     MAX-QUEUE-TIME: 300 # In sec.
@@ -135,6 +137,7 @@ QUEUE:
             - "BEDWARS"
             - "SKYWARS"
   RANKED:
+    ENABLED: true # If false, ranked is removed everywhere (commands, GUIs, lobby items, Elo, ranked bans and limits, Elo leaderboards and holograms). Divisions then count by wins.
     CUSTOM-KIT:
       ENTRY-ENABLED: false # If true, ranked selector also shows the custom-kit queue entry.
     MAX-QUEUE-TIME: 300 # In sec.
@@ -248,7 +251,7 @@ MATCH-SETTINGS:
   SHOW-PLAYERS-IN-TAB: false # If true, all online players remain visible in the tab list even when their entities are hidden.
   SHOW-PLAYERS-IN-LOBBY-TAB: false # Keep hidden players in the tab list for lobby players.
   SHOW-SPECTATORS-IN-TAB: false # If true, the fighters of a match see its spectators in their tab list.
-  STRIKE-DEAD-PLAYERS-IN-TAB: true # Eliminated players in a running match show with a strikethrough name in the tab list; their team color stays.
+  STRIKE-DEAD-PLAYERS-IN-TAB: true # Eliminated players in a running match stay in the fighters' tab list with a strikethrough name; their team color stays.
   SNEAK-TO-SKIP-COUNTDOWN: true # Players skip the match/round start countdown when every fighter sneaks during it.
   RIVALRY-MESSAGE: true # Show your lifetime 1v1 record against the opponent when a duel starts. Text: MATCH.DUEL.RIVALRY in language.yml.
   SPECTATOR-TAB-PREFIX: "<dark_gray>[<gray>Spec<dark_gray>] " # Prefix in front of a spectator's name in the tab list of the fighters. Supports %player%, "" for none.

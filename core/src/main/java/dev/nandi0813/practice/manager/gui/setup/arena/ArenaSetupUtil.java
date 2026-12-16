@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.manager.gui.setup.arena;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.GUIFile;
@@ -72,15 +73,19 @@ public enum ArenaSetupUtil {
         return item;
     }
 
-    public static ItemStack getCopyArenaItem(Arena arena, int number) {
+    public static ItemStack getCopyArenaItem(Arena arena, ArenaCopy copy) {
         GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.COPY-ARENA");
 
         guiItem.replace("%arenaName%", arena.getName())
                 .replace("%arenaDisplayName%", arena.getDisplayName())
-                .replace("%copyNumber%", String.valueOf(number));
+                .replace("%copyNumber%", String.valueOf(copy.getNumber()))
+                .replace(
+                        "%mode%",
+                        GUIFile.getString("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.COPY-ARENA.MODE-"
+                                + (copy.isBasic() ? "BASIC" : "BUILD")));
 
         ItemStack itemStack = guiItem.get();
-        itemStack.setAmount(number);
+        itemStack.setAmount(copy.getNumber());
 
         return itemStack;
     }

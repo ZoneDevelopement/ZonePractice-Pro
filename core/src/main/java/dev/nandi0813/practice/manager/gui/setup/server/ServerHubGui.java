@@ -7,9 +7,11 @@ import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
@@ -132,8 +134,9 @@ public class ServerHubGui extends GUI {
     }
 
     private ItemStack getInformationItem() {
-        return GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS")
-                .replace(
+        GUIItem item = GUIFile.getGuiItem("GUIS.SETUP.SERVER.SERVER-MANAGER.ICONS.INFORMATIONS");
+        item.setLore(QueueModes.filterLore(item.getLore()));
+        return item.replace(
                         "%onlinePlayers%",
                         String.valueOf(Bukkit.getOnlinePlayers().size()))
                 .replace(

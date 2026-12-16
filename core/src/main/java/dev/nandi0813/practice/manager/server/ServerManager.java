@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.CombatLogUtil;
 import dev.nandi0813.practice.util.Common;
@@ -250,6 +251,7 @@ public class ServerManager implements Listener {
         try {
             ConfigManager.reload();
             EloMode.validateConfig();
+            QueueModes.validateConfig();
             LanguageManager.reload();
             GUIFile.reload();
             InventoryManager.getInstance().reloadFile();

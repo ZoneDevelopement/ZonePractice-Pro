@@ -518,7 +518,7 @@ public final class BotManager implements Listener, AutoCloseable {
             releasePending(ids, leaderId);
             return new StartResult(null, "CAPACITY");
         }
-        NormalArena arena = requestedArena.getAvailableArena();
+        NormalArena arena = requestedArena.getAvailableArena(ladder);
         loadSpawnChunks(arena);
         if (arena == null || !legalPair(arena)) {
             releasePending(ids, leaderId);
@@ -615,7 +615,7 @@ public final class BotManager implements Listener, AutoCloseable {
             if (!arena.isEnabled()
                     || arena.isFrozen()
                     || !arena.getAssignedLadders().contains(ladder)) continue;
-            NormalArena available = arena.getAvailableArena();
+            NormalArena available = arena.getAvailableArena(ladder);
             loadSpawnChunks(available);
             if (legalPair(available)) return arena;
         }
@@ -644,7 +644,7 @@ public final class BotManager implements Listener, AutoCloseable {
         if (winsNeeded < 1 || winsNeeded > 10) return "INVALID-WINS";
         String ladderError = validateLadder(ladder);
         if (ladderError != null) return ladderError;
-        NormalArena available = arena.getAvailableArena();
+        NormalArena available = arena.getAvailableArena(ladder);
         loadSpawnChunks(available);
         Denial arenaDenial = arenaDenial(ladder, arena);
         if (arenaDenial != null) return arenaDenial.errorKey();
@@ -684,7 +684,7 @@ public final class BotManager implements Listener, AutoCloseable {
         if (arena.isFrozen()) return new Denial("INVALID-ARENA", "ARENA-FROZEN", "");
         if (ladder == null || !arena.getAssignedLadders().contains(ladder))
             return new Denial("INVALID-ARENA", "ARENA-UNASSIGNED", "");
-        NormalArena available = arena.getAvailableArena();
+        NormalArena available = arena.getAvailableArena(ladder);
         if (available == null) return new Denial("NO-ARENA", "ARENA-BUSY", "");
         if (available.getCuboid() == null) return new Denial("NO-ARENA", "ARENA-REGION", "");
         boolean spawnsLoaded = true;

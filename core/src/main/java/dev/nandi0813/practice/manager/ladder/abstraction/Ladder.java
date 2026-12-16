@@ -186,7 +186,7 @@ public abstract class Ladder {
 
     public List<Arena> getAvailableArenas() {
         List<Arena> arenas = new ArrayList<>();
-        for (Arena arena : getArenas()) if (arena.getAvailableArena() != null) arenas.add(arena);
+        for (Arena arena : getArenas()) if (arena.getAvailableArena(this) != null) arenas.add(arena);
         return arenas;
     }
 

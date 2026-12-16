@@ -24,6 +24,18 @@ The group line in the sidebar is set under `GROUP-EXTENSIONS` in `sidebar.yml`.
 The default group has `EVENT-START-PER-DAY: 0` and `PARTY-BROADCAST-PER-DAY: 0`, so its players cannot start events or send party broadcasts until you raise these values.
 ## Queues and ranked
 
+### Ranked and unranked queue switches
+
+`config.yml` has two switches, `QUEUE.RANKED.ENABLED` and `QUEUE.UNRANKED.ENABLED` (both default `true`).
+
+- When a mode is off, its queue command, queue GUI entries, lobby hotbar item, sidebar lines, placeholders and leaderboards disappear or are rejected. Elo holograms are hidden while ranked is off and come back when it is turned on again; a reload is enough for holograms, the lobby hotbar needs a restart.
+- Stored data is never changed: ladder weight classes, Elo and stats stay as they are, so turning the mode back on restores everything.
+- Duels and party matches are not affected by either switch.
+- If both are `false`, a warning is logged and unranked stays enabled.
+- With ranked off, divisions count by wins: each division's WINS requirement is used instead of its ELO requirement. The ranked requirement message is not sent.
+- The custom kit queue goes with unranked: with unranked off, the custom kit editor offers the ranked kit only, and duels, party and bot matches use the ranked custom kits for ladders that support ranked.
+- Changing these switches needs a server restart for the lobby hotbar items; a reload does not rebuild them.
+
 ### Queue selector categories
 
 Ranked and unranked queue selectors have separate category configuration in `config.yml`:
@@ -140,6 +152,16 @@ Slots are zero-based: the top row is `0–8`, row 2 is `9–17`, and so on. `SIZ
 `ICON-DISABLED: true` hides only that category's selector and does not reserve its slot against ladder clicks. Its page still exists; keep a visible `HOME` selector if players need to return to the first page. Every category needs a matching entry in `CATEGORY-SELECTOR-SLOTS`. The optional category `LADDER-SLOTS` overrides the selector's shared `LADDER-SLOTS`; the number of displayed ladders is limited by the available slots.
 
 `HIDE-WHEN-SELECTED: true` (optional, default `false`) hides that category's selector while its own page is open, and frees the slot for one of its ladders. Use it for a category button placed inside another page's ladder grid, so it does not stay on screen after opening it.
+
+`SELECTOR-SLOTS` (optional) moves or hides category selectors while this category's page is open. Map a category key to a slot, or to `-1` to hide it. Categories not listed use their `CATEGORY-SELECTOR-SLOTS` slot. A hidden selector frees its slot for this page's ladders. Example: on the `MINIGAMES` page, hide `PVP` and move `MINIGAMES` to slot 4:
+
+```yaml
+CATEGORIES:
+  MINIGAMES:
+    SELECTOR-SLOTS:
+      PVP: -1
+      MINIGAMES: 4
+```
 
 A ladder must support `DUEL` and the relevant ranked/unranked mode. It must be enabled and unfrozen to queue; `SHOW-DISABLED-LADDERS` can show disabled entries without making them queueable. Listing a ladder in both selectors does not enable both modes on that ladder automatically.
 

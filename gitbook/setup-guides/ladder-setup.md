@@ -81,12 +81,19 @@ Set the inventory:
 
 Set the effects:
 
-- `/ladder set effect <ladder>` saves your active potion effects.
-- It fails if you have no active effects. So you cannot clear effects with it. Edit them in the inventory GUI instead.
+- Click the effects icon (potion) in the ladder's inventory GUI. It lists every effect. Left-click adds an effect or raises its level, right-click lowers it and removes it at level 1, and shift-left/shift-right change its duration by 30 seconds. A new effect lasts the whole match until you give it a duration.
+- `/ladder set effect <ladder>` still saves your active potion effects.
 
 Both need the ladder to be disabled.
 
 <figure><img src="../.gitbook/assets/ezgif.com-reverse-6.gif" alt="Ladder settings GUI"><figcaption><p>Ladder settings</p></figcaption></figure>
+
+## Ender chest
+
+- Set it in the ladder's Inventory setup GUI with the Ender Chest button. The ladder must be disabled.
+- In a match, players open it by right-clicking an ender chest in the arena. Each player gets their own copy, and their real ender chest is never touched.
+- If the ladder has no ender chest, ender chests behave normally.
+- Players can arrange their own ender chest layout in the kit editor (the Ender Chest Layout button shows when the ladder has an ender chest). A saved layout that no longer matches the ladder's items (different items or amounts) falls back to the ladder's default.
 
 ## Step 5: Match types and weight class
 

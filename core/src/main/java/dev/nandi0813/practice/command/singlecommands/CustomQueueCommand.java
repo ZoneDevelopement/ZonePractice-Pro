@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,8 +34,13 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (!Common.checkPermission(
-                player, "zpp.playerkit.queue.use", "COMMAND.QUEUES.CUSTOM.NO-PERMISSION")) return true;
+        if (!Common.checkPermission(player, "zpp.playerkit.queue.use", "COMMAND.QUEUES.CUSTOM.NO-PERMISSION"))
+            return true;
+
+        if (!QueueModes.unrankedEnabled()) {
+            Common.sendLang(player, "COMMAND.QUEUES.UNRANKED.DISABLED");
+            return true;
+        }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null
@@ -69,8 +75,8 @@ public class CustomQueueCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             case "host" -> {
-                if (!Common.checkPermission(
-                        player, "zpp.playerkit.queue.host", "QUEUES.CUSTOM.NO-PERMISSION")) return true;
+                if (!Common.checkPermission(player, "zpp.playerkit.queue.host", "QUEUES.CUSTOM.NO-PERMISSION"))
+                    return true;
 
                 if (args.length < 2) {
                     Common.sendLang(player, "COMMAND.QUEUES.CUSTOM.HOST-USAGE");

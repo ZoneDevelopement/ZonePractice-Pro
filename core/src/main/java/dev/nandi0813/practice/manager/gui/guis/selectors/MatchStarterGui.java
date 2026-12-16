@@ -48,7 +48,7 @@ public abstract class MatchStarterGui extends GUI {
         if (selectedArena == null) {
             selectedArena = LadderUtil.getAvailableArena(ladder);
         }
-        if (selectedArena == null || selectedArena.getAvailableArena() == null) {
+        if (selectedArena == null || selectedArena.getAvailableArena(ladder) == null) {
             return null;
         }
 

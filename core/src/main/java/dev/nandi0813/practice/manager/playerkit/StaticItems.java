@@ -33,6 +33,9 @@ public enum StaticItems {
     public static final ItemStack MAIN_GUI_SHARE_KIT = PlayerKitManager.getInstance()
             .getGuiItem("GUI.MAIN.ICONS.SHARE-KIT")
             .get();
+    public static final ItemStack MAIN_GUI_ENDER_CHEST_ICON = PlayerKitManager.getInstance()
+            .getGuiItem("GUI.MAIN.ICONS.ENDER-CHEST")
+            .get();
 
     // Main GUI placeholders
     public static final ItemStack MAIN_GUI_HEAD_PLACEHOLDER_ICON = PlayerKitManager.getInstance()

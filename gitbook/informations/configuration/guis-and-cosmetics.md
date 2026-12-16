@@ -20,6 +20,11 @@ The Join Public Party item is hidden by default. In `inventories.yml`, `LOBBY-BA
 ## Rematch item
 
 After a duel, both players get a rematch item in their lobby inventory (`LOBBY-BASIC.NORMAL.REMATCH` in `inventories.yml`). Set `OPPONENT-HEAD: true` to show it as the opponent's player head instead of `MATERIAL`. Its `NAME` and `LORE` support `%opponent%` (the opponent's name) and `%opponent_head%` (the opponent's head shown inside the text). After bot practice, when `MATCH-SETTINGS.REMATCH.ENABLED` is on, the player gets the same item for 60 seconds; there `%opponent%` is `BOT-PRACTICE.REMATCH-OPPONENT` from `language.yml`, and a click starts the same bot match again. See [Bot Practice](../../setup-guides/bot-practice.md).
+
+## Player head textures
+
+Items set with `MATERIAL: PLAYER_HEAD` can show a custom skin with an optional `TEXTURE` key: a Base64 texture value (for example from minecraft-heads.com) or a skin URL (`https://textures.minecraft.net/texture/...`). This works for hotbar items in `inventories.yml`, including `EXTRA` items, and for items in `guis.yml` and `config.yml` that are set with `NAME`/`MATERIAL`/`LORE`. It is ignored for other materials.
+
 ## Duel start message placeholders
 
 `MATCH-START-UNRANKED` and `MATCH-START-RANKED` in `language.yml` also support `%your_player_head%` and `%enemy_player_head%`. Each player sees their own head and their opponent's.
@@ -30,9 +35,16 @@ Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in 
 Addon cosmetic categories appear in the `/cosmetics` hub below the built-in buttons. To put one in a fixed slot, add `<category id>: <slot>` under `GUIS.COSMETICS.HUB.ADDON-SLOTS` in `guis.yml` (for example `zppbadges: 22`). Slots are 0-based; 10, 12, 14 and 16 are taken by the built-in buttons. The hub grows to fit the highest slot, up to 6 rows. Categories without an entry fill the remaining slots, and the entries are kept when `guis.yml` auto-updates.
 
 The FFA ladder selector, which opens when an FFA arena has more than one ladder, has its size in `GUIS.FFA.LADDER-SELECTOR.ROWS` (1-6) in `guis.yml`. To put a ladder in a fixed slot, add `<ladder name>: <slot>` under `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS` (for example `NoDebuff: 11`). Slots are 0-based. Ladders without an entry fill the first free slots, and the entries are kept when `guis.yml` auto-updates. A change to `ROWS` needs a server restart.
+
+## Duel ladder selector
+
+`/duel` opens a category ladder selector with the same layout as the unranked queue selector: size, ladder slots, categories and the quick-match slot come from `QUEUE.UNRANKED.SELECTOR-GUI` in `config.yml`. Its title and icons are in `GUIS.DUEL-GUI` in `guis.yml`. Ladders must be in a category to show. The bottom-right slot opens your selected custom kit.
+
 ## Kit editor
 
 `KIT-EDITOR.EDITABLE-ARMOR` (default `false`): when `false`, players can't move or replace the armor shown in the kit editor, and their custom kits always use the ladder's armor (also kits saved before). Set it to `true` to let players change armor pieces.
+
+`KIT-EDITOR.ALLOW-ITEM-REMOVAL` (default `false`): when `false`, players can only rearrange items in the kit editor; dropping items (Q, clicking outside the window) and shift-clicking them into the editor's top row are blocked. Set it to `true` to let players remove items from their custom kits.
 
 ### Configure `/editor` ladder category tabs
 

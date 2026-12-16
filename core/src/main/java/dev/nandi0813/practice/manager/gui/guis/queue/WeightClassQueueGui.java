@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -71,7 +72,7 @@ public class WeightClassQueueGui extends QueueSelectorGui {
 
     @Override
     protected boolean isValidLadder(NormalLadder ladder) {
-        return isRankedMode() ? ladder.isRanked() : ladder.isUnranked();
+        return isRankedMode() ? QueueModes.canRanked(ladder) : QueueModes.canUnranked(ladder);
     }
 
     @Override
@@ -252,6 +253,10 @@ public class WeightClassQueueGui extends QueueSelectorGui {
     }
 
     private boolean isQueueGuiSwitchEnabled() {
+        if (!QueueModes.isEnabled(!isRankedMode())) {
+            return false;
+        }
+
         String path = "QUEUE.COMBINED.SWITCH-ENABLED";
         if (!ConfigManager.getConfig().isBoolean(path)) {
             return true;

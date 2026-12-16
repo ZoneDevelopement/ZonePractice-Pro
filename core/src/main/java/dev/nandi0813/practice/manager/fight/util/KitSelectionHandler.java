@@ -64,15 +64,15 @@ public class KitSelectionHandler {
             this.kits = new HashMap<>();
 
             for (Map.Entry<Integer, CustomKit> customKit : customKits.entrySet()) {
-                this.kits.put(
-                        customKit.getKey() - 1,
-                        new CustomKit(
-                                createKitBook(customKit.getKey()),
-                                customKit.getValue().getInventory(),
-                                ConfigManager.getBoolean("KIT-EDITOR.EDITABLE-ARMOR")
-                                        ? customKit.getValue().getArmor()
-                                        : ladder.getKitData().getArmor(),
-                                customKit.getValue().getExtra()));
+                CustomKit savedKit = new CustomKit(
+                        createKitBook(customKit.getKey()),
+                        customKit.getValue().getInventory(),
+                        ConfigManager.getBoolean("KIT-EDITOR.EDITABLE-ARMOR")
+                                ? customKit.getValue().getArmor()
+                                : ladder.getKitData().getArmor(),
+                        customKit.getValue().getExtra());
+                savedKit.setEnderChest(customKit.getValue().getEnderChest());
+                this.kits.put(customKit.getKey() - 1, savedKit);
             }
 
             // Add default kit option at slot 8
