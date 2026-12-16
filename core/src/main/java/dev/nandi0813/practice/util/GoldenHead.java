@@ -13,7 +13,6 @@ import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.datacomponent.item.UseCooldown;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.key.Key;
@@ -141,10 +140,7 @@ public class GoldenHead implements Listener {
 
         PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID(), "GoldenHead");
 
-        if (textureConfigValue.startsWith("http://") || textureConfigValue.startsWith("https://")) {
-            String json = "{\"textures\":{\"SKIN\":{\"url\":\"" + textureConfigValue + "\"}}}";
-            textureConfigValue = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
-        }
+        textureConfigValue = HeadTextureUtil.toBase64(textureConfigValue);
 
         profile.setProperty(new ProfileProperty("textures", textureConfigValue));
 

@@ -20,6 +20,11 @@ The Join Public Party item is hidden by default. In `inventories.yml`, `LOBBY-BA
 ## Rematch item
 
 After a duel, both players get a rematch item in their lobby inventory (`LOBBY-BASIC.NORMAL.REMATCH` in `inventories.yml`). Set `OPPONENT-HEAD: true` to show it as the opponent's player head instead of `MATERIAL`. Its `NAME` and `LORE` support `%opponent%` (the opponent's name) and `%opponent_head%` (the opponent's head shown inside the text). After bot practice, when `MATCH-SETTINGS.REMATCH.ENABLED` is on, the player gets the same item for 60 seconds; there `%opponent%` is `BOT-PRACTICE.REMATCH-OPPONENT` from `language.yml`, and a click starts the same bot match again. See [Bot Practice](../../setup-guides/bot-practice.md).
+
+## Player head textures
+
+Items set with `MATERIAL: PLAYER_HEAD` can show a custom skin with an optional `TEXTURE` key: a Base64 texture value (for example from minecraft-heads.com) or a skin URL (`https://textures.minecraft.net/texture/...`). This works for hotbar items in `inventories.yml`, including `EXTRA` items, and for items in `guis.yml` and `config.yml` that are set with `NAME`/`MATERIAL`/`LORE`. It is ignored for other materials.
+
 ## Duel start message placeholders
 
 `MATCH-START-UNRANKED` and `MATCH-START-RANKED` in `language.yml` also support `%your_player_head%` and `%enemy_player_head%`. Each player sees their own head and their opponent's.

@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.gui;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.HeadTextureUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.TextCenterUtil;
@@ -45,6 +46,9 @@ public class GUIItem {
     private final List<ItemFlag> itemFlags = new ArrayList<>();
     private final Map<Enchantment, Integer> enchantments = new HashMap<>();
     private int durability = -1;
+
+    @Getter
+    private String texture;
 
     @Getter
     private ItemStack baseItemStack = null;
@@ -209,6 +213,7 @@ public class GUIItem {
         }
 
         ItemCreateUtil.hidePotionContents(itemStack);
+        HeadTextureUtil.apply(itemStack, texture);
         return itemStack;
     }
 
@@ -302,6 +307,11 @@ public class GUIItem {
         return this;
     }
 
+    public GUIItem setTexture(String texture) {
+        this.texture = texture;
+        return this;
+    }
+
     public GUIItem setBaseItem(ItemStack itemStack) {
         if (itemStack == null || itemStack.getType() == Material.AIR) {
             return this;
@@ -321,6 +331,7 @@ public class GUIItem {
         guiItem.setUnbreakable(this.unbreakable);
         guiItem.setAmount(this.amount);
         guiItem.setDurability(this.durability);
+        guiItem.setTexture(this.texture);
         if (this.baseItemStack != null) {
             guiItem.baseItemStack = this.baseItemStack.clone();
         }
