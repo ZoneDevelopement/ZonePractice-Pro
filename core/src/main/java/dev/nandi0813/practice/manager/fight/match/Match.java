@@ -503,6 +503,8 @@ public abstract class Match extends BukkitRunnable
         // preventing untracked block changes from leaking into the next match.
         resetMap(() -> {
             MatchManager.getInstance().getLiveMatches().remove(this);
+            // A lookup during the rollback can map a player to this match again.
+            MatchManager.getInstance().getPlayerMatches().values().removeIf(match -> match == this);
             if (!arenaQuarantined) this.arena.setAvailable(true);
             releaseArenaLease();
         });
