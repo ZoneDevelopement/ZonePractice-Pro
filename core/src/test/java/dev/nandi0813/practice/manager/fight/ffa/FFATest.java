@@ -82,6 +82,34 @@ final class FFATest extends PluginTestBase {
     }
 
     @Test
+    void healthResetKeepsTheFallDistanceOfAMaceKill() {
+        FFAArena resetArena = Fixtures.ffaArena("FArenaMace", ladder);
+        resetArena.setEnabled(false);
+        resetArena.setHealthResetOnKill(true);
+        resetArena.setEnabled(true);
+        resetArena.getFfa().open();
+
+        PlayerMock a = join("FfaMace1");
+        PlayerMock b = join("FfaMace2");
+        a.performCommand("ffa join FArenaMace");
+        b.performCommand("ffa join FArenaMace");
+        tick(2);
+
+        a.getInventory().setItemInMainHand(new ItemStack(Material.MACE));
+        a.setFallDistance(5);
+        b.simulateDamage(1000, a);
+        assertEquals(5, a.getFallDistance(), "vanilla still needs it for the smash and wind burst");
+
+        tick(5);
+        a.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND_SWORD));
+        a.setFallDistance(5);
+        b.simulateDamage(1000, a);
+        assertEquals(0, a.getFallDistance(), "other kills reset it");
+        quit(a);
+        quit(b);
+    }
+
+    @Test
     void leaveReturnsToTheLobbyAndClearsState() {
         PlayerMock p = joinFfa("FfaA3");
         p.performCommand("ffa leave");

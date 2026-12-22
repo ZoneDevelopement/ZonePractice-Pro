@@ -46,6 +46,7 @@ import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.EnderPearl;
@@ -393,12 +394,18 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
             playDeathEffect(killer, player);
 
+            // Read before the re-kit can change the held item.
+            boolean maceKill = killer.getInventory().getItemInMainHand().getType() == Material.MACE;
+
             if (arena.isReKitAfterKill()) {
                 applySelectedOrDefaultKit(killer);
             }
 
             if (arena.isHealthResetOnKill()) {
                 applyHealthResetOnKill(killer);
+                // This runs inside the hit: the smash sound, knockback and wind burst still need the fall distance,
+                // and vanilla resets it after them.
+                if (!maceKill) killer.setFallDistance(0.0F);
             }
 
             if (CombatLogUtil.getInstance().isClearOnKill()) {
@@ -461,7 +468,6 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         killer.setFoodLevel(20);
         killer.setSaturation(20.0F);
         killer.setFireTicks(0);
-        killer.setFallDistance(0.0F);
     }
 
     /**
@@ -541,6 +547,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         if (arena.isHealthResetOnKill()) {
             applyHealthResetOnKill(attacker);
+            attacker.setFallDistance(0.0F);
         }
 
         SidebarManager.getInstance().updatePlayerSidebar(attacker);
