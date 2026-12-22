@@ -4,11 +4,11 @@ Minecraft PvP practice plugin for Paper/Spigot forks. Java 25, Gradle (Kotlin DS
 
 ## Agent workflow (mandatory)
 
-The main session is the **architect**: planner and reviewer in one context, so the plan, the code it read, and the review share one context instead of being re-derived by separate agents. The architect **never writes or edits code** (Edit/Write on source files is forbidden for it). All code changes go through the `implementer` subagent.
+The main session is the **architect**: planner and reviewer in one context, so the plan, the code it read, and the review share one context instead of being re-derived by separate agents. The architect makes a change itself when it takes a handful of edits. It delegates to the `implementer` subagent when the work is large enough to repay writing a plan and reviewing the result. The `implementer` steps below apply to delegated work.
 
 | Role | Who | Model | Writes code? | Job |
 |---|---|---|---|---|
-| Architect (plan + review) | main session | opus (Claude) / session model (Codex) | **No** | Talk to user, plan, delegate, review diff, approve |
+| Architect (plan + review) | main session | opus (Claude) / session model (Codex) | Small changes | Talk to user, plan, delegate larger work, review diff, approve |
 | Implementer | `implementer` subagent | haiku (Claude) / gpt-6-luna, low effort (Codex) | Yes | Execute the plan exactly; compile; report |
 | Debugger (optional) | `debugger` subagent | sonnet (Claude) / inherited (Codex) | **No** | Root-cause hunts too large for the main context |
 
@@ -58,9 +58,9 @@ Findings go back to the implementer as `path:line: <problem>. <fix>.` Max 2 fix 
 Rules:
 - Pass the full plan to the implementer verbatim.
 - Keep one detailed Markdown plan per implementation chunk and an index linking them. The architect resolves all implementation choices before handing a chunk or its bounded batch to the implementer.
-- If the implementer returns `BLOCKED`, revise the plan. Do not let it improvise, and do not fix the code yourself.
-- Do not commit or push unless the user asks. Claude: use `/commit-commands:commit`. Codex: use the `commit-commands-commit` skill.
-- When separate per-chunk commits are authorized, the architect commits each reviewed implementation chunk separately with its plan/status update after required checks pass. Keep general planning/agent setup in a separate commit. Implementers never commit, and partial batches remain uncommitted until their chunk is reviewed.
+- If the implementer returns `BLOCKED`, revise the plan or finish the step yourself. Do not let it improvise.
+- Commit reviewed work locally without asking. Push only when the user asks. Claude: use `/commit-commands:commit`. Codex: use the `commit-commands-commit` skill.
+- The architect commits each reviewed implementation chunk separately with its plan/status update after required checks pass. Keep general planning/agent setup in a separate commit. Implementers never commit, and partial batches remain uncommitted until their chunk is reviewed.
 
 ## Build & verify
 
@@ -79,13 +79,13 @@ Rules:
 ```
 
 - Formatting: Spotless with Palantir Java Format, ratcheted from `origin/dev` (only changed files are formatted; `-PspotlessAll` formats everything). `spotlessCheck` is not part of `build`. Wrap code that must keep its layout in `// spotless:off` / `// spotless:on`.
-- Tests: JUnit 6 + MockBukkit in `core/src/test` (both test tasks run in `build`). Tests that boot the plugin extend `testkit/PluginTestBase` (tag `plugin`); they run with `zpp.test=true`, so `ZonePractice.TEST_MODE` skips PacketEvents, metrics, the update check and the real scoreboard library. MockBukkit has no NMS, packets or physics: those still need a manual test on a server in `test_servers/` (1.21.11, 26.1).
+- Tests: JUnit 6 + MockBukkit in `core/src/test` (both test tasks run in `build`). Tests that boot the plugin extend `testkit/PluginTestBase` (tag `plugin`); they run with `zpp.test=true`, so `ZonePractice.TEST_MODE` skips PacketEvents, metrics, the update check and the real scoreboard library. MockBukkit has no NMS, packets or physics: those still need a manual test on a server in `test_servers/` (1.21.11, 26.2, 26.3, 26.4).
 - CI (`reusable_build.yml`) runs `build` (fast + plugin tests), then `:core:mysqlTest` and `e2eTest` against the same (obfuscated when publishing) jar, before any upload. A failing test blocks dev builds and releases.
 - PacketEvents is a runtime dependency installed as a separate plugin. Never shade it.
 - Dependency and plugin versions live in `gradle/libs.versions.toml`. Repositories are declared only in `settings.gradle.kts`.
 - Release builds are obfuscated with ProGuard (name obfuscation only; rules in `core/proguard.pro`, enabled with `-Pobfuscate=true`). Code that depends on class or member names (reflection, `ConfigurationSerializable`, names stored in config) needs a keep rule there. CI uploads `core/build/obfuscated/mapping.txt` to decode obfuscated stack traces. Test with `./gradlew deployToTestServers -Pobfuscate=true`.
 - Publishing targets both Modrinth and Hangar (PaperMC). Hangar uses hangar-publish-plugin in `distribution/build.gradle.kts` with the slug hardcoded (`ZonePracticePro`); it needs only the `HANGAR_API_TOKEN` secret and stays inert until that is set. Target Minecraft versions default to every stable Paper version >= 1.21.11 (resolved from the Paper API at publish time, mirroring the Modrinth range); override with the optional `HANGAR_GAME_VERSIONS` repo variable (comma-separated). Dev builds publish to the `Dev` channel, releases to `Release` (both channels must exist on the Hangar project).
-- Releasing: merge the `dev` → `main` PR, run `gh workflow run official_release.yml --ref main -f release_version=<v> -f release_version_type=release`, then fast-forward `dev` to `origin/main`. The workflow overrides the version for that build only and commits nothing, so afterwards set `version=` in `gradle.properties` on `dev` to the version just released (release `7.10.0-SNAPSHOT` → `version=7.10.0-SNAPSHOT`, dev builds `7.10.0-dev-<run>-<sha>`). Dev always follows the latest main version; never bump ahead.
+- Releasing: merge the `dev` → `main` PR, run `gh workflow run official_release.yml --ref main -f release_version=<v> -f release_version_type=release`, then fast-forward `dev` to `origin/main`. The workflow overrides the version for that build only and commits nothing, so afterwards set `version=` in `gradle.properties` on `dev` to the exact version just released. Dev always follows the latest main version; never bump ahead.
 
 ## Layout
 
@@ -97,7 +97,7 @@ Rules:
 - `core/src/main/resources/` — `config.yml`, `language.yml`, `guis.yml`, `sidebar.yml`, `divisions.yml`, `groups.yml`, `inventories.yml`, `playerkit.yml`, `cosmetic-presets.yml`, `plugin.yml`, `dbsetup.sql`, `ladders/`.
 - `distribution/` — shaded release jar. `gitbook/` — user docs.
 - `api/` — public addon API (`ZonePracticePro-Api`). A separate git repo (remote `ZoneDevelopement/ZonePracticePro-Api`, branch `main`), ignored by this repo. Commit and push it with `git -C api ...`. The plugin consumes it via JitPack (`zonepractice-api` in `gradle/libs.versions.toml`); when `api/` exists locally, `settings.gradle.kts` substitutes it as an included build (`-PlocalApi=false` to use JitPack, as CI does). API changes need a release (bump `version` in `api/build.gradle.kts` and push; the API's release workflow tags it and JitPack builds it; see `api/README.md`) before pushing core that uses them.
-- `addons/` — addon plugins that depend on the API, gitignored here. Each `addons/<Name>/` is its own repo in the `ZoneDevelopement` org with its own `AGENTS.md`, Gradle wrapper and local API substitution (e.g. `addons/ZPP-Badges`). In a workspace checkout, `addons/<Name>`, `api` and `test_servers` can be symlinks to sibling folders. Addons use only `dev.nandi0813.api`, never core classes. `deployToTestServers` builds every addon and copies it into the test servers.
+- `addons/` — addon plugins that depend on the API, gitignored here. Each `addons/<Name>/` is its own repo in the `ZoneDevelopement` org with its own `AGENTS.md`, Gradle wrapper and local API substitution (e.g. `addons/ZPP-Badges`). In a workspace checkout, `api` and `test_servers` are symlinks to sibling folders and the addons are siblings of the core instead of being under `addons/`. Addons use only `dev.nandi0813.api`, never core classes. `deployToTestServers` builds only addons found under `addons/`; in the workspace, use `../deploy-to-server.sh <version>` to deploy the core with every addon.
 
 ## Conventions
 
