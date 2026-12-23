@@ -199,9 +199,6 @@ public class MatchHistoryManager implements Listener {
         if (!(e.getMatch() instanceof Duel duel)) {
             return;
         }
-        if (duel.isUnrecorded()) {
-            return;
-        }
 
         Player player1 = duel.getPlayer1();
         Player player2 = duel.getPlayer2();

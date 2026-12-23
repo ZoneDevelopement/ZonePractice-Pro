@@ -42,9 +42,6 @@ public class Duel extends Match implements Team {
 
     private final boolean ranked;
 
-    @Setter
-    private boolean unrecorded;
-
     @Getter
     @Setter
     private boolean queuedMatch;
@@ -75,11 +72,6 @@ public class Duel extends Match implements Team {
         } else {
             this.player2 = null;
         }
-    }
-
-    @Override
-    public boolean isUnrecorded() {
-        return unrecorded;
     }
 
     @Override

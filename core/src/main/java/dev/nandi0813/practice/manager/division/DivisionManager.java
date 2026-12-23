@@ -269,7 +269,6 @@ public class DivisionManager extends ConfigFile implements Listener {
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
         if (match.getType() == MatchType.BOT) return;
-        if (match.isUnrecorded()) return;
         if (!(match.getLadder() instanceof NormalLadder)) {
             return;
         }

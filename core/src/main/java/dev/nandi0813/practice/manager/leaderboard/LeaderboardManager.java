@@ -354,7 +354,7 @@ public class LeaderboardManager implements Listener {
         Match match = (Match) e.getMatch();
         if (match.getType() == MatchType.BOT) return;
 
-        if (match instanceof Duel duel && match.getLadder() instanceof NormalLadder ladder && !duel.isUnrecorded()) {
+        if (match instanceof Duel duel && match.getLadder() instanceof NormalLadder ladder) {
             for (LbMainType lbMainType : LbMainType.values()) {
                 for (LbSecondaryType lbSecondaryType : LbSecondaryType.values()) {
                     if (!duel.isRanked() && lbSecondaryType.isRankedRelated()) {
