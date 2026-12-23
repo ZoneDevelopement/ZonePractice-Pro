@@ -1,4 +1,4 @@
-VERSION: 92
+VERSION: 93
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -86,18 +86,8 @@ GUIS:
             - "<white>play with it by dueling other"
             - "<white>players or play in parties."
     LADDER-SELECTOR:
-      TITLE: "<blue><bold>Select a kit to edit." # %page%, and %category% when categories are used
-      # Category tabs in the top row. Leave empty ({}) to list every ladder on plain pages.
-      # Each category needs SLOT (0-8, top row) and LADDERS (ladder names, in display order). Example:
-      #   PVP:
-      #     DISPLAY-NAME: "<gold>PvP"
-      #     SLOT: 3
-      #     ICON-MATERIAL: DIAMOND_SWORD
-      #     SELECTED-ICON-MATERIAL: NETHERITE_SWORD
-      #     LADDERS:
-      #       - "Sword"
-      #       - "BuildUHC"
-      # Categories without any editable ladder are hidden.
+      TITLE: "<blue><bold>Select a kit to edit. <dark_gray>- <aqua>%category%" # Layout & categories come from QUEUE.UNRANKED.SELECTOR-GUI in config.yml.
+      # Legacy category keys kept for backwards compatibility; active layout uses QUEUE.UNRANKED.SELECTOR-GUI.
       CATEGORIES: {}
       # Tab for editable ladders that aren't in any category. Hidden when empty or when CATEGORIES is empty.
       OTHER-CATEGORY:
@@ -111,6 +101,49 @@ GUIS:
         LORE:
           - ""
           - "<green>Click here to select <yellow>%ladder%<green>."
+        FILLER-ITEM:
+          MATERIAL: BLACK_STAINED_GLASS_PANE
+        EMPTY-SLOT: # Set MATERIAL to "" to disable.
+          MATERIAL: GRAY_STAINED_GLASS_PANE
+        CATEGORY-SELECTOR:
+          NAME: "<gray>%category%"
+          MATERIAL: BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<yellow>Click to select this category"
+            - "<dark_gray><st>------------------------"
+        SELECTED-CATEGORY-SELECTOR:
+          NAME: "<aqua>%category%"
+          MATERIAL: ENCHANTED_BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<red>Already selected"
+            - "<dark_gray><st>------------------------"
+        LADDER:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<green>Click here to select <yellow>%ladder%<green>."
+        FROZEN-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <aqua>frozen<yellow>."
+        DISABLED-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <red>disabled<yellow>."
         PAGE-LEFT:
           NAME: "<gold>Go to Page %page%"
           MATERIAL: ARROW
@@ -1248,7 +1281,7 @@ GUIS:
           NAME: "<gold>Go to Page %page%"
           MATERIAL: ARROW
     LADDER-SELECTOR:
-      TITLE: "%matchType% <dark_gray>- Kit"
+      TITLE: "%matchType% <dark_gray>- <aqua>%category%"
       ICONS:
         LADDER:
           NAME: "%ladder%"
@@ -1258,7 +1291,53 @@ GUIS:
             - "<gray>ladder %ladder%<gray>."
             - "<dark_gray><st>------------------------"
         FILLER-ITEM:
+          MATERIAL: BLACK_STAINED_GLASS_PANE
+        EMPTY-SLOT: # Set MATERIAL to "" to disable.
           MATERIAL: GRAY_STAINED_GLASS_PANE
+        CATEGORY-SELECTOR:
+          NAME: "<gray>%category%"
+          MATERIAL: BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<yellow>Click to select this category"
+            - "<dark_gray><st>------------------------"
+        SELECTED-CATEGORY-SELECTOR:
+          NAME: "<aqua>%category%"
+          MATERIAL: ENCHANTED_BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<red>Already selected"
+            - "<dark_gray><st>------------------------"
+        QUICK-MATCH:
+          NAME: "<green><bold>Random Kit"
+          MATERIAL: NETHER_STAR
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Pick a random kit"
+            - "<gray>from the selected category"
+            - ""
+            - "<yellow>Click to choose"
+            - "<dark_gray><st>------------------------"
+        FROZEN-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <aqua>frozen<yellow>."
+        DISABLED-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <red>disabled<yellow>."
         BASE-CUSTOM-PLAYER-KIT-ICON:
           NAME: "<gold>Custom Kit"
           MATERIAL: DIAMOND_SWORD

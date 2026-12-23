@@ -7,11 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.gui.guis.customladder.premadecustom.CustomLadderSelectorGui;
 import dev.nandi0813.practice.manager.gui.guis.queue.QueueSelectorGui;
 import dev.nandi0813.practice.manager.gui.guis.selectors.DuelLadderSelectorGui;
+import dev.nandi0813.practice.manager.gui.guis.selectors.LadderSelectorGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
+import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.queue.Queue;
 import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.testkit.Fixtures;
@@ -188,5 +193,27 @@ final class GuiTest extends PluginTestBase {
             gui.update(true);
             quit(player);
         }
+    }
+
+    @Test
+    void partyAndKitEditorReuseQueueCategoryLayoutAndMoreItemsCategoryLoads() {
+        PlayerMock player = join("GuiLayout1");
+        LadderSelectorGui partySplit =
+                new LadderSelectorGui(ProfileManager.getInstance().getProfile(player), MatchType.PARTY_SPLIT);
+        assertTrue(partySplit instanceof QueueSelectorGui);
+        assertEquals(2, partySplit.getGui().size(), "party selector uses configured queue categories");
+
+        GUI kitEditorSelector = GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector);
+        assertTrue(kitEditorSelector instanceof CustomLadderSelectorGui);
+        assertTrue(kitEditorSelector instanceof QueueSelectorGui);
+        kitEditorSelector.update(true);
+        assertEquals(2, kitEditorSelector.getGui().size(), "kit editor selector uses configured queue categories");
+
+        assertTrue(
+                PlayerKitManager.getInstance().getDynamicCategories().stream()
+                        .anyMatch(c -> "MORE-ITEMS".equals(c.getId())),
+                "playerkit MORE-ITEMS category tab should be loaded");
+
+        quit(player);
     }
 }

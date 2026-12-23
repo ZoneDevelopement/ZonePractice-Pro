@@ -1,4 +1,4 @@
-VERSION: 7
+VERSION: 8
 
 GUI:
   MAIN:
@@ -371,6 +371,10 @@ GUI:
           NAME: "<aqua>Blocks"
           MATERIAL: COBBLESTONE
           SLOT: 24
+        MORE-ITEMS:
+          NAME: "<aqua>More Items"
+          MATERIAL: CHEST
+          SLOT: 25
     ITEMS-GUI:
       SIZE: 6
       OFFICIAL-ICONS:
@@ -734,6 +738,67 @@ GUI:
             - "STRING"
             - "MOSS_BLOCK"
             - "STONE"
+        MORE-ITEMS:
+          TITLE: "<dark_gray>More Items"
+          ITEMS:
+            - "RESPAWN_ANCHOR"
+            - "WHITE_BED"
+            - "RED_BED"
+            - "BLUE_BED"
+            - "LIME_BED"
+            - "YELLOW_BED"
+            - "CYAN_BED"
+            - "LIGHT_BLUE_BED"
+            - "BLACK_BED"
+            - "PURPLE_BED"
+            - "ORANGE_BED"
+            - "PINK_BED"
+            - "POWDER_SNOW_BUCKET"
+            - "FIRE_CHARGE"
+            - "EGG"
+            - "TNT_MINECART"
+            - "MINECART"
+            - "OAK_BOAT"
+            - "LEAD"
+            - "SPYGLASS"
+            - "GOAT_HORN"
+            - "SADDLE"
+            - "LADDER"
+            - "VINE"
+            - "TWISTING_VINES"
+            - "WEEPING_VINES"
+            - "LILY_PAD"
+            - "CAMPFIRE"
+            - "SOUL_CAMPFIRE"
+            - "REDSTONE"
+            - "LEVER"
+            - "STONE_BUTTON"
+            - "OAK_BUTTON"
+            - "STONE_PRESSURE_PLATE"
+            - "OBSERVER"
+            - "DROPPER"
+            - "HOPPER"
+            - "CHEST"
+            - "BARREL"
+            - "FURNACE"
+            - "BREWING_STAND"
+            - "CAULDRON"
+            - "BOOKSHELF"
+            - "TORCH"
+            - "LANTERN"
+            - "BEACON"
+            - "END_ROD"
+            - "LIGHTNING_ROD"
+            - "BELL"
+            - "IRON_BARS"
+            - "GLASS_PANE"
+            - "OAK_FENCE"
+            - "OAK_FENCE_GATE"
+            - "OAK_TRAPDOOR"
+            - "IRON_TRAPDOOR"
+            - "OAK_SLAB"
+            - "OAK_STAIRS"
+            - "COBBLESTONE_WALL"
         SHULKER-BOXES:
           TITLE: "<dark_gray>Shulker Boxes"
     ENCHANT-GUI:
