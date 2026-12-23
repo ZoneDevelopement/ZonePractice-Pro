@@ -6,6 +6,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.util.*;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -256,6 +257,11 @@ public class FFAListener implements Listener {
 
         Block block = e.getBlock();
 
+        if (ffa.getArena().isInSafeSpot(block)) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (ListenerUtil.handlePlacedInFightBlock(block, e)) return;
 
         // For natural arena blocks or destroyable blocks, check build limits
@@ -316,6 +322,11 @@ public class FFAListener implements Listener {
         Block block = e.getBlockPlaced();
         FFAArena arena = ffa.getArena();
 
+        if (arena.isInSafeSpot(block)) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (!arena.getCuboid().contains(block.getLocation())) {
             Common.sendLang(player, "FFA.GAME.CANT-BUILD-OUTSIDE-ARENA");
             e.setCancelled(true);
@@ -356,6 +367,12 @@ public class FFAListener implements Listener {
         }
 
         Block block = e.getBlockClicked();
+        Block targetBlock = block.getRelative(e.getBlockFace());
+        if (ffa.getArena().isInSafeSpot(block) || ffa.getArena().isInSafeSpot(targetBlock)) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (!ffa.getArena().getCuboid().contains(block.getLocation())) {
             Common.sendLang(player, "FFA.GAME.CANT-BUILD-OUTSIDE-ARENA");
             e.setCancelled(true);
@@ -385,6 +402,12 @@ public class FFAListener implements Listener {
             back.setYaw(e.getTo().getYaw());
             back.setPitch(e.getTo().getPitch());
             e.setTo(back);
+            return;
+        }
+
+        ShrinkingBorder border = ffa.getBorder();
+        if (border != null && border.blocksMove(e.getFrom(), e.getTo())) {
+            e.setCancelled(true);
             return;
         }
 
@@ -536,15 +559,17 @@ public class FFAListener implements Listener {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(target);
         if (ffa == null) return;
 
-        // Prevent damage to players waiting for kit selection
-        if (ffa.isPlayerWaitingForKitSelection(target)) {
+        // Prevent damage to players waiting for kit selection or inside the safe spot
+        if (ffa.isPlayerWaitingForKitSelection(target) || ffa.getArena().isInSafeSpot(target.getLocation())) {
             e.setCancelled(true);
             return;
         }
 
         Player attacker = resolveAttacker(e, target, ffa);
 
-        if (attacker != null && ffa.isPlayerWaitingForKitSelection(attacker)) {
+        if (attacker != null
+                && (ffa.isPlayerWaitingForKitSelection(attacker)
+                        || ffa.getArena().isInSafeSpot(attacker.getLocation()))) {
             e.setCancelled(true);
             return;
         }
@@ -566,7 +591,7 @@ public class FFAListener implements Listener {
         FFA ffa = FFAManager.getInstance().getFFAByPlayer(target);
         if (ffa == null) return;
 
-        if (ffa.isPlayerWaitingForKitSelection(target)) {
+        if (ffa.isPlayerWaitingForKitSelection(target) || ffa.getArena().isInSafeSpot(target.getLocation())) {
             e.setCancelled(true);
             return;
         }

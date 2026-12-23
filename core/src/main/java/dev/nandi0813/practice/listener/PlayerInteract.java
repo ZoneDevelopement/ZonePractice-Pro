@@ -159,7 +159,9 @@ public class PlayerInteract implements Listener {
             } else {
                 FFA ffa = FFAManager.getInstance().getFFAByPlayer(player);
                 if (ffa != null) {
-                    if (ffa.isResetting() || ffa.isPlayerWaitingForKitSelection(player)) return false;
+                    if (ffa.isResetting()
+                            || ffa.isPlayerWaitingForKitSelection(player)
+                            || ffa.getArena().isInSafeSpot(block)) return false;
                     ladder = ffa.getPlayers().get(player);
                     spectatable = ffa;
                 }

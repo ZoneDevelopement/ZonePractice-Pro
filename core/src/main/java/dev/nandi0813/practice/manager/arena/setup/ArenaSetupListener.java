@@ -80,6 +80,7 @@ public class ArenaSetupListener implements Listener {
                 || currentMode == SetupMode.TOGGLE_STATUS
                 || currentMode == SetupMode.FFA_POSITIONS
                 || currentMode == SetupMode.PARTY_FFA_POSITIONS
+                || currentMode == SetupMode.SAFE_SPOT
                 || currentMode == SetupMode.GATES
                 || currentMode == SetupMode.SPECTATOR_POSITION);
 
@@ -93,6 +94,7 @@ public class ArenaSetupListener implements Listener {
             case CORNERS -> handleCornerSelection(player, displayArena, action, event);
             case POSITIONS -> handleStandardPositions(player, (Arena) displayArena, action, event);
             case FFA_POSITIONS, PARTY_FFA_POSITIONS -> handleFFAPositions(player, displayArena, action, event);
+            case SAFE_SPOT -> handleSafeSpot(player, (FFAArena) displayArena, action, event);
             case BUILD_MAX -> handleBuildMax(player, displayArena, action);
             case DEAD_ZONE -> handleDeadZone(player, displayArena, action);
             case SPECTATOR_POSITION -> handleSpectatorPosition(player, displayArena, action, event);
@@ -292,6 +294,47 @@ public class ArenaSetupListener implements Listener {
                 cornerId + ".");
 
         cleanupAfterRegionChange(player, arena);
+    }
+
+    private void handleSafeSpot(Player player, FFAArena arena, Action action, PlayerInteractEvent event) {
+        if (isEditBlocked(player, arena)) return;
+        if (isRegionMissing(player, arena)) return;
+
+        if (action == Action.LEFT_CLICK_AIR) {
+            if (arena.getSafeSpotCorner1() == null && arena.getSafeSpotCorner2() == null) {
+                Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SAFE-SPOT.NOT-SET", "%arena%", arena.getName());
+                return;
+            }
+            arena.clearSafeSpot();
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.SAFE-SPOT.CLEARED", "%arena%", arena.getName());
+            return;
+        }
+
+        if (action != Action.LEFT_CLICK_BLOCK && action != Action.RIGHT_CLICK_BLOCK) return;
+
+        Block targetBlock = event.getClickedBlock();
+        if (targetBlock == null || targetBlock.getType().equals(Material.AIR)) {
+            Common.sendLang(player, "COMMAND.ARENA.ARGUMENTS.CORNER.NO-BLOCK");
+            return;
+        }
+
+        Location cornerLocation = targetBlock.getLocation();
+        if (isOutsideRegion(player, arena, cornerLocation)) return;
+
+        int cornerId = (action == Action.LEFT_CLICK_BLOCK) ? 1 : 2;
+        if (cornerId == 1) {
+            arena.setSafeSpotCorner1(cornerLocation);
+        } else {
+            arena.setSafeSpotCorner2(cornerLocation);
+        }
+
+        Common.sendLang(
+                player,
+                "COMMAND.ARENA.ARGUMENTS.SAFE-SPOT.SAVED-CORNER",
+                "%arena%",
+                arena.getName(),
+                "%corner%",
+                cornerId + ".");
     }
 
     private void handleBedLocations(Player player, Arena arena, Action action, PlayerInteractEvent event) {

@@ -137,7 +137,7 @@ public enum ArenaSetupUtil {
                     .get();
     }
 
-    public static ItemStack getStaticBorderItem(Arena arena) {
+    public static ItemStack getStaticBorderItem(DisplayArena arena) {
         if (arena.isStaticBorder())
             return GUIFile.getGuiItem("GUIS.SETUP.ARENA.ARENA-MAIN.ICONS.STATIC-BORDER.ENABLED")
                     .get();

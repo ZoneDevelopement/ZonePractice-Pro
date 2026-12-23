@@ -14,9 +14,12 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
+import dev.nandi0813.practice.util.Cuboid;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Getter;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 @Getter
@@ -36,6 +39,10 @@ public class FFAArena extends DisplayArena {
     private boolean allowDropItems;
     private boolean allowPickupItems;
     private boolean protectArenaBlocks;
+    private boolean staticBorder = false;
+    private Location safeSpotCorner1;
+    private Location safeSpotCorner2;
+    private Cuboid safeSpotCuboid;
 
     public FFAArena(String name) {
         super(name, ArenaType.FFA);
@@ -75,6 +82,9 @@ public class FFAArena extends DisplayArena {
         config.set("allowDropItems", this.allowDropItems);
         config.set("allowPickupItems", this.allowPickupItems);
         config.set("protectArenaBlocks", this.protectArenaBlocks);
+        config.set("static-border", this.staticBorder);
+        config.set("safe-spot.corner1", this.safeSpotCorner1);
+        config.set("safe-spot.corner2", this.safeSpotCorner2);
         config.set("time", this.arenaTime.name());
         config.set("weather", this.arenaWeather.name());
         config.set("locator-bar", this.locatorBar);
@@ -109,6 +119,12 @@ public class FFAArena extends DisplayArena {
         if (config.isBoolean("allowPickupItems")) this.setAllowPickupItems(config.getBoolean("allowPickupItems"));
 
         if (config.isBoolean("protectArenaBlocks")) this.setProtectArenaBlocks(config.getBoolean("protectArenaBlocks"));
+
+        if (config.isBoolean("static-border")) this.setStaticBorder(config.getBoolean("static-border"));
+
+        if (config.isLocation("safe-spot.corner1")) this.safeSpotCorner1 = config.getLocation("safe-spot.corner1");
+        if (config.isLocation("safe-spot.corner2")) this.safeSpotCorner2 = config.getLocation("safe-spot.corner2");
+        this.createSafeSpotCuboid();
 
         this.arenaTime = ArenaTime.parse(config.getString("time"), ArenaTime.DEFAULT);
         this.arenaWeather = ArenaWeather.parse(config.getString("weather"), ArenaWeather.DEFAULT);
@@ -219,6 +235,66 @@ public class FFAArena extends DisplayArena {
         }
 
         this.protectArenaBlocks = protectArenaBlocks;
+    }
+
+    @Override
+    public boolean isStaticBorder() {
+        return this.staticBorder;
+    }
+
+    public void setStaticBorder(boolean staticBorder) throws IllegalStateException {
+        if (this.enabled) {
+            throw new IllegalStateException("Cannot edit while arena is enabled.");
+        }
+
+        this.staticBorder = staticBorder;
+    }
+
+    public void setSafeSpotCorner1(Location corner1) throws IllegalStateException {
+        if (this.enabled) {
+            throw new IllegalStateException("Cannot edit while arena is enabled.");
+        }
+
+        this.safeSpotCorner1 = corner1;
+        this.createSafeSpotCuboid();
+    }
+
+    public void setSafeSpotCorner2(Location corner2) throws IllegalStateException {
+        if (this.enabled) {
+            throw new IllegalStateException("Cannot edit while arena is enabled.");
+        }
+
+        this.safeSpotCorner2 = corner2;
+        this.createSafeSpotCuboid();
+    }
+
+    public void clearSafeSpot() throws IllegalStateException {
+        if (this.enabled) {
+            throw new IllegalStateException("Cannot edit while arena is enabled.");
+        }
+
+        this.safeSpotCorner1 = null;
+        this.safeSpotCorner2 = null;
+        this.safeSpotCuboid = null;
+    }
+
+    public void createSafeSpotCuboid() {
+        if (this.safeSpotCorner1 != null
+                && this.safeSpotCorner2 != null
+                && this.safeSpotCorner1.getWorld() != null
+                && this.safeSpotCorner1.getWorld().equals(this.safeSpotCorner2.getWorld())) {
+            this.safeSpotCuboid = new Cuboid(this.safeSpotCorner1, this.safeSpotCorner2);
+        } else {
+            this.safeSpotCuboid = null;
+        }
+    }
+
+    public boolean isInSafeSpot(Location location) {
+        return this.safeSpotCuboid != null && location != null && this.safeSpotCuboid.contains(location);
+    }
+
+    public boolean isInSafeSpot(Block block) {
+        return block != null && this.isInSafeSpot(block.getLocation());
     }
 
     public void setBuild(boolean build) {

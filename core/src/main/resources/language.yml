@@ -1,4 +1,4 @@
-VERSION: 99
+VERSION: 100
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -229,6 +229,10 @@ COMMAND:
         BED-REMOVED: "<red>Bed location %bed% got removed from arena %arena% <red>because it was out of the arena cube."
         GATES-REMOVED: "<red>%count% gate(s) got removed from arena %arena% <red>because they were out of the arena cube."
         SPECTATOR-POSITION-REMOVED: "<red>The spectator position got removed from arena %arena% <red>because it was out of the arena cube."
+      SAFE-SPOT:
+        SAVED-CORNER: "<green>You saved safe spot corner <yellow>%corner% <green>for FFA arena <gold>%arena%<green>."
+        CLEARED: "<yellow>Safe spot cleared for FFA arena <gold>%arena%<yellow>."
+        NOT-SET: "<red>FFA arena <gold>%arena% <red>does not have a safe spot set."
       POSITION:
         COMMAND-HELP: "<red>/%label% set %label2% <arena> <1/2>"
         ARENA-NOT-EXISTS: "<red>%arena% arena doesn't exists."

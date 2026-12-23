@@ -267,6 +267,7 @@ public class BuildListener implements Listener {
         blockList.removeIf(block -> {
             // remove -> team beds only break by players
             if (spectatable instanceof Match match && BedUtil.isTeamBed(match, block)) return true;
+            if (spectatable instanceof FFA ffa && ffa.getArena().isInSafeSpot(block)) return true;
             if (block.getType().equals(Material.TNT)) return false; // keep -> chain-explodes
             if (ArenaUtil.containsDestroyableBlock(l, block)) return false; // keep -> destroyable
             if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) return false; // keep -> player placed
@@ -915,17 +916,24 @@ public class BuildListener implements Listener {
         fightChange.addArenaBlockChange(new ChangedBlock(block));
     }
 
-    // Liquids must not flow out through a match's static border.
+    // Liquids must not flow out through a static border or into an FFA safe spot.
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockFromToBorder(BlockFromToEvent e) {
         Block fromBlock = e.getBlock();
         Spectatable spectatable = BlockUtil.hasMetadata(fromBlock, PLACED_IN_FIGHT)
                 ? BlockUtil.getMetadata(fromBlock, PLACED_IN_FIGHT, Spectatable.class)
                 : getByBlock(fromBlock);
-        if (!(spectatable instanceof Match match) || match.getCurrentRound() == null) return;
-
-        ShrinkingBorder border = match.getCurrentRound().getBorder();
-        if (border != null && border.isOutsideStatic(e.getToBlock())) e.setCancelled(true);
+        if (spectatable instanceof Match match && match.getCurrentRound() != null) {
+            ShrinkingBorder border = match.getCurrentRound().getBorder();
+            if (border != null && border.isOutsideStatic(e.getToBlock())) e.setCancelled(true);
+        } else if (spectatable instanceof FFA ffa) {
+            ShrinkingBorder border = ffa.getBorder();
+            if (border != null && border.isOutsideStatic(e.getToBlock())) {
+                e.setCancelled(true);
+            } else if (ffa.getArena().isInSafeSpot(e.getToBlock())) {
+                e.setCancelled(true);
+            }
+        }
     }
 
     /**

@@ -77,7 +77,7 @@ Spawn Points → Party FFA Spawns → Dead Zone → Spectator Position → Gates
 
 Mode order for FFA arenas:
 
-FFA Spawns → Dead Zone → Spectator Position → (build only: Build Height Limit) → Arena Status → Corners
+FFA Spawns → Safe Spot → Dead Zone → Spectator Position → (build only: Build Height Limit) → Arena Status → Corners
 
 Mode details:
 
@@ -93,6 +93,7 @@ Mode details:
   - Party FFA players are spread across these points. Without any, spawn positions 1 and 2 are used.
   - Also available with `/arena set partyffaspawn <arena>`.
 - **FFA Spawns** (FFA arenas): same controls as Party FFA Spawns, max 18.
+- **Safe Spot** (FFA arenas): left-click a block = corner 1, right-click a block = corner 2, left-click air = clear. Blocks inside the 3D safe spot cannot be broken, placed, flooded, or blown up, and players inside are protected from PvP and damage.
 - **Dead Zone**: right-click sets it at your current Y. Left-click removes it.
   - It must be below every spawn. Players at or below it die.
   - Without a dead zone, the region's lowest Y is used.
@@ -220,7 +221,7 @@ Arenas without their own animation use `ARENA.GATES.DEFAULT-ANIMATION` from conf
 
 ### Static border
 
-Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel, party and bot matches.
+Arena main GUI → **Settings** → **Static Border** (iron bars): toggle a world border around the arena for duel, party, bot, and FFA arenas.
 
 - The border is square. Its size is the longer side of the arena region, centered on the region.
 - It shows from the start of the live round and never shrinks. Players cannot walk or ride a boat, horse or minecart through it, liquids do not flow out through it, and ender pearls cannot land outside the arena.
@@ -259,6 +260,7 @@ Open the arena main GUI, then **Settings**. The arena must be disabled.
 - Allow Drop Items
 - Allow Pickup Items
 - Protect Arena Blocks (players break only player-placed blocks, even when the ladder has Break All Blocks or destroyable blocks; off by default)
+- Static Border (square world border around the FFA arena; off by default)
 
 Defaults come from `FFA.HEALTH-RESET-ON-KILL`, `FFA.HEALTH-BELOW-NAME`, `FFA.ALLOW-DROP-ITEMS` and `FFA.ALLOW-PICKUP-ITEMS`.
 

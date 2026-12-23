@@ -15,6 +15,8 @@ import dev.nandi0813.practice.manager.arena.util.ChunkLease;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.border.BorderHost;
+import dev.nandi0813.practice.manager.fight.border.ShrinkingBorder;
 import dev.nandi0813.practice.manager.fight.ffa.FFAFightPlayer;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
@@ -56,7 +58,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 @Getter
-public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
+public class FFA implements Spectatable, BorderHost, dev.nandi0813.api.Interface.FFA {
 
     private static final Random random = new Random();
     private static final int JOIN_TIMEOUT_TICKS = 200;
@@ -73,6 +75,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     private boolean build;
     private boolean mapBlowable;
     private BuildRollback buildRollback;
+    private ShrinkingBorder border;
 
     private boolean open;
     private boolean resetting;
@@ -118,6 +121,8 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             this.buildRollback.begin();
         }
 
+        this.border = ShrinkingBorder.create(this, null, this.arena.isStaticBorder());
+
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
         this.ladderSelectorGui.update();
     }
@@ -139,6 +144,11 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         }
 
         this.open = false;
+
+        if (this.border != null) {
+            this.border.stop();
+            this.border = null;
+        }
 
         for (Player player : new ArrayList<>(players.keySet())) removePlayer(player);
         joining.clear();
@@ -246,6 +256,14 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             }
         }
 
+        // Hide players outside this FFA so tablist and visibility are scoped to this FFA.
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.equals(player) && !this.players.containsKey(online) && !this.spectators.contains(online)) {
+                PlayerHider.getInstance().hidePlayer(player, online, false);
+                PlayerHider.getInstance().hidePlayer(online, player);
+            }
+        }
+
         // Players stay hidden from each other while the arena resets.
         if (this.resetting) {
             for (Player ffaPlayer : this.players.keySet()) {
@@ -269,6 +287,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         ProfileManager.getInstance().getProfile(player).setStatus(ProfileStatus.FFA);
         NametagManager.getInstance().updateNametag(player);
+        if (this.border != null) this.border.syncViewers();
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
     }
 
@@ -341,12 +360,10 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
 
         players.remove(player);
         releaseSpawnLeaseIfEmpty();
-        if (this.resetting) {
-            for (Player ffaPlayer : this.players.keySet()) {
-                PlayerHider.getInstance().showPlayer(ffaPlayer, player);
-                PlayerHider.getInstance().showPlayer(player, ffaPlayer);
-            }
+        for (Player ffaPlayer : this.players.keySet()) {
+            PlayerHider.getInstance().hidePlayer(ffaPlayer, player, false);
         }
+        if (this.border != null) this.border.syncViewers();
         fightPlayers.remove(player);
         statistics.remove(player);
         this.removePlayerFromBelowName(player);
@@ -742,6 +759,16 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
             }
         }
 
+        // Hide players outside this FFA from the spectator.
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.equals(player) && !this.players.containsKey(online) && !this.spectators.contains(online)) {
+                PlayerHider.getInstance().hidePlayer(player, online, false);
+                PlayerHider.getInstance().hidePlayer(online, player);
+            }
+        }
+
+        if (this.border != null) this.border.syncViewers();
+
         if (target != null && this.players.containsKey(target)) {
             player.teleport(target);
         } else {
@@ -774,6 +801,7 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
         this.spectators.remove(player);
         SpectatorManager.getInstance().getSpectators().remove(player);
         this.removePlayerFromBelowName(player);
+        if (this.border != null) this.border.syncViewers();
 
         if (ZonePractice.getInstance().isEnabled() && player.isOnline()) {
             InventoryManager.getInstance().setLobbyInventory(player, true);
@@ -823,6 +851,24 @@ public class FFA implements Spectatable, dev.nandi0813.api.Interface.FFA {
     @Override
     public Cuboid getCuboid() {
         return arena.getCuboid();
+    }
+
+    @Override
+    public Cuboid getBorderArea() {
+        return arena.getCuboid();
+    }
+
+    @Override
+    public Collection<Player> getBorderTargets() {
+        return players.keySet();
+    }
+
+    @Override
+    public Collection<Player> getBorderViewers() {
+        List<Player> viewers = new ArrayList<>(players.size() + spectators.size());
+        viewers.addAll(players.keySet());
+        viewers.addAll(spectators);
+        return viewers;
     }
 
     @Override

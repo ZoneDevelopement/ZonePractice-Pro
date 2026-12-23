@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.fight.ffa;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -19,12 +20,20 @@ import dev.nandi0813.practice.manager.sidebar.adapter.AdapterUtil;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import dev.nandi0813.practice.testkit.TestWorld;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Item;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
@@ -391,5 +400,80 @@ final class FFATest extends PluginTestBase {
             world.setDeferAsyncLoads(false);
             world.completeAsyncLoads();
         }
+    }
+
+    @Test
+    void safeSpotProtectsBlocksExplosionsAndPvP() {
+        NormalLadder buildLadder = Fixtures.ladder("FfaSafeBuild", LadderType.BUILD, WeightClassType.UNRANKED);
+        buildLadder.setBreakAllBlocks(true);
+        FFAArena safeArena = Fixtures.ffaArena("FfaSafeArena", buildLadder);
+        safeArena.getFfa().close(null);
+        safeArena.setEnabled(false);
+        safeArena.setBuild(true);
+        safeArena.setMapBlowable(true);
+        Location spawn = safeArena.getFfaPositions().getFirst();
+        safeArena.setSafeSpotCorner1(spawn.clone().add(-2, -1, -2));
+        safeArena.setSafeSpotCorner2(spawn.clone().add(2, 3, 2));
+        safeArena.setStaticBorder(true);
+        safeArena.setData();
+        safeArena.getArenaFile().reloadFile();
+        safeArena.getData();
+        assertTrue(safeArena.isStaticBorder());
+        assertTrue(safeArena.isInSafeSpot(spawn));
+
+        safeArena.setEnabled(true);
+        safeArena.getFfa().open();
+        assertNotNull(safeArena.getFfa().getBorder(), "static border should initialize when FFA opens");
+
+        PlayerMock a = join("FfaSafeA");
+        PlayerMock b = join("FfaSafeB");
+        PlayerMock outsider = join("FfaOutsider");
+        a.performCommand("ffa join FfaSafeArena");
+        b.performCommand("ffa join FfaSafeArena");
+        tick(5);
+
+        // Tablist/visibility scoping: FFA player hides outsider, sees teammate in same FFA.
+        assertFalse(a.canSee(outsider), "FFA player should hide non-FFA players");
+        assertTrue(a.canSee(b), "FFA player should see other players in the same FFA");
+
+        // Safe spot blocks break & explosion & PvP damage.
+        Block safeBlock = spawn.getBlock();
+        safeBlock.setType(Material.STONE);
+        BlockBreakEvent breakEvent = new BlockBreakEvent(safeBlock, a);
+        Bukkit.getPluginManager().callEvent(breakEvent);
+        assertTrue(breakEvent.isCancelled(), "cannot break blocks in FFA safe spot");
+
+        List<Block> exploded = new ArrayList<>(List.of(safeBlock));
+        EntityExplodeEvent explodeEvent =
+                new EntityExplodeEvent(a, spawn, exploded, 4.0F, org.bukkit.ExplosionResult.DESTROY);
+        Bukkit.getPluginManager().callEvent(explodeEvent);
+        assertFalse(explodeEvent.blockList().contains(safeBlock), "explosions cannot break safe spot blocks");
+
+        a.teleport(spawn);
+        b.teleport(spawn);
+        EntityDamageByEntityEvent hit = new EntityDamageByEntityEvent(
+                a,
+                b,
+                EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK)
+                        .withDirectEntity(a)
+                        .withCausingEntity(a)
+                        .build(),
+                4.0);
+        Bukkit.getPluginManager().callEvent(hit);
+        assertTrue(hit.isCancelled(), "PvP damage must be cancelled inside FFA safe spot");
+
+        // Static border blocks leaving the arena horizontally.
+        Location inside = safeArena.getCuboid().getCenter();
+        Location outside = inside.clone().add(safeArena.getCuboid().getSizeX() + 5, 0, 0);
+        assertTrue(safeArena.getFfa().getBorder().blocksMove(inside, outside));
+
+        a.performCommand("ffa leave");
+        tick(2);
+        assertFalse(b.canSee(a), "remaining FFA player should hide player who left FFA");
+
+        quit(a);
+        quit(b);
+        quit(outsider);
     }
 }
