@@ -97,6 +97,12 @@ public abstract class Ladder {
     protected boolean legacyBlastProtection = false;
 
     @Setter
+    protected boolean bedExplode = false;
+
+    @Setter
+    protected boolean windChargeReset = false;
+
+    @Setter
     protected int maxDuration = 600;
 
     @Setter
@@ -165,6 +171,8 @@ public abstract class Ladder {
         this.itemPickupMode = ladder.getItemPickupMode();
         this.legacyPearlVelocity = ladder.isLegacyPearlVelocity();
         this.legacyBlastProtection = ladder.isLegacyBlastProtection();
+        this.bedExplode = ladder.isBedExplode();
+        this.windChargeReset = ladder.isWindChargeReset();
         this.maxDuration = ladder.getMaxDuration();
         this.multiRoundStartCountdown = ladder.isMultiRoundStartCountdown();
         this.dropInventory = ladder.isDropInventory();

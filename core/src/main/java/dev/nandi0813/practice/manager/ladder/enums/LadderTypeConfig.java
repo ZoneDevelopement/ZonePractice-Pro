@@ -144,7 +144,8 @@ public class LadderTypeConfig {
         return withSettings(
                 SettingType.ENDER_PEARL_COOLDOWN,
                 SettingType.FIREWORK_ROCKET_COOLDOWN,
-                SettingType.WIND_CHARGE_COOLDOWN);
+                SettingType.WIND_CHARGE_COOLDOWN,
+                SettingType.WIND_CHARGE_RESET);
     }
 
     /**
@@ -165,7 +166,11 @@ public class LadderTypeConfig {
      * Adds build-related settings (TNT, temp build delay).
      */
     public LadderTypeConfig withBuildSettings() {
-        return withSettings(SettingType.TNT_FUSE_TIME, SettingType.TNT_AUTO_IGNITE, SettingType.BREAK_ALL_BLOCKS);
+        return withSettings(
+                SettingType.TNT_FUSE_TIME,
+                SettingType.TNT_AUTO_IGNITE,
+                SettingType.BREAK_ALL_BLOCKS,
+                SettingType.BED_EXPLODE);
     }
 
     /**

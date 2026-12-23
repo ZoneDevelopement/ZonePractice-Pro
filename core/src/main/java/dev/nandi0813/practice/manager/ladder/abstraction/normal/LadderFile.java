@@ -60,6 +60,8 @@ public class LadderFile extends ConfigFile {
         config.set("settings.itempickup", ladder.getItemPickupMode().name());
         config.set("settings.legacypearlvelocity", ladder.isLegacyPearlVelocity());
         config.set("settings.legacyblastprotection", ladder.isLegacyBlastProtection());
+        config.set("settings.bedexplode", ladder.isBedExplode());
+        config.set("settings.windchargereset", ladder.isWindChargeReset());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
@@ -183,6 +185,8 @@ public class LadderFile extends ConfigFile {
         ladder.setItemPickupMode(ItemPickupMode.parse(config.get("settings.itempickup")));
         ladder.setLegacyPearlVelocity(config.getBoolean("settings.legacypearlvelocity", false));
         ladder.setLegacyBlastProtection(config.getBoolean("settings.legacyblastprotection", false));
+        ladder.setBedExplode(config.getBoolean("settings.bedexplode", false));
+        ladder.setWindChargeReset(config.getBoolean("settings.windchargereset", false));
 
         if (ladder instanceof Creeper creeper) {
             creeper.setCreeperExplosionDelay(readDouble("settings.creeper-explosion-delay", 0.5, 10.0, 2.0));

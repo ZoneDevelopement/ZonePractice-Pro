@@ -1,4 +1,4 @@
-VERSION: 118
+VERSION: 119
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -669,6 +669,9 @@ LEADERBOARD:
 # State action-bar messages are defined in language.yml under ACTION-BAR. Refreshed once per second below gameplay alerts.
 ACTION-BAR:
   ENABLED: false
+  MACE-DAMAGE:
+    ENABLED: true # If true, displays the damage dealt by a mace smash on the player's action bar.
+    DURATION-SECONDS: 2
 # Sidebar settings
 SIDEBAR:
   ENABLED: true # If false, the sidebar is fully disabled for all players regardless of profile setting.
@@ -932,6 +935,7 @@ DIVISIONS:
 # Chat settings
 CHAT:
   SERVER-CHAT-ENABLED: true
+  USE-PREFIX-SUFFIX: true # If false, ZonePractice will not add group or profile prefixes/suffixes in chat (lets LuckPerms or external chat plugins handle them).
   ISOLATE-MATCH-CHAT: true # If true, active match/FFA players only see messages from fighters in their own ongoing fight.
   SHOW-MATCH-CHAT-TO-SPECTATORS: true # If true, match spectators also see chat from the fighters they watch.
   PARTY-CHAT:

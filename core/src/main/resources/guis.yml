@@ -1,4 +1,4 @@
-VERSION: 91
+VERSION: 92
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2734,6 +2734,8 @@ GUIS:
           PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
           LEGACY_PEARL_VELOCITY: "Legacy Pearl Velocity"
           LEGACY_BLAST_PROTECTION: "Legacy Blast Protection"
+          BED_EXPLODE: "Bed Explode (Overworld)"
+          WIND_CHARGE_RESET: "Wind Charge Reset"
           ITEM_PICKUP: "Item Pickup"
           TNT_FUSE_TIME: "TNT Fuse Time"
           TNT_AUTO_IGNITE: "TNT Auto Ignite"
@@ -2981,6 +2983,32 @@ GUIS:
               LORE:
                 - "<gray>Blast Protection knockback reduction"
                 - "<gray>stacks across armor pieces (modern)."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          BED-EXPLODE:
+            ENABLED:
+              NAME: "<gray>Bed Explode: <green>Enabled"
+              MATERIAL: RED_BED
+              LORE:
+                - "<gray>Right-clicking beds explodes them in"
+                - "<gray>the overworld (modern Bed PvP)."
+            DISABLED:
+              NAME: "<gray>Bed Explode: <red>Disabled"
+              MATERIAL: RED_BED
+              LORE:
+                - "<gray>Beds cannot be exploded in the overworld."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          WIND-CHARGE-RESET:
+            ENABLED:
+              NAME: "<gray>Wind Charge Reset: <green>Enabled"
+              MATERIAL: WIND_CHARGE
+              LORE:
+                - "<gray>Wind charging below yourself while falling"
+                - "<gray>resets downward momentum (disabled with Elytra)."
+            DISABLED:
+              NAME: "<gray>Wind Charge Reset: <red>Disabled"
+              MATERIAL: WIND_CHARGE
+              LORE:
+                - "<gray>Wind charges use vanilla momentum."
                 - "<green><bold>LEFT-CLICK <green>to toggle."
           ITEM-PICKUP:
             ENABLED:

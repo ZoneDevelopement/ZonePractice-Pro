@@ -195,6 +195,21 @@ class BotMatchFeedbackTest extends PluginTestBase {
         assertEquals(human.getAttribute(Attribute.MAX_HEALTH).getValue(), human.getHealth());
     }
 
+    @Test
+    void enterLivePlaysMatchStartedSound() throws ReflectiveOperationException {
+        PlayerMock human = joinTracked("FeedbackSound");
+        NormalLadder ladder = Fixtures.ladder("feedback-sound", LadderType.BASIC, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.arena("feedback-sound", ladder);
+        BotMatch match = liveMatch(ladder, arena, 1, human);
+        human.getHeardSounds().clear();
+
+        Method enterLive = BotMatch.class.getDeclaredMethod("enterLive");
+        enterLive.setAccessible(true);
+        enterLive.invoke(match);
+
+        assertFalse(human.getHeardSounds().isEmpty(), "entering live bot match should play the match-started sound");
+    }
+
     private BotMatch liveMatch(NormalLadder ladder, Arena arena, int teamSize, PlayerMock... humans)
             throws ReflectiveOperationException {
         BotMatch match = new BotMatch(

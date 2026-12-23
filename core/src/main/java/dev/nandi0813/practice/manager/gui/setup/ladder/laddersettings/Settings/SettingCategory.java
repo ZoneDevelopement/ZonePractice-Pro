@@ -42,7 +42,9 @@ public enum SettingCategory {
                     SettingType.HEALTH_BELOW_NAME,
                     SettingType.PULL_PLAYERS_WITH_ROD,
                     SettingType.LEGACY_PEARL_VELOCITY,
-                    SettingType.LEGACY_BLAST_PROTECTION)),
+                    SettingType.LEGACY_BLAST_PROTECTION,
+                    SettingType.BED_EXPLODE,
+                    SettingType.WIND_CHARGE_RESET)),
     BUILDING(
             "BUILDING",
             GUIType.Ladder_Settings_Building,

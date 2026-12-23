@@ -536,6 +536,18 @@ public class SettingsGui extends GUI {
                             ladder::setLegacyBlastProtection)
                     .glowing());
 
+        if (settingTypes.contains(SettingType.BED_EXPLODE))
+            settingItems.add(toggle(SettingType.BED_EXPLODE, "BED-EXPLODE", ladder::isBedExplode, ladder::setBedExplode)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.WIND_CHARGE_RESET))
+            settingItems.add(toggle(
+                            SettingType.WIND_CHARGE_RESET,
+                            "WIND-CHARGE-RESET",
+                            ladder::isWindChargeReset,
+                            ladder::setWindChargeReset)
+                    .glowing());
+
         if (settingTypes.contains(SettingType.ITEM_PICKUP)) settingItems.add(new ItemPickupModeItem(this, ladder));
 
         if (settingTypes.contains(SettingType.CREEPER_EXPLOSION_DELAY))

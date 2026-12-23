@@ -130,7 +130,7 @@ public class CombatLogUtil {
                             ProfileManager.getInstance()
                                     .getProfile(online)
                                     .getActionBar()
-                                    .setMessage("combat_log", text, -1, ActionBarPriority.HIGHEST);
+                                    .setMessage("combat_log", text, -1, ActionBarPriority.HIGH);
                         },
                         0L,
                         20L);

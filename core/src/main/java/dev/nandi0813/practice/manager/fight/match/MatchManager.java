@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.fight.match;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.BasicArena;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.fight.listener.CombatMechanicsListener;
 import dev.nandi0813.practice.manager.fight.listener.LegacyCombatListener;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.listener.GhastPvpListener;
@@ -57,6 +58,7 @@ public class MatchManager {
 
         legacyCombatListener = new LegacyCombatListener();
         Bukkit.getPluginManager().registerEvents(legacyCombatListener, practice);
+        Bukkit.getPluginManager().registerEvents(new CombatMechanicsListener(), practice);
 
         // Register start command listener
         Bukkit.getPluginManager().registerEvents(new StartListener(), practice);

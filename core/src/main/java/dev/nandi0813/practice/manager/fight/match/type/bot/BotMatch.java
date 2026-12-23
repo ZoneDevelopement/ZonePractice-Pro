@@ -44,6 +44,9 @@ import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.server.sound.SoundEffect;
+import dev.nandi0813.practice.manager.server.sound.SoundManager;
+import dev.nandi0813.practice.manager.server.sound.SoundType;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
@@ -472,6 +475,8 @@ public final class BotMatch extends Match {
         roundLiveTicks = 0;
         SpectatorManager.getInstance().getSpectatorMenuGui().update();
         sendLanguage("LIVE", Map.of());
+        SoundEffect startSound = SoundManager.getInstance().getSound(SoundType.MATCH_STARTED);
+        if (startSound != null) startSound.play(getPeople());
     }
 
     @Override
@@ -549,6 +554,9 @@ public final class BotMatch extends Match {
                     if (seconds > 0 && seconds != countdownSent) {
                         countdownSent = seconds;
                         sendLanguage("COUNTDOWN", Map.of("%seconds%", String.valueOf(seconds)));
+                        SoundEffect countdownSound =
+                                SoundManager.getInstance().getSound(SoundType.MATCH_START_COUNTDOWN);
+                        if (countdownSound != null) countdownSound.play(getPeople());
                         getGateController().refresh();
                     }
                 }

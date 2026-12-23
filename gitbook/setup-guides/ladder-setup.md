@@ -207,6 +207,9 @@ It is available for `BASIC`, `BUILD`, `SKYWARS`, `BRIDGES`, `BATTLE_RUSH` and `C
 
 In bed ladders, explosions never break the two team beds set on the arena. Other beds in the map follow the normal block rules.
 
+- **Bed Explode** (Health & Combat, build ladders): right-clicking beds explodes them in the overworld (modern Bed PvP). Team beds in bed ladders are never exploded.
+- **Wind Charge Reset** (Health & Combat, ladders with item cooldowns): throwing a wind charge beneath yourself while falling resets downward momentum before applying the upward blast. Disabled while wearing an Elytra.
+
 ## Step 7: Destroyable blocks
 
 Destroyable blocks let players break specific map blocks, such as wool or end stone. This is only for build ladders.
