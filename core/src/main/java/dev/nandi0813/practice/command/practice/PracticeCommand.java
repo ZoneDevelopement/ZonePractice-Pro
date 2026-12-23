@@ -1,6 +1,7 @@
 package dev.nandi0813.practice.command.practice;
 
 import dev.nandi0813.practice.command.practice.arguments.*;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -15,7 +16,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
         if (sender instanceof Player player) {
 
             if (args.length > 0) {
-                switch (args[0]) {
+                switch (disabledArg(args[0]) ? "" : args[0]) {
                     case "arenas":
                         ArenasArg.run(player);
                         break;
@@ -83,6 +84,8 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
             } else HelpArg.run(player, label);
         } else if (sender instanceof ConsoleCommandSender) {
             if (args.length > 0) {
+                if (disabledArg(args[0])) return true; // Silent so reward commands don't spam the console.
+
                 switch (args[0]) {
                     case "elo":
                         EloArg.run(label, args);
@@ -115,6 +118,14 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private static boolean disabledArg(String arg) {
+        return switch (arg) {
+            case "ranked", "elo" -> !QueueModes.rankedEnabled();
+            case "unranked" -> !QueueModes.unrankedEnabled();
+            default -> false;
+        };
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> arguments = new ArrayList<>();
@@ -128,12 +139,15 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
             if (player.hasPermission("zpp.practice.preset")) arguments.add("preset");
             if (player.hasPermission("zpp.practice.info")) arguments.add("info");
             if (player.hasPermission("zpp.setup")) arguments.add("goldenhead");
-            if (player.hasPermission("zpp.practice.elo.default") || player.hasPermission("zpp.practice.elo.specific"))
-                arguments.add("elo");
-            if (player.hasPermission("zpp.practice.ranked.default") || player.hasPermission("zpp.practice.ranked.add"))
-                arguments.add("ranked");
-            if (player.hasPermission("zpp.practice.unranked.default")
-                    || player.hasPermission("zpp.practice.unranked.add")) arguments.add("unranked");
+            if (QueueModes.rankedEnabled()
+                    && (player.hasPermission("zpp.practice.elo.default")
+                            || player.hasPermission("zpp.practice.elo.specific"))) arguments.add("elo");
+            if (QueueModes.rankedEnabled()
+                    && (player.hasPermission("zpp.practice.ranked.default")
+                            || player.hasPermission("zpp.practice.ranked.add"))) arguments.add("ranked");
+            if (QueueModes.unrankedEnabled()
+                    && (player.hasPermission("zpp.practice.unranked.default")
+                            || player.hasPermission("zpp.practice.unranked.add"))) arguments.add("unranked");
             if (player.hasPermission("zpp.practice.exp.reset")
                     || player.hasPermission("zpp.practice.exp.add")
                     || player.hasPermission("zpp.practice.exp.set")) arguments.add("exp");
@@ -146,7 +160,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
 
             StringUtil.copyPartialMatches(args[0], arguments, completion);
         } else {
-            completion = switch (args[0]) {
+            completion = switch (disabledArg(args[0]) ? "" : args[0]) {
                 case "lobby" -> LobbyArg.tabComplete(player, args);
                 case "info" -> InfoArg.tabComplete(player, args);
                 case "preset" -> PresetArg.tabComplete(player, args);

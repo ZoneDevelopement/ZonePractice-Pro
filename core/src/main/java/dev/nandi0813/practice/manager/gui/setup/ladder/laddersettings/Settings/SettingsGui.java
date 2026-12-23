@@ -19,6 +19,7 @@ import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.ladder.type.Spleef;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.ArrayList;
@@ -118,6 +119,8 @@ public class SettingsGui extends GUI {
 
         addItems();
         settingItems.removeIf(settingItem -> !visibleSettings.contains(settingItem.getSettingType()));
+        if (!QueueModes.rankedEnabled() || !QueueModes.unrankedEnabled())
+            settingItems.removeIf(settingItem -> settingItem.getSettingType() == SettingType.WEIGHT_CLASS);
 
         int currentItemSlot = 0;
         for (SettingCategory settingCategory : visibleCategories) {
@@ -531,6 +534,18 @@ public class SettingsGui extends GUI {
                             "LEGACY-BLAST-PROTECTION",
                             ladder::isLegacyBlastProtection,
                             ladder::setLegacyBlastProtection)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.BED_EXPLODE))
+            settingItems.add(toggle(SettingType.BED_EXPLODE, "BED-EXPLODE", ladder::isBedExplode, ladder::setBedExplode)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.WIND_CHARGE_RESET))
+            settingItems.add(toggle(
+                            SettingType.WIND_CHARGE_RESET,
+                            "WIND-CHARGE-RESET",
+                            ladder::isWindChargeReset,
+                            ladder::setWindChargeReset)
                     .glowing());
 
         if (settingTypes.contains(SettingType.ITEM_PICKUP)) settingItems.add(new ItemPickupModeItem(this, ladder));

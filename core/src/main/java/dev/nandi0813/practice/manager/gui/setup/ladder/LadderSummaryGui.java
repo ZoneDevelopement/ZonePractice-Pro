@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.PagedLadderGui;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import java.util.*;
 import lombok.Getter;
 import org.bukkit.entity.Player;
@@ -39,7 +40,8 @@ public class LadderSummaryGui extends PagedLadderGui {
 
     @Override
     protected ItemStack getFirstPageLeftItem() {
-        return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.BACK-TO").get();
+        return GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.BACK-TO")
+                .get();
     }
 
     @Override
@@ -60,8 +62,9 @@ public class LadderSummaryGui extends PagedLadderGui {
         String disabledStatus =
                 GUIFile.getString("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON.STATUS-NAMES.DISABLED");
 
-        GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON")
-                .replace("%ladder%", ladder.getName())
+        GUIItem guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.LADDER-MANAGER.ICONS.LADDER-ICON");
+        guiItem.setLore(QueueModes.filterLore(guiItem.getLore()));
+        guiItem = guiItem.replace("%ladder%", ladder.getName())
                 .replace("%type%", ladder.getType().getName())
                 .replace("%ladderState%", ladder.isEnabled() ? enabledStatus : disabledStatus)
                 .replace("%rankedState%", ladder.isRanked() ? enabledStatus : disabledStatus)

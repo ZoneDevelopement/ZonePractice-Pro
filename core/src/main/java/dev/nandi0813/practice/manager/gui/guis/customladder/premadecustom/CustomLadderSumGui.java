@@ -12,6 +12,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import org.bukkit.Bukkit;
@@ -196,7 +197,9 @@ public class CustomLadderSumGui extends GUI {
     private void openEditor(int kit, Player player) {
         GUI editorGui = switch (ladder.getWeightClass()) {
             case RANKED -> new CustomLadderEditorGui(profile, ladder, kit, true, this);
-            case UNRANKED, UNRANKED_AND_RANKED -> new CustomLadderEditorGui(profile, ladder, kit, false, this);
+            case UNRANKED -> new CustomLadderEditorGui(profile, ladder, kit, false, this);
+            case UNRANKED_AND_RANKED ->
+                new CustomLadderEditorGui(profile, ladder, kit, !QueueModes.unrankedEnabled(), this);
         };
 
         editorGui.open(player);

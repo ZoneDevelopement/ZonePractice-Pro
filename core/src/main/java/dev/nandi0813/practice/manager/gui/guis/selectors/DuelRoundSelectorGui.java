@@ -165,7 +165,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             if (!ladder.isEnabled() || !ladder.getMatchTypes().contains(matchType)) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-NOT-AVAILABLE");
 
-                LadderSelectorGui ladderSelectorGui = getLadderBackToGui();
+                GUI ladderSelectorGui = getLadderBackToGui();
                 if (ladderSelectorGui != null) {
                     ladderSelectorGui.update();
                     ladderSelectorGui.open(player);
@@ -178,7 +178,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             if (ladder instanceof NormalLadder && ((NormalLadder) ladder).isFrozen()) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-FROZEN");
 
-                LadderSelectorGui ladderSelectorGui = getLadderBackToGui();
+                GUI ladderSelectorGui = getLadderBackToGui();
                 if (ladderSelectorGui != null) {
                     ladderSelectorGui.update();
                     ladderSelectorGui.open(player);
@@ -283,14 +283,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         return matchType == MatchType.BOT ? Math.min(MAX_ROUNDS, 10) : MAX_ROUNDS;
     }
 
-    private LadderSelectorGui getLadderBackToGui() {
-        if (backTo instanceof LadderSelectorGui) {
-            return (LadderSelectorGui) backTo;
-        } else if (backTo instanceof ArenaSelectorGui arenaSelectorGui) {
-            if (arenaSelectorGui.backTo instanceof LadderSelectorGui) {
-                return (LadderSelectorGui) arenaSelectorGui.backTo;
-            }
-        }
-        return null;
+    private GUI getLadderBackToGui() {
+        GUI target = backTo instanceof ArenaSelectorGui arenaSelectorGui ? arenaSelectorGui.backTo : backTo;
+        return target instanceof LadderSelectorGui || target instanceof DuelLadderSelectorGui ? target : null;
     }
 }

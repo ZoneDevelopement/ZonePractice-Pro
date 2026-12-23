@@ -1,10 +1,12 @@
 package dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -53,7 +55,7 @@ public class CopyGui extends GUI {
 
             // Loop copy arena icons
             for (ArenaCopy copyArena : copies) {
-                icons.put(ArenaSetupUtil.getCopyArenaItem(arena, copyArena.getNumber()), copyArena);
+                icons.put(ArenaSetupUtil.getCopyArenaItem(arena, copyArena), copyArena);
             }
 
             List<ItemStack> iconsList = new ArrayList<>(icons.keySet());
@@ -184,8 +186,50 @@ public class CopyGui extends GUI {
                 player.setFlying(true);
             }
         } else if (icons.containsKey(currentItem)) {
+            ArenaCopy copy = icons.get(currentItem);
+            if (e.isRightClick()) {
+                // Basic matches don't mark the copy unavailable, so live matches are checked too.
+                if (arena.isCopying()
+                        || !copy.isAvailable()
+                        || ArenaManager.getInstance().isBotLeased(copy)
+                        || !MatchManager.getInstance()
+                                .getLiveMatchesByArena(copy)
+                                .isEmpty()) {
+                    Common.sendLang(player, "COMMAND.SETUP.ARENA.COPY-IN-USE");
+                    return;
+                }
+
+                if (!copy.isBasic()) {
+                    ArenaCopy basicCopy = arena.getCopies().stream()
+                            .filter(ArenaCopy::isBasic)
+                            .findFirst()
+                            .orElse(null);
+                    if (basicCopy != null) {
+                        Common.sendLang(
+                                player,
+                                "COMMAND.SETUP.ARENA.COPY-BASIC-TAKEN",
+                                "%copyNumber%",
+                                String.valueOf(basicCopy.getNumber()));
+                        return;
+                    }
+                }
+
+                copy.setBasic(!copy.isBasic());
+                arena.setData();
+                update();
+                Common.sendLang(
+                        player,
+                        "COMMAND.SETUP.ARENA.COPY-MODE-CHANGED",
+                        "%copyNumber%",
+                        String.valueOf(copy.getNumber()),
+                        "%mode%",
+                        GUIFile.getString("GUIS.SETUP.ARENA.ARENA-COPY.ICONS.COPY-ARENA.MODE-"
+                                + (copy.isBasic() ? "BASIC" : "BUILD")));
+                return;
+            }
+
             player.closeInventory();
-            icons.get(currentItem).teleport(player);
+            copy.teleport(player);
         }
     }
 

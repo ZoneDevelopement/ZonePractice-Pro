@@ -1,5 +1,6 @@
 package dev.nandi0813.practice.command.singlecommands;
 
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import java.util.Arrays;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -19,6 +20,8 @@ public class QueueCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("unranked")) {
             return unrankedCommand.onCommand(sender, cmd, label, Arrays.copyOfRange(args, 1, args.length));
         }
+
+        if (!QueueModes.unrankedEnabled()) return rankedCommand.onCommand(sender, cmd, label, args);
 
         return unrankedCommand.onCommand(sender, cmd, label, args);
     }

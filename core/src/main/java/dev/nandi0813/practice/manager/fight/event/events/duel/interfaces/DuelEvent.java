@@ -51,6 +51,8 @@ public abstract class DuelEvent extends Event {
     }
 
     protected void startNextRound() {
+        // An early-ended round leaves its duration timer running; drop it so the next round gets a fresh one.
+        this.getDurationRunnable().cancel();
         if (this.round == 0) {
             beginNextRound();
             return;
@@ -61,7 +63,10 @@ public abstract class DuelEvent extends Event {
                 PermanentConfig.EVENT_ROLLBACK_MAX_CHECKS,
                 PermanentConfig.EVENT_ROLLBACK_MAX_CHANGES,
                 () -> {
-                    if (this.status != EventStatus.END) beginNextRound();
+                    if (this.status == EventStatus.END) return;
+                    // Players who left while the map was restoring can leave fewer than two.
+                    if (this.checkIfEnd()) this.endEvent();
+                    else beginNextRound();
                 },
                 () -> forceEnd(null));
     }
@@ -290,34 +295,32 @@ public abstract class DuelEvent extends Event {
         duelList.clear();
         Collections.shuffle(players);
 
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            for (Player player : players) {
-                if (!isInFight(player)) {
-                    List<Player> notInFight = new ArrayList<>();
-                    for (Player enemy : players) {
-                        if (player != enemy && !isInFight(enemy)) notInFight.add(enemy);
-                    }
-
-                    if (notInFight.isEmpty()) {
-                        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> callback.onNextFight(player));
-                        return;
-                    }
-
-                    Player enemy = notInFight.get(random.nextInt(notInFight.size()));
-
-                    List<Player> fightPlayers = new ArrayList<>();
-                    fightPlayers.add(player);
-                    fightPlayers.add(enemy);
-
-                    fights.add(new DuelFight(this, fightPlayers));
-
-                    duelList.put(player, enemy);
-                    duelList.put(enemy, player);
+        for (Player player : players) {
+            if (!isInFight(player)) {
+                List<Player> notInFight = new ArrayList<>();
+                for (Player enemy : players) {
+                    if (player != enemy && !isInFight(enemy)) notInFight.add(enemy);
                 }
-            }
 
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> callback.onNextFight(null));
-        });
+                if (notInFight.isEmpty()) {
+                    callback.onNextFight(player);
+                    return;
+                }
+
+                Player enemy = notInFight.get(random.nextInt(notInFight.size()));
+
+                List<Player> fightPlayers = new ArrayList<>();
+                fightPlayers.add(player);
+                fightPlayers.add(enemy);
+
+                fights.add(new DuelFight(this, fightPlayers));
+
+                duelList.put(player, enemy);
+                duelList.put(enemy, player);
+            }
+        }
+
+        callback.onNextFight(null);
     }
 
     @Override

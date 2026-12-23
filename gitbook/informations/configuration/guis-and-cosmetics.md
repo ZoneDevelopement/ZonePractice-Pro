@@ -20,6 +20,11 @@ The Join Public Party item is hidden by default. In `inventories.yml`, `LOBBY-BA
 ## Rematch item
 
 After a duel, both players get a rematch item in their lobby inventory (`LOBBY-BASIC.NORMAL.REMATCH` in `inventories.yml`). Set `OPPONENT-HEAD: true` to show it as the opponent's player head instead of `MATERIAL`. Its `NAME` and `LORE` support `%opponent%` (the opponent's name) and `%opponent_head%` (the opponent's head shown inside the text). After bot practice, when `MATCH-SETTINGS.REMATCH.ENABLED` is on, the player gets the same item for 60 seconds; there `%opponent%` is `BOT-PRACTICE.REMATCH-OPPONENT` from `language.yml`, and a click starts the same bot match again. See [Bot Practice](../../setup-guides/bot-practice.md).
+
+## Player head textures
+
+Items set with `MATERIAL: PLAYER_HEAD` can show a custom skin with an optional `TEXTURE` key: a Base64 texture value (for example from minecraft-heads.com) or a skin URL (`https://textures.minecraft.net/texture/...`). This works for hotbar items in `inventories.yml`, including `EXTRA` items, and for items in `guis.yml` and `config.yml` that are set with `NAME`/`MATERIAL`/`LORE`. It is ignored for other materials.
+
 ## Duel start message placeholders
 
 `MATCH-START-UNRANKED` and `MATCH-START-RANKED` in `language.yml` also support `%your_player_head%` and `%enemy_player_head%`. Each player sees their own head and their opponent's.
@@ -30,40 +35,22 @@ Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in 
 Addon cosmetic categories appear in the `/cosmetics` hub below the built-in buttons. To put one in a fixed slot, add `<category id>: <slot>` under `GUIS.COSMETICS.HUB.ADDON-SLOTS` in `guis.yml` (for example `zppbadges: 22`). Slots are 0-based; 10, 12, 14 and 16 are taken by the built-in buttons. The hub grows to fit the highest slot, up to 6 rows. Categories without an entry fill the remaining slots, and the entries are kept when `guis.yml` auto-updates.
 
 The FFA ladder selector, which opens when an FFA arena has more than one ladder, has its size in `GUIS.FFA.LADDER-SELECTOR.ROWS` (1-6) in `guis.yml`. To put a ladder in a fixed slot, add `<ladder name>: <slot>` under `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS` (for example `NoDebuff: 11`). Slots are 0-based. Ladders without an entry fill the first free slots, and the entries are kept when `guis.yml` auto-updates. A change to `ROWS` needs a server restart.
+
+## Ladder selectors (Duel, Party, Bot Practice, Kit Editor)
+
+`/duel`, party game selectors (Party Split, Party FFA, Party vs Party), bot practice ladder selection, and `/editor` (premade kit editor) all share the unranked queue layout: size, ladder slots, categories, and the quick-match slot come from `QUEUE.UNRANKED.SELECTOR-GUI` in `config.yml`.
+- `/duel` titles and icons are in `GUIS.DUEL-GUI` (`guis.yml`).
+- Party and Bot Practice selector titles and icons are in `GUIS.SELECTORS.LADDER-SELECTOR` (`guis.yml`).
+- `/editor` ladder selector title and icons are in `GUIS.KIT-EDITOR.LADDER-SELECTOR` (`guis.yml`).
+- In Party, Bot Practice, and `/editor`, any valid ladder not listed in a category is automatically placed into remaining free ladder slots on the first category page. The bottom-right slot in Duel and Party selectors opens your selected custom kit.
+
 ## Kit editor
 
 `KIT-EDITOR.EDITABLE-ARMOR` (default `false`): when `false`, players can't move or replace the armor shown in the kit editor, and their custom kits always use the ladder's armor (also kits saved before). Set it to `true` to let players change armor pieces.
 
-### Configure `/editor` ladder category tabs
+`KIT-EDITOR.ALLOW-ITEM-REMOVAL` (default `false`): when `false`, players can only rearrange items in the kit editor; dropping items (Q, clicking outside the window) and shift-clicking them into the editor's top row are blocked. Set it to `true` to let players remove items from their custom kits.
 
-The `/editor` ladder selector can group editable ladders into category tabs. Configure them under `GUIS.KIT-EDITOR.LADDER-SELECTOR.CATEGORIES` in `guis.yml`. Each category needs a top-row `SLOT` from `0` to `8` and a `LADDERS` list. Ladder names match without regard to case, and appear in the order listed. You can customize the tab's `DISPLAY-NAME`, `ICON-MATERIAL`, and `SELECTED-ICON-MATERIAL`.
-
-For example:
-
-```yaml
-GUIS:
-  KIT-EDITOR:
-    LADDER-SELECTOR:
-      CATEGORIES:
-        PVP:
-          DISPLAY-NAME: "<gold>PvP"
-          SLOT: 3
-          ICON-MATERIAL: DIAMOND_SWORD
-          SELECTED-ICON-MATERIAL: NETHERITE_SWORD
-          LADDERS:
-            - "Sword"
-            - "BuildUHC"
-        MINIGAMES:
-          DISPLAY-NAME: "<aqua>Minigames"
-          SLOT: 5
-          LADDERS:
-            - "Sumo"
-            - "Spleef"
-```
-
-Only categories containing at least one ladder the player can edit are shown. Editable ladders not assigned to a category appear in `OTHER-CATEGORY`, which is enabled by default; change its `SLOT` and other display options there, or set `ENABLED: false` to hide it. With `CATEGORIES: {}` (the default), the selector shows every editable ladder in a plain list. Category pages reserve both the top and bottom rows for navigation and have 36 ladder slots per page.
-
-The category tab item templates are `GUIS.KIT-EDITOR.LADDER-SELECTOR.ICONS.CATEGORY` and `...ICONS.SELECTED-CATEGORY`; they support `%category%` and `%ladders%` (the number of ladders in that category). The selector title at `...LADDER-SELECTOR.TITLE` can also use `%category%`. The `CATEGORIES` section is protected during automatic `guis.yml` updates, so your added categories and values are retained.
+In the player custom kit editor (`playerkit.yml`), the item picker includes a **More Items** tab (`MORE-ITEMS`) with respawn anchors, beds, utility items, and extra blocks alongside Armor, Weapons & Tools, Bows & Arrows, Potions, Food, Blocks, and Shulker Boxes.
 ## Cosmetic presets
 
 `cosmetic-presets.yml` defines pre-made designs players pick in `/cosmetics` (Presets button in the armor trim and shield menus). A selected preset overrides the player's own design until they pick "Use My Own Design" or edit their own design.

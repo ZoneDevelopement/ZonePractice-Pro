@@ -209,7 +209,7 @@ public class PartySplitGui extends GUI {
 
         Arena selectedArena = arena;
         if (selectedArena == null) selectedArena = LadderUtil.getAvailableArena(ladder);
-        if (selectedArena == null || selectedArena.getAvailableArena() == null) {
+        if (selectedArena == null || selectedArena.getAvailableArena(ladder) == null) {
             Common.sendLang(player, "PARTY.NO-AVAILABLE-ARENA");
             return;
         }

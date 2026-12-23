@@ -138,7 +138,7 @@ public abstract class Match extends BukkitRunnable
     }
 
     private static NormalArena resolveArena(Ladder ladder, Arena arena) {
-        NormalArena resolvedArena = arena != null ? arena.getAvailableArena() : null;
+        NormalArena resolvedArena = arena != null ? arena.getAvailableArena(ladder) : null;
         if (resolvedArena == null) {
             String ladderName = ladder != null ? ladder.getName() : "unknown";
             String arenaName = arena != null ? arena.getName() : "null";
@@ -503,6 +503,8 @@ public abstract class Match extends BukkitRunnable
         // preventing untracked block changes from leaking into the next match.
         resetMap(() -> {
             MatchManager.getInstance().getLiveMatches().remove(this);
+            // A lookup during the rollback can map a player to this match again.
+            MatchManager.getInstance().getPlayerMatches().values().removeIf(match -> match == this);
             if (!arenaQuarantined) this.arena.setAvailable(true);
             releaseArenaLease();
         });
@@ -514,7 +516,7 @@ public abstract class Match extends BukkitRunnable
         // Availability is flipped in the reset callback above.
     }
 
-    /** Builds the /matchinv inventories once the match is decided; safe to call more than once. */
+    /** Builds the /matchinv inventories after every round; safe to call more than once. */
     public void initMatchStatsGuis() {
         if (!ZonePractice.getInstance().isEnabled()) return;
 
@@ -522,8 +524,33 @@ public abstract class Match extends BukkitRunnable
         if (firstRound == null) return;
 
         for (UUID uuid : firstRound.getStatistics().keySet()) {
-            matchStatsGuis.computeIfAbsent(uuid, id -> new MatchStatsGui(this, id));
+            matchStatsGuis
+                    .computeIfAbsent(uuid, id -> new MatchStatsGui(this, id))
+                    .update();
         }
+    }
+
+    /** Sends the clickable /matchinv line for a finished round; skipped when the language text is empty. */
+    public void sendRoundInventories(int roundNumber) {
+        String message = LanguageManager.getString("MATCH.ROUND-INVENTORIES.MESSAGE");
+        if (message == null || message.isBlank()) return;
+        String format = LanguageManager.getString("MATCH.ROUND-INVENTORIES.PLAYER-FORMAT");
+        String separator = LanguageManager.getString("MATCH.ROUND-INVENTORIES.SEPARATOR");
+        List<String> entries = new ArrayList<>();
+        for (Map.Entry<UUID, MatchStatsGui> entry : matchStatsGuis.entrySet()) {
+            if (!entry.getValue().getGui().containsKey(roundNumber)) continue;
+            String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
+            if (name == null) continue;
+            entries.add(format.replace("%matchId%", id)
+                    .replace("%uuid%", entry.getKey().toString())
+                    .replace("%round%", String.valueOf(roundNumber))
+                    .replace("%player%", name));
+        }
+        if (entries.isEmpty()) return;
+        sendMessage(
+                message.replace("%round%", String.valueOf(roundNumber))
+                        .replace("%players%", String.join(separator, entries)),
+                true);
     }
 
     /*

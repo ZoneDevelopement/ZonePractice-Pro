@@ -138,10 +138,14 @@ public class LadderTypeConfig {
     }
 
     /**
-     * Adds pearl-related settings (ender pearl and firework rocket cooldowns).
+     * Adds item cooldown settings (ender pearl, firework rocket and wind charge).
      */
     public LadderTypeConfig withPearlSettings() {
-        return withSettings(SettingType.ENDER_PEARL_COOLDOWN, SettingType.FIREWORK_ROCKET_COOLDOWN);
+        return withSettings(
+                SettingType.ENDER_PEARL_COOLDOWN,
+                SettingType.FIREWORK_ROCKET_COOLDOWN,
+                SettingType.WIND_CHARGE_COOLDOWN,
+                SettingType.WIND_CHARGE_RESET);
     }
 
     /**
@@ -166,7 +170,7 @@ public class LadderTypeConfig {
                 SettingType.TNT_FUSE_TIME,
                 SettingType.TNT_AUTO_IGNITE,
                 SettingType.BREAK_ALL_BLOCKS,
-                SettingType.WIND_CHARGE_COOLDOWN);
+                SettingType.BED_EXPLODE);
     }
 
     /**

@@ -193,6 +193,10 @@ public class ActionBar {
         setMessage(STATE_MESSAGE_ID, formatted, -1, ActionBarPriority.LOW);
     }
 
+    public boolean hasMessage(String id) {
+        return id != null && activeMessages.containsKey(id);
+    }
+
     /**
      * Manually remove a specific action bar message before its duration expires.
      *

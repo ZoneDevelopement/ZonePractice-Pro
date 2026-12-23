@@ -83,10 +83,8 @@ public class PlayerChatListener implements Listener {
         }
 
         // Server chat
+        applyMatchChatIsolation(e, player);
         if (ConfigManager.getBoolean("CHAT.SERVER-CHAT-ENABLED")) {
-
-            applyMatchChatIsolation(e, player);
-
             applyRenderer(e, rawMessage, ChatFormatUtil.buildServerChatMessage(profile, player));
         }
     }

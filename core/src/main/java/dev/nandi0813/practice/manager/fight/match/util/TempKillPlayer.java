@@ -113,7 +113,9 @@ public class TempKillPlayer extends BukkitRunnable {
 
         match.teleportPlayer(player);
         PlayerUtil.setFightPlayer(player, match.getLadder());
-        match.getMatchPlayers().get(player).setKitChooserOrKit(playerTeam);
+        MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
+        matchFightPlayer.setKitChooserOrKit(playerTeam);
+        matchFightPlayer.applyKitEffectsLater();
     }
 
     @Override

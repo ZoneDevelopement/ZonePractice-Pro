@@ -18,6 +18,12 @@ public enum SetupMode {
         "<aqua> Left Click (Anywhere): <white>Remove Last Spawn"
     }),
 
+    SAFE_SPOT("Safe Spot (FFA)", new String[] {
+        "<aqua> Left Click Block: <white>Set Safe Spot Corner 1",
+        "<aqua> Right Click Block: <white>Set Safe Spot Corner 2",
+        "<aqua> Left Click (Air): <white>Clear Safe Spot"
+    }),
+
     PARTY_FFA_POSITIONS("Spawn Points (Party FFA)", new String[] {
         "<aqua> Right Click Block: <white>Add Spawn Point",
         "<aqua> Right Click Mannequin: <white>Remove That Spawn",

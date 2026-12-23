@@ -1,6 +1,11 @@
 package dev.nandi0813.practice.manager.fight.util;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.fight.match.Round;
+import dev.nandi0813.practice.util.interfaces.Spectatable;
+import java.lang.ref.Reference;
+import java.lang.ref.ReferenceQueue;
+import java.lang.ref.WeakReference;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
@@ -21,15 +26,40 @@ public enum PersistentTagUtil {
 
     private static final Map<String, Object> OBJECT_REGISTRY = new ConcurrentHashMap<>();
     private static final Map<String, String> BLOCK_TAGS = new ConcurrentHashMap<>();
+    private static final ReferenceQueue<Object> COLLECTED = new ReferenceQueue<>();
+
+    /** Fights and entities are owned elsewhere; a tag that is never cleared must not keep them in memory. */
+    private static final class OwnedReference extends WeakReference<Object> {
+        private final String token;
+
+        private OwnedReference(String token, Object value) {
+            super(value, COLLECTED);
+            this.token = token;
+        }
+    }
 
     private static NamespacedKey key(String tag) {
         return new NamespacedKey(ZonePractice.getInstance(), "zpp_" + tag.toLowerCase());
     }
 
     private static String register(Object value) {
+        for (Reference<?> collected; (collected = COLLECTED.poll()) != null; )
+            unregister(((OwnedReference) collected).token);
+
         String token = UUID.randomUUID().toString();
-        OBJECT_REGISTRY.put(token, value);
+        boolean owned = value instanceof Spectatable || value instanceof Round || value instanceof Entity;
+        OBJECT_REGISTRY.put(token, owned ? new OwnedReference(token, value) : value);
         return token;
+    }
+
+    private static <T> T resolve(String token, Class<T> type) {
+        if (token == null) {
+            return null;
+        }
+
+        Object value = OBJECT_REGISTRY.get(token);
+        if (value instanceof OwnedReference reference) value = reference.get();
+        return type.isInstance(value) ? type.cast(value) : null;
     }
 
     private static void unregister(String token) {
@@ -48,16 +78,7 @@ public enum PersistentTagUtil {
 
     public static <T> T getTag(PersistentDataHolder holder, String tag, Class<T> type) {
         PersistentDataContainer container = holder.getPersistentDataContainer();
-        String token = container.get(key(tag), PersistentDataType.STRING);
-        if (token == null) {
-            return null;
-        }
-
-        Object value = OBJECT_REGISTRY.get(token);
-        if (!type.isInstance(value)) {
-            return null;
-        }
-        return type.cast(value);
+        return resolve(container.get(key(tag), PersistentDataType.STRING), type);
     }
 
     public static boolean hasTag(PersistentDataHolder holder, String tag) {
@@ -95,16 +116,7 @@ public enum PersistentTagUtil {
     }
 
     public static <T> T getBlockTag(Block block, String tag, Class<T> type) {
-        String token = BLOCK_TAGS.get(blockKey(block, tag));
-        if (token == null) {
-            return null;
-        }
-
-        Object value = OBJECT_REGISTRY.get(token);
-        if (!type.isInstance(value)) {
-            return null;
-        }
-        return type.cast(value);
+        return resolve(BLOCK_TAGS.get(blockKey(block, tag)), type);
     }
 
     public static boolean hasBlockTag(Block block, String tag) {

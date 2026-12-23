@@ -22,6 +22,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.actionbar.ActionBar;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.kyori.adventure.text.Component;
@@ -36,7 +37,10 @@ public class Profile {
 
     // Identity
     private final UUID uuid;
-    private final OfflinePlayer player;
+
+    @Setter(AccessLevel.NONE)
+    private OfflinePlayer player;
+
     private final ProfileFile file;
     private final ProfileStat stats;
     private Group group;
@@ -203,6 +207,8 @@ public class Profile {
         playerCustomKitSelector = null;
         followTarget = null;
         actionBar = null;
+        // getOfflinePlayer returns the live Player while online, so a profile created on join still holds it.
+        if (player instanceof Player) player = Bukkit.getOfflinePlayer(uuid);
     }
 
     // Group management

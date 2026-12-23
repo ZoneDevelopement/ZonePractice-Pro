@@ -31,6 +31,8 @@ This page documents all current commands, aliases, and major subcommands.
 | `/preview <ladder>` | | Preview ladder kit | default |
 | `/customqueue` | `cqueue`, `customkitqueue` | Custom kit queue (open, join, host, leave) | `zpp.playerkit.queue.use` |
 
+`/ranked`, `/unranked` and `/customqueue` (and `/queue` for that mode) are rejected while `QUEUE.RANKED.ENABLED` or `QUEUE.UNRANKED.ENABLED` turns their mode off. The same applies to `/practice ranked`, `/practice unranked` and `/practice elo` for the disabled mode. Restart the server after changing these switches so the lobby hotbar items match.
+
 ## Player progression and utility commands
 
 | Command | Aliases | Description | Permission |
@@ -40,7 +42,7 @@ This page documents all current commands, aliases, and major subcommands.
 | `/editor` | `kiteditor` | Open kit editor selector | default |
 | `/copykit <code>` | | Copy a shared custom kit | `zpp.playerkit.copy` |
 | `/matchhistory [player]` | `mh`, `matchhist` | View your last 5 matches, or another player's | `zpp.matchhistory` (op by default) |
-| `/matchinv <id> <uuid> <round>` | | View match inventory snapshot (available as soon as the match ends) | default |
+| `/matchinv <id> <uuid> <round>` | | View match inventory snapshot (available after each round, and once the match ends) | default |
 | `/ignorequeue <player>` | | Toggle queue ignore | `zpp.ignorequeue` |
 | `/cosmetics` | `cosmetc`, `csmetic` | Open cosmetics GUI | `zpp.cosmetics.main` |
 | `/nick` | `nickname` | Set/reset formatted display name | `zpp.nick.use` |
@@ -170,7 +172,8 @@ Teleporting to another world (for example `/prac lobby` or `/mvtp`) leaves the F
 | Subcommand | Description |
 | --- | --- |
 | `create` | Create a party |
-| `invite <player>` | Invite a player |
+| `invite <player>` | Invite a player. Creates a party first if you are not in one |
+| `<player>` | Shortcut for `invite <player>` |
 | `accept <player>` | Accept party invite |
 | `join <player>` | Join a player's party. Works like `accept`: uses an invite, or joins directly if the party is public. Joining a public party without an invite needs `zpp.party.joinpublic` |
 | `chat [message]` | Toggle party chat, or send one message to party chat |

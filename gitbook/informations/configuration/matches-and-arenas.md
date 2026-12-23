@@ -85,6 +85,8 @@ Set `ACTION-BAR.ENABLED` in `config.yml` to `true` to show a state message. It i
 
 Match messages are per match type. Each one supports the same placeholders as that match type's sidebar lines, for example `%your_player_head%`, `%roundsNumber%` and `%enemyRoundsNumber%` in duels (see the placeholder table below). Set an individual message to an empty string to disable it. Messages can use `%player%` and installed PlaceholderAPI placeholders. They refresh once per second. Queue search messages, cooldowns, combat, setup, and tracker alerts have higher priority; the state message resumes afterward. Editors and players with `OFFLINE` status do not receive a state message. Restart the server to apply changes.
 
+`ACTION-BAR.MACE-DAMAGE.ENABLED` (default `true`) displays the damage dealt by a mace smash (`ACTION-BAR.MACE-DAMAGE` in `language.yml`, using `%damage%`) for `ACTION-BAR.MACE-DAMAGE.DURATION-SECONDS` seconds (default `2`) during matches, bot matches, and FFA.
+
 ## Sidebar configuration
 
 ### `SIDEBAR-NAME-FORMAT`
