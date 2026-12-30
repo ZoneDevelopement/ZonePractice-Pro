@@ -48,6 +48,14 @@ public enum GUIFile {
         return config.getInt(loc.toUpperCase());
     }
 
+    public static int getInt(String loc, int def) {
+        return config.getInt(loc.toUpperCase(), def);
+    }
+
+    public static boolean getBoolean(String loc, boolean def) {
+        return config.getBoolean(loc.toUpperCase(), def);
+    }
+
     public static List<String> getStringList(String loc) {
         return config.getStringList(loc.toUpperCase());
     }

@@ -43,8 +43,15 @@ The FFA ladder selector, which opens when an FFA arena has more than one ladder,
 - Party and Bot Practice selector titles and icons are in `GUIS.SELECTORS.LADDER-SELECTOR` (`guis.yml`).
 - `/editor` ladder selector title and icons are in `GUIS.KIT-EDITOR.LADDER-SELECTOR` (`guis.yml`).
 - In Party, Bot Practice, and `/editor`, any valid ladder not listed in a category is automatically placed into remaining free ladder slots on the first category page. The bottom-right slot in Duel and Party selectors opens your selected custom kit.
+- In `/duel`, the arena selector (`GUIS.SELECTORS.ARENA-SELECTOR` in `guis.yml`) supports filtered random arena selection: right-click arenas to toggle them in a subset (`ARENA-ICON.DUEL-LORE` / `ARENA-ICON.DUEL-SELECTED-LORE`), then left-click `FILTERED-RANDOM-ARENA` (slot 49) to pick randomly among the selected arenas (right-click slot 49 to clear).
 
 ## Kit editor
+
+In `guis.yml` under `GUIS.KIT-EDITOR.EDITOR-MENU`, you can customize the `/editor` menu:
+- `ROWS` (1–6, default `3`): menu size.
+- `ICONS.PREMADE-LADDER.SLOT` (default `11`): 0-based inventory slot for the Premade Ladder editor button.
+- `ICONS.PLAYER-LADDER.ENABLED` (default `true`): set to `false` to hide the Own Ladder / custom kits button from `/editor` without deleting players' saved kits.
+- `ICONS.PLAYER-LADDER.SLOT` (default `15`): 0-based inventory slot for the Own Ladder button.
 
 `KIT-EDITOR.EDITABLE-ARMOR` (default `false`): when `false`, players can't move or replace the armor shown in the kit editor, and their custom kits always use the ladder's armor (also kits saved before). Set it to `true` to let players change armor pieces.
 

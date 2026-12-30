@@ -1,4 +1,4 @@
-VERSION: 94
+VERSION: 95
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -47,10 +47,12 @@ GUIS:
   KIT-EDITOR: # %ladder% display the Display Name of the ladder (official icon name), but you can also use %ladderOriginal% which is the given name of the ladder.
     EDITOR-MENU:
       TITLE: "<gold><bold>Select what to edit"
+      ROWS: 3
       ICONS:
         FILLER-ITEM:
           MATERIAL: BLACK_STAINED_GLASS_PANE
         PREMADE-LADDER:
+          SLOT: 11
           NAME: "<gold><bold>Premade Ladder"
           MATERIAL: GOLDEN_SWORD
           LORE:
@@ -59,6 +61,8 @@ GUIS:
             - "<gray>ladder."
             - "<dark_gray><st>------------------------"
         PLAYER-LADDER:
+          ENABLED: true
+          SLOT: 15
           NAME: "<green><bold>Own Ladder"
           MATERIAL: FIRE_CHARGE
           LORE:

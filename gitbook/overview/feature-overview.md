@@ -54,7 +54,7 @@
 ## Player customization
 
 - Cosmetics GUI (`/cosmetics`): armor trims (5 tiers + all patterns/materials, plus admin presets), death effects (11+ effects), shield banner layouts (up to 6 layers, plus admin presets), lobby cosmetics (elytra with refilling rockets, wind charge, trident and spear with left-click boost), placed in the off hand or hotbar per config
-- Custom player kits via `/editor` — full inventory editor with armor, weapons, tools, bows, potions, shulker boxes and an Ender Chest button for the kit's ender chest contents, plus optional category tabs in the ladder list
+- Custom player kits via `/editor` — full inventory editor with armor, weapons, tools, bows, potions, shulker boxes and an Ender Chest button for the kit's ender chest contents, plus optional category tabs in the ladder list; `/editor` menu rows, icon slots (`PREMADE-LADDER.SLOT`, `PLAYER-LADDER.SLOT`), and own-kit visibility (`PLAYER-LADDER.ENABLED`) are configurable in `guis.yml`
 - Potion effects for custom kits: the Effects icon in the `/editor` kit menu uses the same controls as the ladder effect editor
 - Kit sharing via codes (`/copykit <code>`)
 - Name formatting (`/nick`) with MiniMessage display name support
