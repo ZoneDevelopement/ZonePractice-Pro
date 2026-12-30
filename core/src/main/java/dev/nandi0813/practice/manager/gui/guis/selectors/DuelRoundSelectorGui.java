@@ -22,6 +22,8 @@ import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.party.matchrequest.PartyRequest;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.List;
+import java.util.Objects;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -56,13 +58,27 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
     private final Party party;
     private Arena arena;
+    private final List<Arena> selectedArenas;
     private int rounds;
     private int teamSize = 1;
 
     public DuelRoundSelectorGui(MatchType matchType, Ladder ladder, Arena arena, GUI backTo, @Nullable Party party) {
+        this(matchType, ladder, arena == null ? List.of() : List.of(arena), backTo, party);
+    }
+
+    public static DuelRoundSelectorGui withArenaPool(
+            MatchType matchType, Ladder ladder, List<Arena> selectedArenas, GUI backTo, @Nullable Party party) {
+        return new DuelRoundSelectorGui(matchType, ladder, selectedArenas, backTo, party);
+    }
+
+    private DuelRoundSelectorGui(
+            MatchType matchType, Ladder ladder, List<Arena> selectedArenas, GUI backTo, @Nullable Party party) {
         super(GUIType.DuelRound_Selector, matchType, ladder, backTo);
 
-        this.arena = arena;
+        this.selectedArenas = selectedArenas == null
+                ? List.of()
+                : selectedArenas.stream().filter(Objects::nonNull).distinct().toList();
+        this.arena = this.selectedArenas.size() == 1 ? this.selectedArenas.getFirst() : null;
         this.party = party;
         this.rounds = matchType == MatchType.BOT ? BotManager.clampWins(ladder.getRounds()) : ladder.getRounds();
 
@@ -94,6 +110,13 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
             inventory.setItem(
                     6, arenaIconItem.replace("%arena%", arena.getDisplayName()).get());
+        } else if (selectedArenas.size() > 1) {
+            GUIItem arenaIconItem = SHOW_ARENA.cloneItem();
+            inventory.setItem(
+                    6,
+                    arenaIconItem
+                            .replace("%arena%", DuelRequest.formatFilteredArenaName(selectedArenas))
+                            .get());
         }
 
         inventory.setItem(
@@ -221,7 +244,12 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                     return;
                 }
 
-                DuelManager.getInstance().sendRequest(new DuelRequest(player, target, ladder, arena, rounds));
+                if (selectedArenas.size() > 1) {
+                    DuelManager.getInstance()
+                            .sendRequest(DuelRequest.withArenaPool(player, target, ladder, selectedArenas, rounds));
+                } else {
+                    DuelManager.getInstance().sendRequest(new DuelRequest(player, target, ladder, arena, rounds));
+                }
                 player.closeInventory();
             }
             /*

@@ -1,4 +1,4 @@
-VERSION: 100
+VERSION: 101
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -97,9 +97,11 @@ COMMAND:
     PLAYER-CANT-DUEL: "<red>You can't duel %target% right now."
     PLAYER-NOT-RECEIVE: "<red>%target% doesn't accept duel requests."
     ARENA-BUSY: "<red>Unfortunately the arena you choose was busy. (%arena%<red>)"
+    FILTERED-ARENAS-BUSY: "<red>Unfortunately all selected arenas were busy. (%arenas%<red>)"
     NO-AVAILABLE-ARENA: "<red>Unfortunately there are no available arenas for your match."
     REQUEST-MESSAGE:
       RANDOM-ARENA-NAME: "<light_purple>Random"
+      FILTERED-RANDOM-ARENA-NAME: "<light_purple>Random (<yellow>%arenas%<light_purple>)"
       SENDER:
         - "<gray><st>-------------------------------"
         - "<gold><bold>Duel Request Sent!"

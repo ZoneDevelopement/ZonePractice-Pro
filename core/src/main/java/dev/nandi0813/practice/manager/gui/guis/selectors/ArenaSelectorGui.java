@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.duel.DuelRequest;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.GUI;
+import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
@@ -26,12 +27,17 @@ import dev.nandi0813.practice.util.PageUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class ArenaSelectorGui extends MatchStarterGui {
 
@@ -44,6 +50,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
 
     private final int spaces = 45;
     private final Map<Integer, Map<Integer, Arena>> arenaIcons = new HashMap<>();
+    private final Set<Arena> selectedArenas = new LinkedHashSet<>();
 
     public ArenaSelectorGui(Ladder ladder, MatchType matchType, GUI backTo) {
         super(GUIType.Arena_Selector, matchType, ladder, backTo);
@@ -67,6 +74,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
             arenas = new ArrayList<>(ladder.getAvailableArenas());
         }
         arenas.sort(Comparator.comparing(Arena::getName, String::compareToIgnoreCase));
+        selectedArenas.retainAll(arenas);
 
         Map<Integer, Inventory> existingInventories = new HashMap<>(gui);
         Map<Integer, Inventory> newGui = new HashMap<>();
@@ -98,8 +106,14 @@ public class ArenaSelectorGui extends MatchStarterGui {
                 }
 
                 Arena arena = arenas.get(i);
+                boolean selected = matchType == MatchType.DUEL && selectedArenas.contains(arena);
+                String loreKey = matchType == MatchType.DUEL
+                        ? (selected
+                                ? "GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.DUEL-SELECTED-LORE"
+                                : "GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.DUEL-LORE")
+                        : "GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.LORE";
                 List<String> lore = new ArrayList<>();
-                for (String line : GUIFile.getStringList("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.LORE"))
+                for (String line : GUIFile.getStringList(loreKey))
                     lore.add(line.replace("%arena%", arena.getDisplayName()));
 
                 if (matchType == MatchType.BOT) {
@@ -116,6 +130,14 @@ public class ArenaSelectorGui extends MatchStarterGui {
                         GUIFile.getString("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.ARENA-ICON.NAME")
                                 .replace("%arena%", arena.getDisplayName()),
                         lore);
+                if (selected) {
+                    ItemMeta meta = icon.getItemMeta();
+                    if (meta != null) {
+                        meta.addEnchant(Enchantment.UNBREAKING, 1, true);
+                        ItemCreateUtil.hideItemFlags(meta);
+                        icon.setItemMeta(meta);
+                    }
+                }
 
                 inventory.setItem(slot, icon);
                 pageSlots.put(slot, arena);
@@ -129,7 +151,7 @@ public class ArenaSelectorGui extends MatchStarterGui {
                             .get();
             inventory.setItem(45, left);
 
-            inventory.setItem(49, RANDOM_ARENA_ITEM);
+            inventory.setItem(49, buildRandomArenaItem());
 
             ItemStack right = PageUtil.isPageValid(arenas.size(), page + 1, spaces)
                     ? GUIFile.getGuiItem("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.PAGE-RIGHT")
@@ -208,7 +230,30 @@ public class ArenaSelectorGui extends MatchStarterGui {
             }
 
             if (slot == 49) {
-                if (player.hasPermission("zpp.duel.selectrounds")) {
+                if (matchType == MatchType.DUEL && !selectedArenas.isEmpty()) {
+                    if (e.isRightClick()) {
+                        selectedArenas.clear();
+                        update();
+                        return;
+                    }
+                    List<Arena> available = selectedArenas.stream()
+                            .filter(a -> a.getAvailableArena(ladder) != null)
+                            .toList();
+                    if (available.isEmpty()) {
+                        Common.sendLang(player, "ARENA.SELECTOR.DUEL.ARENA-NOT-AVAILABLE");
+                        update();
+                        return;
+                    }
+                    if (player.hasPermission("zpp.duel.selectrounds")) {
+                        DuelRoundSelectorGui.withArenaPool(matchType, ladder, available, this, null)
+                                .open(player);
+                    } else {
+                        DuelManager.getInstance()
+                                .sendRequest(DuelRequest.withArenaPool(
+                                        player, target, ladder, available, ladder.getRounds()));
+                        player.closeInventory();
+                    }
+                } else if (player.hasPermission("zpp.duel.selectrounds")) {
                     new DuelRoundSelectorGui(matchType, ladder, null, this, null).open(player);
                 } else {
                     // Send the duel request
@@ -220,6 +265,21 @@ public class ArenaSelectorGui extends MatchStarterGui {
                 if (!arenaIcons.containsKey(page) || !arenaIcons.get(page).containsKey(slot)) return;
 
                 Arena arena = arenaIcons.get(page).get(slot);
+                if (matchType == MatchType.DUEL && e.isRightClick()) {
+                    if (selectedArenas.remove(arena)) {
+                        update();
+                        return;
+                    }
+                    if (arena.getAvailableArena(ladder) == null) {
+                        Common.sendLang(player, "ARENA.SELECTOR.DUEL.ARENA-NOT-AVAILABLE");
+                        update();
+                        return;
+                    }
+                    selectedArenas.add(arena);
+                    update();
+                    return;
+                }
+
                 if (arena.getAvailableArena(ladder) == null) {
                     Common.sendLang(player, "ARENA.SELECTOR.DUEL.ARENA-NOT-AVAILABLE");
                     update();
@@ -333,6 +393,15 @@ public class ArenaSelectorGui extends MatchStarterGui {
                 }
             }
         }
+    }
+
+    private ItemStack buildRandomArenaItem() {
+        if (matchType != MatchType.DUEL || selectedArenas.isEmpty()) return RANDOM_ARENA_ITEM;
+        String joined = selectedArenas.stream().map(Arena::getDisplayName).collect(Collectors.joining(", "));
+        GUIItem item = GUIFile.getGuiItem("GUIS.SELECTORS.ARENA-SELECTOR.ICONS.FILTERED-RANDOM-ARENA");
+        return item.replace("%count%", String.valueOf(selectedArenas.size()))
+                .replace("%arenas%", joined)
+                .get();
     }
 
     private void handleBotClick(Player player, int page, int slot) {

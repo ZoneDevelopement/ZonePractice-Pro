@@ -1,4 +1,4 @@
-VERSION: 93
+VERSION: 94
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -1267,12 +1267,35 @@ GUIS:
             - "<gray>Click here to pick a"
             - "<yellow>random <gray>arena for the match."
             - "<dark_gray><st>------------------------"
+        FILTERED-RANDOM-ARENA:
+          NAME: "<gold>Random Selected Arena <gray>(<yellow>%count%<gray>)"
+          MATERIAL: NETHER_STAR
+          GLOWING: true
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Selected: <yellow>%arenas%"
+            - ""
+            - "<green>Left-click <gray>to pick randomly from selected."
+            - "<red>Right-click <gray>to clear selection."
+            - "<dark_gray><st>------------------------"
         ARENA-ICON:
           NAME: "%arena%"
           LORE:
             - "<dark_gray><st>------------------------"
             - "<gray>Click here to select"
             - "<gray>arena %arena%<gray>."
+            - "<dark_gray><st>------------------------"
+          DUEL-LORE:
+            - "<dark_gray><st>------------------------"
+            - "<green>Left-click <gray>to select arena %arena%<gray>."
+            - "<yellow>Right-click <gray>to add to random selection."
+            - "<dark_gray><st>------------------------"
+          DUEL-SELECTED-LORE:
+            - "<dark_gray><st>------------------------"
+            - "<green><bold>Selected for random pick"
+            - ""
+            - "<green>Left-click <gray>to pick only %arena%<gray>."
+            - "<red>Right-click <gray>to remove from selection."
             - "<dark_gray><st>------------------------"
         PAGE-LEFT:
           NAME: "<gold>Go to Page %page%"
