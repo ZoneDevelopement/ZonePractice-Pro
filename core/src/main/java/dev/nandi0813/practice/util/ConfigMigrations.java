@@ -21,6 +21,7 @@ public final class ConfigMigrations {
             "guis.yml",
                     Set.of(
                             "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS",
+                            "GUIS.DUEL-SETTINGS.CUSTOM-ITEMS",
                             "GUIS.COSMETICS.HUB.ADDON-SLOTS",
                             "GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS",
                             "GUIS.KIT-EDITOR.LADDER-SELECTOR.CATEGORIES"),

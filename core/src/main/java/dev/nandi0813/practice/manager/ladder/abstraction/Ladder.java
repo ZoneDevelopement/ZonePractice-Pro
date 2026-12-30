@@ -132,6 +132,9 @@ public abstract class Ladder {
     @Setter
     protected boolean countdownTitles = true;
 
+    @Setter
+    protected boolean duelSettings = true;
+
     protected BorderSettings borderSettings = new BorderSettings();
 
     protected Ladder(String name, LadderType type) {
@@ -183,6 +186,7 @@ public abstract class Ladder {
         this.roundEndDelay = ladder.getRoundEndDelay();
         this.roundStatusTitles = ladder.isRoundStatusTitles();
         this.countdownTitles = ladder.isCountdownTitles();
+        this.duelSettings = ladder.isDuelSettings();
         this.borderSettings = new BorderSettings(ladder.getBorderSettings());
     }
 

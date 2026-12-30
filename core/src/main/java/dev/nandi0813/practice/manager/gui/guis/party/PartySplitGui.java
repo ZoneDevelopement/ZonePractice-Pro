@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.gui.guis.party;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.duel.DuelSettings;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.TeamEnum;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
@@ -28,6 +29,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 public class PartySplitGui extends GUI {
 
@@ -42,17 +44,24 @@ public class PartySplitGui extends GUI {
     private final Ladder ladder;
     private final Arena arena;
     private final int rounds;
+    private final DuelSettings duelSettings;
     private final GUI backTo;
     private final Map<Player, TeamEnum> assignments = new LinkedHashMap<>();
     private final Set<Player> spectators = new LinkedHashSet<>();
     private final Map<Integer, Player> headSlots = new LinkedHashMap<>();
 
     public PartySplitGui(Party party, Ladder ladder, Arena arena, int rounds, GUI backTo) {
+        this(party, ladder, arena, rounds, DuelSettings.empty(), backTo);
+    }
+
+    public PartySplitGui(
+            Party party, Ladder ladder, Arena arena, int rounds, @Nullable DuelSettings duelSettings, GUI backTo) {
         super(GUIType.Party_Split);
         this.party = party;
         this.ladder = ladder;
         this.arena = arena;
         this.rounds = rounds;
+        this.duelSettings = duelSettings == null ? DuelSettings.empty() : duelSettings.copy();
         this.backTo = backTo;
 
         this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.PARTY.PARTY-SPLIT.TITLE"), 6));
@@ -221,6 +230,7 @@ public class PartySplitGui extends GUI {
             match = new PartySplit(ladder, selectedArena, party, rounds, teamAssignments, new ArrayList<>(spectators));
         }
 
+        match.setDuelSettings(duelSettings);
         party.setMatch(match);
         match.startMatch();
     }

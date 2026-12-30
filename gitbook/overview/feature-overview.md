@@ -16,6 +16,7 @@
 - Optional shrinking border in duel and party matches, configurable per ladder (start delay, shrink time, final size, damage); each match gets its own border, even in shared non-build arenas; arenas can also have a static, non-shrinking border players cannot pass
 - Rematch item after duels, optionally shown as the opponent's player head
 - Filtered random arena selection in `/duel`: right-click multiple arenas in the arena selector to build a subset, then left-click Random Arena to pick randomly from the selected arenas (right-click Random Arena to clear)
+- Per-duel and party match settings (`zpp.duel.settings`, `zpp.party.settings`): override ladder, arena, and match defaults (time, weather, locator bar, health indicator, regen, hunger, saturation, hearts, fall damage, damage increase, attack cooldown, damage ticks, wind charge reset, empty bottle removal, siphon, gamemode, crafting, item/death drops, build rules, countdown, glow time, shrinking border) with automatic ladder-type filtering and admin-configurable custom command buttons in `guis.yml`
 - Bot practice: fight PvP bots from a bot addon (such as ZPP-Bots) on Basic and Build ladders, with rounds, per-round player and bot inventory links, results, rematch, sidebar and spectators; training only, no Elo or match history (see [Bot Practice](../setup-guides/bot-practice.md))
 - **7 event modes**: LMS, OITC, TNTTag, Brackets, Sumo, Splegg, Juggernaut
 - **3 party modes**: Party FFA, Party Split, Party vs Party

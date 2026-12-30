@@ -29,7 +29,6 @@ import dev.nandi0813.practice.manager.ladder.enums.KnockbackType;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.Bridges;
 import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
-import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.TntSumo;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -309,6 +308,10 @@ public class LadderTypeListener implements Listener {
 
         Block block = e.getBlock();
 
+        if (!match.isBlockDropItemsEnabled()) {
+            e.setDropItems(false);
+        }
+
         if (ListenerUtil.handlePlacedInFightBlock(block, e)) return;
 
         // For natural arena blocks or destroyable blocks, check build limits
@@ -324,7 +327,7 @@ public class LadderTypeListener implements Listener {
 
         // When break-all-blocks is enabled, track the natural arena block for rollback
         // and allow the break — the player can destroy any block in the arena.
-        if (match.getLadder().isBreakAllBlocks() && !ListenerUtil.isProtectedArenaBlock(block)) {
+        if (match.isBreakAllBlocks() && !ListenerUtil.isProtectedArenaBlock(block)) {
             match.getFightChange().addArenaBlockChange(new ChangedBlock(block));
             return; // do NOT cancel — let the break happen
         }
@@ -510,10 +513,8 @@ public class LadderTypeListener implements Listener {
         Match match = getPlayerMatch(player);
         if (match == null) return;
 
-        boolean canCraftInLadder = match.getLadder().getType() == LadderType.BUILD
-                || match.getLadder().getType() == LadderType.SKYWARS
-                || (match.getLadder() instanceof Pillars pillars && pillars.isCrafting());
-        if (!canCraftInLadder || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
+        if (!match.isCraftingEnabled()
+                || !match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) {
             e.setCancelled(true);
             Common.sendLang(player, "MATCH.CANT-CRAFT");
             return;
@@ -532,7 +533,7 @@ public class LadderTypeListener implements Listener {
         if (match == null) match = botCombatMatch(player);
         if (match == null) return;
 
-        if (ListenerUtil.cancelEvent(match, player)) {
+        if (ListenerUtil.cancelEvent(match, player) || !match.isItemDropsEnabled()) {
             e.setCancelled(true);
 
             // Restore equipment manually to avoid losing it when the inventory is full.
@@ -689,6 +690,11 @@ public class LadderTypeListener implements Listener {
             return;
         }
 
+        if (e.getCause() == EntityDamageEvent.DamageCause.FALL && !match.isFallDamageEnabled()) {
+            e.setCancelled(true);
+            return;
+        }
+
         if (e instanceof EntityDamageByEntityEvent damageByEntityEvent) {
             if (shouldDelegateExplosiveByEntityDamageToLadder(damageByEntityEvent, match)) {
                 if (match.getLadder() instanceof LadderHandle ladderHandle) {
@@ -830,6 +836,13 @@ public class LadderTypeListener implements Listener {
         // Always record the attacker for void-kill attribution,
         // regardless of whether the event was cancelled by a ladder handler.
         match.recordAttack(target, attacker);
+
+        if (!e.isCancelled() && e.getDamage() > 0) {
+            int damageIncrease = match.getEffectiveDamageIncrease();
+            if (damageIncrease > 0) {
+                e.setDamage(e.getDamage() * (1.0 + damageIncrease / 100.0));
+            }
+        }
 
         applyCombatPolicy(e, match, attacker, target);
     }

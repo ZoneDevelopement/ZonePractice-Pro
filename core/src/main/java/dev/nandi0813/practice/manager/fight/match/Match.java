@@ -21,7 +21,9 @@ import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
 import dev.nandi0813.practice.manager.arena.util.ChunkLease;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.duel.DuelSettings;
 import dev.nandi0813.practice.manager.fight.border.BorderHost;
+import dev.nandi0813.practice.manager.fight.border.BorderSettings;
 import dev.nandi0813.practice.manager.fight.match.enums.*;
 import dev.nandi0813.practice.manager.fight.match.interfaces.Team;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
@@ -88,6 +90,8 @@ public abstract class Match extends BukkitRunnable
 
     @Setter
     private boolean playerSelectedArena = false;
+
+    protected DuelSettings duelSettings = DuelSettings.empty();
 
     // Duration
     protected int duration = 0;
@@ -237,8 +241,13 @@ public abstract class Match extends BukkitRunnable
                     this.allowSpectators = false;
                 }
 
-                PlayerUtil.setFightPlayer(player, this.ladder);
-                ArenaEnvironment.apply(player, this.arena);
+                PlayerUtil.setFightPlayer(player, this);
+                ArenaEnvironment.apply(
+                        player,
+                        this.arena,
+                        duelSettings.getMatchTime(),
+                        duelSettings.getWeather(),
+                        duelSettings.getLocatorBar());
 
                 for (Player online : Bukkit.getOnlinePlayers()) {
                     if (!this.players.contains(online)) {
@@ -449,6 +458,17 @@ public abstract class Match extends BukkitRunnable
         }
 
         playDeathEffect(killer, player);
+
+        if (this.isSiphonEnabled()
+                && killer != null
+                && !killer.equals(player)
+                && killer.isOnline()
+                && !killer.isDead()
+                && this.players.contains(killer)) {
+            PlayerUtil.healToMaxHealth(killer);
+            killer.setFoodLevel(20);
+            killer.setSaturation(20.0F);
+        }
 
         Player apiKiller = killer != null && !killer.equals(player) ? killer : null;
         Bukkit.getPluginManager()
@@ -681,7 +701,12 @@ public abstract class Match extends BukkitRunnable
         } else {
             player.teleport(players.get(random.nextInt(players.size())));
         }
-        ArenaEnvironment.apply(player, this.arena);
+        ArenaEnvironment.apply(
+                player,
+                this.arena,
+                duelSettings.getMatchTime(),
+                duelSettings.getWeather(),
+                duelSettings.getLocatorBar());
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
         profile.setStatus(ProfileStatus.SPECTATE);
@@ -978,8 +1003,125 @@ public abstract class Match extends BukkitRunnable
         return people;
     }
 
+    public void setDuelSettings(@Nullable DuelSettings settings) {
+        boolean prevBelowName = isHealthBelowNameEnabled();
+        this.duelSettings = settings == null ? DuelSettings.empty() : settings.copy();
+        boolean newBelowName = isHealthBelowNameEnabled();
+
+        if (type != MatchType.BOT && prevBelowName != newBelowName) {
+            for (Player player : players) {
+                if (newBelowName) {
+                    MatchManager.getInstance().getBelowNameManager().initForUser(player);
+                } else {
+                    MatchManager.getInstance().getBelowNameManager().cleanUpForUser(player);
+                }
+            }
+        }
+    }
+
+    public boolean isHealthBelowNameEnabled() {
+        return duelSettings.resolveHealthIndicator(ladder);
+    }
+
+    public boolean isRegenEnabled() {
+        return duelSettings.resolveNaturalRegen(ladder);
+    }
+
+    public boolean isHungerEnabled() {
+        return duelSettings.resolveHungerLoss(ladder);
+    }
+
+    public float getEffectiveStartingSaturation() {
+        return duelSettings.resolveStartingSaturation();
+    }
+
+    public int getEffectiveHearts() {
+        return duelSettings.resolveHearts(ladder);
+    }
+
+    public boolean isFallDamageEnabled() {
+        return duelSettings.resolveFallDamage(ladder);
+    }
+
+    public int getEffectiveDamageIncrease() {
+        return duelSettings.resolveDamageIncrease();
+    }
+
+    public double getEffectiveHitDelay() {
+        return duelSettings.resolveHitDelay(ladder);
+    }
+
+    public int getEffectiveDamageTicks() {
+        return duelSettings.resolveDamageTicks();
+    }
+
+    public boolean isWindChargeResetEnabled() {
+        return duelSettings.resolveWindChargeReset(ladder);
+    }
+
+    public boolean isRemoveEmptyBottlesEnabled() {
+        return duelSettings.resolveRemoveEmptyBottles();
+    }
+
+    public boolean isSiphonEnabled() {
+        return duelSettings.resolveSiphon(ladder, type);
+    }
+
+    public GameMode getEffectiveGameMode() {
+        return duelSettings.resolveGameMode(ladder);
+    }
+
+    public boolean isCraftingEnabled() {
+        return duelSettings.resolveCrafting(ladder);
+    }
+
+    public boolean isItemDropsEnabled() {
+        return duelSettings.resolveItemDrops();
+    }
+
+    public boolean isDropInventoryEnabled() {
+        return duelSettings.resolveDeathDrops(ladder);
+    }
+
+    public boolean isBedExplodeEnabled() {
+        return duelSettings.resolveExplosiveBeds(ladder);
+    }
+
+    public boolean isTntAutoIgniteEnabled() {
+        return duelSettings.resolveTntAutoIgnite(ladder);
+    }
+
+    public boolean isResetBuildAfterRoundEnabled() {
+        return duelSettings.resolveResetBuildAfterRound(ladder);
+    }
+
+    @Override
+    public boolean isBreakAllBlocks() {
+        return duelSettings.resolveBreakAllBlocks(ladder);
+    }
+
+    public boolean isExplosionBreakBlocksEnabled() {
+        return duelSettings.resolveExplosionBreakBlocks(ladder);
+    }
+
+    public boolean isBlockDropItemsEnabled() {
+        return duelSettings.resolveBlockDropItems(ladder);
+    }
+
+    public int getEffectiveStartCountdown() {
+        return duelSettings.resolveStartCountdown(ladder);
+    }
+
+    public int getEffectiveGlowTime() {
+        return duelSettings.resolveGlowTime();
+    }
+
+    public @Nullable BorderSettings getEffectiveBorderSettings() {
+        return duelSettings.resolveBorderSettings(ladder);
+    }
+
     public void addPlayerToBelowName(Player player) {
-        if (!this.ladder.isHealthBelowName()) {
+        if (!this.isHealthBelowNameEnabled()) {
             return;
         }
 
@@ -987,7 +1129,7 @@ public abstract class Match extends BukkitRunnable
     }
 
     public void removePlayerFromBelowName(Player player) {
-        if (!this.ladder.isHealthBelowName()) {
+        if (!this.isHealthBelowNameEnabled()) {
             return;
         }
 

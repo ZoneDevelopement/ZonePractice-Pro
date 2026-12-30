@@ -66,7 +66,9 @@ public class PlayerJoin implements Listener {
                     .runTaskLater(
                             ZonePractice.getInstance(),
                             () -> {
-                                PlayerUtil.setPlayerWorldTime(player);
+                                if (profile1.getStatus() == ProfileStatus.LOBBY) {
+                                    PlayerUtil.setPlayerWorldTime(player);
+                                }
 
                                 if (ConfigManager.getBoolean("STAFF-MODE.JOIN-HIDE-FROM-PLAYERS")
                                         && player.hasPermission("zpp.staffmode")) profile1.setHideFromPlayers(true);

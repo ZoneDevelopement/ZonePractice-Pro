@@ -294,6 +294,11 @@ public class SettingsGui extends GUI {
                     .glowing()
                     .onChange(() -> LadderSetupManager.update(ladder, GUIType.Ladder_Inventory)));
 
+        if (settingTypes.contains(SettingType.DUEL_SETTINGS))
+            settingItems.add(
+                    toggle(SettingType.DUEL_SETTINGS, "DUEL-SETTINGS", ladder::isDuelSettings, ladder::setDuelSettings)
+                            .glowing());
+
         if (settingTypes.contains(SettingType.ENDER_PEARL_COOLDOWN))
             settingItems.add(doubleSetting(
                     SettingType.ENDER_PEARL_COOLDOWN,

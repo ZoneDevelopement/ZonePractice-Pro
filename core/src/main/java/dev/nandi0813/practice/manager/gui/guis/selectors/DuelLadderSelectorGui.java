@@ -121,7 +121,8 @@ public class DuelLadderSelectorGui extends QueueSelectorGui {
          */
         if (player.hasPermission("zpp.duel.selectarena")) {
             new ArenaSelectorGui(ladder, MatchType.DUEL, this).open(player);
-        } else if (player.hasPermission("zpp.duel.selectrounds")) {
+        } else if (player.hasPermission("zpp.duel.selectrounds")
+                || DuelSettingsGui.canOpen(player, MatchType.DUEL, ladder)) {
             new DuelRoundSelectorGui(MatchType.DUEL, ladder, null, this, null).open(player);
         } else {
             Player target = DuelManager.getInstance().getPendingRequestTarget().get(player);

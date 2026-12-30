@@ -44,7 +44,7 @@ public class RoundStartRunnable extends BukkitRunnable {
         Ladder ladder = match.getLadder();
 
         if (this.round.getRoundNumber() == 1 || ladder.isMultiRoundStartCountdown())
-            this.seconds = ladder.getStartCountdown();
+            this.seconds = match.getEffectiveStartCountdown();
         else this.seconds = 0;
     }
 

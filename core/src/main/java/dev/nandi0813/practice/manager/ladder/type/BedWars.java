@@ -81,7 +81,7 @@ public class BedWars extends BedFight implements LadderHandle {
         if (match.getCurrentStat(player).isSet()) return;
 
         EntityDamageEvent.DamageCause cause = e.getCause();
-        if (cause.equals(EntityDamageEvent.DamageCause.FALL)) {
+        if (cause.equals(EntityDamageEvent.DamageCause.FALL) && !match.isFallDamageEnabled()) {
             e.setCancelled(true);
         }
 

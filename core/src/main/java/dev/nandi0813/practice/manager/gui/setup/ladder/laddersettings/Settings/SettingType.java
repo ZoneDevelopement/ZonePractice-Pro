@@ -53,4 +53,5 @@ public enum SettingType {
     LEGACY_BLAST_PROTECTION,
     BED_EXPLODE,
     WIND_CHARGE_RESET,
+    DUEL_SETTINGS,
 }

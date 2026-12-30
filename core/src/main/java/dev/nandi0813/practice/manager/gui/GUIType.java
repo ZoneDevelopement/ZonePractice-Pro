@@ -104,6 +104,7 @@ public enum GUIType {
     Ladder_Selector,
     Duel_Ladder_Selector,
     DuelRound_Selector,
+    Duel_Settings,
 
     Ladder_Preview,
 

@@ -16,7 +16,7 @@ public class HungerSettingHandler implements SettingHandler<Boolean> {
 
     @Override
     public Boolean getValue(Match match) {
-        return match.getLadder().isHunger();
+        return match.isHungerEnabled();
     }
 
     @Override

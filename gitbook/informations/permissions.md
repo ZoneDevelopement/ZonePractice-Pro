@@ -115,6 +115,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | --- | --- |
 | `zpp.duel.selectarena` | Choose arena for duel and bot practice |
 | `zpp.duel.selectrounds` | Choose rounds for duel and bot practice |
+| `zpp.duel.settings` | Customize match rules in the Duel Settings GUI before sending a duel request |
 | `zpp.duel.infiniteinvite` | No limit on duel invitations |
 
 ## Party permissions
@@ -126,6 +127,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | `zpp.party.joinpublic` | Join a public party without an invite (public parties GUI, lobby item, `/party join`) |
 | `zpp.party.selectarena` | Choose arena for party |
 | `zpp.party.selectrounds` | Choose rounds for party |
+| `zpp.party.settings` | Customize match rules in the Duel Settings GUI for party matches |
 | `zpp.party.infiniteinvite` | No limit on party invitations |
 | `zpp.party.info.others` | View other parties |
 | `zpp.party.changelimit` | Change party player limit |

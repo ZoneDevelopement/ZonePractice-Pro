@@ -3,6 +3,8 @@ package dev.nandi0813.practice.manager.fight.listener;
 import com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -34,13 +36,19 @@ public class CombatMechanicsListener implements Listener {
 
     private final Map<UUID, Long> recentWindChargeLaunches = new ConcurrentHashMap<>();
 
+    private static boolean isWindChargeResetEnabled(Player player) {
+        Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+        if (match != null) return match.isWindChargeResetEnabled();
+        Ladder ladder = LegacyCombatListener.ladderOf(player);
+        return ladder != null && ladder.isWindChargeReset();
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWindChargeLaunch(ProjectileLaunchEvent e) {
         if (!(e.getEntity() instanceof WindCharge windCharge)) return;
         if (!(windCharge.getShooter() instanceof Player player)) return;
 
-        Ladder ladder = LegacyCombatListener.ladderOf(player);
-        if (ladder == null || !ladder.isWindChargeReset()) return;
+        if (!isWindChargeResetEnabled(player)) return;
 
         recentWindChargeLaunches.put(player.getUniqueId(), System.currentTimeMillis());
     }
@@ -50,8 +58,7 @@ public class CombatMechanicsListener implements Listener {
         if (e.getCause() != EntityKnockbackEvent.Cause.EXPLOSION) return;
         if (!(e.getEntity() instanceof Player player)) return;
 
-        Ladder ladder = LegacyCombatListener.ladderOf(player);
-        if (ladder == null || !ladder.isWindChargeReset()) return;
+        if (!isWindChargeResetEnabled(player)) return;
         if (!isOwnWindCharge(e.getHitBy(), player)) return;
         if (isWearingElytra(player)) return;
         if (!shouldResetFallMomentum(player, e.getKnockback())) return;

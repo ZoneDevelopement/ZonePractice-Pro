@@ -72,6 +72,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.roundenddelay", ladder.getRoundEndDelay());
         config.set("settings.roundstatustitles", ladder.isRoundStatusTitles());
         config.set("settings.countdowntitles", ladder.isCountdownTitles());
+        config.set("settings.duel-settings", ladder.isDuelSettings());
         ladder.getBorderSettings().save(config, "settings.border");
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
@@ -153,6 +154,7 @@ public class LadderFile extends ConfigFile {
         ladder.setRoundEndDelay(readInt("settings.roundenddelay", 0, 30, 3));
         ladder.setRoundStatusTitles(config.getBoolean("settings.roundstatustitles", true));
         ladder.setCountdownTitles(config.getBoolean("settings.countdowntitles", true));
+        ladder.setDuelSettings(config.getBoolean("settings.duel-settings", ladder.isDuelSettings()));
 
         ladder.getBorderSettings().load(config, "settings.border");
 

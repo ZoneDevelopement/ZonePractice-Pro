@@ -1,4 +1,4 @@
-VERSION: 119
+VERSION: 120
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -359,6 +359,39 @@ MATCH-SETTINGS:
     ROUND-SELECTOR:
       MAX: 10
       MIN: 1 # Can't be lower than 1.
+    SETTINGS:
+      ENABLED: true # Allow players with zpp.duel.settings to customize match settings before sending a duel request.
+      PARTY-ENABLED: true # Allow party leaders with zpp.party.settings to customize match settings in party games.
+      ALLOWED-SETTINGS:
+        MATCH-TIME: true
+        WEATHER: true
+        LOCATOR-BAR: true
+        HEALTH-INDICATOR: true
+        NATURAL-REGEN: true
+        HUNGER-LOSS: true
+        STARTING-SATURATION: true
+        HEARTS: true
+        FALL-DAMAGE: true
+        DAMAGE-INCREASE: true
+        HIT-DELAY: true
+        DAMAGE-TICKS: true
+        WIND-CHARGE-RESET: true
+        REMOVE-EMPTY-BOTTLES: true
+        SIPHON: true
+        GAMEMODE: true
+        CRAFTING: true
+        ITEM-DROPS: true
+        DEATH-DROPS: true
+        EXPLOSIVE-BEDS: true
+        TNT-AUTO-IGNITE: true
+        RESET-BUILD-AFTER-ROUND: true
+        PROTECT-ARENA-BLOCKS: true
+        EXPLOSION-BREAK-BLOCKS: true
+        BLOCK-DROP-ITEMS: true
+        START-COUNTDOWN: true
+        GLOW-TIME: true
+        WORLD-BORDER-TIME: true
+        FINAL-BORDER-SIZE: true
   COOLDOWN:
     ENDER-PEARL:
       SECONDS: 13.0 # This is the default cooldown. You can change it in the ladder settings.

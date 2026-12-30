@@ -108,7 +108,7 @@ public class Pillars extends NormalLadder implements CustomConfig, LadderHandle 
     @Override
     public boolean handleEvents(Event e, Match match) {
         if (e instanceof EntityDamageEvent damageEvent) {
-            if (!fallDamage && damageEvent.getCause() == EntityDamageEvent.DamageCause.FALL)
+            if (!match.isFallDamageEnabled() && damageEvent.getCause() == EntityDamageEvent.DamageCause.FALL)
                 damageEvent.setCancelled(true);
             return true;
         }

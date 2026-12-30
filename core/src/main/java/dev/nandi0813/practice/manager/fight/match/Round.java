@@ -18,7 +18,6 @@ import dev.nandi0813.practice.manager.fight.util.BedUtil;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
-import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.type.GhastPvp;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
@@ -33,6 +32,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 @Getter
@@ -92,7 +93,7 @@ public abstract class Round extends BukkitRunnable {
             match.teleportPlayer(player);
             NametagManager.getInstance().preserveTabListName(player);
 
-            PlayerUtil.setFightPlayer(player, match.getLadder());
+            PlayerUtil.setFightPlayer(player, match);
 
             MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
             if (randomizer != null) {
@@ -127,9 +128,8 @@ public abstract class Round extends BukkitRunnable {
         boolean isEndMatch = match.isEndMatch();
 
         // Determine whether the arena needs to be rolled back before the next round.
-        boolean needsReset = !isEndMatch
-                && (!this.match.getLadder().getType().equals(LadderType.BRIDGES)
-                        || this.match.getLadder().isResetBuildAfterRound());
+        boolean needsReset =
+                !isEndMatch && (!this.match.getLadder().isBuild() || this.match.isResetBuildAfterRoundEnabled());
 
         if (this.roundStartRunnable != null) this.roundStartRunnable.cancel();
 
@@ -193,7 +193,7 @@ public abstract class Round extends BukkitRunnable {
         this.stopBorder();
         BorderSettings borderSettings =
                 this.match.getLadder().getType().getSettingTypes().contains(SettingType.SHRINKING_BORDER)
-                        ? this.match.getLadder().getBorderSettings()
+                        ? this.match.getEffectiveBorderSettings()
                         : null;
         this.border = ShrinkingBorder.create(
                 this.match, borderSettings, this.match.getArena().isStaticBorder());
@@ -216,6 +216,15 @@ public abstract class Round extends BukkitRunnable {
             this.match.getPlayers().forEach(ElytraStartDelay::restore);
         if (this.roundStatus == RoundStatus.LIVE && this.match.getLadder() instanceof Pillars pillars)
             pillars.giveItems(this.match, this.durationTime);
+
+        int glowTime = this.match.getEffectiveGlowTime();
+        if (this.roundStatus == RoundStatus.LIVE && glowTime > 0 && this.durationTime == glowTime) {
+            PotionEffect glow =
+                    new PotionEffect(PotionEffectType.GLOWING, PotionEffect.INFINITE_DURATION, 0, false, false, false);
+            for (Player living : this.match.getLivingPlayers()) {
+                living.addPotionEffect(glow);
+            }
+        }
     }
 
     public String getFormattedTime() {

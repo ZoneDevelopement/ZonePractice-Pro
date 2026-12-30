@@ -192,7 +192,8 @@ public class LadderSelectorGui extends QueueSelectorGui {
         if (party == null) {
             if (player.hasPermission("zpp.duel.selectarena")) {
                 new ArenaSelectorGui(ladder, matchType, this).open(player);
-            } else if (player.hasPermission("zpp.duel.selectrounds")) {
+            } else if (player.hasPermission("zpp.duel.selectrounds")
+                    || DuelSettingsGui.canOpen(player, matchType, ladder)) {
                 new DuelRoundSelectorGui(matchType, ladder, null, this, null).open(player);
             } else {
                 Player target =
@@ -223,7 +224,8 @@ public class LadderSelectorGui extends QueueSelectorGui {
 
             if (player.hasPermission("zpp.party.selectarena")) {
                 new ArenaSelectorGui(ladder, matchType, this).open(player);
-            } else if (player.hasPermission("zpp.party.selectrounds")) {
+            } else if (player.hasPermission("zpp.party.selectrounds")
+                    || DuelSettingsGui.canOpen(player, matchType, ladder)) {
                 new DuelRoundSelectorGui(matchType, ladder, null, this, party).open(player);
             } else {
                 startPartyMatch(player, party, ladder, ladder.getRounds());
@@ -242,7 +244,8 @@ public class LadderSelectorGui extends QueueSelectorGui {
 
             if (player.hasPermission("zpp.party.selectarena")) {
                 new ArenaSelectorGui(ladder, matchType, this).open(player);
-            } else if (player.hasPermission("zpp.party.selectrounds")) {
+            } else if (player.hasPermission("zpp.party.selectrounds")
+                    || DuelSettingsGui.canOpen(player, matchType, ladder)) {
                 new DuelRoundSelectorGui(matchType, ladder, null, this, party).open(player);
             } else {
                 player.closeInventory();

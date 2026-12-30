@@ -260,6 +260,11 @@ public class BuildListener implements Listener {
      * Applies explosion block filtering rules and tracks all surviving changed blocks for rollback.
      */
     private static void filterAndTrackExplosionBlocks(List<Block> blockList, Spectatable spectatable) {
+        if (spectatable instanceof Match match && !match.isExplosionBreakBlocksEnabled()) {
+            blockList.clear();
+            return;
+        }
+
         final Ladder l = ladderOf(spectatable);
         final boolean breakAll = spectatable.isBreakAllBlocks();
         final boolean mapBlowable = spectatable.isMapBlowable();
@@ -400,7 +405,7 @@ public class BuildListener implements Listener {
 
         if (placedType == Material.TNT
                 && spectatable instanceof Match match
-                && match.getLadder().isTntAutoIgnite()
+                && match.isTntAutoIgniteEnabled()
                 && match.getCurrentRound().getRoundStatus() == RoundStatus.LIVE) {
             Location tntLocation = block.getLocation();
             block.setType(Material.AIR, false);

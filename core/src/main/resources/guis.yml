@@ -1,4 +1,4 @@
-VERSION: 95
+VERSION: 96
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -186,6 +186,18 @@ GUIS:
             - ""
             - "<green><bold>LEFT-CLICK <green>to reduce the rounds."
             - "<aqua><bold>RIGHT-CLICK <aqua>to increase the rounds."
+        DUEL-SETTINGS:
+          NAME: "<gold>Duel Settings"
+          MATERIAL: COMPARATOR
+          LORE:
+            - ""
+            - "<gray>Customize rules for this match."
+            - "<gray>Only settings that apply to this"
+            - "<gray>ladder are shown."
+            - ""
+            - "<gray>Modified: <yellow>%modified%"
+            - ""
+            - "<yellow>Click to open duel settings."
         TEAM-SIZE:
           NAME: "<gray>Team size: <gold>%team_size%"
           MATERIAL: PLAYER_HEAD
@@ -3272,6 +3284,25 @@ GUIS:
                 - "<gray>Players can't customize the ladder."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          DUEL-SETTINGS:
+            ENABLED:
+              NAME: "<gray>Duel Settings: <green>Enabled"
+              MATERIAL: COMPARATOR
+              LORE:
+                - ""
+                - "<gray>Players can customize duel settings"
+                - "<gray>when challenging on this ladder."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Duel Settings: <red>Disabled"
+              MATERIAL: COMPARATOR
+              LORE:
+                - ""
+                - "<gray>Players can't customize duel settings"
+                - "<gray>on this ladder."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           WEIGHT-CLASS:
             NAME: "<yellow>Weight Class Selector"
             MATERIAL: SUNFLOWER
@@ -5037,3 +5068,317 @@ GUIS:
       WIN: "<green>Win"
       LOSS: "<red>Loss"
       DRAW: "<yellow>Draw"
+
+  DUEL-SETTINGS:
+    TITLE: "<dark_gray>Duel Settings"
+    STATUS:
+      DEFAULT: "<gray>(Default)"
+      MODIFIED: "<gold>(Modified)"
+    # Extra buttons. SLOT is 0-based (0-53) and may occupy any slot.
+    # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
+    # PERMISSION is optional (empty = everyone). Add as many entries as you want under CUSTOM-ITEMS.
+    CUSTOM-ITEMS:
+      EXAMPLE:
+        ENABLED: false
+        SLOT: 51
+        NAME: "<aqua>Custom Option"
+        MATERIAL: NETHER_STAR
+        LORE:
+          - ""
+          - "<gray>Run a custom command."
+        PERMISSION: ""
+        EXECUTOR: PLAYER
+        COMMAND: "settings"
+        CLOSE-ON-CLICK: true
+    ICONS:
+      FILLER-ITEM:
+        NAME: " "
+        MATERIAL: BLACK_STAINED_GLASS_PANE
+      BACK-TO:
+        NAME: "<red>Back"
+        MATERIAL: ARROW
+      RESET-DEFAULTS:
+        NAME: "<red>Reset to Defaults"
+        MATERIAL: BARRIER
+        LORE:
+          - ""
+          - "<gray>Reset all modified settings"
+          - "<gray>back to ladder & arena defaults."
+          - ""
+          - "<gray>Modified: <yellow>%modified%"
+      SETTINGS:
+        MATCH-TIME:
+          NAME: "<yellow>Match Time"
+          MATERIAL: CLOCK
+          LORE:
+            - ""
+            - "<gray>Visual time of day for this match."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>Previous  <aqua>Right-Click: <gray>Next"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        WEATHER:
+          NAME: "<aqua>Weather"
+          MATERIAL: WATER_BUCKET
+          LORE:
+            - ""
+            - "<gray>Visual weather for this match."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>Previous  <aqua>Right-Click: <gray>Next"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        LOCATOR-BAR:
+          NAME: "<aqua>Locator Bar"
+          MATERIAL: COMPASS
+          LORE:
+            - ""
+            - "<gray>Show players on the locator bar."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        HEALTH-INDICATOR:
+          NAME: "<red>Health Indicator"
+          MATERIAL: GLISTERING_MELON_SLICE
+          LORE:
+            - ""
+            - "<gray>Display player health below names."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        NATURAL-REGEN:
+          NAME: "<green>Natural Regeneration"
+          MATERIAL: GOLDEN_APPLE
+          LORE:
+            - ""
+            - "<gray>Allow natural health regeneration."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        HUNGER-LOSS:
+          NAME: "<gold>Hunger Loss"
+          MATERIAL: COOKED_BEEF
+          LORE:
+            - ""
+            - "<gray>Allow players to lose hunger."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        STARTING-SATURATION:
+          NAME: "<gold>Starting Saturation"
+          MATERIAL: GOLDEN_CARROT
+          LORE:
+            - ""
+            - "<gray>Saturation points at round start (0-20)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-2  <aqua>Right-Click: <gray>+2"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        HEARTS:
+          NAME: "<red>Hearts"
+          MATERIAL: RED_DYE
+          LORE:
+            - ""
+            - "<gray>Maximum hearts per player (1-20)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-1  <aqua>Right-Click: <gray>+1"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        FALL-DAMAGE:
+          NAME: "<white>Fall Damage"
+          MATERIAL: FEATHER
+          LORE:
+            - ""
+            - "<gray>Whether players take fall damage."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        DAMAGE-INCREASE:
+          NAME: "<red>Damage Increase"
+          MATERIAL: DIAMOND_SWORD
+          LORE:
+            - ""
+            - "<gray>Extra PvP damage percentage (0-33%)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>Decrease  <aqua>Right-Click: <gray>Increase"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        HIT-DELAY:
+          NAME: "<yellow>Attack Cooldown"
+          MATERIAL: IRON_SWORD
+          LORE:
+            - ""
+            - "<gray>Attack cooldown multiplier (0.0-3.0)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-0.1  <aqua>Right-Click: <gray>+0.1"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        DAMAGE-TICKS:
+          NAME: "<yellow>Damage Ticks"
+          MATERIAL: BLAZE_POWDER
+          LORE:
+            - ""
+            - "<gray>Invulnerability ticks after hits (0-20)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-1  <aqua>Right-Click: <gray>+1"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        WIND-CHARGE-RESET:
+          NAME: "<aqua>Enhanced Wind Charges"
+          MATERIAL: WIND_CHARGE
+          LORE:
+            - ""
+            - "<gray>Reset downward momentum when boosting"
+            - "<gray>with your own wind charge."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        REMOVE-EMPTY-BOTTLES:
+          NAME: "<light_purple>Remove Empty Bottles"
+          MATERIAL: GLASS_BOTTLE
+          LORE:
+            - ""
+            - "<gray>Remove empty glass bottles after"
+            - "<gray>drinking potions."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        SIPHON:
+          NAME: "<red>Siphon"
+          MATERIAL: ENCHANTED_GOLDEN_APPLE
+          LORE:
+            - ""
+            - "<gray>Restore full health and hunger"
+            - "<gray>when killing an opponent."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        GAMEMODE:
+          NAME: "<aqua>Gamemode"
+          MATERIAL: GRASS_BLOCK
+          LORE:
+            - ""
+            - "<gray>Switch between Survival and Adventure."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        CRAFTING:
+          NAME: "<gold>Crafting"
+          MATERIAL: CRAFTING_TABLE
+          LORE:
+            - ""
+            - "<gray>Allow crafting items during the match."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        ITEM-DROPS:
+          NAME: "<yellow>Item Drops"
+          MATERIAL: DROPPER
+          LORE:
+            - ""
+            - "<gray>Allow dropping items from inventory."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        DEATH-DROPS:
+          NAME: "<red>Death Drops"
+          MATERIAL: CHEST
+          LORE:
+            - ""
+            - "<gray>Drop inventory items on death."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        EXPLOSIVE-BEDS:
+          NAME: "<red>Explosive Beds"
+          MATERIAL: RED_BED
+          LORE:
+            - ""
+            - "<gray>Beds explode when interacted with."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        TNT-AUTO-IGNITE:
+          NAME: "<red>Auto-Ignite TNT"
+          MATERIAL: TNT
+          LORE:
+            - ""
+            - "<gray>Automatically ignite placed TNT."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        RESET-BUILD-AFTER-ROUND:
+          NAME: "<green>Block Regeneration"
+          MATERIAL: BRICKS
+          LORE:
+            - ""
+            - "<gray>Restore the arena between rounds."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        PROTECT-ARENA-BLOCKS:
+          NAME: "<gold>Protect Arena Blocks"
+          MATERIAL: BEDROCK
+          LORE:
+            - ""
+            - "<gray>Prevent breaking original map blocks."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        EXPLOSION-BREAK-BLOCKS:
+          NAME: "<red>Explosions Break Blocks"
+          MATERIAL: FLINT_AND_STEEL
+          LORE:
+            - ""
+            - "<gray>Allow explosions to break blocks."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        BLOCK-DROP-ITEMS:
+          NAME: "<yellow>Block Drop Items"
+          MATERIAL: COBBLESTONE
+          LORE:
+            - ""
+            - "<gray>Broken blocks drop their items."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        START-COUNTDOWN:
+          NAME: "<aqua>Start Countdown"
+          MATERIAL: BELL
+          LORE:
+            - ""
+            - "<gray>Countdown before fight starts (0-10s)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-1s  <aqua>Right-Click: <gray>+1s"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        GLOW-TIME:
+          NAME: "<yellow>Glow Time"
+          MATERIAL: SPECTRAL_ARROW
+          LORE:
+            - ""
+            - "<gray>Seconds until fighters glow (0 = Off)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-15s  <aqua>Right-Click: <gray>+15s"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        WORLD-BORDER-TIME:
+          NAME: "<light_purple>World Border Time"
+          MATERIAL: STRUCTURE_VOID
+          LORE:
+            - ""
+            - "<gray>Border shrink duration (0 = Off)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-15s  <aqua>Right-Click: <gray>+15s"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        FINAL-BORDER-SIZE:
+          NAME: "<light_purple>Final Border Size"
+          MATERIAL: WHITE_STAINED_GLASS
+          LORE:
+            - ""
+            - "<gray>Final shrinking border size in blocks."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-5  <aqua>Right-Click: <gray>+5"
+            - "<yellow>Shift-Click: <gray>Reset to default"

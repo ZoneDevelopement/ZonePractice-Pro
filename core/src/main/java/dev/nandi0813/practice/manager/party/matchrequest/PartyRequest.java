@@ -4,9 +4,13 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.duel.DuelSettingType;
+import dev.nandi0813.practice.manager.duel.DuelSettings;
 import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.partyvsparty.PartyVsParty;
+import dev.nandi0813.practice.manager.gui.guis.selectors.DuelSettingsGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.manager.party.Party;
@@ -15,6 +19,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.entity.Player;
@@ -45,6 +50,13 @@ public class PartyRequest {
     @Getter
     @Setter
     private int rounds;
+
+    @Getter
+    private DuelSettings duelSettings = DuelSettings.empty();
+
+    public void setDuelSettings(DuelSettings duelSettings) {
+        this.duelSettings = duelSettings == null ? DuelSettings.empty() : duelSettings.copy();
+    }
 
     public PartyRequest(Party sender, Party target, Ladder ladder, Arena arena, int rounds) {
         this.partyRequest = this;
@@ -92,6 +104,19 @@ public class PartyRequest {
         if (arena != null) arenaName = arena.getDisplayName();
         else arenaName = LanguageManager.getString("PARTY.MATCH-REQUEST-MESSAGE.RANDOM-ARENA-NAME");
 
+        List<DuelSettingType> modified = duelSettings.getModifiedSettings(ladder, arena, MatchType.PARTY_VS_PARTY);
+        String customLine = modified.isEmpty()
+                ? null
+                : LanguageManager.getString("PARTY.MATCH-REQUEST-MESSAGE.CUSTOM-SETTINGS")
+                        .replace(
+                                "%settings%",
+                                modified.stream()
+                                        .map(type -> DuelSettingsGui.getSettingDisplayName(type)
+                                                + ": "
+                                                + duelSettings.formatValue(
+                                                        type, ladder, arena, MatchType.PARTY_VS_PARTY))
+                                        .collect(Collectors.joining(", ")));
+
         for (String line : LanguageManager.getList("PARTY.MATCH-REQUEST-MESSAGE.SENDER")) {
             Common.sendMMMessage(
                     sender.getLeader(),
@@ -106,6 +131,7 @@ public class PartyRequest {
                                             .replace("[", "")
                                             .replace("]", "")));
         }
+        if (customLine != null && !customLine.isBlank()) Common.sendMMMessage(sender.getLeader(), customLine);
 
         for (String line : LanguageManager.getList("PARTY.MATCH-REQUEST-MESSAGE.TARGET")) {
             Common.sendMMMessage(
@@ -121,6 +147,7 @@ public class PartyRequest {
                                             .replace("[", "")
                                             .replace("]", "")));
         }
+        if (customLine != null && !customLine.isBlank()) Common.sendMMMessage(target.getLeader(), customLine);
     }
 
     public void acceptRequest() {
@@ -153,6 +180,7 @@ public class PartyRequest {
                 match = new PartyVsParty(ladder, arena, sender, target, matchPlayers, rounds);
             }
 
+            match.setDuelSettings(this.duelSettings);
             sender.setMatch(match);
             target.setMatch(match);
             match.startMatch();

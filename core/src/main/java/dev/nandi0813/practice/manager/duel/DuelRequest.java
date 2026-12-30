@@ -3,8 +3,10 @@ package dev.nandi0813.practice.manager.duel;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.util.ArenaPicker;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.gui.guis.selectors.DuelSettingsGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.util.Common;
@@ -28,6 +30,7 @@ public class DuelRequest {
     private Arena arena;
     private List<Arena> selectedArenas;
     private int rounds;
+    private DuelSettings duelSettings = DuelSettings.empty();
     private final Runnable expireHandler;
 
     public DuelRequest(Player sender, Player target, Ladder ladder, Arena arena, int rounds) {
@@ -68,8 +71,27 @@ public class DuelRequest {
         return LanguageManager.getString("COMMAND.DUEL.REQUEST-MESSAGE.RANDOM-ARENA-NAME");
     }
 
+    public void setDuelSettings(DuelSettings duelSettings) {
+        this.duelSettings = duelSettings == null ? DuelSettings.empty() : duelSettings.copy();
+    }
+
+    public String formatModifiedSettingsSummary() {
+        List<DuelSettingType> modified = duelSettings.getModifiedSettings(ladder, arena, MatchType.DUEL);
+        if (modified.isEmpty()) return "";
+        return modified.stream()
+                .map(type -> DuelSettingsGui.getSettingDisplayName(type)
+                        + ": "
+                        + duelSettings.formatValue(type, ladder, arena, MatchType.DUEL))
+                .collect(Collectors.joining(", "));
+    }
+
     public void sendRequest() {
         String arenaName = formatArenaDisplayName();
+        String customSummary = formatModifiedSettingsSummary();
+        String customLine = customSummary.isEmpty()
+                ? null
+                : LanguageManager.getString("COMMAND.DUEL.REQUEST-MESSAGE.CUSTOM-SETTINGS")
+                        .replace("%settings%", customSummary);
 
         for (String line : LanguageManager.getList("COMMAND.DUEL.REQUEST-MESSAGE.SENDER")) {
             Common.sendMMMessage(
@@ -80,6 +102,7 @@ public class DuelRequest {
                             .replace("%target%", target.getName())
                             .replace("%targetPing%", String.valueOf(PlayerUtil.getPing(target))));
         }
+        if (customLine != null && !customLine.isBlank()) Common.sendMMMessage(sender, customLine);
 
         for (String line : LanguageManager.getList("COMMAND.DUEL.REQUEST-MESSAGE.TARGET")) {
             Common.sendMMMessage(
@@ -90,6 +113,7 @@ public class DuelRequest {
                             .replace("%sender%", sender.getName())
                             .replace("%senderPing%", String.valueOf(PlayerUtil.getPing(sender))));
         }
+        if (customLine != null && !customLine.isBlank()) Common.sendMMMessage(target, customLine);
     }
 
     public void acceptRequest() {
@@ -129,6 +153,7 @@ public class DuelRequest {
         if (arena != null) {
             Duel duel = new Duel(ladder, arena, Arrays.asList(sender, target), false, rounds);
             duel.setPlayerSelectedArena(playerSelected);
+            duel.setDuelSettings(this.duelSettings);
             duel.startMatch();
         } else {
             Common.sendLang(sender, "COMMAND.DUEL.NO-AVAILABLE-ARENA");

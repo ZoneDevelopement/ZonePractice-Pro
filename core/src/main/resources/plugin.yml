@@ -302,6 +302,8 @@ permissions:
     description: Player can choose the arena to play in.
   zpp.duel.selectrounds:
     description: Player can choose how many rounds they want to play.
+  zpp.duel.settings:
+    description: Player can customize duel settings before sending a duel request.
 
   zpp.duel.infiniteinvite:
     description: Player can invite player to duel any number of times.
@@ -309,6 +311,8 @@ permissions:
     description: Choose arena to play in with party.
   zpp.party.selectrounds:
     description: Player can choose how many rounds they want to play.
+  zpp.party.settings:
+    description: Party leader can customize match settings in party games.
   zpp.party.infiniteinvite:
     description: Party leader can invite other parties any number of times. (Before the previous invite expire)
 

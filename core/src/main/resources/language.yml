@@ -1,4 +1,4 @@
-VERSION: 101
+VERSION: 102
 
 # State action-bar messages. Set a state message to an empty string to disable it.
 # MATCH messages are per match type (MATCH-DUEL, MATCH-PARTY_FFA, MATCH-PARTY_SPLIT, MATCH-PARTY_VS_PARTY, MATCH-BOT).
@@ -102,6 +102,7 @@ COMMAND:
     REQUEST-MESSAGE:
       RANDOM-ARENA-NAME: "<light_purple>Random"
       FILTERED-RANDOM-ARENA-NAME: "<light_purple>Random (<yellow>%arenas%<light_purple>)"
+      CUSTOM-SETTINGS: " <gray>- <white>Custom Settings: <yellow>%settings%"
       SENDER:
         - "<gray><st>-------------------------------"
         - "<gold><bold>Duel Request Sent!"
@@ -1478,6 +1479,7 @@ PARTY:
     BOTH-TEAMS-NEEDED: "<red>Both teams need at least one player to start the match."
   MATCH-REQUEST-MESSAGE:
     RANDOM-ARENA-NAME: "<light_purple>Random"
+    CUSTOM-SETTINGS: " <gray>- <white>Custom Settings: <aqua>%settings%"
     ALREADY-REQUESTED: "<red>You already sent a duel request to this party."
     SENDER:
       - "<gray><st>-------------------------------"

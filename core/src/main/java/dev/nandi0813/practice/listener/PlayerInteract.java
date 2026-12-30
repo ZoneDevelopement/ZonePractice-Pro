@@ -168,7 +168,10 @@ public class PlayerInteract implements Listener {
             }
         }
 
-        if (ladder == null || !ladder.isBedExplode()) return false;
+        boolean bedExplode = spectatable instanceof Match match
+                ? match.isBedExplodeEnabled()
+                : (ladder != null && ladder.isBedExplode());
+        if (ladder == null || !bedExplode) return false;
 
         if (block.getWorld().getEnvironment() != World.Environment.NORMAL) {
             ExplosiveOwnerTracker.recordAnchorOwner(block.getLocation(), player);
