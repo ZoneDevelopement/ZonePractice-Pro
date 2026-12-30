@@ -4,11 +4,13 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.ArenaCopy;
+import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.arena.util.BedLocation;
 import dev.nandi0813.practice.manager.arena.util.FaweUtil;
 import dev.nandi0813.practice.manager.arena.util.PortalLocation;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
+import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
@@ -17,39 +19,58 @@ import dev.nandi0813.practice.util.*;
 import dev.nandi0813.practice.util.actionbar.ActionBar;
 import dev.nandi0813.practice.util.actionbar.ActionBarPriority;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockState;
+import org.bukkit.block.Container;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPhysicsEvent;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.Nullable;
 
 public class ArenaCopyUtilListener implements Listener {
+
+    private static final long COPY_TICK_BUDGET_NANOS = 4_000_000L;
+    private static final int MIN_OPS_PER_TICK = 10;
+    private static final int CHUNK_WAIT_LIMIT_TICKS = 600;
+    private static final String ACTION_BAR_ID = "arena_copy";
 
     @Getter
     private static List<Cuboid> copyingCuboids = new ArrayList<>();
 
-    // OPTIMIZATION: Chunk-based physics blocker (O(1) instead of O(n))
-    private static final java.util.Set<Long> copyingChunks = new java.util.HashSet<>();
+    // Reference-counted chunk-based physics blocker (O(1) lookup, safe under concurrent copies/deletes)
+    private static final Map<Long, Integer> copyingChunks = new HashMap<>();
 
-    /**
-     * Encodes chunk coordinates into a single long for fast lookup.
-     */
+    private record HeldTicket(World world, int cx, int cz) {}
+
+    private record CopiedBlock(
+            int x,
+            int y,
+            int z,
+            BlockData blockData,
+            @Nullable Biome biome) {}
+
+    private record BlockCoord(int x, int y, int z) {}
+
     private static long getChunkKey(int chunkX, int chunkZ) {
         return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
     }
 
-    /**
-     * Adds all chunks in a cuboid to the copying set.
-     */
     private static void addCopyingChunks(Cuboid cuboid) {
         int minChunkX = cuboid.getLowerX() >> 4;
         int maxChunkX = cuboid.getUpperX() >> 4;
@@ -58,14 +79,11 @@ public class ArenaCopyUtilListener implements Listener {
 
         for (int cx = minChunkX; cx <= maxChunkX; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                copyingChunks.add(getChunkKey(cx, cz));
+                copyingChunks.merge(getChunkKey(cx, cz), 1, Integer::sum);
             }
         }
     }
 
-    /**
-     * Removes all chunks in a cuboid from the copying set.
-     */
     private static void removeCopyingChunks(Cuboid cuboid) {
         int minChunkX = cuboid.getLowerX() >> 4;
         int maxChunkX = cuboid.getUpperX() >> 4;
@@ -74,12 +92,12 @@ public class ArenaCopyUtilListener implements Listener {
 
         for (int cx = minChunkX; cx <= maxChunkX; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                copyingChunks.remove(getChunkKey(cx, cz));
+                copyingChunks.computeIfPresent(getChunkKey(cx, cz), (k, count) -> count <= 1 ? null : count - 1);
             }
         }
     }
 
-    public Location createCopy(Profile profile, Arena arena) {
+    public Location createCopy(@Nullable Profile profile, Arena arena) {
         final Cuboid sourceCuboid = arena.getCuboid();
         final World copyWorld = ArenaWorldUtil.getCopyWorld(sourceCuboid.getWorld());
         if (copyWorld == null) {
@@ -119,12 +137,6 @@ public class ArenaCopyUtilListener implements Listener {
                     .clone()
                     .add(sourceCuboid.getSizeX() - 1, sourceCuboid.getSizeY() - 1, sourceCuboid.getSizeZ() - 1));
             arenaCopy.createCuboid();
-
-            arenaCopy.getMainArena().setCopying(true);
-            copyingCuboids.add(arenaCopy.getCuboid());
-            addCopyingChunks(arenaCopy.getCuboid()); // Register chunks for O(1) physics blocking
-
-            this.copyArena(profile, arenaCopy, sourceCuboid, reference, newLocation);
 
             arenaCopy.setPosition1(translateLocation(position1, reference, newLocation));
             arenaCopy.setPosition2(translateLocation(position2, reference, newLocation));
@@ -183,7 +195,6 @@ public class ArenaCopyUtilListener implements Listener {
                 portalLoc1Center.setWorld(copyWorld);
                 portalLoc1Center = translateLocation(portalLoc1Center, reference, newLocation);
                 arenaCopy.setPortalLoc1(new PortalLocation(portalLoc1Center));
-                arenaCopy.getPortalLoc1().setPortal();
             }
 
             if (arena.getPortalLoc2() != null) {
@@ -191,8 +202,13 @@ public class ArenaCopyUtilListener implements Listener {
                 portalLoc2Center.setWorld(copyWorld);
                 portalLoc2Center = translateLocation(portalLoc2Center, reference, newLocation);
                 arenaCopy.setPortalLoc2(new PortalLocation(portalLoc2Center));
-                arenaCopy.getPortalLoc2().setPortal();
             }
+
+            arenaCopy.getMainArena().setCopying(true);
+            copyingCuboids.add(arenaCopy.getCuboid());
+            addCopyingChunks(arenaCopy.getCuboid());
+
+            this.copyArena(profile, arenaCopy, sourceCuboid, reference, newLocation);
         }
 
         return newLocation;
@@ -215,7 +231,7 @@ public class ArenaCopyUtilListener implements Listener {
 
         // Copies start on a chunk boundary (1008 = 63 chunks), so a copy spans as few chunks as possible.
         for (int x = -1000000; x <= 1000000; x = x + 1008) {
-            Location location = copyWorld.getBlockAt(x, 60, 0).getLocation();
+            Location location = new Location(copyWorld, x, 60, 0);
             Cuboid candidate = new Cuboid(
                     copyWorld,
                     location.getBlockX(),
@@ -253,180 +269,637 @@ public class ArenaCopyUtilListener implements Listener {
     }
 
     protected void copyNormal(
-            Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
+            @Nullable Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
+        final World sourceWorld = copyFrom.getWorld();
         final World copyWorld = newLocation.getWorld();
+        final int offsetX = newLocation.getBlockX() - reference.getBlockX();
+        final int offsetY = newLocation.getBlockY() - reference.getBlockY();
+        final int offsetZ = newLocation.getBlockZ() - reference.getBlockZ();
+        final ActionBar actionBar = profile != null ? profile.getActionBar() : null;
 
-        final Iterator<Block> blockIterator = copyFrom.iterator();
-        final int maxSize = copyFrom.getSizeX() * copyFrom.getSizeY() * copyFrom.getSizeZ();
-        final int[] currentSize = {0};
-
-        ActionBar actionBar = profile.getActionBar();
-        final String ACTION_BAR_ID = "arena_copy";
+        final List<long[]> sourceChunks = collectChunkCoords(copyFrom);
+        if (sourceChunks.isEmpty()) {
+            finishCopySuccess(arenaCopy, actionBar);
+            return;
+        }
 
         new BukkitRunnable() {
+            private enum Phase {
+                LOAD_CHUNK,
+                SCAN_ASYNC,
+                SCAN_SYNC,
+                PASTE
+            }
+
+            private Phase phase = Phase.LOAD_CHUNK;
+            private int chunkIdx = 0;
+            private int waitTicks = 0;
+            private boolean ticketsRequested = false;
+            private boolean snapshotSupported = true;
+            private final List<HeldTicket> heldTickets = new ArrayList<>();
+
+            // Current chunk bounds in source world
+            private int scx;
+            private int scz;
+            private int minX;
+            private int maxX;
+            private int minY;
+            private int maxY;
+            private int minZ;
+            private int maxZ;
+
+            // Async scan handoff
+            private volatile List<CopiedBlock> scannedBlocks;
+            private volatile boolean scanDone;
+            private volatile Throwable scanError;
+
+            // Sync scan fallback cursor (used only when ChunkSnapshot is unsupported, e.g. MockBukkit)
+            private int syncX;
+            private int syncY;
+            private int syncZ;
+
+            private int pasteIndex;
+
             @Override
             public void run() {
-                int changeCounter = 0;
-                int checkCounter = 0;
-
-                try {
-                    while (blockIterator.hasNext()
-                            && changeCounter < PermanentConfig.ARENA_COPY_MAX_CHANGES
-                            && checkCounter < PermanentConfig.ARENA_COPY_MAX_CHECKS) {
-                        Block block = blockIterator.next();
-
-                        if (block.getType() == Material.AIR) {
-                            currentSize[0]++;
-                            continue;
-                        }
-
-                        Location originLoc = block.getLocation();
-
-                        currentSize[0]++;
-                        checkCounter++;
-
-                        int dx = originLoc.getBlockX() - reference.getBlockX();
-                        int dy = originLoc.getBlockY() - reference.getBlockY();
-                        int dz = originLoc.getBlockZ() - reference.getBlockZ();
-                        Block newBlock = copyWorld.getBlockAt(
-                                newLocation.getBlockX() + dx,
-                                newLocation.getBlockY() + dy,
-                                newLocation.getBlockZ() + dz);
-                        copyBlock(block, newBlock);
-
-                        changeCounter++;
-                    }
-
-                    double progress = NumberUtil.roundDouble(((double) currentSize[0] / maxSize) * 100.0);
-
-                    String message = LanguageManager.getString("ARENA.ACTION-BAR-MSG")
-                            .replace(
-                                    "%arena%",
-                                    Common.serializeNormalToMMString(
-                                            arenaCopy.getMainArena().getDisplayName()))
-                            .replace(
-                                    "%progress_bar%",
-                                    Common.serializeNormalToMMString(StatisticUtil.getProgressBar(progress)))
-                            .replace("%progress_percent%", Common.serializeNormalToMMString(String.valueOf(progress)));
-
-                    actionBar.setMessage(ACTION_BAR_ID, message, -1, ActionBarPriority.HIGH);
-
-                } catch (Exception e) {
-                    cancelTask(this, arenaCopy, actionBar, ACTION_BAR_ID);
-
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        if (player.hasPermission("zpp.setup"))
-                            Common.sendLang(
-                                    player,
-                                    "ARENA.ERROR-DURING-COPY-GENERATE",
-                                    "%arena%",
-                                    Common.serializeNormalToMMString(
-                                            arenaCopy.getMainArena().getDisplayName()));
-                    }
-
-                    Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
-
+                if (!ZonePractice.getInstance().isEnabled()) {
+                    releaseTickets(heldTickets);
+                    finishCopyFailure(this, arenaCopy, actionBar, null);
                     return;
                 }
 
-                if (!blockIterator.hasNext()) {
-                    cancelTask(this, arenaCopy, actionBar, ACTION_BAR_ID);
+                long tickStart = System.nanoTime();
+                try {
+                    switch (phase) {
+                        case LOAD_CHUNK -> {
+                            long[] coords = sourceChunks.get(chunkIdx);
+                            scx = (int) coords[0];
+                            scz = (int) coords[1];
+                            minX = Math.max(copyFrom.getLowerX(), scx << 4);
+                            maxX = Math.min(copyFrom.getUpperX(), (scx << 4) + 15);
+                            minZ = Math.max(copyFrom.getLowerZ(), scz << 4);
+                            maxZ = Math.min(copyFrom.getUpperZ(), (scz << 4) + 15);
+                            minY = Math.max(copyFrom.getLowerY(), sourceWorld.getMinHeight());
+                            maxY = Math.min(copyFrom.getUpperY(), sourceWorld.getMaxHeight() - 1);
+                            minY = Math.max(minY, copyWorld.getMinHeight() - offsetY);
+                            maxY = Math.min(maxY, copyWorld.getMaxHeight() - 1 - offsetY);
 
-                    completeCopy(arenaCopy);
+                            if (!ticketsRequested) {
+                                acquireTicket(heldTickets, sourceWorld, scx, scz);
+                                int tMinX = (minX + offsetX) >> 4;
+                                int tMaxX = (maxX + offsetX) >> 4;
+                                int tMinZ = (minZ + offsetZ) >> 4;
+                                int tMaxZ = (maxZ + offsetZ) >> 4;
+                                for (int tcx = tMinX; tcx <= tMaxX; tcx++) {
+                                    for (int tcz = tMinZ; tcz <= tMaxZ; tcz++) {
+                                        acquireTicket(heldTickets, copyWorld, tcx, tcz);
+                                    }
+                                }
+                                ticketsRequested = true;
+                                waitTicks = 0;
+                            }
 
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        if (player.hasPermission("zpp.setup"))
-                            Common.sendLang(
-                                    player,
-                                    "ARENA.COPY-GENERATED",
-                                    "%arena%",
-                                    arenaCopy.getMainArena().getDisplayName());
+                            if (!ensureTicketsLoaded(heldTickets)) {
+                                if (++waitTicks > CHUNK_WAIT_LIMIT_TICKS) {
+                                    throw new IllegalStateException(
+                                            "Timed out waiting for chunks around (" + scx + ", " + scz + ") to load");
+                                }
+                                return;
+                            }
+
+                            Chunk sourceChunk = sourceWorld.getChunkAt(scx, scz);
+                            ChunkSnapshot snapshot = snapshotSupported ? captureSnapshot(sourceChunk, minY) : null;
+                            if (snapshot == null) snapshotSupported = false;
+                            scannedBlocks = new ArrayList<>();
+                            if (snapshot != null) {
+                                scanDone = false;
+                                scanError = null;
+                                phase = Phase.SCAN_ASYNC;
+                                final int worldMinHeight = sourceWorld.getMinHeight();
+                                final int fMinX = minX;
+                                final int fMaxX = maxX;
+                                final int fMinY = minY;
+                                final int fMaxY = maxY;
+                                final int fMinZ = minZ;
+                                final int fMaxZ = maxZ;
+                                Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+                                    try {
+                                        scannedBlocks = scanSnapshotForCopy(
+                                                snapshot, worldMinHeight, fMinX, fMaxX, fMinY, fMaxY, fMinZ, fMaxZ);
+                                    } catch (Throwable t) {
+                                        scanError = t;
+                                    } finally {
+                                        scanDone = true;
+                                    }
+                                });
+                            } else {
+                                syncX = minX;
+                                syncY = minY;
+                                syncZ = minZ;
+                                phase = Phase.SCAN_SYNC;
+                            }
+                        }
+                        case SCAN_ASYNC -> {
+                            if (!scanDone) return;
+                            if (scanError != null) {
+                                if (scanError instanceof UnsupportedOperationException
+                                        || scanError instanceof AbstractMethodError) {
+                                    scannedBlocks = new ArrayList<>();
+                                    syncX = minX;
+                                    syncY = minY;
+                                    syncZ = minZ;
+                                    phase = Phase.SCAN_SYNC;
+                                    return;
+                                }
+                                throw new RuntimeException(scanError.getMessage(), scanError);
+                            }
+                            pasteIndex = 0;
+                            phase = Phase.PASTE;
+                        }
+                        case SCAN_SYNC -> {
+                            int checks = 0;
+                            int maxChecks = PermanentConfig.ARENA_COPY_MAX_CHECKS;
+                            while (syncY <= maxY && checks < maxChecks) {
+                                if (checks >= MIN_OPS_PER_TICK && !withinBudget(tickStart)) break;
+                                Block block = sourceWorld.getBlockAt(syncX, syncY, syncZ);
+                                checks++;
+                                Material type = block.getType();
+                                if (!type.isAir()) {
+                                    scannedBlocks.add(new CopiedBlock(
+                                            syncX,
+                                            syncY,
+                                            syncZ,
+                                            block.getBlockData().clone(),
+                                            safeBiome(block)));
+                                }
+                                if (++syncX > maxX) {
+                                    syncX = minX;
+                                    if (++syncZ > maxZ) {
+                                        syncZ = minZ;
+                                        syncY++;
+                                    }
+                                }
+                            }
+                            if (syncY > maxY) {
+                                pasteIndex = 0;
+                                phase = Phase.PASTE;
+                            }
+                        }
+                        case PASTE -> {
+                            List<CopiedBlock> batch = scannedBlocks;
+                            int changes = 0;
+                            int maxChanges = PermanentConfig.ARENA_COPY_MAX_CHANGES;
+                            while (pasteIndex < batch.size() && changes < maxChanges) {
+                                if (changes >= MIN_OPS_PER_TICK && !withinBudget(tickStart)) break;
+                                CopiedBlock entry = batch.get(pasteIndex++);
+                                Block target =
+                                        copyWorld.getBlockAt(entry.x + offsetX, entry.y + offsetY, entry.z + offsetZ);
+                                pasteBlock(sourceWorld, entry, target);
+                                changes++;
+                            }
+
+                            if (pasteIndex >= batch.size()) {
+                                releaseTickets(heldTickets);
+                                ticketsRequested = false;
+                                scannedBlocks = null;
+                                chunkIdx++;
+                                if (chunkIdx >= sourceChunks.size()) {
+                                    this.cancel();
+                                    finishCopySuccess(arenaCopy, actionBar);
+                                    return;
+                                }
+                                phase = Phase.LOAD_CHUNK;
+                            }
+                        }
                     }
+
+                    updateProgressActionBar(
+                            actionBar, arenaCopy, chunkIdx, sourceChunks.size(), phase, scannedBlocks, pasteIndex);
+                } catch (Exception e) {
+                    releaseTickets(heldTickets);
+                    ZonePractice.getInstance()
+                            .getLogger()
+                            .log(java.util.logging.Level.WARNING, "Error during arena copy", e);
+                    finishCopyFailure(this, arenaCopy, actionBar, e.getMessage());
                 }
             }
-        }.runTaskTimer(ZonePractice.getInstance(), 0, 1L);
+        }.runTaskTimer(ZonePractice.getInstance(), 0L, 1L);
     }
 
     protected void deleteNormal(final String arena, final Cuboid cuboid) {
-        // Remove all non-player entities before deleting blocks
-        removeNonPlayerEntities(cuboid);
+        final World world = cuboid.getWorld();
+        final List<long[]> chunks = collectChunkCoords(cuboid);
 
-        // OPTIMIZATION: Use iterator directly instead of creating a full list in memory
-        final Iterator<Block> iterator = cuboid.iterator();
-
-        // Register chunks for physics blocking during deletion
         addCopyingChunks(cuboid);
         copyingCuboids.add(cuboid);
 
+        if (!ZonePractice.getInstance().isEnabled() || chunks.isEmpty()) {
+            removeNonPlayerEntities(cuboid);
+            finishDelete(arena, cuboid);
+            return;
+        }
+
+        final BlockData airData = Material.AIR.createBlockData();
+
         new BukkitRunnable() {
+            private enum Phase {
+                LOAD_CHUNK,
+                SCAN_ASYNC,
+                SCAN_SYNC,
+                CLEAR
+            }
+
+            private Phase phase = Phase.LOAD_CHUNK;
+            private int chunkIdx = 0;
+            private int waitTicks = 0;
+            private boolean ticketsRequested = false;
+            private boolean snapshotSupported = true;
+            private final List<HeldTicket> heldTickets = new ArrayList<>();
+
+            private int cx;
+            private int cz;
+            private int minX;
+            private int maxX;
+            private int minY;
+            private int maxY;
+            private int minZ;
+            private int maxZ;
+
+            private volatile List<BlockCoord> nonAirBlocks;
+            private volatile boolean scanDone;
+            private volatile Throwable scanError;
+
+            private int syncX;
+            private int syncY;
+            private int syncZ;
+            private int clearIndex;
+
             @Override
             public void run() {
-                int changeCounter = 0;
-                int checkCounter = 0;
-
-                try {
-                    while (iterator.hasNext()
-                            && changeCounter < PermanentConfig.ARENA_COPY_MAX_CHANGES
-                            && checkCounter < PermanentConfig.ARENA_COPY_MAX_CHECKS) {
-                        Block block = iterator.next();
-                        checkCounter++;
-
-                        // OPTIMIZATION: Skip AIR blocks immediately (doesn't count against change limit)
-                        if (block.getType() == Material.AIR) {
-                            continue;
-                        }
-
-                        block.setBlockData(Material.AIR.createBlockData());
-                        changeCounter++;
-                    }
-                } catch (Exception e) {
+                if (!ZonePractice.getInstance().isEnabled()) {
+                    releaseTickets(heldTickets);
                     this.cancel();
-                    Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
-
-                    // Cleanup on error
-                    removeCopyingChunks(cuboid);
-                    copyingCuboids.remove(cuboid);
-                    ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
+                    finishDelete(arena, cuboid);
                     return;
                 }
 
-                // Check if deletion is complete
-                if (!iterator.hasNext()) {
-                    this.cancel();
+                long tickStart = System.nanoTime();
+                try {
+                    switch (phase) {
+                        case LOAD_CHUNK -> {
+                            long[] coords = chunks.get(chunkIdx);
+                            cx = (int) coords[0];
+                            cz = (int) coords[1];
+                            minX = Math.max(cuboid.getLowerX(), cx << 4);
+                            maxX = Math.min(cuboid.getUpperX(), (cx << 4) + 15);
+                            minZ = Math.max(cuboid.getLowerZ(), cz << 4);
+                            maxZ = Math.min(cuboid.getUpperZ(), (cz << 4) + 15);
+                            minY = Math.max(cuboid.getLowerY(), world.getMinHeight());
+                            maxY = Math.min(cuboid.getUpperY(), world.getMaxHeight() - 1);
 
-                    // Cleanup
+                            if (!ticketsRequested) {
+                                acquireTicket(heldTickets, world, cx, cz);
+                                ticketsRequested = true;
+                                waitTicks = 0;
+                            }
+
+                            if (!ensureTicketsLoaded(heldTickets)) {
+                                if (++waitTicks > CHUNK_WAIT_LIMIT_TICKS) {
+                                    throw new IllegalStateException(
+                                            "Timed out waiting for chunk (" + cx + ", " + cz + ") to load");
+                                }
+                                return;
+                            }
+
+                            Chunk chunk = world.getChunkAt(cx, cz);
+                            removeChunkEntitiesInCuboid(chunk, cuboid);
+
+                            ChunkSnapshot snapshot = snapshotSupported ? captureSnapshot(chunk, minY) : null;
+                            if (snapshot == null) snapshotSupported = false;
+                            nonAirBlocks = new ArrayList<>();
+                            if (snapshot != null) {
+                                scanDone = false;
+                                scanError = null;
+                                phase = Phase.SCAN_ASYNC;
+                                final int worldMinHeight = world.getMinHeight();
+                                final int fMinX = minX;
+                                final int fMaxX = maxX;
+                                final int fMinY = minY;
+                                final int fMaxY = maxY;
+                                final int fMinZ = minZ;
+                                final int fMaxZ = maxZ;
+                                Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+                                    try {
+                                        nonAirBlocks = scanSnapshotForDelete(
+                                                snapshot, worldMinHeight, fMinX, fMaxX, fMinY, fMaxY, fMinZ, fMaxZ);
+                                    } catch (Throwable t) {
+                                        scanError = t;
+                                    } finally {
+                                        scanDone = true;
+                                    }
+                                });
+                            } else {
+                                syncX = minX;
+                                syncY = minY;
+                                syncZ = minZ;
+                                phase = Phase.SCAN_SYNC;
+                            }
+                        }
+                        case SCAN_ASYNC -> {
+                            if (!scanDone) return;
+                            if (scanError != null) {
+                                if (scanError instanceof UnsupportedOperationException
+                                        || scanError instanceof AbstractMethodError) {
+                                    nonAirBlocks = new ArrayList<>();
+                                    syncX = minX;
+                                    syncY = minY;
+                                    syncZ = minZ;
+                                    phase = Phase.SCAN_SYNC;
+                                    return;
+                                }
+                                throw new RuntimeException(scanError.getMessage(), scanError);
+                            }
+                            clearIndex = 0;
+                            phase = Phase.CLEAR;
+                        }
+                        case SCAN_SYNC -> {
+                            int checks = 0;
+                            int maxChecks = PermanentConfig.ARENA_COPY_MAX_CHECKS;
+                            while (syncY <= maxY && checks < maxChecks) {
+                                if (checks >= MIN_OPS_PER_TICK && !withinBudget(tickStart)) break;
+                                Block block = world.getBlockAt(syncX, syncY, syncZ);
+                                checks++;
+                                if (!block.getType().isAir()) {
+                                    nonAirBlocks.add(new BlockCoord(syncX, syncY, syncZ));
+                                }
+                                if (++syncX > maxX) {
+                                    syncX = minX;
+                                    if (++syncZ > maxZ) {
+                                        syncZ = minZ;
+                                        syncY++;
+                                    }
+                                }
+                            }
+                            if (syncY > maxY) {
+                                clearIndex = 0;
+                                phase = Phase.CLEAR;
+                            }
+                        }
+                        case CLEAR -> {
+                            List<BlockCoord> batch = nonAirBlocks;
+                            int changes = 0;
+                            int maxChanges = PermanentConfig.ARENA_COPY_MAX_CHANGES;
+                            while (clearIndex < batch.size() && changes < maxChanges) {
+                                if (changes >= MIN_OPS_PER_TICK && !withinBudget(tickStart)) break;
+                                BlockCoord coord = batch.get(clearIndex++);
+                                world.getBlockAt(coord.x, coord.y, coord.z).setBlockData(airData, false);
+                                changes++;
+                            }
+
+                            if (clearIndex >= batch.size()) {
+                                releaseTickets(heldTickets);
+                                ticketsRequested = false;
+                                nonAirBlocks = null;
+                                chunkIdx++;
+                                if (chunkIdx >= chunks.size()) {
+                                    this.cancel();
+                                    finishDelete(arena, cuboid);
+                                    return;
+                                }
+                                phase = Phase.LOAD_CHUNK;
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    releaseTickets(heldTickets);
+                    this.cancel();
+                    ZonePractice.getInstance()
+                            .getLogger()
+                            .log(java.util.logging.Level.WARNING, "Error during arena delete", e);
+                    Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
                     removeCopyingChunks(cuboid);
                     copyingCuboids.remove(cuboid);
                     ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
+                }
+            }
+        }.runTaskTimer(ZonePractice.getInstance(), 0L, 1L);
+    }
 
-                    for (Player player : Bukkit.getOnlinePlayers()) {
-                        if (player.hasPermission("zpp.setup"))
-                            Common.sendLang(player, "ARENA.LAST-COPY-DELETED", "%arena%", arena);
+    private static List<long[]> collectChunkCoords(Cuboid cuboid) {
+        int minChunkX = cuboid.getLowerX() >> 4;
+        int maxChunkX = cuboid.getUpperX() >> 4;
+        int minChunkZ = cuboid.getLowerZ() >> 4;
+        int maxChunkZ = cuboid.getUpperZ() >> 4;
+
+        List<long[]> chunks = new ArrayList<>((maxChunkX - minChunkX + 1) * (maxChunkZ - minChunkZ + 1));
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                chunks.add(new long[] {cx, cz});
+            }
+        }
+        return chunks;
+    }
+
+    private static void acquireTicket(List<HeldTicket> heldTickets, World world, int cx, int cz) {
+        ArenaChunkTickets.acquire(world, cx, cz, ArenaChunkTickets.Priority.CLEANUP);
+        heldTickets.add(new HeldTicket(world, cx, cz));
+    }
+
+    private static boolean ensureTicketsLoaded(List<HeldTicket> heldTickets) {
+        boolean allLoaded = true;
+        for (HeldTicket ticket : heldTickets) {
+            if (!ticket.world.isChunkLoaded(ticket.cx, ticket.cz)) {
+                ArenaChunkTickets.ensureLoading(ticket.world, ticket.cx, ticket.cz, ArenaChunkTickets.Priority.CLEANUP);
+                allLoaded = false;
+            }
+        }
+        return allLoaded;
+    }
+
+    private static void releaseTickets(List<HeldTicket> heldTickets) {
+        for (HeldTicket ticket : heldTickets) {
+            ArenaChunkTickets.release(ticket.world, ticket.cx, ticket.cz);
+        }
+        heldTickets.clear();
+    }
+
+    private static boolean withinBudget(long tickStart) {
+        return System.nanoTime() - tickStart < COPY_TICK_BUDGET_NANOS;
+    }
+
+    @Nullable
+    private static ChunkSnapshot captureSnapshot(Chunk chunk, int probeY) {
+        try {
+            ChunkSnapshot snapshot = chunk.getChunkSnapshot(false, true, false);
+            if (snapshot == null) return null;
+            // Verify full snapshot support (MockBukkit's ChunkSnapshotMock throws NPE/UOE here).
+            snapshot.isSectionEmpty(0);
+            if (snapshot.getBlockData(0, probeY, 0) == null || snapshot.getBlockType(0, probeY, 0) == null) {
+                return null;
+            }
+            return snapshot;
+        } catch (RuntimeException | AbstractMethodError e) {
+            return null;
+        }
+    }
+
+    private static List<CopiedBlock> scanSnapshotForCopy(
+            ChunkSnapshot snapshot, int worldMinHeight, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
+        List<CopiedBlock> result = new ArrayList<>();
+        int startSection = (minY - worldMinHeight) >> 4;
+        int endSection = (maxY - worldMinHeight) >> 4;
+
+        for (int section = startSection; section <= endSection; section++) {
+            if (section >= 0 && snapshot.isSectionEmpty(section)) continue;
+            int secMinY = Math.max(minY, worldMinHeight + (section << 4));
+            int secMaxY = Math.min(maxY, worldMinHeight + (section << 4) + 15);
+
+            // Bottom-up Y order keeps gravity/attached blocks stable when pasted.
+            for (int y = secMinY; y <= secMaxY; y++) {
+                for (int x = minX; x <= maxX; x++) {
+                    int rx = x & 15;
+                    for (int z = minZ; z <= maxZ; z++) {
+                        int rz = z & 15;
+                        BlockData data = snapshot.getBlockData(rx, y, rz);
+                        if (data.getMaterial().isAir()) continue;
+                        result.add(new CopiedBlock(x, y, z, data, safeSnapshotBiome(snapshot, rx, y, rz)));
                     }
                 }
             }
-        }.runTaskTimer(ZonePractice.getInstance(), 0, 1);
+        }
+        return result;
+    }
+
+    private static List<BlockCoord> scanSnapshotForDelete(
+            ChunkSnapshot snapshot, int worldMinHeight, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
+        List<BlockCoord> result = new ArrayList<>();
+        int startSection = (minY - worldMinHeight) >> 4;
+        int endSection = (maxY - worldMinHeight) >> 4;
+
+        for (int section = startSection; section <= endSection; section++) {
+            if (section >= 0 && snapshot.isSectionEmpty(section)) continue;
+            int secMinY = Math.max(minY, worldMinHeight + (section << 4));
+            int secMaxY = Math.min(maxY, worldMinHeight + (section << 4) + 15);
+
+            for (int y = secMinY; y <= secMaxY; y++) {
+                for (int x = minX; x <= maxX; x++) {
+                    int rx = x & 15;
+                    for (int z = minZ; z <= maxZ; z++) {
+                        int rz = z & 15;
+                        if (!snapshot.getBlockType(rx, y, rz).isAir()) {
+                            result.add(new BlockCoord(x, y, z));
+                        }
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private static void pasteBlock(World sourceWorld, CopiedBlock entry, Block target) {
+        try {
+            target.setBlockData(entry.blockData, false);
+            if (entry.biome != null && safeBiome(target) != entry.biome) {
+                target.setBiome(entry.biome);
+            }
+            if (isContainerMaterial(entry.blockData.getMaterial())) {
+                Block sourceBlock = sourceWorld.getBlockAt(entry.x, entry.y, entry.z);
+                if (sourceBlock.getState() instanceof Container sourceContainer
+                        && target.getState() instanceof Container targetContainer) {
+                    ItemStack[] contents = sourceContainer.getInventory().getContents();
+                    ItemStack[] cloned = new ItemStack[contents.length];
+                    for (int i = 0; i < contents.length; i++) {
+                        cloned[i] = contents[i] == null ? null : contents[i].clone();
+                    }
+                    targetContainer.getInventory().setContents(cloned);
+                    targetContainer.update(true, false);
+                }
+            }
+        } catch (Exception e) {
+            target.setType(entry.blockData.getMaterial(), false);
+        }
+    }
+
+    private static boolean isContainerMaterial(Material material) {
+        return switch (material) {
+            case CHEST,
+                    TRAPPED_CHEST,
+                    BARREL,
+                    DISPENSER,
+                    DROPPER,
+                    HOPPER,
+                    FURNACE,
+                    BLAST_FURNACE,
+                    SMOKER,
+                    BREWING_STAND -> true;
+            default -> material.name().endsWith("SHULKER_BOX");
+        };
+    }
+
+    @Nullable
+    private static Biome safeBiome(Block block) {
+        try {
+            return block.getBiome();
+        } catch (UnsupportedOperationException | AbstractMethodError e) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Biome safeSnapshotBiome(ChunkSnapshot snapshot, int rx, int y, int rz) {
+        try {
+            return snapshot.getBiome(rx, y, rz);
+        } catch (UnsupportedOperationException | AbstractMethodError e) {
+            return null;
+        }
+    }
+
+    private static void updateProgressActionBar(
+            @Nullable ActionBar actionBar,
+            ArenaCopy arenaCopy,
+            int chunkIdx,
+            int totalChunks,
+            Object phase,
+            @Nullable List<CopiedBlock> batch,
+            int pasteIndex) {
+        if (actionBar == null || totalChunks <= 0) return;
+
+        double subChunk = 0.0;
+        if (batch != null && !batch.isEmpty()) {
+            subChunk = (double) pasteIndex / batch.size();
+        }
+        double progress = NumberUtil.roundDouble(((chunkIdx + subChunk) / totalChunks) * 100.0);
+        if (progress > 100.0) progress = 100.0;
+
+        String message = LanguageManager.getString("ARENA.ACTION-BAR-MSG")
+                .replace(
+                        "%arena%",
+                        Common.serializeNormalToMMString(
+                                arenaCopy.getMainArena().getDisplayName()))
+                .replace("%progress_bar%", Common.serializeNormalToMMString(StatisticUtil.getProgressBar(progress)))
+                .replace("%progress_percent%", Common.serializeNormalToMMString(String.valueOf(progress)));
+
+        actionBar.setMessage(ACTION_BAR_ID, message, -1, ActionBarPriority.HIGH);
     }
 
     @EventHandler
     public void onBlockPhysic(BlockPhysicsEvent e) {
-        // OPTIMIZATION: O(1) chunk-based lookup instead of O(n) cuboid iteration
         int chunkX = e.getBlock().getX() >> 4;
         int chunkZ = e.getBlock().getZ() >> 4;
         long chunkKey = getChunkKey(chunkX, chunkZ);
 
-        if (copyingChunks.contains(chunkKey)) {
+        if (copyingChunks.containsKey(chunkKey)) {
             e.setCancelled(true);
         }
     }
 
     protected static void cancelTask(
-            BukkitRunnable runnable, ArenaCopy arenaCopy, ActionBar actionBar, String actionBarId) {
-        runnable.cancel();
+            @Nullable BukkitRunnable runnable, ArenaCopy arenaCopy, @Nullable ActionBar actionBar, String actionBarId) {
+        if (runnable != null) runnable.cancel();
         arenaCopy.getMainArena().setCopying(false);
 
         ArenaCopyUtilListener.getCopyingCuboids().remove(arenaCopy.getCuboid());
-        removeCopyingChunks(arenaCopy.getCuboid()); // Unregister chunks
+        removeCopyingChunks(arenaCopy.getCuboid());
         removeNonPlayerEntities(arenaCopy.getCuboid());
 
         if (actionBar != null) {
@@ -435,83 +908,121 @@ public class ArenaCopyUtilListener implements Listener {
     }
 
     /**
-     * Removes all non-player entities from a cuboid.
-     * NOTE: Skips hologram text displays to prevent leaderboard holograms from disappearing.
+     * Removes all non-player entities inside a cuboid (strictly bounded by cuboid containment).
+     * Skips hologram text displays and clears container entities before removal to prevent item drops.
      */
     protected static void removeNonPlayerEntities(Cuboid cuboid) {
-        cuboid.getEntities().forEach(entity -> {
-            if (!(entity instanceof Player)) {
-                // Skip hologram text displays
-                if (dev.nandi0813.practice.manager.leaderboard.hologram.TextDisplayFactory.isHologramTextDisplay(
-                        entity)) {
-                    return;
-                }
-                entity.remove();
-            }
-        });
+        cuboid.getEntities().forEach(ArenaCopyUtilListener::removeNonPlayerEntity);
+    }
+
+    private static void removeChunkEntitiesInCuboid(Chunk chunk, Cuboid cuboid) {
+        for (Entity entity : chunk.getEntities()) {
+            if (!cuboid.contains(entity.getLocation())) continue;
+            removeNonPlayerEntity(entity);
+        }
+    }
+
+    private static void removeNonPlayerEntity(Entity entity) {
+        if (entity == null || entity instanceof Player || !entity.isValid()) return;
+        if (dev.nandi0813.practice.manager.leaderboard.hologram.TextDisplayFactory.isHologramTextDisplay(entity)) {
+            return;
+        }
+        BlockUtil.clearAllMetadata(entity);
+        if (entity instanceof InventoryHolder holder) {
+            holder.getInventory().clear();
+        }
+        entity.remove();
     }
 
     protected void copyBlock(Block oldBlock, Block newBlock) {
         try {
-            // OPTIMIZATION: Set type without physics for massive speedup
-            newBlock.setType(oldBlock.getType(), false);
-
-            BlockState oldState = oldBlock.getState();
-            BlockState newState = newBlock.getState();
-
-            // Clone block data
-            newState.setBlockData(oldState.getBlockData().clone());
-            newState.update(true, false); // force=true, applyPhysics=false
-
-            newBlock.setBiome(oldBlock.getBiome());
+            newBlock.setBlockData(oldBlock.getBlockData().clone(), false);
+            Biome biome = safeBiome(oldBlock);
+            if (biome != null && safeBiome(newBlock) != biome) {
+                newBlock.setBiome(biome);
+            }
         } catch (Exception e) {
-            // Keep at least the correct material even when BlockData fails to clone.
             newBlock.setType(oldBlock.getType(), false);
         }
     }
 
     private void completeCopy(ArenaCopy arenaCopy) {
+        if (arenaCopy.getPortalLoc1() != null) {
+            arenaCopy.getPortalLoc1().setPortal();
+        }
+        if (arenaCopy.getPortalLoc2() != null) {
+            arenaCopy.getPortalLoc2().setPortal();
+        }
+
         arenaCopy.getMainArena().getCopies().add(arenaCopy);
         ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Copy);
         ArenaGUISetupManager.update(arenaCopy.getMainArena(), GUIType.Arena_Main);
-        GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
+        var summaryGui = GUIManager.getInstance().searchGUI(GUIType.Arena_Summary);
+        if (summaryGui != null) summaryGui.update();
+    }
+
+    private void finishCopySuccess(ArenaCopy arenaCopy, @Nullable ActionBar actionBar) {
+        cancelTask(null, arenaCopy, actionBar, ACTION_BAR_ID);
+        completeCopy(arenaCopy);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.hasPermission("zpp.setup")) {
+                Common.sendLang(
+                        player,
+                        "ARENA.COPY-GENERATED",
+                        "%arena%",
+                        arenaCopy.getMainArena().getDisplayName());
+            }
+        }
+    }
+
+    private void finishCopyFailure(
+            @Nullable BukkitRunnable runnable,
+            ArenaCopy arenaCopy,
+            @Nullable ActionBar actionBar,
+            @Nullable String errorMessage) {
+        cancelTask(runnable, arenaCopy, actionBar, ACTION_BAR_ID);
+        ArenaManager.getInstance().getArenaCuboids().remove(arenaCopy.getCuboid());
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.hasPermission("zpp.setup")) {
+                Common.sendLang(
+                        player,
+                        "ARENA.ERROR-DURING-COPY-GENERATE",
+                        "%arena%",
+                        Common.serializeNormalToMMString(
+                                arenaCopy.getMainArena().getDisplayName()));
+            }
+        }
+
+        if (errorMessage != null && !errorMessage.isBlank()) {
+            Common.sendConsoleMMMessage("<red>Error: " + errorMessage);
+        }
+    }
+
+    private void finishDelete(String arena, Cuboid cuboid) {
+        removeCopyingChunks(cuboid);
+        copyingCuboids.remove(cuboid);
+        ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.hasPermission("zpp.setup")) {
+                Common.sendLang(player, "ARENA.LAST-COPY-DELETED", "%arena%", arena);
+            }
+        }
     }
 
     protected void copyArena(
-            Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
+            @Nullable Profile profile, ArenaCopy arenaCopy, Cuboid copyFrom, Location reference, Location newLocation) {
         if (SoftDependUtil.isFAWE_ENABLED && PermanentConfig.ARENA_COPY_FAWE_ENABLED) {
-            boolean success = FaweUtil.copyFAWEWithResult(copyFrom, reference, newLocation);
-
-            arenaCopy.getMainArena().setCopying(false);
-            ArenaCopyUtilListener.getCopyingCuboids().remove(arenaCopy.getCuboid());
-            removeCopyingChunks(arenaCopy.getCuboid());
-            removeNonPlayerEntities(arenaCopy.getCuboid());
-
-            if (!success) {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    if (player.hasPermission("zpp.setup")) {
-                        Common.sendLang(
-                                player,
-                                "ARENA.ERROR-DURING-COPY-GENERATE",
-                                "%arena%",
-                                Common.serializeNormalToMMString(
-                                        arenaCopy.getMainArena().getDisplayName()));
-                    }
+            final ActionBar actionBar = profile != null ? profile.getActionBar() : null;
+            FaweUtil.copyFAWEAsync(copyFrom, reference, newLocation, success -> {
+                if (success) {
+                    finishCopySuccess(arenaCopy, actionBar);
+                } else {
+                    finishCopyFailure(null, arenaCopy, actionBar, null);
                 }
-                return;
-            }
-
-            completeCopy(arenaCopy);
-
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (player.hasPermission("zpp.setup")) {
-                    Common.sendLang(
-                            player,
-                            "ARENA.COPY-GENERATED",
-                            "%arena%",
-                            arenaCopy.getMainArena().getDisplayName());
-                }
-            }
+            });
         } else {
             this.copyNormal(profile, arenaCopy, copyFrom, reference, newLocation);
         }
@@ -519,7 +1030,10 @@ public class ArenaCopyUtilListener implements Listener {
 
     public void deleteArena(final String arena, final Cuboid cuboid) {
         if (SoftDependUtil.isFAWE_ENABLED) {
-            FaweUtil.deleteFAWE(cuboid);
+            removeNonPlayerEntities(cuboid);
+            addCopyingChunks(cuboid);
+            copyingCuboids.add(cuboid);
+            FaweUtil.deleteFAWEAsync(cuboid, () -> finishDelete(arena, cuboid));
         } else {
             deleteNormal(arena, cuboid);
         }

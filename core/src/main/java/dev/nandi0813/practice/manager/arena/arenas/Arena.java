@@ -188,7 +188,6 @@ public class Arena extends DisplayArena {
         ArenaCopy arenaCopy = copies.getLast();
         arenaCopy.delete();
         copies.remove(arenaCopy);
-        ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
 
         if (updateGUIs) {
             ArenaGUISetupManager.update(this, GUIType.Arena_Copy);
@@ -200,7 +199,7 @@ public class Arena extends DisplayArena {
     public void deleteCopies() {
         if (!build) return;
 
-        for (int i = 0; i < copies.size(); i++) deleteLastCopy(i == copies.size() - 1);
+        while (!copies.isEmpty()) deleteLastCopy(copies.size() == 1);
 
         arenaFile.saveFile();
     }

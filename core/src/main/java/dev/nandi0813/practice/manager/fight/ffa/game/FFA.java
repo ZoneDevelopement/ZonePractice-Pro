@@ -52,7 +52,6 @@ import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.EnderPearl;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
@@ -352,8 +351,8 @@ public class FFA implements Spectatable, BorderHost, dev.nandi0813.api.Interface
 
         // Remove in-flight ender pearls to prevent the player from being
         // teleported back to the arena world after they have left.
-        for (Entity entity : player.getWorld().getEntities()) {
-            if (entity instanceof EnderPearl pearl && player.equals(pearl.getShooter())) {
+        for (EnderPearl pearl : player.getWorld().getEntitiesByClass(EnderPearl.class)) {
+            if (player.equals(pearl.getShooter())) {
                 pearl.remove();
             }
         }

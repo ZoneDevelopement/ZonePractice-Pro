@@ -498,7 +498,13 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     public List<Entity> getEntities() {
         List<Entity> entities = new ArrayList<>();
 
-        for (Chunk chunk : getChunks()) entities.addAll(Arrays.asList(chunk.getEntities()));
+        for (Chunk chunk : getChunks()) {
+            for (Entity entity : chunk.getEntities()) {
+                if (this.contains(entity.getLocation())) {
+                    entities.add(entity);
+                }
+            }
+        }
 
         return entities;
     }
