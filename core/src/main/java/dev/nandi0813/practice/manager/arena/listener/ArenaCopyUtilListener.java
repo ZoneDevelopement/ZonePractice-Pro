@@ -39,7 +39,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.inventory.InventoryHolder;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
@@ -486,7 +485,7 @@ public class ArenaCopyUtilListener implements Listener {
         }.runTaskTimer(ZonePractice.getInstance(), 0L, 1L);
     }
 
-    protected void deleteNormal(final String arena, final Cuboid cuboid) {
+    protected void deleteNormal(@Nullable final String arena, final Cuboid cuboid) {
         final World world = cuboid.getWorld();
         final List<long[]> chunks = collectChunkCoords(cuboid);
 
@@ -652,7 +651,12 @@ public class ArenaCopyUtilListener implements Listener {
                             while (clearIndex < batch.size() && changes < maxChanges) {
                                 if (changes >= MIN_OPS_PER_TICK && !withinBudget(tickStart)) break;
                                 BlockCoord coord = batch.get(clearIndex++);
-                                world.getBlockAt(coord.x, coord.y, coord.z).setBlockData(airData, false);
+                                Block block = world.getBlockAt(coord.x, coord.y, coord.z);
+                                // Newer versions drop the contents of a removed container even without physics.
+                                if (isContainerMaterial(block.getType())
+                                        && block.getState() instanceof Container container)
+                                    container.getInventory().clear();
+                                block.setBlockData(airData, false);
                                 changes++;
                             }
 
@@ -677,9 +681,9 @@ public class ArenaCopyUtilListener implements Listener {
                             .getLogger()
                             .log(java.util.logging.Level.WARNING, "Error during arena delete", e);
                     Common.sendConsoleMMMessage("<red>Error: " + e.getMessage());
+                    // The cuboid stays registered, so no new copy is pasted over the leftover blocks.
                     removeCopyingChunks(cuboid);
                     copyingCuboids.remove(cuboid);
-                    ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
                 }
             }
         }.runTaskTimer(ZonePractice.getInstance(), 0L, 1L);
@@ -806,12 +810,10 @@ public class ArenaCopyUtilListener implements Listener {
                 Block sourceBlock = sourceWorld.getBlockAt(entry.x, entry.y, entry.z);
                 if (sourceBlock.getState() instanceof Container sourceContainer
                         && target.getState() instanceof Container targetContainer) {
-                    ItemStack[] contents = sourceContainer.getInventory().getContents();
-                    ItemStack[] cloned = new ItemStack[contents.length];
-                    for (int i = 0; i < contents.length; i++) {
-                        cloned[i] = contents[i] == null ? null : contents[i].clone();
-                    }
-                    targetContainer.getInventory().setContents(cloned);
+                    // Snapshot inventories hold one chest half; the live one spans both and update() overwrites it.
+                    targetContainer
+                            .getSnapshotInventory()
+                            .setContents(sourceContainer.getSnapshotInventory().getContents());
                     targetContainer.update(true, false);
                 }
             }
@@ -831,8 +833,10 @@ public class ArenaCopyUtilListener implements Listener {
                     FURNACE,
                     BLAST_FURNACE,
                     SMOKER,
-                    BREWING_STAND -> true;
-            default -> material.name().endsWith("SHULKER_BOX");
+                    BREWING_STAND,
+                    CRAFTER -> true;
+            default ->
+                material.name().endsWith("SHULKER_BOX") || material.name().endsWith("COPPER_CHEST");
         };
     }
 
@@ -982,7 +986,8 @@ public class ArenaCopyUtilListener implements Listener {
             @Nullable ActionBar actionBar,
             @Nullable String errorMessage) {
         cancelTask(runnable, arenaCopy, actionBar, ACTION_BAR_ID);
-        ArenaManager.getInstance().getArenaCuboids().remove(arenaCopy.getCuboid());
+        // Pasting skips air, so blocks left here would end up in the next copy. The spot stays reserved until cleared.
+        deleteArena(null, arenaCopy.getCuboid());
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.hasPermission("zpp.setup")) {
@@ -1000,10 +1005,11 @@ public class ArenaCopyUtilListener implements Listener {
         }
     }
 
-    private void finishDelete(String arena, Cuboid cuboid) {
+    private void finishDelete(@Nullable String arena, Cuboid cuboid) {
         removeCopyingChunks(cuboid);
         copyingCuboids.remove(cuboid);
         ArenaManager.getInstance().getArenaCuboids().remove(cuboid);
+        if (arena == null) return;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (player.hasPermission("zpp.setup")) {
@@ -1028,7 +1034,8 @@ public class ArenaCopyUtilListener implements Listener {
         }
     }
 
-    public void deleteArena(final String arena, final Cuboid cuboid) {
+    /** Clears the copy's blocks and frees its spot. A null arena name skips the "copy deleted" message. */
+    public void deleteArena(@Nullable final String arena, final Cuboid cuboid) {
         if (SoftDependUtil.isFAWE_ENABLED) {
             removeNonPlayerEntities(cuboid);
             addCopyingChunks(cuboid);

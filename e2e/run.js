@@ -12,8 +12,9 @@ import party from './scenarios/party.js';
 import ffa from './scenarios/ffa.js';
 import sumo from './scenarios/sumo.js';
 import regen from './scenarios/regen.js';
+import arenaCopy from './scenarios/arena-copy.js';
 
-const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party, ffa, sumo, regen];
+const scenarios = [join, unranked, quitMidMatch, duel, ranked, spectate, party, ffa, sumo, regen, arenaCopy];
 const root = path.dirname(fileURLToPath(import.meta.url));
 const pluginJar = process.env.ZPP_JAR;
 const packetEventsVersion = process.env.ZPP_PACKETEVENTS;

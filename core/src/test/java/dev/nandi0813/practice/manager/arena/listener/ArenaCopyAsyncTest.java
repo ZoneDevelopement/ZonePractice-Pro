@@ -150,6 +150,46 @@ final class ArenaCopyAsyncTest extends PluginTestBase {
         outsideStand.remove();
     }
 
+    @Test
+    void failedCopyClearsPastedBlocksBeforeFreeingItsSpot() {
+        Arena arena = Fixtures.buildArena("AsyncFailArena", buildLadder);
+        shrinkArenaCuboid(arena, 18, 5, 18);
+        arena.getCuboid().getLowerNE().clone().add(1, 1, 1).getBlock().setType(Material.EMERALD_BLOCK);
+        TestWorld copyWorld =
+                (TestWorld) ArenaWorldUtil.getCopyWorld(arena.getCuboid().getWorld());
+        assertNotNull(copyWorld);
+        copyWorld.setDeferAsyncLoads(true);
+
+        try {
+            Location copyOrigin = ZonePractice.getArenaCopyUtilListener().createCopy(null, arena);
+            assertNotNull(copyOrigin);
+            Cuboid copyCuboid = ArenaCopyUtilListener.getCopyingCuboids().getLast();
+            Block pasted = copyOrigin.clone().add(1, 1, 1).getBlock();
+
+            // The first chunk loads and is pasted; the next one never loads, so the copy times out.
+            tick(2);
+            copyWorld.completeAsyncLoads();
+            tickUntil(() -> pasted.getType() == Material.EMERALD_BLOCK, 100, "first chunk pasted");
+            tickUntil(() -> !arena.isCopying(), 1000, "copy timed out");
+            assertTrue(arena.getCopies().isEmpty(), "failed copy is not registered");
+            assertTrue(
+                    ArenaManager.getInstance().getArenaCuboids().containsKey(copyCuboid),
+                    "spot stays reserved until it is cleared");
+
+            tickUntil(
+                    () -> {
+                        copyWorld.completeAsyncLoads();
+                        return !ArenaManager.getInstance().getArenaCuboids().containsKey(copyCuboid);
+                    },
+                    600,
+                    "failed copy cleaned up");
+            assertEquals(Material.AIR, pasted.getType(), "pasted blocks cleared");
+        } finally {
+            copyWorld.setDeferAsyncLoads(false);
+            copyWorld.completeAsyncLoads();
+        }
+    }
+
     private static void shrinkArenaCuboid(Arena arena, int sizeX, int sizeY, int sizeZ) {
         Cuboid old = arena.getCuboid();
         ArenaManager.getInstance().getArenaCuboids().remove(old);
