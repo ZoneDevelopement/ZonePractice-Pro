@@ -563,6 +563,13 @@ public class BuildListener implements Listener {
             if (ladder instanceof LadderHandle lh) {
                 lh.handleEvents(event, match);
             }
+            if (!match.isBlockDropItemsEnabled()) {
+                if (event instanceof EntityExplodeEvent entityExplodeEvent) {
+                    entityExplodeEvent.setYield(0f);
+                } else if (event instanceof BlockExplodeEvent blockExplodeEvent) {
+                    blockExplodeEvent.setYield(0f);
+                }
+            }
         }
 
         filterAndTrackExplosionBlocks(blockList, spectatable);

@@ -9,26 +9,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.environment.ArenaTime;
 import dev.nandi0813.practice.manager.arena.environment.ArenaWeather;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
+import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.guis.selectors.DuelRoundSelectorGui;
 import dev.nandi0813.practice.manager.gui.guis.selectors.DuelSettingsGui;
 import dev.nandi0813.practice.manager.gui.guis.selectors.LadderSelectorGui;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.WeatherType;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Item;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
@@ -43,6 +50,10 @@ final class DuelSettingsTest extends PluginTestBase {
     static NormalLadder boxingLadder;
     static NormalLadder bedWarsLadder;
     static NormalLadder spleefLadder;
+    static NormalLadder skyWarsLadder;
+    static NormalLadder fireballLadder;
+    static NormalLadder bridgesLadder;
+    static NormalLadder pearlFightLadder;
     static Arena basicArena;
 
     @BeforeAll
@@ -53,6 +64,10 @@ final class DuelSettingsTest extends PluginTestBase {
         boxingLadder = Fixtures.ladder("DSBoxing", LadderType.BOXING, WeightClassType.UNRANKED);
         bedWarsLadder = Fixtures.ladder("DSBedWars", LadderType.BEDWARS, WeightClassType.UNRANKED);
         spleefLadder = Fixtures.ladder("DSSpleef", LadderType.SPLEEF, WeightClassType.UNRANKED);
+        skyWarsLadder = Fixtures.ladder("DSSkyWars", LadderType.SKYWARS, WeightClassType.UNRANKED);
+        fireballLadder = Fixtures.ladder("DSFireball", LadderType.FIREBALL_FIGHT, WeightClassType.UNRANKED);
+        bridgesLadder = Fixtures.ladder("DSBridges", LadderType.BRIDGES, WeightClassType.UNRANKED);
+        pearlFightLadder = Fixtures.ladder("DSPearlFight", LadderType.PEARL_FIGHT, WeightClassType.UNRANKED);
         basicArena = Fixtures.arena("DSBasicArena", basicLadder);
     }
 
@@ -108,6 +123,28 @@ final class DuelSettingsTest extends PluginTestBase {
         assertFalse(bedWarsDuel.contains(DuelSettingType.EXPLOSIVE_BEDS));
         assertFalse(bedWarsDuel.contains(DuelSettingType.GAMEMODE));
         assertFalse(bedWarsDuel.contains(DuelSettingType.WORLD_BORDER_TIME));
+        assertFalse(bedWarsDuel.contains(DuelSettingType.RESET_BUILD_AFTER_ROUND));
+        assertFalse(bedWarsDuel.contains(DuelSettingType.PROTECT_ARENA_BLOCKS));
+
+        List<DuelSettingType> skyWarsDuel = DuelSettingType.applicableSettings(skyWarsLadder, MatchType.DUEL);
+        assertFalse(skyWarsDuel.contains(DuelSettingType.RESET_BUILD_AFTER_ROUND));
+        assertFalse(skyWarsDuel.contains(DuelSettingType.PROTECT_ARENA_BLOCKS));
+        assertTrue(skyWarsDuel.contains(DuelSettingType.EXPLOSION_BREAK_BLOCKS));
+
+        List<DuelSettingType> fireballDuel = DuelSettingType.applicableSettings(fireballLadder, MatchType.DUEL);
+        assertFalse(fireballDuel.contains(DuelSettingType.RESET_BUILD_AFTER_ROUND));
+        assertFalse(fireballDuel.contains(DuelSettingType.PROTECT_ARENA_BLOCKS));
+        assertFalse(fireballDuel.contains(DuelSettingType.EXPLOSION_BREAK_BLOCKS));
+
+        List<DuelSettingType> bridgesDuel = DuelSettingType.applicableSettings(bridgesLadder, MatchType.DUEL);
+        assertTrue(bridgesDuel.contains(DuelSettingType.RESET_BUILD_AFTER_ROUND));
+        assertFalse(bridgesDuel.contains(DuelSettingType.PROTECT_ARENA_BLOCKS));
+
+        List<DuelSettingType> pearlFightDuel = DuelSettingType.applicableSettings(pearlFightLadder, MatchType.DUEL);
+        assertFalse(pearlFightDuel.contains(DuelSettingType.PROTECT_ARENA_BLOCKS));
+        assertFalse(pearlFightDuel.contains(DuelSettingType.EXPLOSION_BREAK_BLOCKS));
+        assertFalse(pearlFightDuel.contains(DuelSettingType.TNT_AUTO_IGNITE));
+        assertFalse(pearlFightDuel.contains(DuelSettingType.EXPLOSIVE_BEDS));
 
         List<DuelSettingType> spleefDuel = DuelSettingType.applicableSettings(spleefLadder, MatchType.DUEL);
         assertFalse(spleefDuel.contains(DuelSettingType.DAMAGE_TICKS));
@@ -285,6 +322,110 @@ final class DuelSettingsTest extends PluginTestBase {
         assertFalse(GUIManager.getInstance().getOpenGUI().get(player) instanceof DuelSettingsGui);
 
         quit(player);
+    }
+
+    @Test
+    void randomArenaTimeWeatherCycleAndBorderSizeDependencyAndCustomKitConfig() {
+        PlayerMock player = join("DSEdgePlayer");
+        player.addAttachment(plugin, "zpp.duel.selectrounds", true);
+        player.addAttachment(plugin, "zpp.duel.settings", true);
+
+        try {
+            // Random arena (arena == null): cycling Match Time / Weather back to DEFAULT clears override to null.
+            LadderSelectorGui back =
+                    new LadderSelectorGui(ProfileManager.getInstance().getProfile(player), MatchType.DUEL);
+            DuelRoundSelectorGui roundGui = new DuelRoundSelectorGui(MatchType.DUEL, basicLadder, null, back, null);
+            roundGui.open(player);
+            tick(2);
+
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.LEFT, 4);
+            tick(2);
+            DuelSettingsGui settingsGui =
+                    (DuelSettingsGui) GUIManager.getInstance().getOpenGUI().get(player);
+
+            int timeSlot = findSlot(settingsGui, DuelSettingType.MATCH_TIME);
+            int weatherSlot = findSlot(settingsGui, DuelSettingType.WEATHER);
+            assertTrue(timeSlot >= 0);
+            assertTrue(weatherSlot >= 0);
+
+            // Right-click moves DEFAULT -> next, left-click moves back to DEFAULT (must become null).
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.RIGHT, timeSlot);
+            assertNotNull(roundGui.getDuelSettings().getMatchTime());
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.LEFT, timeSlot);
+            assertNull(roundGui.getDuelSettings().getMatchTime());
+
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.RIGHT, weatherSlot);
+            assertNotNull(roundGui.getDuelSettings().getWeather());
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.LEFT, weatherSlot);
+            assertNull(roundGui.getDuelSettings().getWeather());
+
+            // FINAL_BORDER_SIZE is hidden while WORLD_BORDER_TIME is 0 (Off), and appears once > 0.
+            assertEquals(-1, findSlot(settingsGui, DuelSettingType.FINAL_BORDER_SIZE));
+            roundGui.getDuelSettings().setFinalBorderSize(25);
+            assertFalse(roundGui.getDuelSettings()
+                    .isModified(DuelSettingType.FINAL_BORDER_SIZE, basicLadder, null, MatchType.DUEL));
+
+            int borderTimeSlot = findSlot(settingsGui, DuelSettingType.WORLD_BORDER_TIME);
+            assertTrue(borderTimeSlot >= 0);
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.RIGHT, borderTimeSlot);
+            tick(2);
+            assertTrue(findSlot(settingsGui, DuelSettingType.FINAL_BORDER_SIZE) >= 0);
+            assertTrue(roundGui.getDuelSettings()
+                    .isModified(DuelSettingType.FINAL_BORDER_SIZE, basicLadder, null, MatchType.DUEL));
+
+            // Lowering border time back to 0 hides FINAL_BORDER_SIZE again and drops it from modified list.
+            player.simulateInventoryClick(player.getOpenInventory(), ClickType.LEFT, borderTimeSlot);
+            tick(2);
+            assertEquals(-1, findSlot(settingsGui, DuelSettingType.FINAL_BORDER_SIZE));
+            assertFalse(roundGui.getDuelSettings()
+                    .isModified(DuelSettingType.FINAL_BORDER_SIZE, basicLadder, null, MatchType.DUEL));
+
+            // CustomLadder respects MATCH-SETTINGS.DUEL.SETTINGS.CUSTOM-KIT-ENABLED.
+            Profile profile = ProfileManager.getInstance().getProfile(player);
+            CustomLadder customLadder = new CustomLadder(profile, "custom-kit-test", 1);
+            assertTrue(DuelSettingsGui.canOpen(player, MatchType.DUEL, customLadder));
+            ConfigManager.getConfig().set("MATCH-SETTINGS.DUEL.SETTINGS.CUSTOM-KIT-ENABLED", false);
+            assertFalse(DuelSettingsGui.canOpen(player, MatchType.DUEL, customLadder));
+        } finally {
+            ConfigManager.getConfig().set("MATCH-SETTINGS.DUEL.SETTINGS.CUSTOM-KIT-ENABLED", true);
+            quit(player);
+        }
+    }
+
+    @Test
+    void blockDropItemsOffSuppressesDestroyableBlockDropsAndZeroCountdownStartsImmediately() {
+        PlayerMock a = join("DSDropA");
+        PlayerMock b = join("DSDropB");
+
+        Arena buildArena = Fixtures.arena("DSBuildDropArena", buildLadder);
+        DuelSettings settings = DuelSettings.empty();
+        settings.setBlockDropItems(false);
+        settings.setStartCountdown(0);
+
+        DuelRequest request = new DuelRequest(a, b, buildLadder, buildArena, 1);
+        request.setDuelSettings(settings);
+        DuelManager.getInstance().sendRequest(request);
+        b.performCommand("accept DSDropA");
+
+        tickUntil(() -> MatchManager.getInstance().getPlayerMatches().containsKey(a), 50, "duel start");
+        Match match = MatchManager.getInstance().getPlayerMatches().get(a);
+        // With 0s start countdown, match goes LIVE within a few ticks (well under the old 20-tick delay).
+        tick(5);
+        assertEquals(MatchStatus.LIVE, match.getStatus());
+
+        Block block = buildArena.getPosition1().getBlock();
+        block.setType(Material.OAK_PLANKS);
+        long itemsBefore = block.getWorld().getEntitiesByClass(Item.class).size();
+        BlockUtil.breakBlock(match, block);
+        assertEquals(Material.AIR, block.getType());
+        assertEquals(
+                itemsBefore, block.getWorld().getEntitiesByClass(Item.class).size());
+
+        b.damage(1000, a);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match), 400, "match end");
+        tick(5);
+        quit(a);
+        quit(b);
     }
 
     private static int findSlot(DuelSettingsGui gui, DuelSettingType target) {

@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
+import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadder;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.HashMap;
@@ -80,6 +81,10 @@ public class DuelSettingsGui extends GUI {
         if (matchType == null || matchType == MatchType.BOT) return false;
         if (ladder != null && !ladder.isDuelSettings()) return false;
         if (!ConfigManager.getBoolean("MATCH-SETTINGS.DUEL.SETTINGS.ENABLED", true)) return false;
+        if (ladder instanceof CustomLadder
+                && !ConfigManager.getBoolean("MATCH-SETTINGS.DUEL.SETTINGS.CUSTOM-KIT-ENABLED", true)) {
+            return false;
+        }
         if (matchType != MatchType.DUEL) {
             return ConfigManager.getBoolean("MATCH-SETTINGS.DUEL.SETTINGS.PARTY-ENABLED", true);
         }
@@ -161,7 +166,10 @@ public class DuelSettingsGui extends GUI {
                         .get());
 
         settingSlots.clear();
-        List<DuelSettingType> applicable = DuelSettingType.applicableSettings(ladder, matchType);
+        List<DuelSettingType> applicable = DuelSettingType.applicableSettings(ladder, matchType).stream()
+                .filter(setting ->
+                        setting != DuelSettingType.FINAL_BORDER_SIZE || duelSettings.resolveWorldBorderTime(ladder) > 0)
+                .toList();
         int idx = 0;
         for (int slot : CONTENT_SLOTS) {
             if (idx >= applicable.size()) break;
@@ -233,11 +241,15 @@ public class DuelSettingsGui extends GUI {
         switch (type) {
             case MATCH_TIME -> {
                 ArenaTime current = duelSettings.resolveMatchTime(arena);
-                duelSettings.setMatchTime(rightClick ? current.next() : current.previous());
+                ArenaTime next = rightClick ? current.next() : current.previous();
+                ArenaTime defaultTime = arena != null ? arena.getArenaTime() : ArenaTime.DEFAULT;
+                duelSettings.setMatchTime(next == defaultTime ? null : next);
             }
             case WEATHER -> {
                 ArenaWeather current = duelSettings.resolveWeather(arena);
-                duelSettings.setWeather(rightClick ? current.next() : current.previous());
+                ArenaWeather next = rightClick ? current.next() : current.previous();
+                ArenaWeather defaultWeather = arena != null ? arena.getArenaWeather() : ArenaWeather.DEFAULT;
+                duelSettings.setWeather(next == defaultWeather ? null : next);
             }
             case LOCATOR_BAR -> duelSettings.setLocatorBar(!duelSettings.resolveLocatorBar(arena));
             case HEALTH_INDICATOR -> duelSettings.setHealthIndicator(!duelSettings.resolveHealthIndicator(ladder));

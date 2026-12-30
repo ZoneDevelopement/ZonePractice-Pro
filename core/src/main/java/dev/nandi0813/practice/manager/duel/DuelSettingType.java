@@ -98,11 +98,20 @@ public enum DuelSettingType {
             case ITEM_DROPS -> type != LadderType.SUMO && type != LadderType.BOXING && type != LadderType.SPLEEF;
             case DEATH_DROPS -> hasSetting(type, SettingType.DROP_INVENTORY) && !zeroDamage;
 
-            case EXPLOSIVE_BEDS -> build && hasSetting(type, SettingType.BED_EXPLODE) && !type.isBed();
-            case TNT_AUTO_IGNITE -> build && hasSetting(type, SettingType.TNT_AUTO_IGNITE);
-            case RESET_BUILD_AFTER_ROUND -> build && !isTempOrSpecialBuild(ladder);
-            case PROTECT_ARENA_BLOCKS -> build && hasSetting(type, SettingType.BREAK_ALL_BLOCKS);
-            case EXPLOSION_BREAK_BLOCKS -> build && hasSetting(type, SettingType.BREAK_ALL_BLOCKS);
+            case EXPLOSIVE_BEDS -> build && !zeroDamage && hasSetting(type, SettingType.BED_EXPLODE) && !type.isBed();
+            case TNT_AUTO_IGNITE -> build && !zeroDamage && hasSetting(type, SettingType.TNT_AUTO_IGNITE);
+            case RESET_BUILD_AFTER_ROUND -> build && !isTempOrSpecialBuild(ladder) && !isObjectiveBuildMinigame(type);
+            case PROTECT_ARENA_BLOCKS ->
+                build
+                        && !isTempOrSpecialBuild(ladder)
+                        && !isObjectiveBuildMinigame(type)
+                        && type != LadderType.BRIDGES
+                        && hasSetting(type, SettingType.BREAK_ALL_BLOCKS);
+            case EXPLOSION_BREAK_BLOCKS ->
+                build
+                        && !isTempOrSpecialBuild(ladder)
+                        && type != LadderType.FIREBALL_FIGHT
+                        && hasSetting(type, SettingType.BREAK_ALL_BLOCKS);
             case BLOCK_DROP_ITEMS -> build && !isTempOrSpecialBuild(ladder);
 
             case GLOW_TIME -> type != LadderType.SUMO && type != LadderType.BOXING;
@@ -145,6 +154,13 @@ public enum DuelSettingType {
         return ladder instanceof TempBuild
                 || ladder instanceof BlockReturnDelay
                 || ladder.getType() == LadderType.SPLEEF;
+    }
+
+    private static boolean isObjectiveBuildMinigame(LadderType type) {
+        return switch (type) {
+            case SKYWARS, BEDWARS, FIREBALL_FIGHT, PILLARS, GHAST_PVP -> true;
+            default -> false;
+        };
     }
 
     private static boolean isBorderGloballyEnabled() {

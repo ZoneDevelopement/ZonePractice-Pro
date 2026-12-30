@@ -494,6 +494,10 @@ public class DuelSettings {
         return glowTime != null ? glowTime : 0;
     }
 
+    public int resolveWorldBorderTime(Ladder ladder) {
+        return worldBorderTime != null ? worldBorderTime : defaultWorldBorderTime(ladder);
+    }
+
     @Nullable
     public BorderSettings resolveBorderSettings(Ladder ladder) {
         if (!DuelSettingType.WORLD_BORDER_TIME.isApplicable(ladder, MatchType.DUEL)) return null;
@@ -559,7 +563,9 @@ public class DuelSettings {
             case WORLD_BORDER_TIME ->
                 worldBorderTime != null && !Objects.equals(worldBorderTime, defaultWorldBorderTime(ladder));
             case FINAL_BORDER_SIZE ->
-                finalBorderSize != null && !Objects.equals(finalBorderSize, defaultFinalBorderSize(ladder));
+                resolveWorldBorderTime(ladder) > 0
+                        && finalBorderSize != null
+                        && !Objects.equals(finalBorderSize, defaultFinalBorderSize(ladder));
         };
     }
 
@@ -609,7 +615,7 @@ public class DuelSettings {
             case START_COUNTDOWN -> resolveStartCountdown(ladder) + "s";
             case GLOW_TIME -> resolveGlowTime() <= 0 ? "Off" : resolveGlowTime() + "s";
             case WORLD_BORDER_TIME -> {
-                int time = worldBorderTime != null ? worldBorderTime : defaultWorldBorderTime(ladder);
+                int time = resolveWorldBorderTime(ladder);
                 yield time <= 0 ? "Off" : time + "s";
             }
             case FINAL_BORDER_SIZE ->
