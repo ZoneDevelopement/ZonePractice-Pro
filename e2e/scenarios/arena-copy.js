@@ -3,9 +3,10 @@ import { sleep, waitFor } from '../lib/util.js';
 
 // The first copy starts at -1000000 60 0; the source arena starts at 140 60 0.
 const COPY_X = -1000000 - 140;
-const chests = [
-  { x: 142, state: 'facing=south,type=right', item: 'minecraft:gold_ingot' },
-  { x: 143, state: 'facing=south,type=left', item: 'minecraft:emerald' },
+const blocks = [
+  { x: 142, block: 'minecraft:chest[facing=south,type=right]', data: 'Items:[{Slot:0b,id:"minecraft:gold_ingot",count:3}]' },
+  { x: 143, block: 'minecraft:chest[facing=south,type=left]', data: 'Items:[{Slot:0b,id:"minecraft:emerald",count:3}]' },
+  { x: 145, block: 'minecraft:oak_sign', data: 'front_text:{messages:["hello","","",""]}' },
 ];
 
 async function clickSlot(bot, slot, title) {
@@ -18,13 +19,13 @@ async function clickSlot(bot, slot, title) {
 }
 
 export default {
-  name: 'arena copy: double chest and its contents are copied',
+  name: 'arena copy: double chest contents and sign text are copied',
   async run({ server }) {
     const bot = await joinBot('E2EOp');
     try {
       await sleep(2000);
-      for (const { x, state, item } of chests)
-        server.command(`execute in minecraft:arenas run setblock ${x} 61 2 minecraft:chest[${state}]{Items:[{Slot:0b,id:"${item}",count:3}]}`);
+      for (const { x, block, data } of blocks)
+        server.command(`execute in minecraft:arenas run setblock ${x} 61 2 ${block}{${data}}`);
 
       bot.chat('/setup');
       await clickItem(bot, 'nether_star');
@@ -36,13 +37,12 @@ export default {
 
       server.command(`execute in minecraft:arenas_copy run forceload add ${COPY_X + 142} 2`);
       await sleep(2000);
-      for (const { x, state, item } of chests) {
+      for (const { x, block, data } of blocks) {
         const at = `${x + COPY_X} 61 2`;
-        const conditions = `if block ${at} minecraft:chest[${state}] if data block ${at} Items[{id:"${item}",count:3}]`;
-        const result = server.waitForOutput(/Copied chest (ok|bad)/, 5000);
-        server.command(`execute in minecraft:arenas_copy ${conditions} run say Copied chest ok`);
-        server.command('say Copied chest bad');
-        if (!/Copied chest ok/.test(await result)) throw new Error(`chest at ${at} lost its state or contents`);
+        const result = server.waitForOutput(/Copied block (ok|bad)/, 5000);
+        server.command(`execute in minecraft:arenas_copy if block ${at} ${block}{${data}} run say Copied block ok`);
+        server.command('say Copied block bad');
+        if (!/Copied block ok/.test(await result)) throw new Error(`${block} at ${at} lost its state or data`);
         await sleep(500);
       }
     } finally {

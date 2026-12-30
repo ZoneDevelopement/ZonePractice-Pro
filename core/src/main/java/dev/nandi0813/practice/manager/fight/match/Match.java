@@ -123,6 +123,8 @@ public abstract class Match extends BukkitRunnable
 
     // A failed rollback keeps the arena out of rotation; the match then only finishes.
     private boolean arenaQuarantined;
+
+    @Getter
     private boolean ending;
 
     /** Tracks the last player that dealt damage to another player, for void-kill attribution. */

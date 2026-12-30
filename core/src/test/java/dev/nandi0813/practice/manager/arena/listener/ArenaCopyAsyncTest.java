@@ -153,7 +153,8 @@ final class ArenaCopyAsyncTest extends PluginTestBase {
     @Test
     void failedCopyClearsPastedBlocksBeforeFreeingItsSpot() {
         Arena arena = Fixtures.buildArena("AsyncFailArena", buildLadder);
-        shrinkArenaCuboid(arena, 18, 5, 18);
+        // More chunks than the copy loads ahead.
+        shrinkArenaCuboid(arena, 12, 5, 160);
         arena.getCuboid().getLowerNE().clone().add(1, 1, 1).getBlock().setType(Material.EMERALD_BLOCK);
         TestWorld copyWorld =
                 (TestWorld) ArenaWorldUtil.getCopyWorld(arena.getCuboid().getWorld());
@@ -166,7 +167,7 @@ final class ArenaCopyAsyncTest extends PluginTestBase {
             Cuboid copyCuboid = ArenaCopyUtilListener.getCopyingCuboids().getLast();
             Block pasted = copyOrigin.clone().add(1, 1, 1).getBlock();
 
-            // The first chunk loads and is pasted; the next one never loads, so the copy times out.
+            // The first chunks load and are pasted; the next one never loads, so the copy times out.
             tick(2);
             copyWorld.completeAsyncLoads();
             tickUntil(() -> pasted.getType() == Material.EMERALD_BLOCK, 100, "first chunk pasted");

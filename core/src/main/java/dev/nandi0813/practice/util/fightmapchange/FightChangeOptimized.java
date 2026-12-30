@@ -569,7 +569,8 @@ public class FightChangeOptimized {
             if (ArenaManager.isExclusive(match.getArena())) return true;
             if (ArenaManager.getInstance().isBotLeased(match.getArena())) return false;
             for (Match live : MatchManager.getInstance().getLiveMatchesByArena(match.getArena())) {
-                if (live != match) return false;
+                // An ending match stays live until its own rollback is done, but nobody plays in it any more.
+                if (live != match && !live.isEnding()) return false;
             }
         }
         return true;

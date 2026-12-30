@@ -26,6 +26,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.minecart.ExplosiveMinecart;
@@ -581,6 +582,48 @@ final class RollbackChunkTest extends PluginTestBase {
         outsideItem.remove();
         quit(a);
         quit(b);
+    }
+
+    @Test
+    void sharedNonBuildArenaIsSweptWhenItsMatchesEndTogether() {
+        PlayerMock a1 = join("RollT1");
+        PlayerMock b1 = join("RollT2");
+        PlayerMock a2 = join("RollT3");
+        PlayerMock b2 = join("RollT4");
+        Match match1 = startMatch(sharedBasicLadder, a1, b1);
+        Match match2 = startMatch(sharedBasicLadder, a2, b2);
+        assertEquals(match1.getArena(), match2.getArena());
+
+        Location spot = at(sharedBasicArena, 2, 1, 2);
+        ArmorStand untracked = spot.getWorld().spawn(spot, ArmorStand.class);
+
+        // Enough fire to spread each rollback over several ticks, so both final sweeps run while both matches are live.
+        for (int x = 0; x < 10; x++)
+            for (int z = 0; z < 5; z++) {
+                match1.getFightChange()
+                        .trackFirePosition(at(sharedBasicArena, x, 1, z).getBlock());
+                match2.getFightChange()
+                        .trackFirePosition(at(sharedBasicArena, x, 1, z).getBlock());
+            }
+
+        RollbackScheduler.budgetNanos = 0;
+        try {
+            b1.damage(1000, a1);
+            b2.damage(1000, a2);
+            tickUntil(
+                    () -> !MatchManager.getInstance().getLiveMatches().contains(match1)
+                            && !MatchManager.getInstance().getLiveMatches().contains(match2),
+                    1000,
+                    "both matches ended");
+        } finally {
+            RollbackScheduler.budgetNanos = RollbackScheduler.DEFAULT_BUDGET_NANOS;
+        }
+
+        assertFalse(untracked.isValid(), "untracked entity swept");
+        quit(a1);
+        quit(b1);
+        quit(a2);
+        quit(b2);
     }
 
     @Test
