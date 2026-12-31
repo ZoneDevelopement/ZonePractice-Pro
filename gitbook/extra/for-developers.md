@@ -198,6 +198,8 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `isRanked()` (2.4.0+) — whether the match is ranked.
 - `setStatsEnabled(false)` / `isStatsEnabled()` (2.15.0+, needs `API_VERSION >= 12`) — see [Matches that do not count](#matches-that-do-not-count).
 - `setReplayEnabled(false)` / `isReplayEnabled()` (2.15.0+, needs `API_VERSION >= 12`) — see [Matches that do not count](#matches-that-do-not-count).
+- `getWinners()` (2.16.0+) — the winner, or the winning team. Known in `EloGainEvent` and `MatchEndEvent`. Empty while the match runs, for a draw and for bot matches.
+- `isQueueMatch()` (2.16.0+) — `true` if the ranked or unranked queue made the match.
 - `getMatchType()` (2.4.0+) — `MatchType`. `BOT` for bot practice matches (2.8.0+), `UNKNOWN` for types from a newer core.
 - `getDurationSeconds()` (2.4.0+) — how long the match has run.
 - `getCurrentRoundNumber()` (2.4.0+) — current round, starting at 1.

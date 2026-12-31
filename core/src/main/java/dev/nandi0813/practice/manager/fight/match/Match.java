@@ -799,6 +799,24 @@ public abstract class Match extends BukkitRunnable
     }
 
     @Override
+    public List<Player> getWinners() {
+        if (type == MatchType.BOT) return List.of();
+
+        Object winner = getMatchWinner();
+        if (winner instanceof Player player) return List.of(player);
+        if (winner instanceof TeamEnum winnerTeam && this instanceof Team team)
+            return players.stream()
+                    .filter(player -> team.getTeam(player) == winnerTeam)
+                    .toList();
+        return List.of();
+    }
+
+    @Override
+    public boolean isQueueMatch() {
+        return this instanceof Duel duel && duel.isQueuedMatch();
+    }
+
+    @Override
     public boolean isRanked() {
         return false; // Duel overrides via its Lombok getter
     }

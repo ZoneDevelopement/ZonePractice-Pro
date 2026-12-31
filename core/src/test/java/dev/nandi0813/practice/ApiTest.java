@@ -232,6 +232,8 @@ final class ApiTest extends PluginTestBase {
         assertNotNull(match);
         assertTrue(match.isStatsEnabled());
         assertTrue(match.isReplayEnabled());
+        assertFalse(match.isQueueMatch());
+        assertEquals(List.of(), match.getWinners());
         if (!counts) match.setStatsEnabled(false);
         assertTrue(match.isReplayEnabled());
 
@@ -247,6 +249,7 @@ final class ApiTest extends PluginTestBase {
         assertEquals(expected, loser.getRankedLosses());
         assertEquals(expected, loser.getDeaths());
         assertEquals(counts, winner.getElo() != elo);
+        assertEquals(List.of(a), match.getWinners());
 
         int experience = api().getExperience(a);
         api().addExperience(a, 50);
