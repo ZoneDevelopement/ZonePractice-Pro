@@ -275,39 +275,43 @@ public class DivisionManager extends ConfigFile implements Listener {
         int expReceived = match.getDuration();
 
         for (Player player : match.getPlayers()) {
-            Profile profile = ProfileManager.getInstance().getProfile(player);
-            profile.getStats().setExperience(profile.getStats().getExperience() + expReceived);
-
             Common.sendLang(player, "MATCH.EXP-RECEIVED", "%exp%", String.valueOf(expReceived));
+            addExperience(player, expReceived);
+        }
+    }
 
-            Division oldDivision = profile.getStats().getDivision();
-            Division newDivision = this.getDivision(profile);
+    /** Adds experience and moves the player to the division it earns. */
+    public void addExperience(Player player, int amount) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        profile.getStats().setExperience(profile.getStats().getExperience() + amount);
 
-            if (oldDivision != newDivision) {
-                profile.getStats().setDivision(newDivision);
+        Division oldDivision = profile.getStats().getDivision();
+        Division newDivision = this.getDivision(profile);
 
-                if (this.newDivisionMessageEnabled && oldDivision != null && newDivision != null) {
+        if (oldDivision != newDivision) {
+            profile.getStats().setDivision(newDivision);
+
+            if (this.newDivisionMessageEnabled && oldDivision != null && newDivision != null) {
+                Common.sendLang(
+                        player,
+                        "MATCH.REACHED-NEW-DIVISION",
+                        "%newDivision_fullName%",
+                        newDivision.getFullName(),
+                        "%newDivision_shortName%",
+                        newDivision.getShortName(),
+                        "%oldDivision_fullName%",
+                        oldDivision.getFullName(),
+                        "%oldDivision_shortName%",
+                        oldDivision.getShortName());
+
+                if (newDivision == this.minimumForRanked && QueueModes.rankedEnabled()) {
                     Common.sendLang(
                             player,
-                            "MATCH.REACHED-NEW-DIVISION",
+                            "MATCH.DUEL.RANKED-REQUIREMENT-REACHED",
                             "%newDivision_fullName%",
                             newDivision.getFullName(),
                             "%newDivision_shortName%",
-                            newDivision.getShortName(),
-                            "%oldDivision_fullName%",
-                            oldDivision.getFullName(),
-                            "%oldDivision_shortName%",
-                            oldDivision.getShortName());
-
-                    if (newDivision == this.minimumForRanked && QueueModes.rankedEnabled()) {
-                        Common.sendLang(
-                                player,
-                                "MATCH.DUEL.RANKED-REQUIREMENT-REACHED",
-                                "%newDivision_fullName%",
-                                newDivision.getFullName(),
-                                "%newDivision_shortName%",
-                                newDivision.getShortName());
-                    }
+                            newDivision.getShortName());
                 }
             }
         }

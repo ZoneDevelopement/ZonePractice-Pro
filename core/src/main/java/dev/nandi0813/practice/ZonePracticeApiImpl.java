@@ -165,6 +165,13 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     }
 
     @Override
+    public void addExperience(Player player, int amount) {
+        if (amount <= 0 || ProfileManager.getInstance().getProfile(player) == null) return;
+
+        DivisionManager.getInstance().addExperience(player, amount);
+    }
+
+    @Override
     public int getLadderWins(Player player, String ladderName, WeightClass weightClass) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return -1;

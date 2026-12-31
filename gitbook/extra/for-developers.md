@@ -110,6 +110,7 @@ All methods run on the main thread. Methods that return a number return `-1` whe
 | `addPlayerRanked(player, amount)` | Adds ranked matches to the player |
 | `getElo(player, ladder)` | Elo on a ladder. `-1` for an unknown or unranked-only ladder |
 | `getExperience(player)` | Experience points |
+| `addExperience(player, amount)` (2.16.0+, needs `API_VERSION >= 13`) | Gives experience and updates the division |
 | `getLadderWins(player, ladder, WeightClass)` | Wins on a ladder for a weight class. `-1` for an unknown ladder |
 | `getLadderLosses(player, ladder, WeightClass)` | Losses on a ladder for a weight class. `-1` for an unknown ladder |
 | `getGlobalWins(player)` | Unranked and ranked wins combined |

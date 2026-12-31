@@ -247,6 +247,11 @@ final class ApiTest extends PluginTestBase {
         assertEquals(expected, loser.getRankedLosses());
         assertEquals(expected, loser.getDeaths());
         assertEquals(counts, winner.getElo() != elo);
+
+        int experience = api().getExperience(a);
+        api().addExperience(a, 50);
+        api().addExperience(a, -10);
+        assertEquals(experience + 50, api().getExperience(a));
         assertEquals(
                 expected,
                 ProfileManager.getInstance().getProfile(a).getRivalries().size());
