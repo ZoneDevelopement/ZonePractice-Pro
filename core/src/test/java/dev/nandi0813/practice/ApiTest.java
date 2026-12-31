@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.nandi0813.api.Enum.DivisionName;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Enum.WeightClass;
+import dev.nandi0813.api.Event.EloGainEvent;
 import dev.nandi0813.api.Interface.Match;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
@@ -32,6 +33,9 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -227,6 +231,17 @@ final class ApiTest extends PluginTestBase {
         LadderStats loser =
                 ProfileManager.getInstance().getProfile(b).getStats().getLadderStat(ladder);
         int elo = winner.getElo();
+        assertEquals(elo, loser.getElo());
+
+        // An addon doubles what the winner gains; the loser still loses the normal amount.
+        Listener doubler = new Listener() {
+            @EventHandler
+            public void onGain(EloGainEvent e) {
+                assertEquals(List.of(a), e.getMatch().getWinners());
+                e.setGain(e.getGain() * 2);
+            }
+        };
+        server.getPluginManager().registerEvents(doubler, ZonePractice.getInstance());
 
         Match match = api().startMatch(a, b, "ASword", true, 1, null);
         assertNotNull(match);
@@ -249,7 +264,9 @@ final class ApiTest extends PluginTestBase {
         assertEquals(expected, loser.getRankedLosses());
         assertEquals(expected, loser.getDeaths());
         assertEquals(counts, winner.getElo() != elo);
+        assertEquals(2 * (elo - loser.getElo()), winner.getElo() - elo);
         assertEquals(List.of(a), match.getWinners());
+        HandlerList.unregisterAll(doubler);
 
         int experience = api().getExperience(a);
         api().addExperience(a, 50);

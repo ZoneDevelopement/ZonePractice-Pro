@@ -60,6 +60,7 @@ public class DuelRound extends Round implements PlayerWinner {
 
                         int winnerDelta = DivisionSeriesManager.getInstance()
                                 .adjust(winnerProfile, normalLadder, winnerEloChange, true);
+                        winnerDelta = ApiEventUtil.callEloGain(duel, matchWinner, normalLadder.getName(), winnerDelta);
                         int loserDelta = DivisionSeriesManager.getInstance()
                                 .adjust(loserProfile, normalLadder, -loserEloChange, false);
 

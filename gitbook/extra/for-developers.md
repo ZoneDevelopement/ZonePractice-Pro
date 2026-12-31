@@ -337,6 +337,7 @@ All events extend Bukkit's `Event`. Listen to them with `@EventHandler`. Events 
 | `PartyCreateEvent` | A party is created | `getParty()` | Yes |
 | `HotbarApplyEvent` (2.4.0+) | A hotbar layout and its addon items are applied | `getPlayer()`, `getLayout()` | No |
 | `KitAppliedEvent` (2.4.0+) | A kit and its cosmetics are applied to a player. Listeners may change the inventory | `getPlayer()`, `getFightType()`, `getFight()`, `getLadderName()` | No |
+| `EloGainEvent` (2.16.0+) | Before the winner of a ranked match gains elo. Listeners may change the gain with `setGain(int)`; the loser's loss is not affected | `getMatch()`, `getPlayer()`, `getLadderName()`, `getGain()` | No |
 | `EloChangeEvent` (2.4.0+) | The elo of a player on a ladder changes | `getPlayer()`, `getLadderName()`, `getOldElo()`, `getNewElo()`, `getDelta()`, `getMatch()` (nullable) | No |
 | `ZonePracticeReadyEvent` (2.4.0+) | ZonePractice Pro has loaded its data | none | No |
 | **Fight** | | | |
