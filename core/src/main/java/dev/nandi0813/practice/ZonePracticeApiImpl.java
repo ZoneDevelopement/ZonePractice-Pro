@@ -13,6 +13,7 @@ import dev.nandi0813.api.Interface.LeaderboardEntry;
 import dev.nandi0813.api.Interface.NameDecorationRegistry;
 import dev.nandi0813.api.Interface.Party;
 import dev.nandi0813.api.Interface.Queue;
+import dev.nandi0813.api.Interface.QueueMenuRegistry;
 import dev.nandi0813.api.Utilities.PlayerNametag;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.api.ApiEventUtil;
@@ -21,6 +22,7 @@ import dev.nandi0813.practice.manager.api.BotRegistryImpl;
 import dev.nandi0813.practice.manager.api.CosmeticsRegistryImpl;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.api.NameDecorationRegistryImpl;
+import dev.nandi0813.practice.manager.api.QueueMenuRegistryImpl;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.division.Division;
 import dev.nandi0813.practice.manager.division.DivisionManager;
@@ -290,6 +292,11 @@ public class ZonePracticeApiImpl extends ZonePracticeApi {
     @Override
     public HotbarItemRegistry getHotbarItemRegistry() {
         return HotbarItemRegistryImpl.getInstance();
+    }
+
+    @Override
+    public QueueMenuRegistry getQueueMenuRegistry() {
+        return QueueMenuRegistryImpl.getInstance();
     }
 
     @Override

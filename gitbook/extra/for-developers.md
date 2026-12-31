@@ -417,6 +417,10 @@ api.getHotbarItemRegistry().register(this, new HotbarItem() {
 
 `getItem` returns `null` to skip the item for a player. `onUse` runs when the player right-clicks with the item.
 
+### Queue menu buttons (2.16.0+)
+
+`api.getQueueMenuRegistry()` (needs `API_VERSION >= 13`) adds buttons to the ranked and unranked queue menus. A `QueueMenuButton` has an id, a slot from `0` to `53`, `getIcon(ranked)` and `onClick(player, ranked)`. `getIcon` returns `null` to leave the button out of that menu. Everyone sees the same queue menu, so the icon cannot depend on the viewer. If a built-in button, a category or another addon already uses the slot, the button is skipped and a warning is logged. A button takes its slot from the ladders. Buttons of a plugin are removed automatically when that plugin is disabled.
+
 ### Name decorations (2.5.0+)
 
 `getNameDecorationRegistry()` returns a `NameDecorationRegistry`. A registered `NameDecorator` adds components before or after a player's name wherever ZonePractice Pro renders it. `NameLocation` is where the name is rendered:
