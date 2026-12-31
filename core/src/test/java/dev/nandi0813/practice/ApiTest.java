@@ -12,12 +12,16 @@ import dev.nandi0813.api.Enum.WeightClass;
 import dev.nandi0813.api.Interface.Match;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.matchhistory.MatchHistoryManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.lang.reflect.InvocationTargetException;
@@ -203,5 +207,56 @@ final class ApiTest extends PluginTestBase {
         assertNull(api.getMatch(b));
         quit(a);
         quit(b);
+    }
+
+    @Test
+    void matchWithoutStatsSavesNothing() {
+        playRankedMatch("ApiStatsOff", false);
+    }
+
+    @Test
+    void matchCountsByDefault() {
+        playRankedMatch("ApiStatsOn", true);
+    }
+
+    private static void playRankedMatch(String name, boolean counts) {
+        PlayerMock a = join(name + "A");
+        PlayerMock b = join(name + "B");
+        LadderStats winner =
+                ProfileManager.getInstance().getProfile(a).getStats().getLadderStat(ladder);
+        LadderStats loser =
+                ProfileManager.getInstance().getProfile(b).getStats().getLadderStat(ladder);
+        int elo = winner.getElo();
+
+        Match match = api().startMatch(a, b, "ASword", true, 1, null);
+        assertNotNull(match);
+        assertTrue(match.isStatsEnabled());
+        assertTrue(match.isReplayEnabled());
+        if (!counts) match.setStatsEnabled(false);
+        assertTrue(match.isReplayEnabled());
+
+        tickUntil(
+                () -> ((dev.nandi0813.practice.manager.fight.match.Match) match).getStatus() == MatchStatus.LIVE,
+                300,
+                "match live");
+        b.damage(1000, a);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match), 400, "match end");
+
+        int expected = counts ? 1 : 0;
+        assertEquals(expected, winner.getRankedWins());
+        assertEquals(expected, loser.getRankedLosses());
+        assertEquals(expected, loser.getDeaths());
+        assertEquals(counts, winner.getElo() != elo);
+        assertEquals(
+                expected,
+                ProfileManager.getInstance().getProfile(a).getRivalries().size());
+        if (!counts)
+            assertTrue(MatchHistoryManager.getInstance()
+                    .getMatchHistory(a.getUniqueId())
+                    .load()
+                    .isEmpty());
+        quit(a);
+        quit(b);
+        tickUntil(() -> arena.getAvailableArena() != null, 400, "arena freed");
     }
 }

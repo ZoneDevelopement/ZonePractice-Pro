@@ -196,7 +196,7 @@ public class MatchHistoryManager implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onMatchEnd(MatchEndEvent e) {
-        if (!(e.getMatch() instanceof Duel duel)) {
+        if (!(e.getMatch() instanceof Duel duel) || !duel.isStatsEnabled()) {
             return;
         }
 

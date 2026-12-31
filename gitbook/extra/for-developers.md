@@ -195,6 +195,8 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getMatchId()` (2.4.0+) — unique match id.
 - `getArenaName()` (2.4.0+) — name of the arena.
 - `isRanked()` (2.4.0+) — whether the match is ranked.
+- `setStatsEnabled(false)` / `isStatsEnabled()` (2.15.0+, needs `API_VERSION >= 12`) — see [Matches that do not count](#matches-that-do-not-count).
+- `setReplayEnabled(false)` / `isReplayEnabled()` (2.15.0+, needs `API_VERSION >= 12`) — see [Matches that do not count](#matches-that-do-not-count).
 - `getMatchType()` (2.4.0+) — `MatchType`. `BOT` for bot practice matches (2.8.0+), `UNKNOWN` for types from a newer core.
 - `getDurationSeconds()` (2.4.0+) — how long the match has run.
 - `getCurrentRoundNumber()` (2.4.0+) — current round, starting at 1.
@@ -206,6 +208,29 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getArenaBounds()` (2.11.0+) — box covering every block of the arena. The upper corner is exclusive.
 - `isBuildArena()` (2.11.0+) — `true` for a build arena or an arena copy, which host one match at a time.
 - `getBotBodies()` (2.11.0+) — bot bodies taking part in the match. Empty for matches without bots.
+
+#### Matches that do not count
+
+Two independent switches on `Match` (2.15.0+). Both are on by default and work for every match, including queue, duel request and party matches.
+
+- `setStatsEnabled(false)` — ZonePractice Pro saves nothing: no wins, losses, kills, deaths, streaks, Elo, experience, divisions, match history, rivalries or reward commands. The match still uses up one of the players' daily matches. Bot matches never count.
+- `setReplayEnabled(false)` — replay addons do not record the match. Bot matches support this too.
+
+Set them in `MatchStartEvent`, or on the `Match` returned by `startMatch`. Kills and deaths counted before the call stay counted. Match events still fire, so check `isStatsEnabled()` if your addon keeps its own records:
+
+```java
+Match match = api.startMatch(player1, player2, "Sword", false, 0, null);
+if (match != null) {
+    match.setStatsEnabled(false);
+    match.setReplayEnabled(false);
+}
+
+@EventHandler
+public void onMatchEnd(MatchEndEvent event) {
+    if (!event.getMatch().isStatsEnabled()) return;
+    // save your own record
+}
+```
 
 #### Round inventories
 

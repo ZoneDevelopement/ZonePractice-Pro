@@ -91,6 +91,12 @@ public abstract class Match extends BukkitRunnable
     @Setter
     private boolean playerSelectedArena = false;
 
+    @Setter
+    private boolean statsEnabled = true;
+
+    @Setter
+    private boolean replayEnabled = true;
+
     protected DuelSettings duelSettings = DuelSettings.empty();
 
     // Duration
@@ -450,7 +456,7 @@ public abstract class Match extends BukkitRunnable
                 this instanceof Team team ? team.getTeam(player) : TeamEnum.FFA);
         matchPlayers.get(player).die(deathMessage, this.getCurrentStat(player));
 
-        if (ladder instanceof NormalLadder) {
+        if (ladder instanceof NormalLadder && isStatsEnabled()) {
             if (killer != null) {
                 Profile killerProfile = matchPlayers.get(killer).getProfile();
                 killerProfile.getStats().getLadderStat((NormalLadder) ladder).increaseKills();

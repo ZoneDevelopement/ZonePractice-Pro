@@ -1306,6 +1306,11 @@ public final class BotMatch extends Match {
     }
 
     @Override
+    public boolean isStatsEnabled() {
+        return false;
+    }
+
+    @Override
     public List<Player> getBotBodies() {
         List<Player> result = new ArrayList<>();
         for (BotSlot slot : slots) {

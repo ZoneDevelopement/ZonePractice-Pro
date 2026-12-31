@@ -49,7 +49,7 @@ public class RivalryManager implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onMatchEnd(MatchEndEvent e) {
-        if (!(e.getMatch() instanceof Duel duel)) return;
+        if (!(e.getMatch() instanceof Duel duel) || !duel.isStatsEnabled()) return;
 
         Player player1 = duel.getPlayer1();
         Player player2 = duel.getPlayer2();
