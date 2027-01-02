@@ -3,18 +3,24 @@ package dev.nandi0813.practice.manager.inventory;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.environment.ArenaEnvironment;
 import dev.nandi0813.practice.manager.backend.BackendManager;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.inventory.inventories.*;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecEventInventory;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecFfaInventory;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecMatchInventory;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecModeLobbyInventory;
 import dev.nandi0813.practice.manager.inventory.service.InventoryCosmeticService;
-import dev.nandi0813.practice.manager.inventory.service.InventoryTransitionService;
+import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.ItemSerializationUtil;
+import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.*;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -46,7 +52,6 @@ public class InventoryManager extends ConfigFile {
     private final NamespacedKey lobbyCosmeticTypeKey =
             new NamespacedKey(ZonePractice.getInstance(), "zpp-cosmetic-type");
     private final InventoryCosmeticService cosmeticService = new InventoryCosmeticService();
-    private final InventoryTransitionService transitionService = new InventoryTransitionService(this);
 
     private InventoryManager() {
         super("", "inventories");
@@ -95,11 +100,48 @@ public class InventoryManager extends ConfigFile {
     }
 
     public void setLobbyInventory(Player player, boolean teleport) {
-        transitionService.setLobbyInventory(player, teleport);
+        setLobbyInventory(player, teleport, null);
     }
 
     public void setLobbyInventory(Player player, boolean teleport, Match expectedMatch) {
-        transitionService.setLobbyInventory(player, teleport, expectedMatch);
+        // The player is already in a (newer) match, a stale cleanup must not reset them.
+        Match registered = MatchManager.getInstance().getPlayerMatches().get(player);
+        if (registered != null && registered != expectedMatch) return;
+
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        profile.setStatus(ProfileStatus.LOBBY);
+        dev.nandi0813.practice.manager.fight.util.PlayerUtil.resetAttackSpeed(player);
+
+        PlayerUtil.clearPlayer(player, false, profile.isFlying(), true);
+        ArenaEnvironment.reset(player);
+
+        if (ZonePractice.getInstance().isEnabled()) {
+            Bukkit.getScheduler()
+                    .runTask(ZonePractice.getInstance(), () -> InventoryUtil.setLobbyNametag(player, profile));
+        } else {
+            InventoryUtil.setLobbyNametag(player, profile);
+        }
+
+        if (teleport) {
+            player.closeInventory();
+        }
+
+        if (profile.isStaffMode()) {
+            setStaffModeInventory(player);
+        } else if (profile.isSpectatorMode()) {
+            setInventory(player, Inventory.InventoryType.SPEC_MODE_LOBBY);
+        } else if (profile.isParty()) {
+            setInventory(player, Inventory.InventoryType.PARTY);
+        } else {
+            setInventory(player, Inventory.InventoryType.LOBBY);
+        }
+
+        if (teleport && ServerManager.getLobby() != null) {
+            player.teleport(ServerManager.getLobby());
+        }
+
+        player.updateInventory();
+        applyLobbyCosmetics(player);
     }
 
     public void setMatchQueueInventory(Player player) {
@@ -107,7 +149,13 @@ public class InventoryManager extends ConfigFile {
     }
 
     public void setMatchQueueInventory(Player player, boolean closeInventory) {
-        transitionService.setMatchQueueInventory(player, closeInventory);
+        ProfileManager.getInstance().getProfile(player).setStatus(ProfileStatus.QUEUE);
+
+        if (closeInventory) {
+            player.closeInventory();
+        }
+
+        setInventory(player, Inventory.InventoryType.MATCH_QUEUE);
     }
 
     public void applyLobbyCosmetics(Player player) {
@@ -115,7 +163,7 @@ public class InventoryManager extends ConfigFile {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public boolean shouldRenderLobbyCosmetics(dev.nandi0813.practice.manager.profile.Profile profile) {
+    public boolean shouldRenderLobbyCosmetics(Profile profile) {
         return cosmeticService.shouldRenderLobbyCosmetics(profile);
     }
 
@@ -133,11 +181,17 @@ public class InventoryManager extends ConfigFile {
     }
 
     public void setEventQueueInventory(Player player) {
-        transitionService.setEventQueueInventory(player);
+        player.closeInventory();
+        setInventory(player, Inventory.InventoryType.EVENT_QUEUE);
     }
 
     public void setStaffModeInventory(Player player) {
-        transitionService.setStaffModeInventory(player);
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        profile.setStatus(ProfileStatus.STAFF_MODE);
+        profile.setStaffMode(true);
+
+        PlayerUtil.clearPlayer(player, false, player.hasPermission("zpp.staffmode.fly"), false);
+        setInventory(player, Inventory.InventoryType.STAFF_MODE);
     }
 
     @Override
