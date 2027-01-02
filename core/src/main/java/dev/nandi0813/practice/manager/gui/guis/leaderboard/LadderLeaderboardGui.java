@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
 import org.bukkit.Bukkit;
@@ -59,7 +60,7 @@ public class LadderLeaderboardGui extends GUI {
 
             int slot = inventory.firstEmpty();
             if (slot < 0 || slot >= 45) break;
-            inventory.setItem(slot, elo ? LbGuiUtil.createEloLbItem(ladder) : LbGuiUtil.createWinLbItem(ladder));
+            inventory.setItem(slot, LbGuiUtil.createLbItem(elo ? LbSecondaryType.ELO : LbSecondaryType.WIN, ladder));
         }
 
         ItemStack fillerItem =
@@ -71,7 +72,7 @@ public class LadderLeaderboardGui extends GUI {
 
         inventory.setItem(
                 45, GUIFile.getGuiItem(configPath + ".ICONS.BACK-TO-HUB").get());
-        inventory.setItem(49, elo ? LbGuiUtil.createGlobalEloLb() : LbGuiUtil.createGlobalWinLb());
+        inventory.setItem(49, LbGuiUtil.createLbItem(elo ? LbSecondaryType.ELO : LbSecondaryType.WIN, null));
         inventory.setItem(53, LbGuiUtil.getCacheInfoItem());
 
         updatePlayers();

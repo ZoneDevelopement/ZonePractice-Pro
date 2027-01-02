@@ -17,6 +17,7 @@ import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -30,6 +31,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public enum LbGuiUtil {
     ;
+
+    private static final int SHOW_PLAYERS = 10;
 
     private static Component parseColor(String raw) {
         if (raw == null || raw.isEmpty()) return Component.empty();
@@ -167,238 +170,52 @@ public enum LbGuiUtil {
         return itemStack;
     }
 
-    public static ItemStack createEloLbItem(NormalLadder ladder) {
-        List<String> lore = new ArrayList<>();
+    /** Top 10 item of a ladder, or of the global leaderboard when the ladder is null. */
+    public static ItemStack createLbItem(LbSecondaryType type, NormalLadder ladder) {
+        boolean global = ladder == null;
+        String path = "GUIS.STATISTICS." + type.name() + "-LEADERBOARD.ICONS." + (global ? "GLOBAL" : "LADDER")
+                + "-LEADERBOARD.";
+        String statPlaceholder =
+                "%" + (global ? "global_" : "ladder_") + type.name().toLowerCase(Locale.ROOT) + "%";
         Leaderboard leaderboard =
-                LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.ELO, ladder);
-        int showPlayers = 10;
+                LeaderboardManager.getInstance().searchLB(global ? LbMainType.GLOBAL : LbMainType.LADDER, type, ladder);
 
+        List<String> lore = new ArrayList<>();
         if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList(
-                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.NO-LEADERBOARD"));
+            lore.addAll(GUIFile.getStringList(path + "LORE.NO-LEADERBOARD"));
         } else {
-            List<OfflinePlayer> topPlayers = new ArrayList<>();
-            Map<OfflinePlayer, Integer> list = leaderboard.getList();
-            for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null
-                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
-                    topPlayers.add(player);
-                }
-                if (topPlayers.size() >= showPlayers) break;
-            }
-
-            List<String> topStrings = new ArrayList<>();
-            for (int i = 1; i <= showPlayers; i++) {
-                if (topPlayers.size() > i - 1) {
-                    OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile =
-                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
-                    Division division =
-                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
-                    int stat = list.get(target);
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
-                            .replace("%number%", String.valueOf(i))
-                            .replace("%player%", target.getName())
-                            .replace("%ladder_elo%", String.valueOf(stat))
-                            .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace(
-                                    "%division_short%",
-                                    division != null ? Common.mmToNormal(division.getShortName()) : ""));
-                } else {
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT-NULL")
-                            .replace("%number%", String.valueOf(i)));
-                }
-            }
-
-            for (String line : GUIFile.getStringList(
-                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.LEADERBOARD")) {
+            List<String> topStrings = getTopLines(leaderboard.getList(), path, statPlaceholder);
+            for (String line : GUIFile.getStringList(path + "LORE.LEADERBOARD")) {
                 if (line.contains("%top%")) lore.addAll(topStrings);
                 else lore.add(line);
             }
         }
 
-        String name = GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.LADDER-LEADERBOARD.NAME")
-                .replace("%ladder%", ladder.getDisplayName())
-                .replace("%number%", String.valueOf(showPlayers));
-        return buildItem(ladder.getIcon(), name, lore);
+        String name = GUIFile.getString(path + "NAME").replace("%number%", String.valueOf(SHOW_PLAYERS));
+        if (global) return buildItem(new ItemStack(Material.valueOf(GUIFile.getString(path + "MATERIAL"))), name, lore);
+        return buildItem(ladder.getIcon(), name.replace("%ladder%", ladder.getDisplayName()), lore);
     }
 
-    public static ItemStack createGlobalEloLb() {
-        List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard =
-                LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.ELO, null);
-        int showPlayers = 10;
+    private static List<String> getTopLines(Map<OfflinePlayer, Integer> list, String path, String statPlaceholder) {
+        List<String> lines = new ArrayList<>();
+        for (Map.Entry<OfflinePlayer, Integer> entry : list.entrySet()) {
+            if (lines.size() >= SHOW_PLAYERS) break;
+            OfflinePlayer player = entry.getKey();
+            Profile profile = ProfileManager.getInstance().getProfiles().get(player.getUniqueId());
+            if (player.getName() == null || profile == null) continue;
 
-        if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList(
-                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.NO-LEADERBOARD"));
-        } else {
-            List<OfflinePlayer> topPlayers = new ArrayList<>();
-            Map<OfflinePlayer, Integer> list = leaderboard.getList();
-            for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null
-                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
-                    topPlayers.add(player);
-                }
-                if (topPlayers.size() >= showPlayers) break;
-            }
-
-            List<String> topStrings = new ArrayList<>();
-            for (int i = 1; i <= showPlayers; i++) {
-                if (topPlayers.size() > i - 1) {
-                    OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile =
-                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
-                    Division division =
-                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
-                    int stat = list.get(target);
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
-                            .replace("%number%", String.valueOf(i))
-                            .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace(
-                                    "%division_short%",
-                                    division != null ? Common.mmToNormal(division.getShortName()) : "")
-                            .replace("%player%", target.getName())
-                            .replace("%global_elo%", String.valueOf(stat)));
-                } else {
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT-NULL")
-                            .replace("%number%", String.valueOf(i)));
-                }
-            }
-
-            for (String line : GUIFile.getStringList(
-                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.LEADERBOARD")) {
-                if (line.contains("%top%")) lore.addAll(topStrings);
-                else lore.add(line);
-            }
+            Division division = profile.getStats().getDivision();
+            lines.add(GUIFile.getString(path + "LORE.FORMAT")
+                    .replace("%number%", String.valueOf(lines.size() + 1))
+                    .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
+                    .replace("%division_short%", division != null ? Common.mmToNormal(division.getShortName()) : "")
+                    .replace("%player%", player.getName())
+                    .replace(statPlaceholder, String.valueOf(entry.getValue())));
         }
-
-        String name = GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.NAME")
-                .replace("%number%", String.valueOf(showPlayers));
-        Material mat = Material.valueOf(
-                GUIFile.getString("GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.MATERIAL"));
-        return buildItem(mat, name, lore);
-    }
-
-    public static ItemStack createWinLbItem(NormalLadder ladder) {
-        List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard =
-                LeaderboardManager.getInstance().searchLB(LbMainType.LADDER, LbSecondaryType.WIN, ladder);
-        int showPlayers = 10;
-
-        if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList(
-                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.NO-LEADERBOARD"));
-        } else {
-            List<OfflinePlayer> topPlayers = new ArrayList<>();
-            Map<OfflinePlayer, Integer> list = leaderboard.getList();
-            for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null
-                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
-                    topPlayers.add(player);
-                }
-                if (topPlayers.size() >= showPlayers) break;
-            }
-
-            List<String> topStrings = new ArrayList<>();
-            for (int i = 1; i <= showPlayers; i++) {
-                if (topPlayers.size() > i - 1) {
-                    OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile =
-                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
-                    Division division =
-                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
-                    int stat = list.get(target);
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT")
-                            .replace("%number%", String.valueOf(i))
-                            .replace("%player%", Objects.requireNonNull(target.getName()))
-                            .replace("%ladder_win%", String.valueOf(stat))
-                            .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace(
-                                    "%division_short%",
-                                    division != null ? Common.mmToNormal(division.getShortName()) : ""));
-                } else {
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.FORMAT-NULL")
-                            .replace("%number%", String.valueOf(i)));
-                }
-            }
-
-            for (String line : GUIFile.getStringList(
-                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.LORE.LEADERBOARD")) {
-                if (line.contains("%top%")) lore.addAll(topStrings);
-                else lore.add(line);
-            }
-        }
-
-        String name = GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.LADDER-LEADERBOARD.NAME")
-                .replace("%ladder%", ladder.getDisplayName())
-                .replace("%number%", String.valueOf(showPlayers));
-        return buildItem(ladder.getIcon(), name, lore);
-    }
-
-    public static ItemStack createGlobalWinLb() {
-        List<String> lore = new ArrayList<>();
-        Leaderboard leaderboard =
-                LeaderboardManager.getInstance().searchLB(LbMainType.GLOBAL, LbSecondaryType.WIN, null);
-        int showPlayers = 10;
-
-        if (leaderboard == null) {
-            lore.addAll(GUIFile.getStringList(
-                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.NO-LEADERBOARD"));
-        } else {
-            List<OfflinePlayer> topPlayers = new ArrayList<>();
-            Map<OfflinePlayer, Integer> list = leaderboard.getList();
-            for (OfflinePlayer player : list.keySet()) {
-                if (player.getName() != null
-                        && ProfileManager.getInstance().getProfiles().get(player.getUniqueId()) != null) {
-                    topPlayers.add(player);
-                }
-                if (topPlayers.size() >= showPlayers) break;
-            }
-
-            List<String> topStrings = new ArrayList<>();
-            for (int i = 1; i <= showPlayers; i++) {
-                if (topPlayers.size() > i - 1) {
-                    OfflinePlayer target = topPlayers.get(i - 1);
-                    Profile targetProfile =
-                            ProfileManager.getInstance().getProfiles().get(target.getUniqueId());
-                    Division division =
-                            targetProfile != null ? targetProfile.getStats().getDivision() : null;
-                    int stat = list.get(target);
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT")
-                            .replace("%number%", String.valueOf(i))
-                            .replace("%division%", division != null ? Common.mmToNormal(division.getFullName()) : "")
-                            .replace(
-                                    "%division_short%",
-                                    division != null ? Common.mmToNormal(division.getShortName()) : "")
-                            .replace("%player%", target.getName())
-                            .replace("%global_win%", String.valueOf(stat)));
-                } else {
-                    topStrings.add(GUIFile.getString(
-                                    "GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.FORMAT-NULL")
-                            .replace("%number%", String.valueOf(i)));
-                }
-            }
-
-            for (String line : GUIFile.getStringList(
-                    "GUIS.STATISTICS.ELO-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.LORE.LEADERBOARD")) {
-                if (line.contains("%top%")) lore.addAll(topStrings);
-                else lore.add(line);
-            }
-        }
-
-        String name = GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.NAME")
-                .replace("%number%", String.valueOf(showPlayers));
-        Material mat = Material.valueOf(
-                GUIFile.getString("GUIS.STATISTICS.WIN-LEADERBOARD.ICONS.GLOBAL-LEADERBOARD.MATERIAL"));
-        return buildItem(mat, name, lore);
+        while (lines.size() < SHOW_PLAYERS)
+            lines.add(
+                    GUIFile.getString(path + "LORE.FORMAT-NULL").replace("%number%", String.valueOf(lines.size() + 1)));
+        return lines;
     }
 
     public static ItemStack getCacheInfoItem() {
@@ -410,26 +227,13 @@ public enum LbGuiUtil {
         lore.add("<gray>Last update: <green>Recently");
         lore.add("<gray>Next update: <yellow>Within 5 minutes");
         lore.add("<dark_gray><st>------------------------");
-        return buildItem(Material.CLOCK, "<yellow>Auto-Update Info", lore);
+        return buildItem(new ItemStack(Material.CLOCK), "<yellow>Auto-Update Info", lore);
     }
 
     // Item building helpers
     /** Builds an ItemStack from an existing icon with a parsed name and lore. */
     private static ItemStack buildItem(ItemStack icon, String name, List<String> lore) {
         ItemStack item = icon != null ? icon.clone() : new ItemStack(Material.BARRIER);
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            meta.displayName(parseColor(name));
-            meta.lore(parseColorLore(lore));
-            ItemCreateUtil.hideItemFlags(meta);
-            item.setItemMeta(meta);
-        }
-        return item;
-    }
-
-    /** Builds an ItemStack from a material with a parsed name and lore. */
-    private static ItemStack buildItem(Material material, String name, List<String> lore) {
-        ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.displayName(parseColor(name));
