@@ -108,7 +108,7 @@ public class ShieldColorPickerGui extends GUI {
     }
 
     private void handleColorPick(Player player, DyeColor color) {
-        ShieldLayout layout = getLayout();
+        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
         if (layout == null) return;
 
         if (layerIndex == -1) {
@@ -127,7 +127,7 @@ public class ShieldColorPickerGui extends GUI {
     }
 
     private ItemStack buildColorItem(DyeColor color) {
-        Material wool = ShieldEditorGui.dyeToWool(color);
+        Material wool = ShieldCosmeticsUtil.wool(color);
         GUIItem item = new GUIItem(wool);
         boolean active = (color == preselected);
 
@@ -135,7 +135,7 @@ public class ShieldColorPickerGui extends GUI {
                 active
                         ? "GUIS.COSMETICS.SHIELD.COLOR-PICKER.NAME-PREFIX-SELECTED"
                         : "GUIS.COSMETICS.SHIELD.COLOR-PICKER.NAME-PREFIX-UNSELECTED");
-        item.setName(prefix + fmt(color.name()));
+        item.setName(prefix + ShieldCosmeticsUtil.formatName(color.name()));
         List<String> lore = new ArrayList<>();
         String stateLine = GUIFile.getString(
                 active
@@ -145,16 +145,5 @@ public class ShieldColorPickerGui extends GUI {
         item.setLore(lore);
         if (active) item.setGlowing(true);
         return item.get();
-    }
-
-    private ShieldLayout getLayout() {
-        List<ShieldLayout> layouts = profile.getCosmeticsData().getShieldLayouts();
-        if (layoutIndex < 0 || layoutIndex >= layouts.size()) return null;
-        return layouts.get(layoutIndex);
-    }
-
-    private static String fmt(String raw) {
-        String lower = raw.replace('_', ' ').toLowerCase();
-        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 }
