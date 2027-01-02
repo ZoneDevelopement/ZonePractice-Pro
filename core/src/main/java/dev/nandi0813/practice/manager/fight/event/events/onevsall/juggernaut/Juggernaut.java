@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.interfaces.FFAEvent;
 import dev.nandi0813.practice.manager.server.ServerManager;
+import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.KitData;
 import lombok.Getter;
 import org.bukkit.Bukkit;
@@ -77,6 +78,18 @@ public class Juggernaut extends FFAEvent {
                     : null;
             this.endEvent();
         }
+    }
+
+    // A quitting player is already out of the list before killPlayer runs, so the juggernaut's exit is caught here.
+    @Override
+    public boolean checkIfEnd() {
+        if (juggernaut != null && !players.contains(juggernaut) && players.size() > 1) {
+            this.winner = players.getFirst();
+            this.endEvent();
+            SpectatorManager.getInstance().getSpectatorMenuGui().update();
+            return true;
+        }
+        return super.checkIfEnd();
     }
 
     @Override
