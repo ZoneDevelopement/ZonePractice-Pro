@@ -1,4 +1,4 @@
-import { joinBot, waitForChat, clickItem, quitAll } from '../lib/bot.js';
+import { joinBot, waitForChat, clickItem, quitAll, MENU_READY_MS } from '../lib/bot.js';
 import { sleep, waitFor } from '../lib/util.js';
 
 // The first copy starts at -1000000 60 0; the source arena starts at 140 60 0.
@@ -15,6 +15,7 @@ async function clickSlot(bot, slot, title) {
     10000,
     `${bot.username} window ${title}`,
   );
+  await sleep(MENU_READY_MS);
   await bot.clickWindow(slot, 0, 0);
 }
 
