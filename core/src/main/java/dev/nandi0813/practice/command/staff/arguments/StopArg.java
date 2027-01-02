@@ -11,35 +11,35 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class StopArg {
     private StopArg() {}
 
-    public static void run(Player player, String label, String[] args) {
-        if (!Common.checkPermission(player, "zpp.staffmode.stop", "COMMAND.STAFF.NO-PERMISSION")) return;
+    public static void run(CommandSender sender, String label, String[] args) {
+        if (!Common.checkPermission(sender, "zpp.staffmode.stop", "COMMAND.STAFF.NO-PERMISSION")) return;
 
         if (args.length != 2) {
-            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);
+            Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.COMMAND-HELP", "%label%", label);
             return;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         Profile targetProfile = ProfileManager.getInstance().getProfile(target);
         if (target == null || targetProfile == null) {
-            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.TARGET-OFFLINE", "%target%", args[1]);
+            Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.TARGET-OFFLINE", "%target%", args[1]);
             return;
         }
 
-        if (player != target && target.hasPermission("zpp.bypass.stop")) {
-            Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.TARGET-BYPASS", "%target%", target.getName());
+        if (sender instanceof Player && sender != target && target.hasPermission("zpp.bypass.stop")) {
+            Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.TARGET-BYPASS", "%target%", target.getName());
             return;
         }
 
+        String actor = sender instanceof Player ? sender.getName() : LanguageManager.getString("CONSOLE-NAME");
         ProfileStatus profileStatus = targetProfile.getStatus();
         switch (profileStatus) {
             case MATCH:
@@ -48,9 +48,9 @@ public final class StopArg {
 
                 match.removePlayer(target, false);
 
-                Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.MATCH.PLAYER", "%target%", target.getName());
+                Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.MATCH.PLAYER", "%target%", target.getName());
                 target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.TARGET")
-                        .replace("%player%", player.getName()));
+                        .replace("%player%", actor));
                 match.sendMessage(
                         LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.MATCH")
                                 .replace("%target%", target.getName()),
@@ -62,9 +62,9 @@ public final class StopArg {
 
                 event.removePlayer(target, false);
 
-                Common.sendLang(player, "COMMAND.STAFF.ARGUMENTS.STOP.EVENT.PLAYER", "%target%", target.getName());
+                Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.EVENT.PLAYER", "%target%", target.getName());
                 target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.TARGET")
-                        .replace("%player%", player.getName()));
+                        .replace("%player%", actor));
                 event.sendMessage(
                         LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.EVENT")
                                 .replace("%target%", target.getName()),
@@ -77,91 +77,19 @@ public final class StopArg {
                     spectatable.removeSpectator(target);
 
                     Common.sendLang(
-                            player, "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.PLAYER", "%target%", target.getName());
-                    Common.sendLang(
-                            target, "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET", "%player%", player.getName());
-                }
-                break;
-        }
-    }
-
-    public static void run(String label, String[] args) {
-        if (args.length != 2) {
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.COMMAND-HELP")
-                    .replace("%label%", label));
-            return;
-        }
-
-        Player target = Bukkit.getPlayer(args[1]);
-        Profile targetProfile = ProfileManager.getInstance().getProfile(target);
-        if (target == null || targetProfile == null) {
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.TARGET-OFFLINE")
-                    .replace("%target%", args[1]));
-            return;
-        }
-
-        ProfileStatus profileStatus = targetProfile.getStatus();
-        switch (profileStatus) {
-            case MATCH:
-                Match match = MatchManager.getInstance().getLiveMatchByPlayer(target);
-                if (match == null) return;
-
-                match.removePlayer(target, false);
-
-                Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.PLAYER")
-                        .replace("%target%", target.getName()));
-                target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.TARGET")
-                        .replace("%player%", LanguageManager.getString("CONSOLE-NAME")));
-                match.sendMessage(
-                        LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.MATCH")
-                                .replace("%target%", target.getName()),
-                        true);
-                break;
-            case EVENT:
-                Event event = EventManager.getInstance().getEventByPlayer(target);
-                if (event == null) return;
-
-                event.removePlayer(target, false);
-
-                Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.PLAYER")
-                        .replace("%target%", target.getName()));
-                target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.TARGET")
-                        .replace("%player%", LanguageManager.getString("CONSOLE-NAME")));
-                event.sendMessage(
-                        LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.EVENT")
-                                .replace("%target%", target.getName()),
-                        true);
-                break;
-            case SPECTATE:
-                Spectatable spectatable =
-                        SpectatorManager.getInstance().getSpectators().get(target);
-                if (spectatable != null) {
-                    spectatable.removeSpectator(target);
-
-                    Common.sendConsoleMMMessage(
-                            LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.PLAYER")
-                                    .replace("%target%", target.getName()));
-                    Common.sendLang(
-                            target,
-                            "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET",
-                            "%player%",
-                            LanguageManager.getString("CONSOLE-NAME"));
+                            sender, "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.PLAYER", "%target%", target.getName());
+                    Common.sendLang(target, "COMMAND.STAFF.ARGUMENTS.STOP.SPECTATE.TARGET", "%player%", actor);
                 }
                 break;
         }
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-
-        if (!player.hasPermission("zpp.staffmode.stop")) return arguments;
-
-        if (args.length == 2) {
-            for (Player online : Bukkit.getOnlinePlayers()) arguments.add(online.getName());
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.staffmode.stop",
+                args,
+                2,
+                Bukkit.getOnlinePlayers().stream().map(Player::getName));
     }
 }

@@ -30,7 +30,7 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
                         ForceEndArg.run(player, label, args);
                         break;
                     case "stop":
-                        StopArg.run(player, label, args);
+                        StopArg.run(sender, label, args);
                         break;
                     case "vanish":
                         VanishArg.run(player, label, args);
@@ -43,7 +43,7 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
             if (args.length > 0) {
                 switch (args[0]) {
                     case "stop":
-                        StopArg.run(label, args);
+                        StopArg.run(sender, label, args);
                         break;
                     case "forceend":
                         ForceEndArg.run(label, args);
