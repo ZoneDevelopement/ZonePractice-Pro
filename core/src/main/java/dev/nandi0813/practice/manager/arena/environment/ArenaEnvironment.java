@@ -13,6 +13,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ArenaEnvironment {
 
+    // The value players have in vanilla. AttributeInstance#getDefaultValue returns 0 here, the default of the
+    // attribute.
+    static final double LOCATOR_RANGE = 6.0E7;
+
     private ArenaEnvironment() {}
 
     public static void apply(Player player, NormalArena arena) {
@@ -54,6 +58,6 @@ public final class ArenaEnvironment {
     /** The locator bar only lists players the viewer can see, so match visibility limits it to the match. */
     private static void setLocatorRange(Player player, boolean visible) {
         AttributeInstance range = player.getAttribute(Attribute.WAYPOINT_RECEIVE_RANGE);
-        if (range != null) range.setBaseValue(visible ? range.getDefaultValue() : 0);
+        if (range != null) range.setBaseValue(visible ? LOCATOR_RANGE : 0);
     }
 }
