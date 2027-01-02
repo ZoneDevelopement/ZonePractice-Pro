@@ -58,6 +58,17 @@ final class CopyModeTest extends PluginTestBase {
     }
 
     @Test
+    void bedAndPortalArenaNeedsBoth() {
+        NormalLadder bedWars = Fixtures.ladder("CMBED", LadderType.BEDWARS, WeightClassType.UNRANKED);
+        Arena arena = Fixtures.ladderArena("CMBEDPORTAL", bedWars);
+        arena.getAssignedLadderTypes().add(LadderType.BRIDGES);
+        assertTrue(arena.isReadyToEnable());
+
+        arena.setPortalLoc2(null);
+        assertFalse(arena.isReadyToEnable(), "portal missing");
+    }
+
+    @Test
     void basicFlagSurvivesReload() {
         Arena arena = Fixtures.buildArena("CMRELOAD", 2, buildLadder);
         arena.getCopies().get(1).setBasic(true);
