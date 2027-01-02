@@ -133,8 +133,7 @@ public class PartySettingsGui extends GUI {
                                 player,
                                 StringUtil.replaceSecondString(
                                         LanguageManager.getString("WAIT-FOR-COOLDOWN"),
-                                        PlayerCooldown.getLeftInDouble(
-                                                player, CooldownObject.LEADERBOARD_GUI_REFRESH)));
+                                        PlayerCooldown.getLeftInDouble(player, CooldownObject.PUBLIC_PARTY_CHANGE)));
                         return;
                     }
 
@@ -174,11 +173,6 @@ public class PartySettingsGui extends GUI {
                                 Common.sendLang(player, "PARTY.NO-BROADCAST-LEFT");
                                 return;
                             }
-                            if (!player.hasPermission("zpp.bypass.party.broadcast.limit")) {
-                                leaderProfile.setPartyBroadcastLeft(
-                                        Group.consume(leaderProfile.getPartyBroadcastLeft()));
-                            }
-
                             if (PlayerCooldown.isActive(player, CooldownObject.BROADCAST_PARTY_CHANGE)) {
                                 Common.sendMMMessage(
                                         player,
@@ -187,6 +181,11 @@ public class PartySettingsGui extends GUI {
                                                 PlayerCooldown.getLeftInDouble(
                                                         player, CooldownObject.BROADCAST_PARTY_CHANGE)));
                                 return;
+                            }
+
+                            if (!player.hasPermission("zpp.bypass.party.broadcast.limit")) {
+                                leaderProfile.setPartyBroadcastLeft(
+                                        Group.consume(leaderProfile.getPartyBroadcastLeft()));
                             }
 
                             PlayerCooldown.addCooldown(player, CooldownObject.BROADCAST_PARTY_CHANGE, 5);
