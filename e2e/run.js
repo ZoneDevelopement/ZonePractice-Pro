@@ -29,7 +29,7 @@ const server = new Server(root);
 const results = [];
 
 try {
-  await server.prepare({ pluginJar, packetEventsVersion, ops: ['E2EOp', 'E2EDuA', 'E2EDuB', 'E2ERkA', 'E2ERkB', 'E2ESpC', 'E2EPaA', 'E2EEvH', 'E2EEvB'] });
+  await server.prepare({ pluginJar, packetEventsVersion, ops: ['E2EOp', 'E2EDuA', 'E2EDuB', 'E2ERkA', 'E2ERkB', 'E2ESpA', 'E2ESpC', 'E2EPaA', 'E2EEvH', 'E2EEvB'] });
   console.log('Starting Paper 1.21.11...');
   await server.start();
   server.command('execute in minecraft:arenas run forceload add 0 0 30 30');
