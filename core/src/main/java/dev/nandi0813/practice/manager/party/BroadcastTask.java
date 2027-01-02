@@ -59,7 +59,7 @@ public class BroadcastTask extends BukkitRunnable {
     @Override
     public void run() {
         int times = ConfigManager.getInt("PARTY.BROADCAST-TIMES");
-        if (times >= 0 && count > times) {
+        if (times >= 0 && count >= times) {
             cancel();
             return;
         }
