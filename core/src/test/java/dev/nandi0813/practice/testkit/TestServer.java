@@ -5,18 +5,28 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.UUID;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
 import org.bukkit.WorldCreator;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.OfflinePlayerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.inventory.ItemFactoryMock;
 import org.mockbukkit.mockbukkit.world.WorldBorderMock;
 
 public class TestServer extends ServerMock {
 
     private final File worldContainer;
+
+    private final ItemFactoryMock itemFactory = new ItemFactoryMock() {
+        @Override
+        public ItemMeta getItemMeta(Material material) {
+            return material.isAir() ? null : super.getItemMeta(material);
+        }
+    };
 
     public TestServer() {
         try {
@@ -34,6 +44,12 @@ public class TestServer extends ServerMock {
     @Override
     public double[] getTPS() {
         return new double[] {20.0, 20.0, 20.0};
+    }
+
+    // MockBukkit throws for the meta of air; a real server returns null, which the kit editor relies on.
+    @Override
+    public ItemFactoryMock getItemFactory() {
+        return itemFactory;
     }
 
     @Override

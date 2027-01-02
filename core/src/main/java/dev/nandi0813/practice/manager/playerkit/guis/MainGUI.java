@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadd
 import dev.nandi0813.practice.manager.playerkit.KitItems;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitEditing;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
+import dev.nandi0813.practice.manager.playerkit.PlayerKitUtil;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -26,8 +27,6 @@ import java.util.List;
 import java.util.Map;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -143,7 +142,7 @@ public class MainGUI extends GUI {
                     if (!kitItem.isNull()) {
                         if (kitItem.getMaterial().getMaxStackSize() > 1) {
                             new AmountChangeGUI(kitItem, this).open(player);
-                        } else if (canBeEnchanted(kitItem.get())) {
+                        } else if (PlayerKitUtil.canBeEnchanted(kitItem.get())) {
                             new EnchantGUI(kitItem, this).open(player);
                         }
                     }
@@ -267,19 +266,5 @@ public class MainGUI extends GUI {
 
         PlayerKitManager.getInstance().getEditing().remove(player);
         PlayerKitManager.getInstance().getEditing().put(player, new PlayerKitEditing(customLadder));
-    }
-
-    private static boolean canBeEnchanted(ItemStack itemStack) {
-        if (itemStack == null || itemStack.getType() == Material.AIR) {
-            return false;
-        }
-
-        for (Enchantment enchantment : Common.getAllEnchantments()) {
-            if (enchantment.canEnchantItem(itemStack)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
