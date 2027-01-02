@@ -1,12 +1,10 @@
 package dev.nandi0813.practice.command.practice.arguments;
 
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class TeleportArg {
 
@@ -31,16 +29,7 @@ public final class TeleportArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-
-        if (args.length == 2) {
-            if (player.hasPermission("zpp.setup")) {
-                for (World world : Bukkit.getWorlds()) arguments.add(world.getName());
-            }
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player, "zpp.setup", args, 2, Bukkit.getWorlds().stream().map(World::getName));
     }
 }

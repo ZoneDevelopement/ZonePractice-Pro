@@ -3,7 +3,6 @@ package dev.nandi0813.practice.command.ffa.arguments;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.FFAArena;
 import dev.nandi0813.practice.manager.fight.ffa.FFAManager;
-import dev.nandi0813.practice.manager.fight.ffa.game.FFA;
 import dev.nandi0813.practice.manager.fight.ffa.game.FFAArenaSelectorGui;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -12,7 +11,6 @@ import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class JoinArg {
 
@@ -47,21 +45,14 @@ public final class JoinArg {
 
     public static List<String> tabComplete(Player player, String[] args) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-        List<String> arguments = new ArrayList<>();
+        if (!profile.getStatus().equals(ProfileStatus.LOBBY) || args.length != 2) return new ArrayList<>();
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY)) return arguments;
-
-        if (args.length == 2) {
-            for (FFAArena ffaArena : ArenaManager.getInstance().getFFAArenas()) {
-                FFA ffa = ffaArena.getFfa();
-                if (ffaArena.isEnabled() && ffa != null && ffa.isOpen()) {
-                    arguments.add(ffaArena.getName());
-                }
-            }
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.startingWith(
+                args[1],
+                ArenaManager.getInstance().getFFAArenas().stream()
+                        .filter(arena -> arena.isEnabled()
+                                && arena.getFfa() != null
+                                && arena.getFfa().isOpen())
+                        .map(FFAArena::getName));
     }
 }

@@ -6,7 +6,6 @@ import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
 
@@ -53,9 +52,13 @@ public final class InfoArg {
                             .replace("%corner2%", ArenaUtil.convertLocation(arena.getCorner2()))
                             .replace("%position1%", ArenaUtil.convertLocation(arena.getPosition1()))
                             .replace("%position2%", ArenaUtil.convertLocation(arena.getPosition2()))
-                            .replace("%partyFfaSpawns%", String.valueOf(arena.getFfaPositions().size()))
+                            .replace(
+                                    "%partyFfaSpawns%",
+                                    String.valueOf(arena.getFfaPositions().size()))
                             // Older language files still use the removed center placeholder.
-                            .replace("%partyFfaCenter%", String.valueOf(arena.getFfaPositions().size()))
+                            .replace(
+                                    "%partyFfaCenter%",
+                                    String.valueOf(arena.getFfaPositions().size()))
                             .replace(
                                     "%status%",
                                     arena.isEnabled()
@@ -67,15 +70,11 @@ public final class InfoArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.setup")) return arguments;
-
-        if (args.length == 2) {
-            for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) arguments.add(arena.getName());
-
-            return org.bukkit.util.StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.setup",
+                args,
+                2,
+                ArenaManager.getInstance().getArenaList().stream().map(DisplayArena::getName));
     }
 }

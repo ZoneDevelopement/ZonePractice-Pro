@@ -9,12 +9,10 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.StringUtil;
 
 public final class IconArg {
 
@@ -61,15 +59,11 @@ public final class IconArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.setup")) return arguments;
-
-        if (args.length == 3) {
-            for (Ladder ladder : LadderManager.getInstance().getLadders()) arguments.add(ladder.getName());
-
-            return StringUtil.copyPartialMatches(args[2], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.setup",
+                args,
+                3,
+                LadderManager.getInstance().getLadders().stream().map(Ladder::getName));
     }
 }

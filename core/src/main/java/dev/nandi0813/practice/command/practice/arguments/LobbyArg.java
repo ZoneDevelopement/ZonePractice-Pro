@@ -5,11 +5,10 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class LobbyArg {
 
@@ -44,17 +43,6 @@ public final class LobbyArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-
-        if (!player.hasPermission("zpp.practice.lobby")) return arguments;
-
-        if (args.length == 2) {
-            arguments.add("set");
-            arguments.add("load");
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(player, "zpp.practice.lobby", args, 2, Stream.of("set", "load"));
     }
 }
