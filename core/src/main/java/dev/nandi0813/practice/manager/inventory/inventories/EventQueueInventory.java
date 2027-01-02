@@ -17,12 +17,15 @@ public class EventQueueInventory extends Inventory {
         super(InventoryType.EVENT_QUEUE, HotbarItems.eventQueue());
     }
 
-    // Only the leave item is shown, EXTRA items are not.
     @Override
     protected void set(Player player) {
-        InvItem leaveItem = invItems.getLast();
         Event event = EventManager.getInstance().getEventByPlayer(player);
-        if (leaveItem.getSlot() == -1 || event == null) return;
+        if (event == null) return;
+
+        super.set(player);
+
+        InvItem leaveItem = invItems.getLast();
+        if (leaveItem.getSlot() == -1) return;
 
         ItemStack item = leaveItem.getItem().clone();
         ItemMeta itemMeta = item.getItemMeta();

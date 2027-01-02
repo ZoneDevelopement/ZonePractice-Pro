@@ -5,8 +5,8 @@ import org.bukkit.entity.Player;
 
 public class ExtraInvItem extends InvItem {
 
-    public ExtraInvItem(String path, boolean visible) {
-        super(path, player -> runCommand(path, player), player -> visible);
+    public ExtraInvItem(String path) {
+        super(path, player -> runCommand(path, player));
     }
 
     private static void runCommand(String path, Player player) {

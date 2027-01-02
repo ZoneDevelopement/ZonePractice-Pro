@@ -109,9 +109,7 @@ public class Inventory {
         if (config.isConfigurationSection(type.getPath() + ".EXTRA")) {
             for (String itemPath : Objects.requireNonNull(config.getConfigurationSection(type.getPath() + ".EXTRA"))
                     .getKeys(false)) {
-                // The match queue hotbar does not show its EXTRA items.
-                invItems.add(
-                        new ExtraInvItem(type.getPath() + ".EXTRA." + itemPath, type != InventoryType.MATCH_QUEUE));
+                invItems.add(new ExtraInvItem(type.getPath() + ".EXTRA." + itemPath));
             }
         }
     }

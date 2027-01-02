@@ -124,7 +124,7 @@ public final class HotbarItems {
                                     .get(player);
                             if (spectatable != null) spectatable.removeSpectator(player);
                         },
-                        player -> profile(player).getStatus().equals(ProfileStatus.SPECTATE)),
+                        player -> SpectatorManager.getInstance().getSpectators().containsKey(player)),
                 new InvItem("STAFF-MODE.NORMAL.TURN-OFF", HotbarItems::disableStaffMode),
                 new InvItem("STAFF-MODE.NORMAL.RANDOM-GAME-SPECTATE", SpectatorManager::spectateRandomMatch));
     }

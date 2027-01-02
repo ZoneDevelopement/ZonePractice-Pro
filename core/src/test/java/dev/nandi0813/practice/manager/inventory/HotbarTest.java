@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.server.ServerManager;
+import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.lang.reflect.Field;
@@ -106,14 +107,14 @@ final class HotbarTest extends PluginTestBase {
     }
 
     @Test
-    void queueHotbarsNeverShowExtraItems() throws Exception {
+    void queueHotbarsShowExtraItems() throws Exception {
         for (String path : new String[] {"QUEUE.MATCH", "QUEUE.EVENT", "PARTY"}) extra(path, 6);
         manager().loadInventories();
 
         profile().setStatus(ProfileStatus.QUEUE);
-        assertEquals(Map.of(4, Material.RED_DYE), show(InventoryType.MATCH_QUEUE));
+        assertEquals(Map.of(4, Material.RED_DYE, 6, Material.DIRT), show(InventoryType.MATCH_QUEUE));
         assertEquals(Map.of(), show(InventoryType.EVENT_QUEUE), "not in an event");
-        assertEquals(Material.DIRT, show(InventoryType.PARTY).get(6), "other hotbars show them");
+        assertEquals(Material.DIRT, show(InventoryType.PARTY).get(6));
 
         profile().setStatus(ProfileStatus.LOBBY);
         Fixtures.sumoEvent();
@@ -122,7 +123,7 @@ final class HotbarTest extends PluginTestBase {
         player.addAttachment(plugin, "zpp.event.join", true);
         player.performCommand("event join");
         tick(2);
-        assertEquals(Map.of(4, Material.RED_DYE), items());
+        assertEquals(Map.of(4, Material.RED_DYE, 6, Material.DIRT), items());
         assertEquals("Leave Sumo Event Queue (Right-Click)", name(4));
     }
 
@@ -133,9 +134,10 @@ final class HotbarTest extends PluginTestBase {
         assertNull(player.getInventory().getItem(7), "not spectating");
 
         profile().setHideFromPlayers(true);
-        profile().setStatus(ProfileStatus.SPECTATE);
+        SpectatorManager.getInstance().getSpectators().put(player, null);
         assertEquals("Show Myself To Players (Right-Click)", showAndName(InventoryType.STAFF_MODE, 8));
         assertEquals(Material.RED_DYE, items().get(7), "leave spectate item");
+        SpectatorManager.getInstance().getSpectators().remove(player);
     }
 
     @Test
