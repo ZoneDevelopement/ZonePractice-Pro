@@ -2,7 +2,6 @@ package dev.nandi0813.practice.manager.playerkit.guis;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
-import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
@@ -10,30 +9,23 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.*;
-import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-public class EnchantGUI extends GUI {
+public class EnchantGUI extends KitItemEditGUI {
 
     private final Map<ItemStack, Enchantment> icons = new HashMap<>();
 
     private Enchantment selectedEnchantment = null;
-    private final KitItem kitItem;
     private final int maxDurability;
-    private final GUI backTo;
 
     public EnchantGUI(KitItem kitItem, GUI backTo) {
-        super(GUIType.PlayerCustom_Enchant);
-        this.kitItem = kitItem;
+        super(GUIType.PlayerCustom_Enchant, kitItem, backTo);
         this.maxDurability = kitItem.getMaterial().getMaxDurability();
-        this.backTo = backTo;
         this.gui.put(1, InventoryUtil.createInventory(StaticItems.ENCHANT_GUI_TITLE, 6));
         this.build();
     }
@@ -103,8 +95,8 @@ public class EnchantGUI extends GUI {
         LinkedHashMap<ItemStack, Enchantment> sortedMap = new LinkedHashMap<>();
 
         map.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(
-                        Comparator.comparing((Enchantment enchantment) -> enchantment.getKey().getKey())))
+                .sorted(Map.Entry.comparingByValue(Comparator.comparing(
+                        (Enchantment enchantment) -> enchantment.getKey().getKey())))
                 .forEachOrdered(x -> sortedMap.put(x.getKey(), x.getValue()));
 
         return sortedMap;
@@ -127,35 +119,7 @@ public class EnchantGUI extends GUI {
                 backTo.update();
                 break;
             case 44:
-                new AnvilGUI.Builder()
-                        .plugin(ZonePractice.getInstance())
-                        .onClose(stateSnapshot -> Bukkit.getScheduler()
-                                .runTaskLater(ZonePractice.getInstance(), () -> backTo.open(player), 2L))
-                        .onClick((anvilSlot, stateSnapshot) -> {
-                            if (anvilSlot != AnvilGUI.Slot.OUTPUT) {
-                                return Collections.emptyList();
-                            }
-
-                            try {
-                                String text = stateSnapshot.getText();
-                                if (text.startsWith("#")) text = text.replaceFirst("#", "");
-
-                                int number = Integer.parseInt(text);
-                                if (number < 1) {
-                                    return List.of(AnvilGUI.ResponseAction.replaceInputText("Invalid number"));
-                                } else {
-                                    kitItem.setDurability(Math.min(number, maxDurability));
-                                    backTo.update();
-                                }
-
-                                return List.of(AnvilGUI.ResponseAction.close());
-                            } catch (Exception exception) {
-                                return List.of(AnvilGUI.ResponseAction.replaceInputText("Invalid number"));
-                            }
-                        })
-                        .text("#")
-                        .title(StaticItems.CUSTOM_DURABILITY_GUI_TITLE.replace("%max%", String.valueOf(maxDurability)))
-                        .open(player);
+                openNumberInput(player, StaticItems.CUSTOM_DURABILITY_GUI_TITLE, maxDurability, kitItem::setDurability);
                 break;
             case 53:
                 kitItem.clearEnchants();
@@ -212,28 +176,11 @@ public class EnchantGUI extends GUI {
                     StaticItems.ENCHANTMENT_LEVEL_MAP
                             .get(i - 46)
                             .cloneItem()
-                            .replace("%enchantment%", StringUtil.getNormalizedName(enchantment.getKey().getKey()))
+                            .replace(
+                                    "%enchantment%",
+                                    StringUtil.getNormalizedName(
+                                            enchantment.getKey().getKey()))
                             .get());
         }
-    }
-
-    @Override
-    public void handleCloseEvent(InventoryCloseEvent e) {
-        Player player = (Player) e.getPlayer();
-
-        Bukkit.getScheduler()
-                .runTaskLater(
-                        ZonePractice.getInstance(),
-                        () -> {
-                            if (player.getOpenInventory() != null
-                                    && player.getOpenInventory().getType().equals(InventoryType.ANVIL)) {
-                                return;
-                            } else if (GUIManager.getInstance().getOpenGUI().containsKey(player)) {
-                                return;
-                            }
-
-                            backTo.open(player);
-                        },
-                        5L);
     }
 }
