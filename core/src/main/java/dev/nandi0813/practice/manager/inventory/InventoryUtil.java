@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.nametag.TeamPacketBlocker;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.util.NameFormatUtil;
 import dev.nandi0813.practice.util.PermanentConfig;
+import lombok.Value;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -86,44 +87,12 @@ public enum InventoryUtil {
                 nametag.getPrefix(), nametag.getScoreboardNameColor(), nametag.getSuffix(), nametag.getSortPriority());
     }
 
-    public static final class LobbyNametag {
-        private final Component prefix;
-        private final Component name;
-        private final NamedTextColor scoreboardNameColor;
-        private final Component suffix;
-        private final int sortPriority;
-
-        public LobbyNametag(
-                Component prefix,
-                Component name,
-                NamedTextColor scoreboardNameColor,
-                Component suffix,
-                int sortPriority) {
-            this.prefix = prefix;
-            this.name = name;
-            this.scoreboardNameColor = scoreboardNameColor;
-            this.suffix = suffix;
-            this.sortPriority = sortPriority;
-        }
-
-        public Component getPrefix() {
-            return prefix;
-        }
-
-        public Component getName() {
-            return name;
-        }
-
-        public NamedTextColor getScoreboardNameColor() {
-            return scoreboardNameColor;
-        }
-
-        public Component getSuffix() {
-            return suffix;
-        }
-
-        public int getSortPriority() {
-            return sortPriority;
-        }
+    @Value
+    public static class LobbyNametag {
+        Component prefix;
+        Component name;
+        NamedTextColor scoreboardNameColor;
+        Component suffix;
+        int sortPriority;
     }
 }
