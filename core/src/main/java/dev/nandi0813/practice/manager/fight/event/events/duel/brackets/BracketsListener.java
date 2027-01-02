@@ -55,13 +55,13 @@ public class BracketsListener extends DuelListener {
             }
 
             for (Player eventPlayer : brackets.getPlayers()) {
-                if (duelFight.getPlayers().contains(eventPlayer)) return;
+                if (duelFight.getPlayers().contains(eventPlayer)) continue;
 
                 ZonePractice.getEntityHider().hideEntity(eventPlayer, e.getEntity());
             }
 
             for (Player eventSpectator : brackets.getSpectators()) {
-                if (duelFight.getSpectators().contains(eventSpectator)) return;
+                if (duelFight.getSpectators().contains(eventSpectator)) continue;
 
                 ZonePractice.getEntityHider().hideEntity(eventSpectator, e.getEntity());
             }

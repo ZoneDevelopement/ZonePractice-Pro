@@ -52,29 +52,7 @@ public class TNTTagListener extends EventListenerInterface {
     @Override
     public void onPlayerQuit(Event event, PlayerQuitEvent e) {
         if (event instanceof TNTTag tntTag) {
-            Player player = e.getPlayer();
-
-            if (event.getStatus().equals(EventStatus.LIVE)) {
-                if (tntTag.getTaggedPlayers().contains(player)) {
-                    for (Player eventPlayer : tntTag.getPlayers()) {
-                        if (eventPlayer.equals(player)) {
-                            continue;
-                        }
-                        if (tntTag.getTaggedPlayers().contains(eventPlayer)) {
-                            continue;
-                        }
-
-                        tntTag.sendMessage(
-                                "<red>Since " + player.getName() + " left the game, the new IT will be "
-                                        + eventPlayer.getName() + ".",
-                                true);
-                        tntTag.setTag(null, eventPlayer);
-                        break;
-                    }
-                }
-            }
-
-            tntTag.removePlayer(player, true);
+            tntTag.removePlayer(e.getPlayer(), true);
         }
     }
 

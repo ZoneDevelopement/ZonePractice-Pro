@@ -150,6 +150,7 @@ public final class Fixtures {
     public static TNTTagData tntTagEvent() throws IOException {
         World world = ArenaWorldUtil.getArenasWorld();
         TNTTagData data = (TNTTagData) EventManager.getInstance().getEventData().get(EventType.TNTTAG);
+        if (data.isEnabled()) return data;
         data.setCuboidLoc1(new Location(world, 4980, 50, -20));
         data.setCuboidLoc2(new Location(world, 5020, 80, 20));
         data.addSpawn(new Location(world, 4997, 64, 0));

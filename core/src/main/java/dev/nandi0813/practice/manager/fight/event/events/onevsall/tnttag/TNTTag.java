@@ -53,6 +53,27 @@ public class TNTTag extends RoundEvent {
     }
 
     @Override
+    public void removePlayer(Player player, boolean message) {
+        if (this.taggedPlayers.remove(player) && this.status.equals(EventStatus.LIVE)) passTag(player);
+        super.removePlayer(player, message);
+    }
+
+    /** Someone else becomes IT when a tagged player leaves. */
+    private void passTag(Player leaver) {
+        for (Player next : this.players) {
+            if (next.equals(leaver) || this.taggedPlayers.contains(next)) continue;
+
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.TAGGED-PLAYER-LEFT")
+                            .replace("%player%", leaver.getName())
+                            .replace("%target%", next.getName()),
+                    true);
+            this.setTag(null, next);
+            return;
+        }
+    }
+
+    @Override
     public void killPlayer(Player player, boolean teleport) {
         if (!this.players.contains(player)) {
             return;

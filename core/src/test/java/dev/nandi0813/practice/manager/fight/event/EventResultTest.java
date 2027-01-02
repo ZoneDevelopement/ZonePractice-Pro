@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.oitc.OITC;
+import dev.nandi0813.practice.manager.fight.event.events.onevsall.tnttag.TNTTag;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.fight.event.interfaces.EventData;
 import dev.nandi0813.practice.manager.fight.event.runnables.DurationRunnable;
@@ -70,6 +71,30 @@ final class EventResultTest extends PluginTestBase {
 
         event.endEvent();
         finish(event, a, b);
+    }
+
+    @Test
+    void quittingTntTagPlayerPassesTheTag() throws IOException {
+        Fixtures.tntTagEvent();
+        PlayerMock a = join("ErD1");
+        PlayerMock b = join("ErD2");
+        PlayerMock c = join("ErD3");
+        TNTTag event = (TNTTag) startLive(EventType.TNTTAG, a, b, c);
+        PlayerMock tagged = (PlayerMock) event.getTaggedPlayers().getFirst();
+        PlayerMock other = tagged == a ? b : a;
+        messages(other);
+
+        quit(tagged);
+
+        assertEquals(1, event.getTaggedPlayers().size());
+        assertTrue(event.getPlayers().contains(event.getTaggedPlayers().getFirst()));
+        assertTrue(messages(other).stream().anyMatch(m -> m.startsWith("Since " + tagged.getName())));
+        event.endEvent();
+        finish(
+                event,
+                a == tagged
+                        ? new PlayerMock[] {b, c}
+                        : b == tagged ? new PlayerMock[] {a, c} : new PlayerMock[] {a, b});
     }
 
     @Test
