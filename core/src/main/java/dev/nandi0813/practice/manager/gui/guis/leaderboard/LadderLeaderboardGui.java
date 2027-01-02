@@ -12,11 +12,14 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -24,14 +27,15 @@ public class LadderLeaderboardGui extends GUI {
 
     private static final long REFRESH_INTERVAL_MS = TimeUnit.MINUTES.toMillis(5);
 
-    private final GUI backTo;
+    /** The menu is shared, so each viewer has their own way back. */
+    private final Map<Player, GUI> backTo = new HashMap<>();
+
     private final boolean elo;
     private final String configPath;
     private long updatedAt;
 
-    protected LadderLeaderboardGui(GUIType type, GUI backTo) {
+    protected LadderLeaderboardGui(GUIType type) {
         super(type);
-        this.backTo = backTo;
         this.elo = type == GUIType.Leaderboard_ELO;
         this.configPath = "GUIS.STATISTICS." + (elo ? "ELO-LEADERBOARD" : "WIN-LEADERBOARD");
         this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString(configPath + ".TITLE"), 6));
@@ -96,6 +100,16 @@ public class LadderLeaderboardGui extends GUI {
         return super.update(forceRefresh);
     }
 
+    public void open(Player player, GUI backTo) {
+        open(player);
+        this.backTo.put(player, backTo);
+    }
+
+    @Override
+    public void handleCloseEvent(InventoryCloseEvent e) {
+        backTo.remove((Player) e.getPlayer());
+    }
+
     @Override
     public void open(Player player, int page) {
         if (!Bukkit.isPrimaryThread()) {
@@ -116,7 +130,8 @@ public class LadderLeaderboardGui extends GUI {
         e.setCancelled(true);
 
         if (slot == 45) {
-            if (backTo != null) backTo.open(player);
+            GUI previous = backTo.get(player);
+            if (previous != null) previous.open(player);
             else player.closeInventory();
         }
     }
