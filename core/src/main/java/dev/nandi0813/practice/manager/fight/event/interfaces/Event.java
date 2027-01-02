@@ -3,6 +3,8 @@ package dev.nandi0813.practice.manager.fight.event.interfaces;
 import dev.nandi0813.api.Event.Event.EventEndEvent;
 import dev.nandi0813.api.Event.Event.EventStartEvent;
 import dev.nandi0813.api.Event.Spectate.End.EventSpectateEndEvent;
+import dev.nandi0813.api.Event.Spectate.Start.EventSpectateStartEvent;
+import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
@@ -12,28 +14,38 @@ import dev.nandi0813.practice.manager.fight.event.runnables.DurationRunnable;
 import dev.nandi0813.practice.manager.fight.event.runnables.EndRunnable;
 import dev.nandi0813.practice.manager.fight.event.runnables.StartRunnable;
 import dev.nandi0813.practice.manager.fight.event.runnables.queue.QueueRunnable;
+import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.Cuboid;
 import dev.nandi0813.practice.util.PermanentConfig;
+import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.fightmapchange.FightChangeOptimized;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.Event {
 
+    protected static final Random random = new Random();
+
     protected final EventData eventData;
 
     @Getter
     protected final EventType type;
+
+    /** Language section of this event type. */
+    @Getter
+    private final String languagePath;
 
     @Getter
     protected final Object starter;
@@ -66,6 +78,7 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
         this.starter = starter;
         this.eventData = eventData;
         this.type = eventData.getType();
+        this.languagePath = "COMMAND.EVENT.ARGUMENTS." + type.name();
         this.status = EventStatus.COLLECTING;
 
         this.players = new ArrayList<>();
@@ -220,20 +233,54 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
     public abstract void handleDurationRunnable(final DurationRunnable durationRunnable);
 
     public boolean checkIfEnd() {
-        if (players.size() == 1) {
-            this.winner = players.stream().findFirst().get();
-            endEvent();
-            SpectatorManager.getInstance().getSpectatorMenuGui().update();
-            return true;
-        } else if (players.isEmpty()) {
-            endEvent();
-            SpectatorManager.getInstance().getSpectatorMenuGui().update();
-            return true;
-        }
-        return false;
+        if (players.size() > 1) return false;
+
+        if (!players.isEmpty()) this.winner = players.getFirst();
+        endEvent();
+        SpectatorManager.getInstance().getSpectatorMenuGui().update();
+        return true;
     }
 
-    public abstract void endEvent();
+    public void endEvent() {
+        if (this.status.equals(EventStatus.END)) {
+            return;
+        }
+
+        Bukkit.getPluginManager().callEvent(new EventEndEvent(this));
+
+        this.cancelAllRunnable();
+        this.status = EventStatus.END;
+
+        // On plugin disable this clears the players before the result is announced.
+        if (ZonePractice.getInstance().isEnabled()) {
+            this.endRunnable.begin();
+        } else {
+            this.endRunnable.end();
+        }
+
+        this.announceResult();
+    }
+
+    /** Sends the result and runs the winner commands. */
+    protected void announceResult() {
+        if (this.winner == null) {
+            this.sendMessage(LanguageManager.getString(languagePath + ".NO-WINNER"), true);
+            return;
+        }
+
+        this.sendMessage(getWinMessage(), true);
+        this.runWinnerCommands(this.winner);
+    }
+
+    protected String getWinMessage() {
+        return LanguageManager.getString(languagePath + ".WON-EVENT").replace("%winner%", winner.getName());
+    }
+
+    protected void runWinnerCommands(Player player) {
+        for (String cmd : type.getWinnerCMD()) {
+            ServerManager.runConsoleCommand(cmd.replace("%player%", player.getName()));
+        }
+    }
 
     public void forceEnd(final Player player) {
         if (player != null) {
@@ -274,6 +321,44 @@ public abstract class Event implements Spectatable, dev.nandi0813.api.Interface.
         for (Player player : new ArrayList<>(this.players)) this.removePlayer(player, false);
 
         for (Player spectator : new ArrayList<>(this.spectators)) this.removeSpectator(spectator);
+    }
+
+    @Override
+    public void addSpectator(Player spectator, Player target, boolean teleport, boolean message) {
+        Bukkit.getPluginManager().callEvent(new EventSpectateStartEvent(spectator, this));
+
+        if (target == null && !this.players.isEmpty()) {
+            target = this.players.get(random.nextInt(this.players.size()));
+        }
+
+        if (teleport) {
+            if (target != null) {
+                spectator.teleport(target);
+            } else {
+                spectator.teleport(this.getCuboid().getCenter());
+            }
+        }
+
+        this.addSpectator(spectator);
+        EventUtil.setEventSpectatorInventory(spectator);
+
+        if (message && !this.status.equals(EventStatus.END)) {
+            this.sendMessage(
+                    LanguageManager.getString(languagePath + ".STARTED-SPECTATING")
+                            .replace("%spectator%", spectator.getName()),
+                    true);
+        }
+
+        for (Player eventPlayer : players) {
+            PlayerHider.getInstance().hidePlayer(eventPlayer, spectator);
+        }
+
+        for (Player eventSpectator : this.spectators) {
+            if (!eventSpectator.equals(spectator)) {
+                PlayerHider.getInstance().hidePlayer(eventSpectator, spectator);
+                PlayerHider.getInstance().hidePlayer(spectator, eventSpectator);
+            }
+        }
     }
 
     @Override

@@ -73,7 +73,7 @@ public abstract class EventData extends ConfigFile {
         saveFile();
     }
 
-    protected abstract void setCustomData();
+    protected void setCustomData() {}
 
     @Override
     public void getData() {
@@ -121,7 +121,7 @@ public abstract class EventData extends ConfigFile {
         this.getCustomData();
     }
 
-    protected abstract void getCustomData();
+    protected void getCustomData() {}
 
     public void addSpawn(final Location spawn) {
         if (enabled) {
@@ -219,7 +219,8 @@ public abstract class EventData extends ConfigFile {
         this.enabled = enabled;
     }
 
-    protected abstract void enable() throws IOException;
+    /** Checks the data this type needs besides the cuboid and the spawns. */
+    protected void enable() throws IOException {}
 
     public Location getAvailableLocation() {
         if (!spawns.isEmpty()) return spawns.get(0);

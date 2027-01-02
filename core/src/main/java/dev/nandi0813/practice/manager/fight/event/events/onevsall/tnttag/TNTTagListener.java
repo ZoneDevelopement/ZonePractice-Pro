@@ -8,7 +8,6 @@ import dev.nandi0813.practice.util.Cuboid;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.*;
 
@@ -49,9 +48,6 @@ public class TNTTagListener extends EventListenerInterface {
             }
         }
     }
-
-    @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerQuit(Event event, PlayerQuitEvent e) {
@@ -101,12 +97,6 @@ public class TNTTagListener extends EventListenerInterface {
             }
         }
     }
-
-    @Override
-    public void onPlayerInteract(Event event, PlayerInteractEvent e) {}
-
-    @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 
     @Override
     public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {

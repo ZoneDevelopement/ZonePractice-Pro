@@ -10,7 +10,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
-import org.bukkit.event.player.PlayerEggThrowEvent;
 
 public class BracketsListener extends DuelListener {
 
@@ -68,7 +67,4 @@ public class BracketsListener extends DuelListener {
             }
         }
     }
-
-    @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 }

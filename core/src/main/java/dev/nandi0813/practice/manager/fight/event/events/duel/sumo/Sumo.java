@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 public class Sumo extends DuelEvent {
 
     public Sumo(Object starter, SumoData sumoData) {
-        super(starter, sumoData, "COMMAND.EVENT.ARGUMENTS.SUMO");
+        super(starter, sumoData);
     }
 
     @Override
