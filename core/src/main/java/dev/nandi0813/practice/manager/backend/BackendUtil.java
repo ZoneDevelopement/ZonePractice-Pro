@@ -50,7 +50,10 @@ public enum BackendUtil {
             List<String> flags = config.getStringList(loc + ".FLAGS");
             for (String flag : flags) {
                 try {
-                    ItemFlag itemFlag = ItemFlag.valueOf(flag);
+                    // HIDE_POTION_EFFECTS was renamed in 1.20.5.
+                    ItemFlag itemFlag = flag.equals("HIDE_POTION_EFFECTS")
+                            ? ItemFlag.HIDE_ADDITIONAL_TOOLTIP
+                            : ItemFlag.valueOf(flag);
                     guiItem.addItemFlag(itemFlag);
                 } catch (IllegalArgumentException e) {
                     Common.sendConsoleMMMessage("<red>Invalid ItemFlag: " + flag);

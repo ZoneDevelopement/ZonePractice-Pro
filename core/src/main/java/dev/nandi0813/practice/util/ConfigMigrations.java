@@ -65,6 +65,8 @@ public final class ConfigMigrations {
                 rename(builder, 97, settings + "ICONS.PILLARS-CRAFTING", settings + "ICONS.CRAFTING");
                 rename(builder, 97, settings + "SETTING-NAMES.PILLARS_CRAFTING", settings + "SETTING-NAMES.CRAFTING");
             }
+            // The flags were outside ITEM, where nothing reads them.
+            case "inventories.yml" -> remove(builder, 8, "LOBBY-BASIC.NORMAL.SETTINGS.FLAGS");
             default -> {}
         }
     }
