@@ -26,7 +26,7 @@ public class LadderSingleGui extends LadderAssignGui {
     }
 
     @Override
-    protected ItemStack getLadderItem(NormalLadder ladder) {
+    protected ItemStack getItem(NormalLadder ladder) {
         if (!normalArena.getAssignableLadders().contains(ladder))
             return ArenaSetupUtil.getNonCompatibleLadderItem(ladder);
         if (!canAssign(ladder)) return ArenaSetupUtil.getDisabledLadderItem(ladder);

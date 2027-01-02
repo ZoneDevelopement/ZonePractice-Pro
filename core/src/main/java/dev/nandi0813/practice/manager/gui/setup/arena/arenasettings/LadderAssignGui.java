@@ -9,7 +9,7 @@ import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
 public abstract class LadderAssignGui extends PagedLadderGui {
 
@@ -40,34 +40,25 @@ public abstract class LadderAssignGui extends PagedLadderGui {
     }
 
     @Override
-    protected ItemStack getFirstPageLeftItem() {
-        return GUIFile.getGuiItem(configPath + ".ICONS.BACK-TO").get();
-    }
-
-    @Override
     protected void onFirstPageBack(Player player) {
         ArenaGUISetupManager.open(arena, getBackTarget(), player);
     }
 
     @Override
-    protected void onLadderClick(Player player, NormalLadder ladder, int page) {
+    protected void onLadderClick(Player player, NormalLadder ladder, int page, InventoryClickEvent e) {
         if (arena.getAssignedLadders().contains(ladder)) {
             if (!arena.isEnabled()) {
                 arena.getAssignedLadders().remove(ladder);
 
                 update();
-                GUIManager.getInstance()
-                        .searchGUI(GUIType.Arena_Summary)
-                        .update();
+                GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
             } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER");
         } else {
             if (canAssign(ladder)) {
                 arena.getAssignedLadders().add(ladder);
 
                 update();
-                GUIManager.getInstance()
-                        .searchGUI(GUIType.Arena_Summary)
-                        .update();
+                GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
             }
         }
     }

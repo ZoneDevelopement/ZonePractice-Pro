@@ -57,7 +57,7 @@ public class RandomizerPoolGui extends PagedLadderGui {
     }
 
     @Override
-    protected ItemStack getLadderItem(NormalLadder poolLadder) {
+    protected ItemStack getItem(NormalLadder poolLadder) {
         int weight = ladder.getWeight(poolLadder);
         int total = ladder.getPoolLadders().values().stream()
                 .mapToInt(Integer::intValue)
@@ -73,11 +73,6 @@ public class RandomizerPoolGui extends PagedLadderGui {
         if (poolLadder.getIcon() != null) guiItem.setBaseItem(poolLadder.getIcon());
 
         return guiItem.get();
-    }
-
-    @Override
-    protected void onLadderClick(Player player, NormalLadder poolLadder, int page) {
-        // Handled by the click-aware variant.
     }
 
     @Override
