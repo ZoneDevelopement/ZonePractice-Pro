@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.StringUtil;
 import java.util.*;
 import lombok.Getter;
 import org.bukkit.entity.Player;
@@ -81,7 +82,7 @@ public class DuelFight {
         if (loser == null) {
             for (Player player : players) {
                 this.duelEvent.sendMessage(
-                        LanguageManager.getString(duelEvent.getLANGUAGE_PATH() + ".PLAYER-OUT")
+                        LanguageManager.getString(duelEvent.getLanguagePath() + ".PLAYER-OUT")
                                 .replace("%player%", player.getName()),
                         true);
                 this.duelEvent.getPlayers().remove(player);
@@ -89,12 +90,12 @@ public class DuelFight {
             }
         } else {
             this.duelEvent.sendMessage(
-                    LanguageManager.getString(duelEvent.getLANGUAGE_PATH() + ".PLAYER-OUT")
+                    LanguageManager.getString(duelEvent.getLanguagePath() + ".PLAYER-OUT")
                             .replace("%player%", loser.getName()),
                     true);
             this.duelEvent.getPlayers().remove(loser);
             this.duelEvent.getSpectators().add(loser);
-            this.sendMessage(LanguageManager.getString(duelEvent.getLANGUAGE_PATH() + ".WON-FIGHT")
+            this.sendMessage(LanguageManager.getString(duelEvent.getLanguagePath() + ".WON-FIGHT")
                     .replace("%player%", getOtherPlayer(loser).getName()));
         }
 
@@ -108,7 +109,7 @@ public class DuelFight {
                 for (Player player : forward) {
                     this.duelEvent.addSpectator(player, nextTarget, true, true);
                     Common.sendMMMessage(
-                            player, LanguageManager.getString(duelEvent.getLANGUAGE_PATH() + ".SPECTATOR-FORWARDED"));
+                            player, LanguageManager.getString(duelEvent.getLanguagePath() + ".SPECTATOR-FORWARDED"));
                 }
             }
         } else {
@@ -170,13 +171,8 @@ public class DuelFight {
 
     private void sendPostKillCountdownTitle(int secondsLeft) {
         String title = LanguageManager.getString("EVENT.DUEL.POST-KILL-COUNTDOWN-TITLE");
-        String subtitle = LanguageManager.getString("EVENT.DUEL.POST-KILL-COUNTDOWN-SUBTITLE")
-                .replace("%seconds%", String.valueOf(secondsLeft))
-                .replace(
-                        "%secondName%",
-                        (secondsLeft == 1
-                                ? LanguageManager.getString("SECOND-NAME.1SEC")
-                                : LanguageManager.getString("SECOND-NAME.1<SEC")));
+        String subtitle = StringUtil.replaceSecondString(
+                LanguageManager.getString("EVENT.DUEL.POST-KILL-COUNTDOWN-SUBTITLE"), secondsLeft);
 
         for (Player player : this.getTitleRecipients()) {
             EventManager.getInstance().sendRawEventTitle(player, title, subtitle);

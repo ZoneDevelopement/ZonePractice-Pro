@@ -10,12 +10,10 @@ import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class DeleteArg {
 
@@ -64,17 +62,13 @@ public final class DeleteArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.setup")) return arguments;
-
-        if (args.length == 2) {
-            for (Ladder ladder : LadderManager.getInstance().getLadders()) {
-                if (!ladder.isEnabled()) arguments.add(ladder.getName());
-            }
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.setup",
+                args,
+                2,
+                LadderManager.getInstance().getLadders().stream()
+                        .filter(ladder -> !ladder.isEnabled())
+                        .map(Ladder::getName));
     }
 }

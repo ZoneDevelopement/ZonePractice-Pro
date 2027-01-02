@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -50,15 +51,27 @@ public final class Common {
         send(player, resolver.apply(ZonePractice.getMiniMessage().deserialize(StringUtil.legacyToMiniMessage(line))));
     }
 
+    /** Players get PlaceholderAPI values and no empty lines; the console gets the line as it is. */
+    public static void sendMMMessage(CommandSender sender, String line) {
+        if (sender instanceof Player player) sendMMMessage(player, line);
+        else sendConsoleMMMessage(line);
+    }
+
     public static void sendLang(Player player, String key, String... replacements) {
         String line = LanguageManager.getString(key);
-        if (line == null) return;
+        if (line != null) sendMMMessage(player, replace(line, replacements));
+    }
 
+    public static void sendLang(CommandSender sender, String key, String... replacements) {
+        if (sender instanceof Player player) sendLang(player, key, replacements);
+        else sendConsoleMMMessage(replace(LanguageManager.getString(key), replacements));
+    }
+
+    private static String replace(String line, String... replacements) {
         for (int i = 0; i + 1 < replacements.length; i += 2) {
             line = line.replace(replacements[i], replacements[i + 1]);
         }
-
-        sendMMMessage(player, line);
+        return line;
     }
 
     /** Returns true if the player has the permission, otherwise sends the language message and returns false. */
@@ -67,6 +80,22 @@ public final class Common {
 
         sendLang(player, noPermissionKey);
         return false;
+    }
+
+    /** Only players need the permission. */
+    public static boolean checkPermission(CommandSender sender, String permission, String noPermissionKey) {
+        return !(sender instanceof Player player) || checkPermission(player, permission, noPermissionKey);
+    }
+
+    /** Tab completion for when the player types argument number {@code position} and has the permission. */
+    public static List<String> tabComplete(
+            Player player, String permission, String[] args, int position, Stream<String> names) {
+        if (args.length != position || !player.hasPermission(permission)) return new ArrayList<>();
+        return startingWith(args[position - 1], names);
+    }
+
+    public static List<String> startingWith(String typed, Stream<String> names) {
+        return org.bukkit.util.StringUtil.copyPartialMatches(typed, names.toList(), new ArrayList<>());
     }
 
     public static void sendConsoleMMMessage(String string) {

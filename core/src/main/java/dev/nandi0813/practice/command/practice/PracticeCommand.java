@@ -36,22 +36,22 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                         GoldenHeadArg.run(player, label, args);
                         break;
                     case "elo":
-                        EloArg.run(player, label, args);
+                        EloArg.run(sender, label, args);
                         break;
                     case "ranked":
-                        RankedArg.run(player, label, args);
+                        DailyLimitArg.run(sender, label, args, true);
                         break;
                     case "unranked":
-                        UnrankedArg.run(player, label, args);
+                        DailyLimitArg.run(sender, label, args, false);
                         break;
                     case "exp":
-                        Exp.run(player, label, args);
+                        Exp.run(sender, label, args);
                         break;
                     case "reset":
-                        ResetArg.run(player, label, args);
+                        ResetArg.run(sender, label, args);
                         break;
                     case "nametag":
-                        NametagArg.run(player, label, args);
+                        NametagArg.run(sender, label, args);
                         break;
                     case "teleport":
                         TeleportArg.run(player, label, args);
@@ -60,7 +60,7 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                         HologramArg.run(player, label, args);
                         break;
                     case "reload":
-                        ReloadArg.run(player, label, args);
+                        ReloadArg.run(sender, label, args);
                         break;
                     /*
                     case "test":
@@ -88,25 +88,25 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
 
                 switch (args[0]) {
                     case "elo":
-                        EloArg.run(label, args);
+                        EloArg.run(sender, label, args);
                         break;
                     case "ranked":
-                        RankedArg.run(label, args);
+                        DailyLimitArg.run(sender, label, args, true);
                         break;
                     case "unranked":
-                        UnrankedArg.run(label, args);
+                        DailyLimitArg.run(sender, label, args, false);
                         break;
                     case "exp":
-                        Exp.run(label, args);
+                        Exp.run(sender, label, args);
                         break;
                     case "reset":
-                        ResetArg.run(label, args);
+                        ResetArg.run(sender, label, args);
                         break;
                     case "nametag":
-                        NametagArg.run(label, args);
+                        NametagArg.run(sender, label, args);
                         break;
                     case "reload":
-                        ReloadArg.run(label, args);
+                        ReloadArg.run(sender, label, args);
                         break;
                     default:
                         HelpArg.run(label);
@@ -165,8 +165,8 @@ public class PracticeCommand implements CommandExecutor, TabCompleter {
                 case "info" -> InfoArg.tabComplete(player, args);
                 case "preset" -> PresetArg.tabComplete(player, args);
                 case "elo" -> EloArg.tabComplete(player, args);
-                case "ranked" -> RankedArg.tabComplete(player, args);
-                case "unranked" -> UnrankedArg.tabComplete(player, args);
+                case "ranked" -> DailyLimitArg.tabComplete(player, args, true);
+                case "unranked" -> DailyLimitArg.tabComplete(player, args, false);
                 case "exp" -> Exp.tabComplete(player, args);
                 case "reset" -> ResetArg.tabComplete(player, args);
                 case "nametag" -> NametagArg.tabComplete(player, args);

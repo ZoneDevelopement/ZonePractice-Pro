@@ -10,11 +10,9 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class ForceEndArg {
     private ForceEndArg() {}
@@ -136,16 +134,11 @@ public final class ForceEndArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-
-        if (!player.hasPermission("zpp.staffmode.forceend")) return arguments;
-
-        if (args.length == 2) {
-            for (Player online : Bukkit.getOnlinePlayers()) arguments.add(online.getName());
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.staffmode.forceend",
+                args,
+                2,
+                Bukkit.getOnlinePlayers().stream().map(Player::getName));
     }
 }

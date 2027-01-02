@@ -62,6 +62,7 @@ public class FFACommand implements CommandExecutor, TabCompleter {
             arguments.add("leave");
             arguments.add("kit");
             arguments.add("list");
+            arguments.add("spectate");
 
             StringUtil.copyPartialMatches(args[0], arguments, completion);
         } else {

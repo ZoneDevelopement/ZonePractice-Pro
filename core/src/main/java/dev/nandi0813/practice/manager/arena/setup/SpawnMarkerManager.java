@@ -232,42 +232,6 @@ public class SpawnMarkerManager {
     }
 
     /**
-     * Finds the closest FFA spawn position to a given location
-     * Returns the index of the spawn position or -1 if none found within range
-     */
-    public int findClosestFFASpawn(FFAArena arena, Location location, double maxDistance) {
-        if (arena == null || location == null) return -1;
-
-        List<Location> spawns = arena.getFfaPositions();
-        if (spawns.isEmpty()) return -1;
-
-        double closestDistanceSq = maxDistance * maxDistance;
-        int closestIndex = -1;
-
-        for (int i = 0; i < spawns.size(); i++) {
-            Location spawn = spawns.get(i);
-            if (spawn.getWorld() == null || !spawn.getWorld().equals(location.getWorld())) {
-                continue;
-            }
-
-            double distanceSq = spawn.distanceSquared(location);
-            if (distanceSq < closestDistanceSq) {
-                closestDistanceSq = distanceSq;
-                closestIndex = i;
-            }
-        }
-
-        return closestIndex;
-    }
-
-    /**
-     * Checks if markers are currently shown for an arena
-     */
-    public boolean hasMarkers(DisplayArena arena) {
-        return arenaMarkers.containsKey(arena) && !arenaMarkers.get(arena).isEmpty();
-    }
-
-    /**
      * Checks if a mannequin is a spawn marker
      */
     public boolean isMarker(Mannequin mannequin) {

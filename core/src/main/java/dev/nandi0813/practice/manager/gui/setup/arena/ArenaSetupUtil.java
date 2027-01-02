@@ -10,18 +10,12 @@ import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import lombok.Getter;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 public enum ArenaSetupUtil {
     ;
-
-    @Getter
-    private static final Map<ItemStack, DisplayArena> arenaMarkerList = new HashMap<>();
 
     // Name & Icon & Information item
     public static ItemStack getNameItem(Arena arena) {

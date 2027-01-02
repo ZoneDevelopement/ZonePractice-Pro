@@ -95,35 +95,17 @@ public enum DeathEffect {
             return;
         }
 
-        if (this == LIGHTNING) {
-            playLightningSequence(location, recipients);
-            return;
+        switch (this) {
+            case LIGHTNING -> playLightningSequence(location, recipients);
+            case SUPERNOVA -> playSupernovaSequence(location, recipients);
+            case VOIDSTORM -> playVoidstormSequence(location, recipients);
+            case PHOENIX -> playPhoenixSequence(location, recipients);
+            case COMET -> playCometSequence(location, recipients);
+            default -> {
+                sendParticles(buildParticles(location), viewers);
+                playScopedSounds(location, viewers);
+            }
         }
-
-        if (this == SUPERNOVA) {
-            playSupernovaSequence(location, recipients);
-            return;
-        }
-
-        if (this == VOIDSTORM) {
-            playVoidstormSequence(location, recipients);
-            return;
-        }
-
-        if (this == PHOENIX) {
-            playPhoenixSequence(location, recipients);
-            return;
-        }
-
-        if (this == COMET) {
-            playCometSequence(location, recipients);
-            return;
-        }
-
-        List<ParticleSpec> particles = buildParticles(location);
-        sendParticles(particles, viewers);
-
-        playScopedSounds(location, viewers);
     }
 
     private List<Player> filterViewers(Location location, Collection<Player> recipients) {
@@ -133,401 +115,166 @@ public enum DeathEffect {
                 .collect(Collectors.toList());
     }
 
-    private void playLightningSequence(Location baseLocation, Collection<Player> recipients) {
-        Location center = baseLocation.clone().add(0.0D, 1.0D, 0.0D);
-        List<Player> viewers = filterViewers(baseLocation, recipients);
-        if (viewers.isEmpty()) {
-            return;
-        }
-
-        sendParticles(
+    private void playLightningSequence(Location base, Collection<Player> recipients) {
+        Location center = base.clone().add(0.0D, 1.0D, 0.0D);
+        Vector3d pos = toVector3d(center);
+        playBurst(
+                base,
+                center,
+                recipients,
                 List.of(
-                        spec(
-                                new Particle<>(ParticleTypes.ELECTRIC_SPARK),
-                                toVector3d(center),
-                                140,
-                                0.45f,
-                                0.95f,
-                                0.45f,
-                                0.22f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), toVector3d(center), 2, 0.12f, 0.12f, 0.12f, 0.0f),
-                        spec(
-                                dust(1.8f, Color.fromRGB(230, 245, 255)),
-                                toVector3d(center),
-                                55,
-                                0.35f,
-                                0.85f,
-                                0.35f,
-                                0.0f)),
-                viewers);
-        viewers.forEach(player -> {
-            player.playSound(center, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.3f, 1.0f);
-            player.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 0.6f, 1.4f);
-        });
-
-        if (!ZonePractice.getInstance().isEnabled()) {
-            return;
-        }
-
-        Bukkit.getScheduler()
-                .runTaskLater(
-                        ZonePractice.getInstance(),
-                        () -> {
-                            List<Player> liveViewers = filterViewers(baseLocation, recipients);
-                            if (liveViewers.isEmpty()) {
-                                return;
-                            }
-
-                            sendParticles(
-                                    List.of(
-                                            spec(
-                                                    new Particle<>(ParticleTypes.ELECTRIC_SPARK),
-                                                    toVector3d(center),
-                                                    95,
-                                                    0.30f,
-                                                    1.20f,
-                                                    0.30f,
-                                                    0.18f),
-                                            spec(
-                                                    new Particle<>(ParticleTypes.LARGE_SMOKE),
-                                                    toVector3d(center),
-                                                    24,
-                                                    0.40f,
-                                                    0.45f,
-                                                    0.40f,
-                                                    0.04f),
-                                            spec(
-                                                    dust(1.4f, Color.fromRGB(160, 210, 255)),
-                                                    toVector3d(center),
-                                                    40,
-                                                    0.30f,
-                                                    0.70f,
-                                                    0.30f,
-                                                    0.0f)),
-                                    liveViewers);
-                            liveViewers.forEach(player ->
-                                    player.playSound(center, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.75f, 1.15f));
-                        },
-                        2L);
-
-        Bukkit.getScheduler()
-                .runTaskLater(
-                        ZonePractice.getInstance(),
-                        () -> {
-                            List<Player> liveViewers = filterViewers(baseLocation, recipients);
-                            if (liveViewers.isEmpty()) {
-                                return;
-                            }
-
-                            sendParticles(
-                                    List.of(
-                                            spec(
-                                                    new Particle<>(ParticleTypes.ELECTRIC_SPARK),
-                                                    toVector3d(center),
-                                                    60,
-                                                    0.55f,
-                                                    0.30f,
-                                                    0.55f,
-                                                    0.08f),
-                                            spec(
-                                                    new Particle<>(ParticleTypes.SMOKE),
-                                                    toVector3d(center),
-                                                    30,
-                                                    0.50f,
-                                                    0.25f,
-                                                    0.50f,
-                                                    0.03f)),
-                                    liveViewers);
-                            liveViewers.forEach(player ->
-                                    player.playSound(center, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.45f, 1.35f));
-                        },
-                        4L);
+                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), pos, 140, 0.45f, 0.95f, 0.45f, 0.22f),
+                        spec(new Particle<>(ParticleTypes.EXPLOSION), pos, 2, 0.12f, 0.12f, 0.12f, 0.0f),
+                        spec(dust(1.8f, Color.fromRGB(230, 245, 255)), pos, 55, 0.35f, 0.85f, 0.35f, 0.0f)),
+                new SoundSpec(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.3f, 1.0f),
+                new SoundSpec(Sound.ENTITY_GENERIC_EXPLODE, 0.6f, 1.4f));
+        runLater(
+                2L,
+                () -> playBurst(
+                        base,
+                        center,
+                        recipients,
+                        List.of(
+                                spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), pos, 95, 0.30f, 1.20f, 0.30f, 0.18f),
+                                spec(new Particle<>(ParticleTypes.LARGE_SMOKE), pos, 24, 0.40f, 0.45f, 0.40f, 0.04f),
+                                spec(dust(1.4f, Color.fromRGB(160, 210, 255)), pos, 40, 0.30f, 0.70f, 0.30f, 0.0f)),
+                        new SoundSpec(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.75f, 1.15f)));
+        runLater(
+                4L,
+                () -> playBurst(
+                        base,
+                        center,
+                        recipients,
+                        List.of(
+                                spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), pos, 60, 0.55f, 0.30f, 0.55f, 0.08f),
+                                spec(new Particle<>(ParticleTypes.SMOKE), pos, 30, 0.50f, 0.25f, 0.50f, 0.03f)),
+                        new SoundSpec(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.45f, 1.35f)));
     }
 
-    private void playSupernovaSequence(Location baseLocation, Collection<Player> recipients) {
-        Location center = baseLocation.clone().add(0.0D, 0.9D, 0.0D);
-        List<Player> viewers = filterViewers(baseLocation, recipients);
-        if (viewers.isEmpty()) {
-            return;
-        }
-
-        sendParticles(
+    private void playSupernovaSequence(Location base, Collection<Player> recipients) {
+        Location center = base.clone().add(0.0D, 0.9D, 0.0D);
+        Vector3d pos = toVector3d(center);
+        playBurst(
+                base,
+                center,
+                recipients,
                 List.of(
-                        spec(
-                                dust(2.8f, Color.fromRGB(255, 235, 120)),
-                                toVector3d(center),
-                                100,
-                                0.45f,
-                                0.45f,
-                                0.45f,
-                                0.0f),
-                        spec(
-                                new Particle<>(ParticleTypes.FIREWORK),
-                                toVector3d(center),
-                                220,
-                                1.05f,
-                                1.20f,
-                                1.05f,
-                                0.28f),
-                        spec(
-                                new Particle<>(ParticleTypes.ELECTRIC_SPARK),
-                                toVector3d(center),
-                                120,
-                                0.75f,
-                                0.95f,
-                                0.75f,
-                                0.18f)),
-                viewers);
-        viewers.forEach(player -> {
-            player.playSound(center, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.0f, 0.85f);
-            player.playSound(center, Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 1.45f);
-        });
-
-        runLater(3L, () -> {
-            List<Player> liveViewers = filterViewers(baseLocation, recipients);
-            if (liveViewers.isEmpty()) {
-                return;
-            }
-
-            sendParticles(
-                    List.of(
-                            spec(
-                                    new Particle<>(ParticleTypes.EXPLOSION),
-                                    toVector3d(center),
-                                    14,
-                                    0.55f,
-                                    0.55f,
-                                    0.55f,
-                                    0.0f),
-                            spec(
-                                    new Particle<>(ParticleTypes.FLAME),
-                                    toVector3d(center),
-                                    180,
-                                    1.35f,
-                                    1.10f,
-                                    1.35f,
-                                    0.16f),
-                            spec(
-                                    new Particle<>(ParticleTypes.LARGE_SMOKE),
-                                    toVector3d(center),
-                                    70,
-                                    0.95f,
-                                    0.85f,
-                                    0.95f,
-                                    0.07f)),
-                    liveViewers);
-            liveViewers.forEach(player -> {
-                player.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.9f);
-                player.playSound(center, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.0f, 0.7f);
-            });
-        });
+                        spec(dust(2.8f, Color.fromRGB(255, 235, 120)), pos, 100, 0.45f, 0.45f, 0.45f, 0.0f),
+                        spec(new Particle<>(ParticleTypes.FIREWORK), pos, 220, 1.05f, 1.20f, 1.05f, 0.28f),
+                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), pos, 120, 0.75f, 0.95f, 0.75f, 0.18f)),
+                new SoundSpec(Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.0f, 0.85f),
+                new SoundSpec(Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 1.45f));
+        runLater(
+                3L,
+                () -> playBurst(
+                        base,
+                        center,
+                        recipients,
+                        List.of(
+                                spec(new Particle<>(ParticleTypes.EXPLOSION), pos, 14, 0.55f, 0.55f, 0.55f, 0.0f),
+                                spec(new Particle<>(ParticleTypes.FLAME), pos, 180, 1.35f, 1.10f, 1.35f, 0.16f),
+                                spec(new Particle<>(ParticleTypes.LARGE_SMOKE), pos, 70, 0.95f, 0.85f, 0.95f, 0.07f)),
+                        new SoundSpec(Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.9f),
+                        new SoundSpec(Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.0f, 0.7f)));
     }
 
-    private void playVoidstormSequence(Location baseLocation, Collection<Player> recipients) {
-        Location center = baseLocation.clone().add(0.0D, 0.7D, 0.0D);
-        List<Player> viewers = filterViewers(baseLocation, recipients);
-        if (viewers.isEmpty()) {
-            return;
-        }
-
-        sendParticles(
+    private void playVoidstormSequence(Location base, Collection<Player> recipients) {
+        Location center = base.clone().add(0.0D, 0.7D, 0.0D);
+        Vector3d pos = toVector3d(center);
+        playBurst(
+                base,
+                center,
+                recipients,
                 List.of(
-                        spec(new Particle<>(ParticleTypes.PORTAL), toVector3d(center), 260, 1.25f, 1.30f, 1.25f, 1.45f),
-                        spec(new Particle<>(ParticleTypes.WITCH), toVector3d(center), 130, 0.95f, 1.10f, 0.95f, 0.0f),
-                        spec(
-                                dust(2.1f, Color.fromRGB(120, 40, 200)),
-                                toVector3d(center),
-                                75,
-                                0.85f,
-                                0.90f,
-                                0.85f,
-                                0.0f)),
-                viewers);
-        viewers.forEach(player -> {
-            player.playSound(center, Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.65f);
-            player.playSound(center, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.85f, 1.25f);
-        });
-
-        runLater(4L, () -> {
-            List<Player> liveViewers = filterViewers(baseLocation, recipients);
-            if (liveViewers.isEmpty()) {
-                return;
-            }
-
-            sendParticles(
-                    List.of(
-                            spec(
-                                    new Particle<>(ParticleTypes.PORTAL),
-                                    toVector3d(center),
-                                    220,
-                                    1.15f,
-                                    0.80f,
-                                    1.15f,
-                                    1.35f),
-                            spec(
-                                    new Particle<>(ParticleTypes.SMOKE),
-                                    toVector3d(center),
-                                    90,
-                                    0.80f,
-                                    0.70f,
-                                    0.80f,
-                                    0.03f),
-                            spec(
-                                    new Particle<>(ParticleTypes.EXPLOSION),
-                                    toVector3d(center),
-                                    6,
-                                    0.35f,
-                                    0.35f,
-                                    0.35f,
-                                    0.0f)),
-                    liveViewers);
-            liveViewers.forEach(player -> player.playSound(center, Sound.ENTITY_ENDER_DRAGON_GROWL, 0.45f, 1.45f));
-        });
+                        spec(new Particle<>(ParticleTypes.PORTAL), pos, 260, 1.25f, 1.30f, 1.25f, 1.45f),
+                        spec(new Particle<>(ParticleTypes.WITCH), pos, 130, 0.95f, 1.10f, 0.95f, 0.0f),
+                        spec(dust(2.1f, Color.fromRGB(120, 40, 200)), pos, 75, 0.85f, 0.90f, 0.85f, 0.0f)),
+                new SoundSpec(Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.65f),
+                new SoundSpec(Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.85f, 1.25f));
+        runLater(
+                4L,
+                () -> playBurst(
+                        base,
+                        center,
+                        recipients,
+                        List.of(
+                                spec(new Particle<>(ParticleTypes.PORTAL), pos, 220, 1.15f, 0.80f, 1.15f, 1.35f),
+                                spec(new Particle<>(ParticleTypes.SMOKE), pos, 90, 0.80f, 0.70f, 0.80f, 0.03f),
+                                spec(new Particle<>(ParticleTypes.EXPLOSION), pos, 6, 0.35f, 0.35f, 0.35f, 0.0f)),
+                        new SoundSpec(Sound.ENTITY_ENDER_DRAGON_GROWL, 0.45f, 1.45f)));
     }
 
-    private void playPhoenixSequence(Location baseLocation, Collection<Player> recipients) {
-        Location center = baseLocation.clone().add(0.0D, 0.85D, 0.0D);
-        List<Player> viewers = filterViewers(baseLocation, recipients);
-        if (viewers.isEmpty()) {
-            return;
-        }
-
-        sendParticles(
+    private void playPhoenixSequence(Location base, Collection<Player> recipients) {
+        Location center = base.clone().add(0.0D, 0.85D, 0.0D);
+        Vector3d pos = toVector3d(center);
+        playBurst(
+                base,
+                center,
+                recipients,
                 List.of(
-                        spec(new Particle<>(ParticleTypes.FLAME), toVector3d(center), 260, 1.20f, 1.25f, 1.20f, 0.15f),
-                        spec(
-                                dust(2.5f, Color.fromRGB(255, 120, 20)),
-                                toVector3d(center),
-                                100,
-                                0.95f,
-                                0.95f,
-                                0.95f,
-                                0.0f),
-                        spec(
-                                dust(1.9f, Color.fromRGB(255, 215, 90)),
-                                toVector3d(center),
-                                85,
-                                0.85f,
-                                1.05f,
-                                0.85f,
-                                0.0f)),
-                viewers);
-        viewers.forEach(player -> {
-            player.playSound(center, Sound.ITEM_TOTEM_USE, 1.0f, 1.05f);
-            player.playSound(center, Sound.ENTITY_BLAZE_SHOOT, 0.9f, 1.2f);
-        });
-
-        runLater(3L, () -> {
-            List<Player> liveViewers = filterViewers(baseLocation, recipients);
-            if (liveViewers.isEmpty()) {
-                return;
-            }
-
-            sendParticles(
-                    List.of(
-                            spec(
-                                    new Particle<>(ParticleTypes.FIREWORK),
-                                    toVector3d(center),
-                                    130,
-                                    0.80f,
-                                    1.40f,
-                                    0.80f,
-                                    0.2f),
-                            spec(
-                                    new Particle<>(ParticleTypes.SOUL_FIRE_FLAME),
-                                    toVector3d(center),
-                                    90,
-                                    0.70f,
-                                    0.85f,
-                                    0.70f,
-                                    0.04f),
-                            spec(
-                                    new Particle<>(ParticleTypes.EXPLOSION),
-                                    toVector3d(center),
-                                    5,
-                                    0.25f,
-                                    0.25f,
-                                    0.25f,
-                                    0.0f)),
-                    liveViewers);
-            liveViewers.forEach(player -> player.playSound(center, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.95f, 1.35f));
-        });
+                        spec(new Particle<>(ParticleTypes.FLAME), pos, 260, 1.20f, 1.25f, 1.20f, 0.15f),
+                        spec(dust(2.5f, Color.fromRGB(255, 120, 20)), pos, 100, 0.95f, 0.95f, 0.95f, 0.0f),
+                        spec(dust(1.9f, Color.fromRGB(255, 215, 90)), pos, 85, 0.85f, 1.05f, 0.85f, 0.0f)),
+                new SoundSpec(Sound.ITEM_TOTEM_USE, 1.0f, 1.05f),
+                new SoundSpec(Sound.ENTITY_BLAZE_SHOOT, 0.9f, 1.2f));
+        runLater(
+                3L,
+                () -> playBurst(
+                        base,
+                        center,
+                        recipients,
+                        List.of(
+                                spec(new Particle<>(ParticleTypes.FIREWORK), pos, 130, 0.80f, 1.40f, 0.80f, 0.2f),
+                                spec(
+                                        new Particle<>(ParticleTypes.SOUL_FIRE_FLAME),
+                                        pos,
+                                        90,
+                                        0.70f,
+                                        0.85f,
+                                        0.70f,
+                                        0.04f),
+                                spec(new Particle<>(ParticleTypes.EXPLOSION), pos, 5, 0.25f, 0.25f, 0.25f, 0.0f)),
+                        new SoundSpec(Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.95f, 1.35f)));
     }
 
-    private void playCometSequence(Location baseLocation, Collection<Player> recipients) {
-        Location center = baseLocation.clone().add(0.0D, 0.8D, 0.0D);
-        List<Player> viewers = filterViewers(baseLocation, recipients);
-        if (viewers.isEmpty()) {
-            return;
-        }
-
-        sendParticles(
+    private void playCometSequence(Location base, Collection<Player> recipients) {
+        Location center = base.clone().add(0.0D, 0.8D, 0.0D);
+        Vector3d pos = toVector3d(center);
+        playBurst(
+                base,
+                center,
+                recipients,
                 List.of(
-                        spec(
-                                new Particle<>(ParticleTypes.ELECTRIC_SPARK),
-                                toVector3d(center),
-                                150,
-                                1.30f,
-                                0.95f,
-                                1.30f,
-                                0.14f),
-                        spec(
-                                dust(2.2f, Color.fromRGB(140, 220, 255)),
-                                toVector3d(center),
-                                90,
-                                1.10f,
-                                0.90f,
-                                1.10f,
-                                0.0f),
-                        spec(
-                                new Particle<>(ParticleTypes.FIREWORK),
-                                toVector3d(center),
-                                150,
-                                1.20f,
-                                1.35f,
-                                1.20f,
-                                0.28f)),
-                viewers);
-        viewers.forEach(player -> {
-            player.playSound(center, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 0.9f);
-            player.playSound(center, Sound.ENTITY_BREEZE_SHOOT, 1.0f, 0.6f);
-        });
+                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), pos, 150, 1.30f, 0.95f, 1.30f, 0.14f),
+                        spec(dust(2.2f, Color.fromRGB(140, 220, 255)), pos, 90, 1.10f, 0.90f, 1.10f, 0.0f),
+                        spec(new Particle<>(ParticleTypes.FIREWORK), pos, 150, 1.20f, 1.35f, 1.20f, 0.28f)),
+                new SoundSpec(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 0.9f),
+                new SoundSpec(Sound.ENTITY_BREEZE_SHOOT, 1.0f, 0.6f));
+        runLater(
+                3L,
+                () -> playBurst(
+                        base,
+                        center,
+                        recipients,
+                        List.of(
+                                spec(new Particle<>(ParticleTypes.EXPLOSION), pos, 9, 0.45f, 0.45f, 0.45f, 0.0f),
+                                spec(new Particle<>(ParticleTypes.LARGE_SMOKE), pos, 80, 0.90f, 0.80f, 0.90f, 0.05f),
+                                spec(new Particle<>(ParticleTypes.END_ROD), pos, 95, 0.80f, 1.00f, 0.80f, 0.01f)),
+                        new SoundSpec(Sound.ENTITY_GENERIC_EXPLODE, 0.85f, 1.2f)));
+    }
 
-        runLater(3L, () -> {
-            List<Player> liveViewers = filterViewers(baseLocation, recipients);
-            if (liveViewers.isEmpty()) {
-                return;
-            }
-
-            sendParticles(
-                    List.of(
-                            spec(
-                                    new Particle<>(ParticleTypes.EXPLOSION),
-                                    toVector3d(center),
-                                    9,
-                                    0.45f,
-                                    0.45f,
-                                    0.45f,
-                                    0.0f),
-                            spec(
-                                    new Particle<>(ParticleTypes.LARGE_SMOKE),
-                                    toVector3d(center),
-                                    80,
-                                    0.90f,
-                                    0.80f,
-                                    0.90f,
-                                    0.05f),
-                            spec(
-                                    new Particle<>(ParticleTypes.END_ROD),
-                                    toVector3d(center),
-                                    95,
-                                    0.80f,
-                                    1.00f,
-                                    0.80f,
-                                    0.01f)),
-                    liveViewers);
-            liveViewers.forEach(player -> player.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 0.85f, 1.2f));
-        });
+    /** Filters the viewers again for every burst, because players can leave between two bursts. */
+    private void playBurst(
+            Location base,
+            Location center,
+            Collection<Player> recipients,
+            List<ParticleSpec> particles,
+            SoundSpec... sounds) {
+        List<Player> viewers = filterViewers(base, recipients);
+        sendParticles(particles, viewers);
+        for (Player viewer : viewers) {
+            for (SoundSpec sound : sounds) viewer.playSound(center, sound.sound, sound.volume, sound.pitch);
+        }
     }
 
     private static void runLater(long delay, Runnable runnable) {
@@ -588,13 +335,6 @@ public enum DeathEffect {
                         spec(new Particle<>(ParticleTypes.SMOKE), position, 55, 0.80f, 0.80f, 0.80f, 0.06f));
             }
 
-            case LIGHTNING -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), position, 150, 0.70f, 0.90f, 0.70f, 0.15f),
-                        spec(dust(1.8f, Color.fromRGB(220, 245, 255)), position, 60, 0.50f, 0.70f, 0.50f, 0.0f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), position, 2, 0.20f, 0.20f, 0.20f, 0.0f));
-            }
-
             case FIREWORK -> {
                 return List.of(
                         spec(new Particle<>(ParticleTypes.FIREWORK), position, 180, 0.95f, 1.05f, 0.95f, 0.32f),
@@ -643,34 +383,6 @@ public enum DeathEffect {
                         spec(dust(1.8f, Color.fromRGB(173, 216, 230)), position, 65, 0.80f, 0.80f, 0.80f, 0.0f),
                         spec(new Particle<>(ParticleTypes.ITEM_SNOWBALL), position, 45, 0.70f, 0.60f, 0.70f, 0.08f));
             }
-
-            case SUPERNOVA -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.FIREWORK), position, 220, 1.15f, 1.25f, 1.15f, 0.3f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), position, 12, 0.45f, 0.45f, 0.45f, 0.0f),
-                        spec(dust(2.5f, Color.fromRGB(255, 220, 90)), position, 95, 0.90f, 0.95f, 0.90f, 0.0f));
-            }
-
-            case VOIDSTORM -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.PORTAL), position, 260, 1.20f, 1.25f, 1.20f, 1.4f),
-                        spec(new Particle<>(ParticleTypes.WITCH), position, 170, 1.05f, 0.80f, 1.05f, 0.0f),
-                        spec(new Particle<>(ParticleTypes.WITCH), position, 120, 0.95f, 0.95f, 0.95f, 0.0f));
-            }
-
-            case PHOENIX -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.FLAME), position, 250, 1.15f, 1.20f, 1.15f, 0.14f),
-                        spec(new Particle<>(ParticleTypes.SOUL_FIRE_FLAME), position, 90, 0.75f, 0.85f, 0.75f, 0.04f),
-                        spec(dust(2.2f, Color.fromRGB(255, 130, 40)), position, 90, 0.85f, 0.95f, 0.85f, 0.0f));
-            }
-
-            case COMET -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), position, 150, 1.30f, 0.95f, 1.30f, 0.15f),
-                        spec(new Particle<>(ParticleTypes.END_ROD), position, 95, 0.85f, 0.95f, 0.85f, 0.01f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), position, 8, 0.40f, 0.40f, 0.40f, 0.0f));
-            }
         }
 
         return List.of();
@@ -682,8 +394,6 @@ public enum DeathEffect {
         }
 
         switch (this) {
-            case LIGHTNING ->
-                viewers.forEach(player -> player.playSound(location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f));
             case FIREWORK ->
                 viewers.forEach(player -> {
                     player.playSound(location, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.05f, 1.0f);
@@ -698,26 +408,6 @@ public enum DeathEffect {
             case ENDER ->
                 viewers.forEach(player -> player.playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.85f, 1.15f));
             case ICE -> viewers.forEach(player -> player.playSound(location, Sound.BLOCK_GLASS_BREAK, 0.75f, 1.35f));
-            case SUPERNOVA ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.95f);
-                    player.playSound(location, Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.4f);
-                });
-            case VOIDSTORM ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.95f, 0.75f);
-                    player.playSound(location, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.85f, 1.1f);
-                });
-            case PHOENIX ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ITEM_TOTEM_USE, 0.95f, 1.05f);
-                    player.playSound(location, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.25f);
-                });
-            case COMET ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 0.95f, 0.9f);
-                    player.playSound(location, Sound.ENTITY_BREEZE_IDLE_AIR, 0.75f, 1.4f);
-                });
             default -> {}
         }
     }
@@ -743,6 +433,8 @@ public enum DeathEffect {
     }
 
     private record ParticleSpec(Particle<?> particle, Vector3d position, Vector3f offset, float speed, int count) {}
+
+    private record SoundSpec(Sound sound, float volume, float pitch) {}
 
     public static DeathEffect fromId(String id) {
         if (id == null || id.isBlank()) return NONE;

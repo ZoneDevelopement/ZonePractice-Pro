@@ -16,6 +16,7 @@ import java.util.Collection;
 import java.util.List;
 import lombok.Getter;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 @Getter
@@ -31,8 +32,8 @@ public class LadderGui extends PagedLadderGui {
     }
 
     @Override
-    protected boolean shouldUpdate() {
-        return hologram.getHologramType() != null;
+    public void update() {
+        if (hologram.getHologramType() != null) super.update();
     }
 
     @Override
@@ -65,7 +66,8 @@ public class LadderGui extends PagedLadderGui {
 
     @Override
     protected ItemStack getFirstPageLeftItem() {
-        return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.GO-BACK").get();
+        return GUIFile.getGuiItem("GUIS.SETUP.HOLOGRAM.HOLOGRAM-LADDERS.ICONS.GO-BACK")
+                .get();
     }
 
     @Override
@@ -78,7 +80,7 @@ public class LadderGui extends PagedLadderGui {
     }
 
     @Override
-    protected ItemStack getLadderItem(NormalLadder ladder) {
+    protected ItemStack getItem(NormalLadder ladder) {
         boolean enabled = false;
         if (hologram instanceof LadderStaticHologram staticHologram) {
             enabled = staticHologram.getLadder() == ladder;
@@ -90,7 +92,7 @@ public class LadderGui extends PagedLadderGui {
     }
 
     @Override
-    protected void onLadderClick(Player player, NormalLadder ladder, int page) {
+    protected void onLadderClick(Player player, NormalLadder ladder, int page, InventoryClickEvent e) {
         if (!hologram.isEnabled()) {
             if (hologram instanceof LadderStaticHologram staticHologram) {
                 staticHologram.setLadder(ladder);

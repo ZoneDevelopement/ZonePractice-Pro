@@ -188,20 +188,10 @@ public final class BotManager implements Listener, AutoCloseable {
                 && !(damager instanceof Projectile);
     }
 
-    public BotPracticeResult getLatestResult(UUID humanId) {
-        BotIdentity.requireMainThread();
-        return latestResults.get(humanId);
-    }
-
     public BotPracticeResult getResult(UUID humanId, UUID token) {
         BotIdentity.requireMainThread();
         BotPracticeResult result = latestResults.get(humanId);
         return result != null && result.token().equals(token) ? result : null;
-    }
-
-    public void dismissResult(UUID humanId, UUID token) {
-        BotIdentity.requireMainThread();
-        if (getResult(humanId, token) != null) clearResult(humanId);
     }
 
     public void clearResult(UUID humanId) {
@@ -450,34 +440,6 @@ public final class BotManager implements Listener, AutoCloseable {
 
     public boolean isClosing() {
         return closing;
-    }
-
-    public StartResult start(Player human, NormalLadder ladder, Arena requestedArena, int winsNeeded) {
-        BotIdentity.requireMainThread();
-        BotProvider provider = provider();
-        BotOptions options;
-        try {
-            options = provider == null ? null : provider.getDefaultOptions();
-        } catch (RuntimeException failure) {
-            plugin.getLogger().log(Level.WARNING, "Could not read bot provider default options.", failure);
-            return new StartResult(null, "UNAVAILABLE");
-        }
-        return start(human, ladder, requestedArena, winsNeeded, options);
-    }
-
-    public StartResult start(
-            Player human, NormalLadder ladder, Arena requestedArena, int winsNeeded, BotOptions options) {
-        return start(human, ladder, requestedArena, winsNeeded, options, true);
-    }
-
-    public StartResult start(
-            Player human,
-            NormalLadder ladder,
-            Arena requestedArena,
-            int winsNeeded,
-            BotOptions options,
-            boolean arenaChosen) {
-        return start(List.of(human), ladder, requestedArena, winsNeeded, 1, options, arenaChosen);
     }
 
     /** Starts a team match; {@code humans} lists the leader first and all of them fight on team 0. */

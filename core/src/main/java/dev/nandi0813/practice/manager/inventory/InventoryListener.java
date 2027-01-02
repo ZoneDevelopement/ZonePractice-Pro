@@ -7,12 +7,10 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.gui.guis.PlayerInvGui;
 import dev.nandi0813.practice.manager.inventory.inventories.LobbyInventory;
-import dev.nandi0813.practice.manager.inventory.inventories.StaffInventory;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.HotbarItems;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.QueueInvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.UnrankedInvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.staffitems.CheckInventoryInvItem;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
@@ -33,6 +31,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.NPC;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -239,15 +238,12 @@ public class InventoryListener implements Listener, PacketListener {
         // Staff mode: check inventory item
         if (profile.isStaffMode()) {
             Inventory inventory = InventoryManager.getInstance().getPlayerInventory(player);
-            if (inventory == null) return;
+            if (inventory == null || inventory.getType() != Inventory.InventoryType.STAFF_MODE) return;
 
-            if (inventory instanceof StaffInventory) {
-                ItemStack itemInHand = PlayerUtil.getPlayerMainHand(player);
-                InvItem invItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
-
-                if (invItem instanceof CheckInventoryInvItem checkInventoryInvItem) {
-                    checkInventoryInvItem.handleClickEvent(player, target);
-                }
+            ItemStack itemInHand = PlayerUtil.getPlayerMainHand(player);
+            InvItem invItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
+            if (invItem != null && invItem.getPath().equals(HotbarItems.PLAYER_INVENTORY)) {
+                new PlayerInvGui(target).open(player);
             }
         }
     }
@@ -283,7 +279,9 @@ public class InventoryListener implements Listener, PacketListener {
             if (itemInHand.getType() == Material.AIR || !itemInHand.hasItemMeta()) return;
 
             InvItem heldInvItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
-            if (!(heldInvItem instanceof UnrankedInvItem) && !(heldInvItem instanceof QueueInvItem)) return;
+            if (heldInvItem == null
+                    || !(heldInvItem.getPath().equals(HotbarItems.UNRANKED)
+                            || heldInvItem.getPath().equals(HotbarItems.QUEUE))) return;
 
             e.setCancelled(true);
             player.performCommand("duel " + target.getName());
@@ -295,43 +293,24 @@ public class InventoryListener implements Listener, PacketListener {
      */
     @EventHandler
     public void onBlockBreak(BlockBreakEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-        ProfileStatus profileStatus = profile.getStatus();
-
-        if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-block-break") && !player.hasPermission("zpp.admin")) {
-                e.setCancelled(true);
-            }
-            return;
-        }
-
-        switch (profileStatus) {
-            case QUEUE:
-            case STAFF_MODE:
-            case CUSTOM_EDITOR:
-            case EDITOR:
-                e.setCancelled(true);
-                break;
-        }
+        protect(e.getPlayer(), e, "allow-block-break");
     }
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
-        Player player = e.getPlayer();
+        protect(e.getPlayer(), e, "allow-block-place");
+    }
+
+    private void protect(Player player, Cancellable e, String lobbySetting) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
-        ProfileStatus profileStatus = profile.getStatus();
 
-        if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-block-place") && !player.hasPermission("zpp.admin")) {
-                e.setCancelled(true);
-            }
-            return;
-        }
-
-        switch (profileStatus) {
+        switch (profile.getStatus()) {
+            case LOBBY:
+                if (!isLobbyProtectionAllowed(lobbySetting) && !player.hasPermission("zpp.admin")) {
+                    e.setCancelled(true);
+                }
+                break;
             case QUEUE:
             case STAFF_MODE:
             case CUSTOM_EDITOR:
@@ -412,30 +391,9 @@ public class InventoryListener implements Listener, PacketListener {
     public void onPlayerPickupItem(EntityPickupItemEvent e) {
         if (!(e.getEntity() instanceof Player player)) return;
 
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-        ProfileStatus profileStatus = profile.getStatus();
+        if (ServerManager.getInstance().getInWorld().get(player) == WorldEnum.OTHER) return;
 
-        if (ServerManager.getInstance().getInWorld().containsKey(player)
-                && ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.OTHER)) {
-            return;
-        }
-
-        if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-item-pickup") && !player.hasPermission("zpp.admin")) {
-                e.setCancelled(true);
-            }
-            return;
-        }
-
-        switch (profileStatus) {
-            case QUEUE:
-            case STAFF_MODE:
-            case CUSTOM_EDITOR:
-            case EDITOR:
-                e.setCancelled(true);
-                break;
-        }
+        protect(player, e, "allow-item-pickup");
     }
 
     @EventHandler

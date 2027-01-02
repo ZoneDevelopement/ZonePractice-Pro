@@ -125,19 +125,6 @@ public class FightChangeOptimized {
         this.world = cuboid.getWorld();
     }
 
-    /**
-     * Legacy constructor for backwards compatibility (e.g., tests or special cases).
-     *
-     * @param cuboid The arena cuboid
-     * @deprecated Use FightChangeOptimized(Spectatable) instead
-     */
-    @Deprecated
-    public FightChangeOptimized(Cuboid cuboid) {
-        this.spectatable = null;
-        this.cuboid = cuboid;
-        this.world = cuboid.getWorld();
-    }
-
     public void rollbackOwnedChangesNow() {
         BotIdentity.requireMainThread();
         cancelRetry();
@@ -199,11 +186,6 @@ public class FightChangeOptimized {
             BlockUtil.setMetadata(block, PLACED_IN_FIGHT, spectatable);
         }
         fireBlockChange(change.getLocation().getBlock());
-    }
-
-    /** True if the block at this location is already tracked for rollback in this fight. */
-    public boolean containsBlock(Location location) {
-        return blocks.containsKey(BlockPosition.encode(location));
     }
 
     /** Material the block at this location had before this fight changed it, or null if it is not tracked. */

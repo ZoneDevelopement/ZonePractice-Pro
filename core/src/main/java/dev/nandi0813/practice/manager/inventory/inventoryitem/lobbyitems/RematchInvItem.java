@@ -20,11 +20,8 @@ public class RematchInvItem extends InvItem {
             new NamespacedKey(ZonePractice.getInstance(), "zpp-rematch-item");
 
     public RematchInvItem() {
-        super(getItemStack(PATH + ".ITEM"), getInt(PATH + ".SLOT"));
-    }
-
-    public ItemStack createItem(Player opponent) {
-        return createItem(opponent, opponent != null ? opponent.getName() : "");
+        // Given by LobbyInventory#addRematchItem, never as part of the lobby hotbar.
+        super(PATH, RematchInvItem::rematch, player -> false);
     }
 
     /** The rematch item for an opponent name; {@code opponent} may be null, for example for a bot. */
@@ -54,8 +51,7 @@ public class RematchInvItem extends InvItem {
         return item.getItemMeta().getPersistentDataContainer().has(REMATCH_ITEM_KEY, PersistentDataType.BOOLEAN);
     }
 
-    @Override
-    public void handleClickEvent(Player player) {
+    private static void rematch(Player player) {
         RematchRequest rematchRequest = MatchManager.getInstance().getRematchRequest(player);
 
         if (rematchRequest != null) rematchRequest.sendRematchRequest(player);

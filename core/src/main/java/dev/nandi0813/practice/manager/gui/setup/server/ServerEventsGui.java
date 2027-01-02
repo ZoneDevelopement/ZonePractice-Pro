@@ -39,7 +39,7 @@ public class ServerEventsGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
             inventory.clear();
             eventSlots.clear();
@@ -56,6 +56,7 @@ public class ServerEventsGui extends GUI {
 
             for (Event event : EventManager.getInstance().getEvents()) {
                 int slot = inventory.firstEmpty();
+                if (slot == -1) break;
 
                 eventSlots.put(slot, event);
                 inventory.setItem(slot, getEventItem(event));
@@ -69,7 +70,7 @@ public class ServerEventsGui extends GUI {
     public void handleClickEvent(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
         int slot = e.getRawSlot();
-        Inventory inventory = e.getClickedInventory();
+        Inventory inventory = e.getView().getTopInventory();
         ClickType click = e.getClick();
         ItemStack item = e.getCurrentItem();
 

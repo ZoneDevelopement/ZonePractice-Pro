@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.fight.event.events.duel.brackets.Brackets;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.lms.LMS;
 import dev.nandi0813.practice.manager.fight.event.events.onevsall.tnttag.TNTTag;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
+import dev.nandi0813.practice.manager.fight.event.interfaces.EventListenerInterface;
 import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ListenerUtil;
@@ -40,38 +41,34 @@ public class EventListener implements Listener {
         this.eventManager = eventManager;
     }
 
+    private static boolean isInEvent(Player player) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        return profile != null && profile.getStatus().equals(ProfileStatus.EVENT);
+    }
+
+    /** The event the source is playing in, or null when it is not a player in an event. */
+    private Event getEvent(Object source) {
+        return source instanceof Player player && isInEvent(player) ? eventManager.getEventByPlayer(player) : null;
+    }
+
+    private EventListenerInterface listenerOf(Event event) {
+        return eventManager.getEventListeners().get(event.getType());
+    }
+
     @EventHandler
     public void onTrackerUse(PlayerInteractEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-
-        if (profile == null) {
-            return;
-        }
-
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
         if (!e.getAction().equals(Action.RIGHT_CLICK_AIR) && !e.getAction().equals(Action.RIGHT_CLICK_BLOCK)) {
             return;
         }
 
-        Event event = EventManager.getInstance().getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        if (!event.getStatus().equals(EventStatus.LIVE)) {
+        Player player = e.getPlayer();
+        Event event = getEvent(player);
+        if (event == null || !event.getStatus().equals(EventStatus.LIVE)) {
             return;
         }
 
         ItemStack item = PlayerUtil.getItemInUse(player, EventManager.PLAYER_TRACKER.getType());
-        if (item == null) {
-            return;
-        }
-
-        if (!item.equals(EventManager.PLAYER_TRACKER)) {
+        if (item == null || !item.equals(EventManager.PLAYER_TRACKER)) {
             return;
         }
 
@@ -83,8 +80,7 @@ public class EventListener implements Listener {
     public void onBlockBreak(BlockBreakEvent e) {
         Player player = e.getPlayer();
 
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (!isInEvent(player)) {
             return;
         }
 
@@ -101,8 +97,7 @@ public class EventListener implements Listener {
     public void onBlockPlace(BlockPlaceEvent e) {
         Player player = e.getPlayer();
 
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
+        if (!isInEvent(player)) {
             return;
         }
 
@@ -116,23 +111,8 @@ public class EventListener implements Listener {
 
     @EventHandler
     public void onHunger(FoodLevelChangeEvent e) {
-        Player player = (Player) e.getEntity();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-
-        if (profile == null) {
-            return;
-        }
-
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = EventManager.getInstance().getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        if (!(event instanceof Brackets) && !(event instanceof LMS)) {
+        Event event = getEvent(e.getEntity());
+        if (event != null && !(event instanceof Brackets) && !(event instanceof LMS)) {
             e.setFoodLevel(20);
         }
     }
@@ -188,69 +168,20 @@ public class EventListener implements Listener {
      */
     @EventHandler
     public void onDamage(EntityDamageEvent e) {
-        if (!(e.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-
-        if (profile == null) {
-            return;
-        }
-
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onEntityDamage(event, e);
+        Event event = getEvent(e.getEntity());
+        if (event != null) listenerOf(event).onEntityDamage(event, e);
     }
 
     @EventHandler
     public void onEntityDamageByEntity(EntityDamageByEntityEvent e) {
-        if (!(e.getEntity() instanceof Player player)) {
-            return;
-        }
-
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-
-        if (profile == null) {
-            return;
-        }
-
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onEntityDamageByEntity(event, e);
+        Event event = getEvent(e.getEntity());
+        if (event != null) listenerOf(event).onEntityDamageByEntity(event, e);
     }
 
     @EventHandler
     public void onProjectileLaunch(ProjectileLaunchEvent e) {
-        if (!(e.getEntity().getShooter() instanceof Player player)) {
-            return;
-        }
-
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onProjectileLaunch(event, e);
+        Event event = getEvent(e.getEntity().getShooter());
+        if (event != null) listenerOf(event).onProjectileLaunch(event, e);
     }
 
     @EventHandler
@@ -258,6 +189,7 @@ public class EventListener implements Listener {
         Player player = e.getPlayer();
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
+
         if (profile.getStatus().equals(ProfileStatus.QUEUE)) {
             Event event = eventManager.getEventByPlayer(player);
             if (event != null && event.getStatus().equals(EventStatus.COLLECTING)) {
@@ -266,119 +198,45 @@ public class EventListener implements Listener {
             return;
         }
 
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onPlayerQuit(event, e);
+        Event event = getEvent(player);
+        if (event != null) listenerOf(event).onPlayerQuit(event, e);
     }
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onPlayerMove(event, e);
+        Event event = getEvent(e.getPlayer());
+        if (event != null) listenerOf(event).onPlayerMove(event, e);
     }
 
     @EventHandler
-    public void onPlayerEggThrow(final PlayerEggThrowEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onPlayerEggThrow(event, e);
+    public void onPlayerEggThrow(PlayerEggThrowEvent e) {
+        Event event = getEvent(e.getPlayer());
+        if (event != null) listenerOf(event).onPlayerEggThrow(event, e);
     }
 
     @EventHandler
-    public void onPlayerDropItem(final PlayerDropItemEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
+    public void onPlayerDropItem(PlayerDropItemEvent e) {
+        Event event = getEvent(e.getPlayer());
         if (event == null) {
             return;
         }
 
-        eventManager.getEventListeners().get(event.getType()).onPlayerDropItem(event, e);
+        listenerOf(event).onPlayerDropItem(event, e);
 
         if (!e.isCancelled()) {
-            Entity drop = e.getItemDrop();
-            event.getFightChange().addEntityChange(drop);
+            event.getFightChange().addEntityChange(e.getItemDrop());
         }
     }
 
     @EventHandler
-    public void onPlayerInteract(final PlayerInteractEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onPlayerInteract(event, e);
+    public void onPlayerInteract(PlayerInteractEvent e) {
+        Event event = getEvent(e.getPlayer());
+        if (event != null) listenerOf(event).onPlayerInteract(event, e);
     }
 
     @EventHandler
-    public void onInventoryClick(final InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player player)) {
-            return;
-        }
-
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null || !profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
-
-        eventManager.getEventListeners().get(event.getType()).onInventoryClick(event, e);
-    }
-
-    @EventHandler
-    public void onPlayerItemHeld(final PlayerItemHeldEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-        if (!profile.getStatus().equals(ProfileStatus.EVENT)) {
-            return;
-        }
-
-        Event event = eventManager.getEventByPlayer(player);
-        if (event == null) {
-            return;
-        }
+    public void onInventoryClick(InventoryClickEvent e) {
+        Event event = getEvent(e.getWhoClicked());
+        if (event != null) listenerOf(event).onInventoryClick(event, e);
     }
 }

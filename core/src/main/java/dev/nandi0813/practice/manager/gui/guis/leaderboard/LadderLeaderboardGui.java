@@ -4,30 +4,38 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.GUI;
-import dev.nandi0813.practice.manager.gui.GUICache;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 public class LadderLeaderboardGui extends GUI {
 
-    private final GUI backTo;
+    private static final long REFRESH_INTERVAL_MS = TimeUnit.MINUTES.toMillis(5);
+
+    /** The menu is shared, so each viewer has their own way back. */
+    private final Map<Player, GUI> backTo = new HashMap<>();
+
     private final boolean elo;
     private final String configPath;
+    private long updatedAt;
 
-    protected LadderLeaderboardGui(GUIType type, GUI backTo) {
+    protected LadderLeaderboardGui(GUIType type) {
         super(type);
-        this.backTo = backTo;
         this.elo = type == GUIType.Leaderboard_ELO;
         this.configPath = "GUIS.STATISTICS." + (elo ? "ELO-LEADERBOARD" : "WIN-LEADERBOARD");
         this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString(configPath + ".TITLE"), 6));
@@ -59,7 +67,7 @@ public class LadderLeaderboardGui extends GUI {
 
             int slot = inventory.firstEmpty();
             if (slot < 0 || slot >= 45) break;
-            inventory.setItem(slot, elo ? LbGuiUtil.createEloLbItem(ladder) : LbGuiUtil.createWinLbItem(ladder));
+            inventory.setItem(slot, LbGuiUtil.createLbItem(elo ? LbSecondaryType.ELO : LbSecondaryType.WIN, ladder));
         }
 
         ItemStack fillerItem =
@@ -71,14 +79,12 @@ public class LadderLeaderboardGui extends GUI {
 
         inventory.setItem(
                 45, GUIFile.getGuiItem(configPath + ".ICONS.BACK-TO-HUB").get());
-        inventory.setItem(49, elo ? LbGuiUtil.createGlobalEloLb() : LbGuiUtil.createGlobalWinLb());
+        inventory.setItem(49, LbGuiUtil.createLbItem(elo ? LbSecondaryType.ELO : LbSecondaryType.WIN, null));
         inventory.setItem(53, LbGuiUtil.getCacheInfoItem());
 
         updatePlayers();
 
-        if (GUICache.shouldCache(type)) {
-            GUICache.putCache(type, gui);
-        }
+        updatedAt = System.currentTimeMillis();
     }
 
     @Override
@@ -87,7 +93,21 @@ public class LadderLeaderboardGui extends GUI {
             Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update(forceRefresh));
             return true;
         }
+        if (!forceRefresh && System.currentTimeMillis() - updatedAt < REFRESH_INTERVAL_MS) {
+            updatePlayers();
+            return false;
+        }
         return super.update(forceRefresh);
+    }
+
+    public void open(Player player, GUI backTo) {
+        open(player);
+        this.backTo.put(player, backTo);
+    }
+
+    @Override
+    public void handleCloseEvent(InventoryCloseEvent e) {
+        backTo.remove((Player) e.getPlayer());
     }
 
     @Override
@@ -110,7 +130,8 @@ public class LadderLeaderboardGui extends GUI {
         e.setCancelled(true);
 
         if (slot == 45) {
-            if (backTo != null) backTo.open(player);
+            GUI previous = backTo.get(player);
+            if (previous != null) previous.open(player);
             else player.closeInventory();
         }
     }

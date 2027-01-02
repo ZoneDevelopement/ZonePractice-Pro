@@ -43,10 +43,6 @@ public final class RollbackScheduler {
         return System.nanoTime() - tickStart < budgetNanos;
     }
 
-    public static int jobs() {
-        return JOBS.size();
-    }
-
     public static void clear() {
         JOBS.clear();
         next = 0;

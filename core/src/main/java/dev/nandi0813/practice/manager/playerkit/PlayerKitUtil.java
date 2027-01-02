@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.playerkit;
 import dev.nandi0813.practice.manager.ladder.util.LadderUtil;
 import dev.nandi0813.practice.util.Common;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -52,5 +53,13 @@ public enum PlayerKitUtil {
             Common.sendConsoleMMMessage("<red>Invalid item: " + string);
         }
         return null;
+    }
+
+    public static boolean canBeEnchanted(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) return false;
+        for (Enchantment enchantment : Common.getAllEnchantments()) {
+            if (enchantment.canEnchantItem(item)) return true;
+        }
+        return false;
     }
 }

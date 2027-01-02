@@ -73,7 +73,7 @@ public abstract class EventData extends ConfigFile {
         saveFile();
     }
 
-    protected abstract void setCustomData();
+    protected void setCustomData() {}
 
     @Override
     public void getData() {
@@ -121,7 +121,7 @@ public abstract class EventData extends ConfigFile {
         this.getCustomData();
     }
 
-    protected abstract void getCustomData();
+    protected void getCustomData() {}
 
     public void addSpawn(final Location spawn) {
         if (enabled) {
@@ -144,29 +144,6 @@ public abstract class EventData extends ConfigFile {
         }
 
         spawns.add(spawn);
-    }
-
-    public void removeSpawn(final Location spawn) throws IllegalStateException, IOException {
-        if (enabled) {
-            throw new IllegalStateException("Cannot remove spawn while event is enabled.");
-        }
-
-        for (Location loc : this.spawns) {
-            if (loc.getBlock().equals(spawn.getBlock())) {
-                spawns.remove(loc);
-                return;
-            }
-        }
-
-        throw new IOException("Spawn not found.");
-    }
-
-    public void clearSpawn() throws IllegalStateException {
-        if (enabled) {
-            throw new IllegalStateException("Cannot clear spawns while event is enabled.");
-        }
-
-        spawns.clear();
     }
 
     public void setIcon(final GUIItem icon) throws IllegalStateException {
@@ -242,7 +219,8 @@ public abstract class EventData extends ConfigFile {
         this.enabled = enabled;
     }
 
-    protected abstract void enable() throws IOException;
+    /** Checks the data this type needs besides the cuboid and the spawns. */
+    protected void enable() throws IOException {}
 
     public Location getAvailableLocation() {
         if (!spawns.isEmpty()) return spawns.get(0);

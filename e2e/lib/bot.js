@@ -1,5 +1,5 @@
 import mineflayer from 'mineflayer';
-import { waitFor } from './util.js';
+import { sleep, waitFor } from './util.js';
 
 export async function joinBot(name) {
   const bot = mineflayer.createBot({ host: '127.0.0.1', port: 25599, username: name, version: '1.21.11', auth: 'offline' });
@@ -20,6 +20,9 @@ export async function waitForChat(bot, regex, timeoutMs) {
   return found;
 }
 
+/** Menus ignore clicks in the first two ticks after they open. */
+export const MENU_READY_MS = 250;
+
 export async function clickItem(bot, itemName, timeoutMs = 10000) {
   let slot = -1;
   await waitFor(() => {
@@ -28,6 +31,7 @@ export async function clickItem(bot, itemName, timeoutMs = 10000) {
     slot = window.slots.findIndex((item, i) => i < window.inventoryStart && item && item.name === itemName);
     return slot >= 0;
   }, timeoutMs, `${bot.username} window with ${itemName}`);
+  await sleep(MENU_READY_MS);
   await bot.clickWindow(slot, 0, 0);
 }
 

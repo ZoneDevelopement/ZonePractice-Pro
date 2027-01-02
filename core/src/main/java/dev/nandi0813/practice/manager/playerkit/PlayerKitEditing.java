@@ -1,8 +1,10 @@
 package dev.nandi0813.practice.manager.playerkit;
 
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadder;
+import dev.nandi0813.practice.manager.playerkit.guis.ContainerEditorGUI;
 import dev.nandi0813.practice.manager.playerkit.guis.EnderChestEditorGUI;
 import dev.nandi0813.practice.manager.playerkit.guis.ShulkerBoxEditorGUI;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
@@ -19,70 +21,40 @@ public class PlayerKitEditing {
     @Setter
     private KitItem kitItem;
 
-    /** Non-null when the player is editing a slot INSIDE a shulker box. */
-    @Setter
-    private ShulkerBoxEditorGUI shulkerEditor = null;
+    /** Set from picking an item for a slot of the shulker box or ender chest until its editor is open again. */
+    private ShulkerBoxEditorGUI shulkerEditor;
 
-    /** The shulker content slot index being modified (0-26), or -1 if not editing a shulker slot. */
-    @Setter
-    private int shulkerSlot = -1;
-
-    /** Non-null when the player is editing a slot in the custom ender chest. */
-    @Setter
-    private EnderChestEditorGUI enderChestEditor = null;
-
-    /** The ender chest slot index being modified (0-26), or -1. */
-    @Setter
-    private int enderChestSlot = -1;
+    private EnderChestEditorGUI enderChestEditor;
 
     public PlayerKitEditing(CustomLadder customLadder) {
         this.customLadder = customLadder;
     }
 
-    /** True while editing a specific slot inside a shulker box. */
     public boolean isEditingShulker() {
-        return shulkerEditor != null && shulkerSlot >= 0;
+        return shulkerEditor != null;
     }
 
-    /** True while editing a specific slot in the custom ender chest. */
     public boolean isEditingEnderChest() {
-        return enderChestEditor != null && enderChestSlot >= 0;
+        return enderChestEditor != null;
     }
 
-    public void clearEnderChestContext() {
-        this.enderChestEditor = null;
-        this.enderChestSlot = -1;
+    public void setContainerEditor(ContainerEditorGUI editor) {
+        if (editor instanceof ShulkerBoxEditorGUI shulker) shulkerEditor = shulker;
+        else enderChestEditor = (EnderChestEditorGUI) editor;
     }
 
-    /** Clear shulker editing context. */
-    public void clearShulkerContext() {
-        this.shulkerEditor = null;
-        this.shulkerSlot = -1;
+    public void clearContainerEditor(ContainerEditorGUI editor) {
+        if (shulkerEditor == editor) shulkerEditor = null;
+        if (enderChestEditor == editor) enderChestEditor = null;
     }
 
     public void finishItemSelection(Player player) {
-        if (isEditingEnderChest()) {
-            EnderChestEditorGUI editor = enderChestEditor;
-            int slot = enderChestSlot;
-            clearEnderChestContext();
-            editor.onItemSelected(slot, kitItem.isNull() ? null : kitItem.get());
-            editor.update(true);
-            editor.open(player);
-            return;
-        }
-
-        if (isEditingShulker()) {
-            ShulkerBoxEditorGUI editor = shulkerEditor;
-            int slot = shulkerSlot;
-            clearShulkerContext();
-            editor.onItemSelected(slot, kitItem.isNull() ? null : kitItem.get());
-            editor.update(true);
-            editor.open(player);
-            return;
-        }
-
-        customLadder.getMainGUI().update();
-        customLadder.getMainGUI().open(player);
+        // Both are set when a shulker box was picked for an ender chest slot and then edited.
+        GUI editor = isEditingShulker()
+                ? shulkerEditor
+                : isEditingEnderChest() ? enderChestEditor : customLadder.getMainGUI();
+        editor.update();
+        editor.open(player);
     }
 
     public void reopenMainEditorLater(Player player) {

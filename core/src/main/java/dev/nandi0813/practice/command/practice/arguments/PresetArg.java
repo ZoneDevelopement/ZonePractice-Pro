@@ -6,11 +6,11 @@ import dev.nandi0813.practice.manager.profile.cosmetics.armortrim.ArmorSlot;
 import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.DyeColor;
@@ -23,7 +23,6 @@ import org.bukkit.inventory.meta.ArmorMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.ShieldMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
-import org.bukkit.util.StringUtil;
 
 public final class PresetArg {
 
@@ -95,8 +94,17 @@ public final class PresetArg {
         ShieldLayout layout = new ShieldLayout(id, baseColor != null ? baseColor : DyeColor.WHITE);
         for (Pattern pattern : patterns) layout.addLayer(pattern.getColor(), pattern.getPattern());
 
-        CosmeticPresetManager.saveShieldPreset(id, name, layout, () -> Common.sendLang(
-                player, PATH + "SHIELD-SAVED", "%id%", id, "%permission%", "zpp.cosmetics.preset.shield." + id));
+        CosmeticPresetManager.saveShieldPreset(
+                id,
+                name,
+                layout,
+                () -> Common.sendLang(
+                        player,
+                        PATH + "SHIELD-SAVED",
+                        "%id%",
+                        id,
+                        "%permission%",
+                        "zpp.cosmetics.preset.shield." + id));
     }
 
     private static void addTrim(Player player, ItemStack hand, String id, String name) {
@@ -126,8 +134,13 @@ public final class PresetArg {
             return;
         }
 
-        CosmeticPresetManager.saveTrimPreset(id, name, hand.getType(), trims, () -> Common.sendLang(
-                player, PATH + "TRIM-SAVED", "%id%", id, "%permission%", "zpp.cosmetics.preset.trim." + id));
+        CosmeticPresetManager.saveTrimPreset(
+                id,
+                name,
+                hand.getType(),
+                trims,
+                () -> Common.sendLang(
+                        player, PATH + "TRIM-SAVED", "%id%", id, "%permission%", "zpp.cosmetics.preset.trim." + id));
     }
 
     private static ArmorTrim getTrim(ItemStack item) {
@@ -136,10 +149,6 @@ public final class PresetArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> completion = new ArrayList<>();
-        if (args.length == 2 && player.hasPermission("zpp.practice.preset")) {
-            StringUtil.copyPartialMatches(args[1], List.of("add"), completion);
-        }
-        return completion;
+        return Common.tabComplete(player, "zpp.practice.preset", args, 2, Stream.of("add"));
     }
 }

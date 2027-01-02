@@ -23,9 +23,6 @@ public class SpleggData extends EventData {
     }
 
     @Override
-    protected void setCustomData() {}
-
-    @Override
     protected void getCustomData() {
         this.eggLauncher =
                 ConfigManager.getGuiItem("EVENT.SPLEGG.EGG-LAUNCHER-ITEM").get();

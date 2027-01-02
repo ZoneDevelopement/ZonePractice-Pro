@@ -39,10 +39,6 @@ public class MLGRush extends BedFight implements LadderHandle, BlockReturnDelay 
 
     private static final int PLACE_BLOCK_LIMIT = 64;
 
-    private static final String MLGRUSH_BLOCK_OWNER = "ZONEPRACTICE_PRO_MLGRUSH_BLOCK_OWNER";
-    private static final String MLGRUSH_BLOCK_MATERIAL = "ZONEPRACTICE_PRO_MLGRUSH_BLOCK_MATERIAL";
-    private static final String MLGRUSH_BLOCK_ITEM = "ZONEPRACTICE_PRO_MLGRUSH_BLOCK_ITEM";
-
     @Getter
     @Setter
     // Saved by using interface and LadderFile.java
@@ -130,13 +126,9 @@ public class MLGRush extends BedFight implements LadderHandle, BlockReturnDelay 
 
     private static void onBlockPlace(final @NotNull BlockPlaceEvent e, final @NotNull Match match) {
         Block block = e.getBlockPlaced();
-        Player player = e.getPlayer();
         ItemStack returnItem = createPlacedReturnItem(e, block.getType());
 
         BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
-        BlockUtil.setMetadata(block, MLGRUSH_BLOCK_OWNER, player.getUniqueId());
-        BlockUtil.setMetadata(block, MLGRUSH_BLOCK_MATERIAL, block.getType());
-        BlockUtil.setMetadata(block, MLGRUSH_BLOCK_ITEM, returnItem);
         match.addBlockChange(new ChangedBlock(e));
 
         Block underBlock = block.getLocation().subtract(0, 1, 0).getBlock();

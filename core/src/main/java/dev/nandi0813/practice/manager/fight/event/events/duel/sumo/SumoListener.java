@@ -8,9 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerEggThrowEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 public class SumoListener extends DuelListener {
@@ -38,9 +36,6 @@ public class SumoListener extends DuelListener {
             }
         }
     }
-
-    @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {
@@ -79,8 +74,7 @@ public class SumoListener extends DuelListener {
     }
 
     @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
-
-    @Override
-    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {}
+    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {
+        // Dropping stays allowed in sumo.
+    }
 }

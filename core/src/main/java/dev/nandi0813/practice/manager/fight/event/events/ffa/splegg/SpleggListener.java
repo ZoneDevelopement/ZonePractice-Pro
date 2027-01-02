@@ -14,7 +14,6 @@ import org.bukkit.entity.Egg;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerEggThrowEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -41,9 +40,6 @@ public class SpleggListener extends FFAListener {
             }
         }
     }
-
-    @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
 
     @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {

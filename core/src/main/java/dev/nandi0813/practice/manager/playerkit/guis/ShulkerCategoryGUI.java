@@ -47,11 +47,6 @@ public class ShulkerCategoryGUI extends GUI {
         SHULKERS.put("<black>Black Shulker Box", Material.BLACK_SHULKER_BOX);
     }
 
-    // Slot positions for the 16 shulkers (two rows of 8, centred in a 5-row GUI)
-    private static final int[] SHULKER_SLOTS = {
-        10, 11, 12, 13, 14, 15, 16,
-        19, 20, 21, 22, 23, 24, 25
-    };
     // Overflow to row 3 for the 15th and 16th items
     private static final int[] SHULKER_SLOTS_FULL = {
         10, 11, 12, 13, 14, 15, 16,

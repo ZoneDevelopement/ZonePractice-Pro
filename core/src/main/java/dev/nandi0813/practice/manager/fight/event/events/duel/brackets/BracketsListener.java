@@ -10,7 +10,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
-import org.bukkit.event.player.PlayerEggThrowEvent;
 
 public class BracketsListener extends DuelListener {
 
@@ -56,19 +55,16 @@ public class BracketsListener extends DuelListener {
             }
 
             for (Player eventPlayer : brackets.getPlayers()) {
-                if (duelFight.getPlayers().contains(eventPlayer)) return;
+                if (duelFight.getPlayers().contains(eventPlayer)) continue;
 
                 ZonePractice.getEntityHider().hideEntity(eventPlayer, e.getEntity());
             }
 
             for (Player eventSpectator : brackets.getSpectators()) {
-                if (duelFight.getSpectators().contains(eventSpectator)) return;
+                if (duelFight.getSpectators().contains(eventSpectator)) continue;
 
                 ZonePractice.getEntityHider().hideEntity(eventSpectator, e.getEntity());
             }
         }
     }
-
-    @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 }

@@ -30,8 +30,9 @@ public class LadderSingleGui extends LadderAssignGui {
     }
 
     @Override
-    protected ItemStack getLadderItem(NormalLadder ladder) {
-        if (!ladder.isEnabled()) return replacePlaceholders(DISABLED_LADDER_ITEM, ladder).get();
+    protected ItemStack getItem(NormalLadder ladder) {
+        if (!ladder.isEnabled())
+            return replacePlaceholders(DISABLED_LADDER_ITEM, ladder).get();
         return arena.getAssignedLadders().contains(ladder)
                 ? replacePlaceholders(ASSIGNED_LADDER_ITEM, ladder).get()
                 : replacePlaceholders(NOT_ASSIGNED_LADDER_ITEM, ladder).get();

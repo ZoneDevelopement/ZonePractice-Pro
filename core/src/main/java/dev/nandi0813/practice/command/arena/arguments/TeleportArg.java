@@ -3,10 +3,8 @@ package dev.nandi0813.practice.command.arena.arguments;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class TeleportArg {
 
@@ -30,15 +28,11 @@ public final class TeleportArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.setup")) return arguments;
-
-        if (args.length == 2) {
-            for (DisplayArena arena : ArenaManager.getInstance().getArenaList()) arguments.add(arena.getName());
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.setup",
+                args,
+                2,
+                ArenaManager.getInstance().getArenaList().stream().map(DisplayArena::getName));
     }
 }

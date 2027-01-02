@@ -5,10 +5,8 @@ import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class SideBuildLimitArg {
 
@@ -72,15 +70,11 @@ public final class SideBuildLimitArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.setup")) return arguments;
-
-        if (args.length == 3) {
-            for (Arena arena : ArenaManager.getInstance().getNormalArenas()) arguments.add(arena.getName());
-
-            return StringUtil.copyPartialMatches(args[2], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.setup",
+                args,
+                3,
+                ArenaManager.getInstance().getNormalArenas().stream().map(Arena::getName));
     }
 }

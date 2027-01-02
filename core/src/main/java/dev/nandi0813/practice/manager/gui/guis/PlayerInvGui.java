@@ -2,21 +2,19 @@ package dev.nandi0813.practice.manager.gui.guis;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.util.InventoryUtil;
-import dev.nandi0813.practice.util.StringUtil;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
 
 public class PlayerInvGui extends GUI {
 
@@ -86,31 +84,11 @@ public class PlayerInvGui extends GUI {
 
     private ItemStack getEffectItem() {
         if (!target.getActivePotionEffects().isEmpty()) {
-            List<String> effects = new ArrayList<>();
-            for (PotionEffect potionEffect : target.getActivePotionEffects()) {
-                effects.add(GUIFile.getString("GUIS.PLAYER-INVENTORY.ICONS.EFFECT.FORMAT")
-                        .replace(
-                                "%name%",
-                                StringUtils.capitalize(potionEffect
-                                        .getType()
-                                        .getKey()
-                                        .getKey()
-                                        .replace("_", " ")
-                                        .toLowerCase()))
-                        .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace(
-                                "%time%",
-                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
-            }
-
-            List<String> lore = new ArrayList<>();
-            for (String line : GUIFile.getStringList("GUIS.PLAYER-INVENTORY.ICONS.EFFECT.ICON.LORE")) {
-                if (line.contains("%effects%")) lore.addAll(effects);
-                else lore.add(line);
-            }
-
             GUIItem item = GUIFile.getGuiItem("GUIS.PLAYER-INVENTORY.ICONS.EFFECT.ICON");
-            item.setLore(lore);
+            item.setLore(EffectEditorGui.summaryLore(
+                    GUIFile.getStringList("GUIS.PLAYER-INVENTORY.ICONS.EFFECT.ICON.LORE"),
+                    GUIFile.getString("GUIS.PLAYER-INVENTORY.ICONS.EFFECT.FORMAT"),
+                    target.getActivePotionEffects()));
 
             return item.get();
         }

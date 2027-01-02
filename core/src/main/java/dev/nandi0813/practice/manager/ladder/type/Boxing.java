@@ -10,7 +10,6 @@ import dev.nandi0813.practice.manager.fight.match.type.playersvsplayers.PlayersV
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.CustomConfig;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.LadderHandle;
-import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.ScoringLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import java.util.List;
@@ -25,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 @Setter
 @Getter
-public class Boxing extends NormalLadder implements CustomConfig, LadderHandle, ScoringLadder {
+public class Boxing extends NormalLadder implements CustomConfig, LadderHandle {
 
     private int boxingWinHit;
     private static final String BOXING_WINHIT_PATH = "boxing-winhit";
@@ -33,23 +32,6 @@ public class Boxing extends NormalLadder implements CustomConfig, LadderHandle, 
     public Boxing(String name, LadderType type) {
         super(name, type);
         this.hunger = false;
-    }
-
-    @Override
-    public boolean shouldEndRound(Match match, Round round, Player player) {
-        // Check if the player has reached the required hits
-        Statistic statistic = match.getCurrentStat(player);
-        return statistic != null && statistic.getHit() >= boxingWinHit;
-    }
-
-    @Override
-    public String getWinConditionMessage() {
-        return "reached " + boxingWinHit + " hits";
-    }
-
-    @Override
-    public String getScoringDisplayName() {
-        return "Hits";
     }
 
     @Override

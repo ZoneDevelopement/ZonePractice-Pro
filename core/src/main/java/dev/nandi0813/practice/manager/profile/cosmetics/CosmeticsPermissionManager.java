@@ -103,10 +103,6 @@ public enum CosmeticsPermissionManager {
         return Collections.unmodifiableList(REGISTERED_MATERIALS);
     }
 
-    public static List<DeathEffect> getRegisteredDeathEffects() {
-        return Collections.unmodifiableList(REGISTERED_DEATH_EFFECTS);
-    }
-
     public static boolean hasBasePermission(Player player, ArmorTrimTier tier) {
         if (player == null || tier == null) {
             return false;

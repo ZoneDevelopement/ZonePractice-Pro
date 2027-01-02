@@ -47,10 +47,10 @@ public class LbSelectorGui extends GUI {
         this.lbProfileStatGui = new LbProfileStatGui(profile, this);
 
         if (sharedLbEloGui == null) {
-            sharedLbEloGui = new LbEloGui(this);
+            sharedLbEloGui = new LbEloGui();
         }
         if (sharedLbWinGui == null) {
-            sharedLbWinGui = new LbWinGui(this);
+            sharedLbWinGui = new LbWinGui();
         }
 
         build();
@@ -103,13 +103,13 @@ public class LbSelectorGui extends GUI {
                 lbProfileStatGui.open(player);
                 break;
             case 20:
-                if (QueueModes.rankedEnabled()) sharedLbEloGui.open(player);
+                if (QueueModes.rankedEnabled()) sharedLbEloGui.open(player, this);
                 break;
             case 22:
                 new DivisionGui(profile, this).open(player);
                 break;
             case 24:
-                sharedLbWinGui.open(player);
+                sharedLbWinGui.open(player, this);
                 break;
         }
     }

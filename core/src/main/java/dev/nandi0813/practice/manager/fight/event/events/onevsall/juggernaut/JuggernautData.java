@@ -24,9 +24,7 @@ public class JuggernautData extends EventData {
     protected void setCustomData() {
         config.set("build", build);
 
-        if (juggernautKitData != null) {
-            juggernautKitData.saveData(this.config, "juggernaut-kit");
-        }
+        juggernautKitData.saveData(this.config, "juggernaut-kit");
 
         playerKitData.saveData(this.config, "player-kit");
     }
@@ -35,22 +33,18 @@ public class JuggernautData extends EventData {
     protected void getCustomData() {
         build = config.getBoolean("build", false);
 
-        if (juggernautKitData != null) {
-            juggernautKitData.getData(this.config, "juggernaut-kit");
-        }
+        juggernautKitData.getData(this.config, "juggernaut-kit");
 
-        if (playerKitData != null) {
-            playerKitData.getData(this.config, "player-kit");
-        }
+        playerKitData.getData(this.config, "player-kit");
     }
 
     @Override
     protected void enable() throws IOException {
-        if (juggernautKitData == null || !juggernautKitData.isSet()) {
+        if (!juggernautKitData.isSet()) {
             throw new IOException("Juggernaut kit data is not set.");
         }
 
-        if (playerKitData == null || !playerKitData.isSet()) {
+        if (!playerKitData.isSet()) {
             throw new IOException("Player kit data is not set.");
         }
     }

@@ -1,4 +1,4 @@
-VERSION: 7
+VERSION: 8
 
 #
 # Spawn inventories
@@ -67,8 +67,8 @@ LOBBY-BASIC:
         AMOUNT: 1
         ENCHANTMENTS:
           - "DURABILITY:1"
-      FLAGS:
-        - "HIDE_POTION_EFFECTS"
+        FLAGS:
+          - "HIDE_ENCHANTS"
     KIT-EDITOR:
       SLOT: 8
       ITEM:

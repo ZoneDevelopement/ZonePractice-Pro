@@ -14,7 +14,7 @@ public class Splegg extends FFAEvent {
     private final Map<Player, Integer> shotBlocks = new HashMap<>();
 
     public Splegg(Object starter, SpleggData eventData) {
-        super(starter, eventData, "COMMAND.EVENT.ARGUMENTS.SPLEGG");
+        super(starter, eventData);
     }
 
     @Override

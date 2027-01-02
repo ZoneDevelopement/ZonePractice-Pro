@@ -231,28 +231,14 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         } else if (slot == 8) {
             if (!ladder.isEnabled() || !ladder.getMatchTypes().contains(matchType)) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-NOT-AVAILABLE");
-
-                GUI ladderSelectorGui = getLadderBackToGui();
-                if (ladderSelectorGui != null) {
-                    ladderSelectorGui.update();
-                    ladderSelectorGui.open(player);
-                    return;
-                } else {
-                    player.closeInventory();
-                }
+                leaveToLadderSelector(player);
+                return;
             }
 
             if (ladder instanceof NormalLadder && ((NormalLadder) ladder).isFrozen()) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-FROZEN");
-
-                GUI ladderSelectorGui = getLadderBackToGui();
-                if (ladderSelectorGui != null) {
-                    ladderSelectorGui.update();
-                    ladderSelectorGui.open(player);
-                    return;
-                } else {
-                    player.closeInventory();
-                }
+                leaveToLadderSelector(player);
+                return;
             }
 
             if (arena != null && (!arena.isEnabled() || arena.isFrozen())) {
@@ -353,6 +339,16 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
     /** Bot matches support at most 10 wins. */
     private int maxRounds() {
         return matchType == MatchType.BOT ? Math.min(MAX_ROUNDS, 10) : MAX_ROUNDS;
+    }
+
+    private void leaveToLadderSelector(Player player) {
+        GUI ladderSelectorGui = getLadderBackToGui();
+        if (ladderSelectorGui == null) {
+            player.closeInventory();
+            return;
+        }
+        ladderSelectorGui.update();
+        ladderSelectorGui.open(player);
     }
 
     private GUI getLadderBackToGui() {

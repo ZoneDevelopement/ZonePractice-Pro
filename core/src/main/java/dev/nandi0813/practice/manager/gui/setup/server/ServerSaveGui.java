@@ -14,12 +14,16 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 
 public class ServerSaveGui extends GUI {
+
+    /** Placeholder names of the save buttons, from slot 3 on. */
+    private static final List<String> DATA = List.of("Arena", "Ladder", "Event", "Player", "Hologram", "Mysql");
 
     private final GUI backTo;
 
@@ -36,7 +40,7 @@ public class ServerSaveGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             for (int i : new int[] {1, 2}) inventory.setItem(i, GUIManager.getFILLER_ITEM());
@@ -45,36 +49,12 @@ public class ServerSaveGui extends GUI {
                     GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.BACK-TO")
                             .get());
 
-            inventory.setItem(
-                    3,
-                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
-                            .replace("%data%", "Arena")
-                            .get());
-            inventory.setItem(
-                    4,
-                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
-                            .replace("%data%", "Ladder")
-                            .get());
-            inventory.setItem(
-                    5,
-                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
-                            .replace("%data%", "Event")
-                            .get());
-            inventory.setItem(
-                    6,
-                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
-                            .replace("%data%", "Player")
-                            .get());
-            inventory.setItem(
-                    7,
-                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
-                            .replace("%data%", "Hologram")
-                            .get());
-            inventory.setItem(
-                    8,
-                    GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
-                            .replace("%data%", "Mysql")
-                            .get());
+            for (int i = 0; i < DATA.size(); i++)
+                inventory.setItem(
+                        3 + i,
+                        GUIFile.getGuiItem("GUIS.SETUP.SERVER.FILE-SAVE.ICONS.DATA-SAVE")
+                                .replace("%data%", DATA.get(i))
+                                .get());
 
             updatePlayers();
         });
@@ -84,65 +64,34 @@ public class ServerSaveGui extends GUI {
     public void handleClickEvent(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
         int slot = e.getRawSlot();
-        Inventory inventory = e.getClickedInventory();
 
         e.setCancelled(true);
 
-        if (inventory == null) return;
+        if (e.getClickedInventory() == null) return;
 
-        if (inventory.getSize() > slot) {
-            switch (slot) {
-                case 0:
-                    backTo.update();
-                    backTo.open(player);
-                    break;
-                case 3:
-                    Bukkit.getScheduler()
-                            .runTaskAsynchronously(
-                                    ZonePractice.getInstance(),
-                                    () -> ArenaManager.getInstance().saveArenas());
-                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
-                    break;
-                case 4:
-                    Bukkit.getScheduler()
-                            .runTaskAsynchronously(
-                                    ZonePractice.getInstance(),
-                                    () -> LadderManager.getInstance().saveLadders());
-                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
-                    break;
-                case 5:
-                    Bukkit.getScheduler()
-                            .runTaskAsynchronously(
-                                    ZonePractice.getInstance(),
-                                    () -> EventManager.getInstance().saveEventData());
-                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
-                    break;
-                case 6:
-                    Bukkit.getScheduler()
-                            .runTaskAsynchronously(
-                                    ZonePractice.getInstance(),
-                                    () -> ProfileManager.getInstance().saveProfiles());
-                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
-                    break;
-                case 7:
-                    Bukkit.getScheduler()
-                            .runTaskAsynchronously(
-                                    ZonePractice.getInstance(),
-                                    () -> HologramManager.getInstance().saveHolograms());
-                    Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
-                    break;
-                case 8:
-                    if (MysqlManager.isConnected(false)) {
-                        Bukkit.getScheduler()
-                                .runTaskAsynchronously(
-                                        ZonePractice.getInstance(),
-                                        () -> ServerManager.getInstance()
-                                                .getMysqlSaveRunnable()
-                                                .save());
-                        Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
-                    } else Common.sendLang(player, "COMMAND.SETUP.SERVER.MYSQL-DISABLED");
-                    break;
-            }
+        if (slot == 0) {
+            backTo.update();
+            backTo.open(player);
+            return;
         }
+
+        Runnable save = switch (slot) {
+            case 3 -> () -> ArenaManager.getInstance().saveArenas();
+            case 4 -> () -> LadderManager.getInstance().saveLadders();
+            case 5 -> () -> EventManager.getInstance().saveEventData();
+            case 6 -> () -> ProfileManager.getInstance().saveProfiles();
+            case 7 -> () -> HologramManager.getInstance().saveHolograms();
+            case 8 -> () -> ServerManager.getInstance().getMysqlSaveRunnable().save();
+            default -> null;
+        };
+        if (save == null) return;
+
+        if (slot == 8 && !MysqlManager.isConnected(false)) {
+            Common.sendLang(player, "COMMAND.SETUP.SERVER.MYSQL-DISABLED");
+            return;
+        }
+
+        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), save);
+        Common.sendLang(player, "COMMAND.SETUP.SERVER.DATA-SAVED-MANUALLY");
     }
 }

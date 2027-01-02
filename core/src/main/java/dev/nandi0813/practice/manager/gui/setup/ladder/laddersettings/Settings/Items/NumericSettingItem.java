@@ -18,9 +18,9 @@ public class NumericSettingItem extends SettingItem {
     private final String placeholder;
     private final DoubleSupplier getter;
     private final DoubleConsumer setter;
-    private final double min;
-    private final double max;
-    private final double step;
+    private double min;
+    private double max;
+    private double step;
     private DoubleFunction<String> formatter;
     private boolean rebuildMenu = false;
 
@@ -32,18 +32,12 @@ public class NumericSettingItem extends SettingItem {
             String placeholder,
             DoubleSupplier getter,
             DoubleConsumer setter,
-            double min,
-            double max,
-            double step,
             DoubleFunction<String> formatter) {
         super(settingsGui, settingType, ladder);
         this.iconKey = iconKey;
         this.placeholder = placeholder;
         this.getter = getter;
         this.setter = setter;
-        this.min = min;
-        this.max = max;
-        this.step = step;
         this.formatter = formatter;
     }
 
@@ -54,10 +48,7 @@ public class NumericSettingItem extends SettingItem {
             String iconKey,
             String placeholder,
             IntSupplier getter,
-            IntConsumer setter,
-            int min,
-            int max,
-            int step) {
+            IntConsumer setter) {
         return new NumericSettingItem(
                 settingsGui,
                 ladder,
@@ -66,9 +57,6 @@ public class NumericSettingItem extends SettingItem {
                 placeholder,
                 getter::getAsInt,
                 value -> setter.accept((int) Math.round(value)),
-                min,
-                max,
-                step,
                 value -> String.valueOf((int) Math.round(value)));
     }
 
@@ -79,22 +67,17 @@ public class NumericSettingItem extends SettingItem {
             String iconKey,
             String placeholder,
             DoubleSupplier getter,
-            DoubleConsumer setter,
-            double min,
-            double max,
-            double step) {
+            DoubleConsumer setter) {
         return new NumericSettingItem(
-                settingsGui,
-                ladder,
-                settingType,
-                iconKey,
-                placeholder,
-                getter,
-                setter,
-                min,
-                max,
-                step,
-                String::valueOf);
+                settingsGui, ladder, settingType, iconKey, placeholder, getter, setter, String::valueOf);
+    }
+
+    /** Limits of the value and how much one click changes it. */
+    public NumericSettingItem range(double min, double max, double step) {
+        this.min = min;
+        this.max = max;
+        this.step = step;
+        return this;
     }
 
     public NumericSettingItem withFormatter(DoubleFunction<String> formatter) {

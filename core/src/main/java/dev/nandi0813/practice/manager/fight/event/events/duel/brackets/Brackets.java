@@ -15,7 +15,7 @@ public class Brackets extends DuelEvent {
     }
 
     public Brackets(Object starter, BracketsData eventData, KitData selectedKitData) {
-        super(starter, eventData, "COMMAND.EVENT.ARGUMENTS.BRACKETS");
+        super(starter, eventData);
 
         // Snapshot the chosen kit so runtime edits do not mutate live event kits.
         this.selectedKitData =

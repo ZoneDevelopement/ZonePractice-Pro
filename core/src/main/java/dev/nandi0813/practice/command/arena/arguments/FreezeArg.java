@@ -6,10 +6,8 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaGUISetupManager;
 import dev.nandi0813.practice.util.Common;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class FreezeArg {
 
@@ -44,17 +42,13 @@ public final class FreezeArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
-        if (!player.hasPermission("zpp.arena.freeze")) return arguments;
-
-        if (args.length == 2) {
-            for (Arena arena : ArenaManager.getInstance().getNormalArenas()) {
-                if (arena.isEnabled()) arguments.add(arena.getName());
-            }
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.tabComplete(
+                player,
+                "zpp.arena.freeze",
+                args,
+                2,
+                ArenaManager.getInstance().getNormalArenas().stream()
+                        .filter(Arena::isEnabled)
+                        .map(Arena::getName));
     }
 }

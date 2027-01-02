@@ -1,19 +1,14 @@
 package dev.nandi0813.practice.manager.fight.event.events.ffa.oitc;
 
-import dev.nandi0813.api.Event.Event.EventEndEvent;
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
-import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.interfaces.FFAEvent;
-import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -27,7 +22,7 @@ public class OITC extends FFAEvent {
     private final Map<Player, Integer> playerLives = new HashMap<>();
 
     public OITC(Object starter, OITCData eventData) {
-        super(starter, eventData, "COMMAND.EVENT.ARGUMENTS.OITC");
+        super(starter, eventData);
     }
 
     @Override
@@ -92,32 +87,8 @@ public class OITC extends FFAEvent {
     }
 
     @Override
-    public void endEvent() {
-        if (this.status.equals(EventStatus.END)) {
-            return;
-        }
-
-        EventEndEvent event = new EventEndEvent(this);
-        Bukkit.getPluginManager().callEvent(event);
-
-        this.cancelAllRunnable();
-        this.status = EventStatus.END;
-        if (ZonePractice.getInstance().isEnabled()) {
-            this.getEndRunnable().begin();
-        } else {
-            this.getEndRunnable().end();
-        }
-
-        if (winner != null) {
-            this.sendMessage(
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.WON-EVENT")
-                            .replace("%winner%", winner.getName())
-                            .replace("%points%", String.valueOf(playerPoints.get(winner))),
-                    true);
-
-            for (String cmd : eventData.getType().getWinnerCMD())
-                ServerManager.runConsoleCommand(cmd.replace("%player%", winner.getName()));
-        } else this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.OITC.NO-WINNER"), true);
+    protected String getWinMessage() {
+        return super.getWinMessage().replace("%points%", String.valueOf(playerPoints.get(winner)));
     }
 
     public Player getHighestPointPlayer() {

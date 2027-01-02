@@ -104,6 +104,10 @@ public class MatchHistoryManager implements Listener {
                     matchDuration,
                     now);
 
+            // Load the stored history first, or the new match would hide it until the next restart.
+            loadIfEmpty(playerUuid);
+            loadIfEmpty(opponentUuid);
+
             int assignedId = saveToYaml(playerUuid, playerPov);
             saveToYaml(opponentUuid, opponentPov);
 
@@ -172,17 +176,15 @@ public class MatchHistoryManager implements Listener {
             return CompletableFuture.completedFuture(new ArrayList<>(history.getMatches()));
         }
 
-        return CompletableFuture.supplyAsync(() -> {
-            MatchHistory loaded = getMatchHistory(playerUuid);
-            List<MatchHistoryEntry> entries = loaded.load();
+        return CompletableFuture.supplyAsync(() -> loadIfEmpty(playerUuid));
+    }
 
-            if (entries.isEmpty() && MysqlManager.isConnected(false)) {
-                entries = MysqlManager.loadMatchHistorySync(playerUuid, MAX_HISTORY);
-                loaded.getMatches().addAll(entries);
-            }
-
-            return entries;
-        });
+    private List<MatchHistoryEntry> loadIfEmpty(UUID playerUuid) {
+        MatchHistory history = getMatchHistory(playerUuid);
+        if (history.getMatches().isEmpty() && history.load().isEmpty() && MysqlManager.isConnected(false)) {
+            history.getMatches().addAll(MysqlManager.loadMatchHistorySync(playerUuid, MAX_HISTORY));
+        }
+        return new ArrayList<>(history.getMatches());
     }
 
     private int saveToYaml(UUID uuid, MatchHistoryEntry entry) {

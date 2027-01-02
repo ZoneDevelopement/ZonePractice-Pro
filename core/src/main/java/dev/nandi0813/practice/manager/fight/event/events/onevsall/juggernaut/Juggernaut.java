@@ -1,14 +1,10 @@
 package dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut;
 
-import dev.nandi0813.api.Event.Event.EventEndEvent;
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
-import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.events.ffa.interfaces.FFAEvent;
-import dev.nandi0813.practice.manager.server.ServerManager;
+import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.KitData;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 @Getter
@@ -17,7 +13,7 @@ public class Juggernaut extends FFAEvent {
     private Player juggernaut;
 
     public Juggernaut(Object starter, JuggernautData eventData) {
-        super(starter, eventData, "COMMAND.EVENT.ARGUMENTS.JUGGERNAUT");
+        super(starter, eventData);
     }
 
     @Override
@@ -79,45 +75,34 @@ public class Juggernaut extends FFAEvent {
         }
     }
 
+    // A quitting player is already out of the list before killPlayer runs, so the juggernaut's exit is caught here.
     @Override
-    public void endEvent() {
-        if (this.status.equals(EventStatus.END)) {
-            return;
+    public boolean checkIfEnd() {
+        if (juggernaut != null && !players.contains(juggernaut) && players.size() > 1) {
+            this.winner = players.getFirst();
+            this.endEvent();
+            SpectatorManager.getInstance().getSpectatorMenuGui().update();
+            return true;
         }
+        return super.checkIfEnd();
+    }
 
-        EventEndEvent event = new EventEndEvent(this);
-        Bukkit.getPluginManager().callEvent(event);
-
-        this.cancelAllRunnable();
-        this.status = EventStatus.END;
-
-        if (ZonePractice.getInstance().isEnabled()) {
-            this.getEndRunnable().begin();
+    @Override
+    protected void announceResult() {
+        if (this.winner == null) {
+            super.announceResult();
+        } else if (this.winner == juggernaut) {
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-WON")
+                            .replace("%player%", winner.getName()),
+                    true);
+            this.runWinnerCommands(juggernaut);
         } else {
-            this.getEndRunnable().end();
-        }
-
-        if (this.winner != null) {
-            if (this.winner == juggernaut) {
-                this.sendMessage(
-                        LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.JUGGERNAUT-WON")
-                                .replace("%player%", winner.getName()),
-                        true);
-
-                for (String cmd : eventData.getType().getWinnerCMD())
-                    ServerManager.runConsoleCommand(cmd.replace("%player%", juggernaut.getName()));
-            } else {
-                this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.ATTACKERS-WON"), true);
-
-                for (Player player : players) {
-                    if (player != juggernaut) {
-                        for (String cmd : eventData.getType().getWinnerCMD()) {
-                            ServerManager.runConsoleCommand(cmd.replace("%player%", player.getName()));
-                        }
-                    }
-                }
+            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.ATTACKERS-WON"), true);
+            for (Player player : players) {
+                if (player != juggernaut) this.runWinnerCommands(player);
             }
-        } else this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.JUGGERNAUT.NO-WINNER"), true);
+        }
     }
 
     @Override

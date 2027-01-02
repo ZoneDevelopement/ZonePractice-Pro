@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.command.practice.arguments;
 
+import static dev.nandi0813.practice.util.StringUtil.parseIntOrZero;
+
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.division.DivisionManager;
@@ -9,275 +11,82 @@ import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class Exp {
 
+    private static final String PATH = "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.";
+
     private Exp() {}
 
-    public static void run(Player player, String label, String[] args) {
-        if (args.length < 2) {
-            sendHelp(player, label);
+    /** {@code /practice exp reset <player>} and {@code /practice exp add|set <player> <number>} */
+    public static void run(CommandSender sender, String label, String[] args) {
+        final boolean reset = args.length == 3 && args[1].equalsIgnoreCase("reset");
+        final boolean add = args.length == 4 && args[1].equalsIgnoreCase("add");
+        final boolean set = args.length == 4 && args[1].equalsIgnoreCase("set");
+        if (!reset && !add && !set) {
+            if (!(sender instanceof Player)
+                    || sender.hasPermission("zpp.practice.exp.reset")
+                    || sender.hasPermission("zpp.practice.exp.set")
+                    || sender.hasPermission("zpp.practice.exp.add")) {
+                for (String line : LanguageManager.getList(PATH + "COMMAND-HELP"))
+                    Common.sendMMMessage(sender, line.replace("%label%", label));
+            }
             return;
         }
 
-        if (args[1].equalsIgnoreCase("reset")) // /prac exp reset <player>
-        {
-            if (args.length != 3) {
-                sendHelp(player, label);
-                return;
-            }
+        if (!Common.checkPermission(
+                sender,
+                "zpp.practice.exp." + (reset ? "reset" : add ? "add" : "set"),
+                "COMMAND.PRACTICE.NO-PERMISSION")) return;
 
-            if (!Common.checkPermission(player, "zpp.practice.exp.reset", "COMMAND.PRACTICE.NO-PERMISSION")) return;
-
-            Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
-
-            if (get(player, args, target)) return;
-
-            target.getStats().setExperience(0);
-            target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
-
-            Common.sendLang(
-                    player,
-                    "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-RESET",
-                    "%target%",
-                    target.getPlayer().getName());
-        } else if (args[1].equalsIgnoreCase("add")) // /prac exp add <player> <number>
-        {
-            if (args.length != 4) {
-                sendHelp(player, label);
-                return;
-            }
-
-            if (!Common.checkPermission(player, "zpp.practice.exp.add", "COMMAND.PRACTICE.NO-PERMISSION")) return;
-
-            Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
-
-            if (get(player, args, target)) return;
-
-            final int extraExp;
-            try {
-                extraExp = Integer.parseInt(args[3]);
-            } catch (NumberFormatException exception) {
-                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
-                return;
-            }
-
-            if (extraExp <= 0) {
-                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
-                return;
-            }
-
-            target.getStats().setExperience(target.getStats().getExperience() + extraExp);
-            target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
-
-            Common.sendLang(
-                    player,
-                    "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.ADD-EXTRA-EXP",
-                    "%extraExp%",
-                    String.valueOf(extraExp),
-                    "%target%",
-                    target.getPlayer().getName(),
-                    "%newExp%",
-                    String.valueOf(target.getStats().getExperience()));
-        } else if (args[1].equalsIgnoreCase("set")) // /prac exp set <player> <number>
-        {
-            if (args.length != 4) {
-                sendHelp(player, label);
-                return;
-            }
-
-            if (!Common.checkPermission(player, "zpp.practice.exp.set", "COMMAND.PRACTICE.NO-PERMISSION")) return;
-
-            Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
-
-            if (get(player, args, target)) return;
-
-            final int setExp;
-            try {
-                setExp = Integer.parseInt(args[3]);
-            } catch (NumberFormatException exception) {
-                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
-                return;
-            }
-
-            if (setExp <= 0) {
-                Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER");
-                return;
-            }
-
-            target.getStats().setExperience(setExp);
-            target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
-
-            Common.sendLang(
-                    player,
-                    "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.SET-EXP",
-                    "%newExp%",
-                    String.valueOf(setExp),
-                    "%target%",
-                    target.getPlayer().getName());
-        } else {
-            sendHelp(player, label);
-        }
-    }
-
-    private static boolean get(Player player, String[] args, Profile target) {
+        final Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
         if (target == null) {
-            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-NOT-FOUND", "%target%", args[2]);
-            return true;
+            Common.sendLang(sender, PATH + "TARGET-NOT-FOUND", "%target%", args[2]);
+            return;
         }
 
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile != target
+        if (sender instanceof Player player
+                && ProfileManager.getInstance().getProfile(player) != target
                 && target.getPlayer().isOp()
                 && ConfigManager.getBoolean("ADMIN-SETTINGS.OP-BYPASS-EXP-CHANGE")) {
-            Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-OP", "%target%", args[2]);
-            return true;
-        }
-        return false;
-    }
-
-    public static void run(String label, String[] args) {
-        if (args.length < 2) {
-            sendHelp(label);
+            Common.sendLang(sender, PATH + "TARGET-OP", "%target%", args[2]);
             return;
         }
 
-        if (args[1].equalsIgnoreCase("reset")) // /prac exp reset <player>
-        {
-            if (args.length != 3) {
-                sendHelp(label);
-                return;
-            }
-
-            Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
-
-            if (target == null) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
-                return;
-            }
-
-            target.getStats().setExperience(0);
-            target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
-
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-RESET")
-                    .replace("%target%", target.getPlayer().getName()));
-        } else if (args[1].equalsIgnoreCase("add")) // /prac exp add <player> <number>
-        {
-            if (args.length != 4) {
-                sendHelp(label);
-                return;
-            }
-
-            Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
-
-            if (target == null) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
-                return;
-            }
-
-            final int extraExp;
-            try {
-                extraExp = Integer.parseInt(args[3]);
-            } catch (NumberFormatException exception) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
-                return;
-            }
-
-            if (extraExp <= 0) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
-                return;
-            }
-
-            target.getStats().setExperience(target.getStats().getExperience() + extraExp);
-            target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
-
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.ADD-EXTRA-EXP")
-                    .replace("%extraExp%", String.valueOf(extraExp))
-                    .replace("%target%", target.getPlayer().getName())
-                    .replace("%newExp%", String.valueOf(target.getStats().getExperience())));
-        } else if (args[1].equalsIgnoreCase("set")) // /prac exp set <player> <number>
-        {
-            if (args.length != 4) {
-                sendHelp(label);
-                return;
-            }
-
-            Profile target = ProfileManager.getInstance().getProfile(Bukkit.getPlayer(args[2]));
-
-            if (target == null) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.TARGET-NOT-FOUND")
-                                .replace("%target%", args[2]));
-                return;
-            }
-
-            final int setExp;
-            try {
-                setExp = Integer.parseInt(args[3]);
-            } catch (NumberFormatException exception) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
-                return;
-            }
-
-            if (setExp <= 0) {
-                Common.sendConsoleMMMessage(
-                        LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.INVALID-NUMBER"));
-                return;
-            }
-
-            target.getStats().setExperience(setExp);
-            target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
-
-            Common.sendConsoleMMMessage(LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.SET-EXP")
-                    .replace("%newExp%", String.valueOf(setExp))
-                    .replace("%target%", target.getPlayer().getName()));
-        } else {
-            sendHelp(label);
+        final int amount = reset ? 0 : parseIntOrZero(args[3]);
+        if (!reset && amount <= 0) {
+            Common.sendLang(sender, PATH + "INVALID-NUMBER");
+            return;
         }
-    }
 
-    private static void sendHelp(Player player, String label) {
-        if (player.hasPermission("zpp.practice.exp.reset")
-                || player.hasPermission("zpp.practice.exp.set")
-                || player.hasPermission("zpp.practice.exp.add")) {
-            for (String line : LanguageManager.getList("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.COMMAND-HELP"))
-                Common.sendMMMessage(player, line.replace("%label%", label));
-        }
-    }
+        target.getStats().setExperience(add ? target.getStats().getExperience() + amount : amount);
+        target.getStats().setDivision(DivisionManager.getInstance().getDivision(target));
 
-    private static void sendHelp(String label) {
-        for (String line : LanguageManager.getList("COMMAND.PRACTICE.ARGUMENTS.EXPERIENCE.COMMAND-HELP"))
-            Common.sendConsoleMMMessage(line.replace("%label%", label));
+        final String name = target.getPlayer().getName();
+        if (reset) Common.sendLang(sender, PATH + "TARGET-RESET", "%target%", name);
+        else if (add)
+            Common.sendLang(
+                    sender,
+                    PATH + "ADD-EXTRA-EXP",
+                    "%extraExp%",
+                    String.valueOf(amount),
+                    "%target%",
+                    name,
+                    "%newExp%",
+                    String.valueOf(target.getStats().getExperience()));
+        else Common.sendLang(sender, PATH + "SET-EXP", "%newExp%", String.valueOf(amount), "%target%", name);
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        List<String> arguments = new ArrayList<>();
+        final List<String> arguments = new ArrayList<>();
+        if (player.hasPermission("zpp.practice.exp.reset")) arguments.add("reset");
+        if (player.hasPermission("zpp.practice.exp.add")) arguments.add("add");
+        if (player.hasPermission("zpp.practice.exp.set")) arguments.add("set");
 
-        if (args.length == 2) {
-            if (player.hasPermission("zpp.practice.exp.reset")) arguments.add("reset");
-            if (player.hasPermission("zpp.practice.exp.add")) arguments.add("add");
-            if (player.hasPermission("zpp.practice.exp.set")) arguments.add("set");
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        } else if (args.length == 3) {
-            if (player.hasPermission("zpp.practice.exp.reset")
-                    || player.hasPermission("zpp.practice.exp.add")
-                    || player.hasPermission("zpp.practice.exp.set")) {
-                for (Player online : Bukkit.getOnlinePlayers()) arguments.add(online.getName());
-            }
-
-            return StringUtil.copyPartialMatches(args[2], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        if (args.length == 2) return Common.startingWith(args[1], arguments.stream());
+        if (args.length != 3 || arguments.isEmpty()) return new ArrayList<>();
+        return Common.startingWith(args[2], Bukkit.getOnlinePlayers().stream().map(Player::getName));
     }
 }

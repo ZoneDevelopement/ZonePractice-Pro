@@ -117,10 +117,6 @@ public enum ConfigManager {
         return getConfig().getStringList(loc);
     }
 
-    public static Set<String> getConfigList(String loc) {
-        return config.getConfigurationSection(loc.toUpperCase()).getKeys(false);
-    }
-
     public static GUIItem getGuiItem(String loc) {
         return BackendUtil.getGuiItem(config, loc);
     }

@@ -7,6 +7,9 @@ import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.arena.ArenaSetupUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -14,64 +17,27 @@ import org.bukkit.inventory.ItemStack;
 
 public class FFASettingsGui extends GUI {
 
-    private static final ItemStack GO_BACK_ITEM =
-            GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.GO-BACK").get();
-    private static final ItemStack FILLER_ITEM =
-            GUIFile.getGuiItem("GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.FILLER").get();
-    private static final ItemStack BUILD_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.BUILD.ENABLED")
-            .get();
-    private static final ItemStack BUILD_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.BUILD.DISABLED")
-            .get();
-    private static final ItemStack TNT_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.MAP-BLOWABLE.ENABLED")
-            .get();
-    private static final ItemStack TNT_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.MAP-BLOWABLE.DISABLED")
-            .get();
-    private static final ItemStack REKIT_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.RE-KIT-AFTER-KILL.ENABLED")
-            .get();
-    private static final ItemStack REKIT_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.RE-KIT-AFTER-KILL.DISABLED")
-            .get();
-    private static final ItemStack HEALTH_BELOW_NAME_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-BELOW-NAME.ENABLED")
-            .get();
-    private static final ItemStack HEALTH_BELOW_NAME_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-BELOW-NAME.DISABLED")
-            .get();
-    private static final ItemStack HEALTH_RESET_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-RESET-ON-KILL.ENABLED")
-            .get();
-    private static final ItemStack HEALTH_RESET_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.HEALTH-RESET-ON-KILL.DISABLED")
-            .get();
-    private static final ItemStack LOBBYDEATH_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.LOBBY-AFTER-DEATH.ENABLED")
-            .get();
-    private static final ItemStack LOBBYDEATH_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.LOBBY-AFTER-DEATH.DISABLED")
-            .get();
-    private static final ItemStack ALLOW_DROP_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-DROP-ITEMS.ENABLED")
-            .get();
-    private static final ItemStack ALLOW_DROP_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-DROP-ITEMS.DISABLED")
-            .get();
-    private static final ItemStack ALLOW_PICKUP_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-PICKUP-ITEMS.ENABLED")
-            .get();
-    private static final ItemStack ALLOW_PICKUP_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.ALLOW-PICKUP-ITEMS.DISABLED")
-            .get();
-    private static final ItemStack PROTECT_ENABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.PROTECT-ARENA-BLOCKS.ENABLED")
-            .get();
-    private static final ItemStack PROTECT_DISABLED_ITEM = GUIFile.getGuiItem(
-                    "GUIS.SETUP.FFA-ARENA.SETTINGS.ICONS.PROTECT-ARENA-BLOCKS.DISABLED")
-            .get();
+    private static final String PATH = "GUIS.SETUP.FFA-ARENA.SETTINGS";
+
+    private record Toggle(
+            int slot,
+            ItemStack enabledItem,
+            ItemStack disabledItem,
+            Predicate<FFAArena> getter,
+            BiConsumer<FFAArena, Boolean> setter) {}
+
+    private static final ItemStack GO_BACK_ITEM = icon("GO-BACK");
+    private static final ItemStack FILLER_ITEM = icon("FILLER");
+    private static final List<Toggle> TOGGLES = List.of(
+            toggle(10, "BUILD", FFAArena::isBuild, FFAArena::setBuild),
+            toggle(11, "MAP-BLOWABLE", FFAArena::isMapBlowable, FFAArena::setMapBlowable),
+            toggle(12, "RE-KIT-AFTER-KILL", FFAArena::isReKitAfterKill, FFAArena::setReKitAfterKill),
+            toggle(13, "ALLOW-PICKUP-ITEMS", FFAArena::isAllowPickupItems, FFAArena::setAllowPickupItems),
+            toggle(14, "LOBBY-AFTER-DEATH", FFAArena::isLobbyAfterDeath, FFAArena::setLobbyAfterDeath),
+            toggle(15, "HEALTH-BELOW-NAME", FFAArena::isHealthBelowName, FFAArena::setHealthBelowName),
+            toggle(16, "HEALTH-RESET-ON-KILL", FFAArena::isHealthResetOnKill, FFAArena::setHealthResetOnKill),
+            toggle(17, "ALLOW-DROP-ITEMS", FFAArena::isAllowDropItems, FFAArena::setAllowDropItems),
+            toggle(19, "PROTECT-ARENA-BLOCKS", FFAArena::isProtectArenaBlocks, FFAArena::setProtectArenaBlocks));
 
     private final FFAArena ffaArena;
     private final ArenaMainGui arenaMainGui;
@@ -82,9 +48,7 @@ public class FFASettingsGui extends GUI {
         this.gui.put(
                 1,
                 InventoryUtil.createInventory(
-                        GUIFile.getString("GUIS.SETUP.FFA-ARENA.SETTINGS.TITLE")
-                                .replace("%arenaName%", ffaArena.getName()),
-                        4));
+                        GUIFile.getString(PATH + ".TITLE").replace("%arenaName%", ffaArena.getName()), 4));
         this.ffaArena = ffaArena;
         this.arenaMainGui = arenaMainGui;
 
@@ -107,59 +71,9 @@ public class FFASettingsGui extends GUI {
     public void update() {
         Inventory inventory = this.gui.get(1);
 
-        if (ffaArena.isBuild()) {
-            inventory.setItem(10, BUILD_ENABLED_ITEM);
-        } else {
-            inventory.setItem(10, BUILD_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isMapBlowable()) {
-            inventory.setItem(11, TNT_ENABLED_ITEM);
-        } else {
-            inventory.setItem(11, TNT_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isReKitAfterKill()) {
-            inventory.setItem(12, REKIT_ENABLED_ITEM);
-        } else {
-            inventory.setItem(12, REKIT_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isLobbyAfterDeath()) {
-            inventory.setItem(14, LOBBYDEATH_ENABLED_ITEM);
-        } else {
-            inventory.setItem(14, LOBBYDEATH_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isHealthBelowName()) {
-            inventory.setItem(15, HEALTH_BELOW_NAME_ENABLED_ITEM);
-        } else {
-            inventory.setItem(15, HEALTH_BELOW_NAME_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isHealthResetOnKill()) {
-            inventory.setItem(16, HEALTH_RESET_ENABLED_ITEM);
-        } else {
-            inventory.setItem(16, HEALTH_RESET_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isAllowDropItems()) {
-            inventory.setItem(17, ALLOW_DROP_ENABLED_ITEM);
-        } else {
-            inventory.setItem(17, ALLOW_DROP_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isAllowPickupItems()) {
-            inventory.setItem(13, ALLOW_PICKUP_ENABLED_ITEM);
-        } else {
-            inventory.setItem(13, ALLOW_PICKUP_DISABLED_ITEM);
-        }
-
-        if (ffaArena.isProtectArenaBlocks()) {
-            inventory.setItem(19, PROTECT_ENABLED_ITEM);
-        } else {
-            inventory.setItem(19, PROTECT_DISABLED_ITEM);
-        }
+        for (Toggle toggle : TOGGLES)
+            inventory.setItem(
+                    toggle.slot(), toggle.getter().test(ffaArena) ? toggle.enabledItem() : toggle.disabledItem());
 
         inventory.setItem(20, ArenaSetupUtil.getStaticBorderItem(ffaArena));
         inventory.setItem(21, ArenaSetupUtil.getTimeItem(ffaArena));
@@ -177,71 +91,43 @@ public class FFASettingsGui extends GUI {
 
         try {
             switch (e.getRawSlot()) {
-                case 10:
-                    ffaArena.setBuild(!ffaArena.isBuild());
-                    this.update();
-                    break;
-                case 11:
-                    ffaArena.setMapBlowable(!ffaArena.isMapBlowable());
-                    this.update();
-                    break;
-                case 12:
-                    ffaArena.setReKitAfterKill(!ffaArena.isReKitAfterKill());
-                    this.update();
-                    break;
-                case 14:
-                    ffaArena.setLobbyAfterDeath(!ffaArena.isLobbyAfterDeath());
-                    this.update();
-                    break;
-                case 16:
-                    ffaArena.setHealthResetOnKill(!ffaArena.isHealthResetOnKill());
-                    this.update();
-                    break;
-                case 15:
-                    ffaArena.setHealthBelowName(!ffaArena.isHealthBelowName());
-                    this.update();
-                    break;
-                case 17:
-                    ffaArena.setAllowDropItems(!ffaArena.isAllowDropItems());
-                    this.update();
-                    break;
-                case 13:
-                    ffaArena.setAllowPickupItems(!ffaArena.isAllowPickupItems());
-                    this.update();
-                    break;
-                case 19:
-                    ffaArena.setProtectArenaBlocks(!ffaArena.isProtectArenaBlocks());
-                    this.update();
-                    break;
-                case 20:
-                    ffaArena.setStaticBorder(!ffaArena.isStaticBorder());
-                    this.update();
-                    break;
-                case 21:
+                case 20 -> ffaArena.setStaticBorder(!ffaArena.isStaticBorder());
+                case 21 ->
                     ffaArena.setArenaTime(
                             e.getClick().isRightClick()
                                     ? ffaArena.getArenaTime().previous()
                                     : ffaArena.getArenaTime().next());
-                    this.update();
-                    break;
-                case 23:
+                case 23 ->
                     ffaArena.setArenaWeather(
                             e.getClick().isRightClick()
                                     ? ffaArena.getArenaWeather().previous()
                                     : ffaArena.getArenaWeather().next());
-                    this.update();
-                    break;
-                case 25:
-                    ffaArena.setLocatorBar(!ffaArena.isLocatorBar());
-                    this.update();
-                    break;
-                case 27:
+                case 25 -> ffaArena.setLocatorBar(!ffaArena.isLocatorBar());
+                case 27 -> {
                     arenaMainGui.open(player);
-                    break;
+                    return;
+                }
+                default -> {
+                    Toggle toggle = TOGGLES.stream()
+                            .filter(t -> t.slot() == e.getRawSlot())
+                            .findFirst()
+                            .orElse(null);
+                    if (toggle == null) return;
+                    toggle.setter().accept(ffaArena, !toggle.getter().test(ffaArena));
+                }
             }
-
+            this.update();
         } catch (IllegalStateException exception) {
             Common.sendMMMessage(player, "<red>" + exception.getMessage());
         }
+    }
+
+    private static ItemStack icon(String key) {
+        return GUIFile.getGuiItem(PATH + ".ICONS." + key).get();
+    }
+
+    private static Toggle toggle(
+            int slot, String key, Predicate<FFAArena> getter, BiConsumer<FFAArena, Boolean> setter) {
+        return new Toggle(slot, icon(key + ".ENABLED"), icon(key + ".DISABLED"), getter, setter);
     }
 }

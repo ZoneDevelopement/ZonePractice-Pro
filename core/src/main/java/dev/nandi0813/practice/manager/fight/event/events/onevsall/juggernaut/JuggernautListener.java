@@ -7,10 +7,6 @@ import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerEggThrowEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 public class JuggernautListener extends FFAListener {
@@ -55,9 +51,6 @@ public class JuggernautListener extends FFAListener {
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
-
-    @Override
     public void onPlayerMove(Event event, PlayerMoveEvent e) {
         if (event instanceof Juggernaut) {
             if (event.getStatus().equals(EventStatus.LIVE)) {
@@ -70,13 +63,4 @@ public class JuggernautListener extends FFAListener {
             }
         }
     }
-
-    @Override
-    public void onPlayerInteract(Event event, PlayerInteractEvent e) {}
-
-    @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
-
-    @Override
-    public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {}
 }

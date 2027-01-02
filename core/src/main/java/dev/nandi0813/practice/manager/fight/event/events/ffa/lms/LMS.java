@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 public class LMS extends FFAEvent {
 
     public LMS(Object starter, LMSData eventData) {
-        super(starter, eventData, "COMMAND.EVENT.ARGUMENTS.LMS");
+        super(starter, eventData);
     }
 
     @Override

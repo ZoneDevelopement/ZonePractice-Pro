@@ -15,6 +15,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -58,8 +59,7 @@ public class CustomLadderSumGui extends GUI {
             if (profile.getAllowedCustomKits() >= kit) {
                 GUIItem fillerItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.FILLER-ITEM-2");
 
-                if (profile.getUnrankedCustomKits().get(ladder) != null
-                        && profile.getUnrankedCustomKits().get(ladder).get(kit) != null) {
+                if (hasKit(kit)) {
                     inventory.setItem(
                             (kit - 1) * 2 + 1,
                             GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-SELECTOR.ICONS.EXISTING-KIT")
@@ -134,11 +134,13 @@ public class CustomLadderSumGui extends GUI {
                     return;
                 }
 
-                if (profile.getUnrankedCustomKits().get(ladder).containsKey(kit)) {
+                if (hasKit(kit)) {
                     if (slot == (kit - 1) * 2 + 1 + 9 * 2) {
                         this.openEditor(kit, player);
                     } else {
-                        profile.getUnrankedCustomKits().get(ladder).remove(kit);
+                        if (profile.getUnrankedCustomKits().containsKey(ladder)) {
+                            profile.getUnrankedCustomKits().get(ladder).remove(kit);
+                        }
 
                         if (profile.getRankedCustomKits().containsKey(ladder)) {
                             profile.getRankedCustomKits().get(ladder).remove(kit);
@@ -192,6 +194,12 @@ public class CustomLadderSumGui extends GUI {
 
         PlayerUtil.clearInventory(player);
         for (int i = 0; i < 9; i++) player.getInventory().setItem(i, backToItem);
+    }
+
+    private boolean hasKit(int kit) {
+        return Stream.of(profile.getUnrankedCustomKits(), profile.getRankedCustomKits())
+                .map(kits -> kits.get(ladder))
+                .anyMatch(kits -> kits != null && kits.get(kit) != null);
     }
 
     private void openEditor(int kit, Player player) {

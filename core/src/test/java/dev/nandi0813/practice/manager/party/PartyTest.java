@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
@@ -154,6 +155,21 @@ final class PartyTest extends PluginTestBase {
         assertTrue(msg.contains("(1/" + party.getMaxPlayerLimit() + ")"));
         assertFalse(msg.contains("%memberSize%"));
         assertFalse(msg.contains("%maxPlayerLimit%"));
+        quit(l);
+    }
+
+    @Test
+    void broadcastIsSentTheConfiguredNumberOfTimes() {
+        PlayerMock l = leader("PtyBc2");
+        PlayerMock reader = join("PtyBc3");
+        int times = ConfigManager.getInt("PARTY.BROADCAST-TIMES");
+        messages(reader);
+        getParty(l).getBroadcastTask().begin();
+        tick((times + 2) * ConfigManager.getInt("PARTY.PUBLIC-BROADCAST-TIME") * 20);
+        assertEquals(
+                times,
+                messages(reader).stream().filter(m -> m.contains("PtyBc2")).count());
+        quit(reader);
         quit(l);
     }
 

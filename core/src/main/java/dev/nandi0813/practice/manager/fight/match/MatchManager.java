@@ -14,7 +14,7 @@ import dev.nandi0813.practice.manager.fight.match.listener.StartListener;
 import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.fight.match.util.RematchRequest;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
-import dev.nandi0813.practice.manager.ladder.settings.CentralizedSettingListener;
+import dev.nandi0813.practice.manager.ladder.settings.MatchSettingListener;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.interfaces.Spectatable;
@@ -53,8 +53,8 @@ public class MatchManager {
         // Register match event listener (teleport, projectile, kit selection, etc.)
         Bukkit.getPluginManager().registerEvents(new MatchEventListener(), practice);
 
-        // Register centralized setting listener (all setting handlers)
-        Bukkit.getPluginManager().registerEvents(new CentralizedSettingListener(), practice);
+        // Register match setting listener (ladder and duel settings)
+        Bukkit.getPluginManager().registerEvents(new MatchSettingListener(), practice);
 
         legacyCombatListener = new LegacyCombatListener();
         Bukkit.getPluginManager().registerEvents(legacyCombatListener, practice);

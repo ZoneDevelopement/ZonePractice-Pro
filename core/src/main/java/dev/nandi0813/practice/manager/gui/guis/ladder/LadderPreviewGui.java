@@ -2,22 +2,20 @@ package dev.nandi0813.practice.manager.gui.guis.ladder;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.KitData;
-import dev.nandi0813.practice.util.StringUtil;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
 
 public class LadderPreviewGui extends GUI {
 
@@ -86,28 +84,11 @@ public class LadderPreviewGui extends GUI {
 
     private ItemStack getEffectItem() {
         if (!kitData.getEffects().isEmpty()) {
-            List<String> effects = new ArrayList<>();
-            for (PotionEffect potionEffect : kitData.getEffects()) {
-                effects.add(GUIFile.getString("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.FORMAT")
-                        .replace(
-                                "%name%",
-                                StringUtils.capitalize(potionEffect
-                                        .getType()
-                                        .getKey()
-                                        .getKey()
-                                        .replace("_", " ")
-                                        .toLowerCase()))
-                        .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace(
-                                "%time%",
-                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
-            }
-
-            List<String> lore = new ArrayList<>();
-            for (String line : GUIFile.getStringList("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.ICON.LORE")) {
-                if (line.contains("%effects%")) lore.addAll(effects);
-                else lore.add(line.replace("%ladder%", ladder.getDisplayName()));
-            }
+            List<String> lore =
+                    new ArrayList<>(GUIFile.getStringList("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.ICON.LORE"));
+            lore.replaceAll(line -> line.replace("%ladder%", ladder.getDisplayName()));
+            lore = EffectEditorGui.summaryLore(
+                    lore, GUIFile.getString("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.FORMAT"), kitData.getEffects());
 
             return GUIFile.getGuiItem("GUIS.LADDER-PREVIEW.ICONS.HAS-EFFECT.ICON")
                     .replace("%ladder%", ladder.getDisplayName())

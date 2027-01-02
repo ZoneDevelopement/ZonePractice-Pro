@@ -1,30 +1,24 @@
 package dev.nandi0813.practice.manager.fight.event.events.onevsall.tnttag;
 
-import dev.nandi0813.api.Event.Event.EventEndEvent;
-import dev.nandi0813.api.Event.Spectate.Start.EventSpectateStartEvent;
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
-import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
+import dev.nandi0813.practice.manager.fight.event.interfaces.RoundEvent;
 import dev.nandi0813.practice.manager.fight.event.runnables.DurationRunnable;
 import dev.nandi0813.practice.manager.fight.event.runnables.StartRunnable;
-import dev.nandi0813.practice.manager.fight.event.util.EventUtil;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.SpawnRotation;
-import dev.nandi0813.practice.manager.server.ServerManager;
 import dev.nandi0813.practice.manager.server.sound.SoundEffect;
 import dev.nandi0813.practice.manager.server.sound.SoundManager;
 import dev.nandi0813.practice.manager.server.sound.SoundType;
+import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -36,18 +30,14 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 @Getter
-public class TNTTag extends Event {
+public class TNTTag extends RoundEvent {
 
-    private static final Random random = new Random();
     private final SpawnRotation spawnRotation = new SpawnRotation();
 
     private int round;
 
     @Setter
     private List<Player> taggedPlayers = new ArrayList<>();
-
-    private StartRunnable startRunnable;
-    private DurationRunnable durationRunnable;
 
     public TNTTag(Object starter, TNTTagData eventData) {
         super(starter, eventData);
@@ -60,6 +50,27 @@ public class TNTTag extends Event {
 
     public void increaseRounds() {
         this.round++;
+    }
+
+    @Override
+    public void removePlayer(Player player, boolean message) {
+        if (this.taggedPlayers.remove(player) && this.status.equals(EventStatus.LIVE)) passTag(player);
+        super.removePlayer(player, message);
+    }
+
+    /** Someone else becomes IT when a tagged player leaves. */
+    private void passTag(Player leaver) {
+        for (Player next : this.players) {
+            if (next.equals(leaver) || this.taggedPlayers.contains(next)) continue;
+
+            this.sendMessage(
+                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.TAGGED-PLAYER-LEFT")
+                            .replace("%player%", leaver.getName())
+                            .replace("%target%", next.getName()),
+                    true);
+            this.setTag(null, next);
+            return;
+        }
     }
 
     @Override
@@ -117,13 +128,8 @@ public class TNTTag extends Event {
             this.nextRound(round != 1);
         } else if (seconds <= 5) {
             this.sendMessage(
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.ROUND-STARTING")
-                            .replace("%seconds%", String.valueOf(seconds))
-                            .replace(
-                                    "%secondName%",
-                                    (seconds == 1
-                                            ? LanguageManager.getString("SECOND-NAME.1SEC")
-                                            : LanguageManager.getString("SECOND-NAME.1<SEC"))),
+                    StringUtil.replaceSecondString(
+                            LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.ROUND-STARTING"), seconds),
                     true);
 
             SoundEffect sound = SoundManager.getInstance().getSound(SoundType.EVENT_START_COUNTDOWN);
@@ -169,97 +175,6 @@ public class TNTTag extends Event {
             }
         } else {
             durationRunnable.decreaseTime();
-        }
-    }
-
-    @Override
-    public void endEvent() {
-        if (this.status.equals(EventStatus.END)) {
-            return;
-        }
-
-        EventEndEvent event = new EventEndEvent(this);
-        Bukkit.getPluginManager().callEvent(event);
-
-        this.cancelAllRunnable();
-        this.status = EventStatus.END;
-        if (ZonePractice.getInstance().isEnabled()) {
-            this.getEndRunnable().begin();
-        } else {
-            this.getEndRunnable().end();
-        }
-
-        if (winner != null) {
-            this.sendMessage(
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.WON-EVENT")
-                            .replace("%winner%", winner.getName()),
-                    true);
-
-            for (String cmd : eventData.getType().getWinnerCMD())
-                ServerManager.runConsoleCommand(cmd.replace("%player%", winner.getName()));
-        } else {
-            this.sendMessage(LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.NO-WINNER"), true);
-        }
-    }
-
-    @Override
-    public StartRunnable getStartRunnable() {
-        if (this.startRunnable == null) {
-            this.startRunnable = new StartRunnable(this);
-        } else if (!this.startRunnable.isRunning() && this.startRunnable.isHasRun()) {
-            this.startRunnable = new StartRunnable(this);
-        }
-
-        return this.startRunnable;
-    }
-
-    @Override
-    public DurationRunnable getDurationRunnable() {
-        if (this.durationRunnable == null) {
-            this.durationRunnable = new DurationRunnable(this);
-        } else if (!this.durationRunnable.isRunning() && this.durationRunnable.isHasRun()) {
-            this.durationRunnable = new DurationRunnable(this);
-        }
-
-        return this.durationRunnable;
-    }
-
-    @Override
-    public void addSpectator(Player spectator, Player target, boolean teleport, boolean message) {
-        EventSpectateStartEvent event = new EventSpectateStartEvent(spectator, this);
-        Bukkit.getPluginManager().callEvent(event);
-
-        if (target == null && !this.players.isEmpty()) {
-            target = this.players.get(random.nextInt(this.players.size()));
-        }
-
-        if (teleport) {
-            if (target != null) {
-                spectator.teleport(target);
-            } else {
-                spectator.teleport(this.getEventData().getCuboid().getCenter());
-            }
-        }
-
-        this.addSpectator(spectator);
-        EventUtil.setEventSpectatorInventory(spectator);
-
-        if (message && !this.status.equals(EventStatus.END)) {
-            this.sendMessage(
-                    LanguageManager.getString("COMMAND.EVENT.ARGUMENTS.TNTTAG.STARTED-SPECTATING")
-                            .replace("%spectator%", spectator.getName()),
-                    true);
-        }
-
-        for (Player eventPlayer : players) {
-            PlayerHider.getInstance().hidePlayer(eventPlayer, spectator);
-        }
-
-        for (Player eventSpectator : this.getSpectators()) {
-            if (!eventSpectator.equals(spectator)) {
-                PlayerHider.getInstance().hidePlayer(eventSpectator, spectator);
-                PlayerHider.getInstance().hidePlayer(spectator, eventSpectator);
-            }
         }
     }
 

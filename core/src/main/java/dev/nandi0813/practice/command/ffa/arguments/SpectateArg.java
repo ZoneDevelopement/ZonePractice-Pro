@@ -10,7 +10,6 @@ import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.entity.Player;
-import org.bukkit.util.StringUtil;
 
 public final class SpectateArg {
 
@@ -45,23 +44,15 @@ public final class SpectateArg {
     }
 
     public static List<String> tabComplete(Player player, String[] args) {
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        List<String> arguments = new ArrayList<>();
+        ProfileStatus status = ProfileManager.getInstance().getProfile(player).getStatus();
+        if (!status.equals(ProfileStatus.LOBBY) && !status.equals(ProfileStatus.SPECTATE) || args.length != 2)
+            return new ArrayList<>();
 
-        if (!profile.getStatus().equals(ProfileStatus.LOBBY)
-                && !profile.getStatus().equals(ProfileStatus.SPECTATE)) return arguments;
-
-        if (args.length == 2) {
-            for (FFAArena ffaArena : ArenaManager.getInstance().getFFAArenas()) {
-                FFA ffa = ffaArena.getFfa();
-                if (ffa != null && ffa.isOpen()) {
-                    arguments.add(ffaArena.getName());
-                }
-            }
-
-            return StringUtil.copyPartialMatches(args[1], arguments, new ArrayList<>());
-        }
-
-        return arguments;
+        return Common.startingWith(
+                args[1],
+                ArenaManager.getInstance().getFFAArenas().stream()
+                        .filter(arena ->
+                                arena.getFfa() != null && arena.getFfa().isOpen())
+                        .map(FFAArena::getName));
     }
 }

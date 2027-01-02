@@ -14,15 +14,11 @@ import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import java.util.ArrayList;
 import java.util.List;
 import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.block.banner.PatternType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -239,7 +235,7 @@ public class ShieldLayoutListGui extends GUI {
         int active = profile.getCosmeticsData().getActiveShieldLayoutIndex();
         if (active == index) {
             profile.getCosmeticsData().setActiveShieldLayoutIndex(-1);
-            ShieldCosmeticsUtil.applyShieldToPlayer(player); // clear shield
+            ShieldCosmeticsUtil.clearShields(player);
         } else if (active > index) {
             profile.getCosmeticsData().setActiveShieldLayoutIndex(active - 1);
         }
@@ -285,42 +281,46 @@ public class ShieldLayoutListGui extends GUI {
                     active
                             ? "GUIS.COSMETICS.SHIELD.LAYOUTS.NAME-PREFIX-ACTIVE"
                             : "GUIS.COSMETICS.SHIELD.LAYOUTS.NAME-PREFIX-INACTIVE");
-            meta.displayName(dev.nandi0813.practice.util.Common.noItalic(
-                    dev.nandi0813.practice.util.Common.deserializeMiniMessage(nameColor + layout.getName())));
+            meta.displayName(Common.noItalic(Common.deserializeMiniMessage(nameColor + layout.getName())));
 
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             String base = layout.getBaseColor() != null
-                    ? formatName(layout.getBaseColor().name())
+                    ? ShieldCosmeticsUtil.formatName(layout.getBaseColor().name())
                     : "White";
             for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.LAYOUTS.INFO-LORE")) {
-                lore.add(tc(line.replace("%color%", base)
+                lore.add(Common.deserializeMiniMessage(line.replace("%color%", base)
                         .replace("%layers%", String.valueOf(layout.getLayers().size()))
                         .replace("%max%", String.valueOf(ShieldLayout.MAX_LAYERS))));
             }
             if (!layout.getLayers().isEmpty()) {
                 String separatorLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.SEPARATOR-LORE");
-                if (separatorLine != null && !separatorLine.isEmpty()) lore.add(tc(separatorLine));
+                if (separatorLine != null && !separatorLine.isEmpty())
+                    lore.add(Common.deserializeMiniMessage(separatorLine));
                 for (int i = 0; i < layout.getLayers().size(); i++) {
                     ShieldLayout.PatternLayer layer = layout.getLayers().get(i);
                     String layerLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.LAYER-LORE");
                     if (layerLine != null && !layerLine.isEmpty()) {
-                        lore.add(tc(layerLine
+                        lore.add(Common.deserializeMiniMessage(layerLine
                                 .replace("%number%", String.valueOf(i + 1))
-                                .replace("%color%", formatName(layer.color().name()))
-                                .replace("%pattern%", getPatternDisplayName(layer.pattern()))));
+                                .replace(
+                                        "%color%",
+                                        ShieldCosmeticsUtil.formatName(
+                                                layer.color().name()))
+                                .replace("%pattern%", ShieldCosmeticsUtil.patternName(layer.pattern()))));
                     }
                 }
             }
             String separatorLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.SEPARATOR-LORE");
-            if (separatorLine != null && !separatorLine.isEmpty()) lore.add(tc(separatorLine));
+            if (separatorLine != null && !separatorLine.isEmpty())
+                lore.add(Common.deserializeMiniMessage(separatorLine));
             if (active) {
                 String activeLine = GUIFile.getString("GUIS.COSMETICS.SHIELD.LAYOUTS.ACTIVE-LORE");
-                if (activeLine != null && !activeLine.isEmpty()) lore.add(tc(activeLine));
+                if (activeLine != null && !activeLine.isEmpty()) lore.add(Common.deserializeMiniMessage(activeLine));
             }
             for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.LAYOUTS.ACTIONS-LORE")) {
-                lore.add(tc(line));
+                lore.add(Common.deserializeMiniMessage(line));
             }
-            meta.lore(dev.nandi0813.practice.util.Common.noItalic(lore));
+            meta.lore(Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
             shield.setItemMeta(meta);
         }
@@ -330,30 +330,5 @@ public class ShieldLayoutListGui extends GUI {
     /** Returns how many layouts the player is allowed to have. */
     public static int getMaxLayouts(Player player) {
         return CosmeticsPermissionManager.getMaxShieldLayouts(player);
-    }
-
-    private static net.kyori.adventure.text.Component tc(String legacy) {
-        return dev.nandi0813.practice.util.Common.deserializeMiniMessage(legacy);
-    }
-
-    private static String formatName(String raw) {
-        String lower = raw.replace('_', ' ').toLowerCase();
-        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
-    }
-
-    private static String getPatternDisplayName(PatternType pattern) {
-        if (pattern == null) {
-            return "Unknown";
-        }
-
-        NamespacedKey key = RegistryAccess.registryAccess()
-                .getRegistry(RegistryKey.BANNER_PATTERN)
-                .getKey(pattern);
-
-        if (key != null) {
-            return formatName(key.getKey());
-        }
-
-        return formatName(String.valueOf(pattern));
     }
 }

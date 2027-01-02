@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -14,16 +13,15 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 @Getter
-public class LadderSetupManager implements Listener {
+public class LadderSetupManager {
 
     private static LadderSetupManager instance;
 
@@ -48,10 +46,6 @@ public class LadderSetupManager implements Listener {
     }
 
     private final Map<Ladder, Map<GUIType, GUI>> ladderSetupGUIs = new HashMap<>();
-
-    public LadderSetupManager() {
-        Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
-    }
 
     public void buildLadderSetupGUIs(NormalLadder ladder) {
         Map<GUIType, GUI> guis = new EnumMap<>(GUIType.class);
@@ -88,7 +82,7 @@ public class LadderSetupManager implements Listener {
 
     public void removeLadderGUIs(Ladder ladder) {
         for (GUI gui : ladderSetupGUIs.get(ladder).values()) {
-            for (Player player : gui.getInGuiPlayers().keySet()) {
+            for (Player player : new ArrayList<>(gui.getInGuiPlayers().keySet())) {
                 GUIManager.getInstance().searchGUI(GUIType.Setup_Hub).open(player);
             }
         }

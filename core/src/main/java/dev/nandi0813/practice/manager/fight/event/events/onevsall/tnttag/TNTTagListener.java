@@ -8,7 +8,6 @@ import dev.nandi0813.practice.util.Cuboid;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.*;
 
@@ -51,34 +50,9 @@ public class TNTTagListener extends EventListenerInterface {
     }
 
     @Override
-    public void onProjectileLaunch(Event event, ProjectileLaunchEvent e) {}
-
-    @Override
     public void onPlayerQuit(Event event, PlayerQuitEvent e) {
         if (event instanceof TNTTag tntTag) {
-            Player player = e.getPlayer();
-
-            if (event.getStatus().equals(EventStatus.LIVE)) {
-                if (tntTag.getTaggedPlayers().contains(player)) {
-                    for (Player eventPlayer : tntTag.getPlayers()) {
-                        if (eventPlayer.equals(player)) {
-                            continue;
-                        }
-                        if (tntTag.getTaggedPlayers().contains(eventPlayer)) {
-                            continue;
-                        }
-
-                        tntTag.sendMessage(
-                                "<red>Since " + player.getName() + " left the game, the new IT will be "
-                                        + eventPlayer.getName() + ".",
-                                true);
-                        tntTag.setTag(null, eventPlayer);
-                        break;
-                    }
-                }
-            }
-
-            tntTag.removePlayer(player, true);
+            tntTag.removePlayer(e.getPlayer(), true);
         }
     }
 
@@ -101,12 +75,6 @@ public class TNTTagListener extends EventListenerInterface {
             }
         }
     }
-
-    @Override
-    public void onPlayerInteract(Event event, PlayerInteractEvent e) {}
-
-    @Override
-    public void onPlayerEggThrow(Event event, PlayerEggThrowEvent e) {}
 
     @Override
     public void onPlayerDropItem(Event event, PlayerDropItemEvent e) {

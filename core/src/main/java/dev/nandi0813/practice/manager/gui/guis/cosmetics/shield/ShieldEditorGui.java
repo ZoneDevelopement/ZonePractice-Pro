@@ -8,13 +8,10 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
-import org.bukkit.block.banner.PatternType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -56,7 +53,7 @@ public class ShieldEditorGui extends GUI {
         this.layoutIndex = layoutIndex;
         this.backToGui = backToGui;
 
-        ShieldLayout layout = getLayout();
+        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
         String layoutName =
                 layout != null ? layout.getName() : GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.FALLBACK-NAME");
         String title = GUIFile.getConfig()
@@ -82,9 +79,9 @@ public class ShieldEditorGui extends GUI {
             inv.setItem(i, FILLER);
         }
 
-        ShieldLayout layout = getLayout();
+        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
         if (layout == null) {
-            backToGui.open(null);
+            inv.setItem(BACK_SLOT, BACK != null ? BACK : new ItemStack(Material.ARROW));
             return;
         }
 
@@ -152,14 +149,14 @@ public class ShieldEditorGui extends GUI {
         Player player = (Player) e.getWhoClicked();
         int slot = e.getRawSlot();
 
-        ShieldLayout layout = getLayout();
-        if (layout == null) return;
-
         if (slot == BACK_SLOT) {
             backToGui.update(true);
             backToGui.open(player);
             return;
         }
+
+        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
+        if (layout == null) return;
 
         if (slot == APPLY_SLOT) {
             handleApply(player);
@@ -216,7 +213,7 @@ public class ShieldEditorGui extends GUI {
         if (current == layoutIndex) {
             // Unapply
             profile.getCosmeticsData().setActiveShieldLayoutIndex(-1);
-            ShieldCosmeticsUtil.applyShieldToPlayer(player);
+            ShieldCosmeticsUtil.clearShields(player);
             Common.sendMMMessage(
                     player,
                     GUIFile.getConfig()
@@ -243,12 +240,14 @@ public class ShieldEditorGui extends GUI {
         ShieldCosmeticsUtil.applyLayoutToItem(shield, layout);
         ItemMeta meta = shield.getItemMeta();
         if (meta != null) {
-            meta.displayName(Common.noItalic(tc(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.PREVIEW-NAME"))));
+            meta.displayName(Common.noItalic(
+                    Common.deserializeMiniMessage(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.PREVIEW-NAME"))));
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            String base =
-                    layout.getBaseColor() != null ? fmt(layout.getBaseColor().name()) : "White";
+            String base = layout.getBaseColor() != null
+                    ? ShieldCosmeticsUtil.formatName(layout.getBaseColor().name())
+                    : "White";
             for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.PREVIEW-LORE")) {
-                lore.add(tc(line.replace("%base%", base)
+                lore.add(Common.deserializeMiniMessage(line.replace("%base%", base)
                         .replace("%layers%", String.valueOf(layout.getLayers().size()))
                         .replace("%max%", String.valueOf(ShieldLayout.MAX_LAYERS))));
             }
@@ -261,10 +260,10 @@ public class ShieldEditorGui extends GUI {
 
     private ItemStack buildBaseColorButton(ShieldLayout layout) {
         DyeColor base = layout.getBaseColor() != null ? layout.getBaseColor() : DyeColor.WHITE;
-        Material wool = dyeToWool(base);
+        Material wool = ShieldCosmeticsUtil.wool(base);
         GUIItem item = new GUIItem(wool);
         item.setName(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.BASE-COLOR-NAME")
-                .replace("%color%", fmt(base.name())));
+                .replace("%color%", ShieldCosmeticsUtil.formatName(base.name())));
         List<String> lore = new ArrayList<>(GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.BASE-COLOR-LORE"));
         item.setLore(lore);
         return item.get();
@@ -289,11 +288,11 @@ public class ShieldEditorGui extends GUI {
     }
 
     private ItemStack buildLayerItem(ShieldLayout.PatternLayer layer, int index) {
-        Material banner = dyeToBanner(layer.color());
+        Material banner = ShieldCosmeticsUtil.banner(layer.color());
         GUIItem item = new GUIItem(banner);
         item.setName(GUIFile.getString("GUIS.COSMETICS.SHIELD.EDITOR.LAYER-NAME")
                 .replace("%number%", String.valueOf(index + 1))
-                .replace("%pattern%", getPatternDisplayName(layer.pattern())));
+                .replace("%pattern%", ShieldCosmeticsUtil.patternName(layer.pattern())));
 
         // Apply pattern to the banner icon
         ItemStack stack = item.get();
@@ -306,12 +305,14 @@ public class ShieldEditorGui extends GUI {
         if (meta != null) {
             List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
             for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.LAYER-INFO-LORE")) {
-                lore.add(tc(line.replace("%color%", fmt(layer.color().name()))
-                        .replace("%pattern%", getPatternDisplayName(layer.pattern()))));
+                lore.add(Common.deserializeMiniMessage(line.replace(
+                                "%color%",
+                                ShieldCosmeticsUtil.formatName(layer.color().name()))
+                        .replace("%pattern%", ShieldCosmeticsUtil.patternName(layer.pattern()))));
             }
-            lore.add(tc(""));
+            lore.add(Common.deserializeMiniMessage(""));
             for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.EDITOR.LAYER-HINT-LORE")) {
-                lore.add(tc(line));
+                lore.add(Common.deserializeMiniMessage(line));
             }
             meta.lore(Common.noItalic(lore));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
@@ -321,36 +322,6 @@ public class ShieldEditorGui extends GUI {
     }
 
     // Helpers
-    private ShieldLayout getLayout() {
-        List<ShieldLayout> layouts = profile.getCosmeticsData().getShieldLayouts();
-        if (layoutIndex < 0 || layoutIndex >= layouts.size()) return null;
-        return layouts.get(layoutIndex);
-    }
-
-    private static net.kyori.adventure.text.Component tc(String legacy) {
-        return dev.nandi0813.practice.util.Common.deserializeMiniMessage(legacy);
-    }
-
-    private static String fmt(String raw) {
-        String lower = raw.replace('_', ' ').toLowerCase();
-        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
-    }
-
-    private static String getPatternDisplayName(PatternType pattern) {
-        if (pattern == null) {
-            return "Unknown";
-        }
-
-        var key = RegistryAccess.registryAccess()
-                .getRegistry(RegistryKey.BANNER_PATTERN)
-                .getKey(pattern);
-        if (key != null) {
-            return fmt(key.getKey());
-        }
-
-        return fmt(String.valueOf(pattern));
-    }
-
     private static boolean isLayerSlot(int slot) {
         for (int layerSlot : LAYER_SLOTS) {
             if (layerSlot == slot) {
@@ -358,47 +329,5 @@ public class ShieldEditorGui extends GUI {
             }
         }
         return false;
-    }
-
-    static Material dyeToWool(DyeColor c) {
-        return switch (c) {
-            case WHITE -> Material.WHITE_WOOL;
-            case ORANGE -> Material.ORANGE_WOOL;
-            case MAGENTA -> Material.MAGENTA_WOOL;
-            case LIGHT_BLUE -> Material.LIGHT_BLUE_WOOL;
-            case YELLOW -> Material.YELLOW_WOOL;
-            case LIME -> Material.LIME_WOOL;
-            case PINK -> Material.PINK_WOOL;
-            case GRAY -> Material.GRAY_WOOL;
-            case LIGHT_GRAY -> Material.LIGHT_GRAY_WOOL;
-            case CYAN -> Material.CYAN_WOOL;
-            case PURPLE -> Material.PURPLE_WOOL;
-            case BLUE -> Material.BLUE_WOOL;
-            case BROWN -> Material.BROWN_WOOL;
-            case GREEN -> Material.GREEN_WOOL;
-            case RED -> Material.RED_WOOL;
-            case BLACK -> Material.BLACK_WOOL;
-        };
-    }
-
-    static Material dyeToBanner(DyeColor c) {
-        return switch (c) {
-            case WHITE -> Material.WHITE_BANNER;
-            case ORANGE -> Material.ORANGE_BANNER;
-            case MAGENTA -> Material.MAGENTA_BANNER;
-            case LIGHT_BLUE -> Material.LIGHT_BLUE_BANNER;
-            case YELLOW -> Material.YELLOW_BANNER;
-            case LIME -> Material.LIME_BANNER;
-            case PINK -> Material.PINK_BANNER;
-            case GRAY -> Material.GRAY_BANNER;
-            case LIGHT_GRAY -> Material.LIGHT_GRAY_BANNER;
-            case CYAN -> Material.CYAN_BANNER;
-            case PURPLE -> Material.PURPLE_BANNER;
-            case BLUE -> Material.BLUE_BANNER;
-            case BROWN -> Material.BROWN_BANNER;
-            case GREEN -> Material.GREEN_BANNER;
-            case RED -> Material.RED_BANNER;
-            case BLACK -> Material.BLACK_BANNER;
-        };
     }
 }

@@ -2,7 +2,6 @@ package dev.nandi0813.practice.util;
 
 import dev.dejvokep.boostedyaml.settings.updater.UpdaterSettings;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 public final class ConfigMigrations {
@@ -66,6 +65,8 @@ public final class ConfigMigrations {
                 rename(builder, 97, settings + "ICONS.PILLARS-CRAFTING", settings + "ICONS.CRAFTING");
                 rename(builder, 97, settings + "SETTING-NAMES.PILLARS_CRAFTING", settings + "SETTING-NAMES.CRAFTING");
             }
+            // The flags were outside ITEM, where nothing reads them.
+            case "inventories.yml" -> remove(builder, 8, "LOBBY-BASIC.NORMAL.SETTINGS.FLAGS");
             default -> {}
         }
     }
@@ -76,12 +77,5 @@ public final class ConfigMigrations {
 
     public static void remove(UpdaterSettings.Builder builder, int version, String route) {
         builder.addCustomLogic(String.valueOf(version), document -> document.remove(route));
-    }
-
-    public static void changeDefault(
-            UpdaterSettings.Builder builder, int version, String route, Object oldValue, Object newValue) {
-        builder.addCustomLogic(String.valueOf(version), document -> {
-            if (Objects.equals(document.get(route), oldValue)) document.set(route, newValue);
-        });
     }
 }

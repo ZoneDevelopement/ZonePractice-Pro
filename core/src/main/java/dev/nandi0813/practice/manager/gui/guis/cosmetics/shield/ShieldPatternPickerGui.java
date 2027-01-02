@@ -156,7 +156,7 @@ public class ShieldPatternPickerGui extends GUI {
     }
 
     private void handlePatternPick(Player player, PatternType pattern) {
-        ShieldLayout layout = getLayout();
+        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
         if (layout == null) return;
 
         List<ShieldLayout.PatternLayer> layers = layout.getLayers();
@@ -198,49 +198,28 @@ public class ShieldPatternPickerGui extends GUI {
     private ItemStack buildPatternItem(PatternType pattern) {
         // Material already encodes the base colour (e.g. RED_BANNER for RED).
         // In 1.21.1 BannerMeta no longer has setBaseColor(); the colour is the Material.
-        Material bannerMat = ShieldEditorGui.dyeToBanner(chosenColor);
+        Material bannerMat = ShieldCosmeticsUtil.banner(chosenColor);
         GUIItem item = new GUIItem(bannerMat);
         item.setName(GUIFile.getString("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-NAME")
-                .replace("%pattern%", getPatternDisplayName(pattern)));
+                .replace("%pattern%", ShieldCosmeticsUtil.patternName(pattern)));
 
         ItemStack stack = item.get();
         // Apply the pattern using a contrasting colour so it is visible
         DyeColor contrast =
                 (chosenColor == DyeColor.WHITE || chosenColor == DyeColor.LIGHT_GRAY) ? DyeColor.BLACK : DyeColor.WHITE;
-        if (stack.getItemMeta() instanceof BannerMeta bm) {
-            bm.addPattern(new Pattern(contrast, pattern));
-            bm.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
-            List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-LORE")) {
-                lore.add(tc(line.replace("%color%", fmt(chosenColor.name()))));
-            }
-            bm.lore(Common.noItalic(lore));
-            stack.setItemMeta(bm);
-        } else if (stack.hasItemMeta()) {
-            ItemMeta meta = stack.getItemMeta();
-            List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-LORE")) {
-                lore.add(tc(line.replace("%color%", fmt(chosenColor.name()))));
-            }
-            meta.lore(Common.noItalic(lore));
-            stack.setItemMeta(meta);
+        ItemMeta meta = stack.getItemMeta();
+        if (meta instanceof BannerMeta banner) {
+            banner.addPattern(new Pattern(contrast, pattern));
+            banner.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
         }
+        List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
+        for (String line : GUIFile.getStringList("GUIS.COSMETICS.SHIELD.PATTERN-PICKER.PATTERN-LORE")) {
+            lore.add(Common.deserializeMiniMessage(
+                    line.replace("%color%", ShieldCosmeticsUtil.formatName(chosenColor.name()))));
+        }
+        meta.lore(Common.noItalic(lore));
+        stack.setItemMeta(meta);
         return stack;
-    }
-
-    private ShieldLayout getLayout() {
-        List<ShieldLayout> layouts = profile.getCosmeticsData().getShieldLayouts();
-        if (layoutIndex < 0 || layoutIndex >= layouts.size()) return null;
-        return layouts.get(layoutIndex);
-    }
-
-    private static net.kyori.adventure.text.Component tc(String legacy) {
-        return dev.nandi0813.practice.util.Common.deserializeMiniMessage(legacy);
-    }
-
-    private static String fmt(String raw) {
-        String lower = raw.replace('_', ' ').toLowerCase();
-        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
     private static List<PatternType> loadAllPatterns() {
@@ -251,21 +230,5 @@ public class ShieldPatternPickerGui extends GUI {
                     return key == null ? "" : key.toString();
                 }))
                 .toList();
-    }
-
-    private static String getPatternDisplayName(PatternType pattern) {
-        if (pattern == null) {
-            return "Unknown";
-        }
-
-        NamespacedKey key = RegistryAccess.registryAccess()
-                .getRegistry(RegistryKey.BANNER_PATTERN)
-                .getKey(pattern);
-
-        if (key != null) {
-            return fmt(key.getKey());
-        }
-
-        return fmt(String.valueOf(pattern));
     }
 }

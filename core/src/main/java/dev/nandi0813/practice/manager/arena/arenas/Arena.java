@@ -259,7 +259,9 @@ public class Arena extends DisplayArena {
                 && !assignedLadderTypes.isEmpty()) {
             if (assignedLadderTypes.contains(LadderType.BEDWARS)
                     || assignedLadderTypes.contains(LadderType.FIREBALL_FIGHT)
-                    || assignedLadderTypes.contains(LadderType.MLG_RUSH)) return bedLoc1 != null && bedLoc2 != null;
+                    || assignedLadderTypes.contains(LadderType.MLG_RUSH)) {
+                if (bedLoc1 == null || bedLoc2 == null) return false;
+            }
             if (assignedLadderTypes.contains(LadderType.BRIDGES)
                     || assignedLadderTypes.contains(LadderType.BATTLE_RUSH))
                 return portalLoc1 != null && portalLoc2 != null;

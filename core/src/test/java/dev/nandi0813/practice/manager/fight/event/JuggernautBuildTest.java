@@ -9,6 +9,7 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
+import dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut.Juggernaut;
 import dev.nandi0813.practice.manager.fight.event.events.onevsall.juggernaut.JuggernautData;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
@@ -22,6 +23,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -117,6 +119,35 @@ final class JuggernautBuildTest extends PluginTestBase {
         BlockUtil.setMetadata(placed, PLACED_IN_FIGHT, ev);
         assertFalse(Blocks.breakBlock(p, placed).isCancelled(), "block placed in the event can be broken");
 
+        endAndQuit(ev, players);
+    }
+
+    @Test
+    void juggernautQuittingEndsTheEventForTheAttackers() {
+        List<PlayerMock> players = new ArrayList<>();
+        Event ev = startLiveJuggernaut("JgD", players);
+        Player juggernaut = ((Juggernaut) ev).getJuggernaut();
+
+        quit((PlayerMock) juggernaut);
+        players.remove(juggernaut);
+
+        assertEquals(EventStatus.END, ev.getStatus(), "event ends with two attackers left");
+        assertTrue(players.contains(ev.getWinner()), "an attacker wins");
+        endAndQuit(ev, players);
+    }
+
+    @Test
+    void attackerQuittingKeepsTheEventRunning() {
+        List<PlayerMock> players = new ArrayList<>();
+        Event ev = startLiveJuggernaut("JgE", players);
+        Player juggernaut = ((Juggernaut) ev).getJuggernaut();
+        PlayerMock attacker =
+                players.stream().filter(p -> p != juggernaut).findFirst().orElseThrow();
+
+        quit(attacker);
+        players.remove(attacker);
+
+        assertEquals(EventStatus.LIVE, ev.getStatus());
         endAndQuit(ev, players);
     }
 
