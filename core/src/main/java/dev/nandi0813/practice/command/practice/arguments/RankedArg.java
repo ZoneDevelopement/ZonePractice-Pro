@@ -1,5 +1,7 @@
 package dev.nandi0813.practice.command.practice.arguments;
 
+import static dev.nandi0813.practice.util.StringUtil.parseIntOrZero;
+
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.profile.Profile;
@@ -70,7 +72,7 @@ public final class RankedArg {
                 return;
             }
 
-            final int extraRanked = Integer.parseInt(args[3]);
+            final int extraRanked = parseIntOrZero(args[3]);
             if (extraRanked <= 0) {
                 Common.sendLang(player, "COMMAND.PRACTICE.ARGUMENTS.RANKED.INVALID-NUMBER");
                 return;
@@ -214,7 +216,7 @@ public final class RankedArg {
                 return;
             }
 
-            final int extraRanked = Integer.parseInt(args[3]);
+            final int extraRanked = parseIntOrZero(args[3]);
             if (extraRanked <= 0) {
                 Common.sendConsoleMMMessage(
                         LanguageManager.getString("COMMAND.PRACTICE.ARGUMENTS.RANKED.INVALID-NUMBER"));

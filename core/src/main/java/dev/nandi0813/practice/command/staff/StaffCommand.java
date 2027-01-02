@@ -79,10 +79,10 @@ public class StaffCommand implements CommandExecutor, TabCompleter {
         } else {
             switch (args[0]) {
                 case "forceend":
-                    ForceEndArg.tabComplete(player, args);
+                    completion = ForceEndArg.tabComplete(player, args);
                     break;
                 case "stop":
-                    StopArg.tabComplete(player, args);
+                    completion = StopArg.tabComplete(player, args);
                     break;
             }
         }

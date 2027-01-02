@@ -95,6 +95,31 @@ final class CommandMatrixTest extends PluginTestBase {
     }
 
     @Test
+    void dailyLimitCommandsRejectTextAsNumber() {
+        List<String> failures = new ArrayList<>();
+        PlayerMock player = fresh(true);
+        for (String mode : List.of("ranked", "unranked")) {
+            String command = "practice " + mode + " add " + player.getName() + " abc";
+            run(failures, "/" + command, () -> player.performCommand(command));
+            run(failures, "console /" + command, () -> server.dispatchCommand(server.getConsoleSender(), command));
+        }
+        quit(player);
+        assertTrue(failures.isEmpty(), String.join("\n", failures));
+    }
+
+    @Test
+    void staffStopAndForceEndSuggestPlayers() {
+        List<String> failures = new ArrayList<>();
+        PlayerMock player = fresh(true);
+        PluginCommand staff = plugin.getCommand("staff");
+        for (String sub : List.of("stop", "forceend"))
+            assertTrue(
+                    complete(failures, "/staff " + sub, player, staff, sub, "").contains(player.getName()), sub);
+        quit(player);
+        assertTrue(failures.isEmpty(), String.join("\n", failures));
+    }
+
+    @Test
     void everyCommandRunsFromTheConsole() {
         List<String> failures = new ArrayList<>();
         for (String name : commands()) {

@@ -123,6 +123,15 @@ public final class StringUtil {
         return String.format("%02d:%02d", h2, h1);
     }
 
+    /** Returns 0 when the text is not a valid int. */
+    public static int parseIntOrZero(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     public static boolean isNotInteger(String s) {
         return !isInteger(s, 10);
     }
