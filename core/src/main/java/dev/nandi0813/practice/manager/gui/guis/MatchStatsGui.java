@@ -5,13 +5,13 @@ import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.util.Stats.Statistic;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.*;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -20,7 +20,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 
@@ -162,28 +161,10 @@ public class MatchStatsGui extends GUI {
 
     private ItemStack getEffectItem(Statistic roundStatistic) {
         if (!roundStatistic.getEndPotionEffects().isEmpty()) {
-            List<String> effects = new ArrayList<>();
-            for (PotionEffect potionEffect : roundStatistic.getEndPotionEffects()) {
-                effects.add(GUIFile.getString("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.FORMAT")
-                        .replace(
-                                "%name%",
-                                StringUtils.capitalize(potionEffect
-                                        .getType()
-                                        .getKey()
-                                        .getKey()
-                                        .replace("_", " ")
-                                        .toLowerCase()))
-                        .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace(
-                                "%time%",
-                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
-            }
-
-            List<String> lore = new ArrayList<>();
-            for (String line : GUIFile.getStringList("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.ICON.LORE")) {
-                if (line.contains("%effects%")) lore.addAll(effects);
-                else lore.add(line);
-            }
+            List<String> lore = EffectEditorGui.summaryLore(
+                    GUIFile.getStringList("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.ICON.LORE"),
+                    GUIFile.getString("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.FORMAT"),
+                    roundStatistic.getEndPotionEffects());
 
             ItemStack item = GUIFile.getGuiItem("GUIS.MATCH-STATISTICS.ICONS.EFFECT.HAS-EFFECT.ICON")
                     .get();

@@ -7,6 +7,7 @@ import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import lombok.Getter;
@@ -157,6 +158,23 @@ public abstract class EffectEditorGui extends GUI {
                             .replace("%amplifier%", level(effect))
                             .replace("%time%", effectTime(effect)));
             }
+        }
+        return result;
+    }
+
+    /** Lore for a kit or player summary: unlike effectLore, levels are numbers and infinite effects show as 0. */
+    public static List<String> summaryLore(List<String> lore, String format, Collection<PotionEffect> effects) {
+        List<String> result = new ArrayList<>();
+        for (String line : lore) {
+            if (!line.contains("%effects%")) {
+                result.add(line);
+                continue;
+            }
+            for (PotionEffect effect : effects)
+                result.add(format.replace("%name%", effectName(effect.getType()))
+                        .replace("%amplifier%", String.valueOf(effect.getAmplifier() + 1))
+                        .replace(
+                                "%time%", StringUtil.formatMillisecondsToMinutes((effect.getDuration() / 20) * 1000L)));
         }
         return result;
     }

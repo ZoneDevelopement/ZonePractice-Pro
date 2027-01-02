@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.fight.match.util.CustomKit;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.gui.EffectEditorGui;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -19,13 +20,10 @@ import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
-import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import java.util.*;
 import lombok.Getter;
-import net.kyori.adventure.text.Component;
-import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -37,7 +35,6 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.Nullable;
 
 public class CustomLadderEditorGui extends GUI {
@@ -461,35 +458,17 @@ public class CustomLadderEditorGui extends GUI {
 
     private ItemStack getEffectItem() {
         if (!ladder.getKitData().getEffects().isEmpty()) {
-            List<String> effects = new ArrayList<>();
-            for (PotionEffect potionEffect : ladder.getKitData().getEffects()) {
-                effects.add(GUIFile.getString("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.HAS-EFFECT.FORMAT")
-                        .replace(
-                                "%name%",
-                                StringUtils.capitalize(potionEffect
-                                        .getType()
-                                        .getKey()
-                                        .getKey()
-                                        .replace("_", " ")
-                                        .toLowerCase()))
-                        .replace("%amplifier%", String.valueOf(potionEffect.getAmplifier() + 1))
-                        .replace(
-                                "%time%",
-                                StringUtil.formatMillisecondsToMinutes((potionEffect.getDuration() / 20) * 1000L)));
-            }
-
             ItemStack effectItem = GUIFile.getGuiItem("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.HAS-EFFECT.ICON")
                     .get();
             ItemMeta effectItemMeta = effectItem.getItemMeta();
             ItemCreateUtil.hideItemFlags(effectItemMeta);
 
-            List<String> lore = new ArrayList<>();
-            for (Component lineComponent :
-                    Objects.requireNonNull(effectItem.getItemMeta().lore())) {
-                String line = Common.serializeComponentToLegacyString(lineComponent);
-                if (line.contains("%effects%")) lore.addAll(effects);
-                else lore.add(line);
-            }
+            List<String> lore = EffectEditorGui.summaryLore(
+                    Objects.requireNonNull(effectItem.getItemMeta().lore()).stream()
+                            .map(Common::serializeComponentToLegacyString)
+                            .toList(),
+                    GUIFile.getString("GUIS.KIT-EDITOR.KIT-EDITOR.ICONS.HAS-EFFECT.FORMAT"),
+                    ladder.getKitData().getEffects());
             effectItemMeta.lore(
                     Common.noItalic(lore.stream().map(Common::legacyToComponent).toList()));
             effectItem.setItemMeta(effectItemMeta);
