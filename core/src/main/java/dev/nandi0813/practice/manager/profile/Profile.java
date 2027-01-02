@@ -75,6 +75,7 @@ public class Profile {
     private boolean hidePlayers;
     private boolean partyInvites;
     private boolean allowSpectate;
+    private boolean spectatorMessages;
     private boolean privateMessages;
     private ProfileWorldTime worldTime = ProfileWorldTime.DAY;
     private boolean flying;

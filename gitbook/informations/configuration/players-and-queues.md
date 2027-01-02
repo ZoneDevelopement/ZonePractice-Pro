@@ -217,6 +217,7 @@ The command stops with a message saying the target is an op. Ops can still chang
 - `CHAT.USE-PREFIX-SUFFIX` (default `true`): ZonePractice adds group/profile prefixes and suffixes in server, party, and staff chat. Set to `false` to let LuckPerms or external chat plugins handle prefixes and suffixes.
 - `PLAYER.GROUP-CHAT.ENABLED` (default `true`): chat uses the sender's group `CHAT-FORMAT`. It needs `CHAT.SERVER-CHAT-ENABLED`.
 - `CHAT.ISOLATE-MATCH-CHAT` (default `true`): players in a match or FFA only see chat from fighters in their own fight (works even when `CHAT.SERVER-CHAT-ENABLED` is `false`).
+- `PLAYER.DEFAULT-SETTINGS.SPECTATORMESSAGES` (default `false`): starting value of the **Spectator Messages** player setting. Players who turn it on in `/settings` (`zpp.settings.spectatormessages`) also see the chat of the spectators of their own match or FFA. It only matters while `CHAT.ISOLATE-MATCH-CHAT` is `true`.
 ## Nametags
 
 `PLAYER.NAMETAG-MANAGEMENT.ENABLED` (default `true`): ZonePractice manages nametags (prefix, suffix and color) and the tab list. When TAB is installed, its nametags are hidden. Set it to `false` to leave nametags and the tab list to other plugins. This needs a restart.

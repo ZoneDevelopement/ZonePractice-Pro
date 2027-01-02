@@ -11,8 +11,10 @@ import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.ChatFormatUtil;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.interfaces.Spectatable;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Collection;
 import java.util.Set;
@@ -137,9 +139,18 @@ public class PlayerChatListener implements Listener {
             return;
         }
 
-        viewers.removeIf(viewer -> viewer instanceof Player recipient
-                && (matchManager.getLiveMatchByPlayer(recipient) != null
-                        || ffaManager.getFFAByPlayer(recipient) != null));
+        Spectatable watched = SpectatorManager.getInstance().getSpectators().get(sender);
+        viewers.removeIf(viewer -> {
+            if (!(viewer instanceof Player recipient)) return false;
+            Spectatable fight = matchManager.getLiveMatchByPlayer(recipient);
+            if (fight == null) fight = ffaManager.getFFAByPlayer(recipient);
+            return fight != null && (fight != watched || !wantsSpectatorMessages(recipient));
+        });
+    }
+
+    private static boolean wantsSpectatorMessages(Player player) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        return profile != null && profile.isSpectatorMessages();
     }
 
     private void setViewers(AsyncChatEvent e, Collection<? extends Audience> targets) {

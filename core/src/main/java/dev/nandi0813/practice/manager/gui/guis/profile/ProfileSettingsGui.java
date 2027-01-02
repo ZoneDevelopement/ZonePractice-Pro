@@ -50,6 +50,8 @@ public class ProfileSettingsGui extends GUI {
             CustomItemState enabled, CustomItemState disabled, String placeholder, String enabledValue) {}
 
     private enum Setting {
+        // First, so a button that an owner already moved to its slot wins.
+        SPECTATOR_MESSAGES("SPECTATOR-MESSAGES", 22),
         DUEL_REQUEST("DUEL-REQUEST", 10),
         SIDEBAR("SIDEBAR", 11),
         PARTY_INVITE("PARTY-INVITE", 12),
@@ -107,6 +109,10 @@ public class ProfileSettingsGui extends GUI {
             case PRIVATE_MESSAGE -> getPrivateMessageItem(profile.isPrivateMessages());
             case HIDE_PLAYERS -> getHidePlayersItem(profile.isHidePlayers());
             case ALLOW_SPECTATORS -> getAllowSpectatorsItem(profile.isAllowSpectate());
+            case SPECTATOR_MESSAGES ->
+                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SPECTATOR-MESSAGES."
+                                + (profile.isSpectatorMessages() ? "ENABLED" : "DISABLED"))
+                        .get();
             case WORLD_TIME ->
                 GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.WORLD-TIME")
                         .replace("%worldTime%", profile.getWorldTime().getName())
@@ -348,6 +354,19 @@ public class ProfileSettingsGui extends GUI {
                 case ALLOW_SPECTATORS:
                     if (player.hasPermission("zpp.settings.allowspectate")) {
                         profile.setAllowSpectate(!profile.isAllowSpectate());
+
+                        update();
+                        if (!player.hasPermission("zpp.bypass.cooldown"))
+                            PlayerCooldown.addCooldown(
+                                    player,
+                                    CooldownObject.PLAYER_SETTINGS,
+                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
+
+                    break;
+                case SPECTATOR_MESSAGES:
+                    if (player.hasPermission("zpp.settings.spectatormessages")) {
+                        profile.setSpectatorMessages(!profile.isSpectatorMessages());
 
                         update();
                         if (!player.hasPermission("zpp.bypass.cooldown"))

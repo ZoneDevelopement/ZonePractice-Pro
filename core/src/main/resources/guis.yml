@@ -872,6 +872,7 @@ GUIS:
       WORLD-TIME: 16
       AUTO-QUEUE: 20
       PREFIX-VISIBILITY: 21
+      SPECTATOR-MESSAGES: 22
       FLYING: 23
     # Extra buttons. SLOT is 0-based and may replace a built-in button.
     # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
@@ -943,6 +944,29 @@ GUIS:
             - ""
             - " <gray><bold>► <gray>Allow other players to duel you."
             - " <red><bold>► <gray>Don't allow other players to duel you."
+            - "<dark_gray><st>--------------------------------"
+      SPECTATOR-MESSAGES:
+        ENABLED:
+          NAME: "<gray>Spectator Messages"
+          MATERIAL: WRITABLE_BOOK
+          LORE:
+            - "<dark_gray><st>--------------------------------"
+            - "<gray>If enabled, you will see the chat"
+            - "<gray>of spectators during your matches."
+            - ""
+            - " <green><bold>► <gray>See messages of your spectators."
+            - " <gray><bold>► <gray>Don't see messages of your spectators."
+            - "<dark_gray><st>--------------------------------"
+        DISABLED:
+          NAME: "<gray>Spectator Messages"
+          MATERIAL: WRITABLE_BOOK
+          LORE:
+            - "<dark_gray><st>--------------------------------"
+            - "<gray>If enabled, you will see the chat"
+            - "<gray>of spectators during your matches."
+            - ""
+            - " <gray><bold>► <gray>See messages of your spectators."
+            - " <red><bold>► <gray>Don't see messages of your spectators."
             - "<dark_gray><st>--------------------------------"
       AUTO-QUEUE:
         ENABLED:

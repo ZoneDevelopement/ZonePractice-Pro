@@ -150,6 +150,7 @@ Each `/practice` subcommand is gated by the node listed here. `ranked`, `unranke
 | `zpp.settings.partyinvite` | | Toggle party invites |
 | `zpp.settings.playerhide` | | Toggle player hider |
 | `zpp.settings.allowspectate` | | Toggle spectators |
+| `zpp.settings.spectatormessages` | | Toggle seeing the chat of spectators during your own matches |
 | `zpp.settings.worldtime` | | Change world time |
 | `zpp.settings.prefixvisibility` | | Change prefix/suffix visibility |
 | `zpp.settings.fly` | | Toggle fly in lobby |

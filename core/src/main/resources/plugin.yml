@@ -217,6 +217,7 @@ permissions:
       zpp.settings.partyinvite: true
       zpp.settings.playerhide: true
       zpp.settings.allowspectate: true
+      zpp.settings.spectatormessages: true
       zpp.settings.worldtime: true
       zpp.settings.prefixvisibility: true
       zpp.settings.fly: true
@@ -237,6 +238,8 @@ permissions:
     description: Toggle player hider in lobby.
   zpp.settings.allowspectate:
     description: Toggle spectators in their matches.
+  zpp.settings.spectatormessages:
+    description: Toggle seeing the chat of spectators in their matches.
   zpp.settings.worldtime:
     description: Change world time.
   zpp.settings.prefixvisibility:

@@ -1,4 +1,4 @@
-VERSION: 121
+VERSION: 122
 
 # Mysql database setup.
 MYSQL-DATABASE:
@@ -955,6 +955,7 @@ PLAYER:
     HIDEPLAYERS: false
     PARTYINVITES: true
     ALLOWSPECTATE: true
+    SPECTATORMESSAGES: false # See the chat of spectators during your own matches. Only matters while CHAT.ISOLATE-MATCH-CHAT is true.
     PRIVATEMESSAGE: true
     FLYING: false
     WORLD-TIME: SERVER # Options: SERVER (follows the real world time), SUNRISE, DAY, SUNSET, NIGHT
