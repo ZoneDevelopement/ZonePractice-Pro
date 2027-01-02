@@ -6,27 +6,30 @@ import dev.nandi0813.practice.manager.gui.setup.ladder.LadderSetupManager;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingItem;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingType;
 import dev.nandi0813.practice.manager.gui.setup.ladder.laddersettings.Settings.SettingsGui;
-import dev.nandi0813.practice.manager.ladder.type.Randomizer;
+import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-public class RandomizerPoolItem extends SettingItem {
+/** Opens another setup menu of the ladder. */
+public class LinkSettingItem extends SettingItem {
 
-    private final Randomizer randomizer;
+    private final String iconKey;
+    private final GUIType target;
 
-    public RandomizerPoolItem(SettingsGui settingsGui, Randomizer randomizer) {
-        super(settingsGui, SettingType.RANDOMIZER_POOL, randomizer);
-        this.randomizer = randomizer;
+    public LinkSettingItem(
+            SettingsGui settingsGui, NormalLadder ladder, SettingType settingType, String iconKey, GUIType target) {
+        super(settingsGui, settingType, ladder);
+        this.iconKey = iconKey;
+        this.target = target;
     }
 
     @Override
     public void updateItemStack() {
-        this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS.RANDOMIZER-POOL");
+        this.guiItem = GUIFile.getGuiItem("GUIS.SETUP.LADDER.SETTINGS.ICONS." + iconKey);
     }
 
     @Override
     public void clickEvent(InventoryClickEvent e) {
-        LadderSetupManager.update(randomizer, GUIType.Ladder_RandomizerPool);
-        LadderSetupManager.open(randomizer, GUIType.Ladder_RandomizerPool, (Player) e.getWhoClicked());
+        LadderSetupManager.open(ladder, target, (Player) e.getWhoClicked());
     }
 }
