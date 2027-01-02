@@ -8,9 +8,9 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.setup.event.EventSetupManager;
-import dev.nandi0813.practice.manager.gui.setup.event.EventSetupUtil;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.function.IntConsumer;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -21,6 +21,8 @@ import org.bukkit.inventory.ItemStack;
 
 @Getter
 public class SettingsGui extends GUI {
+
+    private static final String ICONS = "GUIS.SETUP.EVENT.EVENT-SETTINGS.ICONS.";
 
     private final EventData eventData;
 
@@ -55,18 +57,37 @@ public class SettingsGui extends GUI {
     @Override
     public void update() {
         Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            gui.get(1).setItem(10, EventSetupUtil.getBroadcastIntervalItem(eventData.getBroadcastInterval()));
-            gui.get(1).setItem(11, EventSetupUtil.getWaitBeforeStartItem(eventData.getWaitBeforeStart()));
-            gui.get(1).setItem(12, EventSetupUtil.getMaxQueueTimeItem(eventData.getMaxQueueTime()));
-            gui.get(1).setItem(13, EventSetupUtil.getDurationItem(eventData));
-            gui.get(1).setItem(14, EventSetupUtil.getStartTimeItem(eventData.getStartTime()));
-            gui.get(1).setItem(15, EventSetupUtil.getMinPlayerItem(eventData.getMinPlayer()));
-            gui.get(1).setItem(16, EventSetupUtil.getMaxPlayerItem(eventData.getMaxPlayer()));
+            setIcon(10, "BROADCAST-INTERVAL", "%broadcastInterval%", eventData.getBroadcastInterval());
+            setIcon(11, "WAIT-BEFORE-START", "%waitBeforeStart%", eventData.getWaitBeforeStart());
+            setIcon(12, "MAX-QUEUE-TIME", "%queueTime%", eventData.getMaxQueueTime() / 60);
+            switch (eventData.getType()) {
+                case TNTTAG -> setIcon(13, "DURATION.TNTTAG", "%explodeTime%", eventData.getDuration());
+                case BRACKETS, SUMO ->
+                    setIcon(13, "DURATION.SUMO&BRACKETS", "%roundDuration%", eventData.getDuration() / 60);
+                default -> setIcon(13, "DURATION.OTHER", "%duration%", eventData.getDuration() / 60);
+            }
+            setIcon(14, "START-TIME", "%startTime%", eventData.getStartTime());
+            setIcon(15, "MIN-PLAYER", "%minPlayer%", eventData.getMinPlayer());
+            setIcon(16, "MAX-PLAYER", "%maxPlayer%", eventData.getMaxPlayer());
             if (eventData instanceof JuggernautData juggernautData)
-                gui.get(1).setItem(22, EventSetupUtil.getBuildItem(juggernautData.isBuild()));
+                gui.get(1)
+                        .setItem(
+                                22,
+                                GUIFile.getGuiItem(
+                                                ICONS + "BUILD." + (juggernautData.isBuild() ? "ENABLED" : "DISABLED"))
+                                        .get());
 
             updatePlayers();
         });
+    }
+
+    private void setIcon(int slot, String key, String placeholder, int value) {
+        gui.get(1)
+                .setItem(
+                        slot,
+                        GUIFile.getGuiItem(ICONS + key)
+                                .replace(placeholder, String.valueOf(value))
+                                .get());
     }
 
     @Override
@@ -99,74 +120,32 @@ public class SettingsGui extends GUI {
         }
 
         switch (slot) {
-            case 10:
-                int broadcastInterval = eventData.getBroadcastInterval();
-
-                if (click.isLeftClick() && broadcastInterval > 5) eventData.setBroadcastInterval(broadcastInterval - 1);
-                else if (click.isRightClick() && broadcastInterval < 30)
-                    eventData.setBroadcastInterval(broadcastInterval + 1);
-                break;
-            case 11:
-                int waitBeforeStart = eventData.getWaitBeforeStart();
-
-                if (click.isLeftClick() && waitBeforeStart > 5) eventData.setWaitBeforeStart(waitBeforeStart - 1);
-                else if (click.isRightClick() && waitBeforeStart < 60)
-                    eventData.setWaitBeforeStart(waitBeforeStart + 1);
-                break;
-            case 12:
-                int maxQueueTime = eventData.getMaxQueueTime();
-
-                if (click.isLeftClick() && maxQueueTime > 5 * 30) eventData.setMaxQueueTime(maxQueueTime - 60);
-                else if (click.isRightClick() && maxQueueTime < 30 * 30) eventData.setMaxQueueTime(maxQueueTime + 60);
-                break;
-            case 13:
+            case 10 -> step(click, eventData.getBroadcastInterval(), 5, 30, 1, eventData::setBroadcastInterval);
+            case 11 -> step(click, eventData.getWaitBeforeStart(), 5, 60, 1, eventData::setWaitBeforeStart);
+            case 12 -> step(click, eventData.getMaxQueueTime(), 5 * 30, 30 * 30, 60, eventData::setMaxQueueTime);
+            case 13 -> {
+                int duration = eventData.getDuration();
                 switch (eventData.getType()) {
-                    case TNTTAG:
-                        int tntExplode = eventData.getDuration();
-
-                        if (click.isLeftClick() && tntExplode > 10) eventData.setDuration(tntExplode - 1);
-                        else if (click.isRightClick() && tntExplode < 60) eventData.setDuration(tntExplode + 1);
-                        break;
-                    case BRACKETS:
-                    case SUMO:
-                        int duration = eventData.getDuration();
-
-                        if (click.isLeftClick() && duration > 2 * 60) eventData.setDuration(duration - 60);
-                        else if (click.isRightClick() && duration < 15 * 60) eventData.setDuration(duration + 60);
-                        break;
-                    default:
-                        int duration2 = eventData.getDuration();
-
-                        if (click.isLeftClick() && duration2 > 10 * 60) eventData.setDuration(duration2 - 60);
-                        else if (click.isRightClick() && duration2 < 75 * 60) eventData.setDuration(duration2 + 60);
-                        break;
+                    case TNTTAG -> step(click, duration, 10, 60, 1, eventData::setDuration);
+                    case BRACKETS, SUMO -> step(click, duration, 2 * 60, 15 * 60, 60, eventData::setDuration);
+                    default -> step(click, duration, 10 * 60, 75 * 60, 60, eventData::setDuration);
                 }
-                break;
-            case 14:
-                int startTime = eventData.getStartTime();
-
-                if (click.isLeftClick() && startTime > 0) eventData.setStartTime(startTime - 1);
-                else if (click.isRightClick() && startTime < 10) eventData.setStartTime(startTime + 1);
-                break;
-            case 15:
-                int minPlayer = eventData.getMinPlayer();
-
-                if (click.isLeftClick() && minPlayer > 2) eventData.setMinPlayer(minPlayer - 1);
-                else if (click.isRightClick() && minPlayer < eventData.getMaxPlayer())
-                    eventData.setMinPlayer(minPlayer + 1);
-                break;
-            case 16:
-                int maxPlayer = eventData.getMaxPlayer();
-
-                if (click.isLeftClick() && maxPlayer > eventData.getMinPlayer()) eventData.setMaxPlayer(maxPlayer - 1);
-                else if (click.isRightClick() && maxPlayer < 100) eventData.setMaxPlayer(maxPlayer + 1);
-                break;
-            case 22:
+            }
+            case 14 -> step(click, eventData.getStartTime(), 0, 10, 1, eventData::setStartTime);
+            case 15 -> step(click, eventData.getMinPlayer(), 2, eventData.getMaxPlayer(), 1, eventData::setMinPlayer);
+            case 16 -> step(click, eventData.getMaxPlayer(), eventData.getMinPlayer(), 100, 1, eventData::setMaxPlayer);
+            case 22 -> {
                 if (eventData instanceof JuggernautData juggernautData)
                     juggernautData.setBuild(!juggernautData.isBuild());
-                break;
+            }
         }
 
         update();
+    }
+
+    /** Only the old value is checked against the limits, so a step may end past them. */
+    private static void step(ClickType click, int value, int min, int max, int step, IntConsumer setter) {
+        if (click.isLeftClick() && value > min) setter.accept(value - step);
+        else if (click.isRightClick() && value < max) setter.accept(value + step);
     }
 }
