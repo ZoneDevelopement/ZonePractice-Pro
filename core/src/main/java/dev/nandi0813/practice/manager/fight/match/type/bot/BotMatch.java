@@ -1256,10 +1256,6 @@ public final class BotMatch extends Match {
         return isOwned();
     }
 
-    public boolean ownsBody(UUID uuid) {
-        return slotOfBody(uuid) != null;
-    }
-
     public boolean ownsLiveBody(UUID uuid) {
         BotSlot slot = slotOfBody(uuid);
         return slot != null && BotIdentity.owns(slot.token);

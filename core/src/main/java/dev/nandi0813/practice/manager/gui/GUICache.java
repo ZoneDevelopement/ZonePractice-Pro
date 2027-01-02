@@ -31,12 +31,6 @@ public class GUICache {
         public boolean isExpired() {
             return (System.currentTimeMillis() - cachedAt) >= cacheDurationMs;
         }
-
-        public long getTimeUntilExpiry() {
-            long elapsed = System.currentTimeMillis() - cachedAt;
-            long remaining = cacheDurationMs - elapsed;
-            return Math.max(0, remaining);
-        }
     }
 
     // Cache storage: GUIType -> CachedGUI
@@ -96,37 +90,6 @@ public class GUICache {
      */
     public static void putCache(GUIType type, Map<Integer, Inventory> inventories, long durationMs) {
         cache.put(type, new CachedGUI(inventories, durationMs));
-    }
-
-    /**
-     * Invalidate (clear) cache for specific GUI type.
-     *
-     * @param type The GUI type to invalidate
-     */
-    public static void invalidate(GUIType type) {
-        cache.remove(type);
-    }
-
-    /**
-     * Clear all cached GUIs.
-     */
-    public static void clearAll() {
-        cache.clear();
-    }
-
-    /**
-     * Get time remaining until cache expires (in seconds).
-     *
-     * @param type The GUI type
-     * @return Seconds until expiry, or 0 if not cached/expired
-     */
-    public static long getTimeUntilExpiry(GUIType type) {
-        CachedGUI cached = cache.get(type);
-        if (cached == null || cached.isExpired()) {
-            return 0;
-        }
-
-        return TimeUnit.MILLISECONDS.toSeconds(cached.getTimeUntilExpiry());
     }
 
     /**

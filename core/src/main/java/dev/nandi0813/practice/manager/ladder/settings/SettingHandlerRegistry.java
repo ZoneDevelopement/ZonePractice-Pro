@@ -61,16 +61,6 @@ public enum SettingHandlerRegistry {
     }
 
     /**
-     * Checks if a handler is registered for a setting type.
-     *
-     * @param type The setting type
-     * @return true if a handler exists
-     */
-    public static boolean hasHandler(SettingType type) {
-        return HANDLERS.containsKey(type);
-    }
-
-    /**
      * Processes an event through all relevant setting handlers for a match.
      * This is called by the centralized event listener.
      *
@@ -106,14 +96,5 @@ public enum SettingHandlerRegistry {
         if (match.isHealthBelowNameEnabled()) settingTypes.add(SettingType.HEALTH_BELOW_NAME);
         if (match.getDuelSettings().getHitDelay() != null) settingTypes.add(SettingType.HIT_DELAY);
         return settingTypes;
-    }
-
-    /**
-     * Gets all registered handlers.
-     *
-     * @return Map of setting types to their handlers
-     */
-    public static Map<SettingType, SettingHandler<?>> getAllHandlers() {
-        return new EnumMap<>(HANDLERS);
     }
 }

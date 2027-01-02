@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.gui.setup.hologram;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -9,12 +8,10 @@ import dev.nandi0813.practice.manager.leaderboard.hologram.HologramManager;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 @Getter
-public class HologramSetupManager implements Listener {
+public class HologramSetupManager {
 
     private static HologramSetupManager instance;
 
@@ -24,10 +21,6 @@ public class HologramSetupManager implements Listener {
     }
 
     private final Map<Hologram, Map<GUIType, GUI>> hologramSetupGUIs = new HashMap<>();
-
-    public HologramSetupManager() {
-        Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
-    }
 
     public void buildHologramSetupGUIs(Hologram hologram) {
         Map<GUIType, GUI> guis = new HashMap<>();

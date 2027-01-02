@@ -588,13 +588,6 @@ public enum DeathEffect {
                         spec(new Particle<>(ParticleTypes.SMOKE), position, 55, 0.80f, 0.80f, 0.80f, 0.06f));
             }
 
-            case LIGHTNING -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), position, 150, 0.70f, 0.90f, 0.70f, 0.15f),
-                        spec(dust(1.8f, Color.fromRGB(220, 245, 255)), position, 60, 0.50f, 0.70f, 0.50f, 0.0f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), position, 2, 0.20f, 0.20f, 0.20f, 0.0f));
-            }
-
             case FIREWORK -> {
                 return List.of(
                         spec(new Particle<>(ParticleTypes.FIREWORK), position, 180, 0.95f, 1.05f, 0.95f, 0.32f),
@@ -643,34 +636,6 @@ public enum DeathEffect {
                         spec(dust(1.8f, Color.fromRGB(173, 216, 230)), position, 65, 0.80f, 0.80f, 0.80f, 0.0f),
                         spec(new Particle<>(ParticleTypes.ITEM_SNOWBALL), position, 45, 0.70f, 0.60f, 0.70f, 0.08f));
             }
-
-            case SUPERNOVA -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.FIREWORK), position, 220, 1.15f, 1.25f, 1.15f, 0.3f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), position, 12, 0.45f, 0.45f, 0.45f, 0.0f),
-                        spec(dust(2.5f, Color.fromRGB(255, 220, 90)), position, 95, 0.90f, 0.95f, 0.90f, 0.0f));
-            }
-
-            case VOIDSTORM -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.PORTAL), position, 260, 1.20f, 1.25f, 1.20f, 1.4f),
-                        spec(new Particle<>(ParticleTypes.WITCH), position, 170, 1.05f, 0.80f, 1.05f, 0.0f),
-                        spec(new Particle<>(ParticleTypes.WITCH), position, 120, 0.95f, 0.95f, 0.95f, 0.0f));
-            }
-
-            case PHOENIX -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.FLAME), position, 250, 1.15f, 1.20f, 1.15f, 0.14f),
-                        spec(new Particle<>(ParticleTypes.SOUL_FIRE_FLAME), position, 90, 0.75f, 0.85f, 0.75f, 0.04f),
-                        spec(dust(2.2f, Color.fromRGB(255, 130, 40)), position, 90, 0.85f, 0.95f, 0.85f, 0.0f));
-            }
-
-            case COMET -> {
-                return List.of(
-                        spec(new Particle<>(ParticleTypes.ELECTRIC_SPARK), position, 150, 1.30f, 0.95f, 1.30f, 0.15f),
-                        spec(new Particle<>(ParticleTypes.END_ROD), position, 95, 0.85f, 0.95f, 0.85f, 0.01f),
-                        spec(new Particle<>(ParticleTypes.EXPLOSION), position, 8, 0.40f, 0.40f, 0.40f, 0.0f));
-            }
         }
 
         return List.of();
@@ -682,8 +647,6 @@ public enum DeathEffect {
         }
 
         switch (this) {
-            case LIGHTNING ->
-                viewers.forEach(player -> player.playSound(location, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 1.0f));
             case FIREWORK ->
                 viewers.forEach(player -> {
                     player.playSound(location, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.05f, 1.0f);
@@ -698,26 +661,6 @@ public enum DeathEffect {
             case ENDER ->
                 viewers.forEach(player -> player.playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.85f, 1.15f));
             case ICE -> viewers.forEach(player -> player.playSound(location, Sound.BLOCK_GLASS_BREAK, 0.75f, 1.35f));
-            case SUPERNOVA ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.95f);
-                    player.playSound(location, Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.4f);
-                });
-            case VOIDSTORM ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ENTITY_ENDERMAN_TELEPORT, 0.95f, 0.75f);
-                    player.playSound(location, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.85f, 1.1f);
-                });
-            case PHOENIX ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ITEM_TOTEM_USE, 0.95f, 1.05f);
-                    player.playSound(location, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 1.25f);
-                });
-            case COMET ->
-                viewers.forEach(player -> {
-                    player.playSound(location, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 0.95f, 0.9f);
-                    player.playSound(location, Sound.ENTITY_BREEZE_IDLE_AIR, 0.75f, 1.4f);
-                });
             default -> {}
         }
     }

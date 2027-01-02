@@ -146,29 +146,6 @@ public abstract class EventData extends ConfigFile {
         spawns.add(spawn);
     }
 
-    public void removeSpawn(final Location spawn) throws IllegalStateException, IOException {
-        if (enabled) {
-            throw new IllegalStateException("Cannot remove spawn while event is enabled.");
-        }
-
-        for (Location loc : this.spawns) {
-            if (loc.getBlock().equals(spawn.getBlock())) {
-                spawns.remove(loc);
-                return;
-            }
-        }
-
-        throw new IOException("Spawn not found.");
-    }
-
-    public void clearSpawn() throws IllegalStateException {
-        if (enabled) {
-            throw new IllegalStateException("Cannot clear spawns while event is enabled.");
-        }
-
-        spawns.clear();
-    }
-
     public void setIcon(final GUIItem icon) throws IllegalStateException {
         if (enabled) {
             throw new IllegalStateException("Cannot change icon while event is enabled");

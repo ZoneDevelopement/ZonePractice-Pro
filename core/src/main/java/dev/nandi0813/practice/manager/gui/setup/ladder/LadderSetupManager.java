@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.gui.setup.ladder;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
@@ -18,12 +17,10 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 @Getter
-public class LadderSetupManager implements Listener {
+public class LadderSetupManager {
 
     private static LadderSetupManager instance;
 
@@ -48,10 +45,6 @@ public class LadderSetupManager implements Listener {
     }
 
     private final Map<Ladder, Map<GUIType, GUI>> ladderSetupGUIs = new HashMap<>();
-
-    public LadderSetupManager() {
-        Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
-    }
 
     public void buildLadderSetupGUIs(NormalLadder ladder) {
         Map<GUIType, GUI> guis = new EnumMap<>(GUIType.class);

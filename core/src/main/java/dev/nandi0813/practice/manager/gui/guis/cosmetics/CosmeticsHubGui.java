@@ -33,7 +33,7 @@ import org.bukkit.inventory.ItemStack;
  * Main cosmetics hub. Opens from the lobby hotbar item or /cosmetics command.
  * Four navigation buttons lead to sub-GUIs:
  *  • Armor Trims  (existing CosmeticsGui)
- *  • Shield       (new ShieldCosmeticsGui)
+ *  • Shield       (ShieldLayoutListGui)
  *  • Lobby Items  (new LobbyItemsGui)
  *  • Kill Effects (new KillEffectGui)
  * Addon categories registered through the API are placed in the rows below, or in the slots set under GUIS.COSMETICS.HUB.ADDON-SLOTS in guis.yml.

@@ -42,8 +42,8 @@ import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.DeathResult;
 import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.RespawnableLadder;
-import dev.nandi0813.practice.manager.ladder.abstraction.interfaces.ScoringLadder;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
+import dev.nandi0813.practice.manager.ladder.type.Boxing;
 import dev.nandi0813.practice.manager.nametag.NametagManager;
 import dev.nandi0813.practice.manager.party.Party;
 import dev.nandi0813.practice.manager.party.PartyManager;
@@ -623,10 +623,10 @@ public abstract class Match extends BukkitRunnable
     /**
      * Checks if the current ladder has custom scoring mechanics.
      *
-     * @return true if the ladder implements ScoringLadder
+     * @return true if the ladder ends rounds by score instead of by death
      */
     public boolean isScoringLadder() {
-        return ladder instanceof ScoringLadder;
+        return ladder instanceof Boxing;
     }
 
     /**

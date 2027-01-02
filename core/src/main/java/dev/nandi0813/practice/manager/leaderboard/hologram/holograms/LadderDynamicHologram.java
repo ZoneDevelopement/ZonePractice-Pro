@@ -96,14 +96,6 @@ public class LadderDynamicHologram extends Hologram {
     }
 
     /**
-     * @deprecated Use {@link #getCurrentLadder()} instead
-     */
-    @Deprecated
-    public Ladder getNextLadder() {
-        return getCurrentLadder();
-    }
-
-    /**
      * Advances to the next ladder in rotation.
      * Called by HologramRunnable on timer tick.
      */

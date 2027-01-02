@@ -278,25 +278,6 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     }
 
     /**
-     * Get the Blocks at the eight corners of the Cuboid.
-     *
-     * @return array of Block objects representing the Cuboid corners
-     */
-    public Block[] corners() {
-        Block[] res = new Block[8];
-        World w = this.getWorld();
-        res[0] = w.getBlockAt(this.x1, this.y1, this.z1);
-        res[1] = w.getBlockAt(this.x1, this.y1, this.z2);
-        res[2] = w.getBlockAt(this.x1, this.y2, this.z1);
-        res[3] = w.getBlockAt(this.x1, this.y2, this.z2);
-        res[4] = w.getBlockAt(this.x2, this.y1, this.z1);
-        res[5] = w.getBlockAt(this.x2, this.y1, this.z2);
-        res[6] = w.getBlockAt(this.x2, this.y2, this.z1);
-        res[7] = w.getBlockAt(this.x2, this.y2, this.z2);
-        return res;
-    }
-
-    /**
      * Expand the Cuboid in the given direction by the given amount.  Negative amounts will shrink the Cuboid in the given direction.  Shrinking a cuboid's face past the opposite face is not an error and will return a valid Cuboid.
      *
      * @param dir    - The direction in which to expand
@@ -311,52 +292,7 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
             case West -> new Cuboid(this.worldName, this.x1, this.y1, this.z1, this.x2, this.y2, this.z2 + amount);
             case Down -> new Cuboid(this.worldName, this.x1, this.y1 - amount, this.z1, this.x2, this.y2, this.z2);
             case Up -> new Cuboid(this.worldName, this.x1, this.y1, this.z1, this.x2, this.y2 + amount, this.z2);
-            default -> throw new IllegalArgumentException("Invalid direction " + dir);
         };
-    }
-
-    /**
-     * Shift the Cuboid in the given direction by the given amount.
-     *
-     * @param dir    - The direction in which to shift
-     * @param amount - The number of blocks by which to shift
-     * @return A new Cuboid shifted by the given direction and amount
-     */
-    public Cuboid shift(CuboidDirection dir, int amount) {
-        return expand(dir, amount).expand(dir.opposite(), -amount);
-    }
-
-    /**
-     * Outset (grow) the Cuboid in the given direction by the given amount.
-     *
-     * @param dir    - The direction in which to outset (must be Horizontal, Vertical, or Both)
-     * @param amount - The number of blocks by which to outset
-     * @return A new Cuboid outset by the given direction and amount
-     */
-    public Cuboid outset(CuboidDirection dir, int amount) {
-        Cuboid c = switch (dir) {
-            case Horizontal ->
-                expand(CuboidDirection.North, amount)
-                        .expand(CuboidDirection.South, amount)
-                        .expand(CuboidDirection.East, amount)
-                        .expand(CuboidDirection.West, amount);
-            case Vertical -> expand(CuboidDirection.Down, amount).expand(CuboidDirection.Up, amount);
-            case Both -> outset(CuboidDirection.Horizontal, amount).outset(CuboidDirection.Vertical, amount);
-            default -> throw new IllegalArgumentException("Invalid direction " + dir);
-        };
-        return c;
-    }
-
-    /**
-     * Inset (shrink) the Cuboid in the given direction by the given amount.  Equivalent
-     * to calling outset() with a negative amount.
-     *
-     * @param dir    - The direction in which to inset (must be Horizontal, Vertical, or Both)
-     * @param amount - The number of blocks by which to inset
-     * @return A new Cuboid inset by the given direction and amount
-     */
-    public Cuboid inset(CuboidDirection dir, int amount) {
-        return this.outset(dir, -amount);
     }
 
     /**
@@ -390,78 +326,6 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
     public boolean contains(Location l) {
         if (!this.worldName.equals(l.getWorld().getName())) return false;
         return this.contains(l.getBlockX(), l.getBlockY(), l.getBlockZ());
-    }
-
-    /**
-     * Get the volume of this Cuboid.
-     *
-     * @return The Cuboid volume, in blocks
-     */
-    public int getVolume() {
-        return this.getSizeX() * this.getSizeY() * this.getSizeZ();
-    }
-
-    /**
-     * Get the average light level of all empty (air) blocks in the Cuboid.  Returns 0 if there are no empty blocks.
-     *
-     * @return The average light level of this Cuboid
-     */
-    public byte getAverageLightLevel() {
-        long total = 0;
-        int n = 0;
-        for (Block b : this) {
-            if (b.isEmpty()) {
-                total += b.getLightLevel();
-                ++n;
-            }
-        }
-        return n > 0 ? (byte) (total / n) : 0;
-    }
-
-    /**
-     * Get the Cuboid big enough to hold both this Cuboid and the given one.
-     *
-     * @param other - The other cuboid.
-     * @return A new Cuboid large enough to hold this Cuboid and the given Cuboid
-     */
-    public Cuboid getBoundingCuboid(Cuboid other) {
-        if (other == null) return this;
-
-        int xMin = Math.min(this.getLowerX(), other.getLowerX());
-        int yMin = Math.min(this.getLowerY(), other.getLowerY());
-        int zMin = Math.min(this.getLowerZ(), other.getLowerZ());
-        int xMax = Math.max(this.getUpperX(), other.getUpperX());
-        int yMax = Math.max(this.getUpperY(), other.getUpperY());
-        int zMax = Math.max(this.getUpperZ(), other.getUpperZ());
-
-        return new Cuboid(this.worldName, xMin, yMin, zMin, xMax, yMax, zMax);
-    }
-
-    /**
-     * Get a block relative to the lower NE point of the Cuboid.
-     *
-     * @param x - The X co-ordinate
-     * @param y - The Y co-ordinate
-     * @param z - The Z co-ordinate
-     * @return The block at the given position
-     */
-    public Block getRelativeBlock(int x, int y, int z) {
-        return this.getWorld().getBlockAt(this.x1 + x, this.y1 + y, this.z1 + z);
-    }
-
-    /**
-     * Get a block relative to the lower NE point of the Cuboid in the given World.  This
-     * version of getRelativeBlock() should be used if being called many times, to avoid
-     * excessive calls to getWorld().
-     *
-     * @param w - The world
-     * @param x - The X co-ordinate
-     * @param y - The Y co-ordinate
-     * @param z - The Z co-ordinate
-     * @return The block at the given position
-     */
-    public Block getRelativeBlock(World w, int x, int y, int z) {
-        return w.getBlockAt(this.x1 + x, y1 + y, this.z1 + z);
     }
 
     /**
@@ -587,35 +451,6 @@ public class Cuboid implements Iterable<Block>, Cloneable, ConfigurationSerializ
         South,
         West,
         Up,
-        Down,
-        Horizontal,
-        Vertical,
-        Both,
-        Unknown;
-
-        public CuboidDirection opposite() {
-            switch (this) {
-                case North:
-                    return South;
-                case East:
-                    return West;
-                case South:
-                    return North;
-                case West:
-                    return East;
-                case Horizontal:
-                    return Vertical;
-                case Vertical:
-                    return Horizontal;
-                case Up:
-                    return Down;
-                case Down:
-                    return Up;
-                case Both:
-                    return Both;
-                default:
-                    return Unknown;
-            }
-        }
+        Down
     }
 }

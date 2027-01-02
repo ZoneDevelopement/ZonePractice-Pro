@@ -8,16 +8,6 @@ import org.bukkit.event.Cancellable;
 
 public class ModernItemCooldownHandler {
 
-    public static void handleEnderPearl(Player player, double duration, Cancellable event) {
-        if (player.hasCooldown(Material.ENDER_PEARL)) {
-            if (event != null) {
-                event.setCancelled(true);
-            }
-        } else {
-            player.setCooldown(Material.ENDER_PEARL, (int) (duration * 20));
-        }
-    }
-
     public static void handleGoldenApple(Player player, double duration, Cancellable event) {
         if (player.hasCooldown(Material.GOLDEN_APPLE)) {
             if (event != null) {

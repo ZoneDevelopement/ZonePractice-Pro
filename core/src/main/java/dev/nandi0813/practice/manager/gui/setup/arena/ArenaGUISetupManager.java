@@ -13,22 +13,15 @@ import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.Arena
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.CopyGui;
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.LadderSingleGui;
 import dev.nandi0813.practice.manager.gui.setup.arena.arenasettings.normal.LadderTypeGui;
-import dev.nandi0813.practice.manager.profile.Profile;
-import dev.nandi0813.practice.manager.profile.ProfileManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.ItemStack;
 
 @Getter
-public class ArenaGUISetupManager implements Listener {
+public class ArenaGUISetupManager {
 
     private static ArenaGUISetupManager instance;
 
@@ -53,10 +46,6 @@ public class ArenaGUISetupManager implements Listener {
     }
 
     private final Map<DisplayArena, Map<GUIType, GUI>> arenaSetupGUIs = new HashMap<>();
-
-    public ArenaGUISetupManager() {
-        Bukkit.getPluginManager().registerEvents(this, ZonePractice.getInstance());
-    }
 
     public void buildArenaSetupGUIs(DisplayArena arena) {
         Map<GUIType, GUI> guis = new HashMap<>();
@@ -100,35 +89,5 @@ public class ArenaGUISetupManager implements Listener {
 
         arenaSetupGUIs.remove(arena);
         GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
-    }
-
-    @EventHandler
-    public void onArenaCornerMarkerUse(PlayerInteractEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-
-        Action action = e.getAction();
-        ItemStack item = e.getItem();
-
-        switch (profile.getStatus()) {
-            case MATCH:
-            case FFA:
-            case EVENT:
-                return;
-        }
-
-        if (!player.hasPermission("zpp.setup")) return;
-        if (!action.equals(Action.LEFT_CLICK_BLOCK) && !action.equals(Action.RIGHT_CLICK_BLOCK)) return;
-        if (item == null) return;
-
-        if (!ArenaSetupUtil.getArenaMarkerList().containsKey(item)) return;
-        DisplayArena arena = ArenaSetupUtil.getArenaMarkerList().get(item);
-        if (arena == null) return;
-
-        e.setCancelled(true);
-
-        if (action.equals(Action.LEFT_CLICK_BLOCK)) player.performCommand("arena set corner " + arena.getName() + " 1");
-        else player.performCommand("arena set corner " + arena.getName() + " 2");
     }
 }
