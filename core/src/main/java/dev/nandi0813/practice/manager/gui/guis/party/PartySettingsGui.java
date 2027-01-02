@@ -49,64 +49,19 @@ public class PartySettingsGui extends GUI {
     public void update() {
         Inventory inventory = gui.get(1);
 
-        if (party.isDuelRequests()) {
-            inventory.setItem(
-                    10,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.DUEL-REQUESTS.ENABLED")
-                            .get());
-        } else
-            inventory.setItem(
-                    10,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.DUEL-REQUESTS.DISABLED")
-                            .get());
-
+        inventory.setItem(10, icon("DUEL-REQUESTS", party.isDuelRequests() ? "ENABLED" : "DISABLED"));
         inventory.setItem(11, getPlayerLimitItem(party.getMaxPlayerLimit()));
-
-        if (party.isPartyChat())
-            inventory.setItem(
-                    12,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.PARTY-CHAT.ENABLED")
-                            .get());
-        else
-            inventory.setItem(
-                    12,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.PARTY-CHAT.DISABLED")
-                            .get());
-
-        if (party.isAllInvite())
-            inventory.setItem(
-                    14,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ALL-INVITE.ENABLED")
-                            .get());
-        else
-            inventory.setItem(
-                    14,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ALL-INVITE.DISABLED")
-                            .get());
-
-        if (party.isPublicParty())
-            inventory.setItem(
-                    15,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ACCESS-MODIFIERS.PUBLIC")
-                            .get());
-        else
-            inventory.setItem(
-                    15,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.ACCESS-MODIFIERS.PRIVATE")
-                            .get());
-
-        if (party.isBroadcastParty())
-            inventory.setItem(
-                    16,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.BROADCAST.ENABLED")
-                            .get());
-        else
-            inventory.setItem(
-                    16,
-                    GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS.BROADCAST.DISABLED")
-                            .get());
+        inventory.setItem(12, icon("PARTY-CHAT", party.isPartyChat() ? "ENABLED" : "DISABLED"));
+        inventory.setItem(14, icon("ALL-INVITE", party.isAllInvite() ? "ENABLED" : "DISABLED"));
+        inventory.setItem(15, icon("ACCESS-MODIFIERS", party.isPublicParty() ? "PUBLIC" : "PRIVATE"));
+        inventory.setItem(16, icon("BROADCAST", party.isBroadcastParty() ? "ENABLED" : "DISABLED"));
 
         this.updatePlayers();
+    }
+
+    private static ItemStack icon(String setting, String state) {
+        return GUIFile.getGuiItem("GUIS.PARTY.PARTY-SETTINGS.ICONS." + setting + "." + state)
+                .get();
     }
 
     @Override
