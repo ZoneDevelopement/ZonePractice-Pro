@@ -889,6 +889,34 @@ GUIS:
         EXECUTOR: PLAYER
         COMMAND: "spawn"
         CLOSE-ON-CLICK: true
+      # A button for an on/off setting of another plugin. It needs PlaceholderAPI: the setting is on when PLACEHOLDER
+      # gives ENABLED-VALUE, and off otherwise. A click runs the COMMAND of the current state.
+      TOGGLE-EXAMPLE:
+        ENABLED: false
+        SLOT: 32
+        PLACEHOLDER: "%someplugin_setting%"
+        ENABLED-VALUE: "true" # Keep the quotes.
+        STATES:
+          ENABLED:
+            NAME: "<gray>Some Setting: <green>Enabled"
+            MATERIAL: LIME_DYE
+            LORE:
+              - ""
+              - "<yellow>Click to disable."
+            PERMISSION: ""
+            EXECUTOR: PLAYER
+            COMMAND: "someplugin setting false"
+            CLOSE-ON-CLICK: false
+          DISABLED:
+            NAME: "<gray>Some Setting: <red>Disabled"
+            MATERIAL: GRAY_DYE
+            LORE:
+              - ""
+              - "<yellow>Click to enable."
+            PERMISSION: ""
+            EXECUTOR: PLAYER
+            COMMAND: "someplugin setting true"
+            CLOSE-ON-CLICK: false
     ICONS:
       FILLER-ITEM:
         NAME: " "

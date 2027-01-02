@@ -32,6 +32,28 @@ Items set with `MATERIAL: PLAYER_HEAD` can show a custom skin with an optional `
 
 Add buttons to the `/settings` GUI under `GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS` in `guis.yml`. Each entry takes `SLOT` (0-based, can replace a built-in button), `NAME`, `MATERIAL`, `LORE`, an optional `PERMISSION`, `EXECUTOR` (`PLAYER` or `CONSOLE`), `COMMAND` (no leading slash, `%player%` is the clicker's name) and `CLOSE-ON-CLICK`. Set the GUI size with `GUIS.PLAYER-SETTINGS.ROWS` (1-6) and move or hide (`-1`) the built-in buttons with `GUIS.PLAYER-SETTINGS.SLOTS`. Custom entries are kept when `guis.yml` auto-updates.
 
+A button can also show an on/off setting of another plugin in one slot. This needs PlaceholderAPI and a placeholder that tells the current value:
+
+```yaml
+MY-TOGGLE:
+  SLOT: 32
+  PLACEHOLDER: "%someplugin_setting%"
+  ENABLED-VALUE: "true" # the setting is on when the placeholder gives this; keep the quotes
+  STATES:
+    ENABLED: # shown while the setting is on
+      NAME: "<gray>Some Setting: <green>Enabled"
+      MATERIAL: LIME_DYE
+      COMMAND: "someplugin setting false"
+      CLOSE-ON-CLICK: false
+    DISABLED:
+      NAME: "<gray>Some Setting: <red>Disabled"
+      MATERIAL: GRAY_DYE
+      COMMAND: "someplugin setting true"
+      CLOSE-ON-CLICK: false
+```
+
+Each state takes the same keys as a normal button, except `SLOT`. The placeholder is read when the menu opens, on every click and shortly after it. Any other value, or a missing placeholder, counts as off. `ENABLED: false` next to `SLOT` hides the button. Servers that already have a `guis.yml` do not get the `TOGGLE-EXAMPLE` entry, because custom entries are never changed by updates.
+
 Addon cosmetic categories appear in the `/cosmetics` hub below the built-in buttons. To put one in a fixed slot, add `<category id>: <slot>` under `GUIS.COSMETICS.HUB.ADDON-SLOTS` in `guis.yml` (for example `zppbadges: 22`). Slots are 0-based; 10, 12, 14 and 16 are taken by the built-in buttons. The hub grows to fit the highest slot, up to 6 rows. Categories without an entry fill the remaining slots, and the entries are kept when `guis.yml` auto-updates.
 
 The FFA ladder selector, which opens when an FFA arena has more than one ladder, has its size in `GUIS.FFA.LADDER-SELECTOR.ROWS` (1-6) in `guis.yml`. To put a ladder in a fixed slot, add `<ladder name>: <slot>` under `GUIS.FFA.LADDER-SELECTOR.LADDER-SLOTS` (for example `NoDebuff: 11`). Slots are 0-based. Ladders without an entry fill the first free slots, and the entries are kept when `guis.yml` auto-updates. A change to `ROWS` needs a server restart.
