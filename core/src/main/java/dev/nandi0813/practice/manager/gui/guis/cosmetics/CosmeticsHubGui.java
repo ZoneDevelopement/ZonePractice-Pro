@@ -19,6 +19,7 @@ import dev.nandi0813.practice.util.ItemCreateUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -141,21 +142,18 @@ public class CosmeticsHubGui extends GUI {
 
         ShieldLayout active = profile.getCosmeticsData().getActiveShieldLayout();
         List<String> finalLore = new ArrayList<>(lore);
-        finalLore.add("");
-        String activeLayoutLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-LAYOUT");
-        if (activeLayoutLine != null && !activeLayoutLine.isEmpty()) {
-            finalLore.add(activeLayoutLine.replace(
-                    "%layout%",
-                    active != null
-                            ? active.getName()
-                            : GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-LAYOUT-NONE")));
-        }
-        String savedLayoutsLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.SAVED-LAYOUTS");
-        if (savedLayoutsLine != null && !savedLayoutsLine.isEmpty()) {
-            finalLore.add(savedLayoutsLine.replace(
-                    "%count%",
-                    String.valueOf(profile.getCosmeticsData().getShieldLayouts().size())));
-        }
+        List<String> optionalLore = new ArrayList<>();
+        CosmeticsHubLoreUtil.addOptionalLoreLine(
+                optionalLore,
+                GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-LAYOUT"),
+                "%layout%",
+                active != null ? active.getName() : GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-LAYOUT-NONE"));
+        CosmeticsHubLoreUtil.addOptionalLoreLine(
+                optionalLore,
+                GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.SAVED-LAYOUTS"),
+                "%count%",
+                String.valueOf(profile.getCosmeticsData().getShieldLayouts().size()));
+        CosmeticsHubLoreUtil.appendOptionalLore(finalLore, optionalLore);
 
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.SHIELD.GLOW", false));
@@ -174,15 +172,15 @@ public class CosmeticsHubGui extends GUI {
 
         DeathEffect active = profile.getCosmeticsData().getDeathEffect();
         List<String> finalLore = new ArrayList<>(lore);
-        finalLore.add("");
-        String activeEffectLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-EFFECT");
-        if (activeEffectLine != null && !activeEffectLine.isEmpty()) {
-            finalLore.add(activeEffectLine.replace(
-                    "%effect%",
-                    active != null
-                            ? active.getDisplayName()
-                            : GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-EFFECT-NONE")));
-        }
+        List<String> optionalLore = new ArrayList<>();
+        CosmeticsHubLoreUtil.addOptionalLoreLine(
+                optionalLore,
+                GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-EFFECT"),
+                "%effect%",
+                active != null
+                        ? active.getDisplayName()
+                        : GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-EFFECT-NONE"));
+        CosmeticsHubLoreUtil.appendOptionalLore(finalLore, optionalLore);
 
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.KILL-EFFECTS.GLOW", false));
@@ -200,11 +198,13 @@ public class CosmeticsHubGui extends GUI {
 
         CosmeticsData.LobbyItemType active = profile.getCosmeticsData().getLobbyItemType();
         List<String> finalLore = new ArrayList<>(lore);
-        finalLore.add("");
-        String activeItemLine = GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-ITEM");
-        if (activeItemLine != null && !activeItemLine.isEmpty()) {
-            finalLore.add(activeItemLine.replace("%item%", formatName(active == null ? "NONE" : active.name())));
-        }
+        List<String> optionalLore = new ArrayList<>();
+        CosmeticsHubLoreUtil.addOptionalLoreLine(
+                optionalLore,
+                GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.ACTIVE-ITEM"),
+                "%item%",
+                formatName(active == null ? null : active.name()));
+        CosmeticsHubLoreUtil.appendOptionalLore(finalLore, optionalLore);
 
         GUIItem item = new GUIItem(name, mat, finalLore);
         item.setGlowing(GUIFile.getConfig().getBoolean("GUIS.COSMETICS.HUB.BUTTONS.LOBBY-ITEMS.GLOW", false));
@@ -321,8 +321,11 @@ public class CosmeticsHubGui extends GUI {
     }
 
     private static String formatName(String raw) {
-        if (raw == null) return GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.NONE");
-        String lower = raw.replace('_', ' ').toLowerCase();
+        if (raw == null || raw.isBlank() || raw.equalsIgnoreCase("NONE")) {
+            return GUIFile.getString("GUIS.COSMETICS.HUB.TEXT.NONE");
+        }
+
+        String lower = raw.replace('_', ' ').toLowerCase(Locale.ROOT);
         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 }
