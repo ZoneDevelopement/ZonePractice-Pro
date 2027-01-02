@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.preset.CosmeticPresetManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.preset.ShieldPreset;
 import dev.nandi0813.practice.manager.profile.cosmetics.shield.ShieldLayout;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.util.ArrayList;
@@ -48,6 +49,16 @@ public final class ShieldCosmeticsUtil {
             // No active layout → leave the shield completely untouched (plain default look)
         }
         player.updateInventory();
+    }
+
+    /** Removes the design from the shields the player holds, after the active layout is taken off. */
+    static void clearShields(Player player) {
+        for (ItemStack item : player.getInventory().getContents()) {
+            if (item == null || item.getType() != Material.SHIELD) continue;
+            item.resetData(DataComponentTypes.BASE_COLOR);
+            item.resetData(DataComponentTypes.BANNER_PATTERNS);
+        }
+        applyShieldToPlayer(player);
     }
 
     /** Applies a ShieldLayout to a shield ItemStack using the BlockStateMeta API. */

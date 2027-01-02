@@ -235,7 +235,7 @@ public class ShieldLayoutListGui extends GUI {
         int active = profile.getCosmeticsData().getActiveShieldLayoutIndex();
         if (active == index) {
             profile.getCosmeticsData().setActiveShieldLayoutIndex(-1);
-            ShieldCosmeticsUtil.applyShieldToPlayer(player); // clear shield
+            ShieldCosmeticsUtil.clearShields(player);
         } else if (active > index) {
             profile.getCosmeticsData().setActiveShieldLayoutIndex(active - 1);
         }

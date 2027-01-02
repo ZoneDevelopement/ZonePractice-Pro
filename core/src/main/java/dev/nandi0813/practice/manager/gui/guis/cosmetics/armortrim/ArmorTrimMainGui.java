@@ -183,6 +183,7 @@ public class ArmorTrimMainGui extends GUI {
     private void resetArmorCosmetic(ArmorTrimTier activeTier, ArmorSlot armorSlot) {
         profile.getCosmeticsData().setPattern(activeTier, armorSlot, null);
         profile.getCosmeticsData().setMaterial(activeTier, armorSlot, null);
+        profile.save();
         update(true);
     }
 

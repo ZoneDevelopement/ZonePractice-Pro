@@ -81,7 +81,7 @@ public class ShieldEditorGui extends GUI {
 
         ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
         if (layout == null) {
-            backToGui.open(null);
+            inv.setItem(BACK_SLOT, BACK != null ? BACK : new ItemStack(Material.ARROW));
             return;
         }
 
@@ -149,14 +149,14 @@ public class ShieldEditorGui extends GUI {
         Player player = (Player) e.getWhoClicked();
         int slot = e.getRawSlot();
 
-        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
-        if (layout == null) return;
-
         if (slot == BACK_SLOT) {
             backToGui.update(true);
             backToGui.open(player);
             return;
         }
+
+        ShieldLayout layout = ShieldCosmeticsUtil.getLayout(profile, layoutIndex);
+        if (layout == null) return;
 
         if (slot == APPLY_SLOT) {
             handleApply(player);
@@ -213,7 +213,7 @@ public class ShieldEditorGui extends GUI {
         if (current == layoutIndex) {
             // Unapply
             profile.getCosmeticsData().setActiveShieldLayoutIndex(-1);
-            ShieldCosmeticsUtil.applyShieldToPlayer(player);
+            ShieldCosmeticsUtil.clearShields(player);
             Common.sendMMMessage(
                     player,
                     GUIFile.getConfig()
