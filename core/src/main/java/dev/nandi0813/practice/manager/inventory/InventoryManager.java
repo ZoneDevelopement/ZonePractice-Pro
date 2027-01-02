@@ -9,11 +9,11 @@ import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.MatchManager;
-import dev.nandi0813.practice.manager.inventory.inventories.*;
-import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecEventInventory;
-import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecFfaInventory;
+import dev.nandi0813.practice.manager.inventory.inventories.EventQueueInventory;
+import dev.nandi0813.practice.manager.inventory.inventories.LobbyInventory;
 import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecMatchInventory;
-import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpecModeLobbyInventory;
+import dev.nandi0813.practice.manager.inventory.inventories.spectate.SpectateInventory;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.HotbarItems;
 import dev.nandi0813.practice.manager.inventory.service.InventoryCosmeticService;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -64,17 +64,21 @@ public class InventoryManager extends ConfigFile {
     }
 
     public void loadInventories() {
-        this.inventories.put(Inventory.InventoryType.LOBBY, new LobbyInventory());
-        this.inventories.put(Inventory.InventoryType.PARTY, new PartyInventory());
-        this.inventories.put(Inventory.InventoryType.MATCH_QUEUE, new MatchQueueInventory());
-        this.inventories.put(Inventory.InventoryType.EVENT_QUEUE, new EventQueueInventory());
-        this.inventories.put(Inventory.InventoryType.STAFF_MODE, new StaffInventory());
-        this.inventories.put(Inventory.InventoryType.SPECTATE_EVENT, new SpecEventInventory());
-        this.inventories.put(Inventory.InventoryType.SPECTATE_FFA, new SpecFfaInventory());
-        this.inventories.put(Inventory.InventoryType.SPECTATE_MATCH, new SpecMatchInventory());
-        this.inventories.put(Inventory.InventoryType.SPEC_MODE_LOBBY, new SpecModeLobbyInventory());
+        add(new LobbyInventory());
+        add(new Inventory(Inventory.InventoryType.PARTY, HotbarItems.party()));
+        add(new Inventory(Inventory.InventoryType.MATCH_QUEUE, HotbarItems.matchQueue()));
+        add(new EventQueueInventory());
+        add(new Inventory(Inventory.InventoryType.STAFF_MODE, HotbarItems.staff()));
+        add(new SpectateInventory(Inventory.InventoryType.SPECTATE_EVENT, HotbarItems.spectateEvent()));
+        add(new SpectateInventory(Inventory.InventoryType.SPECTATE_FFA, HotbarItems.spectateFfa()));
+        add(new SpecMatchInventory());
+        add(new Inventory(Inventory.InventoryType.SPEC_MODE_LOBBY, HotbarItems.spectatorLobby()));
 
         this.getData();
+    }
+
+    private void add(Inventory inventory) {
+        this.inventories.put(inventory.getType(), inventory);
     }
 
     public Inventory getPlayerInventory(Player player) {

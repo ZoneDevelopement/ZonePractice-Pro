@@ -7,12 +7,10 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.api.HotbarItemRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
+import dev.nandi0813.practice.manager.gui.guis.PlayerInvGui;
 import dev.nandi0813.practice.manager.inventory.inventories.LobbyInventory;
-import dev.nandi0813.practice.manager.inventory.inventories.StaffInventory;
+import dev.nandi0813.practice.manager.inventory.inventoryitem.HotbarItems;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.QueueInvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.UnrankedInvItem;
-import dev.nandi0813.practice.manager.inventory.inventoryitem.staffitems.CheckInventoryInvItem;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.cosmetics.CosmeticsData;
@@ -240,15 +238,12 @@ public class InventoryListener implements Listener, PacketListener {
         // Staff mode: check inventory item
         if (profile.isStaffMode()) {
             Inventory inventory = InventoryManager.getInstance().getPlayerInventory(player);
-            if (inventory == null) return;
+            if (inventory == null || inventory.getType() != Inventory.InventoryType.STAFF_MODE) return;
 
-            if (inventory instanceof StaffInventory) {
-                ItemStack itemInHand = PlayerUtil.getPlayerMainHand(player);
-                InvItem invItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
-
-                if (invItem instanceof CheckInventoryInvItem checkInventoryInvItem) {
-                    checkInventoryInvItem.handleClickEvent(player, target);
-                }
+            ItemStack itemInHand = PlayerUtil.getPlayerMainHand(player);
+            InvItem invItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
+            if (invItem != null && invItem.getPath().equals(HotbarItems.PLAYER_INVENTORY)) {
+                new PlayerInvGui(target).open(player);
             }
         }
     }
@@ -284,7 +279,9 @@ public class InventoryListener implements Listener, PacketListener {
             if (itemInHand.getType() == Material.AIR || !itemInHand.hasItemMeta()) return;
 
             InvItem heldInvItem = inventory.getInvItem(Common.getItemDisplayName(itemInHand), itemInHand.getType());
-            if (!(heldInvItem instanceof UnrankedInvItem) && !(heldInvItem instanceof QueueInvItem)) return;
+            if (heldInvItem == null
+                    || !(heldInvItem.getPath().equals(HotbarItems.UNRANKED)
+                            || heldInvItem.getPath().equals(HotbarItems.QUEUE))) return;
 
             e.setCancelled(true);
             player.performCommand("duel " + target.getName());

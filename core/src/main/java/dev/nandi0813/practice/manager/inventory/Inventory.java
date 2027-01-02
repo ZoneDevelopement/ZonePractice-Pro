@@ -17,7 +17,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 @Getter
-public abstract class Inventory {
+public class Inventory {
 
     @Getter
     public enum InventoryType {
@@ -43,15 +43,22 @@ public abstract class Inventory {
     protected final List<InvItem> invItems; // Contains extra as well
     protected final InvArmor invArmor = new InvArmor();
 
-    protected Inventory(InventoryType type) {
+    public Inventory(InventoryType type, List<InvItem> items) {
         this.type = type;
         this.players = new ArrayList<>();
         this.invItems = new ArrayList<>();
 
         this.getExtraItems();
+        this.invItems.addAll(items);
     }
 
-    protected abstract void set(Player player);
+    protected void set(Player player) {
+        for (InvItem invItem : invItems) {
+            if (invItem.getSlot() == -1 || !invItem.isVisible(player)) continue;
+
+            player.getInventory().setItem(invItem.getSlot(), invItem.getItem());
+        }
+    }
 
     public void setInventory(Player player) {
         Inventory currentInventory = InventoryManager.getInstance().getPlayerInventory(player);
@@ -102,9 +109,9 @@ public abstract class Inventory {
         if (config.isConfigurationSection(type.getPath() + ".EXTRA")) {
             for (String itemPath : Objects.requireNonNull(config.getConfigurationSection(type.getPath() + ".EXTRA"))
                     .getKeys(false)) {
-                ExtraInvItem extraInvItem = new ExtraInvItem(type.getPath() + ".EXTRA." + itemPath);
-
-                invItems.add(extraInvItem);
+                // The match queue hotbar does not show its EXTRA items.
+                invItems.add(
+                        new ExtraInvItem(type.getPath() + ".EXTRA." + itemPath, type != InventoryType.MATCH_QUEUE));
             }
         }
     }
@@ -124,17 +131,6 @@ public abstract class Inventory {
                 .filter(invItem -> invItem.getItem() != null
                         && Common.getItemDisplayName(invItem.getItem()).equalsIgnoreCase(name)
                         && invItem.getItem().getType().equals(material)
-                        && invItem.getSlot() != -1)
-                .findFirst()
-                .orElse(null);
-    }
-
-    protected InvItem getInvItem() {
-        return invItems.stream()
-                .filter(invItem -> invItem.getClass()
-                                .equals(
-                                        dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.RematchInvItem
-                                                .class)
                         && invItem.getSlot() != -1)
                 .findFirst()
                 .orElse(null);

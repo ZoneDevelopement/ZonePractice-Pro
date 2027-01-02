@@ -5,16 +5,11 @@ import org.bukkit.entity.Player;
 
 public class ExtraInvItem extends InvItem {
 
-    private final String path;
-
-    public ExtraInvItem(String path) {
-        super(getItemStack(path + ".ITEM"), getInt(path + ".SLOT"));
-
-        this.path = path;
+    public ExtraInvItem(String path, boolean visible) {
+        super(path, player -> runCommand(path, player), player -> visible);
     }
 
-    @Override
-    public void handleClickEvent(Player player) {
+    private static void runCommand(String path, Player player) {
         String command = InventoryManager.getInstance().getString(path + ".COMMAND");
         if (command == null) return;
 

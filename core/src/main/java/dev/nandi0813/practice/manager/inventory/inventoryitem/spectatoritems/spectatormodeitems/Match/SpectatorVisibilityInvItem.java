@@ -12,25 +12,23 @@ import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
 import dev.nandi0813.practice.util.entityhider.PlayerHider;
-import lombok.Getter;
 import org.bukkit.entity.Player;
 
 public class SpectatorVisibilityInvItem extends InvItem {
 
-    @Getter
-    private final boolean hideItem;
-
+    /** The hide item shows while spectators are visible, the show item while they are hidden. */
     public SpectatorVisibilityInvItem(boolean hideItem) {
-        super(getItemStack(path(hideItem) + ".ITEM"), getInt(path(hideItem) + ".SLOT"));
-        this.hideItem = hideItem;
+        super(
+                "SPECTATOR.MATCH.NORMAL." + (hideItem ? "HIDE" : "SHOW") + "-SPECTATORS",
+                SpectatorVisibilityInvItem::toggle,
+                player -> InventoryManager.SPECTATOR_MODE_ENABLED
+                        && hideItem
+                                != ProfileManager.getInstance()
+                                        .getProfile(player)
+                                        .isHideSpectators());
     }
 
-    private static String path(boolean hideItem) {
-        return "SPECTATOR.MATCH.NORMAL." + (hideItem ? "HIDE" : "SHOW") + "-SPECTATORS";
-    }
-
-    @Override
-    public void handleClickEvent(Player player) {
+    private static void toggle(Player player) {
         if (!Common.checkPermission(player, "zpp.spectate.vanish", "SPECTATE.NO-PERMISSIONS")) return;
 
         if (!player.hasPermission("zpp.bypass.cooldown")
