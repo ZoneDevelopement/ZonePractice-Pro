@@ -165,6 +165,7 @@ public final class Fixtures {
         World world = ArenaWorldUtil.getArenasWorld();
         JuggernautData data =
                 (JuggernautData) EventManager.getInstance().getEventData().get(EventType.JUGGERNAUT);
+        if (data.isEnabled()) return data;
         data.setCuboidLoc1(new Location(world, 6980, 50, -20));
         data.setCuboidLoc2(new Location(world, 7020, 80, 20));
         data.addSpawn(new Location(world, 6997, 64, 0));

@@ -235,7 +235,10 @@ public class PartyFFA extends Match {
     public List<Player> getAlivePlayers() {
         List<Player> alivePlayers = new ArrayList<>();
 
-        for (Player player : this.players) if (!this.getCurrentStat(player).isSet()) alivePlayers.add(player);
+        for (Player player : this.players) {
+            Statistic statistic = this.getCurrentStat(player);
+            if (statistic == null || !statistic.isSet()) alivePlayers.add(player);
+        }
 
         return alivePlayers;
     }

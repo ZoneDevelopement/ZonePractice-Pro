@@ -236,6 +236,7 @@ public class PracticeAdapter implements SidebarAdapter {
                 if (timeLeft != null) component = replace(component, "%timeLeft%", timeLeft);
                 sidebar.add(NameFormatUtil.applyDivisionPlaceholders(component, profile));
             }
+            return true;
         }
         return false;
     }
@@ -325,10 +326,13 @@ public class PracticeAdapter implements SidebarAdapter {
             }
             case PartyVsParty partyVsParty
             when bed -> {
-                // Unlike the other match types, the configured status is shown as raw text here.
                 TeamEnum team = partyVsParty.getTeam(player);
-                line = replace(line, "%partyTeamBedStatus%", bedStatus(round, team, config));
-                line = replace(line, "%enemyTeamBedStatus%", bedStatus(round, TeamUtil.getOppositeTeam(team), config));
+                line = replace(
+                        line, "%partyTeamBedStatus%", Common.deserializeMiniMessage(bedStatus(round, team, config)));
+                line = replace(
+                        line,
+                        "%enemyTeamBedStatus%",
+                        Common.deserializeMiniMessage(bedStatus(round, TeamUtil.getOppositeTeam(team), config)));
             }
             default -> {}
         }
@@ -512,8 +516,6 @@ public class PracticeAdapter implements SidebarAdapter {
             }
             case PlayersVsPlayers teams
             when bed -> {
-                // Only party vs party fails when there is no round yet.
-                if (teams instanceof PartyVsParty) Objects.requireNonNull(round);
                 return line.replace("%team1BedStatus%", bedStatus(round, TeamEnum.TEAM1, config))
                         .replace("%team2BedStatus%", bedStatus(round, TeamEnum.TEAM2, config));
             }
