@@ -32,7 +32,7 @@ import org.bukkit.event.player.PlayerToggleSneakEvent;
  * Handles match-specific events that are NOT related to ladder settings.
  * Events here are core match mechanics (teleportation, projectile tracking, kit selection, etc.)
  * <p>
- * For setting-specific events, see CentralizedSettingListener.
+ * For setting-specific events, see MatchSettingListener.
  */
 public class MatchEventListener implements Listener {
 

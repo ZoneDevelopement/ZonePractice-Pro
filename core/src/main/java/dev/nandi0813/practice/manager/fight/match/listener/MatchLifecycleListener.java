@@ -24,7 +24,7 @@ import org.bukkit.event.Listener;
 
 /**
  * Handles match lifecycle events (start/end) and match management.
- * Does NOT handle setting-specific events - those are handled by CentralizedSettingListener.
+ * Does NOT handle setting-specific events - those are handled by MatchSettingListener.
  */
 public class MatchLifecycleListener implements Listener {
 
