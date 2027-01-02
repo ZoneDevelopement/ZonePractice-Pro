@@ -164,7 +164,7 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
         BukkitRunnable runnable = new BukkitRunnable() {
             @Override
             public void run() {
-                if (fireball.isDead() || fireball.isValid()) {
+                if (!fireball.isValid()) {
                     cancel();
                     return;
                 }
