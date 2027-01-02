@@ -39,11 +39,11 @@ export default {
       await sleep(2000);
       for (const { x, block, data } of blocks) {
         const at = `${x + COPY_X} 61 2`;
-        const result = server.waitForOutput(/Copied block (ok|bad)/, 5000);
-        server.command(`execute in minecraft:arenas_copy if block ${at} ${block}{${data}} run say Copied block ok`);
-        server.command('say Copied block bad');
-        if (!/Copied block ok/.test(await result)) throw new Error(`${block} at ${at} lost its state or data`);
-        await sleep(500);
+        const copied = server.waitForOutput(new RegExp(`Copied block at ${at}`), 5000);
+        server.command(`execute in minecraft:arenas_copy if block ${at} ${block}{${data}} run say Copied block at ${at}`);
+        await copied.catch(() => {
+          throw new Error(`${block} at ${at} lost its state or data`);
+        });
       }
     } finally {
       quitAll(bot);
