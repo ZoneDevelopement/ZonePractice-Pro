@@ -226,7 +226,7 @@ public class MainGUI extends GUI {
                                     }
 
                                     if (text.length() < 3 || text.length() > 12) {
-                                        return List.of(AnvilGUI.ResponseAction.replaceInputText("3 - 13 characters"));
+                                        return List.of(AnvilGUI.ResponseAction.replaceInputText("3 - 12 characters"));
                                     }
 
                                     customLadder.setDisplayName(text);

@@ -81,12 +81,14 @@ public class ItemCategory extends ItemEditor {
             return;
         }
 
-        player.openInventory(buildInventoryFor(player));
+        Inventory opened = buildInventoryFor(player);
+        player.openInventory(opened);
 
         Bukkit.getScheduler()
                 .runTaskLater(
                         ZonePractice.getInstance(),
                         () -> {
+                            if (!opened.equals(player.getOpenInventory().getTopInventory())) return;
                             inGuiPlayers.put(player, 1);
                             GUIManager.getInstance().getOpenGUI().put(player, this);
                         },

@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.gui.GUI;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.abstraction.playercustom.CustomLadder;
+import dev.nandi0813.practice.manager.playerkit.PlayerKitEditing;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -115,6 +116,19 @@ final class ContainerEditorGuiTest extends PluginTestBase {
         assertSame(editor, openGui());
         assertTrue(contents(shulker)[5].getType().name().endsWith("_SWORD"));
         assertNull(kit.getKitData().getEnderChest()[5]);
+    }
+
+    @Test
+    void itemPickedForAShulkerBoxInsideTheEnderChestReturnsToTheShulkerBox() {
+        EnderChestEditorGUI enderChest = new EnderChestEditorGUI(kit.getMainGUI(), kit);
+        ShulkerBoxEditorGUI shulker = new ShulkerBoxEditorGUI(
+                enderChest, new KitItem(new ItemStack(Material.STONE), new ItemStack(Material.RED_SHULKER_BOX)));
+        PlayerKitEditing editing = new PlayerKitEditing(kit);
+        editing.setContainerEditor(enderChest);
+        editing.setContainerEditor(shulker);
+        editing.finishItemSelection(player);
+        tick(8);
+        assertSame(shulker, openGui());
     }
 
     @Test

@@ -50,9 +50,9 @@ public class PlayerKitEditing {
 
     public void finishItemSelection(Player player) {
         // Both are set when a shulker box was picked for an ender chest slot and then edited.
-        GUI editor = isEditingEnderChest()
-                ? enderChestEditor
-                : isEditingShulker() ? shulkerEditor : customLadder.getMainGUI();
+        GUI editor = isEditingShulker()
+                ? shulkerEditor
+                : isEditingEnderChest() ? enderChestEditor : customLadder.getMainGUI();
         editor.update();
         editor.open(player);
     }

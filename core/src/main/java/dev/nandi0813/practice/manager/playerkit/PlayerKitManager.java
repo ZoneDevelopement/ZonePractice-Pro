@@ -125,10 +125,9 @@ public class PlayerKitManager extends ConfigFile implements Listener {
     }
 
     public String getCopyCode() {
-        String uuid = UUID.randomUUID().toString();
         String code;
         do {
-            code = uuid.replace("[^a-zA-Z0-9]", "").substring(0, 7);
+            code = UUID.randomUUID().toString().substring(0, 7);
         } while (this.copy.containsKey(code));
         return code;
     }
