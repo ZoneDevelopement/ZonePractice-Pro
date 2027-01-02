@@ -33,6 +33,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.entity.NPC;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -295,43 +296,24 @@ public class InventoryListener implements Listener, PacketListener {
      */
     @EventHandler
     public void onBlockBreak(BlockBreakEvent e) {
-        Player player = e.getPlayer();
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-        ProfileStatus profileStatus = profile.getStatus();
-
-        if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-block-break") && !player.hasPermission("zpp.admin")) {
-                e.setCancelled(true);
-            }
-            return;
-        }
-
-        switch (profileStatus) {
-            case QUEUE:
-            case STAFF_MODE:
-            case CUSTOM_EDITOR:
-            case EDITOR:
-                e.setCancelled(true);
-                break;
-        }
+        protect(e.getPlayer(), e, "allow-block-break");
     }
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
-        Player player = e.getPlayer();
+        protect(e.getPlayer(), e, "allow-block-place");
+    }
+
+    private void protect(Player player, Cancellable e, String lobbySetting) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
         if (profile == null) return;
-        ProfileStatus profileStatus = profile.getStatus();
 
-        if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-block-place") && !player.hasPermission("zpp.admin")) {
-                e.setCancelled(true);
-            }
-            return;
-        }
-
-        switch (profileStatus) {
+        switch (profile.getStatus()) {
+            case LOBBY:
+                if (!isLobbyProtectionAllowed(lobbySetting) && !player.hasPermission("zpp.admin")) {
+                    e.setCancelled(true);
+                }
+                break;
             case QUEUE:
             case STAFF_MODE:
             case CUSTOM_EDITOR:
@@ -412,30 +394,9 @@ public class InventoryListener implements Listener, PacketListener {
     public void onPlayerPickupItem(EntityPickupItemEvent e) {
         if (!(e.getEntity() instanceof Player player)) return;
 
-        Profile profile = ProfileManager.getInstance().getProfile(player);
-        if (profile == null) return;
-        ProfileStatus profileStatus = profile.getStatus();
+        if (ServerManager.getInstance().getInWorld().get(player) == WorldEnum.OTHER) return;
 
-        if (ServerManager.getInstance().getInWorld().containsKey(player)
-                && ServerManager.getInstance().getInWorld().get(player).equals(WorldEnum.OTHER)) {
-            return;
-        }
-
-        if (isLobbyStatus(profileStatus)) {
-            if (!isLobbyProtectionAllowed("allow-item-pickup") && !player.hasPermission("zpp.admin")) {
-                e.setCancelled(true);
-            }
-            return;
-        }
-
-        switch (profileStatus) {
-            case QUEUE:
-            case STAFF_MODE:
-            case CUSTOM_EDITOR:
-            case EDITOR:
-                e.setCancelled(true);
-                break;
-        }
+        protect(player, e, "allow-item-pickup");
     }
 
     @EventHandler
