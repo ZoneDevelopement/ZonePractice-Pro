@@ -90,6 +90,7 @@ public class MatchSettingListener implements Listener {
         if (match == null
                 || !hasSetting(match, SettingType.START_MOVING)
                 || match.getLadder().isStartMove()
+                || match.getCurrentRound() == null
                 || match.getCurrentRound().getRoundStatus() != RoundStatus.START) return;
 
         // Looking around stays allowed.

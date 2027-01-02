@@ -73,6 +73,8 @@ public class MatchLifecycleListener implements Listener {
 
         DeleteRunnable.start(match);
 
+        if (match.getLadder() instanceof TntSumo tntSumo) match.getPlayers().forEach(tntSumo::cleanup);
+
         // Set rematch request items
         if (ZonePractice.getInstance().isEnabled()
                 && match.getType().equals(MatchType.DUEL)
@@ -84,10 +86,6 @@ public class MatchLifecycleListener implements Listener {
                 if (matchPlayerProfile.isParty()) {
                     sendRematchRequest = false;
                     break;
-                }
-
-                if (match.getLadder() instanceof TntSumo tntSumo) {
-                    tntSumo.cleanup(matchPlayer);
                 }
             }
 

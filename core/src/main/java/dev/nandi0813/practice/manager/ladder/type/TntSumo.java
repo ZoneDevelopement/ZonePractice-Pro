@@ -7,7 +7,6 @@ import dev.nandi0813.practice.manager.arena.util.ArenaUtil;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
-import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.match.Round;
 import dev.nandi0813.practice.manager.fight.match.enums.RoundStatus;
 import dev.nandi0813.practice.manager.fight.match.util.TeamUtil;
@@ -62,9 +61,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
 
     private static final String TNT_SUMO_TNT = "ZONEPRACTICE_PRO_TNT_SUMO_TNT";
     private static final String TNT_SUMO_TNT_OWNER = "ZONEPRACTICE_PRO_TNT_SUMO_TNT_OWNER";
-    private static final String TNT_SUMO_BLOCK_OWNER = "ZONEPRACTICE_PRO_TNT_SUMO_BLOCK_OWNER";
-    private static final String TNT_SUMO_BLOCK_MATERIAL = "ZONEPRACTICE_PRO_TNT_SUMO_BLOCK_MATERIAL";
-    private static final String TNT_SUMO_BLOCK_ITEM = "ZONEPRACTICE_PRO_TNT_SUMO_BLOCK_ITEM";
 
     private static final String TNT_SUMO_CONFIG_PATH = "MATCH-SETTINGS.TNT-SUMO.";
     // Vanilla-based defaults; not measured against any reference server.
@@ -153,9 +149,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         TNT_SUMO_PLAYER_TNT_CACHE.put(player.getUniqueId(), returnItem.clone());
 
         BlockUtil.setMetadata(block, PLACED_IN_FIGHT, match);
-        BlockUtil.setMetadata(block, TNT_SUMO_BLOCK_OWNER, player.getUniqueId());
-        BlockUtil.setMetadata(block, TNT_SUMO_BLOCK_MATERIAL, blockMaterial);
-        BlockUtil.setMetadata(block, TNT_SUMO_BLOCK_ITEM, returnItem);
         match.addBlockChange(new ChangedBlock(e));
 
         Block underBlock = block.getLocation().subtract(0, 1, 0).getBlock();
@@ -185,38 +178,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         }
 
         TempBuild.onBlockBreak(e, match);
-        if (e.isCancelled()) {
-            return;
-        }
-
-        if (!BlockUtil.hasMetadata(block, TNT_SUMO_BLOCK_OWNER)) {
-            return;
-        }
-
-        e.setDropItems(false);
-
-        UUID ownerId = BlockUtil.getMetadata(block, TNT_SUMO_BLOCK_OWNER, UUID.class);
-        if (ownerId == null) {
-            return;
-        }
-
-        Player owner = Bukkit.getPlayer(ownerId);
-        if (owner == null || !owner.isOnline() || MatchManager.getInstance().getLiveMatchByPlayer(owner) != match) {
-            return;
-        }
-
-        Material material = BlockUtil.getMetadata(block, TNT_SUMO_BLOCK_MATERIAL, Material.class);
-        if (material == null) {
-            material = block.getType();
-        }
-
-        if (material.isAir() || (material.equals(Material.TNT) && countTnt(owner) >= TNT_LIMIT)) {
-            return;
-        }
-
-        ItemStack returnItem = getStoredBlockItem(block, material);
-        PlayerUtil.returnItemToCurrentSlotOrInventory(owner, returnItem);
-        owner.updateInventory();
     }
 
     private static void onEntityExplode(@NotNull EntityExplodeEvent e, @NotNull Match match) {
@@ -235,9 +196,8 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         }
 
         e.setYield(0F);
-        List<Block> destroyedBlocks = destroyPlacedBlocksWithoutDrops(e.blockList());
+        destroyPlacedBlocksWithoutDrops(e.blockList());
         e.blockList().clear();
-        returnDestroyedBlocksToOwners(destroyedBlocks, match);
 
         if (!(entity instanceof TNTPrimed tnt)) return;
 
@@ -260,51 +220,13 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
         }
 
         e.setYield(0F);
-        List<Block> destroyedBlocks = destroyPlacedBlocksWithoutDrops(e.blockList());
+        destroyPlacedBlocksWithoutDrops(e.blockList());
         e.blockList().clear();
-        returnDestroyedBlocksToOwners(destroyedBlocks, match);
     }
 
-    private static @NotNull List<Block> destroyPlacedBlocksWithoutDrops(@NotNull List<Block> explosionBlocks) {
-        List<Block> destroyedBlocks = new ArrayList<>();
+    private static void destroyPlacedBlocksWithoutDrops(@NotNull List<Block> explosionBlocks) {
         for (Block block : explosionBlocks) {
-            if (!BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) {
-                continue;
-            }
-            destroyedBlocks.add(block);
-            block.setType(Material.AIR, false);
-        }
-        return destroyedBlocks;
-    }
-
-    private static void returnDestroyedBlocksToOwners(@NotNull List<Block> destroyedBlocks, @NotNull Match match) {
-        for (Block block : destroyedBlocks) {
-            if (!BlockUtil.hasMetadata(block, TNT_SUMO_BLOCK_OWNER)) {
-                continue;
-            }
-
-            UUID ownerId = BlockUtil.getMetadata(block, TNT_SUMO_BLOCK_OWNER, UUID.class);
-            if (ownerId == null) {
-                continue;
-            }
-
-            Player owner = Bukkit.getPlayer(ownerId);
-            if (owner == null || !owner.isOnline() || MatchManager.getInstance().getLiveMatchByPlayer(owner) != match) {
-                continue;
-            }
-
-            Material material = BlockUtil.getMetadata(block, TNT_SUMO_BLOCK_MATERIAL, Material.class);
-            if (material == null) {
-                material = block.getType();
-            }
-
-            if (material.isAir() || (material.equals(Material.TNT) && countTnt(owner) >= TNT_LIMIT)) {
-                continue;
-            }
-
-            ItemStack returnItem = getStoredBlockItem(block, material);
-            PlayerUtil.returnItemToCurrentSlotOrInventory(owner, returnItem);
-            owner.updateInventory();
+            if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) block.setType(Material.AIR, false);
         }
     }
 
@@ -315,16 +237,6 @@ public class TntSumo extends NormalLadder implements LadderHandle, TempBuild, Te
             return new ItemStack(fallbackMaterial, 1);
         }
         ItemStack clone = placedItem.clone();
-        clone.setAmount(1);
-        return clone;
-    }
-
-    private static @NotNull ItemStack getStoredBlockItem(@NotNull Block block, @NotNull Material fallbackMaterial) {
-        ItemStack storedItem = BlockUtil.getMetadata(block, TNT_SUMO_BLOCK_ITEM, ItemStack.class);
-        if (storedItem == null || storedItem.getType().isAir()) {
-            return new ItemStack(fallbackMaterial, 1);
-        }
-        ItemStack clone = storedItem.clone();
         clone.setAmount(1);
         return clone;
     }
