@@ -22,6 +22,10 @@ public enum BackendUtil {
             guiItem.setMaterial(Material.valueOf(config.getString(loc + ".MATERIAL")));
         }
 
+        if (config.isString(loc + ".TEXTURE")) {
+            guiItem.setTexture(config.getString(loc + ".TEXTURE"));
+        }
+
         if (config.isInt(loc + ".AMOUNT")) {
             int amount = config.getInt(loc + ".AMOUNT");
             if (amount <= 0 || amount > 64) {

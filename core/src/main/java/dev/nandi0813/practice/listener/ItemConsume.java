@@ -2,6 +2,8 @@ package dev.nandi0813.practice.listener;
 
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
+import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import org.bukkit.Bukkit;
@@ -23,6 +25,17 @@ public class ItemConsume implements Listener {
 
         switch (profile.getStatus()) {
             case MATCH:
+                Match match = MatchManager.getInstance().getLiveMatchByPlayer(player);
+                boolean removeInMatch = match != null
+                        ? match.isRemoveEmptyBottlesEnabled()
+                        : ConfigManager.getConfig().getBoolean("MATCH-SETTINGS.REMOVE-EMPTY-BOTTLE");
+                if (item != null && item.getType() == Material.POTION && removeInMatch)
+                    Bukkit.getScheduler()
+                            .runTaskLater(
+                                    ZonePractice.getInstance(),
+                                    () -> player.getInventory().remove(Material.GLASS_BOTTLE),
+                                    1L);
+                break;
             case FFA:
             case EVENT:
                 if (item != null

@@ -3,6 +3,7 @@ package dev.nandi0813.practice.manager.api;
 import dev.nandi0813.api.Enum.FightType;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Event.EloChangeEvent;
+import dev.nandi0813.api.Event.EloGainEvent;
 import dev.nandi0813.api.Event.KitAppliedEvent;
 import dev.nandi0813.api.Event.PlayerStateChangeEvent;
 import dev.nandi0813.practice.manager.fight.event.EventManager;
@@ -70,6 +71,15 @@ public enum ApiEventUtil {
         if (event != null) {
             Bukkit.getPluginManager().callEvent(new KitAppliedEvent(player, FightType.EVENT, event, null));
         }
+    }
+
+    /** Lets addons change the elo a ranked winner gains; returns the final gain. */
+    public static int callEloGain(dev.nandi0813.api.Interface.Match match, Player winner, String ladderName, int gain) {
+        if (gain <= 0) return gain;
+
+        EloGainEvent event = new EloGainEvent(match, winner, ladderName, gain);
+        Bukkit.getPluginManager().callEvent(event);
+        return event.getGain();
     }
 
     public static void callEloChange(

@@ -7,9 +7,17 @@ import com.github.retrooper.packetevents.manager.protocol.ProtocolManager;
 import com.github.retrooper.packetevents.manager.server.ServerManager;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.NettyManager;
+import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public final class StubPacketEvents extends PacketEventsAPI<Object> {
+
+    public record SentPacket(Object receiver, PacketWrapper<?> packet) {}
+
+    public static final List<SentPacket> SENT = Collections.synchronizedList(new ArrayList<>());
 
     private static <T> T noop(Class<T> type) {
         return type.cast(Proxy.newProxyInstance(
@@ -70,7 +78,16 @@ public final class StubPacketEvents extends PacketEventsAPI<Object> {
 
     @Override
     public PlayerManager getPlayerManager() {
-        return noop(PlayerManager.class);
+        return PlayerManager.class.cast(Proxy.newProxyInstance(
+                PlayerManager.class.getClassLoader(), new Class<?>[] {PlayerManager.class}, (proxy, method, args) -> {
+                    if (method.getName().startsWith("sendPacket")
+                            && args != null
+                            && args.length >= 2
+                            && args[1] instanceof PacketWrapper<?> wrapper) {
+                        SENT.add(new SentPacket(args[0], wrapper));
+                    }
+                    return defaultValue(method.getReturnType());
+                }));
     }
 
     @Override

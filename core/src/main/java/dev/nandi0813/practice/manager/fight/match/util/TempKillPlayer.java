@@ -17,6 +17,8 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class TempKillPlayer extends BukkitRunnable {
@@ -106,14 +108,35 @@ public class TempKillPlayer extends BukkitRunnable {
                     true);
 
         // Clear spectator remnants immediately so damage/projectile listeners no longer treat the player as protected.
-        player.setGameMode(GameMode.SURVIVAL);
+        player.setGameMode(match.getEffectiveGameMode());
         player.setAllowFlight(false);
         player.setFlying(false);
         dev.nandi0813.practice.manager.fight.util.PlayerUtil.setCollidesWithEntities(player, true);
 
         match.teleportPlayer(player);
-        PlayerUtil.setFightPlayer(player, match.getLadder());
-        match.getMatchPlayers().get(player).setKitChooserOrKit(playerTeam);
+        PlayerUtil.setFightPlayer(player, match);
+        MatchFightPlayer matchFightPlayer = match.getMatchPlayers().get(player);
+        matchFightPlayer.setKitChooserOrKit(playerTeam);
+        matchFightPlayer.applyKitEffectsLater();
+
+        int glowTime = match.getEffectiveGlowTime();
+        if (glowTime > 0 && round.getDurationTime() >= glowTime) {
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            ZonePractice.getInstance(),
+                            () -> {
+                                if (player.isOnline() && match.getPlayers().contains(player)) {
+                                    player.addPotionEffect(new PotionEffect(
+                                            PotionEffectType.GLOWING,
+                                            PotionEffect.INFINITE_DURATION,
+                                            0,
+                                            false,
+                                            false,
+                                            false));
+                                }
+                            },
+                            2L);
+        }
     }
 
     @Override

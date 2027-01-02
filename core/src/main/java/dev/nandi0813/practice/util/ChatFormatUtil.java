@@ -68,17 +68,18 @@ public final class ChatFormatUtil {
         return text.replaceAll(" {2,}", " ");
     }
 
+    private static String formatChatPlayer(Profile profile, Player player) {
+        if (profile == null) return player.getName();
+        Component base = ConfigManager.getBoolean("CHAT.USE-PREFIX-SUFFIX", true)
+                ? NameFormatUtil.resolveFullName(profile, player, player.getName())
+                : Component.text(player.getName());
+        return ZonePractice.getMiniMessage()
+                .serialize(NameDecorationRegistryImpl.getInstance().decorate(player, NameLocation.CHAT, base));
+    }
+
     public static String buildPartyChatMessage(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-
-        String playerName = profile != null
-                ? ZonePractice.getMiniMessage()
-                        .serialize(NameDecorationRegistryImpl.getInstance()
-                                .decorate(
-                                        player,
-                                        NameLocation.CHAT,
-                                        NameFormatUtil.resolveFullName(profile, player.getName())))
-                : player.getName();
+        String playerName = formatChatPlayer(profile, player);
 
         return normalizeStaticSpacing(
                 LanguageManager.getString("GENERAL-CHAT.PARTY-CHAT").replace("%%player%%", playerName));
@@ -86,15 +87,7 @@ public final class ChatFormatUtil {
 
     public static String buildStaffChatMessage(Player player) {
         Profile profile = ProfileManager.getInstance().getProfile(player);
-
-        String playerName = profile != null
-                ? ZonePractice.getMiniMessage()
-                        .serialize(NameDecorationRegistryImpl.getInstance()
-                                .decorate(
-                                        player,
-                                        NameLocation.CHAT,
-                                        NameFormatUtil.resolveFullName(profile, player.getName())))
-                : player.getName();
+        String playerName = formatChatPlayer(profile, player);
 
         return normalizeStaticSpacing(
                 LanguageManager.getString("GENERAL-CHAT.STAFF-CHAT").replace("%%player%%", playerName));
@@ -115,10 +108,7 @@ public final class ChatFormatUtil {
             format = LanguageManager.getString("GENERAL-CHAT.SERVER-CHAT");
         }
 
-        String decoratedPlayer = ZonePractice.getMiniMessage()
-                .serialize(NameDecorationRegistryImpl.getInstance()
-                        .decorate(
-                                player, NameLocation.CHAT, NameFormatUtil.resolveFullName(profile, player.getName())));
+        String decoratedPlayer = formatChatPlayer(profile, player);
 
         return normalizeStaticSpacing(format.replace("%%player%%", decoratedPlayer));
     }

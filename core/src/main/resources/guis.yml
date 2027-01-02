@@ -1,4 +1,4 @@
-VERSION: 84
+VERSION: 97
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -17,13 +17,42 @@ GUIS:
       APPROVE:
         NAME: "<green>Approve"
         MATERIAL: LIME_STAINED_GLASS_PANE
+  EFFECT-EDITOR:
+    TITLE: "<dark_blue>%kit% <dark_gray>- Effects"
+    INFINITE: "Whole match"
+    ICONS:
+      GO-BACK:
+        NAME: "<red>Go Back"
+        MATERIAL: ARROW
+      ACTIVE:
+        NAME: "<green><bold>%effect% %level%"
+        MATERIAL: POTION
+        LORE:
+          - "<dark_gray>Active"
+          - ""
+          - " <gray>Level: <white>%level%"
+          - " <gray>Duration: <white>%time%"
+          - ""
+          - "<yellow>Left-click <dark_gray>» <gray>raise the level"
+          - "<yellow>Right-click <dark_gray>» <gray>lower it, removes at I"
+          - "<yellow>Shift-left <dark_gray>» <gray>+30 seconds"
+          - "<yellow>Shift-right <dark_gray>» <gray>-30 seconds"
+      INACTIVE:
+        NAME: "<gray>%effect%"
+        MATERIAL: GLASS_BOTTLE
+        LORE:
+          - "<dark_gray>Not set"
+          - ""
+          - "<yellow>Left-click <dark_gray>» <gray>add it for the whole match"
   KIT-EDITOR: # %ladder% display the Display Name of the ladder (official icon name), but you can also use %ladderOriginal% which is the given name of the ladder.
     EDITOR-MENU:
       TITLE: "<gold><bold>Select what to edit"
+      ROWS: 3
       ICONS:
         FILLER-ITEM:
           MATERIAL: BLACK_STAINED_GLASS_PANE
         PREMADE-LADDER:
+          SLOT: 11
           NAME: "<gold><bold>Premade Ladder"
           MATERIAL: GOLDEN_SWORD
           LORE:
@@ -32,6 +61,8 @@ GUIS:
             - "<gray>ladder."
             - "<dark_gray><st>------------------------"
         PLAYER-LADDER:
+          ENABLED: true
+          SLOT: 15
           NAME: "<green><bold>Own Ladder"
           MATERIAL: FIRE_CHARGE
           LORE:
@@ -59,18 +90,8 @@ GUIS:
             - "<white>play with it by dueling other"
             - "<white>players or play in parties."
     LADDER-SELECTOR:
-      TITLE: "<blue><bold>Select a kit to edit." # %page%, and %category% when categories are used
-      # Category tabs in the top row. Leave empty ({}) to list every ladder on plain pages.
-      # Each category needs SLOT (0-8, top row) and LADDERS (ladder names, in display order). Example:
-      #   PVP:
-      #     DISPLAY-NAME: "<gold>PvP"
-      #     SLOT: 3
-      #     ICON-MATERIAL: DIAMOND_SWORD
-      #     SELECTED-ICON-MATERIAL: NETHERITE_SWORD
-      #     LADDERS:
-      #       - "Sword"
-      #       - "BuildUHC"
-      # Categories without any editable ladder are hidden.
+      TITLE: "<blue><bold>Select a kit to edit. <dark_gray>- <aqua>%category%" # Layout & categories come from QUEUE.UNRANKED.SELECTOR-GUI in config.yml.
+      # Legacy category keys kept for backwards compatibility; active layout uses QUEUE.UNRANKED.SELECTOR-GUI.
       CATEGORIES: {}
       # Tab for editable ladders that aren't in any category. Hidden when empty or when CATEGORIES is empty.
       OTHER-CATEGORY:
@@ -84,6 +105,49 @@ GUIS:
         LORE:
           - ""
           - "<green>Click here to select <yellow>%ladder%<green>."
+        FILLER-ITEM:
+          MATERIAL: BLACK_STAINED_GLASS_PANE
+        EMPTY-SLOT: # Set MATERIAL to "" to disable.
+          MATERIAL: GRAY_STAINED_GLASS_PANE
+        CATEGORY-SELECTOR:
+          NAME: "<gray>%category%"
+          MATERIAL: BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<yellow>Click to select this category"
+            - "<dark_gray><st>------------------------"
+        SELECTED-CATEGORY-SELECTOR:
+          NAME: "<aqua>%category%"
+          MATERIAL: ENCHANTED_BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<red>Already selected"
+            - "<dark_gray><st>------------------------"
+        LADDER:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<green>Click here to select <yellow>%ladder%<green>."
+        FROZEN-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <aqua>frozen<yellow>."
+        DISABLED-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <red>disabled<yellow>."
         PAGE-LEFT:
           NAME: "<gold>Go to Page %page%"
           MATERIAL: ARROW
@@ -122,6 +186,18 @@ GUIS:
             - ""
             - "<green><bold>LEFT-CLICK <green>to reduce the rounds."
             - "<aqua><bold>RIGHT-CLICK <aqua>to increase the rounds."
+        DUEL-SETTINGS:
+          NAME: "<gold>Duel Settings"
+          MATERIAL: COMPARATOR
+          LORE:
+            - ""
+            - "<gray>Customize rules for this match."
+            - "<gray>Only settings that apply to this"
+            - "<gray>ladder are shown."
+            - ""
+            - "<gray>Modified: <yellow>%modified%"
+            - ""
+            - "<yellow>Click to open duel settings."
         TEAM-SIZE:
           NAME: "<gray>Team size: <gold>%team_size%"
           MATERIAL: PLAYER_HEAD
@@ -221,6 +297,11 @@ GUIS:
             - "<yellow><bold>Click here <yellow>to abort editing the"
             - "<yellow>kit, and return to the kit menu."
             - "<dark_gray><st>------------------------"
+        ENDER-CHEST-BUTTON:
+          NAME: "<dark_purple>Ender Chest Layout"
+          MATERIAL: ENDER_CHEST
+          LORE:
+            - "<gray>Click to arrange your ender chest"
         FILLER-ITEM:
           NAME: " "
           MATERIAL: ORANGE_STAINED_GLASS_PANE
@@ -791,6 +872,7 @@ GUIS:
       WORLD-TIME: 16
       AUTO-QUEUE: 20
       PREFIX-VISIBILITY: 21
+      SPECTATOR-MESSAGES: 22
       FLYING: 23
     # Extra buttons. SLOT is 0-based and may replace a built-in button.
     # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
@@ -808,6 +890,34 @@ GUIS:
         EXECUTOR: PLAYER
         COMMAND: "spawn"
         CLOSE-ON-CLICK: true
+      # A button for an on/off setting of another plugin. It needs PlaceholderAPI: the setting is on when PLACEHOLDER
+      # gives ENABLED-VALUE, and off otherwise. A click runs the COMMAND of the current state.
+      TOGGLE-EXAMPLE:
+        ENABLED: false
+        SLOT: 32
+        PLACEHOLDER: "%someplugin_setting%"
+        ENABLED-VALUE: "true" # Keep the quotes.
+        STATES:
+          ENABLED:
+            NAME: "<gray>Some Setting: <green>Enabled"
+            MATERIAL: LIME_DYE
+            LORE:
+              - ""
+              - "<yellow>Click to disable."
+            PERMISSION: ""
+            EXECUTOR: PLAYER
+            COMMAND: "someplugin setting false"
+            CLOSE-ON-CLICK: false
+          DISABLED:
+            NAME: "<gray>Some Setting: <red>Disabled"
+            MATERIAL: GRAY_DYE
+            LORE:
+              - ""
+              - "<yellow>Click to enable."
+            PERMISSION: ""
+            EXECUTOR: PLAYER
+            COMMAND: "someplugin setting true"
+            CLOSE-ON-CLICK: false
     ICONS:
       FILLER-ITEM:
         NAME: " "
@@ -834,6 +944,29 @@ GUIS:
             - ""
             - " <gray><bold>► <gray>Allow other players to duel you."
             - " <red><bold>► <gray>Don't allow other players to duel you."
+            - "<dark_gray><st>--------------------------------"
+      SPECTATOR-MESSAGES:
+        ENABLED:
+          NAME: "<gray>Spectator Messages"
+          MATERIAL: WRITABLE_BOOK
+          LORE:
+            - "<dark_gray><st>--------------------------------"
+            - "<gray>If enabled, you will see the chat"
+            - "<gray>of spectators during your matches."
+            - ""
+            - " <green><bold>► <gray>See messages of your spectators."
+            - " <gray><bold>► <gray>Don't see messages of your spectators."
+            - "<dark_gray><st>--------------------------------"
+        DISABLED:
+          NAME: "<gray>Spectator Messages"
+          MATERIAL: WRITABLE_BOOK
+          LORE:
+            - "<dark_gray><st>--------------------------------"
+            - "<gray>If enabled, you will see the chat"
+            - "<gray>of spectators during your matches."
+            - ""
+            - " <gray><bold>► <gray>See messages of your spectators."
+            - " <red><bold>► <gray>Don't see messages of your spectators."
             - "<dark_gray><st>--------------------------------"
       AUTO-QUEUE:
         ENABLED:
@@ -1202,12 +1335,35 @@ GUIS:
             - "<gray>Click here to pick a"
             - "<yellow>random <gray>arena for the match."
             - "<dark_gray><st>------------------------"
+        FILTERED-RANDOM-ARENA:
+          NAME: "<gold>Random Selected Arena <gray>(<yellow>%count%<gray>)"
+          MATERIAL: NETHER_STAR
+          GLOWING: true
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Selected: <yellow>%arenas%"
+            - ""
+            - "<green>Left-click <gray>to pick randomly from selected."
+            - "<red>Right-click <gray>to clear selection."
+            - "<dark_gray><st>------------------------"
         ARENA-ICON:
           NAME: "%arena%"
           LORE:
             - "<dark_gray><st>------------------------"
             - "<gray>Click here to select"
             - "<gray>arena %arena%<gray>."
+            - "<dark_gray><st>------------------------"
+          DUEL-LORE:
+            - "<dark_gray><st>------------------------"
+            - "<green>Left-click <gray>to select arena %arena%<gray>."
+            - "<yellow>Right-click <gray>to add to random selection."
+            - "<dark_gray><st>------------------------"
+          DUEL-SELECTED-LORE:
+            - "<dark_gray><st>------------------------"
+            - "<green><bold>Selected for random pick"
+            - ""
+            - "<green>Left-click <gray>to pick only %arena%<gray>."
+            - "<red>Right-click <gray>to remove from selection."
             - "<dark_gray><st>------------------------"
         PAGE-LEFT:
           NAME: "<gold>Go to Page %page%"
@@ -1216,7 +1372,7 @@ GUIS:
           NAME: "<gold>Go to Page %page%"
           MATERIAL: ARROW
     LADDER-SELECTOR:
-      TITLE: "%matchType% <dark_gray>- Kit"
+      TITLE: "%matchType% <dark_gray>- <aqua>%category%"
       ICONS:
         LADDER:
           NAME: "%ladder%"
@@ -1226,7 +1382,53 @@ GUIS:
             - "<gray>ladder %ladder%<gray>."
             - "<dark_gray><st>------------------------"
         FILLER-ITEM:
+          MATERIAL: BLACK_STAINED_GLASS_PANE
+        EMPTY-SLOT: # Set MATERIAL to "" to disable.
           MATERIAL: GRAY_STAINED_GLASS_PANE
+        CATEGORY-SELECTOR:
+          NAME: "<gray>%category%"
+          MATERIAL: BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<yellow>Click to select this category"
+            - "<dark_gray><st>------------------------"
+        SELECTED-CATEGORY-SELECTOR:
+          NAME: "<aqua>%category%"
+          MATERIAL: ENCHANTED_BOOK
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Browse ladders in this category"
+            - ""
+            - "<gray>Ladders"
+            - "<white>%category_ladders%"
+            - ""
+            - "<red>Already selected"
+            - "<dark_gray><st>------------------------"
+        QUICK-MATCH:
+          NAME: "<green><bold>Random Kit"
+          MATERIAL: NETHER_STAR
+          LORE:
+            - "<dark_gray><st>------------------------"
+            - "<gray>Pick a random kit"
+            - "<gray>from the selected category"
+            - ""
+            - "<yellow>Click to choose"
+            - "<dark_gray><st>------------------------"
+        FROZEN-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <aqua>frozen<yellow>."
+        DISABLED-LADDER-ITEM:
+          NAME: "%ladder%"
+          LORE:
+            - ""
+            - "<yellow>This ladder is <red>disabled<yellow>."
         BASE-CUSTOM-PLAYER-KIT-ICON:
           NAME: "<gold>Custom Kit"
           MATERIAL: DIAMOND_SWORD
@@ -1466,6 +1668,65 @@ GUIS:
           - "%lb_win_streak_3%"
           - ""
           - "<yellow>Click here to join the %weight_class% %ladder% <yellow>queue."
+      FROZEN-LADDER-ITEM: # You can set different material and damage for this item.
+        NAME: "%ladder%"
+        LORE:
+          - ""
+          - "<yellow>This ladder is <aqua>frozen<yellow>."
+      DISABLED-LADDER-ITEM: # You can set different material and damage for this item.
+        NAME: "%ladder%"
+        LORE:
+          - ""
+          - "<yellow>This ladder is <red>disabled<yellow>."
+  DUEL-GUI: # /duel ladder selector. Size, slots and categories come from QUEUE.UNRANKED.SELECTOR-GUI in config.yml.
+    LB-FORMAT: "<yellow>%placement%# <white>%player% <gray>» <white>%score%"
+    TITLE: "Duel <dark_gray>- <aqua>%category%"
+    ICONS:
+      FILLER-ITEM:
+        MATERIAL: BLACK_STAINED_GLASS_PANE
+      EMPTY-SLOT: # Set MATERIAL to "" to disable.
+        MATERIAL: GRAY_STAINED_GLASS_PANE
+      CATEGORY-SELECTOR:
+        NAME: "<gray>%category%"
+        MATERIAL: BOOK
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Browse ladders in this category"
+          - ""
+          - "<gray>Ladders"
+          - "<white>%category_ladders%"
+          - ""
+          - "<yellow>Click to select this category"
+          - "<dark_gray><st>------------------------"
+      SELECTED-CATEGORY-SELECTOR:
+        NAME: "<aqua>%category%"
+        MATERIAL: ENCHANTED_BOOK
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Browse ladders in this category"
+          - ""
+          - "<gray>Ladders"
+          - "<white>%category_ladders%"
+          - ""
+          - "<red>Already selected"
+          - "<dark_gray><st>------------------------"
+      QUICK-MATCH:
+        NAME: "<green><bold>Random Kit"
+        MATERIAL: NETHER_STAR
+        LORE:
+          - "<dark_gray><st>------------------------"
+          - "<gray>Pick a random kit"
+          - "<gray>from the selected category"
+          - ""
+          - "<yellow>Click to choose"
+          - "<dark_gray><st>------------------------"
+      LADDER:
+        NAME: "%ladder%"
+        LORE:
+          - " <red><bold>» <yellow>Duel"
+          - "     <white>Fighting: <yellow>%in_fight%"
+          - ""
+          - "<yellow>Click here to duel with %ladder%<yellow>."
       FROZEN-LADDER-ITEM: # You can set different material and damage for this item.
         NAME: "%ladder%"
         LORE:
@@ -2377,7 +2638,12 @@ GUIS:
             MATERIAL: HOPPER
             LORE:
               - ""
-              - "<yellow><bold>Click here <gray>to teleport to the copy arena."
+              - "<gray>Mode: %mode%"
+              - ""
+              - "<yellow><bold>Left-click <gray>to teleport to the copy arena."
+              - "<yellow><bold>Right-click <gray>to switch between build and basic mode."
+            MODE-BUILD: "<gold>Build"
+            MODE-BASIC: "<aqua>Basic"
           PAGE-LEFT:
             NAME: "<gold>Go to Page %page%"
             MATERIAL: ARROW
@@ -2638,6 +2904,8 @@ GUIS:
           PULL_PLAYERS_WITH_ROD: "Pull Players With Rod"
           LEGACY_PEARL_VELOCITY: "Legacy Pearl Velocity"
           LEGACY_BLAST_PROTECTION: "Legacy Blast Protection"
+          BED_EXPLODE: "Bed Explode (Overworld)"
+          WIND_CHARGE_RESET: "Wind Charge Reset"
           ITEM_PICKUP: "Item Pickup"
           TNT_FUSE_TIME: "TNT Fuse Time"
           TNT_AUTO_IGNITE: "TNT Auto Ignite"
@@ -2652,7 +2920,7 @@ GUIS:
           PILLARS_EVERYTHING_MODE: "Everything Mode"
           PILLARS_ITEMS: "Item Pool"
           PILLARS_FALL_DAMAGE: "Fall Damage"
-          PILLARS_CRAFTING: "Crafting"
+          CRAFTING: "Crafting"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
@@ -2886,6 +3154,32 @@ GUIS:
                 - "<gray>Blast Protection knockback reduction"
                 - "<gray>stacks across armor pieces (modern)."
                 - "<green><bold>LEFT-CLICK <green>to toggle."
+          BED-EXPLODE:
+            ENABLED:
+              NAME: "<gray>Bed Explode: <green>Enabled"
+              MATERIAL: RED_BED
+              LORE:
+                - "<gray>Right-clicking beds explodes them in"
+                - "<gray>the overworld (modern Bed PvP)."
+            DISABLED:
+              NAME: "<gray>Bed Explode: <red>Disabled"
+              MATERIAL: RED_BED
+              LORE:
+                - "<gray>Beds cannot be exploded in the overworld."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
+          WIND-CHARGE-RESET:
+            ENABLED:
+              NAME: "<gray>Wind Charge Reset: <green>Enabled"
+              MATERIAL: WIND_CHARGE
+              LORE:
+                - "<gray>Wind charging below yourself while falling"
+                - "<gray>resets downward momentum (disabled with Elytra)."
+            DISABLED:
+              NAME: "<gray>Wind Charge Reset: <red>Disabled"
+              MATERIAL: WIND_CHARGE
+              LORE:
+                - "<gray>Wind charges use vanilla momentum."
+                - "<green><bold>LEFT-CLICK <green>to toggle."
           ITEM-PICKUP:
             ENABLED:
               NAME: "<gray>Item Pickup: <green>Enabled"
@@ -2978,7 +3272,7 @@ GUIS:
                 - ""
                 - "<gray>Players take no fall damage. Falling"
                 - "<gray>into the dead zone still kills them."
-          PILLARS-CRAFTING:
+          CRAFTING:
             ENABLED:
               NAME: "<gray>Crafting: <green>Enabled"
               MATERIAL: CRAFTING_TABLE
@@ -3040,6 +3334,25 @@ GUIS:
               LORE:
                 - ""
                 - "<gray>Players can't customize the ladder."
+                - ""
+                - "<yellow><bold>Click here <gray>to <green>enable<gray>."
+          DUEL-SETTINGS:
+            ENABLED:
+              NAME: "<gray>Duel Settings: <green>Enabled"
+              MATERIAL: COMPARATOR
+              LORE:
+                - ""
+                - "<gray>Players can customize duel settings"
+                - "<gray>when challenging on this ladder."
+                - ""
+                - "<yellow><bold>Click here <gray>to <red>disable<gray>."
+            DISABLED:
+              NAME: "<gray>Duel Settings: <red>Disabled"
+              MATERIAL: COMPARATOR
+              LORE:
+                - ""
+                - "<gray>Players can't customize duel settings"
+                - "<gray>on this ladder."
                 - ""
                 - "<yellow><bold>Click here <gray>to <green>enable<gray>."
           WEIGHT-CLASS:
@@ -3472,26 +3785,34 @@ GUIS:
                 - "<red>by the players."
           EFFECTS:
             HAS-EFFECT:
-              EFFECT-FORMAT: "<light_purple>%name% %amplifier% <gray>for %time%"
-              NAME: "<dark_purple>Effects"
+              EFFECT-FORMAT: " <dark_gray>▪ <light_purple>%name% %amplifier% <dark_gray>(<gray>%time%<dark_gray>)"
+              NAME: "<light_purple><bold>Effects"
               MATERIAL: POTION
-              DAMAGE: 8233
               LORE:
-                - "<dark_gray><st>------------------------"
-                - "<red><bold>Note: <gray>You can set the effects by using"
-                - "<gray>the <gray><bold>/ladder set effect %ladder% <gray>command."
+                - "<gray>Players get these effects"
+                - "<gray>when the kit is loaded:"
                 - ""
-                - "<green>Currently set effects:"
                 - "%effects%"
-                - "<dark_gray><st>------------------------"
+                - ""
+                - "<yellow>Click <dark_gray>» <gray>edit the effects"
             NO-EFFECT:
-              NAME: "<dark_purple>Effects"
-              MATERIAL: POTION
-              DAMAGE: 8233
+              NAME: "<light_purple><bold>Effects"
+              MATERIAL: GLASS_BOTTLE
               LORE:
-                - "<dark_gray><st>------------------------"
-                - "<gray>This ladder has no effects."
-                - "<dark_gray><st>------------------------"
+                - "<gray>This kit has no effects."
+                - ""
+                - "<yellow>Click <dark_gray>» <gray>add effects"
+          ENDER-CHEST:
+            NAME: "<dark_purple>Ender Chest"
+            MATERIAL: ENDER_CHEST
+            LORE:
+              - "<gray>Items players get when they open"
+              - "<gray>an ender chest in this ladder's matches."
+              - ""
+              - "<yellow>Click to edit"
+
+      ENDER-CHEST:
+        TITLE: "Ender Chest: %ladder%"
       DESTROYABLE-BLOCKS:
         TITLE: "<dark_blue>%ladder% <dark_gray>- D-Blocks"
         ICONS:
@@ -4799,3 +5120,317 @@ GUIS:
       WIN: "<green>Win"
       LOSS: "<red>Loss"
       DRAW: "<yellow>Draw"
+
+  DUEL-SETTINGS:
+    TITLE: "<dark_gray>Duel Settings"
+    STATUS:
+      DEFAULT: "<gray>(Default)"
+      MODIFIED: "<gold>(Modified)"
+    # Extra buttons. SLOT is 0-based (0-53) and may occupy any slot.
+    # EXECUTOR: PLAYER (runs as the clicker) or CONSOLE. COMMAND has no leading slash; %player% = clicker's name.
+    # PERMISSION is optional (empty = everyone). Add as many entries as you want under CUSTOM-ITEMS.
+    CUSTOM-ITEMS:
+      EXAMPLE:
+        ENABLED: false
+        SLOT: 51
+        NAME: "<aqua>Custom Option"
+        MATERIAL: NETHER_STAR
+        LORE:
+          - ""
+          - "<gray>Run a custom command."
+        PERMISSION: ""
+        EXECUTOR: PLAYER
+        COMMAND: "settings"
+        CLOSE-ON-CLICK: true
+    ICONS:
+      FILLER-ITEM:
+        NAME: " "
+        MATERIAL: BLACK_STAINED_GLASS_PANE
+      BACK-TO:
+        NAME: "<red>Back"
+        MATERIAL: ARROW
+      RESET-DEFAULTS:
+        NAME: "<red>Reset to Defaults"
+        MATERIAL: BARRIER
+        LORE:
+          - ""
+          - "<gray>Reset all modified settings"
+          - "<gray>back to ladder & arena defaults."
+          - ""
+          - "<gray>Modified: <yellow>%modified%"
+      SETTINGS:
+        MATCH-TIME:
+          NAME: "<yellow>Match Time"
+          MATERIAL: CLOCK
+          LORE:
+            - ""
+            - "<gray>Visual time of day for this match."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>Previous  <aqua>Right-Click: <gray>Next"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        WEATHER:
+          NAME: "<aqua>Weather"
+          MATERIAL: WATER_BUCKET
+          LORE:
+            - ""
+            - "<gray>Visual weather for this match."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>Previous  <aqua>Right-Click: <gray>Next"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        LOCATOR-BAR:
+          NAME: "<aqua>Locator Bar"
+          MATERIAL: COMPASS
+          LORE:
+            - ""
+            - "<gray>Show players on the locator bar."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        HEALTH-INDICATOR:
+          NAME: "<red>Health Indicator"
+          MATERIAL: GLISTERING_MELON_SLICE
+          LORE:
+            - ""
+            - "<gray>Display player health below names."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        NATURAL-REGEN:
+          NAME: "<green>Natural Regeneration"
+          MATERIAL: GOLDEN_APPLE
+          LORE:
+            - ""
+            - "<gray>Allow natural health regeneration."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        HUNGER-LOSS:
+          NAME: "<gold>Hunger Loss"
+          MATERIAL: COOKED_BEEF
+          LORE:
+            - ""
+            - "<gray>Allow players to lose hunger."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        STARTING-SATURATION:
+          NAME: "<gold>Starting Saturation"
+          MATERIAL: GOLDEN_CARROT
+          LORE:
+            - ""
+            - "<gray>Saturation points at round start (0-20)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-2  <aqua>Right-Click: <gray>+2"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        HEARTS:
+          NAME: "<red>Hearts"
+          MATERIAL: RED_DYE
+          LORE:
+            - ""
+            - "<gray>Maximum hearts per player (1-20)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-1  <aqua>Right-Click: <gray>+1"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        FALL-DAMAGE:
+          NAME: "<white>Fall Damage"
+          MATERIAL: FEATHER
+          LORE:
+            - ""
+            - "<gray>Whether players take fall damage."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        DAMAGE-INCREASE:
+          NAME: "<red>Damage Increase"
+          MATERIAL: DIAMOND_SWORD
+          LORE:
+            - ""
+            - "<gray>Extra PvP damage percentage (0-33%)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>Decrease  <aqua>Right-Click: <gray>Increase"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        HIT-DELAY:
+          NAME: "<yellow>Attack Cooldown"
+          MATERIAL: IRON_SWORD
+          LORE:
+            - ""
+            - "<gray>Attack cooldown multiplier (0.0-3.0)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-0.1  <aqua>Right-Click: <gray>+0.1"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        DAMAGE-TICKS:
+          NAME: "<yellow>Damage Ticks"
+          MATERIAL: BLAZE_POWDER
+          LORE:
+            - ""
+            - "<gray>Invulnerability ticks after hits (0-20)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-1  <aqua>Right-Click: <gray>+1"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        WIND-CHARGE-RESET:
+          NAME: "<aqua>Enhanced Wind Charges"
+          MATERIAL: WIND_CHARGE
+          LORE:
+            - ""
+            - "<gray>Reset downward momentum when boosting"
+            - "<gray>with your own wind charge."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        REMOVE-EMPTY-BOTTLES:
+          NAME: "<light_purple>Remove Empty Bottles"
+          MATERIAL: GLASS_BOTTLE
+          LORE:
+            - ""
+            - "<gray>Remove empty glass bottles after"
+            - "<gray>drinking potions."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        SIPHON:
+          NAME: "<red>Siphon"
+          MATERIAL: ENCHANTED_GOLDEN_APPLE
+          LORE:
+            - ""
+            - "<gray>Restore full health and hunger"
+            - "<gray>when killing an opponent."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        GAMEMODE:
+          NAME: "<aqua>Gamemode"
+          MATERIAL: GRASS_BLOCK
+          LORE:
+            - ""
+            - "<gray>Switch between Survival and Adventure."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        CRAFTING:
+          NAME: "<gold>Crafting"
+          MATERIAL: CRAFTING_TABLE
+          LORE:
+            - ""
+            - "<gray>Allow crafting items during the match."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        ITEM-DROPS:
+          NAME: "<yellow>Item Drops"
+          MATERIAL: DROPPER
+          LORE:
+            - ""
+            - "<gray>Allow dropping items from inventory."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        DEATH-DROPS:
+          NAME: "<red>Death Drops"
+          MATERIAL: CHEST
+          LORE:
+            - ""
+            - "<gray>Drop inventory items on death."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        EXPLOSIVE-BEDS:
+          NAME: "<red>Explosive Beds"
+          MATERIAL: RED_BED
+          LORE:
+            - ""
+            - "<gray>Beds explode when interacted with."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        TNT-AUTO-IGNITE:
+          NAME: "<red>Auto-Ignite TNT"
+          MATERIAL: TNT
+          LORE:
+            - ""
+            - "<gray>Automatically ignite placed TNT."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        RESET-BUILD-AFTER-ROUND:
+          NAME: "<green>Block Regeneration"
+          MATERIAL: BRICKS
+          LORE:
+            - ""
+            - "<gray>Restore the arena between rounds."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        PROTECT-ARENA-BLOCKS:
+          NAME: "<gold>Protect Arena Blocks"
+          MATERIAL: BEDROCK
+          LORE:
+            - ""
+            - "<gray>Prevent breaking original map blocks."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        EXPLOSION-BREAK-BLOCKS:
+          NAME: "<red>Explosions Break Blocks"
+          MATERIAL: FLINT_AND_STEEL
+          LORE:
+            - ""
+            - "<gray>Allow explosions to break blocks."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        BLOCK-DROP-ITEMS:
+          NAME: "<yellow>Block Drop Items"
+          MATERIAL: COBBLESTONE
+          LORE:
+            - ""
+            - "<gray>Broken blocks drop their items."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<yellow>Click: <gray>Toggle  <yellow>Shift-Click: <gray>Reset"
+        START-COUNTDOWN:
+          NAME: "<aqua>Start Countdown"
+          MATERIAL: BELL
+          LORE:
+            - ""
+            - "<gray>Countdown before fight starts (0-10s)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-1s  <aqua>Right-Click: <gray>+1s"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        GLOW-TIME:
+          NAME: "<yellow>Glow Time"
+          MATERIAL: SPECTRAL_ARROW
+          LORE:
+            - ""
+            - "<gray>Seconds until fighters glow (0 = Off)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-15s  <aqua>Right-Click: <gray>+15s"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        WORLD-BORDER-TIME:
+          NAME: "<light_purple>World Border Time"
+          MATERIAL: STRUCTURE_VOID
+          LORE:
+            - ""
+            - "<gray>Border shrink duration (0 = Off)."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-15s  <aqua>Right-Click: <gray>+15s"
+            - "<yellow>Shift-Click: <gray>Reset to default"
+        FINAL-BORDER-SIZE:
+          NAME: "<light_purple>Final Border Size"
+          MATERIAL: WHITE_STAINED_GLASS
+          LORE:
+            - ""
+            - "<gray>Final shrinking border size in blocks."
+            - "<gray>Current: <white>%value% %status%"
+            - ""
+            - "<green>Left-Click: <gray>-5  <aqua>Right-Click: <gray>+5"
+            - "<yellow>Shift-Click: <gray>Reset to default"

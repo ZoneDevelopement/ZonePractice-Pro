@@ -198,7 +198,7 @@ public enum LadderUtil {
     }
 
     public static Arena getAvailableArena(Ladder ladder) {
-        return ArenaPicker.pick(ladder.getAvailableArenas(), RANDOM);
+        return ArenaPicker.pick(ladder, ladder.getAvailableArenas(), RANDOM);
     }
 
     public static void loadInventory(Player player, ItemStack[] armor, ItemStack[] inventory, ItemStack[] extra) {

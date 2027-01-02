@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.leaderboard.hologram.holograms.GlobalHolog
 import dev.nandi0813.practice.manager.leaderboard.hologram.holograms.LadderDynamicHologram;
 import dev.nandi0813.practice.manager.leaderboard.hologram.holograms.LadderStaticHologram;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import java.util.*;
 import lombok.Getter;
@@ -29,7 +30,6 @@ public class HologramManager {
     private static HologramManager instance;
 
     private final List<Hologram> holograms = new ArrayList<>();
-    private final List<LbSecondaryType> lbSecondaryTypes = List.of(LbSecondaryType.values());
 
     private HologramManager() {}
 
@@ -132,7 +132,9 @@ public class HologramManager {
                             ZonePractice.getInstance(),
                             () -> {
                                 if (hologram.isEnabled()) {
-                                    hologram.getHologramRunnable().begin();
+                                    // Hidden, not disabled, while ranked is off.
+                                    if (hologram.typeAllowed())
+                                        hologram.getHologramRunnable().begin();
                                 } else {
                                     hologram.setSetupHologram(SetupHologramType.SETUP);
                                 }
@@ -198,7 +200,16 @@ public class HologramManager {
     /**
      * Gets the next leaderboard type in the cycle.
      */
+    /** Computed per call so a config reload applies; ranked-related types vanish while ranked is off. */
+    public List<LbSecondaryType> getLbSecondaryTypes() {
+        boolean ranked = QueueModes.rankedEnabled();
+        return Arrays.stream(LbSecondaryType.values())
+                .filter(type -> ranked || !type.isRankedRelated())
+                .toList();
+    }
+
     public LbSecondaryType getNextType(LbSecondaryType current) {
+        List<LbSecondaryType> lbSecondaryTypes = getLbSecondaryTypes();
         if (current == null) {
             return lbSecondaryTypes.get(0);
         }

@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -22,6 +23,11 @@ public class RankedCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player player)) return false;
+
+        if (!QueueModes.rankedEnabled()) {
+            Common.sendLang(player, "COMMAND.QUEUES.RANKED.DISABLED");
+            return true;
+        }
 
         Profile profile = ProfileManager.getInstance().getProfile(player);
 

@@ -1,6 +1,8 @@
 package dev.nandi0813.practice.manager.gui.guis.queue;
 
+import dev.nandi0813.api.Interface.QueueMenuButton;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.api.QueueMenuRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.bot.BotManager;
@@ -13,7 +15,10 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
 import dev.nandi0813.practice.manager.queue.QueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.ItemCreateUtil;
+import java.util.HashMap;
+import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -29,6 +34,8 @@ public class WeightClassQueueGui extends QueueSelectorGui {
     // Set in decoratePage, which runs from the QueueSelectorGui constructor: no initializers here.
     private boolean builtWithBotPractice;
     private int builtLeaderboardCount;
+    private int builtAddonVersion;
+    private Map<Integer, Map<Integer, QueueMenuButton>> addonButtons; // page -> slot -> button
 
     public WeightClassQueueGui(boolean ranked) {
         super(ranked ? GUIType.Queue_Ranked : GUIType.Queue_Unranked);
@@ -71,7 +78,7 @@ public class WeightClassQueueGui extends QueueSelectorGui {
 
     @Override
     protected boolean isValidLadder(NormalLadder ladder) {
-        return isRankedMode() ? ladder.isRanked() : ladder.isUnranked();
+        return isRankedMode() ? QueueModes.canRanked(ladder) : QueueModes.canUnranked(ladder);
     }
 
     @Override
@@ -86,6 +93,10 @@ public class WeightClassQueueGui extends QueueSelectorGui {
 
     @Override
     protected boolean isReservedSlot(int slot, int inventorySize) {
+        return isBuiltInSlot(slot, inventorySize) || isAddonSlot(slot);
+    }
+
+    private boolean isBuiltInSlot(int slot, int inventorySize) {
         return super.isReservedSlot(slot, inventorySize)
                 || slot == inventorySize - 1
                 || (isQueueGuiSwitchEnabled() && slot == getSwitchModeSlot())
@@ -94,9 +105,10 @@ public class WeightClassQueueGui extends QueueSelectorGui {
 
     @Override
     public void open(Player player, int page) {
-        // Built at startup before leaderboards and the bot provider were ready; rebuild once they change.
+        // Built at startup before leaderboards, the bot provider and addons were ready; rebuild once they change.
         if (isBotPracticeAvailable() != builtWithBotPractice
-                || LeaderboardManager.getInstance().getLeaderboards().size() != builtLeaderboardCount) update(true);
+                || LeaderboardManager.getInstance().getLeaderboards().size() != builtLeaderboardCount
+                || QueueMenuRegistryImpl.getInstance().getVersion() != builtAddonVersion) update(true);
         super.open(player, page);
     }
 
@@ -108,6 +120,7 @@ public class WeightClassQueueGui extends QueueSelectorGui {
         int slot = inventory.getSize() - 1;
         placeSwitchItem(inventory);
         placeBotPracticeItem(inventory);
+        placeAddonButtons(pageId, inventory);
 
         if (!isCustomKitEntryEnabled()) {
             ItemStack filler = GUIFile.getGuiItem("GUIS." + mode() + "-GUI.ICONS.FILLER-ITEM")
@@ -130,6 +143,14 @@ public class WeightClassQueueGui extends QueueSelectorGui {
     @Override
     protected boolean handleCustomTopInventoryClick(
             Player player, int rawSlot, InventoryView inventoryView, ItemStack item) {
+        QueueMenuButton addonButton = addonButtons
+                .getOrDefault(getInGuiPlayers().get(player), Map.of())
+                .get(rawSlot);
+        if (addonButton != null) {
+            QueueMenuRegistryImpl.getInstance().click(addonButton, player, isRankedMode());
+            return true;
+        }
+
         int switchSlot = getSwitchModeSlot();
         if (isQueueGuiSwitchEnabled()
                 && switchSlot >= 0
@@ -251,7 +272,39 @@ public class WeightClassQueueGui extends QueueSelectorGui {
         inventory.setItem(slot, botPracticeItem);
     }
 
+    private boolean isAddonSlot(int slot) {
+        QueueMenuRegistryImpl registry = QueueMenuRegistryImpl.getInstance();
+        return registry.getButtons().stream()
+                .anyMatch(button -> button.getSlot() == slot && registry.getIcon(button, isRankedMode()) != null);
+    }
+
+    private void placeAddonButtons(int pageId, Inventory inventory) {
+        QueueMenuRegistryImpl registry = QueueMenuRegistryImpl.getInstance();
+        builtAddonVersion = registry.getVersion();
+        Map<Integer, QueueMenuButton> placed = new HashMap<>();
+        for (QueueMenuButton button : registry.getButtons()) {
+            ItemStack icon = registry.getIcon(button, isRankedMode());
+            if (icon == null) continue;
+
+            int slot = button.getSlot();
+            if (slot >= inventory.getSize()
+                    || isBuiltInSlot(slot, inventory.getSize())
+                    || placed.putIfAbsent(slot, button) != null) {
+                registry.warnSlotTaken(button);
+                continue;
+            }
+            inventory.setItem(slot, icon);
+        }
+
+        if (addonButtons == null) addonButtons = new HashMap<>();
+        addonButtons.put(pageId, placed);
+    }
+
     private boolean isQueueGuiSwitchEnabled() {
+        if (!QueueModes.isEnabled(!isRankedMode())) {
+            return false;
+        }
+
         String path = "QUEUE.COMBINED.SWITCH-ENABLED";
         if (!ConfigManager.getConfig().isBoolean(path)) {
             return true;

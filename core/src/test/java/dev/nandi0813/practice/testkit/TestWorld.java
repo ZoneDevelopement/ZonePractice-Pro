@@ -12,6 +12,7 @@ import java.util.function.Consumer;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.BlockState;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -22,6 +23,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.block.BlockMock;
 import org.mockbukkit.mockbukkit.entity.BlockDisplayMock;
 import org.mockbukkit.mockbukkit.entity.ItemDisplayMock;
+import org.mockbukkit.mockbukkit.world.ChunkMock;
 import org.mockbukkit.mockbukkit.world.Coordinate;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
@@ -130,6 +132,25 @@ public class TestWorld extends WorldMock {
     @Override
     public BlockMock createBlock(Coordinate coordinate) {
         return new TestBlock(new Location(this, coordinate.x, coordinate.y, coordinate.z));
+    }
+
+    private static final class TestChunk extends ChunkMock {
+
+        private TestChunk(TestWorld world, int x, int z) {
+            super(world, x, z);
+        }
+
+        // MockBukkit does not implement block entity lookups; tests that need them run on a real server (e2e).
+        @Override
+        public BlockState[] getTileEntities(boolean useSnapshot) {
+            return new BlockState[0];
+        }
+    }
+
+    @Override
+    public ChunkMock getChunkAt(int x, int z) {
+        super.getChunkAt(x, z); // marks the chunk as loaded
+        return new TestChunk(this, x, z);
     }
 
     // MockBukkit lacks async chunk loading; loading synchronously completes the future at once.

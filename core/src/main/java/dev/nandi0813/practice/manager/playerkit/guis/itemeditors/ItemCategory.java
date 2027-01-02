@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.playerkit.DynamicCategory;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitEditing;
 import dev.nandi0813.practice.manager.playerkit.PlayerKitManager;
 import dev.nandi0813.practice.manager.playerkit.StaticItems;
+import dev.nandi0813.practice.manager.playerkit.guis.EnderChestEditorGUI;
 import dev.nandi0813.practice.manager.playerkit.items.EditorIcon;
 import dev.nandi0813.practice.manager.playerkit.items.KitItem;
 import dev.nandi0813.practice.util.InventoryUtil;
@@ -116,6 +117,10 @@ public class ItemCategory extends ItemEditor {
         if (icon.equals(StaticItems.CATEGORY_GUI_BACK_ICON)) {
             if (editing.isEditingShulker()) {
                 dev.nandi0813.practice.manager.playerkit.guis.ShulkerBoxEditorGUI editor = editing.getShulkerEditor();
+                editor.update(true);
+                editor.open(player);
+            } else if (editing.isEditingEnderChest()) {
+                EnderChestEditorGUI editor = editing.getEnderChestEditor();
                 editor.update(true);
                 editor.open(player);
             } else {

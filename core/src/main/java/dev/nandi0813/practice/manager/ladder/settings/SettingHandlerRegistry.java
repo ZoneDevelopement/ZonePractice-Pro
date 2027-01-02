@@ -103,6 +103,8 @@ public enum SettingHandlerRegistry {
         settingTypes.add(SettingType.HUNGER);
         settingTypes.add(SettingType.REGENERATION);
         settingTypes.add(SettingType.EDITABLE);
+        if (match.isHealthBelowNameEnabled()) settingTypes.add(SettingType.HEALTH_BELOW_NAME);
+        if (match.getDuelSettings().getHitDelay() != null) settingTypes.add(SettingType.HIT_DELAY);
         return settingTypes;
     }
 

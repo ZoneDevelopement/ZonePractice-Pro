@@ -3,6 +3,8 @@ package dev.nandi0813.practice.util.playerutil;
 import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
+import dev.nandi0813.practice.manager.duel.DuelSettings;
+import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
@@ -41,6 +43,7 @@ public final class PlayerUtil {
         clearStuckArrows(player);
 
         player.setGameMode(GameMode.SURVIVAL);
+        player.setMaximumNoDamageTicks(DuelSettings.DEFAULT_DAMAGE_TICKS);
         player.setAllowFlight(allowFlight);
         player.setFlying(allowFlight);
         setEntityCollision(player, entityCollision);
@@ -59,23 +62,44 @@ public final class PlayerUtil {
     }
 
     public static void setFightPlayer(Player player) {
-        setFightPlayer(player, null);
+        setFightPlayer(player, (Ladder) null);
     }
 
     public static void setFightPlayer(Player player, Ladder ladder) {
+        int hearts = ladder == null ? 10 : ladder.getHearts();
+        applyFightState(player, hearts, 0.0F, GameMode.SURVIVAL, DuelSettings.DEFAULT_DAMAGE_TICKS);
+    }
+
+    public static void setFightPlayer(Player player, Match match) {
+        if (match == null) {
+            setFightPlayer(player);
+            return;
+        }
+        applyFightState(
+                player,
+                match.getEffectiveHearts(),
+                match.getEffectiveStartingSaturation(),
+                match.getEffectiveGameMode(),
+                match.getEffectiveDamageTicks());
+    }
+
+    private static void applyFightState(
+            Player player, int hearts, float saturation, GameMode gameMode, int damageTicks) {
         Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            applyFightHealth(player, ladder);
-            runLater(() -> applyFightHealth(player, ladder));
+            applyFightHealth(player, hearts);
+            runLater(() -> applyFightHealth(player, hearts));
             runLater(() -> player.setFireTicks(0));
 
             player.setFoodLevel(25);
-            player.setSaturation(0.0F);
+            player.setSaturation(Math.clamp(saturation, 0.0F, 20.0F));
             player.setFallDistance(0);
             player.setWalkSpeed(0.2F);
+            player.setMaximumNoDamageTicks(
+                    Math.clamp(damageTicks, DuelSettings.MIN_DAMAGE_TICKS, DuelSettings.MAX_DAMAGE_TICKS));
 
             clearPotionEffects(player);
 
-            player.setGameMode(GameMode.SURVIVAL);
+            player.setGameMode(gameMode == null ? GameMode.SURVIVAL : gameMode);
             player.setFlying(false);
             player.setAllowFlight(false);
             setEntityCollision(player, true);
@@ -163,18 +187,21 @@ public final class PlayerUtil {
     }
 
     private static void applyFightHealth(Player player, Ladder ladder) {
-        applyFightMaxHealth(player, ladder);
+        applyFightHealth(player, ladder == null ? 10 : ladder.getHearts());
+    }
+
+    private static void applyFightHealth(Player player, int hearts) {
+        applyFightMaxHealth(player, hearts);
         healToMaxHealth(player);
     }
 
-    private static void applyFightMaxHealth(Player player, Ladder ladder) {
+    private static void applyFightMaxHealth(Player player, int hearts) {
         AttributeInstance maxHealth = player.getAttribute(Attribute.MAX_HEALTH);
         if (maxHealth == null) {
             return;
         }
 
-        double targetHealth =
-                ladder == null ? DEFAULT_FIGHT_MAX_HEALTH : Math.clamp(ladder.getHearts() * 2.0D, 2.0D, 40.0D);
+        double targetHealth = Math.clamp(hearts * 2.0D, 2.0D, 40.0D);
 
         maxHealth.setBaseValue(targetHealth);
     }

@@ -6,6 +6,7 @@ import dev.nandi0813.practice.manager.inventory.InventoryManager;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.CommandInvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.InvItem;
 import dev.nandi0813.practice.manager.inventory.inventoryitem.lobbyitems.*;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -22,8 +23,12 @@ public class LobbyInventory extends Inventory {
         if (ConfigManager.getBoolean("QUEUE.COMBINED.ENABLED")) {
             this.invItems.add(new QueueInvItem());
         } else {
-            this.invItems.add(new CommandInvItem("LOBBY-BASIC.NORMAL.RANKED", "ranked"));
-            this.invItems.add(new UnrankedInvItem());
+            if (QueueModes.rankedEnabled()) {
+                this.invItems.add(new CommandInvItem("LOBBY-BASIC.NORMAL.RANKED", "ranked"));
+            }
+            if (QueueModes.unrankedEnabled()) {
+                this.invItems.add(new UnrankedInvItem());
+            }
         }
         this.invItems.add(new RematchInvItem());
         this.invItems.add(new SettingsInvItem());

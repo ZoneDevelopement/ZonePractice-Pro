@@ -10,6 +10,7 @@ import dev.nandi0813.practice.manager.gui.GUIItem;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.gui.guis.DivisionGui;
 import dev.nandi0813.practice.manager.profile.Profile;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.StatisticUtil;
@@ -77,8 +78,10 @@ public class LbSelectorGui extends GUI {
         inventory.setItem(13, LbGuiUtil.createProfileStatItem(profile, opener));
         inventory.setItem(
                 20,
-                GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.ELO-LEADERBOARD")
-                        .get());
+                QueueModes.rankedEnabled()
+                        ? GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.ELO-LEADERBOARD")
+                                .get()
+                        : FILLER_ITEM);
         inventory.setItem(22, getDivisionItem(profile));
         inventory.setItem(
                 24,
@@ -100,7 +103,7 @@ public class LbSelectorGui extends GUI {
                 lbProfileStatGui.open(player);
                 break;
             case 20:
-                sharedLbEloGui.open(player);
+                if (QueueModes.rankedEnabled()) sharedLbEloGui.open(player);
                 break;
             case 22:
                 new DivisionGui(profile, this).open(player);
@@ -133,6 +136,7 @@ public class LbSelectorGui extends GUI {
             guiItem = GUIFile.getGuiItem("GUIS.STATISTICS.SELECTOR.ICONS.VIEW-DIVISIONS.NO-NEXT");
         }
 
+        guiItem.setLore(QueueModes.filterLore(guiItem.getLore()));
         guiItem.replace("%division_fullName%", Common.mmToNormal(division.getFullName()))
                 .replace("%division_shortName%", Common.mmToNormal(division.getShortName()))
                 .replace("%exp%", String.valueOf(profile.getStats().getExperience()))

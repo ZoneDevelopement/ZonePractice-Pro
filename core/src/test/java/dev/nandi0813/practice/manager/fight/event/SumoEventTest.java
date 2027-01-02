@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.arena.util.ArenaWorldUtil;
 import dev.nandi0813.practice.manager.fight.event.enums.EventStatus;
 import dev.nandi0813.practice.manager.fight.event.enums.EventType;
 import dev.nandi0813.practice.manager.fight.event.events.duel.interfaces.DuelEvent;
+import dev.nandi0813.practice.manager.fight.event.events.duel.interfaces.DuelFight;
 import dev.nandi0813.practice.manager.fight.event.events.duel.sumo.SumoData;
 import dev.nandi0813.practice.manager.fight.event.interfaces.Event;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
@@ -151,6 +152,65 @@ final class SumoEventTest extends PluginTestBase {
             world.completeAsyncLoads();
         }
         for (PlayerMock p : players) quit(p);
+    }
+
+    @Test
+    void quitDuringTheRollbackEndsTheEvent() {
+        Event ev = startSumo();
+        List<PlayerMock> players = new ArrayList<>();
+        players.add(joinEvent("EvF1"));
+        players.add(joinEvent("EvF2"));
+        players.add(joinEvent("EvF3"));
+        tickUntil(() -> ev.getStatus() == EventStatus.LIVE, 400, "event live");
+        DuelEvent duel = (DuelEvent) ev;
+
+        TestWorld world = (TestWorld) ArenaWorldUtil.getArenasWorld();
+        Block block = new Location(world, 5010, 65, 10).getBlock();
+        ev.getFightChange().addBlockChange(new ChangedBlock(block));
+        block.setType(Material.STONE);
+        world.setDeferAsyncLoads(true);
+        try {
+            world.unloadChunk(block.getX() >> 4, block.getZ() >> 4, false);
+            PlayerMock loser = players.stream()
+                    .filter(p -> duel.getFight(p) != null)
+                    .findFirst()
+                    .orElseThrow();
+            duel.killPlayer(loser, false);
+            tickUntil(() -> duel.getFights().isEmpty(), 1200, "round 1 fight finished");
+            quit((PlayerMock) ev.getPlayers().getFirst());
+            world.completeAsyncLoads();
+            tickUntil(
+                    () -> !EventManager.getInstance().getEvents().contains(ev), 400, "event ended after the rollback");
+        } finally {
+            world.setDeferAsyncLoads(false);
+            world.completeAsyncLoads();
+        }
+        for (PlayerMock p : players) if (p.isOnline()) quit(p);
+    }
+
+    @Test
+    void roundTimerResetsWhenARoundEndsEarly() {
+        Event ev = startSumo();
+        List<PlayerMock> players = new ArrayList<>();
+        players.add(joinEvent("EvG1"));
+        players.add(joinEvent("EvG2"));
+        players.add(joinEvent("EvG3"));
+        players.add(joinEvent("EvG4"));
+        tickUntil(() -> ev.getStatus() == EventStatus.LIVE, 400, "event live");
+        DuelEvent duel = (DuelEvent) ev;
+        tick(100);
+
+        for (DuelFight fight : new ArrayList<>(duel.getFights()))
+            fight.endFight(fight.getPlayers().get(0));
+        tickUntil(() -> duel.getRound() == 2 && duel.getStatus() == EventStatus.LIVE, 1200, "round 2 live");
+
+        assertTrue(duel.getDurationRunnable().isRunning(), "round 2 timer running");
+        assertTrue(
+                Math.abs(duel.getDurationRunnable().getSeconds()
+                                - duel.getEventData().getDuration())
+                        <= 2,
+                "round 2 timer reset, not carried over from round 1");
+        for (PlayerMock p : players) if (p.isOnline()) quit(p);
     }
 
     @Test

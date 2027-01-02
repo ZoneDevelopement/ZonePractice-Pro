@@ -29,7 +29,7 @@ public final class ArenaPrefetch {
     public static void prefetch(NormalLadder ladder) {
         expire();
         Arena arena = LadderUtil.getAvailableArena(ladder);
-        NormalArena target = arena == null ? null : arena.getAvailableArena();
+        NormalArena target = arena == null ? null : arena.getAvailableArena(ladder);
         if (target == null) return;
         int expiresAt = Bukkit.getCurrentTick() + EXPIRY_TICKS;
         Held held = HELD.remove(target);

@@ -340,20 +340,18 @@ public class SpawnMarkerManager {
         List<org.bukkit.entity.Entity> toRemove = new ArrayList<>();
 
         // Find all mannequins in the world
-        for (org.bukkit.entity.Entity entity : world.getEntities()) {
-            if (entity instanceof Mannequin mannequin) {
-                // Check if this looks like one of our markers but isn't tracked
-                String customName = mannequin.customName() == null
-                        ? null
-                        : Common.serializeComponentToLegacyString(mannequin.customName());
-                if (customName != null && !markerStandIds.contains(mannequin.getUniqueId())) {
+        for (Mannequin mannequin : world.getEntitiesByClass(Mannequin.class)) {
+            // Check if this looks like one of our markers but isn't tracked
+            String customName = mannequin.customName() == null
+                    ? null
+                    : Common.serializeComponentToLegacyString(mannequin.customName());
+            if (customName != null && !markerStandIds.contains(mannequin.getUniqueId())) {
 
-                    // Check if it matches our marker naming patterns
-                    if (customName.contains("Spawn")
-                            || customName.contains("Right-click to remove")
-                            || customName.contains("Gate #")) {
-                        toRemove.add(mannequin);
-                    }
+                // Check if it matches our marker naming patterns
+                if (customName.contains("Spawn")
+                        || customName.contains("Right-click to remove")
+                        || customName.contains("Gate #")) {
+                    toRemove.add(mannequin);
                 }
             }
         }

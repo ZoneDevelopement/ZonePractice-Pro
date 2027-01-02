@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.fight.match.enums.WeightClass;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -38,10 +39,14 @@ public class ProfileLimitRunnable extends BukkitRunnable {
             profile.setPartyBroadcastLeft(group != null ? group.getPartyBroadcastLimit() : 0);
         }
 
+        String resetKey = QueueModes.rankedEnabled() && QueueModes.unrankedEnabled()
+                ? "GAMES-RESET"
+                : QueueModes.unrankedEnabled() ? "GAMES-RESET-UNRANKED" : "GAMES-RESET-RANKED";
+
         for (Player player : Bukkit.getOnlinePlayers())
             Common.sendLang(
                     player,
-                    "GAMES-RESET",
+                    resetKey,
                     "%unranked%",
                     WeightClass.UNRANKED.getMMName(),
                     "%ranked%",

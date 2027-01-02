@@ -25,7 +25,11 @@ import dev.nandi0813.practice.manager.queue.QueueManager;
 import dev.nandi0813.practice.testkit.Blocks;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Material;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -190,6 +194,32 @@ final class LadderRulesTest extends PluginTestBase {
         tickUntil(() -> round.getTempKill(a) != null, 40, "a temp dead after own portal");
         assertEquals(RoundStatus.LIVE, round.getRoundStatus(), "round still live after own portal");
         assertTrue(MatchManager.getInstance().getLiveMatches().contains(m), "match still live");
+        quit(b);
+        awaitMatchEnd(m);
+        quit(a);
+    }
+
+    @Test
+    void bridgesRespawnKeepsKitEffects() {
+        NormalLadder ladder = Fixtures.ladder("RBridgesFx", LadderType.BRIDGES, WeightClassType.UNRANKED);
+        ladder.getKitData()
+                .setEffects(new ArrayList<>(
+                        List.of(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0))));
+        Fixtures.ladderArena("RBridgesFxA", ladder);
+        PlayerMock a = join("RuleA9");
+        PlayerMock b = join("RuleB9");
+        Match m = startDuel(ladder, a, b);
+        Round round = m.getCurrentRound();
+        tickUntil(
+                () -> round.getRoundStatus() == RoundStatus.LIVE && a.hasPotionEffect(PotionEffectType.SPEED),
+                100,
+                "round live with kit effect");
+
+        a.damage(1000, b);
+        tickUntil(() -> round.getTempKill(a) != null, 40, "a temp dead");
+        tickUntil(() -> round.getTempKill(a) == null, 1200, "a respawned");
+        tick(5);
+        assertTrue(a.hasPotionEffect(PotionEffectType.SPEED), "kit effect back after respawn");
         quit(b);
         awaitMatchEnd(m);
         quit(a);

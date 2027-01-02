@@ -18,9 +18,22 @@ public final class BlockUtil {
         if (match == null) return;
 
         match.addBlockChange(new ChangedBlock(block));
-        trackDoorOtherHalf(match, block);
-        trackBedOtherHalf(match, block);
-        block.breakNaturally();
+        Block otherDoor = getOtherDoorHalf(block);
+        if (otherDoor != null) {
+            match.addBlockChange(new ChangedBlock(otherDoor));
+        }
+        Block otherBed = getOtherBedHalf(block);
+        if (otherBed != null) {
+            match.addBlockChange(new ChangedBlock(otherBed));
+        }
+
+        if (match.isBlockDropItemsEnabled()) {
+            block.breakNaturally();
+        } else {
+            if (otherDoor != null) otherDoor.setType(Material.AIR, false);
+            if (otherBed != null) otherBed.setType(Material.AIR, false);
+            block.setType(Material.AIR);
+        }
     }
 
     public static void breakBlock(FFA ffa, Block block) {
@@ -44,13 +57,6 @@ public final class BlockUtil {
         return bisected.getHalf() == Bisected.Half.TOP ? block.getRelative(0, -1, 0) : block.getRelative(0, 1, 0);
     }
 
-    private static void trackDoorOtherHalf(Match match, Block block) {
-        Block otherHalf = getOtherDoorHalf(block);
-        if (otherHalf != null) {
-            match.addBlockChange(new ChangedBlock(otherHalf));
-        }
-    }
-
     private static void trackDoorOtherHalf(FFA ffa, Block block) {
         Block otherHalf = getOtherDoorHalf(block);
         if (otherHalf != null) {
@@ -69,13 +75,6 @@ public final class BlockUtil {
         return bedData.getPart() == Bed.Part.HEAD
                 ? block.getRelative(bedData.getFacing().getOppositeFace())
                 : block.getRelative(bedData.getFacing());
-    }
-
-    private static void trackBedOtherHalf(Match match, Block block) {
-        Block otherHalf = getOtherBedHalf(block);
-        if (otherHalf != null) {
-            match.addBlockChange(new ChangedBlock(otherHalf));
-        }
     }
 
     private static void trackBedOtherHalf(FFA ffa, Block block) {

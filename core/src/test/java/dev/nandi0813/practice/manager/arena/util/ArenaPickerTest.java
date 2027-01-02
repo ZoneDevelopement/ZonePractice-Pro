@@ -43,7 +43,7 @@ final class ArenaPickerTest extends PluginTestBase {
         assertFalse(ArenaPicker.spawnsLoaded(cold));
         assertTrue(ArenaPicker.spawnsLoaded(warm));
 
-        assertSame(warm, ArenaPicker.pick(List.of(cold, warm), roll(0.0, 0)));
-        assertSame(cold, ArenaPicker.pick(List.of(cold, warm), roll(0.99, 0)));
+        assertSame(warm, ArenaPicker.pick(null, List.of(cold, warm), roll(0.0, 0)));
+        assertSame(cold, ArenaPicker.pick(null, List.of(cold, warm), roll(0.99, 0)));
     }
 }

@@ -42,7 +42,7 @@ public class DuelRound extends Round implements PlayerWinner {
                 Profile loserProfile = duel.getPlayerProfiles().get(duel.getOppositePlayer(matchWinner));
 
                 List<String> rankedExtension = new ArrayList<>();
-                if (ladder instanceof NormalLadder normalLadder) {
+                if (ladder instanceof NormalLadder normalLadder && duel.isStatsEnabled()) {
 
                     LadderStats wLadderStats = winnerProfile.getStats().getLadderStat(normalLadder);
                     wLadderStats.increaseWins(duel.isRanked());
@@ -60,6 +60,7 @@ public class DuelRound extends Round implements PlayerWinner {
 
                         int winnerDelta = DivisionSeriesManager.getInstance()
                                 .adjust(winnerProfile, normalLadder, winnerEloChange, true);
+                        winnerDelta = ApiEventUtil.callEloGain(duel, matchWinner, normalLadder.getName(), winnerDelta);
                         int loserDelta = DivisionSeriesManager.getInstance()
                                 .adjust(loserProfile, normalLadder, -loserEloChange, false);
 
@@ -95,7 +96,7 @@ public class DuelRound extends Round implements PlayerWinner {
                 for (String message : EndMessageUtil.getEndMessage(duel, rankedExtension))
                     duel.sendMessage(message, true);
 
-                RewardCommandManager.getInstance().executeCommands(duel, duel.isRanked());
+                if (duel.isStatsEnabled()) RewardCommandManager.getInstance().executeCommands(duel, duel.isRanked());
             } else {
                 for (String line : LanguageManager.getList("MATCH.DUEL.MATCH-END-DRAW")) duel.sendMessage(line, true);
             }

@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -36,6 +37,18 @@ final class LadderCloneTest extends PluginTestBase {
         assertFalse(arena.getAssignedLadders().contains(clone));
         assertTrue(src.isEnabled());
         assertEquals("ClnSrc", src.getName());
+    }
+
+    @Test
+    void cloneCopiesEnderChest() throws Exception {
+        NormalLadder src = Fixtures.ladder("ClnEcSrc", LadderType.BASIC, WeightClassType.UNRANKED);
+        ItemStack[] enderChest = new ItemStack[27];
+        enderChest[0] = new ItemStack(Material.ENDER_PEARL, 4);
+        src.getKitData().setEnderChest(enderChest);
+
+        NormalLadder clone = LadderManager.getInstance().cloneLadder(src, "ClnEcCopy");
+
+        assertEquals(Material.ENDER_PEARL, clone.getKitData().getEnderChest()[0].getType());
     }
 
     @Test

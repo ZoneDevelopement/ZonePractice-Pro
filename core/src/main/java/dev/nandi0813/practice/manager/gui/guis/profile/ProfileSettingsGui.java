@@ -14,6 +14,7 @@ import dev.nandi0813.practice.manager.profile.enums.ProfileWorldTime;
 import dev.nandi0813.practice.manager.sidebar.SidebarManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import dev.nandi0813.practice.util.SoftDependUtil;
 import dev.nandi0813.practice.util.StringUtil;
 import dev.nandi0813.practice.util.cooldown.CooldownObject;
 import dev.nandi0813.practice.util.cooldown.PlayerCooldown;
@@ -22,24 +23,35 @@ import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
+import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 @Getter
 public class ProfileSettingsGui extends GUI {
+
+    // Ticks after a click, so the command of the other plugin has changed its setting.
+    private static final long REFRESH_DELAY = 5;
 
     private final Profile profile;
     private final Map<Integer, CustomItem> customItems = new HashMap<>();
     private final Map<Integer, Setting> settingSlots = new HashMap<>();
 
-    private record CustomItem(
+    private record CustomItemState(
             ItemStack item, String permission, boolean console, String command, boolean closeOnClick) {}
 
+    /** A plain button only has the enabled state and no placeholder. */
+    private record CustomItem(
+            CustomItemState enabled, CustomItemState disabled, String placeholder, String enabledValue) {}
+
     private enum Setting {
+        // First, so a button that an owner already moved to its slot wins.
+        SPECTATOR_MESSAGES("SPECTATOR-MESSAGES", 22),
         DUEL_REQUEST("DUEL-REQUEST", 10),
         SIDEBAR("SIDEBAR", 11),
         PARTY_INVITE("PARTY-INVITE", 12),
@@ -97,6 +109,10 @@ public class ProfileSettingsGui extends GUI {
             case PRIVATE_MESSAGE -> getPrivateMessageItem(profile.isPrivateMessages());
             case HIDE_PLAYERS -> getHidePlayersItem(profile.isHidePlayers());
             case ALLOW_SPECTATORS -> getAllowSpectatorsItem(profile.isAllowSpectate());
+            case SPECTATOR_MESSAGES ->
+                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SPECTATOR-MESSAGES."
+                                + (profile.isSpectatorMessages() ? "ENABLED" : "DISABLED"))
+                        .get();
             case WORLD_TIME ->
                 GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.WORLD-TIME")
                         .replace("%worldTime%", profile.getWorldTime().getName())
@@ -115,30 +131,63 @@ public class ProfileSettingsGui extends GUI {
             if (!section.getBoolean(key + ".ENABLED", true)) continue;
 
             int slot = section.getInt(key + ".SLOT", -1);
-            String command = section.getString(key + ".COMMAND", "");
-            if (slot < 0 || slot >= size || command.isBlank()) {
-                Common.sendConsoleMMMessage("<red>Invalid player settings custom item: " + key);
-                continue;
-            }
-
-            ItemStack item;
+            boolean stateful = section.isConfigurationSection(key + ".STATES");
+            String placeholder = stateful ? section.getString(key + ".PLACEHOLDER", "") : null;
+            CustomItemState enabled;
+            CustomItemState disabled;
             try {
-                item = GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS." + key)
-                        .get();
+                enabled = loadCustomItemState(section, stateful ? key + ".STATES.ENABLED" : key);
+                disabled = stateful ? loadCustomItemState(section, key + ".STATES.DISABLED") : null;
             } catch (IllegalArgumentException e) {
                 Common.sendConsoleMMMessage("<red>Invalid material in player settings custom item: " + key);
+                continue;
+            }
+            if (slot < 0
+                    || slot >= size
+                    || enabled == null
+                    || (stateful && (disabled == null || placeholder.isBlank()))) {
+                Common.sendConsoleMMMessage("<red>Invalid player settings custom item: " + key);
                 continue;
             }
 
             customItems.put(
                     slot,
-                    new CustomItem(
-                            item,
-                            section.getString(key + ".PERMISSION", ""),
-                            "CONSOLE".equalsIgnoreCase(section.getString(key + ".EXECUTOR", "PLAYER")),
-                            command.startsWith("/") ? command.substring(1) : command,
-                            section.getBoolean(key + ".CLOSE-ON-CLICK", true)));
+                    new CustomItem(enabled, disabled, placeholder, section.getString(key + ".ENABLED-VALUE", "true")));
         }
+    }
+
+    private static @Nullable CustomItemState loadCustomItemState(ConfigurationSection section, String path) {
+        String command = section.getString(path + ".COMMAND", "");
+        ItemStack item =
+                GUIFile.getGuiItem(section.getCurrentPath() + "." + path).get();
+        if (command.isBlank() || item == null) return null;
+
+        return new CustomItemState(
+                item,
+                section.getString(path + ".PERMISSION", ""),
+                "CONSOLE".equalsIgnoreCase(section.getString(path + ".EXECUTOR", "PLAYER")),
+                command.startsWith("/") ? command.substring(1) : command,
+                section.getBoolean(path + ".CLOSE-ON-CLICK", true));
+    }
+
+    /** Asks the placeholder every time, because the setting belongs to another plugin. */
+    private CustomItemState currentState(CustomItem customItem) {
+        if (customItem.placeholder() == null) return customItem.enabled();
+
+        String value = resolvePlaceholder(customItem.placeholder()).trim();
+        return value.equalsIgnoreCase(customItem.enabledValue()) ? customItem.enabled() : customItem.disabled();
+    }
+
+    protected String resolvePlaceholder(String placeholder) {
+        Player owner = profile.getOnlinePlayer();
+        if (owner == null || !SoftDependUtil.isPAPI_ENABLED) return placeholder;
+        return PlaceholderAPI.setPlaceholders(owner, placeholder);
+    }
+
+    @Override
+    public void open(Player player, int page) {
+        update();
+        super.open(player, page);
     }
 
     @Override
@@ -162,7 +211,8 @@ public class ProfileSettingsGui extends GUI {
 
         settingSlots.forEach((slot, setting) -> inventory.setItem(slot, getSettingItem(setting)));
 
-        customItems.forEach((slot, customItem) -> inventory.setItem(slot, customItem.item()));
+        customItems.forEach((slot, customItem) ->
+                inventory.setItem(slot, currentState(customItem).item()));
 
         updatePlayers();
     }
@@ -192,7 +242,9 @@ public class ProfileSettingsGui extends GUI {
 
             CustomItem customItem = customItems.get(slot);
             if (customItem != null) {
-                runCustomItem(player, customItem);
+                runCustomItem(player, currentState(customItem));
+                if (customItem.placeholder() != null)
+                    Bukkit.getScheduler().runTaskLater(ZonePractice.getInstance(), () -> update(), REFRESH_DELAY);
                 return;
             }
 
@@ -312,6 +364,19 @@ public class ProfileSettingsGui extends GUI {
                     } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
 
                     break;
+                case SPECTATOR_MESSAGES:
+                    if (player.hasPermission("zpp.settings.spectatormessages")) {
+                        profile.setSpectatorMessages(!profile.isSpectatorMessages());
+
+                        update();
+                        if (!player.hasPermission("zpp.bypass.cooldown"))
+                            PlayerCooldown.addCooldown(
+                                    player,
+                                    CooldownObject.PLAYER_SETTINGS,
+                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
+                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
+
+                    break;
                 case WORLD_TIME:
                     if (player.hasPermission("zpp.settings.worldtime")) {
                         ProfileWorldTime newTime = ProfileWorldTime.getNextWorldTime(profile.getWorldTime());
@@ -366,7 +431,7 @@ public class ProfileSettingsGui extends GUI {
         }
     }
 
-    private static void runCustomItem(Player player, CustomItem customItem) {
+    private static void runCustomItem(Player player, CustomItemState customItem) {
         if (!customItem.permission().isBlank() && !player.hasPermission(customItem.permission())) {
             Common.sendLang(player, "PROFILE.NO-PERMISSION");
             return;

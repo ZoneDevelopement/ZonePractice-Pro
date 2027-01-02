@@ -42,7 +42,9 @@ public enum SettingCategory {
                     SettingType.HEALTH_BELOW_NAME,
                     SettingType.PULL_PLAYERS_WITH_ROD,
                     SettingType.LEGACY_PEARL_VELOCITY,
-                    SettingType.LEGACY_BLAST_PROTECTION)),
+                    SettingType.LEGACY_BLAST_PROTECTION,
+                    SettingType.BED_EXPLODE,
+                    SettingType.WIND_CHARGE_RESET)),
     BUILDING(
             "BUILDING",
             GUIType.Ladder_Settings_Building,
@@ -50,6 +52,7 @@ public enum SettingCategory {
                     SettingType.TNT_FUSE_TIME,
                     SettingType.TNT_AUTO_IGNITE,
                     SettingType.BREAK_ALL_BLOCKS,
+                    SettingType.CRAFTING,
                     SettingType.BLOCK_RETURN_DELAY,
                     SettingType.TEMP_BUILD_RETURN_DELAY,
                     SettingType.RESET_BUILD_AFTER_ROUND,
@@ -63,8 +66,7 @@ public enum SettingCategory {
                     SettingType.PILLARS_ITEMS_PER_DROP,
                     SettingType.PILLARS_EVERYTHING_MODE,
                     SettingType.PILLARS_ITEMS,
-                    SettingType.PILLARS_FALL_DAMAGE,
-                    SettingType.PILLARS_CRAFTING));
+                    SettingType.PILLARS_FALL_DAMAGE));
 
     private final String configKey;
     private final GUIType guiType;

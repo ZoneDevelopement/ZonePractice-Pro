@@ -42,6 +42,7 @@ public final class EffectArg {
 
         ladder.getKitData().setEffects(effects);
         LadderSetupManager.update(ladder, GUIType.Ladder_Inventory);
+        LadderSetupManager.update(ladder, GUIType.Ladder_Effects);
 
         Common.sendLang(player, "COMMAND.LADDER.ARGUMENTS.EFFECT.SET-EFFECTS", "%ladder%", ladder.getDisplayName());
     }

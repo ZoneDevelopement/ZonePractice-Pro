@@ -42,6 +42,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityPlaceEvent;
 import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
@@ -259,6 +260,11 @@ public class BuildListener implements Listener {
      * Applies explosion block filtering rules and tracks all surviving changed blocks for rollback.
      */
     private static void filterAndTrackExplosionBlocks(List<Block> blockList, Spectatable spectatable) {
+        if (spectatable instanceof Match match && !match.isExplosionBreakBlocksEnabled()) {
+            blockList.clear();
+            return;
+        }
+
         final Ladder l = ladderOf(spectatable);
         final boolean breakAll = spectatable.isBreakAllBlocks();
         final boolean mapBlowable = spectatable.isMapBlowable();
@@ -266,6 +272,7 @@ public class BuildListener implements Listener {
         blockList.removeIf(block -> {
             // remove -> team beds only break by players
             if (spectatable instanceof Match match && BedUtil.isTeamBed(match, block)) return true;
+            if (spectatable instanceof FFA ffa && ffa.getArena().isInSafeSpot(block)) return true;
             if (block.getType().equals(Material.TNT)) return false; // keep -> chain-explodes
             if (ArenaUtil.containsDestroyableBlock(l, block)) return false; // keep -> destroyable
             if (BlockUtil.hasMetadata(block, PLACED_IN_FIGHT)) return false; // keep -> player placed
@@ -398,7 +405,7 @@ public class BuildListener implements Listener {
 
         if (placedType == Material.TNT
                 && spectatable instanceof Match match
-                && match.getLadder().isTntAutoIgnite()
+                && match.isTntAutoIgniteEnabled()
                 && match.getCurrentRound().getRoundStatus() == RoundStatus.LIVE) {
             Location tntLocation = block.getLocation();
             block.setType(Material.AIR, false);
@@ -556,6 +563,13 @@ public class BuildListener implements Listener {
             if (ladder instanceof LadderHandle lh) {
                 lh.handleEvents(event, match);
             }
+            if (!match.isBlockDropItemsEnabled()) {
+                if (event instanceof EntityExplodeEvent entityExplodeEvent) {
+                    entityExplodeEvent.setYield(0f);
+                } else if (event instanceof BlockExplodeEvent blockExplodeEvent) {
+                    blockExplodeEvent.setYield(0f);
+                }
+            }
         }
 
         filterAndTrackExplosionBlocks(blockList, spectatable);
@@ -675,6 +689,13 @@ public class BuildListener implements Listener {
         }
 
         handleTntSpawn(tnt, spectatable);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onEntityPlace(EntityPlaceEvent e) {
+        Spectatable spectatable = getByLocation(e.getEntity().getLocation());
+        if (spectatable == null || !spectatable.isBuild()) return;
+        spectatable.addEntityChange(e.getEntity());
     }
 
     /**
@@ -907,17 +928,24 @@ public class BuildListener implements Listener {
         fightChange.addArenaBlockChange(new ChangedBlock(block));
     }
 
-    // Liquids must not flow out through a match's static border.
+    // Liquids must not flow out through a static border or into an FFA safe spot.
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockFromToBorder(BlockFromToEvent e) {
         Block fromBlock = e.getBlock();
         Spectatable spectatable = BlockUtil.hasMetadata(fromBlock, PLACED_IN_FIGHT)
                 ? BlockUtil.getMetadata(fromBlock, PLACED_IN_FIGHT, Spectatable.class)
                 : getByBlock(fromBlock);
-        if (!(spectatable instanceof Match match) || match.getCurrentRound() == null) return;
-
-        ShrinkingBorder border = match.getCurrentRound().getBorder();
-        if (border != null && border.isOutsideStatic(e.getToBlock())) e.setCancelled(true);
+        if (spectatable instanceof Match match && match.getCurrentRound() != null) {
+            ShrinkingBorder border = match.getCurrentRound().getBorder();
+            if (border != null && border.isOutsideStatic(e.getToBlock())) e.setCancelled(true);
+        } else if (spectatable instanceof FFA ffa) {
+            ShrinkingBorder border = ffa.getBorder();
+            if (border != null && border.isOutsideStatic(e.getToBlock())) {
+                e.setCancelled(true);
+            } else if (ffa.getArena().isInSafeSpot(e.getToBlock())) {
+                e.setCancelled(true);
+            }
+        }
     }
 
     /**

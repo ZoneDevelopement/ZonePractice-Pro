@@ -66,7 +66,7 @@ public class Bridges extends PortalFight implements LadderHandle, RespawnableLad
             onConsume((PlayerItemConsumeEvent) e);
             return true;
         } else if (e instanceof EntityDamageEvent) {
-            onDamage((EntityDamageEvent) e);
+            onDamage((EntityDamageEvent) e, match);
             return true;
         } else if (e instanceof ProjectileHitEvent hitEvent) {
             hitEvent.getEntity().remove();
@@ -75,10 +75,10 @@ public class Bridges extends PortalFight implements LadderHandle, RespawnableLad
         return false;
     }
 
-    private static void onDamage(final @NotNull EntityDamageEvent e) {
+    private static void onDamage(final @NotNull EntityDamageEvent e, final @NotNull Match match) {
         if (!(e.getEntity() instanceof Player)) return;
 
-        if (e.getCause().equals(EntityDamageEvent.DamageCause.FALL)) {
+        if (e.getCause().equals(EntityDamageEvent.DamageCause.FALL) && !match.isFallDamageEnabled()) {
             e.setCancelled(true);
         }
     }

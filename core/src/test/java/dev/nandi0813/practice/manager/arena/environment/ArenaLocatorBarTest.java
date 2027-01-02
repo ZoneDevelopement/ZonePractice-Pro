@@ -29,16 +29,15 @@ final class ArenaLocatorBarTest extends PluginTestBase {
         }
 
         AttributeInstance range = player.getAttribute(Attribute.WAYPOINT_RECEIVE_RANGE);
-        double defaultRange = range.getDefaultValue();
 
         ArenaEnvironment.apply(player, hidden);
         assertEquals(0, range.getBaseValue());
 
         ArenaEnvironment.apply(player, shown);
-        assertEquals(defaultRange, range.getBaseValue());
+        assertEquals(ArenaEnvironment.LOCATOR_RANGE, range.getBaseValue());
 
         ArenaEnvironment.apply(player, hidden);
         ArenaEnvironment.reset(player);
-        assertEquals(defaultRange, range.getBaseValue());
+        assertEquals(ArenaEnvironment.LOCATOR_RANGE, range.getBaseValue());
     }
 }

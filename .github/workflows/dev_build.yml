@@ -12,7 +12,8 @@ jobs:
   call_build:
     permissions:
       actions: read
-      contents: read
+      # The reusable build job requests contents: write; a caller must grant at least that.
+      contents: write
       pull-requests: read
     uses: ./.github/workflows/reusable_build.yml
     with:

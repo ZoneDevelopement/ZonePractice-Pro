@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ZonePractice Pro icon">
+  <defs>
+    <!-- Deep midnight navy backdrop matching the entire ZPP addon suite -->
+    <radialGradient id="bg" cx="50%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#222a4d"/>
+      <stop offset="60%" stop-color="#141830"/>
+      <stop offset="100%" stop-color="#0b0e1d"/>
+    </radialGradient>
+
+    <!-- Flagship fiery amber-orange + cyan PvP aura -->
+    <radialGradient id="aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.30"/>
+      <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0b0e1d" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Flagship molten gold-to-orange metallic gradient -->
+    <linearGradient id="proGold" gradientUnits="userSpaceOnUse" x1="104" y1="74" x2="408" y2="438">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="32%" stop-color="#fbbf24"/>
+      <stop offset="68%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+
+    <!-- Bright gold for the ZP monogram -->
+    <linearGradient id="zpGold" gradientUnits="userSpaceOnUse" x1="164" y1="168" x2="348" y2="286">
+      <stop offset="0%" stop-color="#fefce8"/>
+      <stop offset="35%" stop-color="#fef08a"/>
+      <stop offset="72%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+
+    <!-- PRO pill badge gradient -->
+    <linearGradient id="proPill" gradientUnits="userSpaceOnUse" x1="170" y1="304" x2="342" y2="366">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+
+    <!-- Sword crossguard/pommel gold -->
+    <linearGradient id="swordGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="48%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+
+    <!-- Gleaming diamond PvP sword blades -->
+    <linearGradient id="bladeLight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <linearGradient id="bladeShadow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+
+    <!-- Inner dark arena crest plate -->
+    <linearGradient id="crestFill" gradientUnits="userSpaceOnUse" x1="140" y1="112" x2="372" y2="400">
+      <stop offset="0%" stop-color="#2c3766"/>
+      <stop offset="48%" stop-color="#1a2142"/>
+      <stop offset="100%" stop-color="#0f142b"/>
+    </linearGradient>
+
+    <!-- Glowing cyan-white blade slash -->
+    <linearGradient id="slashGrad" gradientUnits="userSpaceOnUse" x1="144" y1="258" x2="368" y2="188">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="16%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#f0f9ff"/>
+      <stop offset="84%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="dropShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#050712" flood-opacity="0.68"/>
+    </filter>
+
+    <filter id="zpGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="slashGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Mask to slice ZP cleanly along the diagonal sword-slash -->
+    <mask id="zpSlashMask" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#ffffff"/>
+      <line x1="136" y1="262" x2="376" y2="186" stroke="#000000" stroke-width="15" stroke-linecap="round"/>
+    </mask>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#aura)"/>
+
+  <!-- Subtle outer frame line -->
+  <rect x="20" y="20" width="472" height="472" rx="76" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="3"/>
+
+  <!-- Crossed Diamond PvP Duel Swords framing the flagship crest -->
+  <g filter="url(#dropShadow)">
+    <!-- Sword 1: bottom-left hilt -> top-right tip -->
+    <g transform="translate(256 256) rotate(45)">
+      <polygon points="0,-248 23,-198 19,114 -19,114 -23,-198" fill="url(#bladeLight)"/>
+      <polygon points="0,-248 23,-198 19,114 0,114" fill="url(#bladeShadow)" opacity="0.72"/>
+      <line x1="0" y1="-232" x2="0" y2="106" stroke="#f0f9ff" stroke-opacity="0.72" stroke-width="3"/>
+      <rect x="-52" y="88" width="104" height="22" rx="8" fill="url(#swordGold)"/>
+      <rect x="-46" y="92" width="92" height="6" rx="3" fill="#fef9c3" opacity="0.5"/>
+      <rect x="-12" y="110" width="24" height="78" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+      <circle cx="0" cy="198" r="19" fill="url(#swordGold)"/>
+      <circle cx="0" cy="198" r="7" fill="#38bdf8"/>
+    </g>
+
+    <!-- Sword 2: bottom-right hilt -> top-left tip -->
+    <g transform="translate(256 256) rotate(-45)">
+      <polygon points="0,-248 23,-198 19,114 -19,114 -23,-198" fill="url(#bladeLight)"/>
+      <polygon points="0,-248 23,-198 19,114 0,114" fill="url(#bladeShadow)" opacity="0.72"/>
+      <line x1="0" y1="-232" x2="0" y2="106" stroke="#f0f9ff" stroke-opacity="0.72" stroke-width="3"/>
+      <rect x="-52" y="88" width="104" height="22" rx="8" fill="url(#swordGold)"/>
+      <rect x="-46" y="92" width="92" height="6" rx="3" fill="#fef9c3" opacity="0.5"/>
+      <rect x="-12" y="110" width="24" height="78" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+      <circle cx="0" cy="198" r="19" fill="url(#swordGold)"/>
+      <circle cx="0" cy="198" r="7" fill="#38bdf8"/>
+    </g>
+  </g>
+
+  <!-- Flagship Hexagonal PvP Arena Crest -->
+  <g filter="url(#dropShadow)">
+    <!-- Outer molten gold-orange armored hexagon crest -->
+    <path d="M 256 92 L 390 160 C 395 163 398 168 398 174 V 330 C 398 336 395 341 390 344 L 256 414 L 122 344 C 117 341 114 336 114 330 V 174 C 114 168 117 163 122 160 Z"
+          fill="url(#proGold)"/>
+
+    <!-- Inner dark metallic arena plate -->
+    <path d="M 256 114 L 376 174 V 330 L 256 392 L 136 330 V 174 Z"
+          fill="url(#crestFill)"/>
+
+    <!-- Right-side subtle 3D facet shade -->
+    <path d="M 256 114 L 376 174 V 330 L 256 392 Z"
+          fill="#090d1f" opacity="0.28"/>
+
+    <!-- Upper-left gloss sheen -->
+    <path d="M 256 114 L 136 174 V 238 C 180 210 218 194 256 186 Z"
+          fill="#ffffff" opacity="0.10"/>
+
+    <!-- Fine gold inner border -->
+    <path d="M 256 128 L 363 181 V 323 L 256 378 L 149 323 V 181 Z"
+          fill="none" stroke="#fef08a" stroke-opacity="0.26" stroke-width="3"/>
+
+    <!-- Pro Crown Jewel on top vertex -->
+    <polygon points="234,94 256,70 278,94 268,108 244,108" fill="url(#proGold)"/>
+    <polygon points="256,80 264,92 256,101 248,92" fill="#38bdf8"/>
+    <circle cx="254" cy="89" r="2.5" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- Bold Custom Vector "ZP" Monogram with Glowing Cyan Slash -->
+  <g filter="url(#dropShadow)">
+    <g filter="url(#zpGlow)" mask="url(#zpSlashMask)">
+      <!-- Z -->
+      <path d="M 164 170 H 248 V 196 L 198 256 H 248 V 282 H 164 V 256 L 214 196 H 164 Z"
+            fill="url(#zpGold)"
+            stroke="url(#zpGold)"
+            stroke-width="3"
+            stroke-linejoin="round"/>
+      <!-- P (even-odd counter hole) -->
+      <path fill-rule="evenodd"
+            d="M 266 170 H 316 C 338 170 350 184 350 205 C 350 226 338 240 316 240 H 292 V 282 H 266 Z
+               M 292 194 H 312 C 320 194 324 198 324 205 C 324 212 320 216 312 216 H 292 Z"
+            fill="url(#zpGold)"
+            stroke="url(#zpGold)"
+            stroke-width="3"
+            stroke-linejoin="round"/>
+    </g>
+
+    <!-- Glowing cyan sword-slash energy streak across ZP -->
+    <g filter="url(#slashGlow)">
+      <line x1="146" y1="258" x2="366" y2="188" stroke="url(#slashGrad)" stroke-width="7" stroke-linecap="round"/>
+      <line x1="170" y1="250" x2="342" y2="196" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Bold "PRO" Ribbon Pill Badge -->
+  <g filter="url(#dropShadow)">
+    <rect x="166" y="302" width="180" height="62" rx="18"
+          fill="url(#proPill)" stroke="#0b0e1d" stroke-width="7"/>
+    <!-- Subtle top gloss strip on PRO pill -->
+    <path d="M 184 306 H 328 A 14 14 0 0 1 342 320 V 326 H 170 V 320 A 14 14 0 0 1 184 306 Z"
+          fill="#ffffff" opacity="0.24"/>
+
+    <!-- Custom Vector "PRO" Lettering (centered mathematically on x=256, y=333) -->
+    <g fill="#0b1024">
+      <!-- P (x=194..224) -->
+      <path fill-rule="evenodd"
+            d="M 194 315 H 213 C 221 315 225 320 225 327 C 225 334 221 339 213 339 H 204 V 351 H 194 Z
+               M 204 323 H 211 C 214 323 216 324.5 216 327 C 216 329.5 214 331 211 331 H 204 Z"/>
+      <!-- R (x=239..272) -->
+      <path fill-rule="evenodd"
+            d="M 239 315 H 259 C 267 315 271 320 271 327 C 271 332.5 268 336.5 263 338 L 273 351 H 262 L 253 339 H 249 V 351 H 239 Z
+               M 249 323 H 257 C 260 323 262 324.5 262 327 C 262 329.5 260 331 257 331 H 249 Z"/>
+      <!-- O (x=285..318) -->
+      <path fill-rule="evenodd"
+            d="M 301.5 314.5 C 312 314.5 318 322 318 333 C 318 344 312 351.5 301.5 351.5 C 291 351.5 285 344 285 333 C 285 322 291 314.5 301.5 314.5 Z
+               M 301.5 323 C 297 323 295 326.8 295 333 C 295 339.2 297 343 301.5 343 C 306 343 308 339.2 308 333 C 308 326.8 306 323 301.5 323 Z"/>
+    </g>
+  </g>
+</svg>

@@ -4,11 +4,13 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 
 @Getter
 public class Leaderboard {
@@ -44,6 +46,17 @@ public class Leaderboard {
             newPositions.put(player.getUniqueId(), position++);
         }
         this.positions = newPositions;
+    }
+
+    /** Swaps a disconnected player's live instance for the offline one, so the list does not keep it in memory. */
+    public void releasePlayer(OfflinePlayer offlinePlayer) {
+        UUID uuid = offlinePlayer.getUniqueId();
+        if (list.keySet().stream()
+                .noneMatch(key -> key instanceof Player && key.getUniqueId().equals(uuid))) return;
+
+        Map<OfflinePlayer, Integer> released = new LinkedHashMap<>();
+        list.forEach((key, value) -> released.put(key.getUniqueId().equals(uuid) ? offlinePlayer : key, value));
+        this.list = released;
     }
 
     public int positionOf(UUID uuid) {

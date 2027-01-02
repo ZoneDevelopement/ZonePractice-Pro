@@ -217,6 +217,7 @@ permissions:
       zpp.settings.partyinvite: true
       zpp.settings.playerhide: true
       zpp.settings.allowspectate: true
+      zpp.settings.spectatormessages: true
       zpp.settings.worldtime: true
       zpp.settings.prefixvisibility: true
       zpp.settings.fly: true
@@ -237,6 +238,8 @@ permissions:
     description: Toggle player hider in lobby.
   zpp.settings.allowspectate:
     description: Toggle spectators in their matches.
+  zpp.settings.spectatormessages:
+    description: Toggle seeing the chat of spectators in their matches.
   zpp.settings.worldtime:
     description: Change world time.
   zpp.settings.prefixvisibility:
@@ -302,6 +305,8 @@ permissions:
     description: Player can choose the arena to play in.
   zpp.duel.selectrounds:
     description: Player can choose how many rounds they want to play.
+  zpp.duel.settings:
+    description: Player can customize duel settings before sending a duel request.
 
   zpp.duel.infiniteinvite:
     description: Player can invite player to duel any number of times.
@@ -309,6 +314,8 @@ permissions:
     description: Choose arena to play in with party.
   zpp.party.selectrounds:
     description: Player can choose how many rounds they want to play.
+  zpp.party.settings:
+    description: Party leader can customize match settings in party games.
   zpp.party.infiniteinvite:
     description: Party leader can invite other parties any number of times. (Before the previous invite expire)
 

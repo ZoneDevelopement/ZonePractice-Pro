@@ -161,6 +161,7 @@ public class FFASettingsGui extends GUI {
             inventory.setItem(19, PROTECT_DISABLED_ITEM);
         }
 
+        inventory.setItem(20, ArenaSetupUtil.getStaticBorderItem(ffaArena));
         inventory.setItem(21, ArenaSetupUtil.getTimeItem(ffaArena));
         inventory.setItem(23, ArenaSetupUtil.getWeatherItem(ffaArena));
         inventory.setItem(25, ArenaSetupUtil.getLocatorBarItem(ffaArena));
@@ -210,6 +211,10 @@ public class FFASettingsGui extends GUI {
                     break;
                 case 19:
                     ffaArena.setProtectArenaBlocks(!ffaArena.isProtectArenaBlocks());
+                    this.update();
+                    break;
+                case 20:
+                    ffaArena.setStaticBorder(!ffaArena.isStaticBorder());
                     this.update();
                     break;
                 case 21:

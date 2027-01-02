@@ -22,7 +22,7 @@ public class HitDelaySettingHandler implements SettingHandler<Double> {
 
     @Override
     public Double getValue(Match match) {
-        return match.getLadder().getAttackCooldownModifier();
+        return match.getEffectiveHitDelay();
     }
 
     @Override

@@ -15,7 +15,7 @@ public class HealthBelowNameSettingHandler implements SettingHandler<Boolean> {
 
     @Override
     public Boolean getValue(Match match) {
-        return match.getLadder().isHealthBelowName();
+        return match.isHealthBelowNameEnabled();
     }
 
     @Override

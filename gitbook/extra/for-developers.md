@@ -6,7 +6,7 @@ description: Build addons for ZonePractice Pro with the public API.
 
 The ZonePractice Pro API lets addons read player data, look up live fights, listen to plugin events, and add their own cosmetics and hotbar items. It consists of interfaces, enums, events and a small utility class. Internal plugin classes are not part of the API.
 
-📚 [Javadoc](https://zonedevelopement.github.io/ZonePracticePro-Api/latest/) · 📦 [Releases](https://github.com/ZoneDevelopement/ZonePracticePro-Api/releases) · 📝 [Changelog](https://github.com/ZoneDevelopement/ZonePracticePro-Api/blob/master/CHANGELOG.md)
+📚 [Javadoc](https://zonedevelopement.github.io/ZonePracticePro-Api/latest/) · 📦 [Releases](https://github.com/ZoneDevelopement/ZonePracticePro-Api/releases) · 📝 [Changelog](https://github.com/ZoneDevelopement/ZonePracticePro-Api/blob/main/CHANGELOG.md)
 
 ## Installation
 
@@ -110,6 +110,7 @@ All methods run on the main thread. Methods that return a number return `-1` whe
 | `addPlayerRanked(player, amount)` | Adds ranked matches to the player |
 | `getElo(player, ladder)` | Elo on a ladder. `-1` for an unknown or unranked-only ladder |
 | `getExperience(player)` | Experience points |
+| `addExperience(player, amount)` (2.16.0+, needs `API_VERSION >= 13`) | Gives experience and updates the division |
 | `getLadderWins(player, ladder, WeightClass)` | Wins on a ladder for a weight class. `-1` for an unknown ladder |
 | `getLadderLosses(player, ladder, WeightClass)` | Losses on a ladder for a weight class. `-1` for an unknown ladder |
 | `getGlobalWins(player)` | Unranked and ranked wins combined |
@@ -195,6 +196,10 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getMatchId()` (2.4.0+) — unique match id.
 - `getArenaName()` (2.4.0+) — name of the arena.
 - `isRanked()` (2.4.0+) — whether the match is ranked.
+- `setStatsEnabled(false)` / `isStatsEnabled()` (2.15.0+, needs `API_VERSION >= 12`) — see [Matches that do not count](#matches-that-do-not-count).
+- `setReplayEnabled(false)` / `isReplayEnabled()` (2.15.0+, needs `API_VERSION >= 12`) — see [Matches that do not count](#matches-that-do-not-count).
+- `getWinners()` (2.16.0+) — the winner, or the winning team. Known in `EloGainEvent` and `MatchEndEvent`. Empty while the match runs, for a draw and for bot matches.
+- `isQueueMatch()` (2.16.0+) — `true` if the ranked or unranked queue made the match.
 - `getMatchType()` (2.4.0+) — `MatchType`. `BOT` for bot practice matches (2.8.0+), `UNKNOWN` for types from a newer core.
 - `getDurationSeconds()` (2.4.0+) — how long the match has run.
 - `getCurrentRoundNumber()` (2.4.0+) — current round, starting at 1.
@@ -206,6 +211,29 @@ A match between players, with its spectators. Match and FFA also implement `Spec
 - `getArenaBounds()` (2.11.0+) — box covering every block of the arena. The upper corner is exclusive.
 - `isBuildArena()` (2.11.0+) — `true` for a build arena or an arena copy, which host one match at a time.
 - `getBotBodies()` (2.11.0+) — bot bodies taking part in the match. Empty for matches without bots.
+
+#### Matches that do not count
+
+Two independent switches on `Match` (2.15.0+). Both are on by default and work for every match, including queue, duel request and party matches.
+
+- `setStatsEnabled(false)` — ZonePractice Pro saves nothing: no wins, losses, kills, deaths, streaks, Elo, experience, divisions, match history, rivalries or reward commands. The match still uses up one of the players' daily matches. Bot matches never count.
+- `setReplayEnabled(false)` — replay addons do not record the match. Bot matches support this too.
+
+Set them in `MatchStartEvent`, or on the `Match` returned by `startMatch`. Kills and deaths counted before the call stay counted. Match events still fire, so check `isStatsEnabled()` if your addon keeps its own records:
+
+```java
+Match match = api.startMatch(player1, player2, "Sword", false, 0, null);
+if (match != null) {
+    match.setStatsEnabled(false);
+    match.setReplayEnabled(false);
+}
+
+@EventHandler
+public void onMatchEnd(MatchEndEvent event) {
+    if (!event.getMatch().isStatsEnabled()) return;
+    // save your own record
+}
+```
 
 #### Round inventories
 
@@ -309,6 +337,7 @@ All events extend Bukkit's `Event`. Listen to them with `@EventHandler`. Events 
 | `PartyCreateEvent` | A party is created | `getParty()` | Yes |
 | `HotbarApplyEvent` (2.4.0+) | A hotbar layout and its addon items are applied | `getPlayer()`, `getLayout()` | No |
 | `KitAppliedEvent` (2.4.0+) | A kit and its cosmetics are applied to a player. Listeners may change the inventory | `getPlayer()`, `getFightType()`, `getFight()`, `getLadderName()` | No |
+| `EloGainEvent` (2.16.0+) | Before the winner of a ranked match gains elo. Listeners may change the gain with `setGain(int)`; the loser's loss is not affected | `getMatch()`, `getPlayer()`, `getLadderName()`, `getGain()` | No |
 | `EloChangeEvent` (2.4.0+) | The elo of a player on a ladder changes | `getPlayer()`, `getLadderName()`, `getOldElo()`, `getNewElo()`, `getDelta()`, `getMatch()` (nullable) | No |
 | `ZonePracticeReadyEvent` (2.4.0+) | ZonePractice Pro has loaded its data | none | No |
 | **Fight** | | | |
@@ -387,6 +416,10 @@ api.getHotbarItemRegistry().register(this, new HotbarItem() {
 ```
 
 `getItem` returns `null` to skip the item for a player. `onUse` runs when the player right-clicks with the item.
+
+### Queue menu buttons (2.16.0+)
+
+`api.getQueueMenuRegistry()` (needs `API_VERSION >= 13`) adds buttons to the ranked and unranked queue menus. A `QueueMenuButton` has an id, a slot from `0` to `53`, `getIcon(ranked)` and `onClick(player, ranked)`. `getIcon` returns `null` to leave the button out of that menu. Everyone sees the same queue menu, so the icon cannot depend on the viewer. If a built-in button, a category or another addon already uses the slot, the button is skipped and a warning is logged. A button takes its slot from the ladders. Buttons of a plugin are removed automatically when that plugin is disabled.
 
 ### Name decorations (2.5.0+)
 

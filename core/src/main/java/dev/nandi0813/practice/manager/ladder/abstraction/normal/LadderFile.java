@@ -60,9 +60,12 @@ public class LadderFile extends ConfigFile {
         config.set("settings.itempickup", ladder.getItemPickupMode().name());
         config.set("settings.legacypearlvelocity", ladder.isLegacyPearlVelocity());
         config.set("settings.legacyblastprotection", ladder.isLegacyBlastProtection());
+        config.set("settings.bedexplode", ladder.isBedExplode());
+        config.set("settings.windchargereset", ladder.isWindChargeReset());
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
+        config.set("settings.crafting", ladder.isCrafting());
 
         if (ladder instanceof Creeper creeper) {
             config.set("settings.creeper-explosion-delay", creeper.getCreeperExplosionDelay());
@@ -70,6 +73,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.roundenddelay", ladder.getRoundEndDelay());
         config.set("settings.roundstatustitles", ladder.isRoundStatusTitles());
         config.set("settings.countdowntitles", ladder.isCountdownTitles());
+        config.set("settings.duel-settings", ladder.isDuelSettings());
         ladder.getBorderSettings().save(config, "settings.border");
 
         if (ladder instanceof RespawnableLadder respawnableLadder) {
@@ -147,10 +151,14 @@ public class LadderFile extends ConfigFile {
         ladder.setResetBuildAfterRound(
                 config.getBoolean("settings.resetbuildafterround", ladder.isResetBuildAfterRound()));
         ladder.setBreakAllBlocks(config.getBoolean("settings.breakallblocks", ladder.isBreakAllBlocks()));
+        // Older Pillars ladder files used the other key name.
+        ladder.setCrafting(config.getBoolean(
+                "settings.crafting", config.getBoolean("settings.pillars.crafting", ladder.isCrafting())));
 
         ladder.setRoundEndDelay(readInt("settings.roundenddelay", 0, 30, 3));
         ladder.setRoundStatusTitles(config.getBoolean("settings.roundstatustitles", true));
         ladder.setCountdownTitles(config.getBoolean("settings.countdowntitles", true));
+        ladder.setDuelSettings(config.getBoolean("settings.duel-settings", ladder.isDuelSettings()));
 
         ladder.getBorderSettings().load(config, "settings.border");
 
@@ -183,6 +191,8 @@ public class LadderFile extends ConfigFile {
         ladder.setItemPickupMode(ItemPickupMode.parse(config.get("settings.itempickup")));
         ladder.setLegacyPearlVelocity(config.getBoolean("settings.legacypearlvelocity", false));
         ladder.setLegacyBlastProtection(config.getBoolean("settings.legacyblastprotection", false));
+        ladder.setBedExplode(config.getBoolean("settings.bedexplode", false));
+        ladder.setWindChargeReset(config.getBoolean("settings.windchargereset", false));
 
         if (ladder instanceof Creeper creeper) {
             creeper.setCreeperExplosionDelay(readDouble("settings.creeper-explosion-delay", 0.5, 10.0, 2.0));

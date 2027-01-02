@@ -149,6 +149,7 @@ public class ArenaSetupManager {
 
         if (arena instanceof FFAArena a) {
             modes.add(SetupMode.FFA_POSITIONS);
+            modes.add(SetupMode.SAFE_SPOT);
             modes.add(SetupMode.DEAD_ZONE);
             modes.add(SetupMode.SPECTATOR_POSITION);
 

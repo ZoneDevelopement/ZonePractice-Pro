@@ -121,4 +121,52 @@ final class ConfigMigrationTest {
         assertEquals("zpp-custom", after.getString("ACTION-BAR.MATCH-DUEL"));
         assertFalse(after.contains("ACTION-BAR.MATCH"));
     }
+
+    @Test
+    void pillarsCraftingItemMovedToSharedKey() throws Exception {
+        String settings = "GUIS.SETUP.LADDER.SETTINGS.";
+        YamlConfiguration user = TestResources.load("guis.yml");
+        user.set(settings + "ICONS.CRAFTING", null);
+        user.set(settings + "SETTING-NAMES.CRAFTING", null);
+        user.set(settings + "ICONS.PILLARS-CRAFTING.ENABLED.NAME", "zpp-custom");
+        user.set(settings + "SETTING-NAMES.PILLARS_CRAFTING", "zpp-custom");
+        user.set("VERSION", 96);
+        File document = tempDir.resolve("guis.yml").toFile();
+        user.save(document);
+
+        SaveResource.update(
+                document,
+                TestResources.bytes("guis.yml"),
+                "guis.yml",
+                TestResources.load("guis.yml").getString("VERSION").trim());
+
+        YamlConfiguration after = new YamlConfiguration();
+        after.load(document);
+        assertEquals("zpp-custom", after.getString(settings + "ICONS.CRAFTING.ENABLED.NAME"));
+        assertEquals("zpp-custom", after.getString(settings + "SETTING-NAMES.CRAFTING"));
+        assertFalse(after.contains(settings + "ICONS.PILLARS-CRAFTING"));
+    }
+
+    @Test
+    void effectEditorMovedOutOfLadderSetup() throws Exception {
+        YamlConfiguration user = TestResources.load("guis.yml");
+        user.set("GUIS.EFFECT-EDITOR", null);
+        user.set("GUIS.SETUP.LADDER.EFFECTS.TITLE", "<dark_blue>%ladder% <dark_gray>- Effects");
+        user.set("VERSION", 85);
+        File document = tempDir.resolve("guis.yml").toFile();
+        user.save(document);
+
+        SaveResource.update(
+                document,
+                TestResources.bytes("guis.yml"),
+                "guis.yml",
+                TestResources.load("guis.yml").getString("VERSION").trim());
+
+        YamlConfiguration after = new YamlConfiguration();
+        after.load(document);
+        assertEquals(
+                TestResources.load("guis.yml").getString("GUIS.EFFECT-EDITOR.TITLE"),
+                after.getString("GUIS.EFFECT-EDITOR.TITLE"));
+        assertFalse(after.contains("GUIS.SETUP.LADDER.EFFECTS"));
+    }
 }

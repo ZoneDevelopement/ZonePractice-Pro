@@ -4,9 +4,11 @@ import static dev.nandi0813.practice.util.PermanentConfig.PLACED_IN_FIGHT;
 
 import dev.nandi0813.api.Event.Match.MatchBlockChangeEvent;
 import dev.nandi0813.practice.ZonePractice;
+import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.util.ArenaChunkTickets;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
 import dev.nandi0813.practice.manager.fight.util.BlockUtil;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.fight.util.PlayerUtil;
@@ -529,6 +531,9 @@ public class FightChangeOptimized {
         }
         trackedEntities.clear();
 
+        // On shared non-build arenas, never sweep untracked entities while another match or bot lease is active there.
+        if (!canSweepArenaChunks()) return;
+
         // Also cleanup any remaining entities in every arena chunk.
         // Sweep loaded arena chunks only, never sync-load them.
         int minChunkX = cuboid.getLowerX() >> 4;
@@ -543,6 +548,7 @@ public class FightChangeOptimized {
                 for (Entity entity : chunk.getEntities()) {
                     if (entity instanceof Player) continue;
                     if (isHologramTextDisplay(entity)) continue;
+                    if (!cuboid.contains(entity.getLocation())) continue;
                     if (entity.isValid()) {
                         BlockUtil.clearAllMetadata(entity);
                         if (entity instanceof InventoryHolder holder)
@@ -552,6 +558,22 @@ public class FightChangeOptimized {
                 }
             }
         }
+    }
+
+    /**
+     * Untargeted chunk entity sweeps are safe on exclusive arenas (build arenas, copies, FFAs, events)
+     * and on shared arenas when no other live match or bot lease is currently using the arena.
+     */
+    private boolean canSweepArenaChunks() {
+        if (spectatable instanceof Match match) {
+            if (ArenaManager.isExclusive(match.getArena())) return true;
+            if (ArenaManager.getInstance().isBotLeased(match.getArena())) return false;
+            for (Match live : MatchManager.getInstance().getLiveMatchesByArena(match.getArena())) {
+                // An ending match stays live until its own rollback is done, but nobody plays in it any more.
+                if (live != match && !live.isEnding()) return false;
+            }
+        }
+        return true;
     }
 
     private void requestRollbackChunk(int chunkX, int chunkZ) {
@@ -740,6 +762,9 @@ public class FightChangeOptimized {
                     trackedEntities.remove(entity);
             }
 
+            // On shared non-build arenas, never sweep untracked entities while another match or bot lease is active.
+            if (!canSweepArenaChunks()) return true;
+
             // Sweep loaded arena chunks only, never sync-load them. Skipped chunks cost no step.
             int minChunkZ = cuboid.getLowerZ() >> 4;
             int maxChunkX = cuboid.getUpperX() >> 4;
@@ -759,6 +784,7 @@ public class FightChangeOptimized {
                     Entity entity = chunkEntities[chunkEntityIndex++];
                     if (entity instanceof Player) continue;
                     if (isHologramTextDisplay(entity)) continue;
+                    if (!cuboid.contains(entity.getLocation())) continue;
                     if (entity.isValid()) {
                         BlockUtil.clearAllMetadata(entity);
                         if (entity instanceof InventoryHolder holder)

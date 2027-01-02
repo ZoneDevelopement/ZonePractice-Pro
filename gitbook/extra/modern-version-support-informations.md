@@ -2,7 +2,7 @@
 
 ## Server/runtime
 
-The project targets `1.21.11`, `26.1`, `26.2`, and `26.3`. The runtime version checker recognizes versions beginning with `1.21` and the `26.1`, `26.2`, or `26.3` prefixes; this detection behavior does not make every `1.21.x` release a supported target.
+The project targets `1.21.11`, `26.1`, `26.2`, `26.3`, and `26.4`. The runtime version checker recognizes versions beginning with `1.21` and the `26.1`, `26.2`, `26.3`, or `26.4` prefixes; this detection behavior does not make every `1.21.x` release a supported target.
 
 ZonePractice disables itself automatically on unsupported versions.
 
@@ -12,7 +12,7 @@ ZonePractice disables itself automatically on unsupported versions.
 
 ## Required runtime dependency
 
-- `PacketEvents` 2.x must be installed as a separate plugin.
+- `PacketEvents` 2.x must be installed as a separate plugin. Paper 26.4 needs PacketEvents 2.15.0 or newer.
 
 ## Soft dependencies (optional)
 

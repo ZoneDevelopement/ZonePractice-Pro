@@ -11,7 +11,7 @@ Bot matches are training only. They do not change Elo, match history, divisions 
 ## Requirements
 
 - [ ] ZonePractice Pro with bot practice support: API 2.8.0 or newer (API level 7).
-- [ ] Paper 1.21.11, 26.1.x, 26.2 or 26.3, with Java 25.
+- [ ] Paper 1.21.11, 26.1.x, 26.2, 26.3 or 26.4, with Java 25.
 - [ ] PacketEvents installed. ZonePractice Pro already needs it.
 - [ ] The ZPP-Bots jar. It is free and open source.
 - [ ] An enabled, unfrozen **Basic** or **Build** ladder with a saved kit.

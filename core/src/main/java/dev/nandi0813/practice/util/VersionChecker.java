@@ -46,6 +46,8 @@ public final class VersionChecker {
                         bukkitVersion = BukkitVersion.v_26_2_R1;
                     } else if (mcVersion.startsWith("26.3")) {
                         bukkitVersion = BukkitVersion.v_26_3_R1;
+                    } else if (mcVersion.startsWith("26.4")) {
+                        bukkitVersion = BukkitVersion.v_26_4_R1;
                     } else {
                         ZonePractice.getInstance().getLogger().warning("Unsupported MC version: " + mcVersion);
                         bukkitVersion = null;
@@ -69,5 +71,6 @@ public final class VersionChecker {
         v_26_1_R1, // 26.1
         v_26_2_R1, // 26.2
         v_26_3_R1, // 26.3
+        v_26_4_R1, // 26.4
     }
 }

@@ -6,6 +6,8 @@ import dev.nandi0813.practice.manager.backend.MysqlManager;
 import dev.nandi0813.practice.manager.bot.BotIdentity;
 import dev.nandi0813.practice.manager.division.DivisionManager;
 import dev.nandi0813.practice.manager.gui.guis.profile.ProfileSettingsGui;
+import dev.nandi0813.practice.manager.leaderboard.Leaderboard;
+import dev.nandi0813.practice.manager.leaderboard.LeaderboardManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StartUpCallback;
 import java.io.File;
@@ -211,6 +213,8 @@ public class ProfileManager {
 
         profile.save();
         profile.onQuit();
+        for (Leaderboard leaderboard : LeaderboardManager.getInstance().getLeaderboards())
+            leaderboard.releasePlayer(profile.getPlayer());
         MysqlManager.saveProfileAsync(profile);
     }
 

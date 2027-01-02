@@ -9,6 +9,7 @@ import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.bot.BotManager;
 import dev.nandi0813.practice.manager.duel.DuelManager;
 import dev.nandi0813.practice.manager.duel.DuelRequest;
+import dev.nandi0813.practice.manager.duel.DuelSettings;
 import dev.nandi0813.practice.manager.fight.match.Match;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.GUI;
@@ -22,6 +23,8 @@ import dev.nandi0813.practice.manager.party.PartyManager;
 import dev.nandi0813.practice.manager.party.matchrequest.PartyRequest;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.List;
+import java.util.Objects;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -43,6 +46,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             .get();
     private static final GUIItem ROUND_SELECTOR =
             GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.ROUND-SELECTOR");
+    private static final GUIItem DUEL_SETTINGS =
+            GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.DUEL-SETTINGS");
     private static final GUIItem TEAM_SIZE = GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.TEAM-SIZE");
     private static final GUIItem SHOW_LADDER =
             GUIFile.getGuiItem("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.ICONS.SHOW-LADDER");
@@ -56,20 +61,60 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
     private final Party party;
     private Arena arena;
+    private final List<Arena> selectedArenas;
+    private final DuelSettings duelSettings = DuelSettings.empty();
     private int rounds;
     private int teamSize = 1;
+    private boolean canSelectRounds = true;
+    private boolean canEditSettings;
 
     public DuelRoundSelectorGui(MatchType matchType, Ladder ladder, Arena arena, GUI backTo, @Nullable Party party) {
+        this(matchType, ladder, arena == null ? List.of() : List.of(arena), backTo, party);
+    }
+
+    public static DuelRoundSelectorGui withArenaPool(
+            MatchType matchType, Ladder ladder, List<Arena> selectedArenas, GUI backTo, @Nullable Party party) {
+        return new DuelRoundSelectorGui(matchType, ladder, selectedArenas, backTo, party);
+    }
+
+    private DuelRoundSelectorGui(
+            MatchType matchType, Ladder ladder, List<Arena> selectedArenas, GUI backTo, @Nullable Party party) {
         super(GUIType.DuelRound_Selector, matchType, ladder, backTo);
 
-        this.arena = arena;
+        this.selectedArenas = selectedArenas == null
+                ? List.of()
+                : selectedArenas.stream().filter(Objects::nonNull).distinct().toList();
+        this.arena = this.selectedArenas.size() == 1 ? this.selectedArenas.getFirst() : null;
         this.party = party;
         this.rounds = matchType == MatchType.BOT ? BotManager.clampWins(ladder.getRounds()) : ladder.getRounds();
+        this.canEditSettings = matchType != MatchType.BOT && DuelSettingsGui.isEnabledFor(matchType, ladder);
 
         this.gui.put(
                 1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.DUEL-ROUND-SELECTOR.TITLE"), 1));
 
         this.build();
+    }
+
+    public DuelSettings getDuelSettings() {
+        return duelSettings;
+    }
+
+    @Override
+    public void open(Player player) {
+        if (player != null) {
+            if (matchType == MatchType.BOT) {
+                canSelectRounds = true;
+                canEditSettings = false;
+            } else if (matchType == MatchType.DUEL) {
+                canSelectRounds = player.hasPermission("zpp.duel.selectrounds");
+                canEditSettings = DuelSettingsGui.canOpen(player, MatchType.DUEL, ladder);
+            } else {
+                canSelectRounds = player.hasPermission("zpp.party.selectrounds");
+                canEditSettings = DuelSettingsGui.canOpen(player, matchType, ladder);
+            }
+            update();
+        }
+        super.open(player);
     }
 
     @Override
@@ -94,6 +139,13 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
             inventory.setItem(
                     6, arenaIconItem.replace("%arena%", arena.getDisplayName()).get());
+        } else if (selectedArenas.size() > 1) {
+            GUIItem arenaIconItem = SHOW_ARENA.cloneItem();
+            inventory.setItem(
+                    6,
+                    arenaIconItem
+                            .replace("%arena%", DuelRequest.formatFilteredArenaName(selectedArenas))
+                            .get());
         }
 
         inventory.setItem(
@@ -109,23 +161,36 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
     @Override
     public void update() {
-        gui.get(1)
-                .setItem(
-                        3,
-                        ROUND_SELECTOR
-                                .cloneItem()
-                                .replace("%rounds%", String.valueOf(rounds))
-                                .replace("%recommended_rounds%", String.valueOf(ladder.getRounds()))
-                                .get());
+        Inventory inventory = gui.get(1);
+        if (canSelectRounds) {
+            inventory.setItem(
+                    3,
+                    ROUND_SELECTOR
+                            .cloneItem()
+                            .replace("%rounds%", String.valueOf(rounds))
+                            .replace("%recommended_rounds%", String.valueOf(ladder.getRounds()))
+                            .get());
+        } else {
+            inventory.setItem(3, null);
+        }
+
+        if (matchType != MatchType.BOT && canEditSettings && DuelSettingsGui.isEnabledFor(matchType, ladder)) {
+            int modified =
+                    duelSettings.getModifiedSettings(ladder, arena, matchType).size();
+            GUIItem settingsItem = DUEL_SETTINGS.cloneItem().replace("%modified%", String.valueOf(modified));
+            if (modified > 0) settingsItem.setGlowing(true);
+            inventory.setItem(4, settingsItem.get());
+        } else {
+            inventory.setItem(4, null);
+        }
 
         if (matchType == MatchType.BOT)
-            gui.get(1)
-                    .setItem(
-                            2,
-                            TEAM_SIZE
-                                    .cloneItem()
-                                    .replace("%team_size%", String.valueOf(teamSize))
-                                    .get());
+            inventory.setItem(
+                    2,
+                    TEAM_SIZE
+                            .cloneItem()
+                            .replace("%team_size%", String.valueOf(teamSize))
+                            .get());
 
         this.updatePlayers();
     }
@@ -140,7 +205,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
 
         if (slot == 0) {
             backTo.open(player);
-        } else if (slot == 3) {
+        } else if (slot == 3 && canSelectRounds) {
             if (e.isRightClick() && rounds < maxRounds()) {
                 this.rounds++;
                 this.update();
@@ -148,6 +213,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                 this.rounds--;
                 this.update();
             }
+        } else if (slot == 4 && matchType != MatchType.BOT && DuelSettingsGui.canOpen(player, matchType, ladder)) {
+            new DuelSettingsGui(matchType, ladder, arena, duelSettings, this).open(player);
         } else if (slot == 2 && matchType == MatchType.BOT) {
             BotManager botManager = ZonePractice.getInstance().getBotManager();
             int maxTeamSize = botManager == null
@@ -165,7 +232,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             if (!ladder.isEnabled() || !ladder.getMatchTypes().contains(matchType)) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-NOT-AVAILABLE");
 
-                LadderSelectorGui ladderSelectorGui = getLadderBackToGui();
+                GUI ladderSelectorGui = getLadderBackToGui();
                 if (ladderSelectorGui != null) {
                     ladderSelectorGui.update();
                     ladderSelectorGui.open(player);
@@ -178,7 +245,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
             if (ladder instanceof NormalLadder && ((NormalLadder) ladder).isFrozen()) {
                 Common.sendLang(player, "DUEL-ROUND-SELECTOR.LADDER-FROZEN");
 
-                LadderSelectorGui ladderSelectorGui = getLadderBackToGui();
+                GUI ladderSelectorGui = getLadderBackToGui();
                 if (ladderSelectorGui != null) {
                     ladderSelectorGui.update();
                     ladderSelectorGui.open(player);
@@ -221,7 +288,11 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                     return;
                 }
 
-                DuelManager.getInstance().sendRequest(new DuelRequest(player, target, ladder, arena, rounds));
+                DuelRequest request = selectedArenas.size() > 1
+                        ? DuelRequest.withArenaPool(player, target, ladder, selectedArenas, rounds)
+                        : new DuelRequest(player, target, ladder, arena, rounds);
+                request.setDuelSettings(duelSettings.copy());
+                DuelManager.getInstance().sendRequest(request);
                 player.closeInventory();
             }
             /*
@@ -243,9 +314,9 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                         return;
                     }
 
-                    if (openPartySplitGui(player, party, arena, rounds)) return;
+                    if (openPartySplitGui(player, party, arena, rounds, duelSettings.copy())) return;
 
-                    Match match = getMatch(party, arena, rounds);
+                    Match match = getMatch(party, arena, rounds, duelSettings.copy());
                     if (match == null) {
                         Common.sendLang(player, "PARTY.NO-AVAILABLE-ARENA");
                         return;
@@ -272,6 +343,7 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
                     }
 
                     PartyRequest partyRequest = new PartyRequest(party, target, ladder, arena, rounds);
+                    partyRequest.setDuelSettings(duelSettings.copy());
                     partyRequest.sendRequest();
                 }
             }
@@ -283,14 +355,8 @@ public class DuelRoundSelectorGui extends MatchStarterGui {
         return matchType == MatchType.BOT ? Math.min(MAX_ROUNDS, 10) : MAX_ROUNDS;
     }
 
-    private LadderSelectorGui getLadderBackToGui() {
-        if (backTo instanceof LadderSelectorGui) {
-            return (LadderSelectorGui) backTo;
-        } else if (backTo instanceof ArenaSelectorGui arenaSelectorGui) {
-            if (arenaSelectorGui.backTo instanceof LadderSelectorGui) {
-                return (LadderSelectorGui) arenaSelectorGui.backTo;
-            }
-        }
-        return null;
+    private GUI getLadderBackToGui() {
+        GUI target = backTo instanceof ArenaSelectorGui arenaSelectorGui ? arenaSelectorGui.backTo : backTo;
+        return target instanceof LadderSelectorGui || target instanceof DuelLadderSelectorGui ? target : null;
     }
 }

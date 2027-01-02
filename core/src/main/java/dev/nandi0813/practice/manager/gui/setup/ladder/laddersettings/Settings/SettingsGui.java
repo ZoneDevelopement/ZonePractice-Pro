@@ -19,6 +19,7 @@ import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
 import dev.nandi0813.practice.manager.ladder.type.Spleef;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import java.util.ArrayList;
@@ -118,6 +119,8 @@ public class SettingsGui extends GUI {
 
         addItems();
         settingItems.removeIf(settingItem -> !visibleSettings.contains(settingItem.getSettingType()));
+        if (!QueueModes.rankedEnabled() || !QueueModes.unrankedEnabled())
+            settingItems.removeIf(settingItem -> settingItem.getSettingType() == SettingType.WEIGHT_CLASS);
 
         int currentItemSlot = 0;
         for (SettingCategory settingCategory : visibleCategories) {
@@ -290,6 +293,11 @@ public class SettingsGui extends GUI {
             settingItems.add(toggle(SettingType.EDITABLE, "EDITABLE", ladder::isEditable, ladder::setEditable)
                     .glowing()
                     .onChange(() -> LadderSetupManager.update(ladder, GUIType.Ladder_Inventory)));
+
+        if (settingTypes.contains(SettingType.DUEL_SETTINGS))
+            settingItems.add(
+                    toggle(SettingType.DUEL_SETTINGS, "DUEL-SETTINGS", ladder::isDuelSettings, ladder::setDuelSettings)
+                            .glowing());
 
         if (settingTypes.contains(SettingType.ENDER_PEARL_COOLDOWN))
             settingItems.add(doubleSetting(
@@ -470,11 +478,9 @@ public class SettingsGui extends GUI {
                             ((Pillars) ladder)::setFallDamage)
                     .glowing());
 
-        if (settingTypes.contains(SettingType.PILLARS_CRAFTING))
-            settingItems.add(
-                    toggle(SettingType.PILLARS_CRAFTING, "PILLARS-CRAFTING", ((Pillars) ladder)::isCrafting, ((Pillars)
-                                    ladder)::setCrafting)
-                            .glowing());
+        if (settingTypes.contains(SettingType.CRAFTING))
+            settingItems.add(toggle(SettingType.CRAFTING, "CRAFTING", ladder::isCrafting, ladder::setCrafting)
+                    .glowing());
 
         if (settingTypes.contains(SettingType.MAX_DURATION))
             settingItems.add(intSetting(
@@ -531,6 +537,18 @@ public class SettingsGui extends GUI {
                             "LEGACY-BLAST-PROTECTION",
                             ladder::isLegacyBlastProtection,
                             ladder::setLegacyBlastProtection)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.BED_EXPLODE))
+            settingItems.add(toggle(SettingType.BED_EXPLODE, "BED-EXPLODE", ladder::isBedExplode, ladder::setBedExplode)
+                    .glowing());
+
+        if (settingTypes.contains(SettingType.WIND_CHARGE_RESET))
+            settingItems.add(toggle(
+                            SettingType.WIND_CHARGE_RESET,
+                            "WIND-CHARGE-RESET",
+                            ladder::isWindChargeReset,
+                            ladder::setWindChargeReset)
                     .glowing());
 
         if (settingTypes.contains(SettingType.ITEM_PICKUP)) settingItems.add(new ItemPickupModeItem(this, ladder));

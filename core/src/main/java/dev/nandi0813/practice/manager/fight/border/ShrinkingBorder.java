@@ -154,7 +154,7 @@ public class ShrinkingBorder {
         return Math.abs(location.getX() - centerX) <= half && Math.abs(location.getZ() - centerZ) <= half;
     }
 
-    private void syncViewers() {
+    public void syncViewers() {
         if (shrinkStartedAt < 0 && !staticBorder)
             return; // Without a static border it stays hidden until it starts shrinking.
 

@@ -134,7 +134,7 @@ public class LadderTypeGui extends GUI {
                     GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).update();
                 } else Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-REMOVE-LADDER-TYPE");
             } else {
-                if (arena.isBuild() == ladderType.isBuild()) {
+                if (arena.isBuild() || !ladderType.isBuild()) {
                     if (arena.isEnabled()) {
                         if (ladderType.isBed() && !arena.isBedSet()) {
                             Common.sendMMMessage(

@@ -11,6 +11,7 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbMainType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.ItemCreateUtil;
 import dev.nandi0813.practice.util.StringUtil;
@@ -72,12 +73,12 @@ public enum LbGuiUtil {
     }
 
     public static GUIItem createLadderStatItem(Profile profile, NormalLadder ladder) {
-        GUIItem guiItem = switch (ladder.getWeightClass()) {
-            case UNRANKED -> GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.UNRANKED-LADDER-STATS");
-            case RANKED -> GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.RANKED-LADDER-STATS");
-            case UNRANKED_AND_RANKED ->
-                GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.UNRANKED-RANKED-STATS");
-        };
+        boolean canRanked = QueueModes.canRanked(ladder);
+        GUIItem guiItem = GUIFile.getGuiItem("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS."
+                + (QueueModes.canUnranked(ladder) && canRanked
+                        ? "UNRANKED-RANKED-STATS"
+                        : canRanked ? "RANKED-LADDER-STATS" : "UNRANKED-LADDER-STATS"));
+        guiItem.setLore(QueueModes.filterLore(guiItem.getLore()));
 
         switch (ladder.getWeightClass()) {
             case RANKED:
@@ -133,7 +134,8 @@ public enum LbGuiUtil {
                 ? Common.mmToNormal(profile.getStats().getDivision().getShortName())
                 : "<red>N/A";
 
-        for (String line : GUIFile.getStringList("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.ALL-STAT.LORE")) {
+        for (String line :
+                QueueModes.filterLore(GUIFile.getStringList("GUIS.STATISTICS.PLAYER-STATISTICS.ICONS.ALL-STAT.LORE"))) {
             lore.add(line.replace(
                             "%unranked_wins%", String.valueOf(profile.getStats().getWins(false)))
                     .replace(

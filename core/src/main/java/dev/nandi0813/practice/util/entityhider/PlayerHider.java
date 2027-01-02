@@ -372,6 +372,21 @@ public class PlayerHider implements Listener {
         }
     }
 
+    /**
+     * Hides an eliminated fighter from a match player but keeps its tab entry with the current tab list
+     * name, so the struck name stays visible. Paper's hide removes the client entry, so the name is resent.
+     */
+    public void hideEliminated(Player observer, Player target) {
+        if (!ConfigManager.getBoolean("MATCH-SETTINGS.STRIKE-DEAD-PLAYERS-IN-TAB", true)
+                || BotIdentity.isManaged(observer.getUniqueId())
+                || BotIdentity.isManaged(target.getUniqueId())) {
+            hidePlayer(observer, target);
+            return;
+        }
+        observer.hidePlayer(ZonePractice.getInstance(), target);
+        showTabEntry(observer, target, NametagManager.getInstance().getTabListName(target));
+    }
+
     private boolean isLobbyPlayer(Player player) {
         if (ServerManager.getInstance().getInWorld().get(player) != WorldEnum.LOBBY) return false;
 

@@ -15,13 +15,19 @@ import org.bukkit.inventory.ItemStack;
 
 public class EditorMenuGui extends GUI {
 
-    private static final ItemStack FILLER_ITEM =
-            GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.FILLER-ITEM").get();
+    private static final String BASE = "GUIS.KIT-EDITOR.EDITOR-MENU";
+    private static final int DEFAULT_ROWS = 3;
+    private static final int DEFAULT_PREMADE_SLOT = 11;
+    private static final int DEFAULT_PLAYER_SLOT = 15;
+
+    private int premadeSlot = DEFAULT_PREMADE_SLOT;
+    private int playerSlot = DEFAULT_PLAYER_SLOT;
+    private boolean playerLadderEnabled = true;
 
     public EditorMenuGui() {
         super(GUIType.CustomLadder_EditorMenu);
 
-        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString("GUIS.KIT-EDITOR.EDITOR-MENU.TITLE"), 3));
+        this.gui.put(1, InventoryUtil.createInventory(GUIFile.getString(BASE + ".TITLE"), configuredRows()));
         this.build();
     }
 
@@ -32,20 +38,32 @@ public class EditorMenuGui extends GUI {
 
     @Override
     public void update() {
+        int rows = configuredRows();
         Inventory inventory = this.gui.get(1);
-
-        for (int i = 0; i < inventory.getSize(); i++) {
-            inventory.setItem(i, FILLER_ITEM);
+        if (inventory == null || inventory.getSize() != rows * 9) {
+            inventory = InventoryUtil.createInventory(GUIFile.getString(BASE + ".TITLE"), rows);
+            this.gui.put(1, inventory);
         }
 
+        int size = inventory.getSize();
+        ItemStack filler = GUIFile.getGuiItem(BASE + ".ICONS.FILLER-ITEM").get();
+        for (int i = 0; i < size; i++) {
+            inventory.setItem(i, filler);
+        }
+
+        this.premadeSlot = validSlot(
+                GUIFile.getInt(BASE + ".ICONS.PREMADE-LADDER.SLOT", DEFAULT_PREMADE_SLOT), DEFAULT_PREMADE_SLOT, size);
+        this.playerLadderEnabled = GUIFile.getBoolean(BASE + ".ICONS.PLAYER-LADDER.ENABLED", true);
+        this.playerSlot = validSlot(
+                GUIFile.getInt(BASE + ".ICONS.PLAYER-LADDER.SLOT", DEFAULT_PLAYER_SLOT), DEFAULT_PLAYER_SLOT, size);
+
         inventory.setItem(
-                11,
-                GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.PREMADE-LADDER")
-                        .get());
-        inventory.setItem(
-                15,
-                GUIFile.getGuiItem("GUIS.KIT-EDITOR.EDITOR-MENU.ICONS.PLAYER-LADDER")
-                        .get());
+                premadeSlot, GUIFile.getGuiItem(BASE + ".ICONS.PREMADE-LADDER").get());
+        if (playerLadderEnabled && playerSlot != premadeSlot) {
+            inventory.setItem(
+                    playerSlot,
+                    GUIFile.getGuiItem(BASE + ".ICONS.PLAYER-LADDER").get());
+        }
 
         this.updatePlayers();
     }
@@ -57,21 +75,26 @@ public class EditorMenuGui extends GUI {
         int slot = e.getRawSlot();
 
         e.setCancelled(true);
-        switch (slot) {
-            case 11:
-                GUIManager.getInstance()
-                        .searchGUI(GUIType.CustomLadder_Selector)
-                        .open(player);
-                break;
-            case 15:
-                if (profile.getGroup() == null || profile.getGroup().getCustomKitLimit() == 0) {
-                    Common.sendLang(player, "CUSTOM-PLAYER-KIT.NO-CUSTOM-KIT");
-                    return;
-                }
+        if (slot == premadeSlot) {
+            GUIManager.getInstance().searchGUI(GUIType.CustomLadder_Selector).open(player);
+        } else if (playerLadderEnabled && slot == playerSlot) {
+            if (profile.getGroup() == null || profile.getGroup().getCustomKitLimit() == 0) {
+                Common.sendLang(player, "CUSTOM-PLAYER-KIT.NO-CUSTOM-KIT");
+                return;
+            }
 
-                profile.getPlayerCustomKitSelector().update();
-                profile.getPlayerCustomKitSelector().open(player);
-                break;
+            profile.getPlayerCustomKitSelector().update();
+            profile.getPlayerCustomKitSelector().open(player);
         }
+    }
+
+    private static int configuredRows() {
+        int rows = GUIFile.getInt(BASE + ".ROWS", DEFAULT_ROWS);
+        return rows < 1 || rows > 6 ? DEFAULT_ROWS : rows;
+    }
+
+    private static int validSlot(int configured, int fallback, int size) {
+        if (configured >= 0 && configured < size) return configured;
+        return Math.min(fallback, size - 1);
     }
 }

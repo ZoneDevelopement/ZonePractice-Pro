@@ -8,6 +8,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.queue.CustomKitQueueManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
 import dev.nandi0813.practice.util.ItemCreateUtil;
@@ -149,7 +150,8 @@ public class ChooseQueueTypeGui extends GUI {
         }
 
         if (slot == backSlot()) {
-            GUIType backTarget = backTargets.getOrDefault(player.getUniqueId(), GUIType.Queue_Unranked);
+            GUIType backTarget = backTargets.getOrDefault(
+                    player.getUniqueId(), QueueModes.unrankedEnabled() ? GUIType.Queue_Unranked : GUIType.Queue_Ranked);
             GUI backGui = GUIManager.getInstance().searchGUI(backTarget);
             if (backGui != null) {
                 backGui.open(player);

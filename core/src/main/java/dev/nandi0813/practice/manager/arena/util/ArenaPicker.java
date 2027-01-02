@@ -2,6 +2,7 @@ package dev.nandi0813.practice.manager.arena.util;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.ladder.abstraction.Ladder;
 import java.util.List;
 import java.util.Random;
 import org.bukkit.Location;
@@ -14,10 +15,10 @@ public final class ArenaPicker {
 
     private ArenaPicker() {}
 
-    public static Arena pick(List<Arena> arenas, Random random) {
+    public static Arena pick(Ladder ladder, List<Arena> arenas, Random random) {
         if (arenas.isEmpty()) return null;
         List<Arena> warm = arenas.stream()
-                .filter(arena -> spawnsLoaded(arena.getAvailableArena()))
+                .filter(arena -> spawnsLoaded(arena.getAvailableArena(ladder)))
                 .toList();
         if (!warm.isEmpty() && random.nextDouble() < WARM_PREFERENCE) return warm.get(random.nextInt(warm.size()));
         return arenas.get(random.nextInt(arenas.size()));

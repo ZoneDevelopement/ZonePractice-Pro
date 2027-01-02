@@ -11,6 +11,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -97,6 +98,12 @@ public abstract class Ladder {
     protected boolean legacyBlastProtection = false;
 
     @Setter
+    protected boolean bedExplode = false;
+
+    @Setter
+    protected boolean windChargeReset = false;
+
+    @Setter
     protected int maxDuration = 600;
 
     @Setter
@@ -114,6 +121,10 @@ public abstract class Ladder {
     @Setter
     protected boolean resetBuildAfterRound = false;
 
+    // null until an admin sets it: the ladder type decides
+    @Getter(AccessLevel.NONE)
+    private Boolean crafting;
+
     @Setter
     protected boolean breakAllBlocks = false;
 
@@ -125,6 +136,9 @@ public abstract class Ladder {
 
     @Setter
     protected boolean countdownTitles = true;
+
+    @Setter
+    protected boolean duelSettings = true;
 
     protected BorderSettings borderSettings = new BorderSettings();
 
@@ -165,20 +179,33 @@ public abstract class Ladder {
         this.itemPickupMode = ladder.getItemPickupMode();
         this.legacyPearlVelocity = ladder.isLegacyPearlVelocity();
         this.legacyBlastProtection = ladder.isLegacyBlastProtection();
+        this.bedExplode = ladder.isBedExplode();
+        this.windChargeReset = ladder.isWindChargeReset();
         this.maxDuration = ladder.getMaxDuration();
         this.multiRoundStartCountdown = ladder.isMultiRoundStartCountdown();
         this.dropInventory = ladder.isDropInventory();
         this.startMove = ladder.isStartMove();
         this.healthBelowName = ladder.isHealthBelowName();
         this.resetBuildAfterRound = ladder.isResetBuildAfterRound();
+        this.crafting = ladder.crafting;
         this.breakAllBlocks = ladder.isBreakAllBlocks();
         this.roundEndDelay = ladder.getRoundEndDelay();
         this.roundStatusTitles = ladder.isRoundStatusTitles();
         this.countdownTitles = ladder.isCountdownTitles();
+        this.duelSettings = ladder.isDuelSettings();
         this.borderSettings = new BorderSettings(ladder.getBorderSettings());
     }
 
     public abstract List<Arena> getArenas();
+
+    public boolean isCrafting() {
+        if (crafting != null) return crafting;
+        return type == LadderType.BUILD || type == LadderType.SKYWARS || type == LadderType.PILLARS;
+    }
+
+    public void setCrafting(boolean crafting) {
+        this.crafting = crafting;
+    }
 
     public void setHearts(int hearts) {
         this.hearts = Math.clamp(hearts, 1, 20);
@@ -186,7 +213,7 @@ public abstract class Ladder {
 
     public List<Arena> getAvailableArenas() {
         List<Arena> arenas = new ArrayList<>();
-        for (Arena arena : getArenas()) if (arena.getAvailableArena() != null) arenas.add(arena);
+        for (Arena arena : getArenas()) if (arena.getAvailableArena(this) != null) arenas.add(arena);
         return arenas;
     }
 

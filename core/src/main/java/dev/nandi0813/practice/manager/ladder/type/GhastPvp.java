@@ -94,7 +94,8 @@ public class GhastPvp extends NormalLadder implements LadderHandle {
         if (!match.getCurrentRound().getRoundStatus().equals(RoundStatus.LIVE)) e.setCancelled(true);
         if (match.getCurrentStat(player).isSet()) return;
 
-        if (e.getCause().equals(EntityDamageEvent.DamageCause.FALL)) e.setCancelled(true);
+        if (e.getCause().equals(EntityDamageEvent.DamageCause.FALL) && !match.isFallDamageEnabled())
+            e.setCancelled(true);
     }
 
     /**

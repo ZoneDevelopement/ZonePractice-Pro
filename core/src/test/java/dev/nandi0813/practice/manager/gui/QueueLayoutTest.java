@@ -3,10 +3,13 @@ package dev.nandi0813.practice.manager.gui;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import dev.nandi0813.api.Interface.BotProvider;
+import dev.nandi0813.api.Interface.QueueMenuButton;
 import dev.nandi0813.practice.manager.api.BotRegistryImpl;
+import dev.nandi0813.practice.manager.api.QueueMenuRegistryImpl;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -20,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -207,6 +211,62 @@ final class QueueLayoutTest extends PluginTestBase {
         Queue queue = QueueManager.getInstance().getQueue(player);
         assertNotNull(queue, "ladder click on the freed slot must queue the player");
         assertSame(extra, queue.getLadder());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void addonButtonTakesFreeSlotsOnly(boolean ranked) {
+        QueueMenuRegistryImpl registry = QueueMenuRegistryImpl.getInstance();
+        List<Boolean> clicks = new ArrayList<>();
+        try {
+            registry.register(plugin, button("free", 20, ranked, clicks)); // slot of a ladder
+            registry.register(plugin, button("taken", 45, ranked, clicks)); // quick match
+            registry.register(plugin, button("other_menu", 51, !ranked, clicks));
+
+            PlayerMock player = open(ranked);
+            Inventory inventory = player.getOpenInventory().getTopInventory();
+            assertEquals(Material.BLAZE_POWDER, itemType(inventory, 20));
+            assertEquals(Material.NETHER_STAR, itemType(inventory, 45));
+            assertEquals(Material.GRAY_STAINED_GLASS_PANE, itemType(inventory, 51));
+
+            click(player, 20);
+            assertEquals(List.of(ranked), clicks);
+            assertNull(QueueManager.getInstance().getQueue(player));
+
+            registry.unregisterAll(plugin);
+            click(player, 20);
+            assertEquals(1, clicks.size(), "a removed button does nothing in an open menu");
+            player.closeInventory();
+            assertEquals(
+                    Material.GOLDEN_SWORD,
+                    itemType(open(ranked).getOpenInventory().getTopInventory(), 20));
+        } finally {
+            registry.unregisterAll(plugin);
+        }
+    }
+
+    private static QueueMenuButton button(String id, int slot, boolean shownInRanked, List<Boolean> clicks) {
+        return new QueueMenuButton() {
+            @Override
+            public String getId() {
+                return id;
+            }
+
+            @Override
+            public int getSlot() {
+                return slot;
+            }
+
+            @Override
+            public ItemStack getIcon(boolean ranked) {
+                return ranked == shownInRanked ? new ItemStack(Material.BLAZE_POWDER) : null;
+            }
+
+            @Override
+            public void onClick(Player player, boolean ranked) {
+                clicks.add(ranked);
+            }
+        };
     }
 
     private PlayerMock open(boolean ranked) {

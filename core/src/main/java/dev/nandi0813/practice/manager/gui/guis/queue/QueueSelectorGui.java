@@ -43,7 +43,8 @@ public abstract class QueueSelectorGui extends GUI {
     // page -> slot -> ladder mapping, used for click-handling and live updates
     private final Map<Integer, Map<Integer, NormalLadder>> pageLadderSlots = new HashMap<>();
     private final Map<Integer, Map<Integer, ItemStack>> templateItems = new HashMap<>();
-    private final Map<Integer, Integer> selectorSlotToPage = new HashMap<>();
+    private final Map<Integer, Map<Integer, Integer>> pageSelectorSlots = new HashMap<>();
+    private int buildingPage;
 
     private long lastUpdateTime = -1L;
     private BukkitTask tickerTask = null;
@@ -71,10 +72,41 @@ public abstract class QueueSelectorGui extends GUI {
 
     protected abstract void onLadderClick(Player player, NormalLadder ladder);
 
+    protected boolean matchesRequiredType(NormalLadder ladder) {
+        return ladder.getMatchTypes().contains(MatchType.DUEL);
+    }
+
+    protected boolean showDisabledLadders() {
+        return ConfigManager.getBoolean(getQueueConfigPath() + ".SELECTOR-GUI.SHOW-DISABLED-LADDERS");
+    }
+
+    protected boolean showLiveQueueData() {
+        return true;
+    }
+
+    protected boolean isQuickMatchAllowed() {
+        return true;
+    }
+
+    protected boolean shouldAppendUncategorizedLadders() {
+        return false;
+    }
+
+    protected boolean acceptsClick(Player player) {
+        return true;
+    }
+
+    protected String resolveTitle(String rawTitle, String categoryDisplayName) {
+        return rawTitle.replace("%weight_class%", getWeightClass().getName())
+                .replace("%category%", categoryDisplayName);
+    }
+
+    protected void customizeLadderIcon(NormalLadder ladder, GUIItem icon) {}
+
     protected void decoratePage(int pageId, Inventory inventory) {}
 
     protected boolean isReservedSlot(int slot, int inventorySize) {
-        return selectorSlotToPage.containsKey(slot) || slot == getQuickMatchSlot();
+        return pageSelectorSlots.getOrDefault(buildingPage, Map.of()).containsKey(slot) || slot == getQuickMatchSlot();
     }
 
     protected boolean handleCustomTopInventoryClick(
@@ -122,7 +154,7 @@ public abstract class QueueSelectorGui extends GUI {
         this.gui.clear();
         this.pageLadderSlots.clear();
         this.templateItems.clear();
-        this.selectorSlotToPage.clear();
+        this.pageSelectorSlots.clear();
 
         List<CategoryConfig> categories = loadCategories(queuePath);
         if (categories.isEmpty()) {
@@ -137,11 +169,12 @@ public abstract class QueueSelectorGui extends GUI {
         GUIItem ladderTemplate = GUIFile.getGuiItem(guiPath + ".ICONS.LADDER");
 
         for (int i = 0; i < categories.size(); i++) {
-            int pageId = i + 1;
-            CategoryConfig category = categories.get(i);
-            if (!category.iconDisabled() && category.selectorSlot() >= 0 && category.selectorSlot() < rows * 9) {
-                selectorSlotToPage.put(category.selectorSlot(), pageId);
+            Map<Integer, Integer> slots = new HashMap<>();
+            for (int j = 0; j < categories.size(); j++) {
+                int slot = selectorSlotOn(categories.get(i), categories.get(j));
+                if (slot >= 0 && slot < rows * 9) slots.put(slot, j + 1);
             }
+            pageSelectorSlots.put(i + 1, slots);
         }
 
         for (int i = 0; i < categories.size(); i++) {
@@ -246,6 +279,7 @@ public abstract class QueueSelectorGui extends GUI {
     @Override
     public void open(Player player, int page) {
         super.open(player, page);
+        if (!showLiveQueueData()) return;
         // Delay matches the 2L delay in GUI.open so we start only after inGuiPlayers is set
         Bukkit.getScheduler()
                 .runTaskLater(
@@ -280,9 +314,9 @@ public abstract class QueueSelectorGui extends GUI {
             String guiPath,
             Map<Integer, Inventory> existingInventories) {
 
-        String title = GUIFile.getString(guiPath + ".TITLE")
-                .replace("%weight_class%", getWeightClass().getName())
-                .replace("%category%", currentCategory.displayName());
+        buildingPage = pageId;
+
+        String title = resolveTitle(GUIFile.getString(guiPath + ".TITLE"), currentCategory.displayName());
 
         int size = rows * 9;
         Inventory inventory = existingInventories.get(pageId);
@@ -307,74 +341,109 @@ public abstract class QueueSelectorGui extends GUI {
         placeCategorySelectors(inventory, currentCategory, allCategories, actualSize, guiPath);
         placeQuickMatchItem(inventory, filler, actualSize, guiPath);
 
-        int ladderAmount = Math.min(
-                currentCategory.ladderNames().size(),
-                currentCategory.ladderSlots().size());
+        List<Integer> configuredSlots = currentCategory.ladderSlots();
+        int ladderAmount = Math.min(currentCategory.ladderNames().size(), configuredSlots.size());
+        Set<Integer> usedSlots = new HashSet<>();
         for (int index = 0; index < ladderAmount; index++) {
             String ladderName = currentCategory.ladderNames().get(index).trim();
-            int slot = currentCategory.ladderSlots().get(index);
+            int slot = configuredSlots.get(index);
 
-            if (slot < 0 || slot >= actualSize) {
-                continue;
-            }
-
-            boolean ownHiddenSelector = currentCategory.hideWhenSelected() && slot == currentCategory.selectorSlot();
-            if (!ownHiddenSelector && isReservedSlot(slot, actualSize)) {
+            if (slot < 0 || slot >= actualSize || isReservedSlot(slot, actualSize)) {
                 continue;
             }
 
             NormalLadder ladder = LadderManager.getInstance().getLadder(ladderName);
-            if (ladder == null
-                    || !isValidLadder(ladder)
-                    || !ladder.getMatchTypes().contains(MatchType.DUEL)) {
+            if (ladder == null || !isValidLadder(ladder) || !matchesRequiredType(ladder)) {
                 continue;
             }
 
-            GUIItem icon = getLadderIcon(ladder, ladderTemplate, guiPath);
-            if (icon == null) continue;
-
-            icon.replace("%ladder%", ladder.getDisplayName());
-
-            boolean activeLadder = ladder.isEnabled() && !ladder.isFrozen();
-
-            // Disabled/frozen templates may only define lore/name; fallback to ladder icon in that case.
-            if (icon.getMaterial() == null && icon.getBaseItemStack() == null && ladder.getIcon() != null) {
-                icon.setBaseItem(ladder.getIcon());
+            if (placeLadderIcon(inventory, slot, ladder, ladderTemplate, guiPath, slotMap, pageTemplates)) {
+                usedSlots.add(slot);
             }
+        }
 
-            if (activeLadder && ladder.getIcon() != null) {
-                icon.setBaseItem(ladder.getIcon());
+        if (shouldAppendUncategorizedLadders() && pageId == 1) {
+            Set<String> categorizedNames = new HashSet<>();
+            for (CategoryConfig cat : allCategories) {
+                for (String name : cat.ladderNames()) {
+                    categorizedNames.add(name.trim().toLowerCase(Locale.ROOT));
+                }
             }
-
-            if (icon.getMaterial() == null && icon.getBaseItemStack() == null) {
-                continue;
+            List<Integer> freeSlots = new ArrayList<>();
+            for (int slot : configuredSlots) {
+                if (slot >= 0 && slot < actualSize && !isReservedSlot(slot, actualSize) && !usedSlots.contains(slot)) {
+                    freeSlots.add(slot);
+                }
             }
-
-            // Apply live queue counters only to active ladders.
-            if (activeLadder) {
-                updateIconWithQueueData(ladder, icon, guiPath);
-            }
-
-            ItemStack renderedItem = icon.get();
-            slotMap.put(slot, ladder);
-            inventory.setItem(slot, renderedItem);
-
-            if (activeLadder) {
-                // Store a raw template (placeholders intact, no live counts) for the ticker.
-                GUIItem rawTemplate = ladderTemplate.cloneItem();
-                rawTemplate.replace("%ladder%", ladder.getDisplayName());
-                if (ladder.getIcon() != null) rawTemplate.setBaseItem(ladder.getIcon());
-                // Apply only the LB lore (which is static) but NOT %in_queue%/%in_fight%
-                String lbFormat = GUIFile.getString(guiPath + ".LB-FORMAT");
-                rawTemplate.setLore(QueueGuiUtil.replaceLore(lbFormat, rawTemplate.getLore(), ladder));
-                rawTemplate.replace("%weight_class%", getWeightClass().getName());
-                rawTemplate.setAmount(1);
-                pageTemplates.put(slot, rawTemplate.get());
+            int freeIndex = 0;
+            for (NormalLadder ladder : LadderManager.getInstance().getLadders()) {
+                if (freeIndex >= freeSlots.size()) break;
+                if (categorizedNames.contains(ladder.getName().toLowerCase(Locale.ROOT))) continue;
+                if (!isValidLadder(ladder) || !matchesRequiredType(ladder)) continue;
+                int slot = freeSlots.get(freeIndex);
+                if (placeLadderIcon(inventory, slot, ladder, ladderTemplate, guiPath, slotMap, pageTemplates)) {
+                    usedSlots.add(slot);
+                    freeIndex++;
+                }
             }
         }
 
         decoratePage(pageId, inventory);
         fillEmptyConfiguredSlots(inventory, guiPath);
+    }
+
+    private boolean placeLadderIcon(
+            Inventory inventory,
+            int slot,
+            NormalLadder ladder,
+            GUIItem ladderTemplate,
+            String guiPath,
+            Map<Integer, NormalLadder> slotMap,
+            Map<Integer, ItemStack> pageTemplates) {
+        GUIItem icon = getLadderIcon(ladder, ladderTemplate, guiPath);
+        if (icon == null) return false;
+
+        icon.replace("%ladder%", ladder.getDisplayName());
+
+        boolean activeLadder = ladder.isEnabled() && !ladder.isFrozen();
+
+        // Disabled/frozen templates may only define lore/name; fallback to ladder icon in that case.
+        if (icon.getMaterial() == null && icon.getBaseItemStack() == null && ladder.getIcon() != null) {
+            icon.setBaseItem(ladder.getIcon());
+        }
+
+        if (activeLadder && ladder.getIcon() != null) {
+            icon.setBaseItem(ladder.getIcon());
+        }
+
+        if (icon.getMaterial() == null && icon.getBaseItemStack() == null) {
+            return false;
+        }
+
+        // Apply live queue counters only to active ladders when live queue data is shown.
+        if (activeLadder && showLiveQueueData()) {
+            updateIconWithQueueData(ladder, icon, guiPath);
+        }
+
+        customizeLadderIcon(ladder, icon);
+
+        ItemStack renderedItem = icon.get();
+        slotMap.put(slot, ladder);
+        inventory.setItem(slot, renderedItem);
+
+        if (activeLadder && showLiveQueueData()) {
+            // Store a raw template (placeholders intact, no live counts) for the ticker.
+            GUIItem rawTemplate = ladderTemplate.cloneItem();
+            rawTemplate.replace("%ladder%", ladder.getDisplayName());
+            if (ladder.getIcon() != null) rawTemplate.setBaseItem(ladder.getIcon());
+            // Apply only the LB lore (which is static) but NOT %in_queue%/%in_fight%
+            String lbFormat = GUIFile.getString(guiPath + ".LB-FORMAT");
+            rawTemplate.setLore(QueueGuiUtil.replaceLore(lbFormat, rawTemplate.getLore(), ladder));
+            rawTemplate.replace("%weight_class%", getWeightClass().getName());
+            rawTemplate.setAmount(1);
+            pageTemplates.put(slot, rawTemplate.get());
+        }
+        return true;
     }
 
     private void fillEmptyConfiguredSlots(Inventory inventory, String guiPath) {
@@ -425,7 +494,7 @@ public abstract class QueueSelectorGui extends GUI {
             return;
         }
 
-        if (!isQuickMatchEnabled()) {
+        if (!isQuickMatchAllowed() || !isQuickMatchEnabled()) {
             inventory.setItem(quickMatchSlot, filler);
             return;
         }
@@ -451,17 +520,12 @@ public abstract class QueueSelectorGui extends GUI {
             int actualSize,
             String guiPath) {
         for (CategoryConfig category : allCategories) {
-            if (category.iconDisabled()) {
-                continue;
-            }
-
-            int selectorSlot = category.selectorSlot();
+            int selectorSlot = selectorSlotOn(currentCategory, category);
             if (selectorSlot < 0 || selectorSlot >= actualSize) {
                 continue;
             }
 
             boolean selected = currentCategory.key().equalsIgnoreCase(category.key());
-            if (selected && category.hideWhenSelected()) continue;
             GUIItem selectorTemplate = getCategorySelectorTemplate(guiPath, selected);
             if (selectorTemplate == null) {
                 continue;
@@ -540,12 +604,14 @@ public abstract class QueueSelectorGui extends GUI {
     }
 
     private GUIItem getLadderIcon(NormalLadder ladder, GUIItem template, String guiPath) {
-        boolean showDisabled = ConfigManager.getBoolean(getQueueConfigPath() + ".SELECTOR-GUI.SHOW-DISABLED-LADDERS");
+        boolean showDisabled = showDisabledLadders();
 
         if (ladder.isEnabled()) {
             if (!ladder.isFrozen()) {
                 GUIItem activeIcon = template.cloneItem();
-                updateIconWithQueueData(ladder, activeIcon, guiPath);
+                if (showLiveQueueData()) {
+                    updateIconWithQueueData(ladder, activeIcon, guiPath);
+                }
                 return activeIcon;
             } else {
                 return GUIFile.getGuiItem(guiPath + ".ICONS.FROZEN-LADDER-ITEM").cloneItem();
@@ -591,6 +657,7 @@ public abstract class QueueSelectorGui extends GUI {
 
         e.setCancelled(true);
 
+        if (!acceptsClick(player)) return;
         if (item == null || item.getType() == Material.AIR) return;
         if (rawSlot >= inventoryView.getTopInventory().getSize()) return;
 
@@ -598,8 +665,9 @@ public abstract class QueueSelectorGui extends GUI {
             return;
         }
 
-        if (selectorSlotToPage.containsKey(rawSlot)) {
-            int targetPage = selectorSlotToPage.get(rawSlot);
+        Map<Integer, Integer> selectors = pageSelectorSlots.get(page);
+        if (selectors != null && selectors.containsKey(rawSlot)) {
+            int targetPage = selectors.get(rawSlot);
             if (targetPage != page) {
                 if (this.gui.containsKey(targetPage)) {
                     this.open(player, targetPage);
@@ -608,7 +676,7 @@ public abstract class QueueSelectorGui extends GUI {
             }
         }
 
-        if (rawSlot == getQuickMatchSlot() && isQuickMatchEnabled()) {
+        if (rawSlot == getQuickMatchSlot() && isQuickMatchAllowed() && isQuickMatchEnabled()) {
             Map<Integer, NormalLadder> ladders = pageLadderSlots.get(page);
             if (ladders == null || ladders.isEmpty()) {
                 return;
@@ -617,7 +685,7 @@ public abstract class QueueSelectorGui extends GUI {
             NormalLadder randomLadder = getRandomQuickMatchLadder(ladders);
             if (randomLadder != null) {
                 onLadderClick(player, randomLadder);
-                applySelectionGlow(player, page, inventoryView.getTopInventory());
+                if (showLiveQueueData()) applySelectionGlow(player, page, inventoryView.getTopInventory());
             }
             return;
         }
@@ -629,7 +697,7 @@ public abstract class QueueSelectorGui extends GUI {
 
         if (currentMap.containsKey(rawSlot)) {
             onLadderClick(player, currentMap.get(rawSlot));
-            applySelectionGlow(player, page, inventoryView.getTopInventory());
+            if (showLiveQueueData()) applySelectionGlow(player, page, inventoryView.getTopInventory());
         }
     }
 
@@ -763,6 +831,17 @@ public abstract class QueueSelectorGui extends GUI {
             boolean iconDisabled = ConfigManager.getBoolean(categoryPath + ".ICON-DISABLED");
             boolean hideWhenSelected = ConfigManager.getBoolean(categoryPath + ".HIDE-WHEN-SELECTED");
 
+            Map<String, Integer> selectorSlotOverrides = new HashMap<>();
+            ConfigurationSection overrideSection =
+                    ConfigManager.getConfig().getConfigurationSection(categoryPath + ".SELECTOR-SLOTS");
+            if (overrideSection != null) {
+                for (String key : overrideSection.getKeys(false)) {
+                    if (overrideSection.isInt(key)) {
+                        selectorSlotOverrides.put(key.toUpperCase(Locale.ROOT), overrideSection.getInt(key));
+                    }
+                }
+            }
+
             categories.add(new CategoryConfig(
                     categoryKey,
                     displayName,
@@ -772,7 +851,8 @@ public abstract class QueueSelectorGui extends GUI {
                     ladders,
                     new ArrayList<>(ladderSlots),
                     iconDisabled,
-                    hideWhenSelected));
+                    hideWhenSelected,
+                    selectorSlotOverrides));
         }
 
         return categories;
@@ -849,7 +929,17 @@ public abstract class QueueSelectorGui extends GUI {
             List<String> ladderNames,
             List<Integer> ladderSlots,
             boolean iconDisabled,
-            boolean hideWhenSelected) {}
+            boolean hideWhenSelected,
+            Map<String, Integer> selectorSlotOverrides) {}
+
+    /** Slot of {@code category}'s selector while {@code page}'s page is open, or -1 when hidden there. */
+    private static int selectorSlotOn(CategoryConfig page, CategoryConfig category) {
+        if (category.iconDisabled()) return -1;
+        Integer override = page.selectorSlotOverrides().get(category.key().toUpperCase(Locale.ROOT));
+        if (override != null) return override;
+        if (page.key().equalsIgnoreCase(category.key()) && category.hideWhenSelected()) return -1;
+        return category.selectorSlot();
+    }
     /**
      * Replaces %in_queue% and %in_fight% in a Component using Adventure's
      * text replacement API so colors and decorations (italic=false) are preserved.

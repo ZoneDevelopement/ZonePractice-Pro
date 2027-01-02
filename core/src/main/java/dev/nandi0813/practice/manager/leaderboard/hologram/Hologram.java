@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.group.Group;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.StringUtil;
 import java.util.ArrayList;
@@ -79,14 +80,14 @@ public abstract class Hologram {
         this.hologramType = hologramType;
         this.hologramRunnable = new HologramRunnable(this);
         this.showStat = 10;
-        this.leaderboardType = LbSecondaryType.ELO;
+        this.leaderboardType = defaultType();
     }
 
     protected Hologram(String name, HologramType hologramType) {
         this.name = name;
         this.hologramType = hologramType;
         this.hologramRunnable = new HologramRunnable(this);
-        this.leaderboardType = LbSecondaryType.ELO;
+        this.leaderboardType = defaultType();
         this.getData();
 
         if (!this.isReadyToEnable()) {
@@ -99,6 +100,15 @@ public abstract class Hologram {
     public abstract void setAbstractData(YamlConfiguration config);
 
     public abstract boolean isReadyToEnable();
+
+    private static LbSecondaryType defaultType() {
+        return QueueModes.rankedEnabled() ? LbSecondaryType.ELO : LbSecondaryType.WIN;
+    }
+
+    /** A ranked-related type stays saved but the hologram is not shown while ranked is off. */
+    protected boolean typeAllowed() {
+        return leaderboardType != null && (QueueModes.rankedEnabled() || !leaderboardType.isRankedRelated());
+    }
 
     public abstract Leaderboard getNextLeaderboard();
 
@@ -247,6 +257,11 @@ public abstract class Hologram {
         }
 
         try {
+            if (!typeAllowed()) {
+                despawn();
+                return;
+            }
+
             if (baseLocation == null || baseLocation.getWorld() == null) {
                 return;
             }

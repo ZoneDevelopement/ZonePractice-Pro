@@ -8,6 +8,6 @@ final class SupportedServerVersionsTest {
 
     @Test
     void listsSupportedServerVersions() {
-        assertEquals("1.21.11, 26.1, 26.2, or 26.3", ZonePractice.SUPPORTED_SERVER_VERSIONS);
+        assertEquals("1.21.11, 26.1, 26.2, 26.3, or 26.4", ZonePractice.SUPPORTED_SERVER_VERSIONS);
     }
 }

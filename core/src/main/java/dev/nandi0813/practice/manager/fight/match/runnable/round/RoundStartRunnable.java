@@ -44,7 +44,7 @@ public class RoundStartRunnable extends BukkitRunnable {
         Ladder ladder = match.getLadder();
 
         if (this.round.getRoundNumber() == 1 || ladder.isMultiRoundStartCountdown())
-            this.seconds = ladder.getStartCountdown();
+            this.seconds = match.getEffectiveStartCountdown();
         else this.seconds = 0;
     }
 
@@ -116,10 +116,10 @@ public class RoundStartRunnable extends BukkitRunnable {
         this.round.setRoundStatus(RoundStatus.START);
 
         running = true;
-        this.runTaskTimer(
-                ZonePractice.getInstance(),
-                match.getLadder().isMultiRoundStartCountdown() || round.getRoundNumber() == 1 ? 20L : 0,
-                20L);
+        long initialDelay = this.seconds > 0
+                ? (match.getLadder().isMultiRoundStartCountdown() || round.getRoundNumber() == 1 ? 20L : 0L)
+                : (round.getRoundNumber() == 1 ? 1L : 0L);
+        this.runTaskTimer(ZonePractice.getInstance(), initialDelay, 20L);
 
         if (ConfigManager.getBoolean("MATCH-SETTINGS.SNEAK-TO-SKIP-COUNTDOWN", true)
                 && seconds > 1

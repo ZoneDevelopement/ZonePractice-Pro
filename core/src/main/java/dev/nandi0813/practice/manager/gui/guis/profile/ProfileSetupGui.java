@@ -18,6 +18,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.RankedBan;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.manager.profile.group.Group;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.manager.spectator.SpectatorManager;
 import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.InventoryUtil;
@@ -78,7 +79,7 @@ public class ProfileSetupGui extends GUI {
                 16,
                 GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.STATISTICS")
                         .get());
-        inventory.setItem(19, getRankedBanItem(profile));
+        inventory.setItem(19, QueueModes.rankedEnabled() ? getRankedBanItem(profile) : GUIManager.getFILLER_ITEM());
         inventory.setItem(
                 31,
                 GUIFile.getGuiItem("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.REFRESH")
@@ -196,6 +197,7 @@ public class ProfileSetupGui extends GUI {
                     profileLadderStats.open(player);
                     break;
                 case 19:
+                    if (!QueueModes.rankedEnabled()) break;
                     player.performCommand(
                             "practice ranked unban " + profile.getPlayer().getName());
                     this.update();
@@ -210,7 +212,8 @@ public class ProfileSetupGui extends GUI {
     private static ItemStack getBasicInfoItem(Profile profile) {
         GUIItem guiItem = new GUIItem(ItemCreateUtil.getPlayerHead(profile.getPlayer()));
         guiItem.setName(GUIFile.getString("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.BASIC-INFO.NAME"));
-        guiItem.setLore(GUIFile.getStringList("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.BASIC-INFO.LORE"));
+        guiItem.setLore(QueueModes.filterLore(
+                GUIFile.getStringList("GUIS.PLAYER-INFORMATION.MAIN-PAGE.ICONS.BASIC-INFO.LORE")));
 
         guiItem.replace("%player%", profile.getPlayer().getName())
                 .replace("%uuid%", String.valueOf(profile.getUuid()))

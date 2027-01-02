@@ -329,7 +329,7 @@ public class FireballFight extends BedFight implements CustomConfig, LadderHandl
                 || cause.equals(EntityDamageEvent.DamageCause.BLOCK_EXPLOSION)) {
             e.setDamage(0);
         } else if (cause.equals(EntityDamageEvent.DamageCause.FALL)) {
-            e.setCancelled(true);
+            if (!match.isFallDamageEnabled()) e.setCancelled(true);
         } else if (voidDamage) {
             e.setDamage(0);
 

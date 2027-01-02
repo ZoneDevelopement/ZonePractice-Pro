@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.NormalArena;
+import dev.nandi0813.practice.manager.fight.listener.BuildListener;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.fight.util.ChangedBlock;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
@@ -24,8 +25,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.minecart.ExplosiveMinecart;
+import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,6 +65,12 @@ final class RollbackChunkTest extends PluginTestBase {
     static Arena replaceArena;
     static NormalLadder lateFireLadder;
     static Arena lateFireArena;
+    static NormalLadder vehicleLadder;
+    static Arena vehicleArena;
+    static NormalLadder sharedBasicLadder;
+    static Arena sharedBasicArena;
+    static NormalLadder boundaryLadder;
+    static Arena boundaryArena;
 
     @BeforeAll
     static void setUpLaddersAndArenas() {
@@ -86,6 +98,12 @@ final class RollbackChunkTest extends PluginTestBase {
         replaceArena = Fixtures.buildArena("RArenaP", replaceLadder);
         lateFireLadder = Fixtures.ladder("RBuildL", LadderType.BUILD, WeightClassType.UNRANKED);
         lateFireArena = Fixtures.buildArena("RArenaL", lateFireLadder);
+        vehicleLadder = Fixtures.ladder("RBuildV", LadderType.BUILD, WeightClassType.UNRANKED);
+        vehicleArena = Fixtures.buildArena("RArenaV", vehicleLadder);
+        sharedBasicLadder = Fixtures.ladder("RBasicShared", LadderType.BASIC, WeightClassType.UNRANKED);
+        sharedBasicArena = Fixtures.arena("RBasicSharedArena", sharedBasicLadder);
+        boundaryLadder = Fixtures.ladder("RBuildBounds", LadderType.BUILD, WeightClassType.UNRANKED);
+        boundaryArena = Fixtures.buildArena("RArenaBounds", boundaryLadder);
     }
 
     private static Match startMatch(NormalLadder ladder, PlayerMock a, PlayerMock b) {
@@ -515,5 +533,134 @@ final class RollbackChunkTest extends PluginTestBase {
         }
         quit(a);
         quit(b);
+    }
+
+    @Test
+    void placedMinecartOutsideTheChunkRangeIsRemoved() {
+        PlayerMock a = join("RollA13");
+        PlayerMock b = join("RollB13");
+        startMatch(vehicleLadder, a, b);
+        Location spot = at(vehicleArena, 2, 1, 2);
+        ExplosiveMinecart cart = spot.getWorld().spawn(spot, ExplosiveMinecart.class);
+        new BuildListener()
+                .onEntityPlace(new EntityPlaceEvent(cart, a, spot.getBlock(), BlockFace.UP, EquipmentSlot.HAND));
+        // Two chunks past the arena's upper X, so no arena chunk sweep reaches the cart.
+        Location far = at(vehicleArena, 0, 1, 0);
+        far.setX(vehicleArena.getCuboid().getUpperX() + 40.5);
+        far.getChunk();
+        cart.teleport(far);
+        b.damage(1000, a);
+        tickUntil(() -> vehicleArena.isAvailable(), 1000, "arena available after rollback");
+        assertFalse(cart.isValid(), "placed minecart removed");
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void rollbackChunkSweepDoesNotRemoveEntitiesOutsideArenaCuboid() {
+        PlayerMock a = join("RollA14");
+        PlayerMock b = join("RollB14");
+        startMatch(boundaryLadder, a, b);
+
+        Location insideLoc = at(boundaryArena, 2, 1, 2);
+        Item insideItem = insideLoc.getWorld().dropItem(insideLoc, new ItemStack(Material.STONE));
+
+        // Same chunk as insideLoc, but above the cuboid's upper Y boundary.
+        Location outsideSameChunk = new Location(
+                insideLoc.getWorld(),
+                insideLoc.getX(),
+                boundaryArena.getCuboid().getUpperY() + 10.0,
+                insideLoc.getZ());
+        assertFalse(boundaryArena.getCuboid().contains(outsideSameChunk));
+        Item outsideItem = outsideSameChunk.getWorld().dropItem(outsideSameChunk, new ItemStack(Material.DIAMOND));
+
+        b.damage(1000, a);
+        tickUntil(() -> boundaryArena.isAvailable(), 1000, "arena available after rollback");
+
+        assertFalse(insideItem.isValid(), "entity inside arena cuboid removed");
+        assertTrue(outsideItem.isValid(), "entity outside arena cuboid preserved even in same chunk");
+        outsideItem.remove();
+        quit(a);
+        quit(b);
+    }
+
+    @Test
+    void sharedNonBuildArenaIsSweptWhenItsMatchesEndTogether() {
+        PlayerMock a1 = join("RollT1");
+        PlayerMock b1 = join("RollT2");
+        PlayerMock a2 = join("RollT3");
+        PlayerMock b2 = join("RollT4");
+        Match match1 = startMatch(sharedBasicLadder, a1, b1);
+        Match match2 = startMatch(sharedBasicLadder, a2, b2);
+        assertEquals(match1.getArena(), match2.getArena());
+
+        Location spot = at(sharedBasicArena, 2, 1, 2);
+        ArmorStand untracked = spot.getWorld().spawn(spot, ArmorStand.class);
+
+        // Enough fire to spread each rollback over several ticks, so both final sweeps run while both matches are live.
+        for (int x = 0; x < 10; x++)
+            for (int z = 0; z < 5; z++) {
+                match1.getFightChange()
+                        .trackFirePosition(at(sharedBasicArena, x, 1, z).getBlock());
+                match2.getFightChange()
+                        .trackFirePosition(at(sharedBasicArena, x, 1, z).getBlock());
+            }
+
+        RollbackScheduler.budgetNanos = 0;
+        try {
+            b1.damage(1000, a1);
+            b2.damage(1000, a2);
+            tickUntil(
+                    () -> !MatchManager.getInstance().getLiveMatches().contains(match1)
+                            && !MatchManager.getInstance().getLiveMatches().contains(match2),
+                    1000,
+                    "both matches ended");
+        } finally {
+            RollbackScheduler.budgetNanos = RollbackScheduler.DEFAULT_BUDGET_NANOS;
+        }
+
+        assertFalse(untracked.isValid(), "untracked entity swept");
+        quit(a1);
+        quit(b1);
+        quit(a2);
+        quit(b2);
+    }
+
+    @Test
+    void sharedNonBuildArenaRollbackPreservesConcurrentMatchEntities() {
+        PlayerMock a1 = join("RollS1");
+        PlayerMock b1 = join("RollS2");
+        PlayerMock a2 = join("RollS3");
+        PlayerMock b2 = join("RollS4");
+
+        Match match1 = startMatch(sharedBasicLadder, a1, b1);
+        Match match2 = startMatch(sharedBasicLadder, a2, b2);
+        assertEquals(sharedBasicArena, match1.getArena());
+        assertEquals(sharedBasicArena, match2.getArena());
+
+        Location spot = at(sharedBasicArena, 2, 1, 2);
+        Item match1Drop = spot.getWorld().dropItem(spot, new ItemStack(Material.IRON_INGOT));
+        match1.addEntityChange(match1Drop);
+        Item match2Drop = spot.getWorld().dropItem(spot, new ItemStack(Material.GOLD_INGOT));
+        match2.addEntityChange(match2Drop);
+
+        // Ending match1 on the shared arena must remove match1's tracked entities without touching match2's.
+        b1.damage(1000, a1);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match1), 600, "match1 ended");
+        tick(10);
+
+        assertFalse(match1Drop.isValid(), "match1 tracked entity removed");
+        assertTrue(match2Drop.isValid(), "concurrent match2 entity preserved on shared arena");
+
+        // Ending match2 cleans up its entities as well.
+        b2.damage(1000, a2);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match2), 600, "match2 ended");
+        tick(10);
+
+        assertFalse(match2Drop.isValid(), "match2 tracked entity removed");
+        quit(a1);
+        quit(b1);
+        quit(a2);
+        quit(b2);
     }
 }

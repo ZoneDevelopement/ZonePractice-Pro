@@ -128,9 +128,9 @@ public class PartyFFA extends Match {
                         .getSound(SoundType.MATCH_PLAYER_DEATH)
                         .play(this.getPeople());
 
-                PlayerUtil.setFightPlayer(player, ladder);
+                PlayerUtil.setFightPlayer(player, this);
 
-                if (ladder.isDropInventory())
+                if (this.isDropInventoryEnabled())
                     addEntityChange(dev.nandi0813.practice.manager.fight.util.PlayerUtil.dropPlayerInventory(player));
                 else dev.nandi0813.practice.manager.fight.util.PlayerUtil.clearInventory(player);
                 EliminatedTargetsItem.give(player);

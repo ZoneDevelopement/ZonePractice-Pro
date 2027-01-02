@@ -5,10 +5,10 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.ConfigFile;
 import dev.nandi0813.practice.manager.backend.ConfigManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
-import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
+import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +23,15 @@ public class DivisionManager extends ConfigFile implements Listener {
 
     private final boolean COUNT_BY_WINS;
     private final boolean COUNT_BY_ELO;
+
+    /** With ranked off there is no elo, so divisions count wins instead. */
+    public boolean isCOUNT_BY_ELO() {
+        return COUNT_BY_ELO && QueueModes.rankedEnabled();
+    }
+
+    public boolean isCOUNT_BY_WINS() {
+        return COUNT_BY_WINS || (COUNT_BY_ELO && !QueueModes.rankedEnabled());
+    }
 
     private static DivisionManager instance;
 
@@ -81,16 +90,16 @@ public class DivisionManager extends ConfigFile implements Listener {
             }
 
             boolean meetsExperience = division.getExperience() <= experience;
-            boolean meetsWins = !COUNT_BY_WINS || division.getWin() <= wins;
-            boolean meetsElo = !COUNT_BY_ELO || division.getElo() <= elo;
+            boolean meetsWins = !isCOUNT_BY_WINS() || division.getWin() <= wins;
+            boolean meetsElo = !isCOUNT_BY_ELO() || division.getElo() <= elo;
 
             if (meetsExperience && meetsWins && meetsElo) {
                 if (nextDivision == null) {
                     return division;
                 } else {
                     boolean nextExperience = nextDivision.getExperience() > experience;
-                    boolean nextWins = COUNT_BY_WINS && nextDivision.getWin() > wins;
-                    boolean nextElo = COUNT_BY_ELO && nextDivision.getElo() > elo;
+                    boolean nextWins = isCOUNT_BY_WINS() && nextDivision.getWin() > wins;
+                    boolean nextElo = isCOUNT_BY_ELO() && nextDivision.getElo() > elo;
 
                     if (nextExperience || nextWins || nextElo) {
                         return division;
@@ -169,7 +178,7 @@ public class DivisionManager extends ConfigFile implements Listener {
         }
 
         // Check wins requirement (only if wins are counted)
-        if (this.COUNT_BY_WINS && wins < this.minimumForRanked.getWin()) {
+        if (this.isCOUNT_BY_WINS() && wins < this.minimumForRanked.getWin()) {
             return false;
         }
 
@@ -206,7 +215,7 @@ public class DivisionManager extends ConfigFile implements Listener {
                 String.valueOf(expProgress));
 
         // Wins progress (if wins are counted)
-        if (this.COUNT_BY_WINS) {
+        if (this.isCOUNT_BY_WINS()) {
             int winsProgress = requirementPercent(currentWins, requiredWins);
             Common.sendLang(
                     player,
@@ -258,7 +267,7 @@ public class DivisionManager extends ConfigFile implements Listener {
     @EventHandler
     public void onMatchEnd(MatchEndEvent e) {
         Match match = (Match) e.getMatch();
-        if (match.getType() == MatchType.BOT) return;
+        if (!match.isStatsEnabled()) return;
         if (!(match.getLadder() instanceof NormalLadder)) {
             return;
         }
@@ -266,39 +275,43 @@ public class DivisionManager extends ConfigFile implements Listener {
         int expReceived = match.getDuration();
 
         for (Player player : match.getPlayers()) {
-            Profile profile = ProfileManager.getInstance().getProfile(player);
-            profile.getStats().setExperience(profile.getStats().getExperience() + expReceived);
-
             Common.sendLang(player, "MATCH.EXP-RECEIVED", "%exp%", String.valueOf(expReceived));
+            addExperience(player, expReceived);
+        }
+    }
 
-            Division oldDivision = profile.getStats().getDivision();
-            Division newDivision = this.getDivision(profile);
+    /** Adds experience and moves the player to the division it earns. */
+    public void addExperience(Player player, int amount) {
+        Profile profile = ProfileManager.getInstance().getProfile(player);
+        profile.getStats().setExperience(profile.getStats().getExperience() + amount);
 
-            if (oldDivision != newDivision) {
-                profile.getStats().setDivision(newDivision);
+        Division oldDivision = profile.getStats().getDivision();
+        Division newDivision = this.getDivision(profile);
 
-                if (this.newDivisionMessageEnabled && oldDivision != null && newDivision != null) {
+        if (oldDivision != newDivision) {
+            profile.getStats().setDivision(newDivision);
+
+            if (this.newDivisionMessageEnabled && oldDivision != null && newDivision != null) {
+                Common.sendLang(
+                        player,
+                        "MATCH.REACHED-NEW-DIVISION",
+                        "%newDivision_fullName%",
+                        newDivision.getFullName(),
+                        "%newDivision_shortName%",
+                        newDivision.getShortName(),
+                        "%oldDivision_fullName%",
+                        oldDivision.getFullName(),
+                        "%oldDivision_shortName%",
+                        oldDivision.getShortName());
+
+                if (newDivision == this.minimumForRanked && QueueModes.rankedEnabled()) {
                     Common.sendLang(
                             player,
-                            "MATCH.REACHED-NEW-DIVISION",
+                            "MATCH.DUEL.RANKED-REQUIREMENT-REACHED",
                             "%newDivision_fullName%",
                             newDivision.getFullName(),
                             "%newDivision_shortName%",
-                            newDivision.getShortName(),
-                            "%oldDivision_fullName%",
-                            oldDivision.getFullName(),
-                            "%oldDivision_shortName%",
-                            oldDivision.getShortName());
-
-                    if (newDivision == this.minimumForRanked) {
-                        Common.sendLang(
-                                player,
-                                "MATCH.DUEL.RANKED-REQUIREMENT-REACHED",
-                                "%newDivision_fullName%",
-                                newDivision.getFullName(),
-                                "%newDivision_shortName%",
-                                newDivision.getShortName());
-                    }
+                            newDivision.getShortName());
                 }
             }
         }

@@ -11,12 +11,16 @@ import dev.nandi0813.practice.util.Cuboid;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 public class ArenaCopy extends NormalArena {
 
     protected Arena mainArena;
     private final int number;
+
+    @Setter
+    private boolean basic;
 
     public ArenaCopy(String name, Arena originalArena) {
         super(name);

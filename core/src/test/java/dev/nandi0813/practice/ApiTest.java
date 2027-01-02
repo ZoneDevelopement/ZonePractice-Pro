@@ -9,15 +9,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.nandi0813.api.Enum.DivisionName;
 import dev.nandi0813.api.Enum.PlayerState;
 import dev.nandi0813.api.Enum.WeightClass;
+import dev.nandi0813.api.Event.EloGainEvent;
 import dev.nandi0813.api.Interface.Match;
 import dev.nandi0813.api.ZonePracticeApi;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.enums.MatchStatus;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
 import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
+import dev.nandi0813.practice.manager.matchhistory.MatchHistoryManager;
 import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
+import dev.nandi0813.practice.manager.profile.statistics.LadderStats;
 import dev.nandi0813.practice.testkit.Fixtures;
 import dev.nandi0813.practice.testkit.PluginTestBase;
 import java.lang.reflect.InvocationTargetException;
@@ -28,6 +33,9 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -203,5 +211,77 @@ final class ApiTest extends PluginTestBase {
         assertNull(api.getMatch(b));
         quit(a);
         quit(b);
+    }
+
+    @Test
+    void matchWithoutStatsSavesNothing() {
+        playRankedMatch("ApiStatsOff", false);
+    }
+
+    @Test
+    void matchCountsByDefault() {
+        playRankedMatch("ApiStatsOn", true);
+    }
+
+    private static void playRankedMatch(String name, boolean counts) {
+        PlayerMock a = join(name + "A");
+        PlayerMock b = join(name + "B");
+        LadderStats winner =
+                ProfileManager.getInstance().getProfile(a).getStats().getLadderStat(ladder);
+        LadderStats loser =
+                ProfileManager.getInstance().getProfile(b).getStats().getLadderStat(ladder);
+        int elo = winner.getElo();
+        assertEquals(elo, loser.getElo());
+
+        // An addon doubles what the winner gains; the loser still loses the normal amount.
+        Listener doubler = new Listener() {
+            @EventHandler
+            public void onGain(EloGainEvent e) {
+                assertEquals(List.of(a), e.getMatch().getWinners());
+                e.setGain(e.getGain() * 2);
+            }
+        };
+        server.getPluginManager().registerEvents(doubler, ZonePractice.getInstance());
+
+        Match match = api().startMatch(a, b, "ASword", true, 1, null);
+        assertNotNull(match);
+        assertTrue(match.isStatsEnabled());
+        assertTrue(match.isReplayEnabled());
+        assertFalse(match.isQueueMatch());
+        assertEquals(List.of(), match.getWinners());
+        if (!counts) match.setStatsEnabled(false);
+        assertTrue(match.isReplayEnabled());
+
+        tickUntil(
+                () -> ((dev.nandi0813.practice.manager.fight.match.Match) match).getStatus() == MatchStatus.LIVE,
+                300,
+                "match live");
+        b.damage(1000, a);
+        tickUntil(() -> !MatchManager.getInstance().getLiveMatches().contains(match), 400, "match end");
+
+        int expected = counts ? 1 : 0;
+        assertEquals(expected, winner.getRankedWins());
+        assertEquals(expected, loser.getRankedLosses());
+        assertEquals(expected, loser.getDeaths());
+        assertEquals(counts, winner.getElo() != elo);
+        assertEquals(2 * (elo - loser.getElo()), winner.getElo() - elo);
+        assertEquals(List.of(a), match.getWinners());
+        HandlerList.unregisterAll(doubler);
+
+        int experience = api().getExperience(a);
+        api().addExperience(a, 50);
+        api().addExperience(a, -10);
+        assertEquals(experience + 50, api().getExperience(a));
+        assertEquals(
+                expected,
+                ProfileManager.getInstance().getProfile(a).getRivalries().size());
+        if (!counts)
+            assertTrue(MatchHistoryManager.getInstance()
+                    .getMatchHistory(a.getUniqueId())
+                    .load()
+                    .isEmpty());
+        quit(a);
+        quit(b);
+        tickUntil(() -> arena.getAvailableArena() != null, 400, "arena freed");
     }
 }

@@ -16,7 +16,7 @@ public class RegenerationSettingHandler implements SettingHandler<Boolean> {
 
     @Override
     public Boolean getValue(Match match) {
-        return match.getLadder().isRegen();
+        return match.isRegenEnabled();
     }
 
     @Override

@@ -104,6 +104,7 @@ public class ProfileFile extends ConfigFile {
         config.set("settings.hideplayers", profile.isHidePlayers());
         config.set("settings.partyinvites", profile.isPartyInvites());
         config.set("settings.allowspectate", profile.isAllowSpectate());
+        config.set("settings.spectatormessages", profile.isSpectatorMessages());
         config.set("settings.flying", profile.isFlying());
         config.set("settings.messages", profile.isPrivateMessages());
         config.set("settings.worldtime", profile.getWorldTime().toString());
@@ -188,6 +189,7 @@ public class ProfileFile extends ConfigFile {
             config.set(base + ".inventory", ItemSerializationUtil.itemStackArrayToBase64(customKit.getInventory()));
             config.set(base + ".armor", ItemSerializationUtil.itemStackArrayToBase64(customKit.getArmor()));
             config.set(base + ".extra", ItemSerializationUtil.itemStackArrayToBase64(customKit.getExtra()));
+            config.set(base + ".enderchest", ItemSerializationUtil.itemStackArrayToBase64(customKit.getEnderChest()));
         }
     }
 
@@ -203,6 +205,7 @@ public class ProfileFile extends ConfigFile {
         config.set("settings.hideplayers", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.HIDEPLAYERS"));
         config.set("settings.partyinvites", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.PARTYINVITES"));
         config.set("settings.allowspectate", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.ALLOWSPECTATE"));
+        config.set("settings.spectatormessages", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.SPECTATORMESSAGES"));
         config.set("settings.flying", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.FLYING"));
         config.set("settings.messages", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.PRIVATEMESSAGE"));
         String defaultWorldTime = ConfigManager.getString("PLAYER.DEFAULT-SETTINGS.WORLD-TIME");
@@ -300,6 +303,8 @@ public class ProfileFile extends ConfigFile {
         profile.setHidePlayers(config.getBoolean("settings.hideplayers"));
         profile.setPartyInvites(config.getBoolean("settings.partyinvites"));
         profile.setAllowSpectate(config.getBoolean("settings.allowspectate"));
+        profile.setSpectatorMessages(config.getBoolean(
+                "settings.spectatormessages", ConfigManager.getBoolean("PLAYER.DEFAULT-SETTINGS.SPECTATORMESSAGES")));
         profile.setFlying(config.getBoolean("settings.flying"));
         profile.setPrivateMessages(config.getBoolean("settings.messages"));
 
@@ -440,7 +445,13 @@ public class ProfileFile extends ConfigFile {
                     : null;
             ItemStack[] extra = ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".extra"));
 
-            result.put(i, new CustomKit(null, inventory, armor, extra));
+            ItemStack[] enderChest = config.isString(base + ".enderchest")
+                    ? ItemSerializationUtil.itemStackArrayFromBase64(config.getString(base + ".enderchest"))
+                    : null;
+
+            CustomKit customKit = new CustomKit(null, inventory, armor, extra);
+            customKit.setEnderChest(enderChest);
+            result.put(i, customKit);
         }
 
         return result;
