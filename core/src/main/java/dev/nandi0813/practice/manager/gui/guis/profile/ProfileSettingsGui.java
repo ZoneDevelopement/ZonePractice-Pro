@@ -35,9 +35,28 @@ public class ProfileSettingsGui extends GUI {
     private final Profile profile;
     private final Map<Integer, CustomItem> customItems = new HashMap<>();
     private final Map<Integer, Setting> settingSlots = new HashMap<>();
+    private final Map<Integer, Boolean> customItemEnabledStates = new HashMap<>();
+
+    private record CustomItemState(
+            ItemStack item, String permission, boolean console, String command, boolean closeOnClick) {}
 
     private record CustomItem(
-            ItemStack item, String permission, boolean console, String command, boolean closeOnClick) {}
+            ItemStack item,
+            String permission,
+            boolean console,
+            String command,
+            boolean closeOnClick,
+            CustomItemState enabledState,
+            CustomItemState disabledState) {
+
+        private CustomItem(ItemStack item, String permission, boolean console, String command, boolean closeOnClick) {
+            this(item, permission, console, command, closeOnClick, null, null);
+        }
+
+        private boolean isStateful() {
+            return enabledState != null && disabledState != null;
+        }
+    }
 
     private enum Setting {
         DUEL_REQUEST("DUEL-REQUEST", 10),
@@ -112,6 +131,43 @@ public class ProfileSettingsGui extends GUI {
         if (section == null) return;
 
         for (String key : section.getKeys(false)) {
+            String basePath = "GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS." + key;
+            ConfigurationSection enabledSection = section.getConfigurationSection(key + ".ENABLED");
+            ConfigurationSection disabledSection = section.getConfigurationSection(key + ".DISABLED");
+
+            // Stateful custom item: both states share one inventory slot.
+            if (enabledSection != null || disabledSection != null) {
+                if (!section.getBoolean(key + ".ACTIVE", true)) continue;
+
+                int slot = section.getInt(key + ".SLOT", -1);
+                if (slot < 0 || slot >= size || enabledSection == null || disabledSection == null) {
+                    Common.sendConsoleMMMessage("<red>Invalid stateful player settings custom item: " + key);
+                    continue;
+                }
+
+                try {
+                    CustomItemState enabled = loadCustomItemState(basePath + ".ENABLED");
+                    CustomItemState disabled = loadCustomItemState(basePath + ".DISABLED");
+
+                    if (enabled == null || disabled == null) {
+                        Common.sendConsoleMMMessage("<red>Invalid enabled/disabled state in custom item: " + key);
+                        continue;
+                    }
+
+                    customItems.put(slot, new CustomItem(enabled.item(), "", false, "", false, enabled, disabled));
+
+                    // The first display uses ENABLED. The selected state is retained by this
+                    // ProfileSettingsGui instance when the player closes and reopens the GUI.
+                    customItemEnabledStates.put(slot, true);
+                } catch (IllegalArgumentException e) {
+                    Common.sendConsoleMMMessage("<red>Invalid material in stateful player settings custom item: " + key
+                            + " (" + e.getMessage() + ")");
+                }
+
+                continue;
+            }
+
+            // Legacy static custom item: keep the existing flat configuration supported.
             if (!section.getBoolean(key + ".ENABLED", true)) continue;
 
             int slot = section.getInt(key + ".SLOT", -1);
@@ -121,24 +177,43 @@ public class ProfileSettingsGui extends GUI {
                 continue;
             }
 
-            ItemStack item;
             try {
-                item = GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.CUSTOM-ITEMS." + key)
-                        .get();
+                ItemStack item = GUIFile.getGuiItem(basePath).get();
+                if (item == null) {
+                    Common.sendConsoleMMMessage("<red>Invalid item in player settings custom item: " + key);
+                    continue;
+                }
+
+                customItems.put(
+                        slot,
+                        new CustomItem(
+                                item,
+                                section.getString(key + ".PERMISSION", ""),
+                                "CONSOLE".equalsIgnoreCase(section.getString(key + ".EXECUTOR", "PLAYER")),
+                                command.startsWith("/") ? command.substring(1) : command,
+                                section.getBoolean(key + ".CLOSE-ON-CLICK", true)));
             } catch (IllegalArgumentException e) {
                 Common.sendConsoleMMMessage("<red>Invalid material in player settings custom item: " + key);
-                continue;
             }
-
-            customItems.put(
-                    slot,
-                    new CustomItem(
-                            item,
-                            section.getString(key + ".PERMISSION", ""),
-                            "CONSOLE".equalsIgnoreCase(section.getString(key + ".EXECUTOR", "PLAYER")),
-                            command.startsWith("/") ? command.substring(1) : command,
-                            section.getBoolean(key + ".CLOSE-ON-CLICK", true)));
         }
+    }
+
+    private CustomItemState loadCustomItemState(String path) {
+        ConfigurationSection section = GUIFile.getConfig().getConfigurationSection(path);
+        if (section == null) return null;
+
+        String command = section.getString("COMMAND", "");
+        if (command.isBlank()) return null;
+
+        ItemStack item = GUIFile.getGuiItem(path).get();
+        if (item == null) return null;
+
+        return new CustomItemState(
+                item,
+                section.getString("PERMISSION", ""),
+                "CONSOLE".equalsIgnoreCase(section.getString("EXECUTOR", "PLAYER")),
+                command.startsWith("/") ? command.substring(1) : command,
+                section.getBoolean("CLOSE-ON-CLICK", true));
     }
 
     @Override
@@ -162,7 +237,16 @@ public class ProfileSettingsGui extends GUI {
 
         settingSlots.forEach((slot, setting) -> inventory.setItem(slot, getSettingItem(setting)));
 
-        customItems.forEach((slot, customItem) -> inventory.setItem(slot, customItem.item()));
+        customItems.forEach((slot, customItem) -> {
+            if (!customItem.isStateful()) {
+                inventory.setItem(slot, customItem.item());
+                return;
+            }
+
+            boolean enabled = customItemEnabledStates.getOrDefault(slot, true);
+            CustomItemState state = enabled ? customItem.enabledState() : customItem.disabledState();
+            inventory.setItem(slot, state.item());
+        });
 
         updatePlayers();
     }
@@ -192,7 +276,7 @@ public class ProfileSettingsGui extends GUI {
 
             CustomItem customItem = customItems.get(slot);
             if (customItem != null) {
-                runCustomItem(player, customItem);
+                runCustomItem(player, slot, customItem);
                 return;
             }
 
@@ -366,18 +450,41 @@ public class ProfileSettingsGui extends GUI {
         }
     }
 
-    private static void runCustomItem(Player player, CustomItem customItem) {
-        if (!customItem.permission().isBlank() && !player.hasPermission(customItem.permission())) {
+    private void runCustomItem(Player player, int slot, CustomItem customItem) {
+        boolean stateful = customItem.isStateful();
+        boolean currentlyEnabled = customItemEnabledStates.getOrDefault(slot, true);
+
+        CustomItemState state;
+        if (stateful) {
+            state = currentlyEnabled ? customItem.enabledState() : customItem.disabledState();
+        } else {
+            state = new CustomItemState(
+                    customItem.item(),
+                    customItem.permission(),
+                    customItem.console(),
+                    customItem.command(),
+                    customItem.closeOnClick());
+        }
+
+        if (!state.permission().isBlank() && !player.hasPermission(state.permission())) {
             Common.sendLang(player, "PROFILE.NO-PERMISSION");
             return;
         }
 
-        String command = customItem.command().replace("%player%", player.getName());
+        String command = state.command().replace("%player%", player.getName());
         Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            if (customItem.closeOnClick()) player.closeInventory();
+            if (!player.isOnline()) return;
 
-            if (customItem.console()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            if (state.closeOnClick()) player.closeInventory();
+
+            if (state.console()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
             else player.performCommand(command);
+
+            if (stateful) {
+                // Switch the GUI appearance after executing the command for the current state.
+                customItemEnabledStates.put(slot, !currentlyEnabled);
+                if (!state.closeOnClick()) update();
+            }
         });
     }
 
