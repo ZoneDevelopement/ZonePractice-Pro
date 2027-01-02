@@ -51,7 +51,7 @@ public final class StopArg {
     public static List<String> tabComplete(Player player, String[] args) {
         return Common.tabComplete(
                 player,
-                "zpp.setup",
+                "zpp.arena.stop",
                 args,
                 2,
                 ArenaManager.getInstance().getArenaList().stream().map(DisplayArena::getName));

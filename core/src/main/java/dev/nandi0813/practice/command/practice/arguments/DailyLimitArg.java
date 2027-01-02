@@ -12,8 +12,6 @@ import dev.nandi0813.practice.util.Common;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -57,10 +55,7 @@ public final class DailyLimitArg {
         final Profile target = ProfileManager.getInstance()
                 .getProfile(ServerManager.getInstance().resolvePlayer(args[2]));
         if (target == null) {
-            if (ranked) Common.sendLang(sender, path + "TARGET-NOT-FOUND", "%target%", args[2]);
-            else if (reset && sender instanceof Player)
-                Common.sendLang(sender, path + "TARGET-OFFLINE", "%target%", args[2]);
-            else Common.sendLang(sender, path + "TARGET-OFFLINE");
+            Common.sendLang(sender, path + (ranked ? "TARGET-NOT-FOUND" : "TARGET-OFFLINE"), "%target%", args[2]);
             return;
         }
 
@@ -71,7 +66,8 @@ public final class DailyLimitArg {
                         ranked
                                 ? "ADMIN-SETTINGS.OP-BYPASS-RANKED-CHANGE"
                                 : "ADMIN-SETTINGS.OP-BYPASS-UNRANKED-CHANGE")) {
-            Common.sendLang(sender, path + "TARGET-OP");
+            Common.sendLang(
+                    sender, path + "TARGET-OP", "%target%", target.getPlayer().getName());
             return;
         }
 
@@ -191,8 +187,6 @@ public final class DailyLimitArg {
         if (args.length == 2) return Common.startingWith(args[1], arguments.stream());
         if (args.length != 3 || arguments.isEmpty()) return new ArrayList<>();
 
-        final Stream<String> names = Bukkit.getOnlinePlayers().stream().map(Player::getName);
-        // Unranked suggests every player, whatever is typed.
-        return ranked ? Common.startingWith(args[2], names) : names.collect(Collectors.toCollection(ArrayList::new));
+        return Common.startingWith(args[2], Bukkit.getOnlinePlayers().stream().map(Player::getName));
     }
 }

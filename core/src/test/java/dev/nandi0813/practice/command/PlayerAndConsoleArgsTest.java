@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.nandi0813.practice.manager.fight.match.Match;
+import dev.nandi0813.practice.manager.fight.match.MatchManager;
+import dev.nandi0813.practice.manager.fight.match.type.duel.Duel;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
 import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.enums.LadderType;
@@ -119,6 +122,24 @@ final class PlayerAndConsoleArgsTest extends PluginTestBase {
         assertEquals(List.of("Console set your prefix to Big Boss."), messages(target));
         asPlayer("practice nametag SUFFIX PcTarget End");
         assertEquals(List.of("PcOp set your suffix to End."), messages(target));
+    }
+
+    @Test
+    void limitMessagesNameTheTarget() {
+        for (String limit : List.of("ranked", "unranked")) {
+            assertTrue(asPlayer("practice " + limit + " add PcNobody 2").contains("PcNobody"), limit);
+            assertFalse(asPlayer("practice " + limit + " add PcTargetOp 2").contains("%"), limit);
+            assertFalse(asConsole("practice " + limit + " reset PcNobody").contains("%"), limit);
+        }
+        assertEquals(List.of("PcTarget", "PcTargetOp"), complete("practice", "unranked", "add", "pct"));
+    }
+
+    @Test
+    void wrongMatchStatsArgumentsGiveAMessage() {
+        Match match = new Duel(ladder, Fixtures.arena("PcArena", ladder), List.of(target, targetOp), false, 1);
+        MatchManager.getInstance().getMatches().put("PcMatch", match);
+        assertTrue(asPlayer("matchinv PcMatch notAUuid 1").contains("statistics are not available"));
+        MatchManager.getInstance().getMatches().remove("PcMatch");
     }
 
     @Test

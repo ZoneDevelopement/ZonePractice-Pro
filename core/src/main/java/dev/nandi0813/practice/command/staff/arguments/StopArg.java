@@ -49,8 +49,7 @@ public final class StopArg {
                 match.removePlayer(target, false);
 
                 Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.MATCH.PLAYER", "%target%", target.getName());
-                target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.TARGET")
-                        .replace("%player%", actor));
+                Common.sendLang(target, "COMMAND.STAFF.ARGUMENTS.STOP.MATCH.TARGET", "%player%", actor);
                 match.sendMessage(
                         LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.MATCH.MATCH")
                                 .replace("%target%", target.getName()),
@@ -63,8 +62,7 @@ public final class StopArg {
                 event.removePlayer(target, false);
 
                 Common.sendLang(sender, "COMMAND.STAFF.ARGUMENTS.STOP.EVENT.PLAYER", "%target%", target.getName());
-                target.sendMessage(LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.TARGET")
-                        .replace("%player%", actor));
+                Common.sendLang(target, "COMMAND.STAFF.ARGUMENTS.STOP.EVENT.TARGET", "%player%", actor);
                 event.sendMessage(
                         LanguageManager.getString("COMMAND.STAFF.ARGUMENTS.STOP.EVENT.EVENT")
                                 .replace("%target%", target.getName()),

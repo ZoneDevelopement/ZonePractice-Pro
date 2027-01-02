@@ -7,6 +7,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.manager.profile.enums.ProfileStatus;
 import dev.nandi0813.practice.util.Common;
+import dev.nandi0813.practice.util.StringUtil;
 import java.util.UUID;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -41,13 +42,18 @@ public class MatchStatsCommand implements CommandExecutor {
             return false;
         }
 
-        UUID target = UUID.fromString(args[1]);
-        if (!match.getMatchStatsGuis().containsKey(target)) {
+        UUID target;
+        try {
+            target = UUID.fromString(args[1]);
+        } catch (IllegalArgumentException e) {
+            target = null;
+        }
+        if (target == null || !match.getMatchStatsGuis().containsKey(target)) {
             Common.sendLang(player, "COMMAND.MATCH-STAT.INVALID-PLAYER");
             return false;
         }
 
-        int round = Integer.parseInt(args[2]);
+        int round = StringUtil.parseIntOrZero(args[2]);
         if (!match.getMatchStatsGuis().get(target).getGui().containsKey(round)) {
             Common.sendLang(player, "COMMAND.MATCH-STAT.INVALID-ROUND");
             return false;
