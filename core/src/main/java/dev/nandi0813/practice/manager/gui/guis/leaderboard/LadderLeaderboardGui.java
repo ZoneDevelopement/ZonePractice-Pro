@@ -4,7 +4,6 @@ import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.fight.match.enums.MatchType;
 import dev.nandi0813.practice.manager.gui.GUI;
-import dev.nandi0813.practice.manager.gui.GUICache;
 import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.ladder.LadderManager;
@@ -13,6 +12,7 @@ import dev.nandi0813.practice.manager.ladder.enums.WeightClassType;
 import dev.nandi0813.practice.manager.leaderboard.types.LbSecondaryType;
 import dev.nandi0813.practice.manager.queue.QueueModes;
 import dev.nandi0813.practice.util.InventoryUtil;
+import java.util.concurrent.TimeUnit;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -22,9 +22,12 @@ import org.bukkit.inventory.ItemStack;
 
 public class LadderLeaderboardGui extends GUI {
 
+    private static final long REFRESH_INTERVAL_MS = TimeUnit.MINUTES.toMillis(5);
+
     private final GUI backTo;
     private final boolean elo;
     private final String configPath;
+    private long updatedAt;
 
     protected LadderLeaderboardGui(GUIType type, GUI backTo) {
         super(type);
@@ -77,9 +80,7 @@ public class LadderLeaderboardGui extends GUI {
 
         updatePlayers();
 
-        if (GUICache.shouldCache(type)) {
-            GUICache.putCache(type, gui);
-        }
+        updatedAt = System.currentTimeMillis();
     }
 
     @Override
@@ -87,6 +88,10 @@ public class LadderLeaderboardGui extends GUI {
         if (!Bukkit.isPrimaryThread()) {
             Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> update(forceRefresh));
             return true;
+        }
+        if (!forceRefresh && System.currentTimeMillis() - updatedAt < REFRESH_INTERVAL_MS) {
+            updatePlayers();
+            return false;
         }
         return super.update(forceRefresh);
     }
