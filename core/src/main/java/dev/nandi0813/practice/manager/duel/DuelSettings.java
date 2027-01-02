@@ -347,9 +347,7 @@ public class DuelSettings {
     }
 
     public static boolean defaultCrafting(Ladder ladder) {
-        return ladder.getType() == LadderType.BUILD
-                || ladder.getType() == LadderType.SKYWARS
-                || (ladder instanceof Pillars pillars && pillars.isCrafting());
+        return ladder.isCrafting();
     }
 
     public static boolean defaultResetBuildAfterRound(Ladder ladder) {

@@ -1,4 +1,4 @@
-VERSION: 96
+VERSION: 97
 
 GENERAL-FILLER-ITEM:
   NAME: " "
@@ -2896,7 +2896,7 @@ GUIS:
           PILLARS_EVERYTHING_MODE: "Everything Mode"
           PILLARS_ITEMS: "Item Pool"
           PILLARS_FALL_DAMAGE: "Fall Damage"
-          PILLARS_CRAFTING: "Crafting"
+          CRAFTING: "Crafting"
         ICONS:
           GO-BACK:
             NAME: "<red>Go Back"
@@ -3248,7 +3248,7 @@ GUIS:
                 - ""
                 - "<gray>Players take no fall damage. Falling"
                 - "<gray>into the dead zone still kills them."
-          PILLARS-CRAFTING:
+          CRAFTING:
             ENABLED:
               NAME: "<gray>Crafting: <green>Enabled"
               MATERIAL: CRAFTING_TABLE

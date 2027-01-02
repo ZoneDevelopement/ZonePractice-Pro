@@ -121,8 +121,8 @@ Open `/setup`, choose **Ladders**, select a ladder, then click **Settings** in t
 | Cooldowns | Ender pearl, golden apple, wind charge, fireball and firework rocket cooldowns |
 | Rounds & Timing | Rounds, start countdown, multi round start countdown, start moving, round end delay, max duration, countdown titles, round status titles |
 | Health & Combat | Hearts, regeneration, hunger, attack cooldown, knockback, health below name, pull players with rod, legacy pearl velocity, legacy blast protection |
-| Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
-| Pillars | Item interval, items per drop, Everything Mode, Pillars item pool, fall damage and crafting |
+| Building & Explosives | TNT fuse time, TNT auto ignite, break all blocks, crafting, block/temporary block return delay, reset build after round, fireball block destroy, creeper explosion delay |
+| Pillars | Item interval, items per drop, Everything Mode, Pillars item pool and fall damage |
 
 The category names, titles, and icons can be customized in `guis.yml`. Set category title text under `GUIS.SETUP.LADDER.SETTINGS.CATEGORY-TITLES`; the available keys are `COOLDOWNS`, `ROUNDS-TIMING`, `HEALTH-COMBAT`, `BUILDING`, and `PILLARS`. Set each category button's icon under `GUIS.SETUP.LADDER.SETTINGS.ICONS.CATEGORY.<KEY>` using the corresponding key. These are built-in categories chosen automatically from the ladder's supported settings; server owners do not create categories by adding settings or category entries.
 
@@ -178,7 +178,7 @@ Cooldown defaults come from `MATCH-SETTINGS.COOLDOWN` in config.yml when the lad
 | MLG_RUSH | Block Return Delay |
 | TNT_SUMO, PEARL_FIGHT, BATTLE_RUSH | Temporary Block Return Delay: -1 to 30 s (-1 = off) |
 | SKYWARS | Chest loot GUI. Chest Loot Mode: Drop on Ground / Fill Chest |
-| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off. Crafting: on/off. Start Moving: on/off |
+| PILLARS | Item Interval: 1-60 s. Items Per Drop: 1-10. Everything Mode: on/off. Item pool GUI. Fall Damage: on/off. Start Moving: on/off |
 
 Some options apply to every ladder of a type. They are set in config.yml:
 
@@ -208,6 +208,7 @@ It is available for `BASIC`, `BUILD`, `SKYWARS`, `BRIDGES`, `BATTLE_RUSH` and `C
 In bed ladders, explosions never break the two team beds set on the arena. Other beds in the map follow the normal block rules.
 
 - **Bed Explode** (Health & Combat, build ladders): right-clicking beds explodes them in the overworld (modern Bed PvP). Team beds in bed ladders are never exploded.
+- **Crafting** (Building & Explosives, build ladders except TNT Sumo, Spleef and MLG Rush): lets players craft during a live round. On by default for `BUILD`, `SKYWARS` and `PILLARS`, off for every other type.
 - **Wind Charge Reset** (Health & Combat, ladders with item cooldowns): throwing a wind charge beneath yourself while falling resets downward momentum before applying the upward blast. Disabled while wearing an Elytra.
 
 ## Step 7: Destroyable blocks
@@ -238,8 +239,6 @@ With **Everything Mode** on, players can get any item except the ones in `PILLAR
 With Everything Mode off, players get items from the **Pillars Item Pool** GUI in the ladder settings. Put the items in it with the amounts and enchantments you want; each slot has the same chance.
 
 **Fall Damage** (on by default) turns vanilla fall damage on or off. Falling into the arena's dead zone kills the player either way.
-
-**Crafting** (on by default) lets players craft during a live round. When off, crafting is blocked.
 
 **Start Moving** (on by default, in the Rounds & Timing category) lets players move during the start countdown. Turn it off to freeze players on their pillars until the round starts.
 

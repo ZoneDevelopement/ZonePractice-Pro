@@ -225,8 +225,7 @@ public enum LadderType {
                     SettingType.PILLARS_ITEMS_PER_DROP,
                     SettingType.PILLARS_EVERYTHING_MODE,
                     SettingType.PILLARS_ITEMS,
-                    SettingType.PILLARS_FALL_DAMAGE,
-                    SettingType.PILLARS_CRAFTING)
+                    SettingType.PILLARS_FALL_DAMAGE)
             .withSetting(SettingType.SHRINKING_BORDER)),
 
     RANDOMIZER(LadderTypeConfig.builder(

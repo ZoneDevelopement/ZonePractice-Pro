@@ -11,6 +11,7 @@ import dev.nandi0813.practice.util.Common;
 import dev.nandi0813.practice.util.KitData;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -120,6 +121,10 @@ public abstract class Ladder {
     @Setter
     protected boolean resetBuildAfterRound = false;
 
+    // null until an admin sets it: the ladder type decides
+    @Getter(AccessLevel.NONE)
+    private Boolean crafting;
+
     @Setter
     protected boolean breakAllBlocks = false;
 
@@ -182,6 +187,7 @@ public abstract class Ladder {
         this.startMove = ladder.isStartMove();
         this.healthBelowName = ladder.isHealthBelowName();
         this.resetBuildAfterRound = ladder.isResetBuildAfterRound();
+        this.crafting = ladder.crafting;
         this.breakAllBlocks = ladder.isBreakAllBlocks();
         this.roundEndDelay = ladder.getRoundEndDelay();
         this.roundStatusTitles = ladder.isRoundStatusTitles();
@@ -191,6 +197,15 @@ public abstract class Ladder {
     }
 
     public abstract List<Arena> getArenas();
+
+    public boolean isCrafting() {
+        if (crafting != null) return crafting;
+        return type == LadderType.BUILD || type == LadderType.SKYWARS || type == LadderType.PILLARS;
+    }
+
+    public void setCrafting(boolean crafting) {
+        this.crafting = crafting;
+    }
 
     public void setHearts(int hearts) {
         this.hearts = Math.clamp(hearts, 1, 20);

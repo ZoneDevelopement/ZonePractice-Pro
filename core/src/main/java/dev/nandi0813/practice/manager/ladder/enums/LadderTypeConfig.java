@@ -164,14 +164,15 @@ public class LadderTypeConfig {
     }
 
     /**
-     * Adds build-related settings (TNT, temp build delay).
+     * Adds build-related settings (TNT, block breaking, beds, crafting).
      */
     public LadderTypeConfig withBuildSettings() {
         return withSettings(
                 SettingType.TNT_FUSE_TIME,
                 SettingType.TNT_AUTO_IGNITE,
                 SettingType.BREAK_ALL_BLOCKS,
-                SettingType.BED_EXPLODE);
+                SettingType.BED_EXPLODE,
+                SettingType.CRAFTING);
     }
 
     /**

@@ -65,6 +65,7 @@ public class LadderFile extends ConfigFile {
         config.set("settings.healthbelowname", ladder.isHealthBelowName());
         config.set("settings.resetbuildafterround", ladder.isResetBuildAfterRound());
         config.set("settings.breakallblocks", ladder.isBreakAllBlocks());
+        config.set("settings.crafting", ladder.isCrafting());
 
         if (ladder instanceof Creeper creeper) {
             config.set("settings.creeper-explosion-delay", creeper.getCreeperExplosionDelay());
@@ -150,6 +151,9 @@ public class LadderFile extends ConfigFile {
         ladder.setResetBuildAfterRound(
                 config.getBoolean("settings.resetbuildafterround", ladder.isResetBuildAfterRound()));
         ladder.setBreakAllBlocks(config.getBoolean("settings.breakallblocks", ladder.isBreakAllBlocks()));
+        // Older Pillars ladder files used the other key name.
+        ladder.setCrafting(config.getBoolean(
+                "settings.crafting", config.getBoolean("settings.pillars.crafting", ladder.isCrafting())));
 
         ladder.setRoundEndDelay(readInt("settings.roundenddelay", 0, 30, 3));
         ladder.setRoundStatusTitles(config.getBoolean("settings.roundstatustitles", true));
