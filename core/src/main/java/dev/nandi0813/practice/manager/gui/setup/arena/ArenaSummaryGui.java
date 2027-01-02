@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.gui.setup.arena;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.arena.ArenaManager;
 import dev.nandi0813.practice.manager.arena.arenas.Arena;
 import dev.nandi0813.practice.manager.arena.arenas.interfaces.DisplayArena;
@@ -16,7 +15,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.Getter;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -65,25 +63,8 @@ public class ArenaSummaryGui extends PagedGui<DisplayArena> {
     }
 
     @Override
-    public void build() {
-        // Building is safe async; the shared maps are swapped on the main thread, so clicks never see half of them.
-        Pages<DisplayArena> pages = buildPages(MAX_PAGES);
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            for (int page = pages.gui().size() + 1; page <= MAX_PAGES; page++)
-                if (gui.containsKey(page)) removePage(page);
-
-            gui.putAll(pages.gui());
-            setSlots(pages);
-        });
-    }
-
-    @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            build();
-            // Runs after the swap that build() scheduled.
-            Bukkit.getScheduler().runTask(ZonePractice.getInstance(), this::updatePlayers);
-        });
+        updateNextTick(MAX_PAGES);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package dev.nandi0813.practice.manager.gui.setup.server;
 
-import dev.nandi0813.practice.ZonePractice;
 import dev.nandi0813.practice.manager.backend.GUIFile;
 import dev.nandi0813.practice.manager.backend.LanguageManager;
 import dev.nandi0813.practice.manager.fight.match.Match;
@@ -18,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -40,7 +38,8 @@ public class ServerMatchesGui extends PagedGui<Map.Entry<ItemStack, Match>> {
     @Override
     protected List<Map.Entry<ItemStack, Match>> getEntries() {
         Map<ItemStack, Match> matchIcons = new HashMap<>();
-        for (Match match : MatchManager.getInstance().getLiveMatches()) matchIcons.put(getMatchItem(match), match);
+        for (Match match : MatchManager.getInstance().getLiveMatches())
+            if (match.getCurrentRound() != null) matchIcons.put(getMatchItem(match), match);
         return new ArrayList<>(matchIcons.entrySet());
     }
 
@@ -73,10 +72,7 @@ public class ServerMatchesGui extends PagedGui<Map.Entry<ItemStack, Match>> {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
-            Pages<Map.Entry<ItemStack, Match>> pages = buildPages(Integer.MAX_VALUE);
-            addPages(pages, pages.gui().size() + 1);
-        });
+        updateNextTick(Integer.MAX_VALUE);
     }
 
     @Override

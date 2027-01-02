@@ -13,6 +13,7 @@ import dev.nandi0813.practice.manager.ladder.abstraction.normal.NormalLadder;
 import dev.nandi0813.practice.manager.ladder.type.Pillars;
 import dev.nandi0813.practice.manager.ladder.type.Randomizer;
 import dev.nandi0813.practice.manager.ladder.type.SkyWars;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
@@ -81,7 +82,7 @@ public class LadderSetupManager {
 
     public void removeLadderGUIs(Ladder ladder) {
         for (GUI gui : ladderSetupGUIs.get(ladder).values()) {
-            for (Player player : gui.getInGuiPlayers().keySet()) {
+            for (Player player : new ArrayList<>(gui.getInGuiPlayers().keySet())) {
                 GUIManager.getInstance().searchGUI(GUIType.Setup_Hub).open(player);
             }
         }

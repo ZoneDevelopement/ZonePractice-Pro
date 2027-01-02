@@ -119,23 +119,13 @@ public abstract class PagedGui<T> extends GUI {
         slots.putAll(pages.slots());
     }
 
-    /** Shows the pages at once and removes leftover pages up to lastPage on the next tick. */
-    protected void addPages(Pages<T> pages, int lastPage) {
-        setSlots(pages);
-        gui.putAll(pages.gui());
-
-        for (int page = pages.gui().size() + 1; page <= lastPage; page++) {
-            int leftover = page;
-            if (gui.containsKey(page))
-                Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> removePage(leftover));
-        }
-    }
-
-    protected void removePage(int page) {
-        gui.remove(page);
-        for (Player player : inGuiPlayers.keySet()) {
-            if (inGuiPlayers.get(player) == page) open(player, page - 1);
-        }
+    /** Updates on the next tick, for menus that are also updated from async code. */
+    protected void updateNextTick(int maxPages) {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
+            Pages<T> pages = buildPages(maxPages);
+            setSlots(pages);
+            replacePages(pages.gui());
+        });
     }
 
     private int getLeftSlot() {

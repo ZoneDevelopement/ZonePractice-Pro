@@ -40,7 +40,7 @@ public class ServerSaveGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             for (int i : new int[] {1, 2}) inventory.setItem(i, GUIManager.getFILLER_ITEM());

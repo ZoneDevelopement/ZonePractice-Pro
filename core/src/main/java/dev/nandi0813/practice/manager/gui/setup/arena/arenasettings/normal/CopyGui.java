@@ -16,9 +16,7 @@ import dev.nandi0813.practice.manager.profile.Profile;
 import dev.nandi0813.practice.manager.profile.ProfileManager;
 import dev.nandi0813.practice.util.Common;
 import java.util.*;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
@@ -78,10 +76,7 @@ public class CopyGui extends PagedGui<Map.Entry<ItemStack, ArenaCopy>> {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
-            addPages(buildPages(MAX_PAGES), MAX_PAGES);
-            updatePlayers();
-        });
+        updateNextTick(MAX_PAGES);
     }
 
     @Override
@@ -91,8 +86,6 @@ public class CopyGui extends PagedGui<Map.Entry<ItemStack, ArenaCopy>> {
 
     @Override
     protected void onOtherClick(Player player, int slot, ItemStack item) {
-        if (!item.getType().equals(Material.ARROW)) return;
-
         if (slot == 21) {
             if (arena.isEnabled()) {
                 Common.sendLang(player, "COMMAND.SETUP.ARENA.CANT-DELETE-COPIES");

@@ -5,6 +5,7 @@ import dev.nandi0813.practice.manager.gui.GUIManager;
 import dev.nandi0813.practice.manager.gui.GUIType;
 import dev.nandi0813.practice.manager.leaderboard.hologram.Hologram;
 import dev.nandi0813.practice.manager.leaderboard.hologram.HologramManager;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.Getter;
@@ -39,7 +40,7 @@ public class HologramSetupManager {
 
     public void removeHologramGUIs(Hologram hologram) {
         for (GUI gui : hologramSetupGUIs.get(hologram).values()) {
-            for (Player player : gui.getInGuiPlayers().keySet()) {
+            for (Player player : new ArrayList<>(gui.getInGuiPlayers().keySet())) {
                 GUIManager.getInstance().searchGUI(GUIType.Setup_Hub).open(player);
             }
         }

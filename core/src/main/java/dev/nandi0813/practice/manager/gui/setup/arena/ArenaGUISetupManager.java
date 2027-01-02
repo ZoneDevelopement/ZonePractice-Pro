@@ -82,7 +82,7 @@ public class ArenaGUISetupManager {
 
     public void removeArenaGUIs(DisplayArena arena) {
         for (GUI gui : arenaSetupGUIs.get(arena).values()) {
-            for (Player player : gui.getInGuiPlayers().keySet()) {
+            for (Player player : new ArrayList<>(gui.getInGuiPlayers().keySet())) {
                 GUIManager.getInstance().searchGUI(GUIType.Arena_Summary).open(player);
             }
         }

@@ -101,7 +101,7 @@ public class SpectatorMenuGui extends GUI {
                     Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
                         gui.remove(finalPage);
 
-                        for (Player player : inGuiPlayers.keySet()) {
+                        for (Player player : new ArrayList<>(inGuiPlayers.keySet())) {
                             if (inGuiPlayers.get(player) == finalPage) open(player, finalPage - 1);
                         }
                     });

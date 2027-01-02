@@ -94,15 +94,15 @@ final class SetupGuiTest extends PluginTestBase {
     }
 
     @Test
-    void eventStepsCheckOnlyTheOldValue() {
+    void eventStepsStayWithinTheLimits() {
         EventData data = EventManager.getInstance().getEventData().get(EventType.LMS);
         GUI gui = EventSetupManager.getInstance().getEventSetupGUIs().get(data).get(GUIType.Event_Settings);
 
         data.setMaxQueueTime(180);
         click(gui, 1, 12, ClickType.LEFT);
-        assertEquals(120, data.getMaxQueueTime(), "a step may end below the limit of 150");
-        click(gui, 1, 12, ClickType.LEFT);
-        assertEquals(120, data.getMaxQueueTime());
+        assertEquals(180, data.getMaxQueueTime(), "the limit is 150");
+        click(gui, 1, 12, ClickType.RIGHT);
+        assertEquals(240, data.getMaxQueueTime());
 
         data.setMinPlayer(5);
         data.setMaxPlayer(5);
@@ -110,6 +110,26 @@ final class SetupGuiTest extends PluginTestBase {
         click(gui, 1, 16, ClickType.LEFT);
         assertEquals(5, data.getMinPlayer());
         assertEquals(5, data.getMaxPlayer());
+    }
+
+    @Test
+    void removingALadderMovesEveryViewerToTheHub() {
+        NormalLadder ladder = Fixtures.ladder("SGVIEWERS", LadderType.BASIC, WeightClassType.UNRANKED);
+        LadderSetupManager.getInstance().buildLadderSetupGUIs(ladder);
+        GUI settings = LadderSetupManager.getGUI(ladder, GUIType.Ladder_Settings);
+        PlayerMock second = join("SetupGui2");
+        PlayerMock third = join("SetupGui3");
+        for (PlayerMock viewer : new PlayerMock[] {player, second, third}) settings.open(viewer);
+        tick(3);
+
+        LadderSetupManager.getInstance().removeLadderGUIs(ladder);
+        tick(3);
+
+        GUI hub = GUIManager.getInstance().searchGUI(GUIType.Setup_Hub);
+        for (PlayerMock viewer : new PlayerMock[] {player, second, third})
+            assertEquals(hub, GUIManager.getInstance().getOpenGUI().get(viewer));
+        quit(second);
+        quit(third);
     }
 
     @Test

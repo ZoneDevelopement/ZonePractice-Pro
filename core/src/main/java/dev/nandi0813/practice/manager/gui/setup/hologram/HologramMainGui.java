@@ -172,6 +172,7 @@ public class HologramMainGui extends GUI {
         List<String> lore = new ArrayList<>();
         for (String line : guiItem.getLore()) {
             if (line.contains("%eventTypes%")) lore.addAll(typeExtension);
+            else lore.add(line);
         }
         guiItem.setLore(lore);
 

@@ -56,7 +56,7 @@ public class SettingsGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
             setIcon(10, "BROADCAST-INTERVAL", "%broadcastInterval%", eventData.getBroadcastInterval());
             setIcon(11, "WAIT-BEFORE-START", "%waitBeforeStart%", eventData.getWaitBeforeStart());
             setIcon(12, "MAX-QUEUE-TIME", "%queueTime%", eventData.getMaxQueueTime() / 60);
@@ -143,9 +143,8 @@ public class SettingsGui extends GUI {
         update();
     }
 
-    /** Only the old value is checked against the limits, so a step may end past them. */
     private static void step(ClickType click, int value, int min, int max, int step, IntConsumer setter) {
-        if (click.isLeftClick() && value > min) setter.accept(value - step);
-        else if (click.isRightClick() && value < max) setter.accept(value + step);
+        if (click.isLeftClick() && value - step >= min) setter.accept(value - step);
+        else if (click.isRightClick() && value + step <= max) setter.accept(value + step);
     }
 }

@@ -64,7 +64,7 @@ public class DestroyableBlocksGui extends GUI {
 
     @Override
     public void update() {
-        Bukkit.getScheduler().runTaskAsynchronously(ZonePractice.getInstance(), () -> {
+        Bukkit.getScheduler().runTask(ZonePractice.getInstance(), () -> {
             Inventory inventory = gui.get(1);
 
             // Clear all editable slots (everything except the back button)
