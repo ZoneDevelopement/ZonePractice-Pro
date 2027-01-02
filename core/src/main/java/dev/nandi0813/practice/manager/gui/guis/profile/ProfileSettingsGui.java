@@ -22,6 +22,8 @@ import dev.nandi0813.practice.util.entityhider.PlayerHider;
 import dev.nandi0813.practice.util.playerutil.PlayerUtil;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Predicate;
 import lombok.Getter;
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.Bukkit;
@@ -51,24 +53,33 @@ public class ProfileSettingsGui extends GUI {
 
     private enum Setting {
         // First, so a button that an owner already moved to its slot wins.
-        SPECTATOR_MESSAGES("SPECTATOR-MESSAGES", 22),
-        DUEL_REQUEST("DUEL-REQUEST", 10),
-        SIDEBAR("SIDEBAR", 11),
-        PARTY_INVITE("PARTY-INVITE", 12),
-        PRIVATE_MESSAGE("PRIVATE-MESSAGE", 13),
-        HIDE_PLAYERS("HIDE-PLAYERS", 14),
-        ALLOW_SPECTATORS("ALLOW-SPECTATORS", 15),
-        WORLD_TIME("WORLD-TIME", 16),
-        AUTO_QUEUE("AUTO-QUEUE", 20),
-        PREFIX_VISIBILITY("PREFIX-VISIBILITY", 21),
-        FLYING("FLYING", 23);
+        SPECTATOR_MESSAGES(
+                "SPECTATOR-MESSAGES", 22, "spectatormessages", "SPECTATOR-MESSAGES", Profile::isSpectatorMessages),
+        DUEL_REQUEST("DUEL-REQUEST", 10, "duelrequest", "DUEL-REQUEST", Profile::isDuelRequest),
+        SIDEBAR("SIDEBAR", 11, "scoreboard", "SIDEBAR", Profile::isSidebar),
+        PARTY_INVITE("PARTY-INVITE", 12, "partyinvite", "SIDEBAR.PARTY-INVITE", Profile::isPartyInvites),
+        PRIVATE_MESSAGE("PRIVATE-MESSAGE", 13, "privatemessage", "SIDEBAR.PRIVATE-MESSAGE", Profile::isPrivateMessages),
+        HIDE_PLAYERS("HIDE-PLAYERS", 14, "playerhide", "SIDEBAR.HIDE-PLAYERS", profile -> !profile.isHidePlayers()),
+        ALLOW_SPECTATORS("ALLOW-SPECTATORS", 15, "allowspectate", "SIDEBAR.ALLOW-SPECTATORS", Profile::isAllowSpectate),
+        WORLD_TIME("WORLD-TIME", 16, "worldtime", "SIDEBAR.WORLD-TIME", null),
+        AUTO_QUEUE("AUTO-QUEUE", 20, "autoqueue", "AUTO-QUEUE", Profile::isAutoQueue),
+        PREFIX_VISIBILITY("PREFIX-VISIBILITY", 21, "prefixvisibility", "SIDEBAR.PREFIX-VISIBILITY", null),
+        FLYING("FLYING", 23, "fly", "SIDEBAR.FLYING", Profile::isFlying);
 
         private final String key;
         private final int defaultSlot;
+        private final String permission;
+        private final String iconPath;
 
-        Setting(String key, int defaultSlot) {
+        /** Picks the ENABLED or DISABLED icon; null when the setting has one icon that shows its value. */
+        private final Predicate<Profile> enabledIcon;
+
+        Setting(String key, int defaultSlot, String permission, String iconPath, Predicate<Profile> enabledIcon) {
             this.key = key;
             this.defaultSlot = defaultSlot;
+            this.permission = "zpp.settings." + permission;
+            this.iconPath = "GUIS.PLAYER-SETTINGS.ICONS." + iconPath;
+            this.enabledIcon = enabledIcon;
         }
     }
 
@@ -103,23 +114,22 @@ public class ProfileSettingsGui extends GUI {
 
     private ItemStack getSettingItem(Setting setting) {
         return switch (setting) {
-            case DUEL_REQUEST -> getDuelRequestItem(profile.isDuelRequest());
-            case SIDEBAR -> getSidebarItem(profile.isSidebar());
-            case PARTY_INVITE -> getPartyInviteItem(profile.isPartyInvites());
-            case PRIVATE_MESSAGE -> getPrivateMessageItem(profile.isPrivateMessages());
-            case HIDE_PLAYERS -> getHidePlayersItem(profile.isHidePlayers());
-            case ALLOW_SPECTATORS -> getAllowSpectatorsItem(profile.isAllowSpectate());
-            case SPECTATOR_MESSAGES ->
-                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SPECTATOR-MESSAGES."
-                                + (profile.isSpectatorMessages() ? "ENABLED" : "DISABLED"))
-                        .get();
             case WORLD_TIME ->
-                GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.WORLD-TIME")
+                GUIFile.getGuiItem(setting.iconPath)
                         .replace("%worldTime%", profile.getWorldTime().getName())
                         .get();
-            case AUTO_QUEUE -> getAutoQueueItem(profile.isAutoQueue());
-            case PREFIX_VISIBILITY -> getPrefixVisibilityItem(profile.getPrefixVisibility());
-            case FLYING -> getFlyingItem(profile.isFlying());
+            case PREFIX_VISIBILITY ->
+                GUIFile.getGuiItem(setting.iconPath)
+                        .replace(
+                                "%prefixVisibility%",
+                                Objects.requireNonNullElse(
+                                                profile.getPrefixVisibility(),
+                                                ProfilePrefixVisibility.PREFIX_AND_SUFFIX)
+                                        .getName())
+                        .get();
+            default ->
+                GUIFile.getGuiItem(setting.iconPath + (setting.enabledIcon.test(profile) ? ".ENABLED" : ".DISABLED"))
+                        .get();
         };
     }
 
@@ -260,173 +270,64 @@ public class ProfileSettingsGui extends GUI {
             Setting setting = settingSlots.get(slot);
             if (setting == null) return;
 
-            switch (setting) {
-                case DUEL_REQUEST:
-                    if (player.hasPermission("zpp.settings.duelrequest")) {
-                        profile.setDuelRequest(!profile.isDuelRequest());
+            if (!player.hasPermission(setting.permission)) {
+                Common.sendLang(
+                        player,
+                        setting == Setting.PRIVATE_MESSAGE ? "PROFILE.PRIVATE-MSG-OFF" : "PROFILE.NO-PERMISSION");
+                return;
+            }
+            if (setting == Setting.SIDEBAR && !SidebarManager.getInstance().isSidebarGloballyEnabled()) {
+                Common.sendLang(player, "PROFILE.SIDEBAR-GLOBALLY-DISABLED");
+                return;
+            }
 
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
+            change(player, setting);
 
-                    break;
-                case AUTO_QUEUE:
-                    if (player.hasPermission("zpp.settings.autoqueue")) {
-                        profile.setAutoQueue(!profile.isAutoQueue());
+            update();
+            if (!player.hasPermission("zpp.bypass.cooldown"))
+                PlayerCooldown.addCooldown(
+                        player, CooldownObject.PLAYER_SETTINGS, ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
+        }
+    }
 
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
+    private void change(Player player, Setting setting) {
+        switch (setting) {
+            case DUEL_REQUEST -> profile.setDuelRequest(!profile.isDuelRequest());
+            case AUTO_QUEUE -> profile.setAutoQueue(!profile.isAutoQueue());
+            case PARTY_INVITE -> profile.setPartyInvites(!profile.isPartyInvites());
+            case PRIVATE_MESSAGE -> profile.setPrivateMessages(!profile.isPrivateMessages());
+            case ALLOW_SPECTATORS -> profile.setAllowSpectate(!profile.isAllowSpectate());
+            case SPECTATOR_MESSAGES -> profile.setSpectatorMessages(!profile.isSpectatorMessages());
+            case SIDEBAR -> {
+                profile.setSidebar(!profile.isSidebar());
 
-                    break;
-                case SIDEBAR:
-                    if (player.hasPermission("zpp.settings.scoreboard")) {
-                        if (!SidebarManager.getInstance().isSidebarGloballyEnabled()) {
-                            Common.sendLang(player, "PROFILE.SIDEBAR-GLOBALLY-DISABLED");
-                            return;
-                        }
+                if (profile.isSidebar()) SidebarManager.getInstance().loadSidebar(player);
+                else SidebarManager.getInstance().unLoadSidebar(player);
 
-                        profile.setSidebar(!profile.isSidebar());
+                profile.getFile().saveSidebarSetting();
+            }
+            case HIDE_PLAYERS -> {
+                profile.setHidePlayers(!profile.isHidePlayers());
+                PlayerHider.getInstance().toggleLobbyVisibility(player);
+            }
+            case WORLD_TIME -> {
+                profile.setWorldTime(ProfileWorldTime.getNextWorldTime(profile.getWorldTime()));
+                PlayerUtil.setPlayerWorldTime(player);
+            }
+            case PREFIX_VISIBILITY -> {
+                profile.setPrefixVisibility(ProfilePrefixVisibility.getNext(profile.getPrefixVisibility()));
+                dev.nandi0813.practice.manager.inventory.InventoryUtil.setLobbyNametag(player, profile);
+            }
+            case FLYING -> {
+                profile.setFlying(!profile.isFlying());
 
-                        if (profile.isSidebar()) SidebarManager.getInstance().loadSidebar(player);
-                        else SidebarManager.getInstance().unLoadSidebar(player);
-
-                        profile.getFile().saveSidebarSetting();
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-
-                    break;
-                case PARTY_INVITE:
-                    if (player.hasPermission("zpp.settings.partyinvite")) {
-                        profile.setPartyInvites(!profile.isPartyInvites());
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-
-                    break;
-                case PRIVATE_MESSAGE:
-                    if (player.hasPermission("zpp.settings.privatemessage")) {
-                        if (player.hasPermission("zpp.settings.privatemessage")) {
-                            profile.setPrivateMessages(!profile.isPrivateMessages());
-
-                            update();
-                            if (!player.hasPermission("zpp.bypass.cooldown"))
-                                PlayerCooldown.addCooldown(
-                                        player,
-                                        CooldownObject.PLAYER_SETTINGS,
-                                        ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                        } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                    } else Common.sendLang(player, "PROFILE.PRIVATE-MSG-OFF");
-
-                    break;
-                case HIDE_PLAYERS:
-                    if (player.hasPermission("zpp.settings.playerhide")) {
-                        profile.setHidePlayers(!profile.isHidePlayers());
-                        PlayerHider.getInstance().toggleLobbyVisibility(player);
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-
-                    break;
-                case ALLOW_SPECTATORS:
-                    if (player.hasPermission("zpp.settings.allowspectate")) {
-                        profile.setAllowSpectate(!profile.isAllowSpectate());
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-
-                    break;
-                case SPECTATOR_MESSAGES:
-                    if (player.hasPermission("zpp.settings.spectatormessages")) {
-                        profile.setSpectatorMessages(!profile.isSpectatorMessages());
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-
-                    break;
-                case WORLD_TIME:
-                    if (player.hasPermission("zpp.settings.worldtime")) {
-                        ProfileWorldTime newTime = ProfileWorldTime.getNextWorldTime(profile.getWorldTime());
-                        profile.setWorldTime(newTime);
-                        PlayerUtil.setPlayerWorldTime(player);
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-
-                    break;
-                case FLYING:
-                    if (player.hasPermission("zpp.settings.fly")) {
-                        profile.setFlying(!profile.isFlying());
-
-                        if (profile.isFlying()) {
-                            player.setAllowFlight(true);
-                            player.setFlying(true);
-                        } else {
-                            player.setFlying(false);
-                            player.setAllowFlight(false);
-                        }
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                    break;
-                case PREFIX_VISIBILITY:
-                    if (player.hasPermission("zpp.settings.prefixvisibility")) {
-                        ProfilePrefixVisibility newVisibility =
-                                ProfilePrefixVisibility.getNext(profile.getPrefixVisibility());
-                        profile.setPrefixVisibility(newVisibility);
-                        dev.nandi0813.practice.manager.inventory.InventoryUtil.setLobbyNametag(player, profile);
-
-                        update();
-                        if (!player.hasPermission("zpp.bypass.cooldown"))
-                            PlayerCooldown.addCooldown(
-                                    player,
-                                    CooldownObject.PLAYER_SETTINGS,
-                                    ConfigManager.getInt("PLAYER.SETTINGS-DELAY"));
-                    } else Common.sendLang(player, "PROFILE.NO-PERMISSION");
-                    break;
+                if (profile.isFlying()) {
+                    player.setAllowFlight(true);
+                    player.setFlying(true);
+                } else {
+                    player.setFlying(false);
+                    player.setAllowFlight(false);
+                }
             }
         }
     }
@@ -444,87 +345,5 @@ public class ProfileSettingsGui extends GUI {
             if (customItem.console()) Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
             else player.performCommand(command);
         });
-    }
-
-    private static ItemStack getDuelRequestItem(boolean duelRequest) {
-        if (duelRequest)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.DUEL-REQUEST.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.DUEL-REQUEST.DISABLED")
-                .get();
-    }
-
-    private static ItemStack getAutoQueueItem(boolean autoQueue) {
-        if (autoQueue)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.AUTO-QUEUE.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.AUTO-QUEUE.DISABLED")
-                .get();
-    }
-
-    private static ItemStack getSidebarItem(boolean sidebar) {
-        if (sidebar)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.DISABLED").get();
-    }
-
-    private static ItemStack getPartyInviteItem(boolean partyInvites) {
-        if (partyInvites)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.PARTY-INVITE.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.PARTY-INVITE.DISABLED")
-                .get();
-    }
-
-    private static ItemStack getPrivateMessageItem(boolean privatMessage) {
-        if (privatMessage)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.PRIVATE-MESSAGE.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.PRIVATE-MESSAGE.DISABLED")
-                .get();
-    }
-
-    private static ItemStack getHidePlayersItem(boolean hidePlayers) {
-        if (!hidePlayers)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.HIDE-PLAYERS.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.HIDE-PLAYERS.DISABLED")
-                .get();
-    }
-
-    private static ItemStack getAllowSpectatorsItem(boolean allowSpectate) {
-        if (allowSpectate)
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.ALLOW-SPECTATORS.ENABLED")
-                    .get();
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.ALLOW-SPECTATORS.DISABLED")
-                .get();
-    }
-
-    private static ItemStack getFlyingItem(boolean flying) {
-        if (flying) {
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.FLYING.ENABLED")
-                    .get();
-        } else {
-            return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.FLYING.DISABLED")
-                    .get();
-        }
-    }
-
-    private static ItemStack getPrefixVisibilityItem(ProfilePrefixVisibility visibility) {
-        if (visibility == null) {
-            visibility = ProfilePrefixVisibility.PREFIX_AND_SUFFIX;
-        }
-
-        return GUIFile.getGuiItem("GUIS.PLAYER-SETTINGS.ICONS.SIDEBAR.PREFIX-VISIBILITY")
-                .replace("%prefixVisibility%", visibility.getName())
-                .get();
     }
 }
